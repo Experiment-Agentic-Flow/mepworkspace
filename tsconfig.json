@@ -16,6 +16,9 @@
     ],
     "baseUrl": ".",
     "paths": {
+      "@hcworkspace/authenticate": [
+        "libs/authenticate/src/index.ts"
+      ]
     }
   },
   "exclude": [

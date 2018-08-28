@@ -13,6 +13,9 @@
     },
     "hcui-e2e": {
       "tags": []
+    },
+    "authenticate": {
+      "tags": []
     }
   }
 }
