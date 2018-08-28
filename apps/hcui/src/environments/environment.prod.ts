@@ -1,3 +1,4 @@
 export const environment = {
-  production: true
+  production: true,
+  authenicationURI: 'https://services.trimbleplatform.com/authentications',
 };
