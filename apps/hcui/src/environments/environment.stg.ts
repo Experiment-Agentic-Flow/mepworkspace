@@ -1,0 +1,5 @@
+export const environment = {
+    production: false,
+  // auth
+  authenicationURI: 'https://stg-services.trimbleplatform.ninja/authentications',
+  };

@@ -127,6 +127,46 @@
           }
         }
       }
+    },
+    "authenticate": {
+      "root": "libs/authenticate",
+      "sourceRoot": "libs/authenticate/src",
+      "projectType": "library",
+      "prefix": "mep",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/authenticate/tsconfig.lib.json",
+            "project": "libs/authenticate/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "project": "libs/authenticate/ng-package.prod.json"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/authenticate/src/test.ts",
+            "tsConfig": "libs/authenticate/tsconfig.spec.json",
+            "karmaConfig": "libs/authenticate/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/authenticate/tsconfig.lib.json",
+              "libs/authenticate/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
     }
   },
   "cli": {
