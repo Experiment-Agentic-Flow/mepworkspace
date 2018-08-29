@@ -6,8 +6,11 @@
     "@angular/core": "^6.0.0-rc.0 || ^6.0.0"
   },
   "schematics": {
-        "@schematics/angular:component": {
-          "styleext": "scss"
-        }
-      }
+    "@schematics/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "dependencies": {
+    "bootstrap": "^4.1.3"
+  }
 }
