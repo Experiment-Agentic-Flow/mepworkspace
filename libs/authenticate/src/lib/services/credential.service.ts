@@ -1,4 +1,5 @@
-import { Credentials, Product } from './../model/credentials.model';
+import { environment } from '../environments/environment';
+import {  Product } from './../model/credentials.model';
 import { ToastService } from './toast.service';
 import { Injectable } from '@angular/core';
 import { Observable, throwError, Subscription } from 'rxjs';
@@ -10,6 +11,7 @@ import * as fromApp from '../store/app.reducer';
 import * as fromUserActions from '../+state/user.actions';
 //import { environment } from '@env/environment';
 import { map, filter, switchMap, catchError } from 'rxjs/operators';
+ 
 @Injectable({
   providedIn: 'root'
 })
@@ -23,23 +25,23 @@ export class CredentialService {
    
 
   //TODO: put in environment file
-  private acccessUri = 'https://dev-services.trimbleplatform.ninja/authentications';//environment.authenicationURI;
+  private acccessUri = environment.authenicationURI;
 
-  public loginAuth(credentials: Credentials): Observable<Entity> {
-    return this.http.post<Entity>(this.acccessUri + '/authentication', credentials,
-      { headers: new HttpHeaders }).pipe(map(response => {
-        this.store.dispatch(new fromUserActions.SetToken(response));
-        this.toastService.success('User ' + credentials.username + ' is Authenticated');
-        return response;
-      })).pipe(
-        catchError(err => {
-          this.toastService.error('User ' + credentials.username + ' is not Authenticated');
-          console.log('headers eror:' + err);
-          return throwError(err);
-        }));
-  }
+  // public loginAuth(credentials: Credentials): Observable<Entity> {
+  //   return this.http.post<Entity>(this.acccessUri + '/authentication', credentials,
+  //     { headers: new HttpHeaders }).pipe(map(response => {
+  //       this.store.dispatch(new fromUserActions.SetToken(response));
+  //       this.toastService.success('User ' + credentials.username + ' is Authenticated');
+  //       return response;
+  //     })).pipe(
+  //       catchError(err => {
+  //         this.toastService.error('User ' + credentials.username + ' is not Authenticated');
+  //         console.log('headers eror:' + err);
+  //         return throwError(err);
+  //       }));
+  // }
 
-
+  // devnote: https://services.trimbleplatform.com/authentications/swagger/
   public loginAuthViaTpass(code: string, product: Product): any {
     return this.http.post<Entity>(this.acccessUri + '/authentication/' + code, product,
     { headers: new HttpHeaders }).pipe(map(response => {
@@ -74,7 +76,9 @@ export class CredentialService {
   }
 
   public logout() {
+    //this.toastService.info('User is Signing Out');
     this.store.dispatch(new fromUserActions.Logout());
+   
   }
 
 }
