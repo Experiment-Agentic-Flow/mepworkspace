@@ -16,6 +16,9 @@
     },
     "authenticate": {
       "tags": []
+    },
+    "estimate": {
+      "tags": []
     }
   }
 }
