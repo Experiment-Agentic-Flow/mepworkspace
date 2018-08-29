@@ -29,11 +29,10 @@ export class LoginComponent implements OnInit, OnDestroy {
   ngOnInit() {
      
     const tpassUrl = environment.tpassUrl;
-    //const redirectUrl = 'https://localhost:4200/login';
     const redirectUrl = environment.redirectUrl;
-     
     const clientIdQ  = environment.clientIdQ;
-    const clientId = environment.clientId;
+    const clientId = environment.consumerKey;
+    
     this.tpassUrl = tpassUrl+redirectUrl+clientIdQ+clientId;
     
     // devnote: this variable is returned from tpass

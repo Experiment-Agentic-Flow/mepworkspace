@@ -5,13 +5,18 @@ authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
 
 //tpaas
 tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
-//redirectUrl: 'https://localhost:4200/login',
-redirectUrl: 'https://localhost:44321/home/index',
+
+ 
+//tpass registered tpass honeycomb for local
+redirectUrl: 'http://localhost:4200/login',
 clientIdQ: '&client_id=',
-clientId:'X1Mmy6_NtqZf7bOCjIsaud15Ugga',
+
+//tpass registered honeycomb for local storage
+//clientId: 'BLmZfjGSUH0AEPp7SEU1z0vNgrQa',
 
 //product
-consumerKey: 'X1Mmy6_NtqZf7bOCjIsaud15Ugga',
-consumerSecret: 'M4vzhKA2KcGyO8_GC2KqCfh2DGIa' 
+//tpass registerd honeycomb for local
+consumerKey: 'BLmZfjGSUH0AEPp7SEU1z0vNgrQa',
+consumerSecret: 'FYdvdJfORFPMvxvefzsUDWtLZFQa'
  
 };
