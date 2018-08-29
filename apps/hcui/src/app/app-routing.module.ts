@@ -11,15 +11,9 @@ import { CommonModule } from '@angular/common';
  
 
 const appRoutes: Routes = [
-   { path: '', redirectTo: 'login', pathMatch: 'full' },
-   //{ path: 'byeworld', component: ByeworldComponent }
- // { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
-  { path: 'login/:id', component: LoginComponent },
-  { path: 'home/index', redirectTo: 'login' },
-  { path: 'home/index/:id', redirectTo: 'login/:id' },
-//  { path: '', redirectTo: 'login', pathMatch: 'full' },
-//   { path: 'login', component: LoginComponent }
+  { path: 'login/:code', component: LoginComponent },
   {
     path: 'byeworld',
     component: ByeworldComponent,
