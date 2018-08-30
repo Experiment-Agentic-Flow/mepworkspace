@@ -1,3 +1,28 @@
-<p>
-  create estimate works!
-</p>
+
+<form (submit)="onFormSubmit($event)">
+
+  <!-- <div class="col-md-6"> -->
+
+  <!-- </div> -->
+  <div class="col-container">
+
+    <div class="col" align="top">
+      <p>We'll guide you through the process of creating your first estimate, from takeoff to closeout. <br> <br>
+      First, we'll walk you through
+      defining which materials and items you'll be using. Then we'll upload your drawings and begin takeoff.</p>
+    </div>
+
+    <div class="col">
+      <!-- <img src="../../../assets/images/estimate.png"> -->
+      <img src="assets/images/estimate.png">
+      
+    </div>
+  </div>
+  <dx-form id="form" [formData]="estimateCreate" [showColonAfterLabel]="true">
+    <dxi-item itemType="group">
+      <!--devnote: likely some additional data to post, perhaps hidden fields, in this form-->
+      <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptions">
+      </dxi-item>
+    </dxi-item>
+  </dx-form>
+</form>
