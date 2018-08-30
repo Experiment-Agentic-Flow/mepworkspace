@@ -1,0 +1,22 @@
+<div class="container">
+  <div class="row">
+    <div class="col-xl-12">
+      <nav>
+        <!-- <div style="text-align: right" *ngIf="(authState | async).authenticated"> 
+            <a role="button" (click)="logout()">Sign out</a> {{(authState | async).token?.name}}    
+          
+        </div> -->
+          <div class="collapse navbar-collapse navbar-primary" id="collapsemenu">
+          <ul class="nav navbar-nav navbar-left">
+            <li>
+              <a class="nav-link" routerLink="/estimate" routerLinkActive="active">Estimates</a>
+            </li>
+            <li>
+              <a class="nav-link" routerLink="" routerLinkActive="active">Item Database</a>
+            </li>
+          </ul>
+          </div>   
+      </nav>
+    </div>
+  </div>
+</div>
