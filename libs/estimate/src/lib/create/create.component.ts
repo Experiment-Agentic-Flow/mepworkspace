@@ -8,10 +8,11 @@ import { EstimateCreateModel } from './create.model';
 })
 export class CreateComponent implements OnInit {
   estimateCreate: EstimateCreateModel;
+  popupVisible = false;
 
   buttonOptions: any = {
     text: 'Create your first estimate',
-    useSubmitBehavior: true,
+    useSubmitBehavior: false,
     width: '100%'
   };
   constructor() { }
@@ -19,4 +20,11 @@ export class CreateComponent implements OnInit {
   ngOnInit() {
   }
 
+  onFormSubmit() {
+    this.popupVisible = false;
+  }
+
+  onCreateEstimateClick(){
+    this.popupVisible = true;
+  }
 }
