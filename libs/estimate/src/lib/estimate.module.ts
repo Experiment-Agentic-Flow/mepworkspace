@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route, Routes } from '@angular/router';
 import { CreateComponent } from './create/create.component';
+import { DevExtremeModule } from 'devextreme-angular';
 // @NgModule({
 //   imports: [
 //     CommonModule,
@@ -34,7 +35,7 @@ export const estimateRoutes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, DevExtremeModule],
   declarations: [CreateComponent]
 })
 export class EstimateModule {}
