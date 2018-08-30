@@ -216,5 +216,10 @@
     },
     "defaultCollection": "@nrwl/schematics"
   },
-  "defaultProject": "hcui"
+  "defaultProject": "hcui",
+  "schematics": {
+    "@schematics/angular:component": {
+      "styleext": "scss"
+    }
+  }
 }
