@@ -15,7 +15,9 @@ export class EstimatenavComponent implements OnInit {
   }, {
     text: "Create Job", link: "/estimate/job"
   }];
-
+  // default landing tab, the blank skate/helper page will not be the landing page
+  // per drew: If they have a project skip this tab. 
+  // The absence of projects would trigger showing this tab.
   this.router.navigate(["/estimate/create"]);
   }
 

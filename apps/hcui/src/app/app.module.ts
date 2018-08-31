@@ -11,9 +11,9 @@ import { ByeworldComponent } from './byeworld/byeworld.component';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { AuthgardService } from '@hcworkspace/authenticate';
 import { EstimateModule, estimateRoutes } from '@hcworkspace/estimate';
+import { PresentationModule, presentationRoutes } from '@hcworkspace/presentation';
 import { StoreModule, ActionReducerMap, ActionReducer, MetaReducer  } from '@ngrx/store';
 import { localStorageSync } from 'ngrx-store-localstorage';
-//import { reducers, AppState } from '@hcworkspace/authenticate';
 import { reducers, AppState } from '@hcworkspace/authenticate';
 import { environment } from '../environments/environment';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -46,7 +46,13 @@ const appRoutes: Routes = [
   //   component: ByeworldComponent,
   //   canActivate: [AuthgardService]
   // },
-   { path: 'estimate', children: estimateRoutes,  canActivate: [AuthgardService]}  
+   { path: 'estimate', children: estimateRoutes,  canActivate: [AuthgardService]}, 
+   { path: 'presentation', children: presentationRoutes,  canActivate: [AuthgardService]}, 
+  //  {
+  //     path: 'presentation',
+  //     loadChildren: '@hcworkspace/presentation#PresentationModule',
+  //     canActivate: [AuthgardService]
+  //   } 
     //{ path: 'estimate', component: EstimatenavComponent,  canActivate: [AuthgardService]},
     // { path: 'job', children: estimateRoutes,  canActivate: [AuthgardService]}    
   // {
@@ -65,6 +71,7 @@ const appRoutes: Routes = [
     RouterModule.forRoot(appRoutes, { initialNavigation: 'enabled', enableTracing: true }, ),
     AuthenticateModule,
     EstimateModule,
+    PresentationModule,
     StoreModule.forRoot (reducers,
       {metaReducers}),
       StoreRouterConnectingModule,
