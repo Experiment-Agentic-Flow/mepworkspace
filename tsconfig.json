@@ -24,6 +24,9 @@
       ],
       "jszip": [
         "node_modules/jszip/dist/jszip.min.js"
+      ],
+      "@hcworkspace/presentation": [
+        "libs/presentation/src/index.ts"
       ]
     }
   },

@@ -19,6 +19,7 @@
   </div>
 </div>
   -->
-  
-  <dx-menu [items]="menuData" (onItemClick)="onClick($event)"></dx-menu>
- 
+  <div class="options">
+  <dx-menu #hcMenu  [items]="menuData" (onItemClick)="onClick($event)" [hoverStateEnabled]="true"
+  [focusStateEnabled]="true"></dx-menu>
+</div>
