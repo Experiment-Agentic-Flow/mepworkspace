@@ -1,1 +1,9 @@
 /* You can add global styles to this file, and also import other style files */
+.dx-menu-item-selected {
+    background-color: #ab2424;
+    color: #333;
+}
+
+.dx-menu-item.dx-state-focused {
+    background-color: #ab2424;
+}
