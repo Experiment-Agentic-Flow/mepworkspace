@@ -21,7 +21,7 @@
       ],
       "@hcworkspace/estimate": [
         "libs/estimate/src/index.ts"
-      ]
+      ] 
     }
   },
   "exclude": [
