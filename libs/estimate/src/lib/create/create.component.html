@@ -21,14 +21,28 @@
   <dx-button text="Create your first estimate" (onClick)="onCreateEstimateClick()"></dx-button>
 </div>
 
-<dx-popup [width]="600" [height]="250" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+<dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
   [(visible)]="popupVisible">
   <div *dxTemplate="let data of 'content'">
     <form (submit)="onFormSubmit($event)">
         <dx-form [formData]="createEstimateFormValues">
-        <!-- TODO: create the form fields -->
-        <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptions">
+          <dxi-item dataField="estimateid"  helpText="ID number for job (optional)"
+          [label]="{text: 'Estimate ID'}">
         </dxi-item>
+        <dxi-item dataField="estimatatorname" 
+        [label]="{text: 'Estimator name'}">
+           <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>    
+      </dxi-item>
+      <dxi-item dataField="estimatatebegindate"  editorType="dxCalendar"
+      [label]="{text: 'Bill date & time'}">
+         <dxi-validation-rule type="required" message="Bill date and time is required"></dxi-validation-rule>    
+    </dxi-item>
+    <dxi-item dataField="estimateuom"  editorType="dxRadioGroup" [editorOptions]="{ items: uoms, value:'Imperial (feet, inches)'}" 
+      [label]="{text: 'Units'}">
+         <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>    
+    </dxi-item>
+        <!-- <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptionsCancel"></dxi-item> -->
+        <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptionsCreate"></dxi-item>
       </dx-form>  
     </form>
   </div>
