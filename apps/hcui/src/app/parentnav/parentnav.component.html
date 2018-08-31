@@ -1,11 +1,9 @@
-<div class="container">
+<!-- the angular way to do this -->
+<!-- <div class="container">
   <div class="row">
     <div class="col-xl-12">
       <nav>
-        <!-- <div style="text-align: right" *ngIf="(authState | async).authenticated"> 
-            <a role="button" (click)="logout()">Sign out</a> {{(authState | async).token?.name}}    
-          
-        </div> -->
+      
           <div class="collapse navbar-collapse navbar-primary" id="collapsemenu">
           <ul class="nav navbar-nav navbar-left">
             <li>
@@ -20,3 +18,7 @@
     </div>
   </div>
 </div>
+  -->
+  
+  <dx-menu [items]="menuData" (onItemClick)="onClick($event)"></dx-menu>
+ 
