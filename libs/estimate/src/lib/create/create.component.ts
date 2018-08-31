@@ -9,11 +9,18 @@ import { EstimateCreateModel } from './create.model';
 export class CreateComponent implements OnInit {
   estimateCreate: EstimateCreateModel;
   popupVisible = false;
-
-  buttonOptions: any = {
-    text: 'Create your first estimate',
-    useSubmitBehavior: false,
+  // TO DO, retrieve from service
+  uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
+  buttonOptionsCreate: any = {
+    text: 'Create',
+    useSubmitBehavior: true,
     width: '100%'
+  };
+
+  buttonOptionsCancel: any = {
+    text: 'Cancel',
+    useSubmitBehavior: false,
+    width: '50%'
   };
   constructor() { }
 
