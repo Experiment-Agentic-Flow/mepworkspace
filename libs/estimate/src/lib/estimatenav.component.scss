@@ -28,7 +28,12 @@
 //     text-decoration: none;
 // }
 
-.dx-menu-item.dx-state-focused {
-    background-color: rgb(196, 194, 194)
+.dx-menu-item-selected {
+    background-color: #ab2424;
+    color: #333;
+}
+.dx-menu-item-selected.dx-state-focused {
+    background-color: rgba(51, 122, 183, 0.7);
+    color: #fff;
 }
  
