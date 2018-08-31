@@ -11,8 +11,8 @@ import { Routes, RouterModule } from '@angular/router';
 export const estimateRoutes: Routes = [
   {
     path: '', component: EstimatenavComponent, children: [
-      {path: 'create', component: CreateComponent},
-      {path: 'job', component: JobComponent},
+      {path: 'create', component: CreateComponent,  canActivate: [AuthgardService]},
+      {path: 'job', component: JobComponent,  canActivate: [AuthgardService]},
     //   {path: 'book-number', component: BookNumberComponent},
     //   {path: 'cd-number', component: CdNumberComponent},
     //   {path: 'dvd-number', component: DvdNumberComponent},
