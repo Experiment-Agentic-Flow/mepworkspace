@@ -41,12 +41,12 @@ const appRoutes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'login/:code', component: LoginComponent },
-  {
-    path: 'byeworld',
-    component: ByeworldComponent,
-    canActivate: [AuthgardService]
-  },
-  { path: 'estimate', children: estimateRoutes,  canActivate: [AuthgardService]}  
+  // {
+  //   path: 'byeworld',
+  //   component: ByeworldComponent,
+  //   canActivate: [AuthgardService]
+  // },
+   { path: 'estimate', children: estimateRoutes,  canActivate: [AuthgardService]}  
     //{ path: 'estimate', component: EstimatenavComponent,  canActivate: [AuthgardService]},
     // { path: 'job', children: estimateRoutes,  canActivate: [AuthgardService]}    
   // {
