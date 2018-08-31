@@ -28,7 +28,9 @@
   },
   "exclude": [
     "src/test.ts",
-    "**/*.spec.ts"
+    "**/*.spec.ts",
+    "node_modules",
+    "tmp"
   ],
   "paths": {
       "@nx-starter-kit/*": [
