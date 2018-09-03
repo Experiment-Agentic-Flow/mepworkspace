@@ -14,7 +14,7 @@ import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, EstimatesLoaded } from './estimates.actions';
 import {
   EstimatesState,
-  Entity,
+  Estimate,
   initialState,
   estimatesReducer
 } from './estimates.reducer';
@@ -29,7 +29,7 @@ describe('EstimatesFacade', () => {
   let createEstimates;
 
   beforeEach(() => {
-    createEstimates = (id: string, name = ''): Entity => ({
+    createEstimates = (id: string, name = ''): Estimate => ({
       id,
       name: name || `name-${id}`
     });

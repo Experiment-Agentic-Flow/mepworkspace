@@ -1,4 +1,4 @@
-import { Entity, EstimatesState } from './estimates.reducer';
+import { Estimate, EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 
 describe('Estimates Selectors', () => {
@@ -8,7 +8,7 @@ describe('Estimates Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createEstimates = (id: string, name = ''): Entity => ({
+    const createEstimates = (id: string, name = ''): Estimate => ({
       id,
       name: name || `name-${id}`
     });

@@ -16,7 +16,7 @@ import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.co
 import { DevExtremeModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
 import { FormsModule } from '@angular/forms';
-
+import { HttpClientModule } from '@angular/common/http';
 export const estimatesRoutes: Route[] = [
   
      {path: '', component: EstimatesComponent, canActivate: [AuthgardService]},
@@ -33,6 +33,7 @@ export const estimatesRoutes: Route[] = [
     FormsModule,
     CommonModule,
     RouterModule,
+    HttpClientModule,
     EffectsModule.forRoot([]),//without this, received console error: ngrx NullInjectorError: No provider for Actions!
     StoreModule.forFeature('estimates', estimatesReducer, {
       initialState: estimatesInitialState
