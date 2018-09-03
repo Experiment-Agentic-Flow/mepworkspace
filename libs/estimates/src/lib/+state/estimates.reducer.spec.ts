@@ -1,7 +1,7 @@
 import { EstimatesLoaded } from './estimates.actions';
 import {
   EstimatesState,
-  Entity,
+  Estimate,
   initialState,
   estimatesReducer
 } from './estimates.reducer';
@@ -11,7 +11,7 @@ describe('Estimates Reducer', () => {
   let createEstimates;
 
   beforeEach(() => {
-    createEstimates = (id: string, name = ''): Entity => ({
+    createEstimates = (id: string, name = ''): Estimate => ({
       id,
       name: name || `name-${id}`
     });

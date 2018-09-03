@@ -2,3 +2,8 @@
   view works!
 </p>
 
+<ul>
+    <li *ngFor="let estimate of estimates$ | async">
+      {{ estimate.isDeleted }} {{ estimate.name }} {{ estimate.systemOfMeasurement }}
+    </li>
+  </ul>

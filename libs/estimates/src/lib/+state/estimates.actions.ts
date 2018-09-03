@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Entity } from './estimates.reducer';
+import { Estimate } from './estimates.reducer';
 
 export enum EstimatesActionTypes {
   LoadEstimates = '[Estimates] Load Estimates',
@@ -18,7 +18,7 @@ export class EstimatesLoadError implements Action {
 
 export class EstimatesLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoaded;
-  constructor(public payload: Entity[]) {}
+  constructor(public payload: Estimate[]) {}
 }
 
 export type EstimatesAction =
