@@ -25,10 +25,10 @@ describe('Estimates Reducer', () => {
       ];
       const action = new EstimatesLoaded(estimatess);
       const result: EstimatesState = estimatesReducer(initialState, action);
-      const selId: string = getEstimatesId(result.list[1]);
+      const selId: string = getEstimatesId(result.estimateList[1]);
 
       expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
+      expect(result.estimateList.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
   });

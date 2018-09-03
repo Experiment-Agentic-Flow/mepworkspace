@@ -72,7 +72,7 @@ const appRoutes: Routes = [
     DevExtremeModule,
     NxModule.forRoot(),
     //RouterModule.forRoot(appRoutes, { initialNavigation: 'enabled', enableTracing: true }, ),
-    RouterModule.forRoot(appRoutes, { initialNavigation: 'enabled' , enableTracing: true }, ),
+    RouterModule.forRoot(appRoutes),
     //RouterModule.forRoot(appRoutes),
     AuthenticateModule,
     //EstimateModule,

@@ -8,7 +8,10 @@ import {
   LoadEstimates,
   EstimatesLoaded,
   EstimatesLoadError,
-  EstimatesActionTypes
+  EstimatesActionTypes,
+  CreateEstimate,
+  EstimateCreated,
+  EstimateCreateError
 } from './estimates.actions';
 import { RestEstimateService } from '../services/rest-estimate.service';
 
@@ -20,37 +23,9 @@ export class EstimatesEffects {
     {
       run: (action: LoadEstimates, state: EstimatesState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-
-     //   return this.http.get<Estimate[]>('http://localhost:49791/estimates/example/list').pipe{map};
         return this.restestimateService.getEstimates().pipe(map (data => {
           return new EstimatesLoaded(data);
         }));
-
-        // const est: Estimate[] = [{
-        //     id: '123',
-        //     name: "newMockJob1",
-        //     createdDate: new Date("1/1/2018"),
-        //     modifiedDate: new Date("3/22/2018"),
-        //     isDeleted: false,
-        //     systemOfMeasurement: "imperial",
-        //     projectId: "1",
-        //     estimateid: "1",
-        //     estimatatorname: "test",
-        //     estimatatebegindate: new Date("3/22/2018")
-        // },
-        // {
-        //   id: "345",
-        //   name: "newMockJob1",
-        //   createdDate: new Date("1/1/2018"),
-        //   modifiedDate: new Date("3/22/2018"),
-        //   isDeleted: false,
-        //   systemOfMeasurement: "imperial",
-        //   projectId: "1",
-        //   estimateid: "1",
-        //   estimatatorname: "test",
-        //   estimatatebegindate: new Date("3/22/2018")
-        // }]
-      //  return new EstimatesLoaded(est);
       },
 
       onError: (action: LoadEstimates, error) => {
@@ -59,6 +34,25 @@ export class EstimatesEffects {
       }
     }
   );
+
+  @Effect()
+  createEstimate$ = this.dataPersistence.fetch(
+    EstimatesActionTypes.CreateEstimate,
+    {
+      run: (action: CreateEstimate, state: EstimatesState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.restestimateService.createEstimate(action.payload).pipe(map (data => {
+          return new EstimateCreated(data);
+        }));
+      },
+
+      onError: (action: CreateEstimate, error) => {
+        console.error('Error', error);
+        return new EstimateCreateError(error);
+      }
+    }
+  );
+         
 
   constructor(
     private actions$: Actions,
