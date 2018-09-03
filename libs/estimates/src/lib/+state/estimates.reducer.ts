@@ -9,7 +9,7 @@ import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity {
+export interface Estimate {
   id: string; //uniqueid
   name: string;
   createdDate: Date;
@@ -23,7 +23,7 @@ export interface Entity {
 }
 
 export interface EstimatesState {
-  list: Entity[]; // list of Estimates; analogous to a sql normalized table
+  list: Estimate[]; // list of Estimates; analogous to a sql normalized table
   selectedId?: string | number; // which Estimates record has been selected
   loaded: boolean; // has the Estimates list been loaded
   error?: any; // last none error (if any)

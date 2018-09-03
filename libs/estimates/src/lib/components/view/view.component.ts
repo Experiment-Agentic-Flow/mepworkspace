@@ -1,4 +1,6 @@
+ 
 import { Component, OnInit } from '@angular/core';
+import { EstimatesFacade } from '../../+state/estimates.facade';
 
 @Component({
   selector: 'mep-view',
@@ -6,9 +8,11 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit {
-
-  constructor() { }
-
+  estimates$ = this.estimateService.allEstimates$;
+  constructor(private estimateService: EstimatesFacade) { 
+    this.estimateService.loadAll();
+  }
+  
   ngOnInit() {
   }
 
