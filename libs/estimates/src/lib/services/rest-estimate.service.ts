@@ -14,5 +14,8 @@ export class RestEstimateService {
     return this.httpClient.get<Estimate[]>('http://localhost:49791/estimates/example/listall');
   }
 
+  createEstimate(estimate: Estimate): Observable<Estimate> {
+   return this.httpClient.post<Estimate>('http://localhost:49791/estimates/example',estimate);
+  }
 
 }

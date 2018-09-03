@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 
 import { Store } from '@ngrx/store';
 
-import { EstimatesState } from './estimates.reducer';
+import { EstimatesState, Estimate } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates } from './estimates.actions';
+import { LoadEstimates, CreateEstimate } from './estimates.actions';
 
 @Injectable()
 export class EstimatesFacade {
@@ -16,5 +16,9 @@ export class EstimatesFacade {
 
   loadAll() {
     this.store.dispatch(new LoadEstimates());
+  }
+  
+  createEstimate(estimate: Estimate) {
+    this.store.dispatch(new CreateEstimate(estimate));
   }
 }

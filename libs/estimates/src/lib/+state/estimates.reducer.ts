@@ -23,14 +23,14 @@ export interface Estimate {
 }
 
 export interface EstimatesState {
-  list: Estimate[]; // list of Estimates; analogous to a sql normalized table
+  estimateList: Estimate[]; // list of Estimates; analogous to a sql normalized table
   selectedId?: string | number; // which Estimates record has been selected
   loaded: boolean; // has the Estimates list been loaded
   error?: any; // last none error (if any)
 }
 
 export const initialState: EstimatesState = {
-  list: [],
+  estimateList: [],
   loaded: false
 };
 
@@ -42,11 +42,26 @@ export function estimatesReducer(
     case EstimatesActionTypes.EstimatesLoaded: {
       state = {
         ...state,
-        list: action.payload,
-        loaded: true
-      };
-      break;
+        estimateList: action.payload,
+        loaded: true};
+        break;
+      }
+      case EstimatesActionTypes.EstimateCreated: {
+        state = {
+          ...state,
+         estimateList: [...state.estimateList, action.payload],
+         loaded: true
+        };
+        break;
+      }
+      // case EstimatesActionTypes.EstimateCreated: {
+      //   state = {
+      //     ...state,
+      //    estimateList: [...state.estimateList, action.payload],
+      //    loaded: true
+      //   };
+      //   break;
+      // }
     }
+    return state;
   }
-  return state;
-}
