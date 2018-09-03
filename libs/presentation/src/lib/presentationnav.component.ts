@@ -17,7 +17,7 @@ export class PresentationavComponent implements OnInit {
     text: "Manage Takeoff", link: "/presentation/view"
   }];
   // default landing tab
-  this.router.navigate(["/presentation/configure"]);
+  //this.router.navigate(["/presentation/configure"]);
   }
 
   onClick(e: any) {
