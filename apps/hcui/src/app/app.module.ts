@@ -18,6 +18,7 @@ import { reducers, AppState } from '@hcworkspace/authenticate';
 import { environment } from '../environments/environment';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { FormsModule } from '@angular/forms';
  
 
 
@@ -39,21 +40,20 @@ const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
  
 const appRoutes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent },
-  { path: 'login/:code', component: LoginComponent },
+  { path: 'login', component: LoginComponent},
+  { path: 'login/:code', component: LoginComponent},
   // {
   //   path: 'byeworld',
-  //   component: ByeworldComponent,
-  //   canActivate: [AuthgardService]
+  //   component: ByeworldComponent, 
   // },
-   { path: 'estimate', children: estimateRoutes,  canActivate: [AuthgardService]}, 
-   { path: 'presentation', children: presentationRoutes,  canActivate: [AuthgardService]}, 
+   { path: 'estimate', children: estimateRoutes, canActivate: [AuthgardService]}, 
+   { path: 'presentation', children: presentationRoutes, canActivate: [AuthgardService]}, 
   //  {
   //     path: 'presentation',
   //     loadChildren: '@hcworkspace/presentation#PresentationModule',
   //     canActivate: [AuthgardService]
   //   } 
-    //{ path: 'estimate', component: EstimatenavComponent,  canActivate: [AuthgardService]},
+  //{ path: 'estimate', component: EstimatenavComponent,  canActivate: [AuthgardService]},
     // { path: 'job', children: estimateRoutes,  canActivate: [AuthgardService]}    
   // {
   //   path: 'estimate',
@@ -64,16 +64,21 @@ const appRoutes: Routes = [
 @NgModule({
   declarations: [AppComponent, ByeworldComponent, ParentnavComponent],
   imports: [
+    FormsModule,
+    //ReactiveFormsModule,
     BrowserModule,
     HttpClientModule,
     DevExtremeModule,
     NxModule.forRoot(),
-    RouterModule.forRoot(appRoutes, { initialNavigation: 'enabled', enableTracing: true }, ),
+    //RouterModule.forRoot(appRoutes, { initialNavigation: 'enabled', enableTracing: true }, ),
+    RouterModule.forRoot(appRoutes, { initialNavigation: 'enabled' , enableTracing: true }, ),
+    //RouterModule.forRoot(appRoutes),
     AuthenticateModule,
     EstimateModule,
     PresentationModule,
     StoreModule.forRoot (reducers,
-      {metaReducers}),
+      {metaReducers}
+    ),
       StoreRouterConnectingModule,
     !environment.production ? StoreDevtoolsModule.instrument() : []
   ], exports: [

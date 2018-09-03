@@ -1,4 +1,4 @@
-<form (submit)="onFormSubmit($event)">
+<!-- <form (submit)="onFormSubmit($event)"> -->
   <div class="col-container">
 
     <div class="col" align="top">
@@ -12,24 +12,30 @@
       
     </div>
   </div>
-  <dx-form id="form" [formData]="estimateCreate" [showColonAfterLabel]="true">
+  <!-- <dx-form id="form" [formData]="estimateCreate" [showColonAfterLabel]="true">
     <dxi-item itemType="group">
     </dxi-item>
   </dx-form>
-</form>
+</form> -->
 <div style="text-align: center">
-  <dx-button text="Create your first estimate" (onClick)="onCreateEstimateClick()"></dx-button>
+     <dx-button text="Create your first estimate"  (onClick)="popupVisible = true"></dx-button>
+     
+    <!-- <dx-button text="Create your first estimate"  (onClick)=gosomewhere()></dx-button> -->
 </div>
 
 <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
   [(visible)]="popupVisible">
   <div *dxTemplate="let data of 'content'">
-    <form (submit)="onFormSubmit($event)">
-        <dx-form [formData]="createEstimateFormValues">
-          <dxi-item dataField="estimateid"  helpText="ID number for job (optional)"
+    <form (submit)="onFormSubmit($event)">  
+        <dx-form [formData]="estimtateCreateFormValues">
+            <dxi-item dataField="name"   
+            [label]="{text: 'Estimate Name'}">
+               <dxi-validation-rule type="required" message="Estimate name is required"></dxi-validation-rule>    
+          </dxi-item>
+          <dxi-item dataField="estimateid" helpText="ID number for job (optional)"
           [label]="{text: 'Estimate ID'}">
         </dxi-item>
-        <dxi-item dataField="estimatatorname" 
+        <dxi-item dataField="estimatatorname" [editorOptions]= "{value: user}"  
         [label]="{text: 'Estimator name'}">
            <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>    
       </dxi-item>
@@ -37,7 +43,7 @@
       [label]="{text: 'Bill date & time'}">
          <dxi-validation-rule type="required" message="Bill date and time is required"></dxi-validation-rule>    
     </dxi-item>
-    <dxi-item dataField="estimateuom"  editorType="dxRadioGroup" [editorOptions]="{ items: uoms, value:'Imperial (feet, inches)'}" 
+    <dxi-item dataField="systemOfMeasurement"  editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical', onValueChanged:valueChanged ,value:'Imperial (feet, inches)'}" 
       [label]="{text: 'Units'}">
          <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>    
     </dxi-item>
