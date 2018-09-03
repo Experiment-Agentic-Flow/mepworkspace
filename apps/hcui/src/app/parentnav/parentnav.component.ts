@@ -20,13 +20,6 @@ export class ParentnavComponent  implements OnInit {
   // }
  
   constructor(private router: Router) {
-  this.menuData = [{
-    text: "Estimates", link: "/estimate" 
-  }, {
-    //todo: wire this
-    text: "Item Database", link: "/presentation"
-  }];
-  
   }
   
   onClick(e: any) {
@@ -38,5 +31,10 @@ export class ParentnavComponent  implements OnInit {
   }
 
   ngOnInit() {
+    this.menuData = [{
+      text: "Estimates", link: "/estimate" 
+    }, {
+      text: "Item Database", link: "/presentation"
+    }];
   }
 }
