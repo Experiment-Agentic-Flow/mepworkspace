@@ -27,6 +27,9 @@
       ],
       "@hcworkspace/presentation": [
         "libs/presentation/src/index.ts"
+      ],
+      "@hcworkspace/estimates": [
+        "libs/estimates/src/index.ts"
       ]
     }
   },

@@ -1,0 +1,44 @@
+import { EstimatesLoaded } from './estimates.actions';
+import {
+  EstimatesState,
+  Entity,
+  initialState,
+  estimatesReducer
+} from './estimates.reducer';
+
+describe('Estimates Reducer', () => {
+  const getEstimatesId = it => it['id'];
+  let createEstimates;
+
+  beforeEach(() => {
+    createEstimates = (id: string, name = ''): Entity => ({
+      id,
+      name: name || `name-${id}`
+    });
+  });
+
+  describe('valid Estimates actions ', () => {
+    it('should return set the list of known Estimates', () => {
+      const estimatess = [
+        createEstimates('PRODUCT-AAA'),
+        createEstimates('PRODUCT-zzz')
+      ];
+      const action = new EstimatesLoaded(estimatess);
+      const result: EstimatesState = estimatesReducer(initialState, action);
+      const selId: string = getEstimatesId(result.list[1]);
+
+      expect(result.loaded).toBe(true);
+      expect(result.list.length).toBe(2);
+      expect(selId).toBe('PRODUCT-zzz');
+    });
+  });
+
+  describe('unknown action', () => {
+    it('should return the initial state', () => {
+      const action = {} as any;
+      const result = estimatesReducer(initialState, action);
+
+      expect(result).toBe(initialState);
+    });
+  });
+});
