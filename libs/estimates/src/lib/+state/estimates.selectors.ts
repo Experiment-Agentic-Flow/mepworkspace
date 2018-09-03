@@ -1,0 +1,41 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { EstimatesState } from './estimates.reducer';
+
+// Lookup the 'Estimates' feature state managed by NgRx
+const getEstimatesState = createFeatureSelector<EstimatesState>('estimates');
+
+const getLoaded = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => state.loaded
+);
+const getError = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => state.error
+);
+
+const getAllEstimates = createSelector(
+  getEstimatesState,
+  getLoaded,
+  (state: EstimatesState, isLoaded) => {
+    return isLoaded ? state.list : [];
+  }
+);
+const getSelectedId = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => state.selectedId
+);
+const getSelectedEstimates = createSelector(
+  getAllEstimates,
+  getSelectedId,
+  (estimates, id) => {
+    const result = estimates.find(it => it['id'] === id);
+    return result ? Object.assign({}, result) : undefined;
+  }
+);
+
+export const estimatesQuery = {
+  getLoaded,
+  getError,
+  getAllEstimates,
+  getSelectedEstimates
+};
