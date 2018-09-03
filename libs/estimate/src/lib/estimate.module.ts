@@ -14,6 +14,7 @@ import { JobsFacade } from './+state/jobs.facade';
 import { ViewComponent } from './view/view.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
 // export const estimateRoutes: Routes = [
 //   {
 //     path: '', component: EstimatenavComponent, children: [

@@ -29,9 +29,9 @@ export class EstimatenavComponent implements OnInit {
   ngOnInit() {
     this.menuData = 
     [{
-      text: "Create Estimate", link: "/estimate/create" }, 
-      { text: "Create Job", link: "/estimate/job"},
-      { text: "View Job", link: "/estimate/view"}
+      text: "Create Estimate", link: "/estimates" }, 
+      // { text: "Create Job", link: "/estimates/job"},
+      // { text: "View Job", link: "/estimatess/view"}
     ];
   }
 }
