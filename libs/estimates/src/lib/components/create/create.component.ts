@@ -37,17 +37,17 @@ export class CreateComponent implements OnInit {
   onFormSubmit($event) {
     this.popupVisible = false;
     //this.estimtateCreateFormValues.estimatatorname = this.user;
-     this.estimtateCreateFormValues.isDeleted = false;
-     const jobEntModel = this.estimtateCreateFormValues;
+     //this.estimtateCreateFormValues.isDeleted = false;
+     //const jobEntModel = this.estimtateCreateFormValues;
      //this.jobEnt.push(jobEntModel);
 
-    //this.jobService.loadSingle(jobEntModel);
+    this.jobService.createEstimate(this.estimtateCreateFormValues);
     // this.router.navigate(['/estimate/view']);
-    return false;
+  
     //this.router.navigate(['/view']);
-    //this.router.navigate(['/estimate/view']);
+    this.router.navigate(['estimates/view']);
     //this.router.navigate(['/byeworld']);
-    
+    return false;
   }
 
   viewEstimates(){
