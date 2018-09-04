@@ -11,11 +11,11 @@ export class RestEstimateService {
   constructor(private httpClient: HttpClient) { }
 
   getEstimates(): Observable<Estimate[]> {
-    return this.httpClient.get<Estimate[]>('http://localhost:49791/estimates/example/listall');
+    return this.httpClient.get<Estimate[]>('http://localhost:49791/estimates/estimate/list');
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-   return this.httpClient.post<Estimate>('http://localhost:49791/estimates/example',estimate);
+   return this.httpClient.post<Estimate>('http://localhost:49791/estimates/estimate',estimate);
   }
 
 }
