@@ -19,9 +19,6 @@
       "@hcworkspace/authenticate": [
         "libs/authenticate/src/index.ts"
       ],
-      "@hcworkspace/estimate": [
-        "libs/estimate/src/index.ts"
-      ],
       "jszip": [
         "node_modules/jszip/dist/jszip.min.js"
       ],

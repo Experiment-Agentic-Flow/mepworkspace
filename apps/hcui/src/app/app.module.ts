@@ -10,7 +10,6 @@ import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ByeworldComponent } from './byeworld/byeworld.component';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { AuthgardService } from '@hcworkspace/authenticate';
-//import { EstimateModule, estimateRoutes } from '@hcworkspace/estimate';
 import { PresentationModule, presentationRoutes } from '@hcworkspace/presentation';
 import { StoreModule, ActionReducerMap, ActionReducer, MetaReducer  } from '@ngrx/store';
 import { localStorageSync } from 'ngrx-store-localstorage';
@@ -21,11 +20,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { FormsModule } from '@angular/forms';
 import { EstimatesModule, estimatesRoutes } from '@hcworkspace/estimates';
 
-
-
-
-
- // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
+// Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
 // https://stackoverflow.com/questions/47581804/angular-ngrx-store-localstorage-dont-stored-data-after-reload
 // a middleware which should achieve what we are wanting:
@@ -43,39 +38,20 @@ const appRoutes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent},
   { path: 'login/:code', component: LoginComponent},
-  // {
-  //   path: 'byeworld',
-  //   component: ByeworldComponent, 
-  // },
-   { path: 'estimates', children: estimatesRoutes, canActivate: [AuthgardService]}, 
-   { path: 'presentation', children: presentationRoutes, canActivate: [AuthgardService]}, 
-  //  {
-  //     path: 'presentation',
-  //     loadChildren: '@hcworkspace/presentation#PresentationModule',
-  //     canActivate: [AuthgardService]
-  //   } 
-  //{ path: 'estimate', component: EstimatenavComponent,  canActivate: [AuthgardService]},
-    // { path: 'job', children: estimateRoutes,  canActivate: [AuthgardService]}    
-  // {
-  //   path: 'estimate',
-  //   loadChildren: '@hcworkspace/estimate#EstimateModule',
-  //   canActivate: [AuthgardService]
-  // },
+  { path: 'estimates', children: estimatesRoutes, canActivate: [AuthgardService]}, 
+  { path: 'presentation', children: presentationRoutes, canActivate: [AuthgardService]}, 
 ];
 @NgModule({
   declarations: [AppComponent, ByeworldComponent, ParentnavComponent],
   imports: [
     FormsModule,
-    //ReactiveFormsModule,
     BrowserModule,
     HttpClientModule,
     DevExtremeModule,
     NxModule.forRoot(),
     //RouterModule.forRoot(appRoutes, { initialNavigation: 'enabled', enableTracing: true }, ),
     RouterModule.forRoot(appRoutes),
-    //RouterModule.forRoot(appRoutes),
     AuthenticateModule,
-    //EstimateModule,
     EstimatesModule,
     PresentationModule,
     StoreModule.forRoot (reducers,
