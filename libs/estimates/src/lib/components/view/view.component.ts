@@ -19,15 +19,14 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     //so we don't overwrite
-    this.loadedSubscription = this.estimatesLoaded$.subscribe(x=>{
-      console.log("this.estimatesLoaded$:" +x ) 
+    this.loadedSubscription = this.estimatesLoaded$.subscribe(loaded=>{
+      console.log("this.estimatesLoaded$:" + loaded ) 
     });
-
-    // if (!this.estimatesLoaded$) {
-    //   this.estimateService.loadAll();
-    // }
   }
   ngOnDestroy(): void {
     this.loadedSubscription.unsubscribe(); 
+  }
+
+  selectEstimate(e) {
   }
 }
