@@ -1,0 +1,32 @@
+ 
+
+::ng-deep .dx-tile-content {
+    height: 100%;
+    padding: 0;
+    position: relative;
+}
+// ::ng-deep .dx-tile-content .image {
+//     height: 100%;
+//     width: 100%;
+//     background-position: center;
+//     background-size: cover;
+//     padding: 10px;
+//     display: block;
+// }
+::ng-deep .dx-tile {
+    border: 1px solid #999;
+}
+::ng-deep .dx-tile.dx-state-hover {
+    border-color: #EEE;
+}
+::ng-deep .dx-tile-content .name {
+    font-size: 18px;
+    font-weight: bold;
+    position: bottom;
+    background-color: gainsboro;
+    color: black;
+    opacity: 0.6;
+    padding: 40px;
+    left: 9px;
+    top: 9px;
+}
