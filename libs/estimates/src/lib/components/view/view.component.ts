@@ -1,8 +1,10 @@
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '../../+state/estimates.facade';
-import { Subscription } from 'rxjs';
-
+import { Subscription, Observable } from 'rxjs';
+import { AppState } from '@hcworkspace/authenticate';
+import * as fromActionReducer from '@hcworkspace/authenticate';
+import { Store } from '@ngrx/store';
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
@@ -13,7 +15,8 @@ export class ViewComponent implements OnInit, OnDestroy {
   estimates$ = this.estimateService.allEstimates$;
   estimatesLoaded$ = this.estimateService.loaded$;
   loadedSubscription: Subscription;
-  constructor(private estimateService: EstimatesFacade) {
+  authState: Observable<fromActionReducer.AppState>;
+  constructor(private estimateService: EstimatesFacade, private store: Store<fromActionReducer.AppState>) {
 
   }
 
