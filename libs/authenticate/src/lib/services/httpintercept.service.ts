@@ -30,10 +30,12 @@ export class HttpinterceptService implements HttpInterceptor {
                 // devnote: swicthmap allows us not to return an observable wrapped into a new observable; instead
                 // of wrapping the observable into a new returned observable,
                 // lets us simply use the return value which already is an observable
+
                     .switchMap((authState: fromUserReducers.UserState) => {
+                        //console.log(  'AuthorizationBearer ' + `${authState.token.accessToken}`)
                         const copiedRequest = request.clone({
                             setHeaders: {
-                                'Authorization': 'Bearer ' + `${authState.token}`
+                                'Authorization': 'Bearer ' + `${authState.token.accessToken}`
                             },
                         });
                         return next.handle(copiedRequest).pipe(

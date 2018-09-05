@@ -54,14 +54,7 @@ export function estimatesReducer(
         };
         break;
       }
-      // case EstimatesActionTypes.EstimateCreated: {
-      //   state = {
-      //     ...state,
-      //    estimateList: [...state.estimateList, action.payload],
-      //    loaded: true
-      //   };
-      //   break;
-      // }
+     
     }
     return state;
   }
