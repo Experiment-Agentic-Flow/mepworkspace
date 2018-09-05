@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit, OnDestroy {
-  
+  popupVisible = false;
   estimates$ = this.estimateService.allEstimates$;
   estimatesLoaded$ = this.estimateService.loaded$;
   loadedSubscription: Subscription;
