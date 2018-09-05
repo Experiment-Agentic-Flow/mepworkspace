@@ -1,6 +1,6 @@
-<p>
+<!-- <p>
   view works!
-</p>
+</p> -->
 
 <!-- <ul>
     <li *ngFor="let estimate of estimates$ | async">
@@ -8,32 +8,34 @@
     </li>
   </ul> -->
 
-  <div class="card">
-      <div class="card-body">
-          <!-- <div id="scrolledtabs">
-              <dx-tabs [dataSource]="longtabsTakeOffPad" [width]="300" [scrollByContent]="true" [showNavButtons]="true" [selectedIndex]="0"
-                  (onItemClick)="selectTab($event)"></dx-tabs>
-          </div> -->
-          <!-- <h6 class="card-subtitle mb-2 mt-2 text-muted">Select item to takeoff</h6> -->
-          <div class="col-sm-6">
-              <dx-tile-view #tileView [baseItemHeight]="100" [baseItemWidth]="200" width="100%" (onItemClick)="selectEstimate($event)" [itemMargin]="10"
-              direction="vertical">
-                  <dxi-item *ngFor="let estimate of estimates$ | async">
-                      <span id="targetElement">
-                          <!--devnote: had to assign item.name vs item.id to id here so automated testing has a constant value
+<div class="card">
+    <div class="card-body">
+        <div class="col-sm-6">
+            <dx-tile-view #tileView [baseItemHeight]="100" [baseItemWidth]="190" width="100%" (onItemClick)="popupVisible = true" [itemMargin]="10"
+                direction="vertical">
+                <dxi-item *ngFor="let estimate of estimates$ | async; let i=index">
+                    <span>
+                        <!--devnote: had to assign item.name vs item.id to id here so automated testing has a constant value
                           across testing environments-->
-                          <!-- <div class="image pointer" id="{{item.name}}" [style.background-image]="'url(' + item.image + ')'"></div> -->
-                          <div class="name pointer" id="{{estimate.name}}">{{ estimate.name }}</div>
-                      </span>
-                      <!-- <dx-tooltip target="#targetElement" showEvent="dxhoverstart" hideEvent="dxhoverend" class="text-nowrap" position="right">
+                        <div class="image pointer" id="{{estimate.id}}" [style.background-image]="assets/images/estimate.png"></div>
+                        <div class="name pointer" id="{{estimate.name}}" id="targetElement" tabIndex={{index}}>{{ estimate.name }}</div>
+                    </span>
+                    <!-- <dx-tooltip target="#targetElement" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
                           <div *dxTemplate="let data = data of 'content'">
-                              <p class="h6">
-                                  <span class="text-primary"> Category: </span>{{ estimate.name }}
-                                 
+                                  <span class="text-primary"> Category: </span>{{ estimate.estimateid }}          
                           </div>
                       </dx-tooltip> -->
-                  </dxi-item>
-              </dx-tile-view>
-          </div>
-      </div>
-  </div>
+                    <div style="text-align: right"
+                        <dx-button icon="upload" type="normal" id="dup-button{{i}}" type="success" hint="Duplicate"></dx-button>
+                        <dx-button icon="remove" id="remove-button{{i}}" type="danger" hint="Remove"></dx-button>
+                    </div>
+                </dxi-item>
+            </dx-tile-view>
+        </div>
+    </div>
+</div>
+
+<dx-popup [width]="600" [height]="600" [showTitle]="true" title="Drawings" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [(visible)]="popupVisible">
+    <p> Drawings</p>>
+</dx-popup>
