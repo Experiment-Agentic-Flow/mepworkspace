@@ -41,7 +41,7 @@ export const estimatesRoutes: Route[] = [
     EffectsModule.forFeature([EstimatesEffects]),
     DevExtremeModule
   ],
-  providers: [EstimatesFacade],
+  providers: [EstimatesFacade],// devnote: dependency injection to allow other libraires to consume it
   declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent]
 })
 export class EstimatesModule {}

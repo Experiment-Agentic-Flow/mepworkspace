@@ -1,3 +1,4 @@
+import { SetToken } from './../+state/user.actions';
 import { environment } from './../environments/environment';
 import { CredentialService } from './../services/credential.service';
 import { ToastService } from './../services/toast.service';
@@ -6,6 +7,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { Product} from '../model/credentials.model'
 import { Subscription } from 'rxjs';
 import * as fromActionReducer from '../+state/user.reducer'
+import * as fromUserActions from '../+state/user.actions';
 import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import * as fromApp from '../store/app.reducer';
@@ -27,7 +29,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     private store: Store<fromApp.AppState>, private route: ActivatedRoute) { }
 
   ngOnInit() {
-     
+    this.authState = this.store.select('auth');
     const tpassUrl = environment.tpassUrl;
     const redirectUrl = environment.redirectUrl;
     const clientIdQ  = environment.clientIdQ;
@@ -49,8 +51,11 @@ export class LoginComponent implements OnInit, OnDestroy {
       product.consumerSecret = environment.consumerSecret;
       product.redirectUrl = redirectUrl;
 
-      this.subscriptionAuthService = this.credentialService.loginAuthViaTpass(code, product).subscribe(data => { },
+      this.subscriptionAuthService = this.credentialService.loginAuthViaTpass(code, product).subscribe(data => { 
+        this.store.dispatch(new fromUserActions.SetToken(data));
+      },
         (errorResponse) => {
+        
           console.log(errorResponse);
         });
     }
