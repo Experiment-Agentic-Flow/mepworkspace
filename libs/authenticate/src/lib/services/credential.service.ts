@@ -45,7 +45,7 @@ export class CredentialService {
   public loginAuthViaTpass(code: string, product: Product): any {
     return this.http.post<Entity>(this.acccessUri + '/authentication/' + code, product,
     { headers: new HttpHeaders }).pipe(map(response => {
-      this.store.dispatch(new fromUserActions.SetToken(response));
+     // this.store.dispatch(new fromUserActions.SetToken(response));
       this.toastService.success('User is Authenticated');
       return response;
     })).pipe(
