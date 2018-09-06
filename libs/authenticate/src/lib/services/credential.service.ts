@@ -26,26 +26,10 @@ export class CredentialService {
 
   //TODO: put in environment file
   private acccessUri = environment.authenicationURI;
-
-  // public loginAuth(credentials: Credentials): Observable<Entity> {
-  //   return this.http.post<Entity>(this.acccessUri + '/authentication', credentials,
-  //     { headers: new HttpHeaders }).pipe(map(response => {
-  //       this.store.dispatch(new fromUserActions.SetToken(response));
-  //       this.toastService.success('User ' + credentials.username + ' is Authenticated');
-  //       return response;
-  //     })).pipe(
-  //       catchError(err => {
-  //         this.toastService.error('User ' + credentials.username + ' is not Authenticated');
-  //         console.log('headers eror:' + err);
-  //         return throwError(err);
-  //       }));
-  // }
-
   // devnote: https://services.trimbleplatform.com/authentications/swagger/
   public loginAuthViaTpass(code: string, product: Product): any {
     return this.http.post<Entity>(this.acccessUri + '/authentication/' + code, product,
     { headers: new HttpHeaders }).pipe(map(response => {
-     // this.store.dispatch(new fromUserActions.SetToken(response));
       this.toastService.success('User is Authenticated');
       return response;
     })).pipe(
