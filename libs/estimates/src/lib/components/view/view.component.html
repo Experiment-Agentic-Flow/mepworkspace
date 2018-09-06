@@ -14,11 +14,11 @@
             <dx-tile-view #tileView [baseItemHeight]="100" [baseItemWidth]="190" width="100%" (onItemClick)="popupVisible = true" [itemMargin]="10"
                 direction="vertical">
                 <dxi-item *ngFor="let estimate of estimates$ | async; let i=index">
-                    <!-- <span> -->
-                        <!--devnote: had to assign item.name vs item.id to id here so automated testing has a constant value
+                    <!-- <span id="targetElement"> -->
+                        <!--devnote: had to assign estimate.name vs estimate.id to id here so automated testing has a constant value
                           across testing environments-->
                         <div class="image pointer" id="{{estimate.id}}" [style.background-image]="assets/images/estimate.png"></div>
-                        <div class="name pointer" id="{{estimate.name}}" id="targetElement" tabIndex={{index}}>{{ estimate.name }}</div>
+                        <div class="name pointer" id="{{estimate.name}}"  tabIndex={{index}}>{{ estimate.name }}</div>
                     <!-- </span> -->
                     <!-- <dx-tooltip target="#targetElement" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
                           <div *dxTemplate="let data = data of 'content'">
