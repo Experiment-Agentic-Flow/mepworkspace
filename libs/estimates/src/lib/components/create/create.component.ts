@@ -32,6 +32,10 @@ export class CreateComponent implements OnInit {
   constructor(private jobService: EstimatesFacade, private router: Router, private store: Store<fromActionReducer.AppState>) { }
 
   ngOnInit() {
+    this.store.select('auth').subscribe(data=>{
+      this.user = data.token.name;
+    });
+    
   }
   valueChanged(event) {
     console.log('Radio Box Changed', event);

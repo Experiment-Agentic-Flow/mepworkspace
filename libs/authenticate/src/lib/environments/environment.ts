@@ -2,7 +2,7 @@ export const environment = {
     production: false,
 // auth
 authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
-
+//authenicationURI: 'http://localhost:57642/authentications',
 //tpaas
 tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
 //tpaas registered tpass honeycomb for local

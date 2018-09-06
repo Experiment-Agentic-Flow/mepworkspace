@@ -26,6 +26,7 @@ export interface UserState {
    //loaded: boolean; // has the User list been loaded
   // error?: any; // last none error (if any)
   token: Entity;
+  accessToken: string;
   authenticated: boolean;
 }
  
@@ -33,6 +34,7 @@ export interface UserState {
 export const initialState: UserState = {
   // list: [],
   // loaded: false
+  accessToken: null,
   token: null,
   authenticated: false
 };
@@ -63,7 +65,7 @@ export function userReducer(state = initialState, action: UserAction) {
       };
       case (UserActionTypes.SET_TOKEN):
       return {
-          ...state, token: action.payload, authenticated: true
+          ...state.token, token: action.payload, authenticated: true, accessToken: action.payload.accessToken
       };
       default:
       return state;
