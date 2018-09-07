@@ -35,18 +35,20 @@ export class HttpinterceptService implements HttpInterceptor {
             // lets us simply use the return value which already is an observable
 
             .switchMap((authState: fromUserReducers.UserState) => {
-
-                let headerValue = ''; // dev note..so it doesn't fail on login page
+                // devnote: have to dummy the header because mepvalidaton looks for a not null bearer
+                // token value regardless if the endpoint requires authorization
+                let headerValue = 'dummyToken'; 
                 // dev note..if logic here so we don't fail on login page where we don't yet have the accessToken
                 if (authState.authenticated) {
                     headerValue = 'Bearer ' + `${authState.token.accessToken}`;
                 }
+             
                 const copiedRequest = request.clone({
                     setHeaders: {
                         'Authorization': headerValue
                     },
                 });
-
+                 
                 return next.handle(copiedRequest).pipe(
                     catchError(err => {
                         if (err instanceof HttpErrorResponse && err.status === 0) {
