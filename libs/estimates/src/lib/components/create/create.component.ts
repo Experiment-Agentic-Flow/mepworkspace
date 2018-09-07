@@ -23,13 +23,13 @@ export class CreateComponent implements OnInit {
   uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
   uomChoice= 'Imperial (feet, inches)';
   user: string;
-  //public jobEnt: EstimateCreateModel[];
+
   buttonOptionsCreate: any = {
     text: 'Create',
     useSubmitBehavior: true,
     width: '100%'
   };
-  constructor(private jobService: EstimatesFacade, private router: Router, private store: Store<fromActionReducer.AppState>) { }
+  constructor(private estimateService: EstimatesFacade, private router: Router, private store: Store<fromActionReducer.AppState>) { }
 
   ngOnInit() {
     this.store.select('auth').subscribe(data=>{
@@ -44,17 +44,9 @@ export class CreateComponent implements OnInit {
 
   onFormSubmit($event) {
     this.popupVisible = false;
-    //this.estimtateCreateFormValues.estimatatorname = this.user;
-     //this.estimtateCreateFormValues.isDeleted = false;
-     //const jobEntModel = this.estimtateCreateFormValues;
-     //this.jobEnt.push(jobEntModel);
-
-    this.jobService.createEstimate(this.estimtateCreateFormValues);
-    // this.router.navigate(['/estimate/view']);
-  
-    //this.router.navigate(['/view']);
+    this.estimateService.createEstimate(this.estimtateCreateFormValues);
     this.router.navigate(['estimates/view']);
-    //this.router.navigate(['/byeworld']);
+     
     return false;
   }
 
