@@ -31,7 +31,8 @@ export interface EstimatesState {
 
 export const initialState: EstimatesState = {
   estimateList: [],
-  loaded: false
+  loaded: false, 
+  selectedId: null
 };
 
 export function estimatesReducer(
@@ -54,7 +55,15 @@ export function estimatesReducer(
         };
         break;
       }
-     
+      case EstimatesActionTypes.EstimateSelected: {
+        state = {
+          ...state,
+        // estimateList: [...state.estimateList, action.payload],
+         loaded: true,
+         selectedId: action.estimateId
+        };
+        break;
+      }
     }
     return state;
   }
