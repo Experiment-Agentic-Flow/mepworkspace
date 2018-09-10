@@ -2,8 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { map } from 'rxjs/operators'
+import { map, switchMap } from 'rxjs/operators'
 import { EstimatesState, Estimate } from './estimates.reducer';
+
 import {
   LoadEstimates,
   EstimatesLoaded,
@@ -11,7 +12,11 @@ import {
   EstimatesActionTypes,
   CreateEstimate,
   EstimateCreated,
-  EstimateCreateError
+  EstimateDelete,
+  EstimateDeleted,
+  EstimateCreateError,
+  EstimateDeleteError,
+  EstimateSelected
 } from './estimates.actions';
 import { RestEstimateService } from '../services/rest-estimate.service';
 
@@ -42,6 +47,7 @@ export class EstimatesEffects {
       run: (action: CreateEstimate, state: EstimatesState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restestimateService.createEstimate(action.payload).pipe(map (data => {
+  
           return new EstimateCreated(data);
         }));
       },
@@ -53,6 +59,29 @@ export class EstimatesEffects {
     }
   );
          
+
+  @Effect()
+  deleteEstimate$ = this.dataPersistence.fetch(
+    EstimatesActionTypes.EstimateDelete,
+    {
+      run: (action: EstimateDelete, state: EstimatesState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.restestimateService.deleteEstimate(action.estimateId).switchMap(res => [
+          new EstimateSelected(action.estimateId),
+          new EstimateDeleted(),
+          new LoadEstimates(),
+      ])
+      },
+
+      onError: (action: EstimateDelete, error) => {
+        console.error('Error', error);
+        return new EstimateDeleteError(error);
+      }
+    }
+  );
+
+   
+  
 
   constructor(
     private actions$: Actions,
