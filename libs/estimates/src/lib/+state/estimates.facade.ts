@@ -4,10 +4,11 @@ import { Store } from '@ngrx/store';
 
 import { EstimatesState, Estimate } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete } from './estimates.actions';
 
 @Injectable()
 export class EstimatesFacade {
+
   loaded$ = this.store.select(estimatesQuery.getLoaded);
   allEstimates$ = this.store.select(estimatesQuery.getAllEstimates);
   selectedEstimates$ = this.store.select(estimatesQuery.getSelectedEstimates);
@@ -24,5 +25,9 @@ export class EstimatesFacade {
 
   selectEstimate(estimate: string) {
     this.store.dispatch(new EstimateSelected(estimate));
+  }
+
+  deleteEstimate(selectedIndex: number, estSelId: string){
+    this.store.dispatch(new EstimateDelete(selectedIndex, estSelId))
   }
 }

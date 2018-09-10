@@ -1,8 +1,10 @@
+import { ToastModule } from './../../../toast/src/lib/toast.module';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
+
 import {
   initialState as estimatesInitialState,
   estimatesReducer
@@ -39,7 +41,8 @@ export const estimatesRoutes: Route[] = [
       initialState: estimatesInitialState
     }),
     EffectsModule.forFeature([EstimatesEffects]),
-    DevExtremeModule
+    DevExtremeModule,
+    ToastModule
   ],
   providers: [EstimatesFacade],// devnote: dependency injection to allow other libraires to consume it
   declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent]

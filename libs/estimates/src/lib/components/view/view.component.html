@@ -1,28 +1,24 @@
- 
-      
 <div class="card">
     <div class="card-body">
-        <div *ngIf="selectedIndex">
-                <!-- <h1> Test   {{(estimateState | async).estimateList.filter(x => x.id === selectedId)[0].name}} </h1>   -->
-                <h2> Estimate selected:    {{(estimateState | async).estimateList[selectedIndex].name}} </h2>  
-                <!-- <h2>Estimate selected:  {{estSel}}</h2> -->
-            </div>
+        <!-- <div *ngIf="selectedIndex !== -1">
+
+            <h2> Estimate selected: {{(estimateState | async).estimateList[selectedIndex].name}} </h2>
+
+        </div> -->
         <div class="col-sm-6">
             <dx-tile-view #tileView [baseItemHeight]="100" [baseItemWidth]="190" width="100%" (onItemClick)="selectEstimate($event)"
                 [itemMargin]="10" direction="vertical">
+
                 <dxi-item *ngFor="let estimate of estimates$ | async; let i=index">
-                    <!-- <span id="targetElement"> -->
+
                     <!--devnote: had to assign estimate.name vs estimate.id to id here so automated testing has a constant value
                           across testing environments-->
+
                     <div class="image pointer" id="{{estimate.id}}" [style.background-image]="assets/images/estimate.png"></div>
                     <div class="name pointer" id="{{estimate.name}}" tabIndex={{index}}>{{ estimate.name }}</div>
-                    <!-- </span> -->
-                    <!-- <dx-tooltip target="#targetElement" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
-                          <div *dxTemplate="let data = data of 'content'">
-                                  <span class="text-primary"> Category: </span>{{ estimate.estimateid }}          
-                          </div>
-                      </dx-tooltip> -->
+
                 </dxi-item>
+
             </dx-tile-view>
         </div>
     </div>
@@ -31,28 +27,23 @@
 <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Manage Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
     [(visible)]="popupVisible">
 
- 
-       
-  
     <div *dxTemplate="let data of 'content'" style="text-align: left">
-         
-                 
-                  <h2> Estimate selected:    {{(estimateState | async).estimateList[selectedIndex].name}} </h2>  
-             
-         <!-- <dx-button icon="upload" id="dup-button" type="success" hint="Copy Estimate" text="Copy Estimate" useSubmitBehavior="true"></dx-button>
-         <dx-button icon="remove" id="remove-button" type="danger" hint="Remove" text="Delete Estimate" (onClick)="buttonClicked()" useSubmitBehavior="true" ></dx-button>   -->
- 
-         <form (submit)="onFormSubmit($event)">
-                <dx-form [formData]="estimtateManageFormValues">
-                 
-                  <dxi-item dataField="manageAction" editorType="dxRadioGroup" [editorOptions]="{ items: manageEstimateOptions, layout:'vertical', onValueChanged:valueChanged ,value:'View Drawings'}"> 
-                  <!-- [label]="{text: 'Manage Estimate'}"> --> <dxo-label [visible]="false" ></dxo-label> 
-                  <dxi-validation-rule type="required" message="Manage Estimate is required"></dxi-validation-rule>
+           
+        <div *ngIf="deleted === false">
+            <h2> Estimate selected: {{(estimateState | async).estimateList[selectedIndex].name}} </h2>
+        </div>  
+        <form (submit)="onFormSubmit($event)">
+            <dx-form [formData]="estimtateManageFormValues">
+
+                <dxi-item dataField="manageAction" editorType="dxRadioGroup" [editorOptions]="{ items: manageEstimateOptions, layout:'vertical', onValueChanged:valueChanged ,value:'View Drawings'}">
+                    <!-- [label]="{text: 'Manage Estimate'}"> -->
+                    <dxo-label [visible]="false"></dxo-label>
+                    <dxi-validation-rule type="required" message="Manage Estimate is required"></dxi-validation-rule>
                 </dxi-item>
-                  <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptionsManageEstimate"></dxi-item>
-                 
-                </dx-form>
-              </form>
-            </div>
-             
+                <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptionsManageEstimate"></dxi-item>
+
+            </dx-form>
+        </form>
+    </div>
+
 </dx-popup>
