@@ -1,4 +1,4 @@
-import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
+import { EstimatesAction, EstimatesActionTypes, EstimateDelete } from './estimates.actions';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -24,15 +24,17 @@ export interface Estimate {
 
 export interface EstimatesState {
   estimateList: Estimate[]; // list of Estimates; analogous to a sql normalized table
-  selectedId?: string | number; // which Estimates record has been selected
+  selectedId?: string; // which Estimates record has been selected
   loaded: boolean; // has the Estimates list been loaded
-  error?: any; // last none error (if any)
+  error?: any; // last none error (if any) 
+  deletedEstimateIndex: number;
 }
 
 export const initialState: EstimatesState = {
   estimateList: [],
   loaded: false, 
-  selectedId: null
+  selectedId: null,
+  deletedEstimateIndex: -1,
 };
 
 export function estimatesReducer(
@@ -61,6 +63,18 @@ export function estimatesReducer(
         // estimateList: [...state.estimateList, action.payload],
          loaded: true,
          selectedId: action.estimateId
+        };
+        break;
+      }
+      case EstimatesActionTypes.EstimateDelete: {
+        const oldEstimates = [...state.estimateList];
+        oldEstimates.splice(state.deletedEstimateIndex, 1);
+        state = {
+          ...state,
+        estimateList: oldEstimates,
+        deletedEstimateIndex: -1,
+        loaded: true,
+        selectedId: action.estimateId
         };
         break;
       }
