@@ -7,9 +7,12 @@ export enum EstimatesActionTypes {
   EstimateCreated = '[Estimates] Estimate Created',
   EstimatesLoaded = '[Estimates] Estimates Loaded',
   EstimateSelected = '[Estimates] Estimate Selected',
+  EstimateDelete = '[Estimates] Estimate Delete',
+  EstimateDeleted = '[Estimates] Estimate Deleted',
   EstimatesLoadError = '[Estimates] Estimates Load Error',
   EstimateCreateError = '[Estimates] Estimate Create Error',
   EstimateSelectedError = '[Estimates] Estimate Select Error',
+  EstimateDeleteError = '[Estimates] Estimate Delete Error'
 }
 
 export class LoadEstimates implements Action {
@@ -30,6 +33,15 @@ export class EstimateSelected implements Action {
   readonly type = EstimatesActionTypes.EstimateSelected;
   constructor(public estimateId: string) {}
 }
+
+export class EstimateDelete implements Action {
+  readonly type = EstimatesActionTypes.EstimateDelete;
+  constructor(public selectedIndex: number, public estimateId: string) {}
+}
+ 
+export class EstimateDeleted implements Action {
+  readonly type = EstimatesActionTypes.EstimateDeleted; 
+}
 export class EstimatesLoadError implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoadError;
   constructor(public payload: any) {}
@@ -46,7 +58,12 @@ export class EstimatesLoaded implements Action {
 }
 
 export class EstimateSelectedError implements Action {
-  readonly type = EstimatesActionTypes.EstimateCreateError;
+  readonly type = EstimatesActionTypes.EstimateSelectedError;
+  constructor(public payload: any) {}
+}
+
+export class EstimateDeleteError implements Action {
+  readonly type = EstimatesActionTypes.EstimateDeleteError;
   constructor(public payload: any) {}
 }
 
@@ -55,6 +72,8 @@ export type EstimatesAction =
   | CreateEstimate
   | EstimateCreated
   | EstimateSelected
+  | EstimateDelete
+  | EstimateDeleted
   | EstimatesLoaded
   | EstimatesLoadError
   | EstimateCreateError
@@ -65,6 +84,8 @@ export const fromEstimatesActions = {
   CreateEstimate,
   EstimateCreated,
   EstimateSelected,
+  EstimateDelete,
+  EstimateDeleted,
   EstimatesLoaded,
   EstimatesLoadError,
   EstimateCreateError,
