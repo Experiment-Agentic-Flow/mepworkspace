@@ -247,6 +247,46 @@
           }
         }
       }
+    },
+    "toast": {
+      "root": "libs/toast",
+      "sourceRoot": "libs/toast/src",
+      "projectType": "library",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/toast/tsconfig.lib.json",
+            "project": "libs/toast/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "project": "libs/toast/ng-package.prod.json"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/toast/src/test.ts",
+            "tsConfig": "libs/toast/tsconfig.spec.json",
+            "karmaConfig": "libs/toast/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/toast/tsconfig.lib.json",
+              "libs/toast/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
     }
   },
   "cli": {
