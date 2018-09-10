@@ -1,6 +1,6 @@
+import { ToastService } from '@hcworkspace/toast';
 import { AppState } from '@hcworkspace/authenticate';
 import * as fromActionReducer from '@hcworkspace/authenticate';
- 
 import { Component, OnInit } from '@angular/core';
 //import { EstimatesFacade, Entity } from '../..'
 import { Router } from '@angular/router';
@@ -29,7 +29,8 @@ export class CreateComponent implements OnInit {
     useSubmitBehavior: true,
     width: '100%'
   };
-  constructor(private estimateService: EstimatesFacade, private router: Router, private store: Store<fromActionReducer.AppState>) { }
+  constructor(private estimateService: EstimatesFacade, private router: Router, private store: Store<fromActionReducer.AppState>,
+  private toastService: ToastService) { }
 
   ngOnInit() {
     this.store.select('auth').subscribe(data=>{
@@ -39,12 +40,12 @@ export class CreateComponent implements OnInit {
   }
   valueChanged(event) {
     console.log('Radio Box Changed', event);
-   // this.uomChoice = event.
     }
 
   onFormSubmit($event) {
     this.popupVisible = false;
     this.estimateService.createEstimate(this.estimtateCreateFormValues);
+    this.toastService.success('Estimate created');
     this.router.navigate(['estimates/view']);
      
     return false;
