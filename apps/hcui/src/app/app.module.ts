@@ -19,6 +19,7 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { FormsModule } from '@angular/forms';
 import { EstimatesModule, estimatesRoutes } from '@hcworkspace/estimates';
+import { AccountModule, accountRoutes } from '@hcworkspace/account';
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -39,6 +40,7 @@ const appRoutes: Routes = [
   { path: 'login', component: LoginComponent},
   { path: 'login/:code', component: LoginComponent},
   { path: 'estimates', children: estimatesRoutes, canActivate: [AuthgardService]}, 
+  { path: 'account', children: accountRoutes, canActivate: [AuthgardService]}, 
   { path: 'presentation', children: presentationRoutes, canActivate: [AuthgardService]}, 
 ];
 @NgModule({
@@ -53,6 +55,7 @@ const appRoutes: Routes = [
     RouterModule.forRoot(appRoutes),
     AuthenticateModule,
     EstimatesModule,
+    AccountModule,
     PresentationModule,
     StoreModule.forRoot (reducers,
       {metaReducers}
