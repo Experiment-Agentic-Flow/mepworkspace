@@ -1,4 +1,4 @@
-import { ToastService } from './toast.service';
+import { ToastService } from '@hcworkspace/toast';
 import { Injectable } from '@angular/core';
 import { CreateComponentOptions } from '@angular/core/src/render3/component';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';

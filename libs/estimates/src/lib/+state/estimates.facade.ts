@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
-
 import { Store } from '@ngrx/store';
-
 import { EstimatesState, Estimate } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete } from './estimates.actions';
