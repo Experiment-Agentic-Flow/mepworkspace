@@ -28,13 +28,9 @@ export class ViewComponent implements OnInit, OnDestroy {
   loadedSubscription: Subscription;
   selectedSubscription: Subscription;
   authState: Observable<fromActionReducer.AppState>;
-  estimateState: Observable<fromActionReducer.AppState>;
   selectedEstimate: Estimate;
   selectedIndex: number;
   deleted: boolean;
-  @ViewChild(DxTileViewComponent) tileView: DxTileViewComponent;
-  // estimtateDeleteFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatatorname: '', 
-  // estimatatebegindate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date() };
   estimtateManageFormValues: ManageEstimate = { manageAction: 'View Drawings' };
   manageEstimateOptions: string[] = ['View Drawings', 'Copy Estimate', 'Delete Estimate',];
   constructor(private estimateService: EstimatesFacade, private store: Store<fromActionReducer.AppState>,
@@ -51,7 +47,6 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
   
-    this.estimateState = this.store.select('estimates');
     //so we don't overwrite or loaded estimates
     this.loadedSubscription = this.estimatesLoaded$.subscribe(loaded => {
       console.log("this.estimatesLoaded$:" + loaded)
@@ -89,8 +84,6 @@ export class ViewComponent implements OnInit, OnDestroy {
       this.onDelete(this.selectedIndex, this.estSelId);
       this.deleted = true;
       this.toastService.success('Estimate Deleted');
-      this.tileView.instance.repaint();
-      this.router.navigate(['estimates/view']);
     }
     else if (formVals.manageAction === 'Copy Estimate') {
       //TODO: wire this but we need drawing library turned up in this to happen
@@ -107,8 +100,6 @@ export class ViewComponent implements OnInit, OnDestroy {
   onDelete(selectedIndex, estSelId) {
     this.estimateService.deleteEstimate(selectedIndex, estSelId);
   }
-
-
 
   ngOnDestroy(): void {
     if (this.loadedSubscription) {
