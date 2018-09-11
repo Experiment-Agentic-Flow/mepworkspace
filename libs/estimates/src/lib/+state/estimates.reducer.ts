@@ -73,8 +73,8 @@ export function estimatesReducer(
           ...state,
         estimateList: oldEstimates,
         deletedEstimateIndex: -1,
-        loaded: true,
-        selectedId: action.estimateId
+        loaded: false,
+        selectedId: null  
         };
         break;
       }
