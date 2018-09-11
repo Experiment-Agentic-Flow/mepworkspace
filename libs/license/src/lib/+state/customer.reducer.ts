@@ -1,0 +1,41 @@
+import { CustomerAction, CustomerActionTypes } from './customer.actions';
+
+/**
+ * Interface for the 'Customer' data used in
+ *  - CustomerState, and
+ *  - customerReducer
+ *
+ *  Note: replace if already defined in another module
+ */
+
+/* tslint:disable:no-empty-interface */
+export interface Entity {}
+
+export interface CustomerState {
+  list: Entity[]; // list of Customer; analogous to a sql normalized table
+  selectedId?: string | number; // which Customer record has been selected
+  loaded: boolean; // has the Customer list been loaded
+  error?: any; // last none error (if any)
+}
+
+export const initialState: CustomerState = {
+  list: [],
+  loaded: false
+};
+
+export function customerReducer(
+  state: CustomerState = initialState,
+  action: CustomerAction
+): CustomerState {
+  switch (action.type) {
+    case CustomerActionTypes.CustomerLoaded: {
+      state = {
+        ...state,
+        list: action.payload,
+        loaded: true
+      };
+      break;
+    }
+  }
+  return state;
+}
