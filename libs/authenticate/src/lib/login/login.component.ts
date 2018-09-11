@@ -1,7 +1,7 @@
 import { SetToken } from './../+state/user.actions';
 import { environment } from './../environments/environment';
 import { CredentialService } from './../services/credential.service';
-import { ToastService } from './../services/toast.service';
+import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Product } from '../model/credentials.model'
@@ -27,7 +27,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   constructor(private credentialService: CredentialService,
     private toastService: ToastService, private router: Router,
     private store: Store<fromApp.AppState>, private route: ActivatedRoute) { }
-  authenticated: boolean;
+    authenticated: boolean;
   ngOnInit() {
     this.authState = this.store.select('auth');
     const tpassUrl = environment.tpassUrl;
@@ -60,10 +60,10 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.subscriptionAuthService = this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
             this.store.dispatch(new fromUserActions.SetToken(tpaasdata));
           },
-          (errorResponse) => {
+            (errorResponse) => {
 
-            console.log(errorResponse);
-          });
+              console.log(errorResponse);
+            });
         }
       }
 

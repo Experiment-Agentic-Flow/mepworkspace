@@ -30,6 +30,12 @@
       ],
       "@hcworkspace/toast": [
         "libs/toast/src/index.ts"
+      ],
+      "@hcworkspace/account": [
+        "libs/account/src/index.ts"
+      ],
+      "@hcworkspace/license": [
+        "libs/license/src/index.ts"
       ]
     }
   },
