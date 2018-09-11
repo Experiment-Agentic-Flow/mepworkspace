@@ -30,7 +30,7 @@
     <div *dxTemplate="let data of 'content'" style="text-align: left">
            
         <div *ngIf="deleted === false">
-            <h2> Estimate selected: {{(estimateState | async).estimateList[selectedIndex].name}} </h2>
+            <h2> Estimate selected: {{(selectedEstimates$ | async).name}} </h2>
         </div>  
         <form (submit)="onFormSubmit($event)">
             <dx-form [formData]="estimtateManageFormValues">

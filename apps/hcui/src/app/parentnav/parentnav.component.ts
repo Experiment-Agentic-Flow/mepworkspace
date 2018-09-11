@@ -6,7 +6,7 @@ import { DxMenuComponent } from 'devextreme-angular';
   templateUrl: './parentnav.component.html',
   styleUrls: ['./parentnav.component.scss']
 })
-export class ParentnavComponent  implements OnInit {
+export class ParentnavComponent implements OnInit {
   //@ViewChild(DxMenuComponent) hcMenuInstance: DxMenuComponent;
   menuData: any[];
   menuOptions: any[];
@@ -18,10 +18,10 @@ export class ParentnavComponent  implements OnInit {
   //   e.itemElement.style.backgroundColor = "blue";
   //  // this.router.navigate([e.itemData.link]);
   // }
- 
+
   constructor(private router: Router) {
   }
-  
+
   onClick(e: any) {
     e.itemElement.selected = true;
     //const item = e.itemData;
@@ -32,9 +32,11 @@ export class ParentnavComponent  implements OnInit {
 
   ngOnInit() {
     this.menuData = [{
-      text: "Estimates", link: "/estimates" 
+      text: "Estimate", link: "/estimates"
     }, {
-      text: "Item Database", link: "/presentation"
+      text: "Item", link: "/presentation"
+    }, {
+      text: "Account", link: "/account"
     }];
   }
 }
