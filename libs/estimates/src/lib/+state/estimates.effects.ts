@@ -67,7 +67,7 @@ export class EstimatesEffects {
       run: (action: EstimateDelete, state: EstimatesState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restestimateService.deleteEstimate(action.estimateId).switchMap(res => [
-          new EstimateSelected(action.estimateId),
+          //new EstimateSelected(action.estimateId),
           new EstimateDeleted(),
           new LoadEstimates(),
       ])

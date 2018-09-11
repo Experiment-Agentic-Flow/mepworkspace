@@ -1,6 +1,6 @@
 import { environment } from '../environments/environment';
-import {  Product } from './../model/credentials.model';
-import { ToastService } from './toast.service';
+import { Product } from './../model/credentials.model';
+import { ToastService} from '@hcworkspace/toast'
 import { Injectable } from '@angular/core';
 import { Observable, throwError, Subscription } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -30,12 +30,13 @@ export class CredentialService {
   public loginAuthViaTpass(code: string, product: Product): any {
     return this.http.post<Entity>(this.acccessUri + '/authentication/' + code, product,
     { headers: new HttpHeaders }).pipe(map(response => {
+
       this.toastService.success('User is Authenticated');
       return response;
     })).pipe(
       catchError(err => {
         this.toastService.error('User is not Authenticated');
-        console.log('headers eror:' + err);
+        console.log('headers error:' + err);
         return throwError(err);
       }));
   }
@@ -60,8 +61,9 @@ export class CredentialService {
   }
 
   public logout() {
-    //this.toastService.info('User is Signing Out');
+ 
     this.store.dispatch(new fromUserActions.Logout());
+    //this.toastService.success('User is Logged Out');
    
   }
 
