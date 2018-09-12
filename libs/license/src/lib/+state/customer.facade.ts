@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { CustomerState } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
-import { LoadCustomer } from './customer.actions';
+import { LoadCustomer, CustomerSelected } from './customer.actions';
 
 @Injectable()
 export class CustomerFacade {
@@ -16,5 +16,9 @@ export class CustomerFacade {
 
   loadAll() {
     this.store.dispatch(new LoadCustomer());
+  }
+
+  selectCustomer(customer: string) {
+    this.store.dispatch(new CustomerSelected(customer));
   }
 }

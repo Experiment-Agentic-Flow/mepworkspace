@@ -4,7 +4,9 @@ import { Customer } from './customer.reducer';
 export enum CustomerActionTypes {
   LoadCustomer = '[Customer] Load Customer',
   CustomerLoaded = '[Customer] Customer Loaded',
-  CustomerLoadError = '[Customer] Customer Load Error'
+  CustomerLoadError = '[Customer] Customer Load Error',
+  CustomerSelected = '[Customer] Customer Selected',
+  CustomerSelectedError = '[Customer] Customer Select Error',
 }
 
 export class LoadCustomer implements Action {
@@ -16,15 +18,27 @@ export class CustomerLoadError implements Action {
   constructor(public payload: any) {}
 }
 
+export class CustomerSelected implements Action {
+  readonly type = CustomerActionTypes.CustomerSelected;
+  constructor(public customerId: string) {}
+}
+
+
+export class CustomerSelectedError implements Action {
+  readonly type = CustomerActionTypes.CustomerSelectedError;
+  constructor(public payload: any) {}
+}
 export class CustomerLoaded implements Action {
   readonly type = CustomerActionTypes.CustomerLoaded;
   constructor(public payload: Customer[]) {}
 }
 
-export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError;
+export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError | CustomerSelected | CustomerSelectedError;
 
 export const fromCustomerActions = {
   LoadCustomer,
   CustomerLoaded,
-  CustomerLoadError
+  CustomerLoadError,
+  CustomerSelected,
+  CustomerSelectedError
 };
