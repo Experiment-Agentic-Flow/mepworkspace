@@ -1,3 +1,5 @@
+import { Customer } from '@hcworkspace/license';
+import { CustomerFacade } from '@hcworkspace/license';
 import { SetToken } from './../+state/user.actions';
 import { environment } from './../environments/environment';
 import { CredentialService } from './../services/credential.service';
@@ -11,6 +13,9 @@ import * as fromUserActions from '../+state/user.actions';
 import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import * as fromApp from '../store/app.reducer';
+ 
+import { CustomerViewModel } from './customerView.model';
+import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-login',
@@ -18,25 +23,43 @@ import * as fromApp from '../store/app.reducer';
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit, OnDestroy {
-
+  
+  customers: Array<CustomerViewModel>;
   errorMessage: string;
   subscriptionAuthService: Subscription;
   authState: Observable<fromActionReducer.UserState>;
   tpassUrl: string;
-
+  customers$ = this.customerService.allCustomer$;
+  defaultCust: string;
+  
   constructor(private credentialService: CredentialService,
     private toastService: ToastService, private router: Router,
-    private store: Store<fromApp.AppState>, private route: ActivatedRoute) { }
-    authenticated: boolean;
+    private store: Store<fromApp.AppState>, private route: ActivatedRoute,
+    private customerService: CustomerFacade){  
+      this.customers = new Array<CustomerViewModel>();
+      this.authState = this.store.select('auth');
+      this.authState.subscribe(data => {
+        this.authenticated = data.authenticated;
+        if (this.authenticated) {
+          this.customerService.loadAll();
+        }
+      });
+      const custlist = this.customers$.subscribe(cust => {
+        if(cust.length > 0){
+        cust.forEach(item => {
+          this.customers.push({ ID: item.id, Name: item.name });
+        });
+       
+      }});
+    }
+  authenticated: boolean;
   ngOnInit() {
-    this.authState = this.store.select('auth');
+   
     const tpassUrl = environment.tpassUrl;
     const redirectUrl = environment.redirectUrl;
     const clientIdQ = environment.clientIdQ;
     const clientId = environment.consumerKey;
-
-
-
+  
     this.authState.subscribe(data => {
       this.authenticated = data.authenticated;
 
@@ -59,6 +82,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           this.subscriptionAuthService = this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
             this.store.dispatch(new fromUserActions.SetToken(tpaasdata));
+
           },
             (errorResponse) => {
 
@@ -68,9 +92,16 @@ export class LoginComponent implements OnInit, OnDestroy {
       }
 
     });
-
   }
 
+  onValueChanged(e) {
+  const selectedCustomer = e.value;
+   //TODO: call the customer facade to set selected customer
+   //else save off the customerid for the next call we need to 
+   //get features for customer customer/{customerid}/features
+  //feature object contains sku you use for requesting license.
+}
+   
   ngOnDestroy() {
     if (this.subscriptionAuthService) {
       this.subscriptionAuthService.unsubscribe();
