@@ -1,3 +1,19 @@
-<p>
-  login works!
-</p>
+ 
+<!-- <ul>
+  <li *ngFor="let customer of customers$ | async">
+    {{ customer.name }}  
+  </li>
+</ul> -->
+
+<div *ngIf="customers.length > 1">
+<div class="dx-fieldset">
+    <div class="dx-field">
+        <div class="dx-field-label">Change Customer</div>
+        <div class="dx-field-value">
+            <dx-select-box #selectBox [items]="customers" [value]="customers[0]"  [value]="ID"
+            displayExpr="Name" (onValueChanged)="onValueChanged($event)">
+            </dx-select-box>
+        </div>
+    </div>
+</div>
+</div> 

@@ -13,4 +13,6 @@ export const accountRoutes: Route[] = [
   imports: [CommonModule, RouterModule],
   declarations: [AccountComponent, ViewComponent]
 })
-export class AccountModule {}
+export class AccountModule {
+
+}

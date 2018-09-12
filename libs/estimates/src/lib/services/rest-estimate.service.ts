@@ -1,10 +1,11 @@
-import { ToastService } from './../../../../toast/src/lib/services/toast.service';
+import { ToastService } from '@hcworkspace/toast';
 import { Injectable } from '@angular/core';
 import { Estimate } from '../+state/estimates.reducer';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { catchError, map, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
+ 
 @Injectable({
   providedIn: 'root'
 })
