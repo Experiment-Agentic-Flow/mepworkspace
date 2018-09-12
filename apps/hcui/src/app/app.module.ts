@@ -56,7 +56,7 @@ const appRoutes: Routes = [
     NxModule.forRoot(),
     //RouterModule.forRoot(appRoutes, { initialNavigation: 'enabled', enableTracing: true }, ),
     RouterModule.forRoot(appRoutes),
-    AuthenticateModule,
+    AuthenticateModule.forRoot(environment),
     EstimatesModule,
     AccountModule,
     LicenseModule.forRoot(environment),

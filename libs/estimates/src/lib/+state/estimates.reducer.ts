@@ -60,7 +60,6 @@ export function estimatesReducer(
       case EstimatesActionTypes.EstimateSelected: {
         state = {
           ...state,
-        // estimateList: [...state.estimateList, action.payload],
          loaded: true,
          selectedId: action.estimateId
         };

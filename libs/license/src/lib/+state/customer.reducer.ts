@@ -59,6 +59,14 @@ export function customerReducer(
       };
       break;
     }
+    case CustomerActionTypes.CustomerSelected: {
+      state = {
+        ...state,
+       loaded: true,
+       selectedId: action.customerId
+      };
+      break;
+    }
   }
   return state;
 }

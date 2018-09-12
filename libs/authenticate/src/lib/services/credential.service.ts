@@ -1,7 +1,6 @@
-import { environment } from '../environments/environment';
 import { Product } from './../model/credentials.model';
 import { ToastService} from '@hcworkspace/toast'
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError, Subscription } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -9,7 +8,6 @@ import { Entity } from '../+state/user.reducer';
 import { Store } from '@ngrx/store';
 import * as fromApp from '../store/app.reducer';
 import * as fromUserActions from '../+state/user.actions';
-//import { environment } from '@env/environment';
 import { map, filter, switchMap, catchError } from 'rxjs/operators';
  
 @Injectable({
@@ -18,15 +16,34 @@ import { map, filter, switchMap, catchError } from 'rxjs/operators';
 export class CredentialService {
   
   subscriptionAuthService: Subscription;
+   tpassVars: TpassVars[] = [{
+    'Value': `${this.env.tpassUrl}`,
+    'Name': 'tpassUrl'
+  }, {
+    'Value': `${this.env.redirectUrl}`,
+    'Name': 'redirectUrl'
+  }, {
+    'Value': `${this.env.clientIdQ}`,
+    'Name': 'clientIdQ'
+  }, {
+    'Value': `${this.env.consumerKey}`,
+    'Name': 'consumerKey'
+  }, {
+    'Value': `${this.env.consumerSecret}`,
+    'Name': 'consumerSecret'
+  }];
+  
   constructor(private http: HttpClient,
     private toastService: ToastService,
     private router: Router,
-    private store: Store<fromApp.AppState>) { }
+    private store: Store<fromApp.AppState>,
+   @Inject('env') private env) { }
    
+ 
+
 
   //TODO: put in environment file
-  private acccessUri = environment.authenicationURI;
-  // devnote: https://services.trimbleplatform.com/authentications/swagger/
+  private acccessUri = `${this.env.authenicationURI}`;
   public loginAuthViaTpass(code: string, product: Product): any {
     return this.http.post<Entity>(this.acccessUri + '/authentication/' + code, product,
     { headers: new HttpHeaders }).pipe(map(response => {
@@ -67,4 +84,13 @@ export class CredentialService {
    
   }
 
+  getTpassList() {
+    return this.tpassVars;
+     }
+
 }
+export class TpassVars {
+  Name: string;
+  Value: string;
+}
+
