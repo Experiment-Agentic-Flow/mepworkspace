@@ -9,10 +9,33 @@ import { CustomerAction, CustomerActionTypes } from './customer.actions';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity {}
+ 
+export interface Customer {
+  id: string;
+  name: string;
+  users: User[];
+  adminUsers: AdminUser[];
+}
+
+export interface User {
+  uuid: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+export interface AdminUser {
+  uuid: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+
+
 
 export interface CustomerState {
-  list: Entity[]; // list of Customer; analogous to a sql normalized table
+  list: Customer[]; // list of Customer; analogous to a sql normalized table
   selectedId?: string | number; // which Customer record has been selected
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
