@@ -9,6 +9,9 @@ import {
 } from './+state/customer.reducer';
 import { CustomerEffects } from './+state/customer.effects';
 import { CustomerFacade } from './+state/customer.facade';
+import { initialStateEntitlement as entitlementInitialState, entitlementReducer } from './+state/entitlement.reducer';
+import { EntitlementEffects } from './+state/entitlement.effects';
+import { EntitlementFacade } from './+state/entitlement.facade';
  
 @NgModule({
   imports: [
@@ -16,9 +19,11 @@ import { CustomerFacade } from './+state/customer.facade';
     StoreModule.forFeature('customer', customerReducer, {
       initialState: customerInitialState
     }),
-    EffectsModule.forFeature([CustomerEffects])
+    EffectsModule.forFeature([CustomerEffects]),
+    StoreModule.forFeature('entitlement', entitlementReducer, { initialState: entitlementInitialState }),
+    EffectsModule.forFeature([EntitlementEffects])
   ],
-  providers: [CustomerFacade]
+  providers: [CustomerFacade, EntitlementFacade]
 })
 export class LicenseModule {
 

@@ -1,7 +1,7 @@
 import { reducers, AppState } from './store/app.reducer';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { AuthgardService } from './services/authgard.service';
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { LoginComponent } from './login/login.component';
@@ -16,6 +16,7 @@ import { DevExtremeModule } from 'devextreme-angular';
 // } from './+state/user.reducer';
 import { HelloworldComponent } from './helloworld/helloworld.component';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { CredentialService } from './services/credential.service';
 //import { UserEffects } from './+state/user.effects';
 //import { UserFacade } from './+state/user.facade';
 
@@ -41,4 +42,22 @@ export const authenticateRoutes: Route[] = [];
     multi: true
   }],
 })
-export class AuthenticateModule {}
+export class AuthenticateModule {
+
+  public static forRoot(environment: any): ModuleWithProviders {
+
+    return {
+        ngModule: AuthenticateModule,
+        providers: [
+          CredentialService,
+            {
+                provide: 'env', // you can also use InjectionToken
+                useValue: environment
+            }
+        ]
+    };
+}
+
+
+
+}
