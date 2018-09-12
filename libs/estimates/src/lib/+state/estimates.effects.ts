@@ -80,9 +80,6 @@ export class EstimatesEffects {
     }
   );
 
-   
-  
-
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<EstimatesState>,
