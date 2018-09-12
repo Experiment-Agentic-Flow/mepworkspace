@@ -8,6 +8,8 @@ export const environment = {
   production: false,
 // auth
 authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
+//licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
+licenseURI: 'http://localhost:5000/licenses'
 };
 
 /*
