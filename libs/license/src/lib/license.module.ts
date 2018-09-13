@@ -9,10 +9,10 @@ import {
 } from './+state/customer.reducer';
 import { CustomerEffects } from './+state/customer.effects';
 import { CustomerFacade } from './+state/customer.facade';
-import { initialStateEntitlement as entitlementInitialState, entitlementReducer } from './+state/entitlement.reducer';
+import { initialState as entitlementInitialState, entitlementReducer } from './+state/entitlement.reducer';
 import { EntitlementEffects } from './+state/entitlement.effects';
 import { EntitlementFacade } from './+state/entitlement.facade';
- 
+
 @NgModule({
   imports: [
     CommonModule,
@@ -31,14 +31,19 @@ export class LicenseModule {
   public static forRoot(environment: any): ModuleWithProviders {
 
     return {
-        ngModule: LicenseModule,
-        providers: [ RestLicenseService,
-          CustomerFacade,
-            {
-                provide: 'env', // you can also use InjectionToken
-                useValue: environment
-            }
-        ]
+      ngModule: LicenseModule,
+      providers: [RestLicenseService,
+        CustomerFacade,
+        {
+          provide: 'env', // you can also use InjectionToken
+          useValue: environment
+        },
+        EntitlementFacade,
+        {
+          provide: 'env',
+          useValue: environment
+        }
+      ]
     };
-}
+  }
 }

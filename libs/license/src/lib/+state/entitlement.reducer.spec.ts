@@ -1,8 +1,8 @@
 import { EntitlementLoaded } from './entitlement.actions';
 import {
   EntitlementState,
-  Entity,
-  initialStateEntitlement,
+  Entitlement,
+  initialState,
   entitlementReducer
 } from './entitlement.reducer';
 
@@ -11,9 +11,12 @@ describe('Entitlement Reducer', () => {
   let createEntitlement;
 
   beforeEach(() => {
-    createEntitlement = (id: string, name = ''): Entity => ({
+    createEntitlement = (id: string, name = '', sku: '', expiresDate: '', startDate: ''): Entitlement => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      sku,
+      expiresDate,
+      startDate
     });
   });
 
@@ -24,7 +27,7 @@ describe('Entitlement Reducer', () => {
         createEntitlement('PRODUCT-zzz')
       ];
       const action = new EntitlementLoaded(entitlements);
-      const result: EntitlementState = entitlementReducer(initialStateEntitlement, action);
+      const result: EntitlementState = entitlementReducer(initialState, action);
       const selId: string = getEntitlementId(result.list[1]);
 
       expect(result.loaded).toBe(true);
@@ -36,9 +39,9 @@ describe('Entitlement Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = entitlementReducer(initialStateEntitlement, action);
+      const result = entitlementReducer(initialState, action);
 
-      expect(result).toBe(initialStateEntitlement);
+      expect(result).toBe(initialState);
     });
   });
 });

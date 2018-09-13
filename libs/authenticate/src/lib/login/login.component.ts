@@ -1,7 +1,7 @@
-import { Customer } from '@hcworkspace/license';
+import { Customer, EntitlementFacade } from '@hcworkspace/license';
 import { CustomerFacade } from '@hcworkspace/license';
 import { SetToken } from './../+state/user.actions';
-import { CredentialService, TpassVars } from './../services/credential.service';
+import { CredentialService, TpassVars, EntitlementVars } from './../services/credential.service';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -12,7 +12,7 @@ import * as fromUserActions from '../+state/user.actions';
 import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import * as fromApp from '../store/app.reducer';
- 
+
 import { CustomerViewModel } from './customerView.model';
 import ArrayStore from 'devextreme/data/array_store';
 
@@ -22,7 +22,7 @@ import ArrayStore from 'devextreme/data/array_store';
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit, OnDestroy {
-  
+
   customers: Array<CustomerViewModel>;
   errorMessage: string;
   subscriptionAuthService: Subscription;
@@ -30,41 +30,77 @@ export class LoginComponent implements OnInit, OnDestroy {
   tpassUrl: string;
   customers$ = this.customerService.allCustomer$;
   selectedCustomer$ = this.customerService.selectedCustomer$;
+  entitlement$ = this.entitlementService.allEntitlement$;
+  selectedEntitlement$ = this.entitlementService.selectedEntitlement$;
   defaultCust: string;
-  tpaasLookupValues: TpassVars[];
+  tpaasEnvValues: TpassVars[];
+  entitlementEnvValues: EntitlementVars[];
+  authenticated: boolean;
+  firstCustomer: string;
   constructor(private credentialService: CredentialService,
     private toastService: ToastService, private router: Router,
     private store: Store<fromApp.AppState>, private route: ActivatedRoute,
-    private customerService: CustomerFacade){  
-      this.tpaasLookupValues = credentialService.getTpassList();
-      this.customers = new Array<CustomerViewModel>();
-      this.authState = this.store.select('auth');
-      this.authState.subscribe(data => {
-        this.authenticated = data.authenticated;
-        if (this.authenticated) {
-          this.customerService.loadAll();
-        }
-      });
-      const custlist = this.customers$.subscribe(cust => {
-        if(cust.length > 0){
-          //default selected customer to first in list
-          const firstCustomer = cust[0];
-          this.customerService.selectCustomer(firstCustomer.id);
+    private customerService: CustomerFacade, private entitlementService: EntitlementFacade) {
+    this.tpaasEnvValues = credentialService.getTpassList();
+    this.entitlementEnvValues = credentialService.getLicenseList();
+    this.customers = new Array<CustomerViewModel>();
+    this.authState = this.store.select('auth');
+    this.authState.subscribe(data => {
+      this.authenticated = data.authenticated;
+      if (this.authenticated) {
+        this.customerService.loadAll();
+      }
+    });
+    const custlist = this.customers$.subscribe(cust => {
+      if (cust.length > 0) {
+        //default selected customer to first in list
+        this.firstCustomer = cust[0].id;
+        this.customerService.selectCustomer(this.firstCustomer);
         cust.forEach(item => {
           this.customers.push({ ID: item.id, Name: item.name });
         });
-       
-      }});
-    }
-  authenticated: boolean;
-  ngOnInit() {
-   
 
-    const tpassUrl = this.tpaasLookupValues.find(i => i.Name === 'tpassUrl');
-    const redirectUrl = this.tpaasLookupValues.find(i => i.Name === 'redirectUrl');
-    const clientIdQ = this.tpaasLookupValues.find(i => i.Name === 'clientIdQ');
-    const clientId =  this.tpaasLookupValues.find(i => i.Name === 'consumerKey');
-    const consumerSecret =  this.tpaasLookupValues.find(i => i.Name === 'consumerSecret');
+      }
+    });
+
+
+    //subscribe to changes in selected customer and get features
+    this.selectedCustomer$.subscribe(currentCust => {
+      //fetch all entitlements for customer
+
+      if(currentCust){ 
+      this.entitlementService.loadAll();
+      }
+
+    }
+    );
+    const honeycombProductSKU = this.entitlementEnvValues.find(i => i.Name === 'honeycombProductSKU');
+    this.entitlement$.subscribe(checkForSku => {
+      if (checkForSku) {
+        checkForSku.forEach(element => {
+          if (element.sku === honeycombProductSKU.Value) {
+            //call the entitlement facade to set the selected entitlement record
+            this.entitlementService.selectEntitlement(element.id);
+
+            // TODO: set a boolean to true when we find an entitlement else
+            // we have to log them out with a message telling them no license
+            // per honeycomb product isn't in their list of entitlements
+          }
+        })
+      }
+
+    }
+    );
+  }
+
+  ngOnInit() {
+    const tpassUrl = this.tpaasEnvValues.find(i => i.Name === 'tpassUrl');
+    const redirectUrl = this.tpaasEnvValues.find(i => i.Name === 'redirectUrl');
+    const clientIdQ = this.tpaasEnvValues.find(i => i.Name === 'clientIdQ');
+    const clientId = this.tpaasEnvValues.find(i => i.Name === 'consumerKey');
+    const consumerSecret = this.tpaasEnvValues.find(i => i.Name === 'consumerSecret');
+
+    
 
     this.authState.subscribe(data => {
       this.authenticated = data.authenticated;
@@ -98,22 +134,31 @@ export class LoginComponent implements OnInit, OnDestroy {
       }
 
     });
+
+    
+/*
+
+    //now listen for selected entitlement and request the license with that sku
+    this.selectedEntitlement$.subscribe(foundASku => {
+      // TODO..call license facade to request a license for the given customerid and sku
+    });*/
+
   }
 
   onValueChanged(e) {
 
-  // defaults to first one and does it's thing
-  // if user changes select box option, it will fire on change
-  const selectedCustomer = e.value.ID;
-  // set the selected customerid per we'll need
-  // customerid for the next callto get features
-  this.customerService.selectCustomer(selectedCustomer);
+    // defaults to first one and does it's thing
+    // if user changes select box option, it will fire on change
+    const selectedCustomer = e.value.ID;
+    // set the selected customerid per we'll need
+    // customerid for the next callto get features
+    this.customerService.selectCustomer(selectedCustomer);
 
-  // TODO: 
-  // get features for customer customer/{customerid}/features
-  // feature object contains sku you use for requesting license.
-}
-   
+    // TODO: 
+    // get features for customer customer/{customerid}/features
+    // feature object contains sku you use for requesting license.
+  }
+
   ngOnDestroy() {
     if (this.subscriptionAuthService) {
       this.subscriptionAuthService.unsubscribe();
