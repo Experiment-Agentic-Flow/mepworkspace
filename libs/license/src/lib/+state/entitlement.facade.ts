@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { EntitlementState } from './entitlement.reducer';
 import { entitlementQuery } from './entitlement.selectors';
-import { LoadEntitlement } from './entitlement.actions';
+import { LoadEntitlement, EntitlementSelected } from './entitlement.actions';
 
 @Injectable()
 export class EntitlementFacade {
@@ -18,5 +18,9 @@ export class EntitlementFacade {
 
   loadAll() {
     this.store.dispatch(new LoadEntitlement());
+  }
+
+  selectEntitlement(entitlement: string) {
+    this.store.dispatch(new EntitlementSelected(entitlement));
   }
 }
