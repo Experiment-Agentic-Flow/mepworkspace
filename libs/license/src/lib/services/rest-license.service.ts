@@ -5,6 +5,7 @@ import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { Customer } from '../+state/customer.reducer';
 import { of } from 'rxjs';
+import { Entitlement } from '../+state/entitlement.reducer';
 
 @Injectable({
   providedIn: 'root'
@@ -19,7 +20,11 @@ export class RestLicenseService {
     );
   }
 
-
+  getEntitlements(customerid): Observable<Entitlement[]> {
+    return this.httpClient.get<Entitlement[]>(`${this.env.licenseURI}/customer/` + customerid + `/products`).pipe(
+    catchError(this.handleError('getEntitlements', []))
+  );
+}
   /**
  * Handle Http operation that failed.
  * Let the app continue.

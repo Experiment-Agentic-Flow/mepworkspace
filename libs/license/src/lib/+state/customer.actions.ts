@@ -6,7 +6,7 @@ export enum CustomerActionTypes {
   CustomerLoaded = '[Customer] Customer Loaded',
   CustomerLoadError = '[Customer] Customer Load Error',
   CustomerSelected = '[Customer] Customer Selected',
-  CustomerSelectedError = '[Customer] Customer Select Error',
+  CustomerSelectedError = '[Customer] Customer Select Error'
 }
 
 export class LoadCustomer implements Action {
@@ -22,7 +22,6 @@ export class CustomerSelected implements Action {
   readonly type = CustomerActionTypes.CustomerSelected;
   constructor(public customerId: string) {}
 }
-
 
 export class CustomerSelectedError implements Action {
   readonly type = CustomerActionTypes.CustomerSelectedError;
