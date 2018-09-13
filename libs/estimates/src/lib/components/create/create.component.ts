@@ -34,7 +34,9 @@ export class CreateComponent implements OnInit {
 
   ngOnInit() {
     this.store.select('auth').subscribe(data=>{
+      if(data){
       this.user = data.token.name;
+      }
     });
     
   }
