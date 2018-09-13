@@ -14,7 +14,7 @@ import { customerQuery } from './customer.selectors';
 import { LoadCustomer, CustomerLoaded } from './customer.actions';
 import {
   CustomerState,
-  Entity,
+  Customer,
   initialState,
   customerReducer
 } from './customer.reducer';
@@ -29,9 +29,11 @@ describe('CustomerFacade', () => {
   let createCustomer;
 
   beforeEach(() => {
-    createCustomer = (id: string, name = ''): Entity => ({
+    createCustomer = (id: string, name = '', users = [], adminUsers = []): Customer => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`, 
+      users,
+      adminUsers
     });
   });
 

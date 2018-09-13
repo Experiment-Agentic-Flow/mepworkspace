@@ -12,22 +12,28 @@ import {
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity {}
+export interface Entitlement {
+  id: string;
+  name: string;
+  sku: string;
+  expiresDate: string;
+  startDate: string;
+}
 
 export interface EntitlementState {
-  list: Entity[]; // list of Entitlement; analogous to a sql normalized table
+  list: Entitlement[]; // list of Entitlement; analogous to a sql normalized table
   selectedId?: string | number; // which Entitlement record has been selected
   loaded: boolean; // has the Entitlement list been loaded
   error?: any; // last none error (if any)
 }
 
-export const initialStateEntitlement: EntitlementState = {
+export const initialState: EntitlementState = {
   list: [],
   loaded: false
 };
 
 export function entitlementReducer(
-  state: EntitlementState = initialStateEntitlement,
+  state: EntitlementState = initialState,
   action: EntitlementAction
 ): EntitlementState {
   switch (action.type) {
@@ -36,6 +42,14 @@ export function entitlementReducer(
         ...state,
         list: action.payload,
         loaded: true
+      };
+      break;
+    }
+    case EntitlementActionTypes.EntitlementSelected: {
+      state = {
+        ...state,
+       loaded: true,
+       selectedId: action.entitlementId
       };
       break;
     }

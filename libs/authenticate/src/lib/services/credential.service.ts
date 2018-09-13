@@ -1,5 +1,5 @@
 import { Product } from './../model/credentials.model';
-import { ToastService} from '@hcworkspace/toast'
+import { ToastService } from '@hcworkspace/toast'
 import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError, Subscription } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -9,14 +9,14 @@ import { Store } from '@ngrx/store';
 import * as fromApp from '../store/app.reducer';
 import * as fromUserActions from '../+state/user.actions';
 import { map, filter, switchMap, catchError } from 'rxjs/operators';
- 
+
 @Injectable({
   providedIn: 'root'
 })
 export class CredentialService {
-  
+  honeycombSKU: string;
   subscriptionAuthService: Subscription;
-   tpassVars: TpassVars[] = [{
+  tpassVars: TpassVars[] = [{
     'Value': `${this.env.tpassUrl}`,
     'Name': 'tpassUrl'
   }, {
@@ -32,30 +32,36 @@ export class CredentialService {
     'Value': `${this.env.consumerSecret}`,
     'Name': 'consumerSecret'
   }];
-  
+
+  entitlementVars: EntitlementVars[] = [{
+    'Value': `${this.env.honeycombProductSKU}`,
+    'Name': 'honeycombProductSKU'
+  }
+  ];
   constructor(private http: HttpClient,
     private toastService: ToastService,
     private router: Router,
     private store: Store<fromApp.AppState>,
-   @Inject('env') private env) { }
-   
- 
+    @Inject('env') private env) {
+  }
+
+
 
 
   //TODO: put in environment file
   private acccessUri = `${this.env.authenicationURI}`;
   public loginAuthViaTpass(code: string, product: Product): any {
     return this.http.post<Entity>(this.acccessUri + '/authentication/' + code, product,
-    { headers: new HttpHeaders }).pipe(map(response => {
-      
-      this.toastService.success('User is Authenticated');
-      return response;
-    })).pipe(
-      catchError(err => {
-        this.toastService.error('User is not Authenticated');
-        console.log('headers error:' + err);
-        return throwError(err);
-      }));
+      { headers: new HttpHeaders }).pipe(map(response => {
+
+        this.toastService.success('User is Authenticated');
+        return response;
+      })).pipe(
+        catchError(err => {
+          this.toastService.error('User is not Authenticated');
+          console.log('headers error:' + err);
+          return throwError(err);
+        }));
   }
 
   // placeholder for requesting a license when license server is done.
@@ -78,18 +84,29 @@ export class CredentialService {
   }
 
   public logout() {
- 
+
     this.store.dispatch(new fromUserActions.Logout());
     //this.toastService.success('User is Logged Out');
-   
+
   }
 
   getTpassList() {
     return this.tpassVars;
-     }
+  }
+
+  getLicenseList() {
+    return this.entitlementVars;
+  }
 
 }
+
+
 export class TpassVars {
+  Name: string;
+  Value: string;
+}
+
+export class EntitlementVars {
   Name: string;
   Value: string;
 }
