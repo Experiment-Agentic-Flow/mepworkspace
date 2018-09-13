@@ -46,12 +46,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.customers = new Array<CustomerViewModel>();
     this.authState = this.store.select('auth');
     this.authState.subscribe(data => {
-      this.authenticated = data.authenticated;
-      if (this.authenticated) {
-        this.customerService.loadAll();
+
+      if (data) {
+        this.authenticated = data.authenticated;
+        if (this.authenticated) {
+          this.customerService.loadAll();
+        }
       }
     });
     const custlist = this.customers$.subscribe(cust => {
+
       if (cust.length > 0) {
         //default selected customer to first in list
         this.firstCustomer = cust[0].id;
@@ -66,14 +70,14 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     //subscribe to changes in selected customer and get features
     this.selectedCustomer$.subscribe(currentCust => {
-      //fetch all entitlements for customer
 
-      if(currentCust){ 
-      this.entitlementService.loadAll();
+      //fetch all entitlements for customer
+      if (currentCust) {
+        this.entitlementService.loadAll();
       }
 
-    }
-    );
+    });
+
     const honeycombProductSKU = this.entitlementEnvValues.find(i => i.Name === 'honeycombProductSKU');
     this.entitlement$.subscribe(checkForSku => {
       if (checkForSku) {
@@ -100,7 +104,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     const clientId = this.tpaasEnvValues.find(i => i.Name === 'consumerKey');
     const consumerSecret = this.tpaasEnvValues.find(i => i.Name === 'consumerSecret');
 
-    
+
 
     this.authState.subscribe(data => {
       this.authenticated = data.authenticated;
@@ -123,8 +127,9 @@ export class LoginComponent implements OnInit, OnDestroy {
           product.redirectUrl = redirectUrl.Value;
 
           this.subscriptionAuthService = this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
+            if(tpaasdata){
             this.store.dispatch(new fromUserActions.SetToken(tpaasdata));
-
+            }
           },
             (errorResponse) => {
 
@@ -135,13 +140,13 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     });
 
-    
-/*
 
-    //now listen for selected entitlement and request the license with that sku
-    this.selectedEntitlement$.subscribe(foundASku => {
-      // TODO..call license facade to request a license for the given customerid and sku
-    });*/
+    /*
+    
+        //now listen for selected entitlement and request the license with that sku
+        this.selectedEntitlement$.subscribe(foundASku => {
+          // TODO..call license facade to request a license for the given customerid and sku
+        });*/
 
   }
 
