@@ -14,8 +14,8 @@ import { entitlementQuery } from './entitlement.selectors';
 import { LoadEntitlement, EntitlementLoaded } from './entitlement.actions';
 import {
   EntitlementState,
-  Entity,
-  initialStateEntitlement,
+  Entitlement,
+  initialState,
   entitlementReducer
 } from './entitlement.reducer';
 
@@ -29,9 +29,12 @@ describe('EntitlementFacade', () => {
   let createEntitlement;
 
   beforeEach(() => {
-    createEntitlement = (id: string, name = ''): Entity => ({
+    createEntitlement = (id: string, name = '', sku: '', expiresDate: '', startDate: ''): Entitlement => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      sku,
+      expiresDate,
+      startDate
     });
   });
 
