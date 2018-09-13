@@ -1,4 +1,4 @@
-import { Entity, EntitlementState } from './entitlement.reducer';
+import { Entitlement, EntitlementState } from './entitlement.reducer';
 import { entitlementQuery } from './entitlement.selectors';
 
 describe('Entitlement Selectors', () => {
@@ -8,16 +8,19 @@ describe('Entitlement Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createEntitlement = (id: string, name = ''): Entity => ({
+    const createEntitlement = (id: string, name = '', sku: '', expiresDate: '', startDate: ''): Entitlement => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      sku,
+      expiresDate,
+      startDate
     });
     storeState = {
       entitlement: {
         list: [
-          createEntitlement('PRODUCT-AAA'),
-          createEntitlement('PRODUCT-BBB'),
-          createEntitlement('PRODUCT-CCC')
+          createEntitlement('PRODUCT-AAA', '','','',''),
+          createEntitlement('PRODUCT-BBB', '','','',''),
+          createEntitlement('PRODUCT-CCC', '','','','')
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
