@@ -28,7 +28,6 @@ export class EntitlementEffects {
         if (customer){
           this.custId = customer.id;
           }
-
       });
 
       return this.restlicenseService.getEntitlements(this.custId).pipe(map (data => {
