@@ -1,100 +1,49 @@
-import { Customer, EntitlementFacade } from '@hcworkspace/license';
-import { CustomerFacade } from '@hcworkspace/license';
-import { SetToken } from './../+state/user.actions';
-import { CredentialService, TpassVars, EntitlementVars } from './../services/credential.service';
-import { ToastService } from '@hcworkspace/toast';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CredentialService, TpassVars } from './../services/credential.service';
+import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Product } from '../model/credentials.model'
-import { Subscription } from 'rxjs';
-import * as fromActionReducer from '../+state/user.reducer'
 import * as fromUserActions from '../+state/user.actions';
-import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import * as fromApp from '../store/app.reducer';
-
-import { CustomerViewModel } from './customerView.model';
-import ArrayStore from 'devextreme/data/array_store';
+import { CookieService } from 'ngx-cookie-service';
 
 @Component({
   selector: 'mep-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent implements OnInit, OnDestroy {
+export class LoginComponent implements OnInit {
 
-  customers: Array<CustomerViewModel>;
-  errorMessage: string;
-  subscriptionAuthService: Subscription;
-  authState: Observable<fromActionReducer.UserState>;
-  tpassUrl: string;
-  customers$ = this.customerService.allCustomer$;
-  selectedCustomer$ = this.customerService.selectedCustomer$;
-  entitlement$ = this.entitlementService.allEntitlement$;
-  selectedEntitlement$ = this.entitlementService.selectedEntitlement$;
-  defaultCust: string;
   tpaasEnvValues: TpassVars[];
-  entitlementEnvValues: EntitlementVars[];
-  authenticated: boolean;
-  firstCustomer: string;
+
   constructor(private credentialService: CredentialService,
-    private toastService: ToastService, private router: Router,
-    private store: Store<fromApp.AppState>, private route: ActivatedRoute,
-    private customerService: CustomerFacade, private entitlementService: EntitlementFacade) {
+    private cookieService: CookieService,
+    private router: Router,
+    private store: Store<fromApp.AppState>, private route: ActivatedRoute) {
+
     this.tpaasEnvValues = credentialService.getTpassList();
-    this.entitlementEnvValues = credentialService.getLicenseList();
-    this.customers = new Array<CustomerViewModel>();
-    this.authState = this.store.select('auth');
-    this.authState.subscribe(data => {
+  }
 
-      if (data) {
-        this.authenticated = data.authenticated;
-        if (this.authenticated) {
-          this.customerService.loadAll();
-        }
-      }
-    });
-    const custlist = this.customers$.subscribe(cust => {
-
-      if (cust.length > 0) {
-        //default selected customer to first in list
-        this.firstCustomer = cust[0].id;
-        this.customerService.selectCustomer(this.firstCustomer);
-        cust.forEach(item => {
-          this.customers.push({ ID: item.id, Name: item.name });
-        });
-
-      }
-    });
-
-
-    //subscribe to changes in selected customer and get features
-    this.selectedCustomer$.subscribe(currentCust => {
-
-      //fetch all entitlements for customer
-      if (currentCust) {
-        this.entitlementService.loadAll();
-      }
-
-    });
-
-    const honeycombProductSKU = this.entitlementEnvValues.find(i => i.Name === 'honeycombProductSKU');
-    this.entitlement$.subscribe(checkForSku => {
-      if (checkForSku) {
-        checkForSku.forEach(element => {
-          if (element.sku === honeycombProductSKU.Value) {
-            //call the entitlement facade to set the selected entitlement record
-            this.entitlementService.selectEntitlement(element.id);
-
-            // TODO: set a boolean to true when we find an entitlement else
-            // we have to log them out with a message telling them no license
-            // per honeycomb product isn't in their list of entitlements
-          }
-        })
-      }
-
+  isUserAuthenticated() : boolean  {
+    let isAuthenticated = false;
+    // if there's no cookie return false
+    if (!this.cookieService.check('auth') ) {
+      return false;
     }
-    );
+    const authCookie = this.cookieService.get('auth');
+    const parts = authCookie.split(':');
+    if (parts.length < 2) {
+      return false;
+    }
+
+    const authToken = parts[0];
+    this.credentialService.isSessionValid(authToken).subscribe( sessionToken => {
+      if (sessionToken != null) {
+        this.store.dispatch(new fromUserActions.SetToken(sessionToken));
+        isAuthenticated = true;
+      }
+    })
+    return isAuthenticated;
   }
 
   ngOnInit() {
@@ -105,19 +54,18 @@ export class LoginComponent implements OnInit, OnDestroy {
     const consumerSecret = this.tpaasEnvValues.find(i => i.Name === 'consumerSecret');
 
 
+    // DEVNOTE: to make this truly reusable cannot navigate to licensing here -- need to emit 'authenticated [true | false]' and let the app make the decision
+    // angular app need to control the workflow not the library
 
-    this.authState.subscribe(data => {
-      this.authenticated = data.authenticated;
-
-      if (!this.authenticated) {
-        this.tpassUrl = tpassUrl.Value + redirectUrl.Value + clientIdQ.Value + clientId.Value;
-
+    if (this.isUserAuthenticated()) {
+      // reroute to licensing
+      this.router.navigate(['licensing/acquireLicense']);
+    }
+    else {
         // devnote: this variable is returned from tpass
         const code = this.route.snapshot.queryParams.code;
-        // devnote:  if code is empty call tpass 
-        // else call authentication service via credentialservice sending code sent from tpaas
         if (code === undefined) {
-          window.location.href = this.tpassUrl;
+          window.location.href = tpassUrl.Value + redirectUrl.Value + clientIdQ.Value + clientId.Value;
         }
         else {
           const product = new Product();
@@ -126,47 +74,13 @@ export class LoginComponent implements OnInit, OnDestroy {
           product.consumerSecret = consumerSecret.Value;
           product.redirectUrl = redirectUrl.Value;
 
-          this.subscriptionAuthService = this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
-            if(tpaasdata){
-            this.store.dispatch(new fromUserActions.SetToken(tpaasdata));
+          this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
+            if (tpaasdata) {
+              this.store.dispatch(new fromUserActions.SetToken(tpaasdata));
+              this.router.navigate(['licensing/acquireLicense']);
             }
-          },
-            (errorResponse) => {
-
-              console.log(errorResponse);
-            });
+          })
         }
-      }
-
-    });
-
-
-    /*
-    
-        //now listen for selected entitlement and request the license with that sku
-        this.selectedEntitlement$.subscribe(foundASku => {
-          // TODO..call license facade to request a license for the given customerid and sku
-        });*/
-
-  }
-
-  onValueChanged(e) {
-
-    // defaults to first one and does it's thing
-    // if user changes select box option, it will fire on change
-    const selectedCustomer = e.value.ID;
-    // set the selected customerid per we'll need
-    // customerid for the next callto get features
-    this.customerService.selectCustomer(selectedCustomer);
-
-    // TODO: 
-    // get features for customer customer/{customerid}/features
-    // feature object contains sku you use for requesting license.
-  }
-
-  ngOnDestroy() {
-    if (this.subscriptionAuthService) {
-      this.subscriptionAuthService.unsubscribe();
     }
   }
 }
