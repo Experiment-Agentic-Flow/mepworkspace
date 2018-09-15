@@ -24,11 +24,11 @@ consumerSecret: 'FYdvdJfORFPMvxvefzsUDWtLZFQa',
 
 // local
 //authenicationURI: 'http://localhost:57642/authentications',
-licenseURI: 'http://localhost:5000/licenses',
+// licenseURI: 'http://localhost:5000/licenses',
 
 //dev
 authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
-//licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
+licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
 
 
 // from entitlements and used to fetch license

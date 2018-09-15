@@ -1,4 +1,4 @@
-import { LicenseModule } from '@hcworkspace/license';
+import { LicenseModule, licenseRoutes } from '@hcworkspace/license';
 import { LoginComponent } from '@hcworkspace/authenticate';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -8,7 +8,6 @@ import { NxModule } from '@nrwl/nx';
 import { RouterModule, Routes } from '@angular/router';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
-import { ByeworldComponent } from './byeworld/byeworld.component';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { AuthgardService } from '@hcworkspace/authenticate';
 import { PresentationModule, presentationRoutes } from '@hcworkspace/presentation';
@@ -43,11 +42,12 @@ const appRoutes: Routes = [
   { path: 'estimates', children: estimatesRoutes, canActivate: [AuthgardService]}, 
   { path: 'account', children: accountRoutes, canActivate: [AuthgardService]}, 
   { path: 'presentation', children: presentationRoutes, canActivate: [AuthgardService]}, 
+  { path: 'licensing', children: licenseRoutes, canActivate: [AuthgardService]}
 ];
 
  
 @NgModule({
-  declarations: [AppComponent, ByeworldComponent, ParentnavComponent],
+  declarations: [AppComponent, ParentnavComponent],
   imports: [
     FormsModule,
     BrowserModule,
