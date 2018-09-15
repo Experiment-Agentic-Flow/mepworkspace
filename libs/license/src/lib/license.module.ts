@@ -12,10 +12,22 @@ import { CustomerFacade } from './+state/customer.facade';
 import { initialState as entitlementInitialState, entitlementReducer } from './+state/entitlement.reducer';
 import { EntitlementEffects } from './+state/entitlement.effects';
 import { EntitlementFacade } from './+state/entitlement.facade';
+import { CustomersComponent } from './customers/customers.component';
+import { DevExtremeModule } from 'devextreme-angular';
+import { Route } from '@angular/router';
+
+
+// devnote: Authguard service is in authenticate, authenticate references license
+export const licenseRoutes: Route[] = [
+  
+  {path: 'acquireLicense', component: CustomersComponent}
+ 
+];
 
 @NgModule({
   imports: [
     CommonModule,
+    DevExtremeModule,
     StoreModule.forFeature('customer', customerReducer, {
       initialState: customerInitialState
     }),
@@ -23,7 +35,9 @@ import { EntitlementFacade } from './+state/entitlement.facade';
     StoreModule.forFeature('entitlement', entitlementReducer, { initialState: entitlementInitialState }),
     EffectsModule.forFeature([EntitlementEffects])
   ],
-  providers: [CustomerFacade, EntitlementFacade]
+  providers: [CustomerFacade, EntitlementFacade],
+  declarations: [CustomersComponent],
+  exports: [CustomersComponent]
 })
 export class LicenseModule {
 
