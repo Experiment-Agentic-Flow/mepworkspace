@@ -14,6 +14,7 @@ import { map, filter, switchMap, catchError } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class CredentialService {
+
   honeycombSKU: string;
   subscriptionAuthService: Subscription;
   tpassVars: TpassVars[] = [{
@@ -62,6 +63,10 @@ export class CredentialService {
           console.log('headers error:' + err);
           return throwError(err);
         }));
+  }
+
+  public isSessionValid(authToken: string): Observable<Entity> {
+    return this.http.get<Entity>(this.acccessUri + '/authentication/valid/token/' + authToken);
   }
 
   // placeholder for requesting a license when license server is done.
