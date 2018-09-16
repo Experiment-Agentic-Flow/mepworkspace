@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Entity } from './user.reducer';
+import { SessionToken } from './user.reducer';
 
 export enum UserActionTypes {
   // LoadUser = '[User] Load User',
@@ -30,7 +30,7 @@ export class Logout implements Action {
 export class SetToken implements Action {
   readonly type = UserActionTypes.SET_TOKEN;
 
-  constructor(public payload: Entity) {}
+  constructor(public payload: SessionToken) {}
 }
 
 export type UserAction = Logout | SetToken;//LoadUser | UserLoaded | UserLoadError;
