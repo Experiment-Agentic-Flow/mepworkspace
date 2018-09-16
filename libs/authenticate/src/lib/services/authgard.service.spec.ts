@@ -1,15 +1,15 @@
 import { TestBed, inject } from '@angular/core/testing';
 
-import { AuthgardService } from './authgard.service';
+import { AuthguardService } from './authgard.service';
 
 describe('AuthgardService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [AuthgardService]
+      providers: [AuthguardService]
     });
   });
 
-  it('should be created', inject([AuthgardService], (service: AuthgardService) => {
+  it('should be created', inject([AuthguardService], (service: AuthguardService) => {
     expect(service).toBeTruthy();
   }));
 });
