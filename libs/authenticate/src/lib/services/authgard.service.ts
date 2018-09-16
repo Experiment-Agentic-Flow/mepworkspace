@@ -9,14 +9,14 @@ import 'rxjs/add/operator/map';
 @Injectable({
   providedIn: 'root'
 })
-export class AuthgardService implements CanActivate {
+export class AuthguardService implements CanActivate {
 
   
   constructor(private router: Router, private credentialStatus: CredentialService,
     private store: Store<fromApp.AppState>) { }
   
    canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-     // devnote..returns an observalbe that is  then mapoed to a boolean
+     // devnote..returns an observable that is  then mapoed to a boolean
      // we select a slice of our state..the auth state and then map it to return
      // if we're authenticated or not
      // take 1 ensures we only take one request/element from this slice for guard activation
