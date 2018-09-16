@@ -9,7 +9,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
-import { AuthgardService } from '@hcworkspace/authenticate';
+import { AuthguardService } from '@hcworkspace/authenticate';
 import { PresentationModule, presentationRoutes } from '@hcworkspace/presentation';
 import { StoreModule, ActionReducerMap, ActionReducer, MetaReducer  } from '@ngrx/store';
 import { localStorageSync } from 'ngrx-store-localstorage';
@@ -39,10 +39,10 @@ const appRoutes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent},
   { path: 'login/:code', component: LoginComponent},
-  { path: 'estimates', children: estimatesRoutes, canActivate: [AuthgardService]}, 
-  { path: 'account', children: accountRoutes, canActivate: [AuthgardService]}, 
-  { path: 'presentation', children: presentationRoutes, canActivate: [AuthgardService]}, 
-  { path: 'licensing', children: licenseRoutes, canActivate: [AuthgardService]}
+  { path: 'estimates', children: estimatesRoutes, canActivate: [AuthguardService]}, 
+  { path: 'account', children: accountRoutes, canActivate: [AuthguardService]}, 
+  { path: 'presentation', children: presentationRoutes, canActivate: [AuthguardService]}, 
+  { path: 'licensing', children: licenseRoutes, canActivate: [AuthguardService]}
 ];
 
  

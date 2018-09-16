@@ -9,7 +9,7 @@ import { UserAction, UserActionTypes } from './user.actions';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity {
+export interface SessionToken {
   uuid: string;
   expires: string;
   accessToken: string;
@@ -25,7 +25,7 @@ export interface UserState {
   // selectedId?: string | number; // which User record has been selected
    //loaded: boolean; // has the User list been loaded
   // error?: any; // last none error (if any)
-  token: Entity;
+  token: SessionToken;
   accessToken: string;
   authenticated: boolean;
 }
