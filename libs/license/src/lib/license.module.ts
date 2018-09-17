@@ -14,15 +14,6 @@ import { EntitlementEffects } from './+state/entitlement.effects';
 import { EntitlementFacade } from './+state/entitlement.facade';
 import { CustomersComponent } from './customers/customers.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { Route } from '@angular/router';
-
-
-// devnote: Authguard service is in authenticate, authenticate references license
-export const licenseRoutes: Route[] = [
-  
-  {path: 'acquireLicense', component: CustomersComponent}
- 
-];
 
 @NgModule({
   imports: [

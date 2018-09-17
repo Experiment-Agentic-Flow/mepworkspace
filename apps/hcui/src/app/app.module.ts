@@ -18,6 +18,7 @@ import { FormsModule } from '@angular/forms';
 import { EstimatesModule } from '@hcworkspace/estimates';
 import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
+import { LandingComponent } from './landing/landing.component';
  
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -33,7 +34,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
  
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent],
+  declarations: [AppComponent, ParentnavComponent, LandingComponent],
   imports: [
     FormsModule,
     BrowserModule,

@@ -23,7 +23,7 @@ consumerSecret: 'FYdvdJfORFPMvxvefzsUDWtLZFQa',
 /*********************end tpaas vars***********************/
 
 // local
-//authenicationURI: 'http://localhost:57642/authentications',
+// authenicationURI: 'http://localhost:5000/authentications',
 // licenseURI: 'http://localhost:5000/licenses',
 
 //dev
