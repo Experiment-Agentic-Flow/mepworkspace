@@ -5,7 +5,7 @@ import { AccountComponent } from './containers/account/account.component';
 import { AuthgardService } from '@hcworkspace/authenticate';
 import { ViewComponent } from './components/view/view.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { UserComponent } from './components/user/user.component';
+
 export const accountRoutes: Route[] = [
   { path: '', component: AccountComponent, canActivate: [AuthgardService] },
   { path: 'view', component: ViewComponent, canActivate: [AuthgardService] }
@@ -13,7 +13,7 @@ export const accountRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule, RouterModule, DevExtremeModule],
-  declarations: [AccountComponent, ViewComponent, UserComponent]
+  declarations: [AccountComponent, ViewComponent]
 })
 export class AccountModule {
 

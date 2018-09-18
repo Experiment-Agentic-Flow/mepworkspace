@@ -21,7 +21,7 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   estSelId: string;
   estSelName: string;
-  popupVisible = false;
+  popupManageEstimateVisible = false;
   estimates$ = this.estimateService.allEstimates$;
   estimatesLoaded$ = this.estimateService.loaded$;
   selectedEstimates$ = this.estimateService.selectedEstimates$;
@@ -33,6 +33,9 @@ export class ViewComponent implements OnInit, OnDestroy {
   deleted: boolean;
   estimtateManageFormValues: ManageEstimate = { manageAction: 'View Drawings' };
   manageEstimateOptions: string[] = ['View Drawings', 'Copy Estimate', 'Delete Estimate',];
+
+  estimtateCreateFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatatorname: '', 
+  estimatatebegindate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date() };
   constructor(private estimateService: EstimatesFacade, private store: Store<fromActionReducer.AppState>,
     private storeEstimate: Store<fromStoreReducer.EstimatesState>, private router: Router, private toastService: ToastService) {
 
@@ -70,11 +73,11 @@ export class ViewComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.popupVisible = true;
+    this.popupManageEstimateVisible = true;
   }
 
   onFormSubmit(e) {
-    this.popupVisible = false;
+    this.popupManageEstimateVisible = false;
     const formVals = this.estimtateManageFormValues;
 
     if (formVals.manageAction === 'Delete Estimate') {
