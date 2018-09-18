@@ -34,7 +34,7 @@ export const initialState: EstimatesState = {
   estimateList: [],
   loaded: false, 
   selectedId: null,
-  deletedEstimateIndex: -1,
+  deletedEstimateIndex: -1
 };
 
 export function estimatesReducer(

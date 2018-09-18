@@ -1,4 +1,4 @@
-import { CustomerAction, CustomerActionTypes } from './customer.actions';
+import { CustomerAction, CustomerActionTypes, CustomerSaved } from './customer.actions';
 
 /**
  * Interface for the 'Customer' data used in
@@ -10,40 +10,36 @@ import { CustomerAction, CustomerActionTypes } from './customer.actions';
 
 /* tslint:disable:no-empty-interface */
  
-export interface Customer {
-  id: string;
-  name: string;
-  users: User[];
-  adminUsers: AdminUser[];
+ 
+export interface Customer
+{
+    id: string;
+    name: string;
+    users: User[]; 
+    adminUsers: User[]; 
 }
 
-export interface User {
-  uuid: string;
-  firstName: string;
-  lastName: string;
-  email: string;
+export interface User
+{
+    uuid: string;
+    firstName: string;
+    lastName: string;
+    email: string;
 }
-
-export interface AdminUser {
-  uuid: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-}
-
-
-
 
 export interface CustomerState {
-  list: Customer[]; // list of Customer; analogous to a sql normalized table
-  selectedId?: string | number; // which Customer record has been selected
+  list: Customer[]; // list of Customer; analogous to a sql normalized table 
+  selectedId?: string; // which Customer record has been selected
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
+  deletedUserIndex: -1;
 }
 
 export const initialState: CustomerState = {
   list: [],
-  loaded: false
+  loaded: false,
+  deletedUserIndex: -1,
+  selectedId: null
 };
 
 export function customerReducer(
@@ -59,6 +55,15 @@ export function customerReducer(
       };
       break;
     }
+    case CustomerActionTypes.CustomerSaved: {
+        state = {
+          ...state,
+         list: [...state.list, action.payload],
+          loaded: false,
+          selectedId: action.customerId
+        };
+        break;
+      }
     case CustomerActionTypes.CustomerSelected: {
       state = {
         ...state,
@@ -67,6 +72,7 @@ export function customerReducer(
       };
       break;
     }
+     
   }
   return state;
 }
