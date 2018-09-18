@@ -1,6 +1,5 @@
 import { reducers, AppState } from './store/app.reducer';
 import { HttpinterceptService } from './services/httpintercept.service';
-import { AuthgardService } from './services/authgard.service';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
@@ -14,9 +13,9 @@ import { DevExtremeModule } from 'devextreme-angular';
 //   initialState as userInitialState,
 //   userReducer
 // } from './+state/user.reducer';
-import { HelloworldComponent } from './helloworld/helloworld.component';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { CredentialService } from './services/credential.service';
+import { CookieService } from 'ngx-cookie-service';
 //import { UserEffects } from './+state/user.effects';
 //import { UserFacade } from './+state/user.facade';
 
@@ -32,15 +31,17 @@ export const authenticateRoutes: Route[] = [];
     // }),
   //  EffectsModule.forFeature([UserEffects])
   ],
-  declarations: [LoginComponent, HeaderComponent, HelloworldComponent],
-  exports: [HeaderComponent, LoginComponent, HelloworldComponent]
+  declarations: [LoginComponent, HeaderComponent],
+  exports: [HeaderComponent, LoginComponent]
   //providers: [UserFacade]
   ,
   providers: [ {
     provide: HTTP_INTERCEPTORS,
     useClass: HttpinterceptService,
     multi: true
-  }],
+  },
+  CookieService
+],
 })
 export class AuthenticateModule {
 

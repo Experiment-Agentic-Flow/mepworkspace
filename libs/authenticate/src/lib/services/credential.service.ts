@@ -4,7 +4,7 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError, Subscription } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Entity } from '../+state/user.reducer';
+import { SessionToken } from '../+state/user.reducer';
 import { Store } from '@ngrx/store';
 import * as fromApp from '../store/app.reducer';
 import * as fromUserActions from '../+state/user.actions';
@@ -14,6 +14,7 @@ import { map, filter, switchMap, catchError } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class CredentialService {
+
   honeycombSKU: string;
   subscriptionAuthService: Subscription;
   tpassVars: TpassVars[] = [{
@@ -51,7 +52,7 @@ export class CredentialService {
   //TODO: put in environment file
   private acccessUri = `${this.env.authenicationURI}`;
   public loginAuthViaTpass(code: string, product: Product): any {
-    return this.http.post<Entity>(this.acccessUri + '/authentication/' + code, product,
+    return this.http.post<SessionToken>(this.acccessUri + '/authentication/' + code, product,
       { headers: new HttpHeaders }).pipe(map(response => {
 
         this.toastService.success('User is Authenticated');
@@ -62,6 +63,10 @@ export class CredentialService {
           console.log('headers error:' + err);
           return throwError(err);
         }));
+  }
+
+  public isSessionValid(authToken: string): Observable<SessionToken> {
+    return this.http.get<SessionToken>(this.acccessUri + '/authentication/valid/token/' + authToken);
   }
 
   // placeholder for requesting a license when license server is done.

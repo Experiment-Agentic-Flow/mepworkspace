@@ -1,0 +1,29 @@
+import { LandingComponent } from './landing/landing.component';
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { estimatesRoutes } from '@hcworkspace/estimates';
+import { accountRoutes } from '@hcworkspace/account';
+import { presentationRoutes } from '@hcworkspace/presentation';
+import { LicenseGuard, CustomersComponent } from '@hcworkspace/license';
+import { LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
+
+const appRoutes: Routes = [
+    { path: '', component: CustomersComponent
+    , canActivate: [AuthguardService]
+  },
+    { path: 'default', component: LandingComponent },
+    { path: 'login', component: LoginComponent},
+    { path: 'login/:code', component: LoginComponent},
+    { path: 'estimates', children: estimatesRoutes, canActivate: [AuthguardService]
+  }, 
+    { path: 'account', children: accountRoutes, canActivate: [AuthguardService]
+  }, 
+    { path: 'presentation', children: presentationRoutes, canActivate: [AuthguardService]
+  },
+  ];
+  
+  @NgModule({
+    imports: [RouterModule.forRoot(appRoutes)],
+    exports: [RouterModule]
+})
+export class AppRoutingModule { }

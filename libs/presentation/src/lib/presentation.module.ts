@@ -5,13 +5,13 @@ import { RouterModule, Routes } from '@angular/router';
 import { ConfigureComponent } from './configure/configure.component';
 import { ViewComponent } from './view/view.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { AuthgardService } from '@hcworkspace/authenticate';
+import { AuthguardService } from '@hcworkspace/authenticate';
 
 export const presentationRoutes: Routes = [
   {
     path: '', component: PresentationavComponent, children: [
-      {path: 'configure', component: ConfigureComponent,  canActivate: [AuthgardService]},
-      {path: 'view', component: ViewComponent,  canActivate: [AuthgardService]},  
+      {path: 'configure', component: ConfigureComponent,  canActivate: [AuthguardService]},
+      {path: 'view', component: ViewComponent,  canActivate: [AuthguardService]},  
     ]
   },
 ];
