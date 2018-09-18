@@ -53,28 +53,15 @@ export class ViewComponent implements OnInit {
             this.activeCustomer.id = element.id;
             this.activeCustomer.name = element.name;
             this.users = element.users;
+             
+            // TO DO: fix this as it was removing the singed in user
+            // admin end user can't change themselves
+            //this.eliminateSigendInAdmin(element);
             this.adminUsers = element.adminUsers;
-
-            element.users.forEach(user => {
-              const combUser: CombinedUser = { uuid: '', firstName: '', lastName: '', email: '', isAdmin: false }
-              combUser.uuid = user.uuid;
-              combUser.email = user.email;
-              combUser.firstName = user.firstName;
-              combUser.lastName = user.lastName;
-              combUser.isAdmin = false;
-              this.combinedUsers.push(combUser);
-
-            });
-
-            element.adminUsers.forEach(adminUser => {
-              const combAdmin: CombinedUser = { uuid: '', firstName: '', lastName: '', email: '', isAdmin: false }
-              combAdmin.uuid = adminUser.uuid;
-              combAdmin.email = adminUser.email;
-              combAdmin.firstName = adminUser.firstName;
-              combAdmin.lastName = adminUser.lastName;
-              combAdmin.isAdmin = true;
-              this.combinedUsers.push(combAdmin);
-            });
+            
+            // merge the Customer object's users and adminusers to single list
+            this.retrieveUsersForSingleList(element);
+            this.retrieveAdminUsersForSingleList(element);
 
           }
         });
@@ -85,7 +72,41 @@ export class ViewComponent implements OnInit {
 
   }
 
+  private retrieveAdminUsersForSingleList(element: Customer) {
+    element.adminUsers.forEach(adminUser => {
+      const combAdmin: CombinedUser = { uuid: '', firstName: '', lastName: '', email: '', isAdmin: false };
+      combAdmin.uuid = adminUser.uuid;
+      combAdmin.email = adminUser.email;
+      combAdmin.firstName = adminUser.firstName;
+      combAdmin.lastName = adminUser.lastName;
+      combAdmin.isAdmin = true;
+      this.combinedUsers.push(combAdmin);
+    });
+  }
 
+  private retrieveUsersForSingleList(element: Customer) {
+    element.users.forEach(user => {
+      const combUser: CombinedUser = { uuid: '', firstName: '', lastName: '', email: '', isAdmin: false };
+      combUser.uuid = user.uuid;
+      combUser.email = user.email;
+      combUser.firstName = user.firstName;
+      combUser.lastName = user.lastName;
+      combUser.isAdmin = false;
+      this.combinedUsers.push(combUser);
+    });
+  }
+
+  private eliminateSigendInAdmin(element: Customer) {
+    this.store.select('auth').subscribe(data2 => {
+      if (data2) {
+        element.adminUsers.forEach(function (item, index) {
+          if (item.email === data2.token.email) {
+            element.adminUsers.splice(index, 1);
+          }
+        });
+      }
+    });
+  }
 
   onRowUpdating(e) {
     if (!this.updating) {
