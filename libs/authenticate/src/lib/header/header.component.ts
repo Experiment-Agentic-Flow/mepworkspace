@@ -1,4 +1,4 @@
-import { Entity } from './../+state/user.reducer';
+import { SessionToken } from './../+state/user.reducer';
 import { CredentialService } from './../services/credential.service';
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';

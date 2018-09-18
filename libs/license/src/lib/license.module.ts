@@ -15,10 +15,13 @@ import { EntitlementFacade } from './+state/entitlement.facade';
 import { initialState as licenseInitialState, licenseReducer } from './+state/license.reducer';
 import { LicenseEffects } from './+state/license.effects';
 import { LicenseFacade } from './+state/license.facade';
+import { CustomersComponent } from './customers/customers.component';
+import { DevExtremeModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
     CommonModule,
+    DevExtremeModule,
     StoreModule.forFeature('customer', customerReducer, {
       initialState: customerInitialState
     }),
@@ -28,6 +31,9 @@ import { LicenseFacade } from './+state/license.facade';
     StoreModule.forFeature('license', licenseReducer, { initialState: licenseInitialState }),
     EffectsModule.forFeature([LicenseEffects])
   ],
+  providers: [CustomerFacade, EntitlementFacade],
+  declarations: [CustomersComponent],
+  exports: [CustomersComponent]
   providers: [CustomerFacade, EntitlementFacade, LicenseFacade]
 })
 export class LicenseModule {
