@@ -1,3 +1,5 @@
+
+
 <div class="card">
     <div class="card-body">
         <!-- <div *ngIf="selectedIndex !== -1">
@@ -5,6 +7,10 @@
             <h2> Estimate selected: {{(estimateState | async).estimateList[selectedIndex].name}} </h2>
 
         </div> -->
+
+        <div style="text-align: center">
+            <dx-button text="Create estimate" (onClick)="popupVisible = true"></dx-button>
+        </div>
         <div class="col-sm-6">
             <dx-tile-view #tileView [baseItemHeight]="100" [baseItemWidth]="190" width="100%" (onItemClick)="selectEstimate($event)"
                 [itemMargin]="10" direction="vertical">
@@ -25,13 +31,11 @@
 </div>
 
 <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Manage Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-    [(visible)]="popupVisible">
-
+    [(visible)]="popupManageEstimateVisible">
     <div *dxTemplate="let data of 'content'" style="text-align: left">
-           
         <div *ngIf="deleted === false">
             <h2> Estimate selected: {{(selectedEstimates$ | async).name}} </h2>
-        </div>  
+        </div>
         <form (submit)="onFormSubmit($event)">
             <dx-form [formData]="estimtateManageFormValues">
 
@@ -41,9 +45,15 @@
                     <dxi-validation-rule type="required" message="Manage Estimate is required"></dxi-validation-rule>
                 </dxi-item>
                 <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptionsManageEstimate"></dxi-item>
-
             </dx-form>
         </form>
     </div>
+</dx-popup>
 
+
+<dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [(visible)]="popupVisible">
+    <div *dxTemplate="let data of 'content'">
+        <mep-newestimate [estimate]="estimtateCreateFormValues"></mep-newestimate>
+    </div>
 </dx-popup>

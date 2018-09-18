@@ -1,3 +1,4 @@
+import { ToastService } from '@hcworkspace/toast';
 import { CustomerFacade } from './customer.facade';
 import { RestLicenseService } from './../services/rest-license.service';
 import { Injectable } from '@angular/core';
@@ -6,6 +7,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { CustomerState } from './customer.reducer';
 import { HttpClient } from '@angular/common/http';
 import { map, switchMap } from 'rxjs/operators'
+ 
  
 import {
   LoadCustomer,
@@ -49,7 +51,7 @@ export class CustomerEffects {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       
       return this.restlicenseService.saveCustomer(action.payload).pipe(map (data => {
-
+        this.toastService.success('Users Saved');
        // return new CustomerSaved(data, data.id);
         return new CustomerSelected(action.customerId);
       }));
@@ -84,6 +86,7 @@ export class CustomerEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<CustomerState>,
     private http: HttpClient,
-    private restlicenseService: RestLicenseService
+    private restlicenseService: RestLicenseService, 
+    private toastService: ToastService
   ) {}
 }

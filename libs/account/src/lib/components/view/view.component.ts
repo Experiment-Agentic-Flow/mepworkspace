@@ -1,23 +1,19 @@
-
+import { CombinedUser } from './../../model/combinedUser.model';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit } from '@angular/core';
 import { AppState, UserState } from '@hcworkspace/authenticate';
 import { CustomerFacade, Customer, User, RestLicenseService } from '@hcworkspace/license';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs/internal/Observable';
-import { CombinedUser } from './combinedUser.model';
-
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit {
-  customerStateOjbect: Array<Customer>
   adminUsers: Array<User>;
   users: Array<User>;
   combinedUsers: Array<CombinedUser>;
-  combineUser: CombinedUser;
   newUser: User;
   customers$ = this.customerService.allCustomer$;
   selectedCustomer$ = this.customerService.selectedCustomer$;
@@ -25,11 +21,8 @@ export class ViewComponent implements OnInit {
   authState: Observable<UserState>;
   isAuthorized = false;
   isAdmin = false;
-  userVisible = false;
-  userType: string;
   activeCustomer: Customer;
   updating = false;
-  gridAdddRows = [];
   userCount: number = 0;
   constructor(private customerService: CustomerFacade, private store: Store<AppState>,
     private toastService: ToastService, private restLicenseService: RestLicenseService) {
@@ -49,11 +42,6 @@ export class ViewComponent implements OnInit {
       this.isAuthorized = data.token.roles.indexOf('xs-license-admin') > -1;
       this.isAdmin = data.token.roles.indexOf('xs-license-admin') > -1;
     });
-    // this.selectedCustomer$.subscribe(element => {
-    //   if (element) {
-    //   const name = element.name;
-    //   }
-    //   });
 
     //so we don't overwrite
     this.customerService.loaded$.subscribe(loaded => {
@@ -106,8 +94,6 @@ export class ViewComponent implements OnInit {
   }
 
   onRowInserting(e) {
-    //gather delete row id's in an array for use in checkForBatchUpdate
-    // this.gridAdddRows.push(e.data.id);
     if (!this.updating) {
       this.updating = true;
     }
@@ -118,8 +104,6 @@ export class ViewComponent implements OnInit {
   }
 
   onRowRemoving(e) {
-    //gather delete row id's in an array for use in checkForBatchUpdate
-    // this.gridDeleteRows.push(e.data.id);
     if (!this.updating) {
       this.updating = true;
     }
@@ -127,7 +111,7 @@ export class ViewComponent implements OnInit {
 
   checkForBatchUpdate(e) {
 
-    const company = this.activeCustomer;//this.customerStateOjbect.find(x => x.id === this.activeCustomer.id);
+    const company = this.activeCustomer;
 
     if (this.updating && !e.component.hasEditData()) {  // updates finished successfully
       this.updating = false;
@@ -143,8 +127,7 @@ export class ViewComponent implements OnInit {
         this.newUser.lastName = this.combinedUsers[i].lastName;
 
         this.customerService.addUserCustomer(this.newUser);
-        // TO DO have to send in combined user intially
-
+       
         if (!this.combinedUsers[i].isAdmin) {
           company.users.push(this.newUser)
         }
