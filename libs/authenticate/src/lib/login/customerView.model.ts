@@ -1,7 +1,7 @@
  
 
 export class CustomerViewModel {
-    ID: string;
+    Id: string;
     Name: string;
 }
 

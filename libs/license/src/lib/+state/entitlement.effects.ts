@@ -18,19 +18,21 @@ import { Store } from '@ngrx/store';
 export class EntitlementEffects {
  custId: string
   @Effect()
-  loadEntitlement$ = this.dataPersistence.fetch(
+  loadEntitlement$ = this.dataPersistence.fetch( 
     EntitlementActionTypes.LoadEntitlement,
     {
       run: (action: LoadEntitlement, state: EntitlementState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-      //pass in the customerid
+  
       this.customerService.selectedCustomer$.subscribe(customer=>{
         if (customer){
           this.custId = customer.id;
+
           }
       });
 
       return this.restlicenseService.getEntitlements(this.custId).pipe(map (data => {
+        //dispatch action from effect
         return new EntitlementLoaded(data);
       }));
       },
@@ -41,6 +43,9 @@ export class EntitlementEffects {
       }
     }
   );
+
+
+   
 
   constructor(
     private actions$: Actions,
