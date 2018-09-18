@@ -11,6 +11,7 @@ const appRoutes: Routes = [
     { path: '', component: CustomersComponent
     , canActivate: [AuthguardService]
   },
+    { path: 'default', component: LandingComponent },
     { path: 'login', component: LoginComponent},
     { path: 'login/:code', component: LoginComponent},
     { path: 'estimates', children: estimatesRoutes, canActivate: [AuthguardService]
