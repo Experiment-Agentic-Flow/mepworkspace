@@ -53,9 +53,10 @@ export class ViewComponent implements OnInit {
             this.activeCustomer.id = element.id;
             this.activeCustomer.name = element.name;
             this.users = element.users;
-          
+             
+            // TO DO: fix this as it was removing the singed in user
             // admin end user can't change themselves
-            this.eliminateSigendInAdmin(element);
+            //this.eliminateSigendInAdmin(element);
             this.adminUsers = element.adminUsers;
             
             // merge the Customer object's users and adminusers to single list
