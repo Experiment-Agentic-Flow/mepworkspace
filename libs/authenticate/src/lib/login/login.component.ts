@@ -28,7 +28,6 @@ export class LoginComponent implements OnInit {
     let isAuthenticated = false;
     // if there's no cookie return false
     if (!this.cookieService.check('auth')) {
-      console.log('no cookie');
       return false;
     }
     const authCookie = this.cookieService.get('auth');
@@ -37,12 +36,9 @@ export class LoginComponent implements OnInit {
       return false;
     }
 
-    console.log('cookie');
     const authToken = parts[0];
     this.credentialService.isSessionValid(authToken).subscribe(sessionToken => {
-      console.log('back from isSessionValid');
       if (sessionToken != null) {
-        console.log('I am authenticated ');
         this.store.dispatch(new fromUserActions.SetToken(sessionToken));
         isAuthenticated = true;
         this.router.navigate(['']);
@@ -60,11 +56,9 @@ export class LoginComponent implements OnInit {
 
     if (!this.isUserAuthenticated()) {
 
-      console.log('not authenticated');
       // devnote: this variable is returned from tpass
       const code = this.route.snapshot.queryParams.code;
       if (code === undefined) {
-        console.log('no code');
         window.location.href = tpassUrl.Value + redirectUrl.Value + clientIdQ.Value + clientId.Value;
       }
       else {
@@ -74,9 +68,7 @@ export class LoginComponent implements OnInit {
         product.consumerSecret = consumerSecret.Value;
         product.redirectUrl = redirectUrl.Value;
 
-        console.log('logging in with code');
         this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
-          console.log('tpass data is ' + tpaasdata);
           if (tpaasdata) {
             this.store.dispatch(new fromUserActions.SetToken(tpaasdata));
             this.router.navigate(['']);
