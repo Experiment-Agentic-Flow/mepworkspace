@@ -1,4 +1,3 @@
-import { ToastModule } from './../../../toast/src/lib/toast.module';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
@@ -13,17 +12,18 @@ import { EstimatesEffects } from './+state/estimates.effects';
 import { EstimatesFacade } from './+state/estimates.facade';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
-import { AuthgardService } from '@hcworkspace/authenticate';
+import { AuthguardService } from '@hcworkspace/authenticate';
 import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
+import { ToastModule } from '@hcworkspace/toast';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
 export const estimatesRoutes: Route[] = [
   
-     {path: '', component: EstimatesComponent, canActivate: [AuthgardService]},
-     {path: 'view', component: ViewComponent, canActivate: [AuthgardService]},
+     {path: '', component: EstimatesComponent, canActivate: [AuthguardService]},
+     {path: 'view', component: ViewComponent, canActivate: [AuthguardService]},
     //  {path: 'create', component: CreateComponent, canActivate: [AuthgardService]},
     //  {path: 'job', component: JobComponent, canActivate: [AuthgardService]},
     //  {path: 'view', component: ViewComponent, canActivate: [AuthgardService]}
