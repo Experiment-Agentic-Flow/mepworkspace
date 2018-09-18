@@ -4,15 +4,16 @@
     {{ customer.name }}  
   </li>
 </ul> -->
-<h2> Customer selected: {{(selectedCustomer$ | async)?.name}} </h2>
+<h2> Customer selected: {{(selectedCustomer$ | async)?.name}}</h2>
 <h2> Entitlement selected: {{(selectedEntitlement$ | async)?.name}} </h2>
+<h2> License sku selected: {{(selectedLicense$ | async)?.sku}}</h2>
 <div *ngIf="customers.length > 1">
 <div class="dx-fieldset">
     <div class="dx-field">
         <div class="dx-field-label">Change Selected Customer</div>
         <div class="dx-field-value">
-            <dx-select-box #selectBox [items]="customers" [value]="customers[0]" [value]="ID"
-            displayExpr="Name" (onValueChanged)="onValueChanged($event)">
+            <dx-select-box #selectBox [items]="customers" [value]="customers[0]" [value]="id"
+            displayExpr="name" (onValueChanged)="onValueChanged($event)">
             </dx-select-box>
         </div>
     </div>

@@ -1,9 +1,10 @@
+import { Customer, User } from './../+state/customer.reducer';
 import { Injectable, Inject } from '@angular/core';
 import { catchError, map, tap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { Customer } from '../+state/customer.reducer';
+import { License } from '../+state/license.reducer';
 import { of } from 'rxjs';
 import { Entitlement } from '../+state/entitlement.reducer';
 
@@ -11,20 +12,53 @@ import { Entitlement } from '../+state/entitlement.reducer';
   providedIn: 'root'
 })
 export class RestLicenseService {
- 
+
   constructor(private httpClient: HttpClient, private toastService: ToastService, @Inject('env') private env) { }
 
-   getCustomers(): Observable<Customer[]> {
-      return this.httpClient.get<Customer[]>(`${this.env.licenseURI}/customer/list`).pipe(
+  getCustomers(): Observable<Customer[]> {
+    return this.httpClient.get<Customer[]>(`${this.env.licenseURI}/customer/list`).pipe(
       catchError(this.handleError('getCustomers', []))
     );
   }
 
+  addUserCustomer(customerId: string, email: string, adminEmail: string): Observable<User> {
+    const data = { 'emails': email, 'adminEmails': adminEmail };
+    return this.httpClient.post<null>(`${this.env.licenseURI}/customer/` + customerId + `/users/add`, data).pipe(
+      catchError(this.handleError('addUserCustomer', null)
+     ));
+  }
+
+  addUser(user: User): Observable<User> {
+    return this.httpClient.put<User>(this.env.licenseURI + '/user', user).pipe(
+         catchError(this.handleError('addUser', null)
+        ));
+  }
+
+  saveCustomer(customer: Customer): Observable<Customer> {
+    return this.httpClient.put<Customer>(this.env.licenseURI + '/customer', customer).pipe(
+         catchError(this.handleError('saveCustomer', null)
+        ));
+  }
+
+
   getEntitlements(customerid): Observable<Entitlement[]> {
     return this.httpClient.get<Entitlement[]>(`${this.env.licenseURI}/customer/` + customerid + `/products`).pipe(
-    catchError(this.handleError('getEntitlements', []))
-  );
-}
+      catchError(this.handleError('getEntitlements', []))
+    );
+  }
+  getLicense(customerid, sku): Observable<License> {
+    return this.httpClient.get<License>(`${this.env.licenseURI}/license/` + customerid + `/product/` + sku).pipe(
+      catchError(this.handleError('getLicense', null))
+    );
+  }
+
+  deleteUserCustomer(customerId, email, adminEmail){
+    const data = { 'emails': email, 'adminEmails': adminEmail };
+        return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/remove', data).pipe(
+          catchError(this.handleError('getLicense', null))
+        );
+  }
+
   /**
  * Handle Http operation that failed.
  * Let the app continue.
