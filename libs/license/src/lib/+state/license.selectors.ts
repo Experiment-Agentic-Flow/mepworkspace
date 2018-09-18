@@ -1,0 +1,41 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { LicenseState } from './license.reducer';
+
+// Lookup the 'License' feature state managed by NgRx
+const getLicenseState = createFeatureSelector<LicenseState>('license');
+
+const getLoaded = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.loaded
+);
+const getError = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.error
+);
+
+const getAllLicense = createSelector(
+  getLicenseState,
+  getLoaded,
+  (state: LicenseState, isLoaded) => {
+    return isLoaded ? state.single : null;
+  }
+);
+const getSelectedId = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.selectedId
+);
+const getSelectedLicense = createSelector(
+  getAllLicense,
+  getSelectedId,
+  (license, id) => {
+    const result = license;//.find(it => it['id'] === id);
+    return result ? Object.assign({}, result) : undefined;
+  }
+);
+
+export const licenseQuery = {
+  getLoaded,
+  getError,
+  getAllLicense,
+  getSelectedLicense
+};
