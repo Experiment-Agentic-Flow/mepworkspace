@@ -31,10 +31,9 @@ import { DevExtremeModule } from 'devextreme-angular';
     StoreModule.forFeature('license', licenseReducer, { initialState: licenseInitialState }),
     EffectsModule.forFeature([LicenseEffects])
   ],
-  providers: [CustomerFacade, EntitlementFacade],
+  providers: [CustomerFacade, EntitlementFacade, LicenseFacade],
   declarations: [CustomersComponent],
   exports: [CustomersComponent]
-  providers: [CustomerFacade, EntitlementFacade, LicenseFacade]
 })
 export class LicenseModule {
 

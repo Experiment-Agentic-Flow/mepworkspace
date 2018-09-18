@@ -1,3 +1,4 @@
+import { RestLicenseService } from './lib/services/rest-license.service';
 export * from './lib/+state/license.facade';
 export * from './lib/+state/license.reducer';
 export * from './lib/+state/license.selectors';
@@ -10,6 +11,7 @@ export * from './lib/+state/customer.selectors';
 export * from './lib/license.module';
 export { LicenseGuard} from './lib/services/license-guard.guard';
 export { CustomersComponent} from './lib/customers/customers.component';
+export {RestLicenseService} from './lib/services/rest-license.service';
 
  
  
