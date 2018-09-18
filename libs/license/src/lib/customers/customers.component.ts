@@ -3,6 +3,7 @@ import { CustomerViewModel } from './customerView.model';
 import { CustomerFacade } from '../+state/customer.facade';
 import { EntitlementFacade } from '../+state/entitlement.facade';
 import { EntitlementVars, CredentialService } from '../../../../authenticate/src/lib/services/credential.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-customers',
@@ -17,55 +18,23 @@ export class CustomersComponent implements OnInit {
   entitlement$ = this.entitlementService.allEntitlement$;
   firstCustomer: string;
   entitlementEnvValues: EntitlementVars[];
+  selectedEntitlement$: any;
 
-  constructor(private customerService: CustomerFacade, private entitlementService: EntitlementFacade, private credentialService: CredentialService) { 
+  constructor(private customerService: CustomerFacade, private entitlementService: EntitlementFacade, private credentialService: CredentialService, private router: Router) { 
     customerService.loadAll();
-
-    this.entitlementEnvValues = credentialService.getLicenseList();
-
-    // customerService.loaded$.subscribe( result => {
-    //   if (result) {
-    //     customerService.allCustomer$.subscribe( cust => {
-    //       if (cust.length > 0) {
-    //         customerService.selectCustomer(cust[0].id);
-    //       }
-          
-    //     })
-
-    //   }
-    // })
-
-    
-    // const custlist = this.customers$.subscribe(cust => {
-
-    //   if (cust.length > 0) {
-    //     //default selected customer to first in list
-    //     this.firstCustomer = cust[0].id;
-    //     this.customerService.selectCustomer(this.firstCustomer);
-    //     cust.forEach(item => {
-    //       this.customers.push({ ID: item.id, Name: item.name });
-    //     });
-
-    //   }
-    // });
-
-    //subscribe to changes in selected customer and get features
-    // this.selectedCustomer$.subscribe(currentCust => {
-
-    //   //fetch all entitlements for customer
-    //   if (currentCust) {
-    //     this.entitlementService.loadAll();
-    //   }
-
-    // });
+    this.entitlementEnvValues = this.credentialService.getLicenseList();
 
     const honeycombProductSKU = this.entitlementEnvValues.find(i => i.Name === 'honeycombProductSKU');
+
     this.entitlement$.subscribe(checkForSku => {
       if (checkForSku) {
         checkForSku.forEach(element => {
           if (element.sku === honeycombProductSKU.Value) {
             //call the entitlement facade to set the selected entitlement record
             this.entitlementService.selectEntitlement(element.id);
+            this.selectedEntitlement$ = this.entitlementService.selectedEntitlement$;
+
+            router.navigate(['default']);
 
             // TODO: set a boolean to true when we find an entitlement else
             // we have to log them out with a message telling them no license
@@ -73,9 +42,7 @@ export class CustomersComponent implements OnInit {
           }
         })
       }
-
-    }
-
+    })
   }
 
   onValueChanged(e) {
