@@ -14,7 +14,7 @@ export interface Customer {
   id: string;
   name: string;
   users: User[];
-  adminUsers: AdminUser[];
+  adminUsers: User[];
 }
 
 export interface User {
@@ -23,15 +23,6 @@ export interface User {
   lastName: string;
   email: string;
 }
-
-export interface AdminUser {
-  uuid: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-}
-
-
 
 
 export interface CustomerState {

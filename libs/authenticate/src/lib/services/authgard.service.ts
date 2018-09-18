@@ -21,15 +21,8 @@ export class AuthguardService implements CanActivate {
       return this.store.select('auth').take(1).map((authState: fromUserReducers.UserState) => {
 
         if (!authState.authenticated) {
-          console.log('auth guard -- user not authenticated ');
           this.router.navigate(['login']);
-          
-          //const _tpass ='https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri={"http://localhost:4200/byeworld"}&client_id={"X1Mmy6_NtqZf7bOCjIsaud15Ugga"}'
-          //window.location.href=_tpass;
-          //this.router.navigate([_tpass]);
         }
-
-        console.log('auth state is ' + authState.authenticated);
         return authState.authenticated;
       });
     }
