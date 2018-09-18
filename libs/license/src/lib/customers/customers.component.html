@@ -1,12 +1,6 @@
-<p> made it to customers component </p>
-<!-- <ul>
-  <li *ngFor="let customer of customers$ | async">
-    {{ customer.name }}  
-  </li>
-</ul> -->
 <h2> Customer selected: {{(selectedCustomer$ | async)?.name}} </h2> 
 <h2> Entitlement selected: {{(selectedEntitlement$ | async)?.name}} </h2>
-<div *ngIf=" (customers$ | async).length > 1">
+<!-- <div *ngIf=" (customers$ | async).length > 1"> -->
   <div class="dx-fieldset">
     <div class="dx-field">
       <div class="dx-field-label">Change Selected Customer</div>
@@ -16,4 +10,4 @@
       </div>
     </div>
   </div>
-</div>
+<!-- </div> -->
