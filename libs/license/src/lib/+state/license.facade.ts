@@ -1,0 +1,33 @@
+import { Injectable } from '@angular/core';
+
+import { Store } from '@ngrx/store';
+
+import { LicenseState } from './license.reducer';
+import { licenseQuery } from './license.selectors';
+import { LoadLicense, LicenseSelected, LoadSingleLicense } from './license.actions';
+
+@Injectable()
+export class LicenseFacade {
+  loaded$ = this.store.select(licenseQuery.getLoaded);
+  allLicense$ = this.store.select(licenseQuery.getAllLicense);
+  selectedLicense$ = this.store.select(licenseQuery.getSelectedLicense);
+
+  constructor(private store: Store<{ license: LicenseState }>) {}
+
+  loadAll() {
+    this.store.dispatch(new LoadLicense());
+  }
+
+  loadSingle()
+  {
+    this.store.dispatch(new LoadSingleLicense());
+  }
+
+  // loadSingle() {
+  //   this.store.dispatch(new LoadSingle());
+  // }
+
+  selectLicense(license: string) {
+    this.store.dispatch(new LicenseSelected(license));
+  }
+}
