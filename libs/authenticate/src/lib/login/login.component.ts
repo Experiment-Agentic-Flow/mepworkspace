@@ -1,5 +1,6 @@
-import { Customer, EntitlementFacade } from '@hcworkspace/license';
-import { CustomerFacade } from '@hcworkspace/license';
+import { entitlementQuery } from './../../../../license/src/lib/+state/entitlement.selectors';
+import { filter } from 'rxjs/operators';
+import { CustomerFacade, LicenseFacade, Customer, EntitlementFacade } from '@hcworkspace/license';
 import { SetToken } from './../+state/user.actions';
 import { CredentialService, TpassVars, EntitlementVars } from './../services/credential.service';
 import { ToastService } from '@hcworkspace/toast';
@@ -23,7 +24,7 @@ import ArrayStore from 'devextreme/data/array_store';
 })
 export class LoginComponent implements OnInit, OnDestroy {
 
-  customers: Array<CustomerViewModel>;
+  customers: Array<Customer>;
   errorMessage: string;
   subscriptionAuthService: Subscription;
   authState: Observable<fromActionReducer.UserState>;
@@ -32,18 +33,23 @@ export class LoginComponent implements OnInit, OnDestroy {
   selectedCustomer$ = this.customerService.selectedCustomer$;
   entitlement$ = this.entitlementService.allEntitlement$;
   selectedEntitlement$ = this.entitlementService.selectedEntitlement$;
+  license$ = this.licenseService.allLicense$;
+  licenseLoaded$ = this.licenseService.loaded$;
+  selectedLicense$ = this.licenseService.selectedLicense$;
   defaultCust: string;
   tpaasEnvValues: TpassVars[];
   entitlementEnvValues: EntitlementVars[];
   authenticated: boolean;
-  firstCustomer: string;
+  selectedCustomerId: string;
+  licId: string;
   constructor(private credentialService: CredentialService,
     private toastService: ToastService, private router: Router,
     private store: Store<fromApp.AppState>, private route: ActivatedRoute,
-    private customerService: CustomerFacade, private entitlementService: EntitlementFacade) {
+    private customerService: CustomerFacade, private entitlementService: EntitlementFacade,
+    private licenseService: LicenseFacade) {
     this.tpaasEnvValues = credentialService.getTpassList();
     this.entitlementEnvValues = credentialService.getLicenseList();
-    this.customers = new Array<CustomerViewModel>();
+    this.customers = new Array<Customer>();
     this.authState = this.store.select('auth');
     this.authState.subscribe(data => {
 
@@ -54,16 +60,16 @@ export class LoginComponent implements OnInit, OnDestroy {
         }
       }
     });
+
     const custlist = this.customers$.subscribe(cust => {
-
       if (cust.length > 0) {
-        //default selected customer to first in list
-        this.firstCustomer = cust[0].id;
-        this.customerService.selectCustomer(this.firstCustomer);
-        cust.forEach(item => {
-          this.customers.push({ ID: item.id, Name: item.name });
-        });
 
+        this.selectedCustomer$.subscribe(selectedCust => {
+          if (!selectedCust) {
+            this.customerService.selectCustomer(cust[0].id);
+            this.customers = cust;
+          }
+        });
       }
     });
 
@@ -95,7 +101,26 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     }
     );
+
+    // now listen for selected entitlement and request the license with that sku and customerid
+    // call license facade to request a license for the given customerid and sku
+    this.selectedEntitlement$.subscribe(foundASku => {
+      if (foundASku) {
+        this.licenseService.loadSingle();// dev note: really loading a single license
+      }
+    });
+
+    if (this.licenseLoaded$) {
+      this.license$.subscribe(foundLicense => {
+
+        if (foundLicense) {
+          this.licenseService.selectLicense(foundLicense.licenseId);
+        }
+
+      });
+    }
   }
+
 
   ngOnInit() {
     const tpassUrl = this.tpaasEnvValues.find(i => i.Name === 'tpassUrl');
@@ -103,8 +128,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     const clientIdQ = this.tpaasEnvValues.find(i => i.Name === 'clientIdQ');
     const clientId = this.tpaasEnvValues.find(i => i.Name === 'consumerKey');
     const consumerSecret = this.tpaasEnvValues.find(i => i.Name === 'consumerSecret');
-
-
 
     this.authState.subscribe(data => {
       this.authenticated = data.authenticated;
@@ -127,8 +150,8 @@ export class LoginComponent implements OnInit, OnDestroy {
           product.redirectUrl = redirectUrl.Value;
 
           this.subscriptionAuthService = this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
-            if(tpaasdata){
-            this.store.dispatch(new fromUserActions.SetToken(tpaasdata));
+            if (tpaasdata) {
+              this.store.dispatch(new fromUserActions.SetToken(tpaasdata));
             }
           },
             (errorResponse) => {
@@ -139,29 +162,17 @@ export class LoginComponent implements OnInit, OnDestroy {
       }
 
     });
-
-
-    /*
-    
-        //now listen for selected entitlement and request the license with that sku
-        this.selectedEntitlement$.subscribe(foundASku => {
-          // TODO..call license facade to request a license for the given customerid and sku
-        });*/
-
   }
 
   onValueChanged(e) {
 
     // defaults to first one and does it's thing
     // if user changes select box option, it will fire on change
-    const selectedCustomer = e.value.ID;
+    const custKey = Object.keys(e.value)[0];
+    this.selectedCustomerId = e.value[custKey];
     // set the selected customerid per we'll need
     // customerid for the next callto get features
-    this.customerService.selectCustomer(selectedCustomer);
-
-    // TODO: 
-    // get features for customer customer/{customerid}/features
-    // feature object contains sku you use for requesting license.
+    this.customerService.selectCustomer(this.selectedCustomerId);
   }
 
   ngOnDestroy() {
