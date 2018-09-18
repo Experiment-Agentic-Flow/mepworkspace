@@ -1,0 +1,22 @@
+ 
+<form (submit)="onFormSubmit($event)">
+  <dx-form [formData]="estimtateCreateFormValues">
+    <dxi-item dataField="name" [label]="{text: 'Estimate Name'}">
+      <dxi-validation-rule type="required" message="Estimate name is required"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item dataField="estimateid" helpText="ID number for job (optional)" [label]="{text: 'Estimate ID'}">
+    </dxi-item>
+    <dxi-item dataField="estimatatorname" [editorOptions]="{value: user}" [label]="{text: 'Estimator name'}">
+      <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item dataField="estimatatebegindate" editorType="dxDateBox" [label]="{text: 'Bill date & time'}">
+      <dxi-validation-rule type="required" message="Bill date and time is required"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item dataField="systemOfMeasurement" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical', onValueChanged:valueChanged ,value:'Imperial (feet, inches)'}"
+      [label]="{text: 'Units'}">
+      <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
+    </dxi-item>
+    <!-- <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptionsCancel"></dxi-item> -->
+    <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptionsCreate"></dxi-item>
+  </dx-form>
+</form>

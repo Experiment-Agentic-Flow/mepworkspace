@@ -19,6 +19,7 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
+import { NewestimateComponent } from './components/newestimate/newestimate.component';
 export const estimatesRoutes: Route[] = [
   
      {path: '', component: EstimatesComponent, canActivate: [AuthgardService]},
@@ -45,6 +46,6 @@ export const estimatesRoutes: Route[] = [
     ToastModule
   ],
   providers: [EstimatesFacade],// devnote: dependency injection to allow other libraires to consume it
-  declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent]
+  declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent, NewestimateComponent]
 })
 export class EstimatesModule {}
