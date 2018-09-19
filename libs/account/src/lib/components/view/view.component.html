@@ -4,7 +4,7 @@
 
   <dx-data-grid #usersGridView [dataSource]="combinedUsers" keyExpr="uuid" [allowColumnReordering]="true" [allowColumnResizing]="true"
     [rowAlternationEnabled]="false" twoWayBindingEnabled="true" (onContentReady)="checkForBatchUpdate($event)" (onRowUpdating)="onRowUpdating($event)"
-    (onRowInserting)="onRowInserting($event)" (onRowRemoving)="onRowRemoving($event)" (onInitNewRow)="onInitNewRow($event)">
+    (onRowInserting)="onRowInserting($event)" (onRowRemoving)="onRowRemoving($event)" (onInitNewRow)="onInitNewRow($event)" (onEditorPreparing)="onEditorPreparing($event)"> 
     <dxo-editing mode="batch" [allowUpdating]="true" [allowDeleting]="true" [allowAdding]="true">
       <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
     </dxo-editing>
