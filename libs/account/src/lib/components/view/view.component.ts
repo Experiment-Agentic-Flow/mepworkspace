@@ -24,6 +24,7 @@ export class ViewComponent implements OnInit {
   activeCustomer: Customer;
   updating = false;
   userCount: number = 0;
+  isAdminEndUser;
   constructor(private customerService: CustomerFacade, private store: Store<AppState>,
     private toastService: ToastService, private restLicenseService: RestLicenseService) {
     this.adminUsers = new Array<User>();
@@ -41,6 +42,7 @@ export class ViewComponent implements OnInit {
     this.store.select('auth').subscribe(data => {
       this.isAuthorized = data.token.roles.indexOf('xs-license-admin') > -1;
       this.isAdmin = data.token.roles.indexOf('xs-license-admin') > -1;
+      this.isAdminEndUser =  data.token.email;
     });
 
     //so we don't overwrite
@@ -53,10 +55,6 @@ export class ViewComponent implements OnInit {
             this.activeCustomer.id = element.id;
             this.activeCustomer.name = element.name;
             this.users = element.users;
-             
-            // TO DO: fix this as it was removing the singed in user
-            // admin end user can't change themselves
-            //this.eliminateSigendInAdmin(element);
             this.adminUsers = element.adminUsers;
             
             // merge the Customer object's users and adminusers to single list
@@ -71,6 +69,17 @@ export class ViewComponent implements OnInit {
     this.userCount = this.combinedUsers.length;
 
   }
+
+  onEditorPreparing(e){
+  if(e.parentType === "dataRow" && (e.dataField === "email" 
+                                    ||  e.dataField === "firstName" ||  e.dataField === "lastName" ||
+                                    e.dataField === "isAdmin"))
+                                
+ {
+    e.editorOptions.disabled =  e.row.data.email === "karen_callaghan@trimble.com"; // access row data using e.row.data
+ }
+}
+
 
   private retrieveAdminUsersForSingleList(element: Customer) {
     element.adminUsers.forEach(adminUser => {
@@ -93,18 +102,6 @@ export class ViewComponent implements OnInit {
       combUser.lastName = user.lastName;
       combUser.isAdmin = false;
       this.combinedUsers.push(combUser);
-    });
-  }
-
-  private eliminateSigendInAdmin(element: Customer) {
-    this.store.select('auth').subscribe(data2 => {
-      if (data2) {
-        element.adminUsers.forEach(function (item, index) {
-          if (item.email === data2.token.email) {
-            element.adminUsers.splice(index, 1);
-          }
-        });
-      }
     });
   }
 
