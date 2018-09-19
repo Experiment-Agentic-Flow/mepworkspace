@@ -12,7 +12,7 @@
     <dxi-item dataField="estimatatebegindate" editorType="dxDateBox" [label]="{text: 'Bill date & time'}">
       <dxi-validation-rule type="required" message="Bill date and time is required"></dxi-validation-rule>
     </dxi-item>
-    <dxi-item dataField="systemOfMeasurement" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical', onValueChanged:valueChanged ,value:'Imperial (feet, inches)'}"
+    <dxi-item dataField="systemOfMeasurement" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical', value:'Imperial (feet, inches)'}"
       [label]="{text: 'Units'}">
       <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
     </dxi-item>
