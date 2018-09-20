@@ -6,7 +6,6 @@ import { accountRoutes } from '@hcworkspace/account';
 import { presentationRoutes } from '@hcworkspace/presentation';
 import { LicenseGuard, CustomersComponent } from '@hcworkspace/license';
 import { LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
-import { hcuiCoreRoutes } from '@hcworkspace/hcui-core';
 
 const appRoutes: Routes = [
     { path: '', component: CustomersComponent
