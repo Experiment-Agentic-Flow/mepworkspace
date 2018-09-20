@@ -1,4 +1,5 @@
-import { NgModule } from '@angular/core';
+
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
@@ -20,6 +21,9 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { ToastModule } from '@hcworkspace/toast';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
+import {EstimatesConfig} from './config/models/EstimatesConfig';
+import { EstimatesConfigService } from './config/services/estimates-config.service';
+import { RestEstimateService } from './services/rest-estimate.service';
 export const estimatesRoutes: Route[] = [
   
      {path: '', component: EstimatesComponent, canActivate: [AuthguardService]},
@@ -48,4 +52,17 @@ export const estimatesRoutes: Route[] = [
   providers: [EstimatesFacade],// devnote: dependency injection to allow other libraires to consume it
   declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent, NewestimateComponent]
 })
-export class EstimatesModule {}
+export class EstimatesModule {
+  public static forRoot(config: EstimatesConfig): ModuleWithProviders {
+    return {
+      ngModule: EstimatesModule,
+      providers: [
+        RestEstimateService, {
+          provide: EstimatesConfigService,
+          useValue: config
+        }
+      ]
+    }
+  }
+
+}
