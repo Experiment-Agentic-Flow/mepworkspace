@@ -12,5 +12,5 @@ export interface HcuiEnvironment {
 
     authenicationURI: string;
     licenseURI: string;
-
+    estimateURI: string;
 }
