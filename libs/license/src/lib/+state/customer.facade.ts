@@ -14,7 +14,9 @@ import { LoadCustomer, CustomerSelected, CreateUserCustomer,
   //AdminCustomerCreatedError, CreateAdminCustomer, UserCustomerDelete, 
   SaveCustomer } from './customer.actions';
 
-@Injectable()
+  @Injectable({
+    providedIn: 'root'
+  })
 export class CustomerFacade {
   loaded$ = this.store.select(customerQuery.getLoaded);
   allCustomer$ = this.store.select(customerQuery.getAllCustomer);

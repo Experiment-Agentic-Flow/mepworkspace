@@ -1,58 +1,41 @@
+import { CredentialConfig } from '@hcworkspace/authenticate';
 import { Product } from './../model/credentials.model';
 import { ToastService } from '@hcworkspace/toast'
 import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError, Subscription } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Router } from '@angular/router';
 import { SessionToken } from '../+state/user.reducer';
 import { Store } from '@ngrx/store';
 import * as fromApp from '../store/app.reducer';
 import * as fromUserActions from '../+state/user.actions';
-import { map, filter, switchMap, catchError } from 'rxjs/operators';
+import { map, catchError } from 'rxjs/operators';
+import { CredentialConfigService } from '../config/services/credential-config.service';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class CredentialService {
+  public tpassUrl: string;
+  public redirectUrl: string;
+  public clientIdQ: string;
+  public consumerKey: string;
+  public consumerSecret: string;
+  public honeycombProductSKU: string;
 
-  honeycombSKU: string;
-  subscriptionAuthService: Subscription;
-  tpassVars: TpassVars[] = [{
-    'Value': `${this.env.tpassUrl}`,
-    'Name': 'tpassUrl'
-  }, {
-    'Value': `${this.env.redirectUrl}`,
-    'Name': 'redirectUrl'
-  }, {
-    'Value': `${this.env.clientIdQ}`,
-    'Name': 'clientIdQ'
-  }, {
-    'Value': `${this.env.consumerKey}`,
-    'Name': 'consumerKey'
-  }, {
-    'Value': `${this.env.consumerSecret}`,
-    'Name': 'consumerSecret'
-  }];
-
-  entitlementVars: EntitlementVars[] = [{
-    'Value': `${this.env.honeycombProductSKU}`,
-    'Name': 'honeycombProductSKU'
-  }
-  ];
-  constructor(private http: HttpClient,
+  constructor(
+    @Inject(CredentialConfigService) private env: CredentialConfig,
+    private http: HttpClient,
     private toastService: ToastService,
-    private router: Router,
-    private store: Store<fromApp.AppState>,
-    @Inject('env') private env) {
+    private store: Store<fromApp.AppState> ) {
+
+      this.tpassUrl = this.env.tpassUrl;
+      this.redirectUrl = this.env.redirectUrl;
+      this.clientIdQ = this.env.clientIdQ;
+      this.consumerKey = this.env.consumerKey;
+      this.consumerSecret = this.env.consumerSecret;
+      this.honeycombProductSKU = this.env.honeycombProductSKU;
   }
 
-
-
-
-  //TODO: put in environment file
-  private acccessUri = `${this.env.authenicationURI}`;
   public loginAuthViaTpass(code: string, product: Product): any {
-    return this.http.post<SessionToken>(this.acccessUri + '/authentication/' + code, product,
+    return this.http.post<SessionToken>(this.env.authenicationURI + '/authentication/' + code, product,
       { headers: new HttpHeaders }).pipe(map(response => {
 
         this.toastService.success('User is Authenticated');
@@ -66,7 +49,7 @@ export class CredentialService {
   }
 
   public isSessionValid(authToken: string): Observable<SessionToken> {
-    return this.http.get<SessionToken>(this.acccessUri + '/authentication/valid/token/' + authToken);
+    return this.http.get<SessionToken>(this.env.authenicationURI + '/authentication/valid/token/' + authToken);
   }
 
   // placeholder for requesting a license when license server is done.
@@ -95,13 +78,13 @@ export class CredentialService {
 
   }
 
-  getTpassList() {
-    return this.tpassVars;
-  }
+  // getTpassList() {
+  //   return this.tpassVars;
+  // }
 
-  getLicenseList() {
-    return this.entitlementVars;
-  }
+  // getLicenseList() {
+  //   return this.entitlementVars;
+  // }
 
 }
 
