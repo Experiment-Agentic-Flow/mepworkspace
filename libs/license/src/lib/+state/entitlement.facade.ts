@@ -6,7 +6,9 @@ import { EntitlementState } from './entitlement.reducer';
 import { entitlementQuery } from './entitlement.selectors';
 import { LoadEntitlement, EntitlementSelected } from './entitlement.actions';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class EntitlementFacade {
   loaded$ = this.store.select(entitlementQuery.getLoaded);
   allEntitlement$ = this.store.select(entitlementQuery.getAllEntitlement);
