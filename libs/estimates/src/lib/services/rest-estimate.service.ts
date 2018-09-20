@@ -1,31 +1,32 @@
 import { ToastService } from '@hcworkspace/toast';
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { Estimate } from '../+state/estimates.reducer';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, tap } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
- 
+import { EstimatesConfig } from '../config/models/EstimatesConfig';
+import { EstimatesConfigService } from '../config/services/estimates-config.service';
 @Injectable({
   providedIn: 'root'
 })
 export class RestEstimateService {
 
-  constructor(private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig,private httpClient: HttpClient, private toastService: ToastService) { }
 
   getEstimates(): Observable<Estimate[]> {
-    return this.httpClient.get<Estimate[]>('http://localhost:49791/estimates/estimate/list').pipe(
+    return this.httpClient.get<Estimate[]>(`${this.env.estimateURI}/estimate/list`).pipe(
      
       catchError(this.handleError('getEstimates', []))
     );
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-   return this.httpClient.post<Estimate>('http://localhost:49791/estimates/estimate',estimate);
+   return this.httpClient.post<Estimate>(`${this.env.estimateURI}/estimates/estimate`,estimate);
   }
 
   deleteEstimate(string): Observable<any> {
-    return this.httpClient.delete('http://localhost:49791/estimates/estimate/' + string);
+    return this.httpClient.delete(`${this.env.estimateURI}/estimates/estimate/` + string);
   }
 
 
