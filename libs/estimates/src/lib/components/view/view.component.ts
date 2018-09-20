@@ -19,6 +19,7 @@ import { DxTileViewModule, DxTileViewComponent } from 'devextreme-angular';
 })
 export class ViewComponent implements OnInit, OnDestroy {
 
+  popupVisible: boolean;
   estSelId: string;
   estSelName: string;
   popupManageEstimateVisible = false;

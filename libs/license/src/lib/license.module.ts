@@ -17,6 +17,8 @@ import { LicenseEffects } from './+state/license.effects';
 import { LicenseFacade } from './+state/license.facade';
 import { CustomersComponent } from './customers/customers.component';
 import { DevExtremeModule } from 'devextreme-angular';
+import { LicenseConfig } from './config/models/LicenseConfig';
+import { LicenseConfigService } from './config/services/license-config.service';
 
 @NgModule({
   imports: [
@@ -37,23 +39,15 @@ import { DevExtremeModule } from 'devextreme-angular';
 })
 export class LicenseModule {
 
-
-  public static forRoot(environment: any): ModuleWithProviders {
-
+  public static forRoot(config: LicenseConfig): ModuleWithProviders {
     return {
       ngModule: LicenseModule,
-      providers: [RestLicenseService,
-        CustomerFacade,
-        {
-          provide: 'env', // you can also use InjectionToken
-          useValue: environment
-        },
-        EntitlementFacade,
-        {
-          provide: 'env',
-          useValue: environment
+      providers: [
+        RestLicenseService, {
+          provide: LicenseConfigService,
+          useValue: config
         }
       ]
-    };
+    }
   }
 }

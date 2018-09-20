@@ -19,6 +19,8 @@ import { EstimatesModule } from '@hcworkspace/estimates';
 import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { LandingComponent } from './landing/landing.component';
+import { licenseConfig } from './module-configs/licenseConfig';
+import { credentialConfig } from './module-configs/CredentialConfig';
  
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -32,7 +34,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       rehydrate: true})(reducer);
 }
 const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
- 
+
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, LandingComponent],
   imports: [
@@ -42,11 +44,10 @@ const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
     DevExtremeModule,
     AppRoutingModule,
     NxModule.forRoot(),
-    //RouterModule.forRoot(appRoutes, { initialNavigation: 'enabled', enableTracing: true }, ),
-    AuthenticateModule.forRoot(environment),
+    AuthenticateModule.forRoot(credentialConfig),
     EstimatesModule,
     AccountModule,
-    LicenseModule.forRoot(environment),
+    LicenseModule.forRoot(licenseConfig),
     PresentationModule,
     StoreModule.forRoot (reducers,
       {metaReducers}
