@@ -21,6 +21,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { LandingComponent } from './landing/landing.component';
 import { licenseConfig } from './module-configs/licenseConfig';
 import { credentialConfig } from './module-configs/CredentialConfig';
+import { estimateConfig } from './module-configs/estimateConfig';
  
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -45,7 +46,7 @@ const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
     AppRoutingModule,
     NxModule.forRoot(),
     AuthenticateModule.forRoot(credentialConfig),
-    EstimatesModule,
+    EstimatesModule.forRoot(estimateConfig),
     AccountModule,
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,
