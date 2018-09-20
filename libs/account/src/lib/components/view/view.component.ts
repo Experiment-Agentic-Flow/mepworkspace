@@ -23,7 +23,7 @@ export class ViewComponent implements OnInit {
   isAdmin = false;
   activeCustomer: Customer;
   updating = false;
-  userCount: number = 0;
+  userCount = 0;
   isAdminEndUser;
 
 
