@@ -6,7 +6,6 @@ import { RouterModule, Route } from '@angular/router';
 import { LoginComponent } from './login/login.component';
 import { HeaderComponent } from './header/header.component';
 import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
 import { DevExtremeModule } from 'devextreme-angular';
  
 // import {
@@ -16,6 +15,8 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { CredentialService } from './services/credential.service';
 import { CookieService } from 'ngx-cookie-service';
+import { CredentialConfig } from './config/models/CredentialConfig';
+import { CredentialConfigService } from './config/services/credential-config.service';
 //import { UserEffects } from './+state/user.effects';
 //import { UserFacade } from './+state/user.facade';
 
@@ -45,20 +46,18 @@ export const authenticateRoutes: Route[] = [];
 })
 export class AuthenticateModule {
 
-  public static forRoot(environment: any): ModuleWithProviders {
-
+  public static forRoot(config: CredentialConfig): ModuleWithProviders {
     return {
-        ngModule: AuthenticateModule,
-        providers: [
-          CredentialService,
-            {
-                provide: 'env', // you can also use InjectionToken
-                useValue: environment
-            }
-        ]
-    };
+      ngModule: AuthenticateModule,
+      providers: [
+        CredentialService, {
+          provide: CredentialConfigService,
+          useValue: config
+        }
+      ]
+    }
+  }
 }
 
 
 
-}

@@ -35,7 +35,23 @@
             "scripts": []
           },
           "configurations": {
-            "production": {
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.dev.ts"
+                }
+              ]
+            },
+            "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.stg.ts"
+                }
+              ]
+            },
+            "prod": {
               "fileReplacements": [
                 {
                   "replace": "apps/hcui/src/environments/environment.ts",
@@ -60,8 +76,14 @@
             "browserTarget": "hcui:build"
           },
           "configurations": {
-            "production": {
-              "browserTarget": "hcui:build:production"
+            "dev": {
+              "browserTarget": "hcui:build:dev"
+            },
+            "stg": {
+              "browserTarget": "hcui:build:stg"
+            },
+            "prod": {
+              "browserTarget": "hcui:build:prod"
             }
           }
         },
@@ -142,7 +164,13 @@
             "project": "libs/authenticate/ng-package.json"
           },
           "configurations": {
-            "production": {
+            "dev": {
+              "project": "libs/authenticate/ng-package.dev.json"
+            },
+            "stg": {
+              "project": "libs/authenticate/ng-package.stg.json"
+            },
+            "prod": {
               "project": "libs/authenticate/ng-package.prod.json"
             }
           }
@@ -182,7 +210,13 @@
             "project": "libs/presentation/ng-package.json"
           },
           "configurations": {
-            "production": {
+            "dev": {
+              "project": "libs/presentation/ng-package.dev.json"
+            },
+            "stg": {
+              "project": "libs/presentation/ng-package.stg.json"
+            },
+            "prod": {
               "project": "libs/presentation/ng-package.prod.json"
             }
           }
@@ -222,7 +256,13 @@
             "project": "libs/estimates/ng-package.json"
           },
           "configurations": {
-            "production": {
+            "dev": {
+              "project": "libs/estimates/ng-package.dev.json"
+            },
+            "stg": {
+              "project": "libs/estimates/ng-package.stg.json"
+            },
+            "prod": {
               "project": "libs/estimates/ng-package.prod.json"
             }
           }
@@ -262,7 +302,13 @@
             "project": "libs/toast/ng-package.json"
           },
           "configurations": {
-            "production": {
+            "dev": {
+              "project": "libs/toast/ng-package.dev.json"
+            },
+            "stg": {
+              "project": "libs/toast/ng-package.stg.json"
+            },
+            "prod": {
               "project": "libs/toast/ng-package.prod.json"
             }
           }
@@ -302,7 +348,13 @@
             "project": "libs/account/ng-package.json"
           },
           "configurations": {
-            "production": {
+            "dev": {
+              "project": "libs/account/ng-package.dev.json"
+            },
+            "stg": {
+              "project": "libs/account/ng-package.stg.json"
+            },
+            "prod": {
               "project": "libs/account/ng-package.prod.json"
             }
           }
@@ -342,7 +394,13 @@
             "project": "libs/license/ng-package.json"
           },
           "configurations": {
-            "production": {
+            "dev": {
+              "project": "libs/license/ng-package.dev.json"
+            },
+            "stg": {
+              "project": "libs/license/ng-package.stg.json"
+            },
+            "prod": {
               "project": "libs/license/ng-package.prod.json"
             }
           }
