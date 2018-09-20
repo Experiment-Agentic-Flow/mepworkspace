@@ -20,7 +20,7 @@ public honeycombsku: string;
   }
 
   getCustomers(): Observable<Customer[]> {
-    return this.httpClient.get<Customer[]>(`${this.env.licenseURI}/customer/list`   ).pipe(
+    return this.httpClient.get<Customer[]>(this.env.licenseURI + '/customer/list').pipe(
       catchError(this.handleError('getCustomers', []))
     );
 
@@ -28,7 +28,7 @@ public honeycombsku: string;
 
   addUserCustomer(customerId: string, email: string, adminEmail: string): Observable<User> {
     const data = { 'emails': email, 'adminEmails': adminEmail };
-    return this.httpClient.post<null>(`${this.env.licenseURI}/customer/` + customerId + `/users/add`, data).pipe(
+    return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/add', data).pipe(
       catchError(this.handleError('addUserCustomer', null)
      ));
   }
@@ -45,14 +45,13 @@ public honeycombsku: string;
         ));
   }
 
-
   getEntitlements(customerid): Observable<Entitlement[]> {
-    return this.httpClient.get<Entitlement[]>(`${this.env.licenseURI}/customer/` + customerid + `/products`).pipe(
+    return this.httpClient.get<Entitlement[]>(this.env.licenseURI + '/customer/' + customerid + '/products').pipe(
       catchError(this.handleError('getEntitlements', []))
     );
   }
   getLicense(customerid, sku): Observable<License> {
-    return this.httpClient.get<License>(`${this.env.licenseURI}/license/` + customerid + `/product/` + sku).pipe(
+    return this.httpClient.get<License>(this.env.licenseURI + '/license/' + customerid + '/product/' + sku).pipe(
       catchError(this.handleError('getLicense', null))
     );
   }
