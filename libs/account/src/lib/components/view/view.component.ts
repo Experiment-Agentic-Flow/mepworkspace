@@ -25,6 +25,9 @@ export class ViewComponent implements OnInit {
   updating = false;
   userCount: number = 0;
   isAdminEndUser;
+
+
+
   constructor(private customerService: CustomerFacade, private store: Store<AppState>,
     private toastService: ToastService, private restLicenseService: RestLicenseService) {
     this.adminUsers = new Array<User>();
@@ -38,11 +41,13 @@ export class ViewComponent implements OnInit {
     this.activeCustomer = c;
   }
 
+
+
   ngOnInit() {
     this.store.select('auth').subscribe(data => {
       this.isAuthorized = data.token.roles.indexOf('xs-license-admin') > -1;
       this.isAdmin = data.token.roles.indexOf('xs-license-admin') > -1;
-      this.isAdminEndUser =  data.token.email;
+      this.isAdminEndUser = data.token.email;
     });
 
     //so we don't overwrite
@@ -56,7 +61,7 @@ export class ViewComponent implements OnInit {
             this.activeCustomer.name = element.name;
             this.users = element.users;
             this.adminUsers = element.adminUsers;
-            
+
             // merge the Customer object's users and adminusers to single list
             this.retrieveUsersForSingleList(element);
             this.retrieveAdminUsersForSingleList(element);
@@ -70,16 +75,13 @@ export class ViewComponent implements OnInit {
 
   }
 
-  onEditorPreparing(e){
-  if(e.parentType === "dataRow" && (e.dataField === "email" 
-                                    ||  e.dataField === "firstName" ||  e.dataField === "lastName" ||
-                                    e.dataField === "isAdmin"))
-                                
- {
-    e.editorOptions.disabled =  e.row.data.email === "karen_callaghan@trimble.com"; // access row data using e.row.data
- }
-}
-
+  onEditorPreparing(e) {
+    if (e.parentType === "dataRow" && (e.dataField === "email"
+      || e.dataField === "firstName" || e.dataField === "lastName" ||
+      e.dataField === "isAdmin")) {
+      e.editorOptions.disabled = e.row.data.email === this.isAdminEndUser;
+    }
+  }
 
   private retrieveAdminUsersForSingleList(element: Customer) {
     element.adminUsers.forEach(adminUser => {
@@ -145,7 +147,7 @@ export class ViewComponent implements OnInit {
         this.newUser.lastName = this.combinedUsers[i].lastName;
 
         this.customerService.addUserCustomer(this.newUser);
-       
+
         if (!this.combinedUsers[i].isAdmin) {
           company.users.push(this.newUser)
         }
