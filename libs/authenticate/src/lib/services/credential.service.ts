@@ -13,18 +13,25 @@ import { CredentialConfigService } from '../config/services/credential-config.se
 
 @Injectable()
 export class CredentialService {
-  public tpassUrl = this.env.tpassUrl;
-  public redirectUrl = this.env.redirectUrl;
-  public clientIdQ = this.env.clientIdQ;
-  public consumerKey = this.env.consumerKey;
-  public consumerSecret = this.env.consumerSecret;
-  public honeycombProductSKU = this.env.honeycombProductSKU;
+  public tpassUrl: string;
+  public redirectUrl: string;
+  public clientIdQ: string;
+  public consumerKey: string;
+  public consumerSecret: string;
+  public honeycombProductSKU: string;
 
   constructor(
     @Inject(CredentialConfigService) private env: CredentialConfig,
     private http: HttpClient,
     private toastService: ToastService,
     private store: Store<fromApp.AppState> ) {
+
+      this.tpassUrl = this.env.tpassUrl;
+      this.redirectUrl = this.env.redirectUrl;
+      this.clientIdQ = this.env.clientIdQ;
+      this.consumerKey = this.env.consumerKey;
+      this.consumerSecret = this.env.consumerSecret;
+      this.honeycombProductSKU = this.env.honeycombProductSKU;
   }
 
   public loginAuthViaTpass(code: string, product: Product): any {

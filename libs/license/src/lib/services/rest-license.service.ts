@@ -13,9 +13,11 @@ import { LicenseConfig } from '../config/models/LicenseConfig';
 @Injectable()
 export class RestLicenseService {
   
-public honeycombsku = this.env.honeycombProductSKU;
+public honeycombsku: string;
 
-  constructor(@Inject(LicenseConfigService) private env: LicenseConfig, private httpClient: HttpClient, private toastService: ToastService) {}
+  constructor(@Inject(LicenseConfigService) private env: LicenseConfig, private httpClient: HttpClient, private toastService: ToastService) {
+    this.honeycombsku = this.env.honeycombProductSKU;
+  }
 
   getCustomers(): Observable<Customer[]> {
     return this.httpClient.get<Customer[]>(  `${this.env.licenseURI}/customer/list`   ).pipe(
