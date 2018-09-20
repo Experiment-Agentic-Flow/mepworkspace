@@ -13,18 +13,18 @@ export class RestEstimateService {
   constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig,private httpClient: HttpClient, private toastService: ToastService) { }
 
   getEstimates(): Observable<Estimate[]> {
-    return this.httpClient.get<Estimate[]>(`${this.env.estimateURI}/estimate/list`).pipe(
+    return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/estimate/list').pipe(
      
       catchError(this.handleError('getEstimates', []))
     );
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-   return this.httpClient.post<Estimate>(`${this.env.estimateURI}/estimates/estimate`,estimate);
+   return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimates/estimate',estimate);
   }
 
   deleteEstimate(string): Observable<any> {
-    return this.httpClient.delete(`${this.env.estimateURI}/estimates/estimate/` + string);
+    return this.httpClient.delete(this.env.estimateURI + '/estimates/estimate/' + string);
   }
 
 
