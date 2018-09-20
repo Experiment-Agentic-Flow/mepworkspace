@@ -14,14 +14,11 @@ import { CookieService } from 'ngx-cookie-service';
 })
 export class LoginComponent implements OnInit {
 
-  // tpaasEnvValues: TpassVars[];
-
   constructor(private credentialService: CredentialService,
     private cookieService: CookieService,
     private router: Router,
     private store: Store<fromApp.AppState>, private route: ActivatedRoute) {
 
-    // this.tpaasEnvValues = credentialService.getTpassList();
   }
 
   isUserAuthenticated(): boolean {
@@ -51,7 +48,7 @@ export class LoginComponent implements OnInit {
     const tpassUrl = this.credentialService.tpassUrl;
     const redirectUrl = this.credentialService.redirectUrl;
     const clientIdQ = this.credentialService.clientIdQ;
-    const clientId = this.credentialService.clientIdQ;
+    const clientId = this.credentialService.consumerKey;
     const consumerSecret = this.credentialService.consumerSecret;
 
     if (!this.isUserAuthenticated()) {
