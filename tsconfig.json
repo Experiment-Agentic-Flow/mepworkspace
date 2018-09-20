@@ -36,6 +36,9 @@
       ],
       "@hcworkspace/license": [
         "libs/license/src/index.ts"
+      ],
+      "@hcworkspace/hcui-core": [
+        "libs/hcui-core/src/index.ts"
       ]
     }
   },

@@ -1,24 +1,27 @@
+import { LicenseConfigService } from './../config/services/license-config.service';
 import { Customer, User } from './../+state/customer.reducer';
 import { Injectable, Inject } from '@angular/core';
-import { catchError, map, tap } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { License } from '../+state/license.reducer';
 import { of } from 'rxjs';
 import { Entitlement } from '../+state/entitlement.reducer';
+import { LicenseConfig } from '../config/models/LicenseConfig';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class RestLicenseService {
+  
+public honeycombsku = this.env.honeycombProductSKU;
 
-  constructor(private httpClient: HttpClient, private toastService: ToastService, @Inject('env') private env) { }
+  constructor(@Inject(LicenseConfigService) private env: LicenseConfig, private httpClient: HttpClient, private toastService: ToastService) {}
 
   getCustomers(): Observable<Customer[]> {
-    return this.httpClient.get<Customer[]>(`${this.env.licenseURI}/customer/list`).pipe(
+    return this.httpClient.get<Customer[]>(  `${this.env.licenseURI}/customer/list`   ).pipe(
       catchError(this.handleError('getCustomers', []))
     );
+
   }
 
   addUserCustomer(customerId: string, email: string, adminEmail: string): Observable<User> {
