@@ -20,7 +20,7 @@ public honeycombsku: string;
   }
 
   getCustomers(): Observable<Customer[]> {
-    return this.httpClient.get<Customer[]>(  `${this.env.licenseURI}/customer/list`   ).pipe(
+    return this.httpClient.get<Customer[]>(`${this.env.licenseURI}/customer/list`   ).pipe(
       catchError(this.handleError('getCustomers', []))
     );
 

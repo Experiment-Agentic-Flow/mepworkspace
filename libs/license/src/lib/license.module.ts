@@ -3,10 +3,7 @@ import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import {
-  initialState as customerInitialState,
-  customerReducer
-} from './+state/customer.reducer';
+import {initialState as customerInitialState,customerReducer } from './+state/customer.reducer';
 import { CustomerEffects } from './+state/customer.effects';
 import { CustomerFacade } from './+state/customer.facade';
 import { initialState as entitlementInitialState, entitlementReducer } from './+state/entitlement.reducer';
