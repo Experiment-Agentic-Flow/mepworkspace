@@ -1,4 +1,4 @@
-import { CredentialService, TpassVars } from './../services/credential.service';
+import { CredentialService } from './../services/credential.service';
 import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Product } from '../model/credentials.model'
@@ -14,14 +14,14 @@ import { CookieService } from 'ngx-cookie-service';
 })
 export class LoginComponent implements OnInit {
 
-  tpaasEnvValues: TpassVars[];
+  // tpaasEnvValues: TpassVars[];
 
   constructor(private credentialService: CredentialService,
     private cookieService: CookieService,
     private router: Router,
     private store: Store<fromApp.AppState>, private route: ActivatedRoute) {
 
-    this.tpaasEnvValues = credentialService.getTpassList();
+    // this.tpaasEnvValues = credentialService.getTpassList();
   }
 
   isUserAuthenticated(): boolean {
@@ -47,27 +47,26 @@ export class LoginComponent implements OnInit {
     return isAuthenticated;
   }
 
-
   ngOnInit() {
-    const tpassUrl = this.tpaasEnvValues.find(i => i.Name === 'tpassUrl');
-    const redirectUrl = this.tpaasEnvValues.find(i => i.Name === 'redirectUrl');
-    const clientIdQ = this.tpaasEnvValues.find(i => i.Name === 'clientIdQ');
-    const clientId = this.tpaasEnvValues.find(i => i.Name === 'consumerKey');
-    const consumerSecret = this.tpaasEnvValues.find(i => i.Name === 'consumerSecret');
+    const tpassUrl = this.credentialService.tpassUrl;
+    const redirectUrl = this.credentialService.redirectUrl;
+    const clientIdQ = this.credentialService.clientIdQ;
+    const clientId = this.credentialService.clientIdQ;
+    const consumerSecret = this.credentialService.consumerSecret;
 
     if (!this.isUserAuthenticated()) {
 
       // devnote: this variable is returned from tpass
       const code = this.route.snapshot.queryParams.code;
       if (code === undefined) {
-        window.location.href = tpassUrl.Value + redirectUrl.Value + clientIdQ.Value + clientId.Value;
+        window.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
       }
       else {
         const product = new Product();
 
-        product.consumerKey = clientId.Value;
-        product.consumerSecret = consumerSecret.Value;
-        product.redirectUrl = redirectUrl.Value;
+        product.consumerKey = clientId;
+        product.consumerSecret = consumerSecret;
+        product.redirectUrl = redirectUrl;
 
         this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
           if (tpaasdata) {

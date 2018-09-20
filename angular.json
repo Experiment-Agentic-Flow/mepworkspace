@@ -165,10 +165,10 @@
           },
           "configurations": {
             "dev": {
-              "project": "libs/authenticate/ng-package.dev.json"              
+              "project": "libs/authenticate/ng-package.dev.json"
             },
             "stg": {
-              "project": "libs/authenticate/ng-package.stg.json"              
+              "project": "libs/authenticate/ng-package.stg.json"
             },
             "prod": {
               "project": "libs/authenticate/ng-package.prod.json"
@@ -211,10 +211,10 @@
           },
           "configurations": {
             "dev": {
-              "project": "libs/presentation/ng-package.dev.json"              
+              "project": "libs/presentation/ng-package.dev.json"
             },
             "stg": {
-              "project": "libs/presentation/ng-package.stg.json"              
+              "project": "libs/presentation/ng-package.stg.json"
             },
             "prod": {
               "project": "libs/presentation/ng-package.prod.json"
@@ -257,10 +257,10 @@
           },
           "configurations": {
             "dev": {
-              "project": "libs/estimates/ng-package.dev.json"              
+              "project": "libs/estimates/ng-package.dev.json"
             },
             "stg": {
-              "project": "libs/estimates/ng-package.stg.json"              
+              "project": "libs/estimates/ng-package.stg.json"
             },
             "prod": {
               "project": "libs/estimates/ng-package.prod.json"
@@ -303,10 +303,10 @@
           },
           "configurations": {
             "dev": {
-              "project": "libs/toast/ng-package.dev.json"              
+              "project": "libs/toast/ng-package.dev.json"
             },
             "stg": {
-              "project": "libs/toast/ng-package.stg.json"              
+              "project": "libs/toast/ng-package.stg.json"
             },
             "prod": {
               "project": "libs/toast/ng-package.prod.json"
@@ -349,10 +349,10 @@
           },
           "configurations": {
             "dev": {
-              "project": "libs/account/ng-package.dev.json"              
+              "project": "libs/account/ng-package.dev.json"
             },
             "stg": {
-              "project": "libs/account/ng-package.stg.json"              
+              "project": "libs/account/ng-package.stg.json"
             },
             "prod": {
               "project": "libs/account/ng-package.prod.json"
@@ -395,10 +395,10 @@
           },
           "configurations": {
             "dev": {
-              "project": "libs/license/ng-package.dev.json"              
+              "project": "libs/license/ng-package.dev.json"
             },
             "stg": {
-              "project": "libs/license/ng-package.stg.json"              
+              "project": "libs/license/ng-package.stg.json"
             },
             "prod": {
               "project": "libs/license/ng-package.prod.json"

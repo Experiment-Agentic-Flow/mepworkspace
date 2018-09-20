@@ -1,8 +1,8 @@
+import { RestLicenseService } from './../services/rest-license.service';
 import { Component, OnInit } from '@angular/core';
 import { CustomerViewModel } from './customerView.model';
 import { CustomerFacade } from '../+state/customer.facade';
 import { EntitlementFacade } from '../+state/entitlement.facade';
-import { EntitlementVars, CredentialService } from '../../../../authenticate/src/lib/services/credential.service';
 import { Router } from '@angular/router';
 
 @Component({
@@ -17,24 +17,22 @@ export class CustomersComponent implements OnInit {
   selectedCustomer$ = this.customerService.selectedCustomer$;
   entitlement$ = this.entitlementService.allEntitlement$;
   firstCustomer: string;
-  entitlementEnvValues: EntitlementVars[];
   selectedEntitlement$: any;
 
-  constructor(private customerService: CustomerFacade, private entitlementService: EntitlementFacade, private credentialService: CredentialService, private router: Router) { 
+  constructor(private customerService: CustomerFacade, private entitlementService: EntitlementFacade, private licenseSerivce: RestLicenseService , private router: Router) { 
     customerService.loadAll();
-    this.entitlementEnvValues = this.credentialService.getLicenseList();
 
-    const honeycombProductSKU = this.entitlementEnvValues.find(i => i.Name === 'honeycombProductSKU');
+    const honeycombProductSKU = this.licenseSerivce.honeycombsku;
 
     this.entitlement$.subscribe(checkForSku => {
       if (checkForSku) {
         checkForSku.forEach(element => {
-          if (element.sku === honeycombProductSKU.Value) {
+          if (element.sku === honeycombProductSKU) {
             //call the entitlement facade to set the selected entitlement record
             this.entitlementService.selectEntitlement(element.id);
             this.selectedEntitlement$ = this.entitlementService.selectedEntitlement$;
 
-            router.navigate(['default']);
+            this.router.navigate(['default']);
 
             // TODO: set a boolean to true when we find an entitlement else
             // we have to log them out with a message telling them no license
