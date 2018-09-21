@@ -1,0 +1,19 @@
+<!-- <h2> Estimate: {{(selectedEstimates$ | async).name}} </h2> -->
+
+<!--work in progress-->
+<dx-data-grid #estimatesGridView [dataSource]="estimates" keyExpr="id" [allowColumnReordering]="true"
+  [allowColumnResizing]="true" [rowAlternationEnabled]="false" twoWayBindingEnabled="true" (onContentReady)="checkForBatchUpdate($event)"
+  (onRowUpdating)="onRowUpdating($event)" (onRowInserting)="onRowInserting($event)" (onRowRemoving)="onRowRemoving($event)"
+  (onInitNewRow)="onInitNewRow($event)" (onEditorPreparing)="onEditorPreparing($event)">
+  <dxo-editing mode="batch" [allowUpdating]="true" [allowDeleting]="true" [allowAdding]="true">
+    <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
+  </dxo-editing>
+  <dxi-column dataField="id" [visible]=false></dxi-column>
+  <dxi-column dataField="name"></dxi-column>
+  <!-- <dxi-column dataField="estimateid"></dxi-column> -->
+  <!-- <dxi-column dataField="systemofmeasurement"></dxi-column>
+  <dxi-column dataField="estimateduedate"></dxi-column> -->
+  <dxi-column dataField="estimatorname"></dxi-column>
+  <!-- <dxi-column dataField="isdeleted"></dxi-column>
+  <dxi-column dataField="estimatesoftdeletedate"></dxi-column>  -->
+</dx-data-grid>

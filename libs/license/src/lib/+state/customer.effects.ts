@@ -49,14 +49,14 @@ export class CustomerEffects {
   saveCustomer$ = this.dataPersistence.fetch(CustomerActionTypes.SaveCustomer, {
     run: (action: SaveCustomer, state: CustomerState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      
-      return this.restlicenseService.saveCustomer(action.payload).pipe(map (data => {
-        this.toastService.success('Users Saved');
-       // return new CustomerSaved(data, data.id);
-        return new CustomerSelected(action.customerId);
-      }));
+      // devnote: https://medium.com/@amcdnl/dispatching-multiple-actions-from-ngrx-effects-c1447ceb6b22
+      return this.restlicenseService.saveCustomer(action.payload).pipe( 
+      switchMap(res => 
+        [
+          new CustomerSaved(),
+          new CustomerSelected(res.id)
+      ]));
     },
-
     onError: (action: SaveCustomer, error) => {
       console.error('Error', error);
       return new SaveCustomerError(error);

@@ -164,8 +164,8 @@ export class ViewComponent implements OnInit {
         cu.isAdmin ? company.adminUsers.push(cu) : company.users.push(cu);
       })
 
-      return this.customerService.saveCustomer(company, this.activeCustomer.id);
-
+        this.customerService.saveCustomer(company, this.activeCustomer.id);
+        this.toastService.success('Users Saved');
     }
   }
 
