@@ -1,17 +1,12 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
-
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-
 import { NxModule } from '@nrwl/nx';
-
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
-
-import { customerQuery } from './customer.selectors';
-import { LoadCustomer, CustomerLoaded } from './customer.actions';
+import { CustomerLoaded } from './customer.actions';
 import {
   CustomerState,
   Customer,
