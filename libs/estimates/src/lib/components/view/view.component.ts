@@ -35,8 +35,8 @@ export class ViewComponent implements OnInit, OnDestroy {
   estimtateManageFormValues: ManageEstimate = { manageAction: 'View Drawings' };
   manageEstimateOptions: string[] = ['View Drawings', 'Copy Estimate', 'Delete Estimate',];
 
-  estimtateCreateFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatorname: '', 
-  estimateduedate: new Date(), systemofmeasurement: 'Imperial (feet, inches)', isdeleted: false, projectid: '', createddate:new Date(), modifieddate: new Date(), estimatesoftdeletedate: new Date() };
+  estimtateCreateFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatorName: '', 
+  estimateDueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date(), estimateSoftDeleteDate: new Date() };
   constructor(private estimateService: EstimatesFacade, private router: Router, private toastService: ToastService) {
 
   }
