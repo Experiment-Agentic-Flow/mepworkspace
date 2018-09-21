@@ -41,7 +41,7 @@ export class NewestimateComponent implements OnInit {
 
   onFormSubmit($event) {
     this.popupVisible = false;
-    this.estimtateCreateFormValues.estimatorname = this.user;
+    this.estimtateCreateFormValues.estimatorName = this.user;
     this.estimateService.createEstimate(this.estimtateCreateFormValues);
     this.toastService.success('Estimate created');
     this.router.navigate(['estimates/view'],);    
