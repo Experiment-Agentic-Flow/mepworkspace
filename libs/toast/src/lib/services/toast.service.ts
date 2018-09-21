@@ -12,25 +12,25 @@ export class ToastService {
   info(msg: string) {
     notify(msg, 'info', 600);
     console.log(msg);
-   }
+  }
 
-   error(msg: string) {
+  error(msg: string) {
     notify(msg, 'error', 600);
-     console.error(msg);
-   }
+    console.error(msg);
+  }
 
- success(msg: string) {
+  success(msg: string) {
     notify(msg, 'success', 600);
-     console.log(msg);
-   }
+    console.log(msg);
+  }
 
-   warning(msg: string) {
+  warning(msg: string) {
     notify(msg, 'warning', 600);
-     console.warn(msg);
-   }
+    console.warn(msg);
+  }
 
-   custom(msg: string) {
+  custom(msg: string) {
     notify(msg, 'custom', 600);
-     console.warn(msg);
-   }
+    console.warn(msg);
+  }
 }

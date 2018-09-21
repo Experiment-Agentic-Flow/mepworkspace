@@ -50,6 +50,7 @@ public honeycombsku: string;
       catchError(this.handleError('getEntitlements', []))
     );
   }
+  
   getLicense(customerid, sku): Observable<License> {
     return this.httpClient.get<License>(this.env.licenseURI + '/license/' + customerid + '/product/' + sku).pipe(
       catchError(this.handleError('getLicense', null))

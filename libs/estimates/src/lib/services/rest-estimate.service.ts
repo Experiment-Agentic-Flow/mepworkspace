@@ -20,11 +20,17 @@ export class RestEstimateService {
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-   return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimates/estimate',estimate);
-  }
+   return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate',estimate).pipe(
+     
+    catchError(this.handleError('createEstimate', estimate))
+  );
+}
 
-  deleteEstimate(string): Observable<any> {
-    return this.httpClient.delete(this.env.estimateURI + '/estimates/estimate/' + string);
+  deleteEstimate(estimateId: string): Observable<any> {
+    return this.httpClient.delete(this.env.estimateURI + '/estimate/' + estimateId).pipe(
+     
+      catchError(this.handleError('deleteEstimate', null))
+     );
   }
 
 
