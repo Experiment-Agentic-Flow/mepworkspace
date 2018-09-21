@@ -12,8 +12,8 @@ import { Observable } from 'rxjs';
   styleUrls: ['./create.component.scss']
 })
 export class CreateComponent implements OnInit {
-  estimtateCreateFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatorname: '', 
-  estimateduedate: new Date(), systemofmeasurement: 'Imperial (feet, inches)', isdeleted: false, projectid: '', createddate:new Date(), modifieddate: new Date(),estimatesoftdeletedate: new Date() };
+  estimtateCreateFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatorName: '', 
+  estimateDueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date(),estimateSoftDeleteDate: new Date() };
   popupVisible: boolean;
   
   constructor(private estimateService: EstimatesFacade, private router: Router, 
