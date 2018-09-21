@@ -8,9 +8,11 @@ describe('Estimates Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createEstimates = (id: string, name = ''): Estimate => ({
+    const createEstimates = (id: string, name = '', estimateid= '', estimatorname= '', 
+    estimateduedate = new Date(), systemOfMeasurement= 'Imperial (feet, inches)', isDeleted= false, projectId= '', createdDate=new Date(), modifiedDate= new Date(), estimateSoftDeleteDate= new Date()): Estimate => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,estimateid: '', estimatorName: '', 
+      estimateDueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date(),estimateSoftDeleteDate: new Date() 
     });
     storeState = {
       estimates: {
