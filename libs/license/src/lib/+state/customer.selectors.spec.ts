@@ -1,5 +1,6 @@
-import { Entity, CustomerState } from './customer.reducer';
+import { Customer, CustomerState } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
+import { userInfo } from 'os';
 
 describe('Customer Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -8,16 +9,18 @@ describe('Customer Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createCustomer = (id: string, name = ''): Entity => ({
+    const createCustomer = (id: string, name = '', users:[], adminUsers: []): Customer => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`, 
+      users, 
+      adminUsers
     });
     storeState = {
       customer: {
         list: [
-          createCustomer('PRODUCT-AAA'),
-          createCustomer('PRODUCT-BBB'),
-          createCustomer('PRODUCT-CCC')
+          createCustomer('PRODUCT-AAA', 'test', null , null),
+          createCustomer('PRODUCT-BBB', 'test', null , null),
+          createCustomer('PRODUCT-CCC', 'test', null , null),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,

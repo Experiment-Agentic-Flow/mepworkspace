@@ -1,5 +1,3 @@
-import { LicenseConfigService } from './lib/config/services/license-config.service';
-import { RestLicenseService } from './lib/services/rest-license.service';
 export * from './lib/+state/license.facade';
 export * from './lib/+state/license.reducer';
 export * from './lib/+state/license.selectors';
