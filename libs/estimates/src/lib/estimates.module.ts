@@ -24,10 +24,12 @@ import { NewestimateComponent } from './components/newestimate/newestimate.compo
 import {EstimatesConfig} from './config/models/EstimatesConfig';
 import { EstimatesConfigService } from './config/services/estimates-config.service';
 import { RestEstimateService } from './services/rest-estimate.service';
+import { EditComponent } from './components/edit/edit.component';
 export const estimatesRoutes: Route[] = [
   
      {path: '', component: EstimatesComponent, canActivate: [AuthguardService]},
      {path: 'view', component: ViewComponent, canActivate: [AuthguardService]},
+     {path: 'edit', component: EditComponent, canActivate: [AuthguardService]},
     //  {path: 'create', component: CreateComponent, canActivate: [AuthgardService]},
     //  {path: 'job', component: JobComponent, canActivate: [AuthgardService]},
     //  {path: 'view', component: ViewComponent, canActivate: [AuthgardService]}
@@ -50,7 +52,7 @@ export const estimatesRoutes: Route[] = [
     ToastModule
   ],
   providers: [EstimatesFacade],// devnote: dependency injection to allow other libraires to consume it
-  declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent, NewestimateComponent]
+  declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent, NewestimateComponent, EditComponent]
 })
 export class EstimatesModule {
   public static forRoot(config: EstimatesConfig): ModuleWithProviders {
