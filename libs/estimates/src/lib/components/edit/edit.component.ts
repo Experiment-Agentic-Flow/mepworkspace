@@ -23,7 +23,11 @@ export class EditComponent implements OnInit {
 
     this.estimates$.subscribe(element => {
       if (element) {
-         this.estimates = element;  
+
+          element.forEach(item => {
+          this.estimates.push(item);
+        });
+         //this.estimates = element;  
       }
 
   });
