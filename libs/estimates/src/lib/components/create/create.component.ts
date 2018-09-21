@@ -12,8 +12,8 @@ import { Observable } from 'rxjs';
   styleUrls: ['./create.component.scss']
 })
 export class CreateComponent implements OnInit {
-  estimtateCreateFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatatorname: '', 
-  estimatatebegindate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date() };
+  estimtateCreateFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatorname: '', 
+  estimateduedate: new Date(), systemofmeasurement: 'Imperial (feet, inches)', isdeleted: false, projectid: '', createddate:new Date(), modifieddate: new Date(),estimatesoftdeletedate: new Date() };
   popupVisible: boolean;
   
   constructor(private estimateService: EstimatesFacade, private router: Router, 
@@ -21,19 +21,7 @@ export class CreateComponent implements OnInit {
 
   ngOnInit() {
   }
-  valueChanged(event) {
-    console.log('Radio Box Changed', event);
-    }
-
-  // onFormSubmit($event) {
-  //   this.popupVisible = false;
-  //   this.estimateService.createEstimate(this.estimtateCreateFormValues);
-  //   this.toastService.success('Estimate created');
-  //   this.router.navigate(['estimates/view']);
-     
-  //   return false;
-  // }
-
+ 
   viewEstimates(){
     this.router.navigate(['/estimates/view']);
   }

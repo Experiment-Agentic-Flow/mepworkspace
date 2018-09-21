@@ -10,6 +10,7 @@
 
         <div style="text-align: center">
             <dx-button text="Create estimate" (onClick)="popupVisible = true"></dx-button>
+            <dx-button text="Manage estimates" (onClick)="manangeEstimates()"></dx-button>
         </div>
         <div class="col-sm-6">
             <dx-tile-view #tileView [baseItemHeight]="100" [baseItemWidth]="190" width="100%" (onItemClick)="selectEstimate($event)"
