@@ -12,14 +12,15 @@ import { EstimatesAction, EstimatesActionTypes, EstimateDelete } from './estimat
 export interface Estimate {
   id: string; //uniqueid
   name: string;
-  createdDate: Date;
-  modifiedDate: Date;
-  isDeleted: boolean;
-  systemOfMeasurement: string;
-  projectId: string;
+  createddate: Date;
+  modifieddate: Date;
+  isdeleted: boolean;
+  systemofmeasurement: string;
+  projectid: string;
   estimateid: string;
-  estimatatorname: string;
-  estimatatebegindate: Date;
+  estimatorname: string;
+  estimateduedate: Date;
+  estimatesoftdeletedate: Date;
 }
 
 export interface EstimatesState {
