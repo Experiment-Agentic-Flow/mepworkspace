@@ -19,8 +19,8 @@ export interface Estimate {
   projectId: string;
   estimateid: string;
   estimatorName: string;
-  estimateDueDate: Date;
-  estimateSoftDeleteDate: Date;
+  dueDate: Date;
+  deletedDate: Date;
 }
 
 export interface EstimatesState {

@@ -26,10 +26,8 @@ export class EditComponent implements OnInit {
 
           element.forEach(item => {
           this.estimates.push(item);
-        });
-         //this.estimates = element;  
+        }); 
       }
-
   });
 
 }
