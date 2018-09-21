@@ -12,10 +12,10 @@ describe('Estimates Reducer', () => {
 
   beforeEach(() => {
     createEstimates = (id: string, name = '', estimateid= '', estimatorname= '', 
-    estimateduedate = new Date(), systemofmeasurement= 'Imperial (feet, inches)', isdeleted= false, projectid= '', createddate=new Date(), modifieddate= new Date(), estimatesoftdeletedate= new Date()): Estimate => ({
+    estimateduedate = new Date(), systemOfMeasurement= 'Imperial (feet, inches)', isDeleted= false, projectId= '', createdDate=new Date(), modifiedDate= new Date(), estimateSoftDeleteDate= new Date()): Estimate => ({
       id,
-      name: name || `name-${id}`,estimateid: '', estimatorname: '', 
-      estimateduedate: new Date(), systemofmeasurement: 'Imperial (feet, inches)', isdeleted: false, projectid: '', createddate:new Date(), modifieddate: new Date(),estimatesoftdeletedate: new Date() 
+      name: name || `name-${id}`, estimateid: '', estimatorName: '', 
+      estimateDueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date(),estimateSoftDeleteDate: new Date() 
     });
   });
 
