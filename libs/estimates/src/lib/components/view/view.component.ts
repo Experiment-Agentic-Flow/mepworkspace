@@ -35,10 +35,9 @@ export class ViewComponent implements OnInit, OnDestroy {
   estimtateManageFormValues: ManageEstimate = { manageAction: 'View Drawings' };
   manageEstimateOptions: string[] = ['View Drawings', 'Copy Estimate', 'Delete Estimate',];
 
-  estimtateCreateFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatatorname: '', 
-  estimatatebegindate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date() };
-  constructor(private estimateService: EstimatesFacade, private store: Store<fromActionReducer.AppState>,
-    private storeEstimate: Store<fromStoreReducer.EstimatesState>, private router: Router, private toastService: ToastService) {
+  estimtateCreateFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatorname: '', 
+  estimateduedate: new Date(), systemofmeasurement: 'Imperial (feet, inches)', isdeleted: false, projectid: '', createddate:new Date(), modifieddate: new Date(), estimatesoftdeletedate: new Date() };
+  constructor(private estimateService: EstimatesFacade, private router: Router, private toastService: ToastService) {
 
   }
   buttonOptionsManageEstimate: any = {
@@ -77,11 +76,18 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.popupManageEstimateVisible = true;
   }
 
+
+  manangeEstimates(){
+    this.router.navigate(['estimates/edit']);
+
+  }
   onFormSubmit(e) {
     this.popupManageEstimateVisible = false;
     const formVals = this.estimtateManageFormValues;
 
     if (formVals.manageAction === 'Delete Estimate') {
+
+    
       //call facade to dispatch etimate action for deleting a record
       //use this.estSelId value for estimate.id to send to delete payload
 
