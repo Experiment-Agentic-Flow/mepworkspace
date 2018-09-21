@@ -9,7 +9,7 @@
     <dxi-item dataField="estimatorName" [editorOptions]="{value: user}" [label]="{text: 'Estimator name'}">
       <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>
     </dxi-item>
-    <dxi-item dataField="estimateDueDate" editorType="dxDateBox" [label]="{text: 'Bill date & time'}" helpText="Estimate due (optional)">
+    <dxi-item dataField="dueDate" editorType="dxDateBox" [label]="{text: 'Bill date & time'}" helpText="Estimate due (optional)">
     </dxi-item>
     <dxi-item dataField="systemOfMeasurement" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical', value:'Imperial (feet, inches)'}"
       [label]="{text: 'Units'}">
