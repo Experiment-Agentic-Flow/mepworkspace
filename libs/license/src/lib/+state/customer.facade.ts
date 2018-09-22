@@ -36,31 +36,13 @@ export class CustomerFacade {
     this.store.dispatch(new CreateUserCustomer(user));
   }
 
-  // addAdminCustomer(admin: User, customerid: string){
-  //   this.store.dispatch(new CreateAdminCustomer(admin, customerid));
-  // }
-
   userCustomerCreated(user: User){
     this.store.dispatch(new UserCustomerCreated());
   }
  
-  // adminCustomerCreated(admin: User){
-  //   this.store.dispatch(new AdminCustomerCreated(admin));
-  // }
-  // tidUserDoesNotExist(){
-  //   this.store.dispatch(new  TIDUserDoesNotExist());
-  // }
-
-  // saveUser(user:User){
-  //   this.store.dispatch(new CreateTIDUser(user));
-  // }
-
-
   selectCustomer(customer: string) {
     this.store.dispatch(new CustomerSelected(customer));
   }
 
-  // removeUserCustomer(selectedIndex: number, customerId: string, email: string, adminemail: string){
-  //   this.store.dispatch(new UserCustomerDelete(selectedIndex, customerId, email, adminemail));
-  // }
+  
 }

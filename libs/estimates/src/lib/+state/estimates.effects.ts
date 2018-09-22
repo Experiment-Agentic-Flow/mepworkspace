@@ -16,7 +16,10 @@ import {
   EstimateDeleted,
   EstimateCreateError,
   EstimateDeleteError,
-  EstimateSelected
+  EstimateSelected,
+  SaveEstimates,
+  SaveEstimatesError,
+  EstimatesSaved
 } from './estimates.actions';
 import { RestEstimateService } from '../services/rest-estimate.service';
 
@@ -79,6 +82,22 @@ export class EstimatesEffects {
       }
     }
   );
+
+  @Effect()
+  saveEstimates$ = this.dataPersistence.fetch(EstimatesActionTypes.SaveEstimates, {
+    run: (action: SaveEstimates, state: EstimatesState) => {
+      // Your custom REST 'load' logic goes here. For now just return an empty list..
+      return this.restestimateService.saveEstimates(action.payload).pipe( 
+      switchMap(res => 
+        [
+          new EstimatesSaved(),  
+      ]));
+    },
+    onError: (action: SaveEstimates, error) => {
+      console.error('Error', error);
+      return new SaveEstimatesError(error);
+    }
+  });
 
   constructor(
     private actions$: Actions,
