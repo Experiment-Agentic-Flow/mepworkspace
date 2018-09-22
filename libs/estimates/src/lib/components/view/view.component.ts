@@ -19,6 +19,19 @@ import { DxTileViewModule, DxTileViewComponent } from 'devextreme-angular';
 })
 export class ViewComponent implements OnInit, OnDestroy {
 
+  contextMenuItems = [
+    { text: "Hide" },
+    { text: "Delete" },
+    {
+        text: "Clipboard",
+        items: [
+            { text: "Copy" },
+            { text: "Clear" },
+            { text: "Paste" }
+        ]
+    }
+];
+
   popupVisible: boolean;
   estSelId: string;
   estSelName: string;
@@ -47,6 +60,11 @@ export class ViewComponent implements OnInit, OnDestroy {
     type: 'success'
   };
 
+  itemClick(e) {
+    if (!e.itemData.items) {
+        this.toastService.info("The \"" + e.itemData.text + "\" item was clicked");
+  }
+}
 
   ngOnInit() {
   

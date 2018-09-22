@@ -12,22 +12,45 @@
             <dx-button text="Create estimate" (onClick)="popupVisible = true"></dx-button>
             <dx-button text="Manage estimates" (onClick)="manangeEstimates()"></dx-button>
         </div>
-        <div class="col-sm-6">
-            <dx-tile-view #tileView [baseItemHeight]="100" [baseItemWidth]="190" width="100%" (onItemClick)="selectEstimate($event)"
-                [itemMargin]="10" direction="vertical">
 
-                <dxi-item *ngFor="let estimate of estimates$ | async; let i=index">
+        <div id="tileView">
+            <dx-tile-view [dataSource]="estimates$ | async"
+            [baseItemHeight]="100" [baseItemWidth]="190" >
+             <!-- [baseItemHeight]="100" [baseItemWidth]="190" (onItemClick)="selectEstimate($event)"> -->
+
+             <div *dxTemplate="let data of 'item'">
+                image goes here
+                <br />
+                <div class="actionbar">
+                    <div id="first">
+                        {{data.name}}
+                    </div>
+                    <div id="second">
+                        <button><i class="fa fa-ellipsis-v"></i></button>
+                    </div>
+                    <dx-context-menu [items]="contextMenuItems" showEvent="dxclick"  target="#second" (onItemClick)="itemClick($event)" ></dx-context-menu>
+                    <div id="clear"></div>
+                </div>
+             </div>
+            </dx-tile-view>
+        </div>
+
+        <!-- <div class="col-sm-6"> -->
+            <!-- <dx-tile-view #tileView [baseItemHeight]="100" [baseItemWidth]="190" width="100%" (onItemClick)="selectEstimate($event)"
+                [itemMargin]="10" direction="vertical"> -->
+
+                <!-- <dxi-item *ngFor="let estimate of estimates$ | async; let i=index"> -->
 
                     <!--devnote: had to assign estimate.name vs estimate.id to id here so automated testing has a constant value
                           across testing environments-->
 
-                    <div class="image pointer" id="{{estimate.id}}" [style.background-image]="assets/images/estimate.png"></div>
-                    <div class="name pointer" id="{{estimate.name}}" tabIndex={{index}}>{{ estimate.name }}</div>
+                    <!-- <div class="image pointer" id="{{estimate.id}}" [style.background-image]="assets/images/estimate.png"></div>
+                    <div class="name pointer" id="{{estimate.name}}" tabIndex={{index}}>{{ estimate.name }}</div> -->
 
-                </dxi-item>
+                <!-- </dxi-item> -->
 
-            </dx-tile-view>
-        </div>
+            <!-- </dx-tile-view> -->
+        <!-- </div> -->
     </div>
 </div>
 
