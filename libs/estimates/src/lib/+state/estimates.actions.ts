@@ -12,7 +12,11 @@ export enum EstimatesActionTypes {
   EstimatesLoadError = '[Estimates] Estimates Load Error',
   EstimateCreateError = '[Estimates] Estimate Create Error',
   EstimateSelectedError = '[Estimates] Estimate Select Error',
-  EstimateDeleteError = '[Estimates] Estimate Delete Error'
+  EstimateDeleteError = '[Estimates] Estimate Delete Error',
+  SaveEstimates = '[Estimates] Save Estimates',
+  SaveEstimatesError = '[Estimates] Save Estimates Error',
+  EstimatesSaved = 'Estimates] Estimates Saved',
+  EstimatesSavedError = 'Estimates] Estimates Saved Error'
 }
 
 export class LoadEstimates implements Action {
@@ -67,6 +71,26 @@ export class EstimateDeleteError implements Action {
   constructor(public payload: any) {}
 }
 
+export class SaveEstimates implements Action {
+  readonly type = EstimatesActionTypes.SaveEstimates;
+  constructor(public payload: Estimate[]) {}
+}
+
+export class SaveEstimatesError implements Action {
+  readonly type = EstimatesActionTypes.SaveEstimatesError;
+  constructor(public payload: any) {}
+}
+
+
+export class EstimatesSaved implements Action {
+  readonly type = EstimatesActionTypes.EstimatesSaved;
+}
+
+export class EstimatesSavedError implements Action {
+  readonly type = EstimatesActionTypes.EstimatesSavedError;
+  constructor(public payload: any) {}
+}
+
 export type EstimatesAction =
   | LoadEstimates
   | CreateEstimate
@@ -77,7 +101,11 @@ export type EstimatesAction =
   | EstimatesLoaded
   | EstimatesLoadError
   | EstimateCreateError
-  | EstimateSelectedError;
+  | EstimateSelectedError
+  | SaveEstimates
+  | SaveEstimatesError
+  | EstimatesSaved
+  | EstimatesSavedError;
 
 export const fromEstimatesActions = {
   LoadEstimates,
@@ -89,5 +117,9 @@ export const fromEstimatesActions = {
   EstimatesLoaded,
   EstimatesLoadError,
   EstimateCreateError,
-  EstimateSelectedError
+  EstimateSelectedError,
+  SaveEstimates,
+  SaveEstimatesError,
+  EstimatesSaved,
+  EstimatesSavedError
 };
