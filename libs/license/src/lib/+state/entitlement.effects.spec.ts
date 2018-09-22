@@ -9,15 +9,20 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
+import { of } from 'rxjs';
 
 import { EntitlementEffects } from './entitlement.effects';
 import { LoadEntitlement, EntitlementLoaded } from './entitlement.actions';
+import { RestLicenseService } from '../services/rest-license.service';
 
 describe('EntitlementEffects', () => {
   let actions: Observable<any>;
   let effects: EntitlementEffects;
 
   beforeEach(() => {
+    const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getEntitlements']);
+    mockRestLicenseService.getEntitlements.and.returnValue( of( new EntitlementLoaded([]) ) );
+
     TestBed.configureTestingModule({
       imports: [
         NxModule.forRoot(),
@@ -27,6 +32,7 @@ describe('EntitlementEffects', () => {
       providers: [
         EntitlementEffects,
         DataPersistence,
+        {provide: RestLicenseService, useValue: mockRestLicenseService},
         provideMockActions(() => actions)
       ]
     });
