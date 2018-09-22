@@ -52,7 +52,6 @@ export class SaveCustomerError implements Action {
 
 export class CustomerSaved implements Action {
   readonly type = CustomerActionTypes.CustomerSaved;
-  //constructor(public payload: Customer, public customerId: string) {}
 }
 
 export class CustomerSavedError implements Action {
