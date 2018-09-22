@@ -31,4 +31,25 @@
     top: 9px;
 }
 
+::ng-deep .dx-tile-content .actionbar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 30px;
+    width: 100%;
+}
+
+#first {
+    width: 130px;
+    float: left;
+    height: 30px;
+}
+#second {
+    width: 45px;
+    float: right;
+    height: 30px;
+}
+#clear {
+    clear: both;
+}
  
