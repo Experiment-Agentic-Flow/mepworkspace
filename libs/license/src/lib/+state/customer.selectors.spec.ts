@@ -1,4 +1,4 @@
-import { Entity, CustomerState } from './customer.reducer';
+import { Customer, CustomerState } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
 
 describe('Customer Selectors', () => {
@@ -8,18 +8,21 @@ describe('Customer Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createCustomer = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
+    const createCustomer = (id: string, name = ''): Customer => ({
+
+      id: id,
+      name: name,
+      users: [ ],
+      adminUsers: null
     });
     storeState = {
       customer: {
         list: [
-          createCustomer('PRODUCT-AAA'),
-          createCustomer('PRODUCT-BBB'),
-          createCustomer('PRODUCT-CCC')
+          createCustomer('123', 'foo'),
+          createCustomer('456', 'bar'),
+          createCustomer('879', 'foobar')
         ],
-        selectedId: 'PRODUCT-BBB',
+        selectedId: '456',
         error: ERROR_MSG,
         loaded: true
       }
@@ -32,14 +35,14 @@ describe('Customer Selectors', () => {
       const selId = getCustomerId(results[1]);
 
       expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(selId).toBe('456');
     });
 
     it('getSelectedCustomer() should return the selected Entity', () => {
       const result = customerQuery.getSelectedCustomer(storeState);
       const selId = getCustomerId(result);
 
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(selId).toBe('456');
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
