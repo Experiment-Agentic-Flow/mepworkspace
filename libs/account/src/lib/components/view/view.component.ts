@@ -131,7 +131,7 @@ export class ViewComponent implements OnInit {
 
   checkForBatchUpdate(e) {
 
-    const company = this.activeCustomer;
+    const customerToSave = this.activeCustomer;
 
     if (this.updating && !e.component.hasEditData()) {  // updates finished successfully
       this.updating = false;
@@ -149,22 +149,22 @@ export class ViewComponent implements OnInit {
         this.customerService.addUserCustomer(this.newUser);
 
         if (!this.combinedUsers[i].isAdmin) {
-          company.users.push(this.newUser)
+          customerToSave.users.push(this.newUser)
         }
         else {
-          company.adminUsers.push(this.newUser);
+          customerToSave.adminUsers.push(this.newUser);
         }
       }
 
       // edited records / clean slate so we take care of deleted as well
-      company.users = [];
-      company.adminUsers = [];
+      customerToSave.users = [];
+      customerToSave.adminUsers = [];
 
       this.combinedUsers.forEach(cu => {
-        cu.isAdmin ? company.adminUsers.push(cu) : company.users.push(cu);
+        cu.isAdmin ? customerToSave.adminUsers.push(cu) : customerToSave.users.push(cu);
       })
 
-        this.customerService.saveCustomer(company, this.activeCustomer.id);
+        this.customerService.saveCustomer(customerToSave, this.activeCustomer.id);
         this.toastService.success('Users Saved');
     }
   }

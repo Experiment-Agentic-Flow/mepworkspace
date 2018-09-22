@@ -33,6 +33,12 @@ export class RestEstimateService {
      );
   }
 
+  saveEstimates(estimates: Estimate[]): Observable<Estimate[]> {
+    return this.httpClient.put<Estimate[]>(this.env.estimateURI + '/estimate', estimates).pipe(
+         catchError(this.handleError('saveEstimates', estimates)
+        ));
+  }
+
 
 
   /**
@@ -53,4 +59,20 @@ private handleError<T> (operation = 'operation', result?: T) {
     return of(result as T);
   };
 }
+
+getUOMList() {
+  return uomListOfValues;
 }
+}
+
+
+export class UOMLookups {
+  Name: string;
+}
+ 
+const  uomListOfValues: UOMLookups[] = [{
+  'Name': 'Imperial (feet, inches)'
+}, {
+
+  'Name': 'Metric (centimeters, meters)'
+}];
