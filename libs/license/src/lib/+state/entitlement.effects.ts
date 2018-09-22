@@ -12,7 +12,6 @@ import {
   EntitlementActionTypes
 } from './entitlement.actions';
 import { map } from 'rxjs/operators';
-import { Store } from '@ngrx/store';
 
 @Injectable()
 export class EntitlementEffects {

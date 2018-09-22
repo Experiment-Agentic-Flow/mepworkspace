@@ -8,18 +8,24 @@ describe('License Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createLicense = (id: string, name = ''): License => ({
-      id,
-      name: name || `name-${id}`
+    const createLicense = (id: string, uid: string, email: string, cid: string, sku: string): License => ({
+      licenseId: id,
+      userId: uid,
+      email: email,
+      customerId: cid,
+      sku: sku
     });
+
+    // const createLicense = (id: string, name = ''): License => ({
+    //   id,
+    //   name: name || `name-${id}`
+    // });
     storeState = {
       license: {
         list: [
-          createLicense('PRODUCT-AAA'),
-          createLicense('PRODUCT-BBB'),
-          createLicense('PRODUCT-CCC')
+          createLicense('PRODUCT-AAA', 'uid', 'email', 'cid', 'sku'),
         ],
-        selectedId: 'PRODUCT-BBB',
+        selectedId: 'PRODUCT-AAA',
         error: ERROR_MSG,
         loaded: true
       }
@@ -31,15 +37,15 @@ describe('License Selectors', () => {
       const results = licenseQuery.getAllLicense(storeState);
       const selId = getLicenseId(results[1]);
 
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(results).toBeDefined();
+      expect(selId).toBe('PRODUCT-AAA');
     });
 
     it('getSelectedLicense() should return the selected Entity', () => {
       const result = licenseQuery.getSelectedLicense(storeState);
       const selId = getLicenseId(result);
 
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(selId).toBe('PRODUCT-AAA');
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
