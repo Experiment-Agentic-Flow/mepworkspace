@@ -78,6 +78,13 @@ export function estimatesReducer(
         };
         break;
       }
+      case EstimatesActionTypes.SaveEstimates: {
+        state = {
+          ...state,
+          estimateList: action.payload,
+          loaded: true};
+          break;
+        }
     }
     return state;
   }

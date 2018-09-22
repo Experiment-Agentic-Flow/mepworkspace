@@ -1,3 +1,4 @@
+import { UOMLookups, RestEstimateService } from './../../services/rest-estimate.service';
 import { ToastService } from '@hcworkspace/toast';
 import { EstimatesFacade } from '../../+state/estimates.facade';
 import { Component, OnInit, Input } from '@angular/core';
@@ -7,6 +8,7 @@ import { Store } from '@ngrx/store';
 import { AppState } from '@hcworkspace/authenticate';
 import * as fromActionReducer from '@hcworkspace/authenticate';
 import { Observable } from 'rxjs/internal/Observable';
+ 
 @Component({
   selector: 'mep-newestimate',
   templateUrl: './newestimate.component.html',
@@ -19,11 +21,13 @@ export class NewestimateComponent implements OnInit {
   user: string;
     // TO DO, retrieve from service
   uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
-  uomChoice= 'Imperial (feet, inches)';
-
+  uomChoice = 'Imperial (feet, inches)';
+  
   @Input() estimate: Estimate;
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService, 
-    private router: Router, private store: Store<fromActionReducer.AppState>) { }
+    private router: Router, private store: Store<fromActionReducer.AppState>) { 
+     
+    }
   buttonOptionsCreate: any = {
     text: 'Create',
     useSubmitBehavior: true,
