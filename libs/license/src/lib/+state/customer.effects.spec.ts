@@ -25,7 +25,8 @@ describe('CustomerEffects', () => {
     const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['addUser', 'saveCustomer', 'getCustomers']);
     mockRestLicenseService.addUser.and.returnValue( of( new UserCustomerCreated() ) );
     mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected('id')) );
-    mockRestLicenseService.getCustomers.and.returnValue( of( new CustomerLoaded([{id: 'id', name: 'name', users: [], adminUsers: []}]) ) );
+    // mockRestLicenseService.getCustomers.and.returnValue( of([ new CustomerLoaded([{id: 'id', name: 'name', users: [], adminUsers: []}]) ]) );
+    mockRestLicenseService.getCustomers.and.returnValue( of( new CustomerLoaded([]  )));
 
 
     TestBed.configureTestingModule({
@@ -49,7 +50,8 @@ describe('CustomerEffects', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new LoadCustomer() });
       expect(effects.loadCustomer$).toBeObservable(
-        hot('-a-|', { a: new CustomerLoaded([{id: 'id', name: 'name', users: [], adminUsers: []}]) })
+        // hot('-a-|', { a: new CustomerLoaded([{id: 'id', name: 'name', users: [], adminUsers: []}]) })
+        hot('-a-|', { a: new CustomerLoaded([]) })        
       );
     });
   });
