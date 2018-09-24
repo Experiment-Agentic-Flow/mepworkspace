@@ -11,7 +11,8 @@ import { Estimate } from '../../+state/estimates.reducer';
 import { ManageEstimate } from './manage-estimate.model';
 import { Router } from '@angular/router';
 import { DxTileViewModule, DxTileViewComponent } from 'devextreme-angular';
- 
+import { confirm } from 'devextreme/ui/dialog';
+
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
@@ -20,8 +21,9 @@ import { DxTileViewModule, DxTileViewComponent } from 'devextreme-angular';
 export class ViewComponent implements OnInit, OnDestroy {
 
   contextMenuItems = [
-    { text: "Hide" },
+    { text: "Duplicate" },
     { text: "Delete" },
+    { text: "Edit" },
     {
         text: "Clipboard",
         items: [
@@ -33,6 +35,7 @@ export class ViewComponent implements OnInit, OnDestroy {
 ];
 
   popupVisible: boolean;
+  popupVisibleEdit: boolean;
   estSelId: string;
   estSelName: string;
   popupManageEstimateVisible = false;
@@ -60,12 +63,70 @@ export class ViewComponent implements OnInit, OnDestroy {
     type: 'success'
   };
 
-  itemClick(e) {
-    if (!e.itemData.items) {
-        this.toastService.info("The \"" + e.itemData.text + "\" item was clicked");
-  }
+myAlert(data){
+
+  alert(data.name);
 }
 
+  itemClick(e, data, index) {
+    alert(data.name);
+    if (!e.itemData.items) {
+        this.toastService.info("The \"" + e.itemData.text + "\" item was clicked");
+
+    if (e.itemData.text === 'Delete'){
+      const result = confirm('Are you sure you want to delete the estimate' + data.name + '?  This cannot be undone', 'Delete Estimate');
+       result.then((dialogResult: any) => {
+       // alert(dialogResult ? 'Confirmed' : 'Canceled');
+        if (dialogResult)
+        {
+          this.selectedSubscription = this.estimates$.subscribe(loaded => {
+            console.log("this.estimatesLoaded$:" + loaded)
+            if (loaded) {
+              const selectedIndex = loaded.findIndex(p => p.id == data.id);
+              //this.selectedEstimate = loaded[selectedIndex];
+              //this.selectedIndex = selectedIndex;
+              // dispatch action via facade to set the estimate selectedId
+              // this.estimateService.selectEstimate(this.selectedEstimate.id);
+              //this.estSelId = this.selectedEstimate.id;
+              //this.estSelName = this.selectedEstimate.name;
+              this.estimateService.deleteEstimate(selectedIndex, data.id);
+            }
+            });
+        }
+    });
+    }
+
+    if (e.itemData.text === 'Edit'){
+     
+      this.selectedSubscription = this.estimates$.subscribe(loaded => {
+        console.log("this.estimatesLoaded$:" + loaded)
+        if (loaded) {
+          const selectedJobIndex = loaded.findIndex(p => p.id == data.id);
+          this.selectedEstimate = loaded[selectedJobIndex];
+        
+          //this.selectedIndex = selectedJobIndex;
+          // dispatch action via facade to set the estimate selectedId
+          // this.estimateService.selectEstimate(this.selectedEstimate.id);
+          //this.estSelId = this.selectedEstimate.id;
+          this.estSelName = this.selectedEstimate.name;
+          this.estimtateCreateFormValues.id = this.selectedEstimate.id;
+          this.estimtateCreateFormValues.name = this.selectedEstimate.name;
+          this.estimtateCreateFormValues.estimatorName =  this.selectedEstimate.estimatorName;
+          this.estimtateCreateFormValues.systemOfMeasurement = this.selectedEstimate.systemOfMeasurement
+          this.estimtateCreateFormValues.estimateid = this.selectedEstimate.estimateid;
+       
+          this.popupVisibleEdit = true;
+        }
+        });
+
+    
+    }
+  }
+}
+gotoTakeoff(est){
+  alert('Image for ' + est.name + ' was clicked and will route to takeoff');
+
+}
   ngOnInit() {
   
     //so we don't overwrite or loaded estimates
@@ -87,7 +148,7 @@ export class ViewComponent implements OnInit, OnDestroy {
         this.estimateService.selectEstimate(this.selectedEstimate.id);
         this.estSelId = this.selectedEstimate.id;
         this.estSelName = this.selectedEstimate.name;
-      
+       
       }
     });
 
@@ -99,7 +160,8 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.router.navigate(['estimates/edit']);
 
   }
-  onFormSubmit(e) {
+  
+  /*onFormSubmit(e) {
     this.popupManageEstimateVisible = false;
     const formVals = this.estimtateManageFormValues;
 
@@ -123,11 +185,11 @@ export class ViewComponent implements OnInit, OnDestroy {
       //we will likely router.navigate to dedicated drawings page here
       alert("The View Drawings Radio Button was selected.");
     }
-  }
+  }*/
 
-  onDelete(selectedIndex, estSelId) {
-    this.estimateService.deleteEstimate(selectedIndex, estSelId);
-  }
+  // onDelete(selectedIndex, estSelId) {
+  //   this.estimateService.deleteEstimate(selectedIndex, estSelId);
+  // }
 
   ngOnDestroy(): void {
     if (this.loadedSubscription) {

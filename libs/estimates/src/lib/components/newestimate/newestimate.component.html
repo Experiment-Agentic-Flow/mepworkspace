@@ -1,12 +1,15 @@
  
 <form (submit)="onFormSubmit($event)">
   <dx-form [formData]="estimtateCreateFormValues">
+      <dxi-item dataField="id" [visible]="false">
+      <dxo-label [visible]="false"></dxo-label>
+  </dxi-item>
     <dxi-item dataField="name" [label]="{text: 'Estimate Name'}">
       <dxi-validation-rule type="required" message="Estimate name is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="estimateid" helpText="ID number for job (optional)" [label]="{text: 'Estimate ID'}">
     </dxi-item>
-    <dxi-item dataField="estimatorName" [editorOptions]="{value: user}" [label]="{text: 'Estimator name'}">
+    <dxi-item dataField="estimatorName" [editorOptions]="{value: user, readOnly: true}" [label]="{text: 'Estimator name'}">
       <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="dueDate" editorType="dxDateBox" [label]="{text: 'Bill date & time'}" helpText="Estimate due (optional)">
