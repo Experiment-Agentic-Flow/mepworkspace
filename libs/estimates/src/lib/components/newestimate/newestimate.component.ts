@@ -29,7 +29,7 @@ export class NewestimateComponent implements OnInit {
      
     }
   buttonOptionsCreate: any = {
-    text: 'Create',
+    text: 'Save',
     useSubmitBehavior: true,
     width: '100%'
   };
