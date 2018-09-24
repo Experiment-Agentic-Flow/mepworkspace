@@ -4,7 +4,6 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { CustomerState } from './customer.reducer';
-import { HttpClient } from '@angular/common/http';
 import { map, switchMap } from 'rxjs/operators'
  
  
