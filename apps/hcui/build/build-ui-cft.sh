@@ -47,6 +47,10 @@ fi
 
 docker images --no-trunc | grep $DOCKER_NAME | awk '{ print $3 }' | xargs -r docker rmi -f
 
+# go back to root build directory
+echo $(pwd)
+cd ../..
+echo $(pwd)
 echo "build docker image"
 docker build -t $DOCKER_NAME .
 
