@@ -85,6 +85,7 @@ export function estimatesReducer(
           loaded: true};
           break;
         }
+        
     }
     return state;
   }
