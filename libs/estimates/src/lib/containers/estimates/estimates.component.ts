@@ -15,7 +15,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   constructor(private estimateService: EstimatesFacade) {
 
     //so we don't overwrite
-    this.loadedSubscription = this.estimateService.loaded$.subscribe(loaded => {
+      this.loadedSubscription = this.estimateService.loaded$.subscribe(loaded => {
       console.log("this.estimatesLoaded$:" + loaded)
       if (!loaded) {
         this.estimateService.loadAll();
