@@ -24,6 +24,13 @@
     cursor: pointer;
 }
 
+
+::ng-deep .images .item-buttons {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
 ::ng-deep .images .item-content > img {
     width: 100%;
 }
