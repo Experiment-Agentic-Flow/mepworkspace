@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { EstimatesState, Estimate } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, SaveEstimates } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, SaveEstimates, EditEstimate } from './estimates.actions';
 
 @Injectable()
 export class EstimatesFacade {
@@ -19,6 +19,11 @@ export class EstimatesFacade {
   
   createEstimate(estimate: Estimate) {
     this.store.dispatch(new CreateEstimate(estimate));
+  }
+
+  
+  editEstimate(estimate: Estimate, estimateId: string){
+    this.store.dispatch(new EditEstimate(estimate, estimateId));
   }
 
   selectEstimate(estimate: string) {
