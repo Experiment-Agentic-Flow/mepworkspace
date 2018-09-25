@@ -50,7 +50,7 @@ docker images --no-trunc | grep $DOCKER_NAME | awk '{ print $3 }' | xargs -r doc
 # where am i?
 echo $(pwd)
 echo "build docker image"
-docker build -t $DOCKER_NAME ./apps/hcui
+docker build -t $DOCKER_NAME -f ./apps/hcui/dockerfile .
 
 # grab exit code from docker build
 if [ $? -eq 0 ]
