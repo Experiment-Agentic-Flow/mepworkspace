@@ -16,8 +16,8 @@ consumerSecret: 'nzKenFgc7XL2SA5QkJbFMD81t44a',
 
  
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
-  licenseURI: 'https://services.trimbleplatform.com/licenses',
-  estimateURI: 'https://services.trimbleplatform.com/estimates',
+  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
+  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
 
   
 // from entitlements and used to fetch license
