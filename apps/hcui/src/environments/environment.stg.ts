@@ -3,5 +3,13 @@ export const environment = {
   // auth
   authenicationURI: 'https://stg-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses',
+
+  tpassUrl: '',
+  redirectUrl: '',
+  clientIdQ: '',
+  consumerKey: '',
+  consumerSecret: '',
+  honeycombProductSKU: '',
   estimateURI: '',
+
   };
