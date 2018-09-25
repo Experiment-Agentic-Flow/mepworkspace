@@ -52,7 +52,7 @@ echo $(pwd)
 cd ../..
 echo $(pwd)
 echo "build docker image"
-docker build -t $DOCKER_NAME .
+docker build -t $DOCKER_NAME ./apps/hcui
 
 # grab exit code from docker build
 if [ $? -eq 0 ]
