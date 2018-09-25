@@ -29,10 +29,19 @@ describe('EstimatesFacade', () => {
   let createEstimates;
 
   beforeEach(() => {
-    createEstimates = (id: string, name = ''): Estimate => ({
-      id,
-      name: name || `name-${id}`
-    });
+    createEstimates = (id: string, name: string, createdDate = null, modifiedDate = null, isDeleted = false, systemofM = '', pId: string, eId: string, eName = '', dueDate = null, deletedDate = null): Estimate => ({
+      id: id,
+      name: name,
+      projectId: pId,
+      estimateid: eId,
+      createdDate: createdDate,
+      modifiedDate: modifiedDate,
+      isDeleted: isDeleted,
+      systemOfMeasurement: systemofM,
+      estimatorName: eName,
+      dueDate: dueDate,
+      deletedDate: deletedDate
+    })
   });
 
   describe('used in NgModule', () => {
