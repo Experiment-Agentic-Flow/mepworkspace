@@ -35,9 +35,9 @@ npm install
 
 ### build angular
 # npm run ng -- test --browers PhantomJs --watch false
-npm run ng -- build --output-path dest/dev --configuration dev --build-optimizer=false
-npm run ng -- build --output-path dest/stg --configuration stg --build-optimizer=false
-npm run ng -- build --output-path dest/prod --configuration prod 
+npm run ng -- build hcui --output-path dest/hcui/dev --configuration dev --build-optimizer=false
+npm run ng -- build hcui --output-path dest/hcui/stg --configuration stg --build-optimizer=false
+npm run ng -- build hcui --output-path dest/hcui/prod --configuration prod 
 
 ### clean up docker images
 IMAGES=$(docker ps -aq)
@@ -47,9 +47,7 @@ fi
 
 docker images --no-trunc | grep $DOCKER_NAME | awk '{ print $3 }' | xargs -r docker rmi -f
 
-# go back to root build directory
-echo $(pwd)
-cd ../..
+# where am i?
 echo $(pwd)
 echo "build docker image"
 docker build -t $DOCKER_NAME ./apps/hcui
