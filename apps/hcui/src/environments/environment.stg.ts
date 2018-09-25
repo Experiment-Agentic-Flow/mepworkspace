@@ -11,5 +11,5 @@ export const environment = {
   consumerSecret: '',
   honeycombProductSKU: '',
   estimateURI: '',
-
+  //estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates',
   };
