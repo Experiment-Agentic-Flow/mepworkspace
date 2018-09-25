@@ -1,4 +1,4 @@
-import { User } from './customer.reducer';
+import { Customer } from './customer.reducer';
 import { TestBed, async } from '@angular/core/testing';
 import { of } from 'rxjs';
 
@@ -25,15 +25,15 @@ describe('CustomerEffects', () => {
     const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['addUser', 'saveCustomer', 'getCustomers']);
     mockRestLicenseService.addUser.and.returnValue( of( new UserCustomerCreated() ) );
     mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected('id')) );
-    // mockRestLicenseService.getCustomers.and.returnValue( of([ new CustomerLoaded([{id: 'id', name: 'name', users: [], adminUsers: []}]) ]) );
-    mockRestLicenseService.getCustomers.and.returnValue( of( new CustomerLoaded([]  )));
+    mockRestLicenseService.getCustomers.and.returnValue( of([{id: 'id', name: 'name', users: [], adminUsers: []}] ) );
+    // mockRestLicenseService.getCustomers.and.returnValue( of( [] ));
 
 
     TestBed.configureTestingModule({
       imports: [
         NxModule.forRoot(),
         StoreModule.forRoot({}),
-        EffectsModule.forRoot([])
+        EffectsModule.forRoot([])  
       ],
       providers: [
         CustomerEffects,
@@ -50,8 +50,8 @@ describe('CustomerEffects', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new LoadCustomer() });
       expect(effects.loadCustomer$).toBeObservable(
-        // hot('-a-|', { a: new CustomerLoaded([{id: 'id', name: 'name', users: [], adminUsers: []}]) })
-        hot('-a-|', { a: new CustomerLoaded([]) })        
+        hot('-a-|', { a: new CustomerLoaded([{id: 'id', name: 'name', users: [], adminUsers: []}]) })
+        // hot('-a-|', { a: new CustomerLoaded([]) })        
       );
     });
   });
