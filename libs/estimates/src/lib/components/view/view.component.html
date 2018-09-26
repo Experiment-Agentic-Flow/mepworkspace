@@ -17,8 +17,10 @@
             <div *ngFor="let estimate of estimates$ | async; let i=index">
                 <div (click)="selectEstimate(estimate, i)" class="item-content">
                     <div class="item-content">
-                        <img src="./../../../../../../apps/hcui/src/assets/images/jobImage.png" />
                         <!-- <img src="./../../../../../../apps/hcui/src/assets/images/jobImage.png" /> -->
+                       
+                        <!-- <img src="./../../../../../../apps/hcui/src/assets/images/jobImage.png" /> -->
+                        <img src="assets/images/jobImage.png">
                         <!-- <div class="item-buttons">
                         <dx-button icon="fa fa-trash" hint="Delete" (onClick)="deleteEstimate(estimate, i)">
                         </dx-button>
@@ -36,7 +38,7 @@
                             <div class="price large-text">{{estimate.name}}</div>
                             <div class="agent">
                                 <div id="house{{estimate.id}}">
-                                    <img id="image" src="./../../../../../../apps/hcui/src/assets/images/jobImage.png">
+                                        <img src="assets/images/jobImage.png">
                                     Estimate Detail
                                 </div>
                             </div>
@@ -52,6 +54,7 @@
                                 <div>
                                     <div class="name large-text">Estimator: {{estimate.estimatorName}}</div>
                                     <div class="phone">Created: {{estimate.createdDate | date :'short'}}</div>
+                                    <div class="phone">UOM: {{estimate.systemOfMeasurement}}</div>
                                 </div>
                             </div>
                         </div>
