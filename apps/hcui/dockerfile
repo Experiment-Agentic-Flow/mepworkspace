@@ -1,5 +1,5 @@
 FROM nginx:stable-alpine
-ADD dest/dev /var/www/dev
-ADD dest/stg /var/www/stg
-ADD dest/prod /var/www/prod
-ADD nginx/default.conf /etc/nginx/conf.d/
+ADD dest/hcui/dev /var/www/dev
+ADD dest/hcui/stg /var/www/stg
+ADD dest/hcui/prod /var/www/prod
+ADD apps/hcui/nginx/default.conf /etc/nginx/conf.d/
