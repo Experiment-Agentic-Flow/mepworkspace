@@ -36,7 +36,8 @@ SERVICE_NAME=${CORE_NAME}-service
 DESIRED_COUNT=1
 MIN_CAPACITY=1
 MAX_CAPACITY=4
-TARGET_SCALE_CPU=75
+TARGET_SCALE_CPU=35
+TARGET_SCALE_MEM=35
 PRIORITY=99
 SERVICE_PATH=/NOT_USED
 
@@ -138,6 +139,10 @@ echo "[
   { 
     \"ParameterKey\": \"TargetScaleCPU\", 
     \"ParameterValue\": \"$TARGET_SCALE_CPU\" 
+  }, 
+  { 
+    \"ParameterKey\": \"TargetScaleMem\", 
+    \"ParameterValue\": \"$TARGET_SCALE_MEM\" 
   }, 
   { 
     \"ParameterKey\": \"SecurityGroup\", 
