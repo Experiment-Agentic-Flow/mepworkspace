@@ -58,11 +58,6 @@ export class EstimatesEffects {
               new EstimateCreated(data),
              // new LoadEstimates()
           ]));
-        // (map (data => {
-  
-        //   return new EstimateCreated(data);
-        // }));
-        
       },
 
       onError: (action: CreateEstimate, error) => {
