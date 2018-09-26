@@ -1,5 +1,3 @@
-import { SessionToken } from './../+state/user.reducer';
-import { CredentialService } from './../services/credential.service';
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import * as fromActionReducer from '../+state/user.reducer'
@@ -16,8 +14,7 @@ export class HeaderComponent implements OnInit {
 
   // are we auththenicated?
   authState: Observable<fromActionReducer.UserState>;
-  constructor(private credentialService: CredentialService,
-  private store: Store<fromApp.AppState>) { }
+  constructor( private store: Store<fromApp.AppState>) { }
 
   ngOnInit() {
     this.authState = this.store.select('auth');
