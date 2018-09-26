@@ -21,7 +21,7 @@ describe('EntitlementEffects', () => {
 
   beforeEach(() => {
     const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getEntitlements']);
-    mockRestLicenseService.getEntitlements.and.returnValue( of( new EntitlementLoaded([]) ) );
+    mockRestLicenseService.getEntitlements.and.returnValue( of( [] ) );
 
     TestBed.configureTestingModule({
       imports: [
