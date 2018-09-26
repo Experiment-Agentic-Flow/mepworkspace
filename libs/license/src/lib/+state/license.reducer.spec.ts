@@ -1,4 +1,4 @@
-import { LicenseLoaded } from './license.actions';
+import { LicenseLoaded, LicenseSingleLoaded } from './license.actions';
 import {
   LicenseState,
   License,
@@ -7,29 +7,29 @@ import {
 } from './license.reducer';
 
 describe('License Reducer', () => {
-  const getLicenseId = it => it['id'];
+  const getLicenseId = it => it['licenseId'];
   let createLicense;
 
   beforeEach(() => {
-    createLicense = (id: string, name = ''): License => ({
-      id,
-      name: name || `name-${id}`
+    createLicense = (id: string, uid: string, email: string, cid: string, sku: string): License => ({
+      licenseId: id,
+      userId: uid,
+      email: email,
+      customerId: cid,
+      sku: sku
     });
   });
 
   describe('valid License actions ', () => {
     it('should return set the list of known License', () => {
-      const licenses = [
-        createLicense('PRODUCT-AAA'),
-        createLicense('PRODUCT-zzz')
-      ];
-      const action = new LicenseLoaded(licenses);
+      const licenses = createLicense('PRODUCT-AAA', 'uid', 'email', 'cid', 'sku');
+      const action = new LicenseSingleLoaded(licenses);
       const result: LicenseState = licenseReducer(initialState, action);
-      const selId: string = getLicenseId(result.list[1]);
+      const selId: string = result.single.licenseId;
 
       expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
-      expect(selId).toBe('PRODUCT-zzz');
+      expect(result).toBeDefined();
+      expect(selId).toBe('PRODUCT-AAA');
     });
   });
 
