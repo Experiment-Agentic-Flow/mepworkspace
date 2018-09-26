@@ -3,7 +3,8 @@ import { licenseQuery } from './license.selectors';
 
 describe('License Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getLicenseId = it => it['id'];
+  // const getLicenseId = it => it['id'];
+  const getLicenseId = it => it['licenseId'];
 
   let storeState;
 
@@ -16,15 +17,9 @@ describe('License Selectors', () => {
       sku: sku
     });
 
-    // const createLicense = (id: string, name = ''): License => ({
-    //   id,
-    //   name: name || `name-${id}`
-    // });
     storeState = {
       license: {
-        list: [
-          createLicense('PRODUCT-AAA', 'uid', 'email', 'cid', 'sku'),
-        ],
+        single: createLicense('PRODUCT-AAA', 'uid', 'email', 'cid', 'sku'),
         selectedId: 'PRODUCT-AAA',
         error: ERROR_MSG,
         loaded: true
@@ -35,7 +30,7 @@ describe('License Selectors', () => {
   describe('License Selectors', () => {
     it('getAllLicense() should return the list of License', () => {
       const results = licenseQuery.getAllLicense(storeState);
-      const selId = getLicenseId(results[1]);
+      const selId = getLicenseId(results);
 
       expect(results).toBeDefined();
       expect(selId).toBe('PRODUCT-AAA');

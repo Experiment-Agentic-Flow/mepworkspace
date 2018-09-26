@@ -54,6 +54,7 @@ export function licenseReducer(
       break;
     }
     case LicenseActionTypes.LicenseSingleLoaded: {
+      console.log('licsensesingleloaded');
       state = {
         ...state,
         single: action.payload,

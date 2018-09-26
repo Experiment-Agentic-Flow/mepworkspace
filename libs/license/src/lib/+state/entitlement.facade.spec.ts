@@ -4,7 +4,7 @@ import { readFirst } from '@nrwl/nx/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-
+import { of } from 'rxjs';
 import { NxModule } from '@nrwl/nx';
 
 import { EntitlementEffects } from './entitlement.effects';
@@ -18,6 +18,7 @@ import {
   initialState,
   entitlementReducer
 } from './entitlement.reducer';
+import { RestLicenseService } from '../services/rest-license.service';
 
 interface TestSchema {
   entitlement: EntitlementState;
@@ -27,7 +28,8 @@ describe('EntitlementFacade', () => {
   let facade: EntitlementFacade;
   let store: Store<TestSchema>;
   let createEntitlement;
-
+  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getEntitlements']);
+  mockRestLicenseService.getEntitlements.and.returnValue( of( [] ));
   beforeEach(() => {
     createEntitlement = (id: string, name = '', sku: '', expiresDate: '', startDate: ''): Entitlement => ({
       id,
@@ -57,6 +59,9 @@ describe('EntitlementFacade', () => {
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           CustomFeatureModule
+        ],
+        providers: [
+          {provide: RestLicenseService, useValue: mockRestLicenseService}
         ]
       })
       class RootModule {}

@@ -19,15 +19,12 @@ import { RestLicenseService } from '../services/rest-license.service';
 describe('CustomerEffects', () => {
   let actions: Observable<any>;
   let effects: CustomerEffects;
+  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['addUser', 'saveCustomer', 'getCustomers']);
+  mockRestLicenseService.addUser.and.returnValue( of( new UserCustomerCreated() ) );
+  mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected('id')) );
+  mockRestLicenseService.getCustomers.and.returnValue( of( [] ));
 
   beforeEach(() => {
-
-    const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['addUser', 'saveCustomer', 'getCustomers']);
-    mockRestLicenseService.addUser.and.returnValue( of( new UserCustomerCreated() ) );
-    mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected('id')) );
-    mockRestLicenseService.getCustomers.and.returnValue( of([{id: 'id', name: 'name', users: [], adminUsers: []}] ) );
-    // mockRestLicenseService.getCustomers.and.returnValue( of( [] ));
-
 
     TestBed.configureTestingModule({
       imports: [
@@ -50,8 +47,7 @@ describe('CustomerEffects', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new LoadCustomer() });
       expect(effects.loadCustomer$).toBeObservable(
-        hot('-a-|', { a: new CustomerLoaded([{id: 'id', name: 'name', users: [], adminUsers: []}]) })
-        // hot('-a-|', { a: new CustomerLoaded([]) })        
+        hot('-a-|', { a: new CustomerLoaded([]) })        
       );
     });
   });
