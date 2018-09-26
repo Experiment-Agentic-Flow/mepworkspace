@@ -1,18 +1,23 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
+import { of } from 'rxjs';
+
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 import { NxModule } from '@nrwl/nx';
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
-import { CustomerLoaded } from './customer.actions';
+
+import { customerQuery } from './customer.selectors';
+import { LoadCustomer, CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
 import {
   CustomerState,
   Customer,
   initialState,
   customerReducer
 } from './customer.reducer';
+import { RestLicenseService } from '../services/rest-license.service';
 
 interface TestSchema {
   customer: CustomerState;
@@ -22,6 +27,12 @@ describe('CustomerFacade', () => {
   let facade: CustomerFacade;
   let store: Store<TestSchema>;
   let createCustomer;
+
+  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['addUser', 'saveCustomer', 'getCustomers']);
+  mockRestLicenseService.addUser.and.returnValue( of( new UserCustomerCreated() ) );
+  mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected('id')) );
+  mockRestLicenseService.getCustomers.and.returnValue( of( [] ));
+
 
   beforeEach(() => {
     createCustomer = (id: string, name = '', users = [], adminUsers = []): Customer => ({
@@ -39,7 +50,9 @@ describe('CustomerFacade', () => {
           StoreModule.forFeature('customer', customerReducer, { initialState }),
           EffectsModule.forFeature([CustomerEffects])
         ],
-        providers: [CustomerFacade]
+        providers: [CustomerFacade,
+          {provide: RestLicenseService, useValue: mockRestLicenseService},
+        ]
       })
       class CustomFeatureModule {}
 
