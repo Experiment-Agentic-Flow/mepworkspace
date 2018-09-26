@@ -3,27 +3,36 @@ import {
   CustomerState,
   Customer,
   initialState,
-  customerReducer
+  customerReducer,
+  User
 } from './customer.reducer';
 
 describe('Customer Reducer', () => {
   const getCustomerId = it => it['id'];
   let createCustomer;
+  let createUser;
 
   beforeEach(() => {
-    createCustomer = (id: string, name = '', users:[], adminUsers: []): Customer => ({
-      id,
-      name: name || `name-${id}`, 
-      users, 
-      adminUsers
+    createUser = (uuid: '', firstname: string, lastname: string, email: string): User => ({
+      uuid: uuid,
+      firstName: firstname,
+      lastName: lastname,
+      email: email
+    });
+
+    createCustomer = (id: string, name: string): Customer => ({
+      id: id,
+      name: name,
+      users: [ ],
+      adminUsers: null
     });
   });
 
   describe('valid Customer actions ', () => {
     it('should return set the list of known Customer', () => {
       const customers = [
-        createCustomer('PRODUCT-AAA'),
-        createCustomer('PRODUCT-zzz')
+        createCustomer('123', 'Company A'),
+        createCustomer('xyz', 'Company B')
       ];
       const action = new CustomerLoaded(customers);
       const result: CustomerState = customerReducer(initialState, action);
@@ -31,7 +40,7 @@ describe('Customer Reducer', () => {
 
       expect(result.loaded).toBe(true);
       expect(result.list.length).toBe(2);
-      expect(selId).toBe('PRODUCT-zzz');
+      expect(selId).toBe('xyz');
     });
   });
 
