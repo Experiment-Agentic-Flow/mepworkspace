@@ -7,20 +7,19 @@
         </div> -->
 
         <div style="text-align: center">
-            <!-- <dx-button text="Create estimate" (onClick)="popupVisible=true"></dx-button> -->
             <dx-button text="Create estimate" (onClick)="createEstimate()"></dx-button>
-            <dx-button text="Manage estimates" (onClick)="manangeEstimates()" visible="false"></dx-button>
+            <dx-button text="Manage estimates" (onClick)="manangeEstimates()" [visible]="false"></dx-button>
         </div>
 
         <div class="images">
 
             <!-- <div *ngFor="let estimate of estimates$ | async; let i=index"> -->
             <div *ngFor="let estimate of estimates$ | async; let i=index">
-                <!-- <div (click)="selectEstimate(estimate, i)" class="item-content"> -->
-                        <div class="item-content">
-                        <img src="./../../../../../../apps/hcui/src/assets/images/jobImage.png" />   
-                    <!-- <img src="./../../../../../../apps/hcui/src/assets/images/jobImage.png" /> -->
-                    <!-- <div class="item-buttons">
+                <div (click)="selectEstimate(estimate, i)" class="item-content">
+                    <div class="item-content">
+                        <img src="./../../../../../../apps/hcui/src/assets/images/jobImage.png" />
+                        <!-- <img src="./../../../../../../apps/hcui/src/assets/images/jobImage.png" /> -->
+                        <!-- <div class="item-buttons">
                         <dx-button icon="fa fa-trash" hint="Delete" (onClick)="deleteEstimate(estimate, i)">
                         </dx-button>
                         <dx-button icon="fa fa-edit" hint="Edit" (onClick)="editEstimate(estimate, i)">
@@ -30,6 +29,7 @@
                         <dx-button icon="fa fa-paper-plane" hint="Takeoff" (onClick)="selectEstimate(estimate, i)">
                         </dx-button>
                     </div> -->
+                    </div>
                     <div class="item-options">
                         <div>
                             <div class="address">Due Date: {{estimate.dueDate | date :'short'}}</div>
@@ -64,68 +64,12 @@
                     </dx-button>
                     <dx-button icon="fa fa-copy" hint="Copy" (onClick)="copyEstimate(estimate, i)">
                     </dx-button>
+
                 </div>
             </div>
-            <!-- <div class="row">
-                        <div  class="col-11">
-                            {{estimate.name}}
-                        </div> -->
-            <!-- <div *dxTemplate="let data of 'item'; let i=index""> -->
-            <!-- <div id="second" class="col-1">
-                    <button><i class="fa fa-ellipsis-v"></i></button>
-                </div> -->
-            <!-- <dx-button text="Create estimate" (onClick)="selectEstimate($event)"></dx-button> -->
-            <!-- <span class="fa fa-trash" style="text-align: right;" (click)="removeUser(null, item.email)"></span> -->
 
-            <!-- <dx-button>
-                        <span class="dx-icon-trash" style="text-align: right;" (click)="removeUser(null, item.email)"></span>
-                    </dx-button>
-                     -->
-
-            <!-- <dx-context-menu [items]="contextMenuItems" showEvent="dxclick" target="#second" (onItemClick)="itemClick($event, estimate[i].name, i)"></dx-context-menu> -->
-            <!-- </div>   -->
-
-
-
-            <!-- <div class="col-sm-6"> -->
-            <!-- <dx-tile-view #tileView [baseItemHeight]="100" [baseItemWidth]="190" width="100%" (onItemClick)="selectEstimate($event)"
-                [itemMargin]="10" direction="vertical"> -->
-
-            <!-- <dxi-item *ngFor="let estimate of estimates$ | async; let i=index"> -->
-
-            <!--devnote: had to assign estimate.name vs estimate.id to id here so automated testing has a constant value
-                          across testing environments-->
-
-            <!-- <div class="image pointer" id="{{estimate.id}}" [style.background-image]="assets/images/estimate.png"></div>
-                    <div class="name pointer" id="{{estimate.name}}" tabIndex={{index}}>{{ estimate.name }}</div> -->
-
-            <!-- </dxi-item> -->
-
-            <!-- </dx-tile-view> -->
-            <!-- </div> -->
         </div>
     </div>
-
-    <!-- <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Manage Estimate" [dragEnabled]="false"
-        [closeOnOutsideClick]="true" [(visible)]="popupManageEstimateVisible">
-        <div *dxTemplate="let data of 'content'" style="text-align: left">
-            <div *ngIf="deleted === false">
-                <h2> Estimate selected: {{(selectedEstimates$ | async).name}} </h2>
-            </div>
-            <form (submit)="onFormSubmit($event)">
-                <dx-form [formData]="estimtateManageFormValues">
-
-                    <dxi-item dataField="manageAction" editorType="dxRadioGroup" [editorOptions]="{ items: manageEstimateOptions, layout:'vertical', onValueChanged:valueChanged ,value:'View Drawings'}">
-                    
-                        <dxo-label [visible]="false"></dxo-label>
-                        <dxi-validation-rule type="required" message="Manage Estimate is required"></dxi-validation-rule>
-                    </dxi-item>
-                    <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptionsManageEstimate"></dxi-item>
-                </dx-form>
-            </form>
-        </div>
-    </dx-popup> -->
-
 
     <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
         [closeOnOutsideClick]="true" [(visible)]="popupVisible">
