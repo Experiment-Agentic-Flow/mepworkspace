@@ -31,9 +31,6 @@
     },
     "license": {
       "tags": []
-    },
-    "hcui-core": {
-      "tags": []
-    }
+    } 
   }
 }
