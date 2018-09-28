@@ -17,10 +17,8 @@
             <div *ngFor="let estimate of estimates$ | async; let i=index">
                 <div (click)="selectEstimate(estimate, i)" class="item-content">
                     <div class="item-content">
-                        <!-- <img src="./../../../../../../apps/hcui/src/assets/images/jobImage.png" /> -->
-                       
-                        <!-- <img src="./../../../../../../apps/hcui/src/assets/images/jobImage.png" /> -->
                         <img src="assets/images/jobImage.png">
+                        <!--devnote: if we place the buttons inside the imate, the click event is not seen, perhaps come back to this-->
                         <!-- <div class="item-buttons">
                         <dx-button icon="fa fa-trash" hint="Delete" (onClick)="deleteEstimate(estimate, i)">
                         </dx-button>
@@ -76,14 +74,14 @@
 
     <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
         [closeOnOutsideClick]="true" [(visible)]="popupVisible">
-        <div *dxTemplate="let data of 'content'">
-            <mep-newestimate [estimate]="estimtateCreateFormValues"></mep-newestimate>
+        <div *dxTemplate="let data of 'content'" >
+            <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
         </div>
     </dx-popup>
 
     <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
         [closeOnOutsideClick]="true" [(visible)]="popupVisibleEdit">
-        <div *dxTemplate="let data of 'content'">
-            <mep-newestimate [estimate]="estimtateCreateFormValues"></mep-newestimate>
+        <div *dxTemplate="let data of 'content'" >
+            <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited($event)"></mep-newestimate>
         </div>
     </dx-popup>
