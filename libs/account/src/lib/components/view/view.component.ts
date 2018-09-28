@@ -52,7 +52,7 @@ export class ViewComponent implements OnInit {
 
     //so we don't overwrite
     this.customerService.loaded$.subscribe(loaded => {
-      console.log("this.estimatesLoaded$:" + loaded)
+      //console.log("this.customerService.loaded$:" + loaded)
       if (loaded) {
         this.selectedCustomer$.subscribe(element => {
           if (element) {
@@ -117,10 +117,6 @@ export class ViewComponent implements OnInit {
     if (!this.updating) {
       this.updating = true;
     }
-  }
-
-  onInitNewRow(e) {
-
   }
 
   onRowRemoving(e) {

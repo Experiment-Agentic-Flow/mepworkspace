@@ -1,13 +1,14 @@
- 
 <form (submit)="onFormSubmit()">
-  <dx-form [formData]="estimtateCreateFormValues">
-      <dxi-item dataField="id" [visible]="false">
+  <dx-form #estimateForm [formData]="newEstimate">
+    <dxi-item dataField="id" [visible]="false">
       <dxo-label [visible]="false"></dxo-label>
-  </dxi-item>
+    </dxi-item>
     <dxi-item dataField="name" [label]="{text: 'Estimate Name'}">
       <dxi-validation-rule type="required" message="Estimate name is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="estimateid" helpText="ID number for job (optional)" [label]="{text: 'Estimate ID'}">
+      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken" message="This is in use. Enter a unique one.">
+      </dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="estimatorName" [editorOptions]="{value: user, readOnly: true}" [label]="{text: 'Estimator name'}">
       <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>
