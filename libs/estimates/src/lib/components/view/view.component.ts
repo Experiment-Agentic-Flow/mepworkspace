@@ -116,4 +116,9 @@ export class ViewComponent implements OnInit, OnDestroy {
     }
   }
 
+  //devnote: keep per may turn back up later if we want a place to see all jobs and 
+  //edit them in a grid
+  // manangeEstimates() {
+  //   this.router.navigate(['estimates/edit']);
+  // }
 }
