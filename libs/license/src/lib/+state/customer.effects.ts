@@ -1,11 +1,9 @@
 import { ToastService } from '@hcworkspace/toast';
-import { CustomerFacade } from './customer.facade';
 import { RestLicenseService } from './../services/rest-license.service';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { CustomerState } from './customer.reducer';
-import { HttpClient } from '@angular/common/http';
 import { map, switchMap } from 'rxjs/operators'
  
  
@@ -85,7 +83,6 @@ export class CustomerEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<CustomerState>,
-    private http: HttpClient,
     private restlicenseService: RestLicenseService, 
     private toastService: ToastService
   ) {}

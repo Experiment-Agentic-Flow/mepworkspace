@@ -17,7 +17,6 @@ import {
   LicenseSingleLoaded
 } from './license.actions';
 import { map, withLatestFrom, switchMap } from 'rxjs/operators';
-import { of } from 'rxjs';
 
 @Injectable()
 export class LicenseEffects {

@@ -48,13 +48,6 @@ export class EditComponent implements OnInit {
     });
   }
 
-  onEditorPreparing(e) {
-    // if (e.parentType === "dataRow" && (e.dataField === "email"
-    //   || e.dataField === "firstName" || e.dataField === "lastName" ||
-    //   e.dataField === "isAdmin")) {
-    //   e.editorOptions.disabled = e.row.data.email === this.isAdminEndUser;
-    // }
-  }
   onRowUpdating(e) {
     if (!this.updating) {
       this.updating = true;
@@ -65,10 +58,6 @@ export class EditComponent implements OnInit {
     if (!this.updating) {
       this.updating = true;
     }
-  }
-
-  onInitNewRow(e) {
-
   }
 
   onRowRemoving(e) {
