@@ -1,0 +1,213 @@
+import { Component, OnInit, Inject, OnChanges, SimpleChange, Input, Output, EventEmitter, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
+import { CanvasCommand, TOOL_TYPE, COMMAND } from '../../interfaces/canvasCommand';
+
+@Component({
+  selector: 'mep-canvas',
+  templateUrl: './canvas.component.html',
+  styleUrls: ['./canvas.component.css']
+})
+export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
+  // tslint:disable-next-line:no-shadowed-variable
+  constructor(@Inject(MEPCanvas) public MEPCanvas: IMEPCanvas) {}
+
+  @Input() userSettings: any;
+  @Input() appSettings: any;
+  @Input() activeAnnotations: any;
+  @Input() activeDrawing: any;
+  @Input() canvasCommand: CanvasCommand;
+  @Output() dataChangedEvent = new EventEmitter<any>();
+  @Output() inputRequiredEvent = new EventEmitter<any>();
+  @Output() notificationEvent = new EventEmitter<any>();
+
+  changeLog: string[] = [];
+  @ViewChild('canvasContainer') canvasContainerElement: ElementRef;
+
+  ngOnInit() {
+    const viewport = { height: 1000, width: 1680 };
+
+    const options = {
+      viewport: viewport,
+      canvasId: 'annotationCanvas',
+      drawingId: this.appSettings.drawingId,
+      drawingName: this.appSettings.drawingName,
+      jobId: this.appSettings.jobId,
+      jobName: this.appSettings.jobName,
+      activeUser: this.userSettings.userId,
+      detached: false,
+      activeIndustry: this.appSettings.activeIndustry,
+      activeLayer: this.appSettings.activeLayer,
+      keybindings: this.userSettings.keybindings,
+      snapAngles: this.userSettings.snapAngles,
+      adderValue: 0,
+      showAdderAndElevation: true,
+      canvasLock: false,
+      enableDevMode: true,
+
+      // one callback to rule them all
+      callback: this.callbackDelegate
+    };
+
+    this.MEPCanvas.init(options);
+
+    if (this.activeDrawing) {
+      this.processDrawingChange(this.activeDrawing);
+    }
+
+    if (this.activeAnnotations) {
+      this.processAnnotationsChange(this.activeAnnotations);
+    }
+
+    this.MEPCanvas.setPosition(this.appSettings.drawingPosition);
+    this.MEPCanvas.changeMode({ name: 'Select' });
+  }
+
+  ngAfterViewInit() {
+    this.MEPCanvas.setViewport(this.calculateCanvasSize());
+  }
+
+  onCanvasResize(event: any) {
+    this.MEPCanvas.setViewport(this.calculateCanvasSize());
+  }
+
+  calculateCanvasSize() {
+    const height = this.canvasContainerElement.nativeElement.offsetHeight;
+    const width = this.canvasContainerElement.nativeElement.offsetWidth;
+    return { width: width, height: height };
+  }
+  // simple little change tracker, copied verbatim from angular.io tutorials
+  // tracks initial and changed states of any @Input() variable
+  // if an Input() has a 'type' property it's a command and we can process it (bad pattern, make it more better)
+  ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
+    const log: string[] = [];
+
+    for (const propName in changes) {
+      if (changes.hasOwnProperty(propName)) {
+        const changedProp = changes[propName];
+        const to = JSON.stringify(changedProp.currentValue);
+        if (changedProp.isFirstChange()) {
+          log.push(`Initial value of ${propName} set to ${to}`);
+        } else {
+          const from = JSON.stringify(changedProp.previousValue);
+          log.push(`${propName} changed from ${from} to ${to}`);
+         console.log(log);
+        }
+
+        if (propName === 'canvasCommand') {
+          if (
+            changedProp.currentValue !== null &&
+            changedProp.currentValue.type !== null
+          ) {
+            this.processCommand(changedProp.currentValue);
+          }
+        }
+
+        if (propName === 'appSettings') {
+          this.processStateChange(changedProp.currentValue);
+        }
+
+        if (propName === 'activeAnnotations' && !changedProp.isFirstChange()) {
+          this.processAnnotationsChange(changedProp.currentValue);
+        }
+
+        if (propName === 'activeDrawing' && !changedProp.isFirstChange()) {
+          this.processDrawingChange(changedProp.currentValue);
+        }
+      }
+    }
+    this.changeLog.push(log.join(', '));
+    //  console.log(this.changeLog);
+  }
+
+  // switch tool commands to activate the correct canvas behavior
+  processCommand(command: CanvasCommand) {
+    if (command !== null && command.type !== null) {
+      switch (command.type) {
+        case TOOL_TYPE.mode:
+          this.MEPCanvas.changeMode(command);
+          break;
+        case TOOL_TYPE.annotation:
+        case TOOL_TYPE.annotationList:
+          this.MEPCanvas.changeTool(command.tool);
+          break;
+        case TOOL_TYPE.toggle:
+          this.toggleTool(command);
+          break;
+        case TOOL_TYPE.simple:
+          // wtf if this works...
+          // executes command.command string on the MEPCanvas object, js treats it like a function call
+          this.MEPCanvas[command.command](command.commandArgs);
+          break;
+        default:
+          console.log('No handler for tool.type: ' + command.type);
+      }
+    }
+  }
+
+  toggleTool(tool) {
+    switch (tool.command) {
+      case COMMAND.toggleAnnotations:
+        this.toggleAnnotations(tool.state);
+        break;
+      case COMMAND.toggleShadows:
+        this.MEPCanvas.toggleShadows(tool.state);
+        break;
+      case COMMAND.toggleMode:
+        this.MEPCanvas.changeMode(tool.tool);
+        break;
+      case COMMAND.togglePolar:
+        this.MEPCanvas.setPolarMode(tool.state);
+        break;
+      default:
+        console.log('No handler for toggle tool.command: ' + tool.command);
+        break;
+    }
+  }
+
+  toggleAnnotations(state) {
+    if (state) {
+      this.MEPCanvas.hideAnnotations();
+    } else {
+      this.MEPCanvas.showAnnotations();
+    }
+  }
+
+  processAnnotationsChange(annotations) {
+    this.MEPCanvas.loadAnnotations(annotations, false, null);
+  }
+
+  processDrawingChange(drawing) {
+    this.MEPCanvas.setActiveRevisionId(drawing.id);
+    this.MEPCanvas.setActiveRevisionName(drawing.name);
+    this.MEPCanvas.setBackgroundImage(drawing.src);
+    if (drawing.scale) {
+      this.MEPCanvas.setDrawingScale(drawing.scale);
+    }
+  }
+
+  processStateChange(change) {
+    console.log(
+      'handler for active state changes, annotations, drawing variables, etc...'
+    );
+  }
+
+  // a callbackEvent is an object returned from the canvas after a data change, request for input or notify event
+  // { name: "callbackName", type: ("data", "input", "notify"), action:"save/delete/etc" payload: varies }
+  public callbackDelegate = (callbackEvent: any): any => {
+    if (callbackEvent !== null && callbackEvent.type !== null) {
+      switch (callbackEvent.type) {
+        case 'data':
+          this.dataChangedEvent.emit(callbackEvent);
+          break;
+        case 'input':
+          this.inputRequiredEvent.emit(callbackEvent);
+          break;
+        case 'notify':
+          this.notificationEvent.emit(callbackEvent);
+          break;
+        default:
+          console.log('Invalid callback event type');
+      }
+    }
+  }
+}

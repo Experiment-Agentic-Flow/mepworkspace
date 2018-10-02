@@ -30,9 +30,14 @@
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/devextreme/dist/css/dx.common.css",
               "node_modules/devextreme/dist/css/dx.light.css",
+              "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "apps/hcui/src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [
+              "node_modules/jquery/dist/jquery.min.js",
+              "node_modules/lodash/lodash.min.js",
+              "canvaslib/mep.canvas.js"
+            ]
           },
           "configurations": {
             "dev": {
@@ -419,6 +424,108 @@
             "tsConfig": [
               "libs/license/tsconfig.lib.json",
               "libs/license/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
+    },
+    "takeoff": {
+      "root": "libs/takeoff",
+      "sourceRoot": "libs/takeoff/src",
+      "projectType": "library",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/takeoff/tsconfig.lib.json",
+            "project": "libs/takeoff/ng-package.json"
+          },
+          "configurations": {
+            "dev": {
+              "project": "libs/takeoff/ng-package.dev.json"
+            },
+            "stg": {
+              "project": "libs/takeoff/ng-package.stg.json"
+            },
+            "prod": {
+              "project": "libs/takeoff/ng-package.prod.json"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/takeoff/src/test.ts",
+            "tsConfig": "libs/takeoff/tsconfig.spec.json",
+            "karmaConfig": "libs/takeoff/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/takeoff/tsconfig.lib.json",
+              "libs/takeoff/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
+    },
+    "drawings": {
+      "root": "libs/drawings",
+      "sourceRoot": "libs/drawings/src",
+      "projectType": "library",
+      "prefix": "hcworkspace",
+      "architect": {
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/drawings/src/test.ts",
+            "tsConfig": "libs/drawings/tsconfig.spec.json",
+            "karmaConfig": "libs/drawings/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/drawings/tsconfig.lib.json",
+              "libs/drawings/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
+    },
+    "settings": {
+      "root": "libs/settings",
+      "sourceRoot": "libs/settings/src",
+      "projectType": "library",
+      "prefix": "hcworkspace",
+      "architect": {
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/settings/src/test.ts",
+            "tsConfig": "libs/settings/tsconfig.spec.json",
+            "karmaConfig": "libs/settings/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/settings/tsconfig.lib.json",
+              "libs/settings/tsconfig.spec.json"
             ],
             "exclude": [
               "**/node_modules/**"

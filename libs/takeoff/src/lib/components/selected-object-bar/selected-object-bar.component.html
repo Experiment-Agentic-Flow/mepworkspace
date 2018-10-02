@@ -1,0 +1,19 @@
+<div id="selectedObjectDiv" [ngStyle]="position" *ngIf="display" style="width:750px;">
+  <div class="card shadow">
+    <div class="card-body" style="padding: .25rem;">
+
+      <div *ngIf="inputType==CANVAS_INPUT.edit">
+        <mep-edit-object [selection]="selection" [styles]="styles" [layers]="layers" [takeoffItems]="takeoffItems" (propertiesChangedEvent)="onPropertiesChanged($event)">
+        </mep-edit-object>
+      </div>
+
+      <div *ngIf="inputType==CANVAS_INPUT.search">
+        <mep-auto-count [selectedObject]="selection" [activeDrawing]="activeDrawing" (searchDrawingEvent)="onDrawingSearched($event)" ></mep-auto-count>
+      </div>
+
+      <div *ngIf="inputType==null">
+          {{error}}
+      </div>
+    </div>
+  </div>
+</div>
