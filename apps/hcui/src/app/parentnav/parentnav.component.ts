@@ -35,7 +35,8 @@ export class ParentnavComponent implements OnInit {
       { text: "Estimate", link: "/estimates" },
       { text: "Item", link: "/presentation" },
       { text: "Account", link: "/account"  },
-      { text: "Takeoff", link: "/takeoff"  }
+      { text: "Takeoff", link: "/takeoff"  },
+      { text: "Drawing", link: "/drawings"  }
     ];
   }
 }
