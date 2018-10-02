@@ -31,12 +31,11 @@ export class ParentnavComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.menuData = [{
-      text: "Estimate", link: "/estimates"
-    }, {
-      text: "Item", link: "/presentation"
-    }, {
-      text: "Account", link: "/account"
-    }];
+    this.menuData = [
+      { text: "Estimate", link: "/estimates" },
+      { text: "Item", link: "/presentation" },
+      { text: "Account", link: "/account"  },
+      { text: "Takeoff", link: "/takeoff"  }
+    ];
   }
 }

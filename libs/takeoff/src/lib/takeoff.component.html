@@ -1,0 +1,113 @@
+<div class="container-fluid h-100">
+  <div class="row flex-x1-nowrap h-100">
+    <div class="col">
+
+      <div class="card shadow" style="position: fixed;top: 10px;left: 10px;z-index: 10010;">
+        <div class="card-body" style="padding: .25rem;">
+          <div class="row">
+            <div class="col">
+              <mep-drawing-list
+                [drawings]="drawings"
+                (drawingSelectedEvent)="onDrawingSelected($event)">
+              </mep-drawing-list>
+            </div>
+          </div>
+          <div class="row my-2">
+            <div class="col-sm-8">
+              <mep-drawing-scale
+                [activeDrawing]="activeDrawing"
+                [scales]="scales"
+                (scaleChangedEvent)="onScaleChangedEvent($event)">
+              </mep-drawing-scale>
+            </div>
+            <div class="col-sm-4">
+              <mep-filter-takeoff>
+
+              </mep-filter-takeoff>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow" style="position: fixed;top: 150px;left: 10px;z-index: 10001;">
+        <div class="card-body" style="padding: .25rem;">
+          <mep-toolbar
+            [tools]="tools"
+            [filter]="TOOL_CATEGORY.annotations"
+            [orientation]="'vertical'"
+            [activeToolId]="activeToolId"
+            (toolSelectedEvent)="onToolSelected($event)">
+          </mep-toolbar>
+        </div>
+      </div>
+
+      <div class="card shadow" style="position: fixed;bottom: 10px;right:10px; z-index: 10001;">
+        <div class="card-body" style="padding: .25rem;">
+          <mep-toolbar
+            [tools]="tools"
+            [filter]="TOOL_CATEGORY.views"
+            (toolSelectedEvent)="onToolSelected($event)">
+          </mep-toolbar>
+        </div>
+      </div>
+
+      <div class="card shadow" style="position: fixed;top: 10px;right:10px; z-index: 10001;">
+        <div class="card-body" style="padding: .25rem;">
+          <mep-toolbar
+            [tools]="tools"
+            [filter]="TOOL_CATEGORY.singleUseCommand"
+            (toolSelectedEvent)="onToolSelected($event)">
+          </mep-toolbar>
+        </div>
+      </div>
+
+      <div class="card shadow" style="position: fixed;bottom: 10px;left: 10px;z-index: 10001;">
+        <div class="card-body" style="padding: .25rem;">
+          <mep-toolbar
+            [tools]="tools"
+            [filter]="TOOL_CATEGORY.modes"
+            (toolSelectedEvent)="onToolSelected($event)">
+          </mep-toolbar>
+        </div>
+      </div>
+
+      <mep-canvas
+        [canvasCommand]="activeCommand"
+        [userSettings]="activeUserSettings"
+        [appSettings]="appSettings"
+        [activeAnnotations]="activeAnnotations"
+        [activeDrawing]="activeDrawing"
+        (dataChangedEvent)="onDataChanged($event)"
+        (inputRequiredEvent)="onInputRequired($event)"
+        (notificationEvent)="onNotifyUser($event)">
+      </mep-canvas>
+
+    </div>
+  </div>
+</div>
+
+<mep-selected-object-bar
+  [display]="displaySelectedObjectBar"
+  [position]="selectedObjectPosition"
+  [activeDrawing]="activeDrawing"
+  [selection]="selectedObject"
+  [styles]="styles"
+  [layers]="layers"
+  [takeoffItems]="takeoffItems"
+  (selectedObjectEvent)="onSelectedObjectEvent($event)">
+</mep-selected-object-bar>
+
+<mep-context-menu
+  [tools]="tools"
+  [displayContext]="displayContext"
+  [contextPosition]="contextPosition"
+  [contextInfo]="contextInfo"
+  (contextMenuEvent)="onContextMenuEvent($event)">
+</mep-context-menu>
+
+<mep-hover-panel
+  [display]="displayHoverPanel"
+  [position]="hoverPanelPosition"
+  [selection]="hoverInfo"
+  (hoverPanelEvent)="onHoverPanelEvent($event)">
+</mep-hover-panel>

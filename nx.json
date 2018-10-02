@@ -31,6 +31,15 @@
     },
     "license": {
       "tags": []
-    } 
+    },
+    "takeoff": {
+      "tags": []
+    },
+    "drawings": {
+      "tags": []
+    },
+    "settings": {
+      "tags": []
+    }
   }
 }
