@@ -25,11 +25,11 @@ consumerSecret: 'FYdvdJfORFPMvxvefzsUDWtLZFQa',
 // local
 // authenicationURI: 'http://localhost:5000/authentications',
 // licenseURI: 'http://localhost:5000/licenses',
-estimateURI: 'http://localhost:49791/estimates',
+//estimateURI: 'http://localhost:49791/estimates',
 //dev
 authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
 licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
-//estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
+estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
 
 // from entitlements and used to fetch license
 honeycombProductSKU: 'HON-LCC-PROD-D'

@@ -28,12 +28,12 @@ export class NewestimateComponent implements OnInit {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
   };
- @Input() estimtateEditValues: Estimate;
- @Output() saved: EventEmitter<boolean> = new EventEmitter();
+  @Input() estimtateEditValues: Estimate;
+  @Output() saved: EventEmitter<boolean> = new EventEmitter();
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
     private router: Router, private store: Store<fromActionReducer.AppState>) {
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
-    
+
   }
 
   buttonOptionsCreate: any = {
@@ -48,28 +48,33 @@ export class NewestimateComponent implements OnInit {
         this.user = data.token.name;
       }
     });
-    if(this.estimtateEditValues !== null) { 
-    this.newEstimate = this.estimtateEditValues;
+
+    if (this.estimtateEditValues !== null) {
+      this.newEstimate = this.estimtateEditValues;
+    } else {
+      this.newEstimate.estimatorName = this.user;
     }
   }
 
   validateCallBackEstimateIdNotTaken(e) {
+    e.isValid = true;
     this.estimates$.subscribe(loaded => {
-      
+
       //devnote..when we edit an estimate, we don't care if they're using same estimateid
       //only newly created estimates can't use an estimateid that is non-unique to the client
       //editing an estimate infers you can't change the existing estimateid to one already used by the singed in client
       //but the edited estimate can, of course, continue to use it's own uniquely assinged (upon create time) estimateid 
       if (loaded) {
-        const selectedJobIndex = loaded.findIndex(p => p.estimateid === e.value  && p.id !== this.newEstimate.id);
-        if (selectedJobIndex !== -1) {
-          e.isValid = false;
+
+        const selectedJobIndex = loaded.findIndex(p => p.estimateid === e.value && p.id !== this.newEstimate.id);
+        if ((selectedJobIndex !== -1) && (e.value !== null)) {
+            e.isValid = false;
         }
         else e.isValid = true;
       }
     });
-    return e.isValid
 
+    return e.isValid
   }
 
   onFormSubmit() {
