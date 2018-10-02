@@ -1,10 +1,10 @@
-<div *ngIf="isAuthorized" class="customer-container">
+<div> 
   <h2> Customer: {{(selectedCustomer$ | async)?.name}}</h2>
 
 
   <dx-data-grid #usersGridView [dataSource]="combinedUsers" keyExpr="uuid" [allowColumnReordering]="true" [allowColumnResizing]="true"
     [rowAlternationEnabled]="false" twoWayBindingEnabled="true" (onContentReady)="checkForBatchUpdate($event)" (onRowUpdating)="onRowUpdating($event)"
-    (onRowInserting)="onRowInserting($event)" (onRowRemoving)="onRowRemoving($event)" (onInitNewRow)="onInitNewRow($event)" (onEditorPreparing)="onEditorPreparing($event)"> 
+    (onRowInserting)="onRowInserting($event)" (onRowRemoving)="onRowRemoving($event)" (onEditorPreparing)="onEditorPreparing($event)"> 
     <dxo-editing mode="batch" [allowUpdating]="true" [allowDeleting]="true" [allowAdding]="true">
       <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
     </dxo-editing>
@@ -14,4 +14,4 @@
     <dxi-column dataField="lastName"></dxi-column>
     <dxi-column dataField="isAdmin"></dxi-column>
   </dx-data-grid>
-  </div>
+</div>

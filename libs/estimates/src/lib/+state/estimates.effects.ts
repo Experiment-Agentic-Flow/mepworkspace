@@ -19,7 +19,10 @@ import {
   EstimateSelected,
   SaveEstimates,
   SaveEstimatesError,
-  EstimatesSaved
+  EstimatesSaved,
+  EditEstimate,
+  EditEstimateError,
+  EstimateEdited
 } from './estimates.actions';
 import { RestEstimateService } from '../services/rest-estimate.service';
 
@@ -49,10 +52,12 @@ export class EstimatesEffects {
     {
       run: (action: CreateEstimate, state: EstimatesState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restestimateService.createEstimate(action.payload).pipe(map (data => {
-  
-          return new EstimateCreated(data);
-        }));
+        return this.restestimateService.createEstimate(action.payload).pipe( 
+          switchMap(data => 
+            [
+              new EstimateCreated(data),
+             // new LoadEstimates()
+          ]));
       },
 
       onError: (action: CreateEstimate, error) => {
@@ -61,6 +66,28 @@ export class EstimatesEffects {
       }
     }
   );
+
+
+  @Effect()
+  editEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EditEstimate, {
+    run: (action: EditEstimate, state: EstimatesState) => {
+      // Your custom REST 'load' logic goes here. For now just return an empty list...
+      // devnote: https://medium.com/@amcdnl/dispatching-multiple-actions-from-ngrx-effects-c1447ceb6b22
+      // devote: createEstimate handles save and update
+      return this.restestimateService.createEstimate(action.payload).pipe( 
+      switchMap(res => 
+        [
+          new EstimateEdited(),
+          new EstimateSelected(res.id),
+          new LoadEstimates()
+      ]));
+    },
+    onError: (action: EditEstimate, error) => {
+      console.error('Error', error);
+      return new EditEstimateError(error);
+    }
+  });
+
          
 
   @Effect()

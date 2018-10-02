@@ -1,5 +1,3 @@
-
-
 <div class="card">
     <div class="card-body">
         <!-- <div *ngIf="selectedIndex !== -1">
@@ -9,52 +7,83 @@
         </div> -->
 
         <div style="text-align: center">
-            <dx-button text="Create estimate" (onClick)="popupVisible = true"></dx-button>
-            <dx-button text="Manage estimates" (onClick)="manangeEstimates()"></dx-button>
+            <dx-button text="Create estimate" (onClick)="createEstimate()"></dx-button>
+            <!-- devnote: keep button per may turn back up later if we want a place to see all jobs and 
+                 edit them in a grid -->
+            <!-- <dx-button text="Manage estimates" (onClick)="manangeEstimates()" [visible]="false"></dx-button> -->
         </div>
-        <div class="col-sm-6">
-            <dx-tile-view #tileView [baseItemHeight]="100" [baseItemWidth]="190" width="100%" (onItemClick)="selectEstimate($event)"
-                [itemMargin]="10" direction="vertical">
 
-                <dxi-item *ngFor="let estimate of estimates$ | async; let i=index">
+        <div class="images">
 
-                    <!--devnote: had to assign estimate.name vs estimate.id to id here so automated testing has a constant value
-                          across testing environments-->
+            <!-- <div *ngFor="let estimate of estimates$ | async; let i=index"> -->
+            <div *ngFor="let estimate of estimates$ | async; let i=index">
+                <div (click)="selectEstimate(estimate, i)" class="item-content">
+                    <div class="item-content">
+                        <img src="assets/images/jobImage.png">
+                        <!--devnote: if we place the buttons inside the imate, the click event is not seen, perhaps come back to this-->
+                        <!-- <div class="item-buttons">
+                        <dx-button icon="fa fa-trash" hint="Delete" (onClick)="deleteEstimate(estimate, i)">
+                        </dx-button>
+                        <dx-button icon="fa fa-edit" hint="Edit" (onClick)="editEstimate(estimate, i)">
+                        </dx-button>
+                        <dx-button icon="fa fa-copy" hint="Copy" (onClick)="copyEstimate(estimate, i)">
+                        </dx-button>
+                        <dx-button icon="fa fa-paper-plane" hint="Takeoff" (onClick)="selectEstimate(estimate, i)">
+                        </dx-button>
+                    </div> -->
+                    </div>
+                    <div class="item-options">
+                        <div>
+                            <div class="address">Due Date: {{estimate.dueDate | date :'short'}}</div>
+                            <div class="price large-text">{{estimate.name}}</div>
+                            <div class="agent">
+                                <div id="house{{estimate.id}}">
+                                        <img src="assets/images/jobImage.png">
+                                    Estimate Detail
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <dx-popover target="#house{{estimate.id}}" showEvent="mouseenter" hideEvent="mouseleave"
+                        contentTemplate="popoverContent" [width]="260">
+                        <dxo-position at="bottom" my="top" offset="0 2" collision="fit flip">
+                        </dxo-position>
+                        <div *dxTemplate="let data of 'popoverContent'">
+                            <div class="agent-details">
+                                <img src="" />
+                                <div>
+                                    <div class="name large-text">Estimator: {{estimate.estimatorName}}</div>
+                                    <div class="phone">Created: {{estimate.createdDate | date :'short'}}</div>
+                                    <div class="phone">UOM: {{estimate.systemOfMeasurement}}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </dx-popover>
+                </div>
+                <div align="right">
+                    <dx-button icon="fa fa-trash" hint="Delete" (onClick)="deleteEstimate(estimate, i)">
+                    </dx-button>
+                    <dx-button icon="fa fa-edit" hint="Edit" (onClick)="editEstimate(estimate, i)">
+                    </dx-button>
+                    <dx-button icon="fa fa-copy" hint="Copy" (onClick)="copyEstimate(estimate, i)">
+                    </dx-button>
 
-                    <div class="image pointer" id="{{estimate.id}}" [style.background-image]="assets/images/estimate.png"></div>
-                    <div class="name pointer" id="{{estimate.name}}" tabIndex={{index}}>{{ estimate.name }}</div>
+                </div>
+            </div>
 
-                </dxi-item>
-
-            </dx-tile-view>
         </div>
     </div>
-</div>
 
-<dx-popup [width]="600" [height]="600" [showTitle]="true" title="Manage Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-    [(visible)]="popupManageEstimateVisible">
-    <div *dxTemplate="let data of 'content'" style="text-align: left">
-        <div *ngIf="deleted === false">
-            <h2> Estimate selected: {{(selectedEstimates$ | async).name}} </h2>
+    <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
+        [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+        <div *dxTemplate="let data of 'content'" >
+            <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
         </div>
-        <form (submit)="onFormSubmit($event)">
-            <dx-form [formData]="estimtateManageFormValues">
+    </dx-popup>
 
-                <dxi-item dataField="manageAction" editorType="dxRadioGroup" [editorOptions]="{ items: manageEstimateOptions, layout:'vertical', onValueChanged:valueChanged ,value:'View Drawings'}">
-                    <!-- [label]="{text: 'Manage Estimate'}"> -->
-                    <dxo-label [visible]="false"></dxo-label>
-                    <dxi-validation-rule type="required" message="Manage Estimate is required"></dxi-validation-rule>
-                </dxi-item>
-                <dxi-item itemType="button" alignment="center" [buttonOptions]="buttonOptionsManageEstimate"></dxi-item>
-            </dx-form>
-        </form>
-    </div>
-</dx-popup>
-
-
-<dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-    [(visible)]="popupVisible">
-    <div *dxTemplate="let data of 'content'">
-        <mep-newestimate [estimate]="estimtateCreateFormValues"></mep-newestimate>
-    </div>
-</dx-popup>
+    <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
+        [closeOnOutsideClick]="true" [(visible)]="popupVisibleEdit">
+        <div *dxTemplate="let data of 'content'" >
+            <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited($event)"></mep-newestimate>
+        </div>
+    </dx-popup>
