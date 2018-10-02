@@ -6,22 +6,19 @@ import { accountRoutes } from '@hcworkspace/account';
 import { presentationRoutes } from '@hcworkspace/presentation';
 import { LicenseGuard, CustomersComponent } from '@hcworkspace/license';
 import { LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
+import { takeoffRoutes } from '@hcworkspace/takeoff';
 
 const appRoutes: Routes = [
-    { path: '', component: CustomersComponent
-    , canActivate: [AuthguardService]
-  },
+    { path: '', component: CustomersComponent, canActivate: [AuthguardService] },
     { path: 'default', component: LandingComponent },
     { path: 'login', component: LoginComponent},
     { path: 'login/:code', component: LoginComponent},
-    { path: 'estimates', children: estimatesRoutes, canActivate: [AuthguardService]
-  }, 
-    { path: 'account', children: accountRoutes, canActivate: [AuthguardService]
-  }, 
-    { path: 'presentation', children: presentationRoutes, canActivate: [AuthguardService]
-  },
+    { path: 'estimates', children: estimatesRoutes, canActivate: [AuthguardService] },
+    { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
+    { path: 'presentation', children: presentationRoutes, canActivate: [AuthguardService] },
+    { path: 'takeoff', children: takeoffRoutes, canActivate: [AuthguardService] },
   ];
-  
+
   @NgModule({
     imports: [RouterModule.forRoot(appRoutes)],
     exports: [RouterModule]
