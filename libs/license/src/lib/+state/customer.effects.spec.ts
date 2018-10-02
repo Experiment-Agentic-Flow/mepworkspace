@@ -1,4 +1,6 @@
+import { Customer } from './customer.reducer';
 import { TestBed, async } from '@angular/core/testing';
+import { of } from 'rxjs';
 
 import { Observable } from 'rxjs';
 
@@ -11,22 +13,29 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { CustomerEffects } from './customer.effects';
-import { LoadCustomer, CustomerLoaded } from './customer.actions';
+import { LoadCustomer, CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
+import { RestLicenseService } from '../services/rest-license.service';
 
 describe('CustomerEffects', () => {
   let actions: Observable<any>;
   let effects: CustomerEffects;
+  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['addUser', 'saveCustomer', 'getCustomers']);
+  mockRestLicenseService.addUser.and.returnValue( of( new UserCustomerCreated() ) );
+  mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected('id')) );
+  mockRestLicenseService.getCustomers.and.returnValue( of( [] ));
 
   beforeEach(() => {
+
     TestBed.configureTestingModule({
       imports: [
         NxModule.forRoot(),
         StoreModule.forRoot({}),
-        EffectsModule.forRoot([])
+        EffectsModule.forRoot([])  
       ],
       providers: [
         CustomerEffects,
         DataPersistence,
+        {provide: RestLicenseService, useValue: mockRestLicenseService},
         provideMockActions(() => actions)
       ]
     });
@@ -38,7 +47,7 @@ describe('CustomerEffects', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new LoadCustomer() });
       expect(effects.loadCustomer$).toBeObservable(
-        hot('-a-|', { a: new CustomerLoaded([]) })
+        hot('-a-|', { a: new CustomerLoaded([]) })        
       );
     });
   });
