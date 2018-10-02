@@ -10,7 +10,6 @@
 
   <div class="col">
     <img src="assets/images/estimate.png">
-
   </div>
 </div>
 
@@ -23,6 +22,6 @@
 <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
   [(visible)]="popupVisible">
   <div *dxTemplate="let data of 'content'">
-    <mep-newestimate [estimate]="estimtateCreateFormValues"></mep-newestimate>
+    <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
   </div>
 </dx-popup>

@@ -9,20 +9,21 @@ describe('Customer Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createCustomer = (id: string, name = '', users:[], adminUsers: []): Customer => ({
-      id,
-      name: name || `name-${id}`, 
-      users, 
-      adminUsers
+    const createCustomer = (id: string, name = ''): Customer => ({
+
+      id: id,
+      name: name,
+      users: [ ],
+      adminUsers: null
     });
     storeState = {
       customer: {
         list: [
-          createCustomer('PRODUCT-AAA', 'test', null , null),
-          createCustomer('PRODUCT-BBB', 'test', null , null),
-          createCustomer('PRODUCT-CCC', 'test', null , null),
+          createCustomer('123', 'foo'),
+          createCustomer('456', 'bar'),
+          createCustomer('879', 'foobar')
         ],
-        selectedId: 'PRODUCT-BBB',
+        selectedId: '456',
         error: ERROR_MSG,
         loaded: true
       }
@@ -35,14 +36,14 @@ describe('Customer Selectors', () => {
       const selId = getCustomerId(results[1]);
 
       expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(selId).toBe('456');
     });
 
     it('getSelectedCustomer() should return the selected Entity', () => {
       const result = customerQuery.getSelectedCustomer(storeState);
       const selId = getCustomerId(result);
 
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(selId).toBe('456');
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {

@@ -1,45 +1,36 @@
-import { ToastService } from '@hcworkspace/toast';
-import { element } from 'protractor';
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '../../+state/estimates.facade';
-import { Subscription, Observable } from 'rxjs';
-import { AppState } from '@hcworkspace/authenticate';
-import * as fromActionReducer from '@hcworkspace/authenticate';
-import { Store } from '@ngrx/store';
-import * as fromStoreReducer from '../../+state/estimates.reducer';
+import { Subscription } from 'rxjs';
 import { Estimate } from '../../+state/estimates.reducer';
-import { ManageEstimate } from './manage-estimate.model';
-import { Router } from '@angular/router';
-import { DxTileViewModule, DxTileViewComponent } from 'devextreme-angular';
- 
+import { confirm } from 'devextreme/ui/dialog';
+
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit, OnDestroy {
-
   popupVisible: boolean;
-  estSelId: string;
-  estSelName: string;
-  popupManageEstimateVisible = false;
+  popupVisibleEdit: boolean;
   estimates$ = this.estimateService.allEstimates$;
   estimatesLoaded$ = this.estimateService.loaded$;
   selectedEstimates$ = this.estimateService.selectedEstimates$;
   loadedSubscription: Subscription;
   selectedSubscription: Subscription;
-  authState: Observable<fromActionReducer.AppState>;
   selectedEstimate: Estimate;
   selectedIndex: number;
-  deleted: boolean;
-  estimtateManageFormValues: ManageEstimate = { manageAction: 'View Drawings' };
-  manageEstimateOptions: string[] = ['View Drawings', 'Copy Estimate', 'Delete Estimate',];
-
-  estimtateCreateFormValues: Estimate = {id: '', name: '',  estimateid: '', estimatorName: '', 
-  dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date(), deletedDate: new Date() };
-  constructor(private estimateService: EstimatesFacade, private router: Router, private toastService: ToastService) {
-
+  estimtateEditFormValues: Estimate = {
+    id: null, name: null, estimateid: null, estimatorName: null,
+    dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
+  };
+  //devnote: Estimate is interface so can't instantiate new
+  estimtateCreateFormValues: Estimate = {
+    id: null, name: null, estimateid: null, estimatorName: null,
+    dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
+  };
+  constructor(private estimateService: EstimatesFacade) {
   }
+
   buttonOptionsManageEstimate: any = {
     text: 'Submit',
     useSubmitBehavior: true,
@@ -47,70 +38,75 @@ export class ViewComponent implements OnInit, OnDestroy {
     type: 'success'
   };
 
-
   ngOnInit() {
-  
-    //so we don't overwrite or loaded estimates
+
+    //so we don't overwrite loaded estimates
     this.loadedSubscription = this.estimatesLoaded$.subscribe(loaded => {
       console.log("this.estimatesLoaded$:" + loaded)
+      if (loaded) {
+        this.estimates$.subscribe(() => {
+        });
+      }
     });
+
   }
 
-  selectEstimate(e) {
-    this.deleted = false;
+  selectEstimate(index) {
+
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
     this.selectedSubscription = this.estimates$.subscribe(loaded => {
       console.log("this.estimatesLoaded$:" + loaded)
       if (loaded) {
-       
-        this.selectedEstimate = loaded[e.itemIndex];
-        this.selectedIndex = e.itemIndex;
-        // dispatch action via facade to set the estimate selectedId
+
+        this.selectedEstimate = loaded[index];  
+        alert('Image for ' + this.selectedEstimate.name + ' was clicked and will route to takeoff');
+        this.selectedIndex = index; 
         this.estimateService.selectEstimate(this.selectedEstimate.id);
-        this.estSelId = this.selectedEstimate.id;
-        this.estSelName = this.selectedEstimate.name;
-      
       }
     });
-
-    this.popupManageEstimateVisible = true;
   }
 
-
-  manangeEstimates(){
-    this.router.navigate(['estimates/edit']);
-
-  }
-  onFormSubmit(e) {
-    this.popupManageEstimateVisible = false;
-    const formVals = this.estimtateManageFormValues;
-
-    if (formVals.manageAction === 'Delete Estimate') {
-
-    
-      //call facade to dispatch etimate action for deleting a record
-      //use this.estSelId value for estimate.id to send to delete payload
-
-      this.onDelete(this.selectedIndex, this.estSelId);
-      this.deleted = true;
-      this.toastService.success('Estimate Deleted');
-    }
-    else if (formVals.manageAction === 'Copy Estimate') {
-      //TODO: wire this but we need drawing library turned up in this to happen
-      //on success/failure send dxnotify message to UI
-      alert("The Copy Estimate Radio Button was selected.");
-    }
-    else {
-      //TODO: wire this but we need drawing library turned up in this to happen
-      //we will likely router.navigate to dedicated drawings page here
-      alert("The View Drawings Radio Button was selected.");
-    }
+  createEstimate(){
+    this.popupVisible = true;
   }
 
-  onDelete(selectedIndex, estSelId) {
-    this.estimateService.deleteEstimate(selectedIndex, estSelId);
+  deleteEstimate(estimate, index) {
+
+    const result = confirm('Are you sure you want to delete the estimate' + estimate.name + '?  This cannot be undone', 'Delete Estimate');
+    result.then((dialogResult: any) => {
+      // alert(dialogResult ? 'Confirmed' : 'Canceled');
+      if (dialogResult) {
+            this.estimateService.deleteEstimate(index, estimate.id);
+      }
+    });
   }
 
+  editEstimate(estimate) {
+        // dispatch action via facade to set the estimate selectedId
+        this.estimateService.selectEstimate(estimate.id);
+        this.estimtateEditFormValues.id = estimate.id;
+        this.estimtateEditFormValues.name = estimate.name;
+        this.estimtateEditFormValues.estimatorName = estimate.estimatorName;
+        this.estimtateEditFormValues.systemOfMeasurement = estimate.systemOfMeasurement
+        this.estimtateEditFormValues.estimateid = estimate.estimateid;
+
+        this.popupVisibleEdit = true; 
+        
+        return false;
+  }
+
+  onEstimateEdited(){
+    this.popupVisibleEdit = false; 
+  }
+
+  onEstimateCreated(){
+    this.popupVisible = false; 
+  }
+
+  copyEstimate(estimate) {
+    alert('Copy Clicked for Estimate:' + estimate.name);
+  }
+   
   ngOnDestroy(): void {
     if (this.loadedSubscription) {
       this.loadedSubscription.unsubscribe();
@@ -120,4 +116,9 @@ export class ViewComponent implements OnInit, OnDestroy {
     }
   }
 
+  //devnote: keep per may turn back up later if we want a place to see all jobs and 
+  //edit them in a grid
+  // manangeEstimates() {
+  //   this.router.navigate(['estimates/edit']);
+  // }
 }

@@ -10,6 +10,7 @@ import {
   estimatesReducer
 } from './+state/estimates.reducer';
 import { EstimatesEffects } from './+state/estimates.effects';
+import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { EstimatesFacade } from './+state/estimates.facade';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
@@ -43,6 +44,7 @@ export const estimatesRoutes: Route[] = [
     CommonModule,
     RouterModule,
     HttpClientModule,
+    AngularFontAwesomeModule,
     EffectsModule.forRoot([]),//without this, received console error: ngrx NullInjectorError: No provider for Actions!
     StoreModule.forFeature('estimates', estimatesReducer, {
       initialState: estimatesInitialState
