@@ -17,6 +17,7 @@ export class AutoCountComponent implements OnInit {
   };
 
   customConfidence = false;
+  advancedOrientation = false;
   showCustomRotationOptions = '';
   error = '';
   rotation = [];
