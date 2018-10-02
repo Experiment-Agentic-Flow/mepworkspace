@@ -1,0 +1,85 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { ContextMenuComponent } from './context-menu.component';
+import { FormsModule } from '@angular/forms';
+
+describe('ContextMenuComponent', () => {
+  let component: ContextMenuComponent;
+  let fixture: ComponentFixture<ContextMenuComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ ContextMenuComponent ],
+      imports:[FormsModule]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ContextMenuComponent);
+    component = fixture.componentInstance;
+    spyOn(component.contextMenuEvent, 'emit');
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+
+  it('should readContext of an active connectedRun and set the activeRunTemplate', ()=>{
+    let contextInfo={runType:'connectedLine', activeRun: true, objects: ['myobj1', 'myobj2']};
+    let tools=[{name:'mytool1'}, {name:'mytool2'}];
+    component.readContext(contextInfo, tools);
+    expect(component.supportsAddToRun).toBeTruthy();
+    expect(component.activeTemplate).toBe('runActiveTemplate');
+
+  })
+
+  it('should readContext of an existing connectedRun and set the takeoffSelectedTemplate', ()=>{
+    let contextInfo={runType:'connectedLine', activeRun: false, objects: ['myobj1', 'myobj2', 'myobj3']};
+    let tools=[{name:'mytool1'}, {name:'mytool2'}];
+    component.readContext(contextInfo, tools);
+    expect(component.supportsAddToRun).toBeTruthy();
+    expect(component.activeTemplate).toBe('takeoffSelectedTemplate');
+
+  })
+
+  it('should readContext of an empty canvas click and set the canvasToolsTemplate', ()=>{
+    let contextInfo={runType:'', activeRun: false, objects: null};
+    let tools=[{name:'mytool1'}, {name:'mytool2'}];
+    component.readContext(contextInfo, tools);
+    expect(component.supportsAddToRun).toBeFalsy();
+    expect(component.activeTemplate).toBe('canvasToolsTemplate');
+
+  })
+
+  it('should emit a contextMenuEvent when a tool is activated', ()=>{
+    component.activateTool({name: 'mockTool'}, null);
+    expect(component.contextMenuEvent.emit).toHaveBeenCalled();
+    expect(component.displayContext).toBeFalsy();
+  })
+
+  it('should emit a contextMenuEvent when add to run is clicked', ()=>{
+    component.addToRun({objects: [{groupType:'connectedLine', groupId:'groupId1',takeoffId: 'takeoffId1', takeoffItem: 'myitem'}] })
+    expect(component.contextMenuEvent.emit).toHaveBeenCalled();
+  })
+
+  it('should emit a contextMenuEvent when end run is clicked', ()=>{
+    component.endRun();
+    expect(component.contextMenuEvent.emit).toHaveBeenCalled();
+    expect(component.displayContext).toBeFalsy();
+  })
+
+  it('should emit a contextMenuEvent when cancel run is clicked', ()=>{
+    component.cancelRun();
+    expect(component.contextMenuEvent.emit).toHaveBeenCalled();
+    expect(component.displayContext).toBeFalsy();
+  })
+
+  it('should emit a contextMenuEvent when multi page run is clicked', ()=>{
+    component.multiPageRun();
+    expect(component.contextMenuEvent.emit).toHaveBeenCalled();
+    expect(component.displayContext).toBeFalsy();
+  })
+});

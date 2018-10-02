@@ -3,17 +3,17 @@
 // The list of file replacements can be found in `angular.json`.
 
 
- 
+
 export const environment = {
 
 
 
   production: false,
 
- 
+
 /*********************begin tpaas vars***********************/
 tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
-//this redirectUrl is the registered tpass honeycomb for local, will need to register 
+//this redirectUrl is the registered tpass honeycomb for local, will need to register
 redirectUrl: 'http://localhost:4200/login',
 clientIdQ: '&client_id=',
 //product used for call into authentication
@@ -29,6 +29,9 @@ consumerSecret: 'FYdvdJfORFPMvxvefzsUDWtLZFQa',
 //dev
 authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
 licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
+  takeoffURI: 'takeoffuri-goes-here',
+  toolsURI: 'toolsuri-goes-here',
+  settingsURI: 'settingsuri-goes-here',
 estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
 
 // from entitlements and used to fetch license

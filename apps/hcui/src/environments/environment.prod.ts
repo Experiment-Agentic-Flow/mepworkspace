@@ -10,6 +10,9 @@ export const environment = {
   consumerKey: '',
   consumerSecret: '',
   honeycombProductSKU: '',
- 
+  takeoffURI: 'takeoffuri-goes-here',
+  toolsURI: 'toolsuri-goes-here',
+  settingsURI: 'settingsuri-goes-here'
+
 
 };

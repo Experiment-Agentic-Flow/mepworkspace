@@ -3,7 +3,7 @@ export const environment = {
 
   /*********************begin tpaas vars***********************/
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
-  //this redirectUrl is the registered tpass honeycomb for local, will need to register 
+  //this redirectUrl is the registered tpass honeycomb for local, will need to register
   redirectUrl: 'https://stg-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   //product used for call into authentication
@@ -15,7 +15,9 @@ export const environment = {
   authenicationURI: 'https://stg-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates',
-
   honeycombProductSKU: 'HON-LCC-PROD-D',
-
+  takeoffURI: 'takeoffuri-goes-here',
+  toolsURI: 'toolsuri-goes-here',
+  settingsURI: 'settingsuri-goes-here'
 };
+
