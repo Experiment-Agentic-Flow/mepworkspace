@@ -13,10 +13,18 @@
             <!-- <dx-button text="Manage estimates" (onClick)="manangeEstimates()" [visible]="false"></dx-button> -->
         </div>
 
+        <!-- devnote: example followed for angular search, first article points to second
+            https://stackoverflow.com/questions/50468805/custom-filter-search-in-angular-5
+            https://stackblitz.com/edit/angular-custom-pipes-mkah47?file=app%2Fapp.component.html-->
+        <div class="row">
+            <div class="col-sm-4">
+                <dx-text-box [(ngModel)]="query" placeholder="Enter the Name the Estimate(s) Starts With and Press Enter"  [showClearButton]="true"></dx-text-box>
+            </div>
+        </div>
         <div class="images">
 
             <!-- <div *ngFor="let estimate of estimates$ | async; let i=index"> -->
-            <div *ngFor="let estimate of estimates$ | async; let i=index">
+            <div *ngFor="let estimate of estimates$ | async | startsWith : query; let i=index">
                 <div (click)="selectEstimate(estimate, i)" class="item-content">
                     <div class="item-content">
                         <img src="assets/images/jobImage.png">
@@ -38,7 +46,7 @@
                             <div class="price large-text">{{estimate.name}}</div>
                             <div class="agent">
                                 <div id="house{{estimate.id}}">
-                                        <img src="assets/images/jobImage.png">
+                                    <img src="assets/images/jobImage.png">
                                     Estimate Detail
                                 </div>
                             </div>
@@ -76,14 +84,14 @@
 
     <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
         [closeOnOutsideClick]="true" [(visible)]="popupVisible">
-        <div *dxTemplate="let data of 'content'" >
+        <div *dxTemplate="let data of 'content'">
             <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
         </div>
     </dx-popup>
 
     <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
         [closeOnOutsideClick]="true" [(visible)]="popupVisibleEdit">
-        <div *dxTemplate="let data of 'content'" >
+        <div *dxTemplate="let data of 'content'">
             <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited($event)"></mep-newestimate>
         </div>
     </dx-popup>
