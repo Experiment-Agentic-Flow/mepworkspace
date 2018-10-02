@@ -1,0 +1,139 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { CanvasComponent } from './canvas.component';
+import {
+  MEPCanvasProvider,
+  IMEPCanvas,
+  MEPCanvas
+} from '../../interfaces/IMEPCanvas';
+
+describe('CanvasComponent', () => {
+  let component: CanvasComponent;
+  let fixture: ComponentFixture<CanvasComponent>;
+
+  let MEPCanvasStub: IMEPCanvas;
+  let canvas: any;
+  let initSpy: any;
+  let resizeSpy: any;
+  let calculateCanvasSizeSpy: any;
+
+  MEPCanvasStub = {
+    init: (options: any) => true,
+    setViewport: (viewport: any) => null,
+    setActiveRevisionId: (id: string) => null,
+    setActiveRevisionName: (name: string) => null,
+    setDrawingDPI: (dpi: number) => null,
+    setDrawingScale: (scale: any) => null,
+    setPosition: (position: any) => null,
+    changeMode: (mode: any) => null,
+    changeTool: (mode: any) => null,
+    drawTestShape: (testShapes: any, backgroundUrl: string) => null,
+    setBackgroundImage: (imageUrl: string) => null,
+    loadAnnotations: (
+      annotations: any,
+      notify: boolean,
+      defaultSelectedId: string
+    ) => null,
+    toggleShadows: (state: boolean) => null,
+    setPolarMode: (state: boolean) => null,
+    hideAnnotations: () => null,
+    showAnnotations: () => null,
+    cancelRun: (externalRequest: boolean) => null
+  };
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [CanvasComponent],
+      providers: [{ provide: MEPCanvas, useValue: MEPCanvasStub }]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(CanvasComponent);
+    component = fixture.componentInstance;
+    component.activeDrawing = {
+      id: 1,
+      name: 'MockSVGDrawing',
+      src: '../assets/testDrawings/Topkapi_Palace_plan.svg'
+    };
+
+    component.appSettings = {
+      drawingId: 'drawingId',
+      drawingName: 'drawingName',
+      jobId: 'jobId',
+      jobName: 'jobName',
+      activeUser: 'activeUser',
+      detached: false,
+      activeIndustry: 'Mechanical',
+      activeLayer: 'Hot Water',
+      drawingPosition: {
+        rotate: 0,
+        scale: 0.7113610798650168,
+        url:
+          'https://dev-content.liberator.ninja/mep-trimble.com-81aae64171c9434eaf12eb03af172160.png',
+        x: 274.0578512396694,
+        y: 25.38166791885808,
+        xr: 385.2584278179413,
+        yr: 35.680428178154386,
+        viewWidth: 1680,
+        viewHeight: 744,
+        width: 1024,
+        height: 889,
+        loaded: true
+      }
+    };
+
+    component.userSettings = {
+      userId: 'id',
+      activeIndustry: 0,
+      activeJobId: '',
+      activeDrawingId: '',
+      activeLayerId: '',
+      activeStyleId: '',
+      drawingPosition: '',
+      shadowsEnabled: false,
+      adderValue: 0,
+      showOnDrawing: true,
+      keybindings: {},
+      snapAngles: []
+    };
+
+    canvas = TestBed.get(MEPCanvas);
+    initSpy = spyOn(canvas, 'init').and.returnValue(true);
+    resizeSpy = spyOn(canvas,'setViewport').and.returnValue(true);
+    calculateCanvasSizeSpy = spyOn(component, 'calculateCanvasSize').and.returnValue({width:1000, height:1000});
+    spyOn(component.dataChangedEvent, 'emit');
+    spyOn(component.inputRequiredEvent, 'emit');
+    spyOn(component.notificationEvent, 'emit');
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should initialize the canvas with some default values', () => {
+    expect(initSpy).toHaveBeenCalled();
+  });
+
+  it('should respond to window resize events and call the canvas setViewport method', ()=>{
+    component.onCanvasResize(null);
+    expect(resizeSpy).toHaveBeenCalled();
+    expect(calculateCanvasSizeSpy).toHaveBeenCalled();
+  })
+
+  it('should emit data callbacks from the canvas with a dataChangedEvent', ()=>{
+    component.callbackDelegate({type: 'data'});
+    expect(component.dataChangedEvent.emit).toHaveBeenCalled();
+  })
+
+  it('should emit input callbacks from the canvas with an inputRequiredEvent', ()=>{
+    component.callbackDelegate({type: 'input'});
+    expect(component.inputRequiredEvent.emit).toHaveBeenCalled();
+  })
+
+  it('should emit notify callbacks from the canvas with a notificationEvent', ()=>{
+    component.callbackDelegate({type: 'notify'});
+    expect(component.notificationEvent.emit).toHaveBeenCalled();
+  })
+});

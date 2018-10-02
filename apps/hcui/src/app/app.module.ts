@@ -22,7 +22,9 @@ import { LandingComponent } from './landing/landing.component';
 import { licenseConfig } from './module-configs/licenseConfig';
 import { credentialConfig } from './module-configs/CredentialConfig';
 import { estimateConfig } from './module-configs/estimateConfig';
- 
+import { TakeoffModule } from '@hcworkspace/takeoff';
+import { takeoffConfig } from './module-configs/takeoffConfig';
+
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
 // https://stackoverflow.com/questions/47581804/angular-ngrx-store-localstorage-dont-stored-data-after-reload
@@ -47,6 +49,7 @@ const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
     NxModule.forRoot(),
     AuthenticateModule.forRoot(credentialConfig),
     EstimatesModule.forRoot(estimateConfig),
+    TakeoffModule.forRoot(takeoffConfig),
     AccountModule,
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,

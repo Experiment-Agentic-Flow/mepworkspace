@@ -39,6 +39,15 @@
       ],
       "@hcworkspace/hcui-core": [
         "libs/hcui-core/src/index.ts"
+      ],
+      "@hcworkspace/takeoff": [
+        "libs/takeoff/src/index.ts"
+      ],
+      "@hcworkspace/drawings": [
+        "libs/drawings/src/index.ts"
+      ],
+      "@hcworkspace/settings": [
+        "libs/settings/src/index.ts"
       ]
     }
   },
