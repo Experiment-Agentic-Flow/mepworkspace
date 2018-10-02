@@ -3,13 +3,23 @@ import { EstimatesFacade } from '../../+state/estimates.facade';
 import { Subscription } from 'rxjs';
 import { Estimate } from '../../+state/estimates.reducer';
 import { confirm } from 'devextreme/ui/dialog';
+import {StartsWithPipe} from './customstart.pipes';
+ 
+
 
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
+
+
+ 
+
 export class ViewComponent implements OnInit, OnDestroy {
+
+  name = 'Angular 5';
+  query = '';
   popupVisible: boolean;
   popupVisibleEdit: boolean;
   estimates$ = this.estimateService.allEstimates$;
@@ -58,15 +68,15 @@ export class ViewComponent implements OnInit, OnDestroy {
       console.log("this.estimatesLoaded$:" + loaded)
       if (loaded) {
 
-        this.selectedEstimate = loaded[index];  
+        this.selectedEstimate = loaded[index];
         alert('Image for ' + this.selectedEstimate.name + ' was clicked and will route to takeoff');
-        this.selectedIndex = index; 
+        this.selectedIndex = index;
         this.estimateService.selectEstimate(this.selectedEstimate.id);
       }
     });
   }
 
-  createEstimate(){
+  createEstimate() {
     this.popupVisible = true;
   }
 
@@ -76,37 +86,37 @@ export class ViewComponent implements OnInit, OnDestroy {
     result.then((dialogResult: any) => {
       // alert(dialogResult ? 'Confirmed' : 'Canceled');
       if (dialogResult) {
-            this.estimateService.deleteEstimate(index, estimate.id);
+        this.estimateService.deleteEstimate(index, estimate.id);
       }
     });
   }
 
   editEstimate(estimate) {
-        // dispatch action via facade to set the estimate selectedId
-        this.estimateService.selectEstimate(estimate.id);
-        this.estimtateEditFormValues.id = estimate.id;
-        this.estimtateEditFormValues.name = estimate.name;
-        this.estimtateEditFormValues.estimatorName = estimate.estimatorName;
-        this.estimtateEditFormValues.systemOfMeasurement = estimate.systemOfMeasurement
-        this.estimtateEditFormValues.estimateid = estimate.estimateid;
+    // dispatch action via facade to set the estimate selectedId
+    this.estimateService.selectEstimate(estimate.id);
+    this.estimtateEditFormValues.id = estimate.id;
+    this.estimtateEditFormValues.name = estimate.name;
+    this.estimtateEditFormValues.estimatorName = estimate.estimatorName;
+    this.estimtateEditFormValues.systemOfMeasurement = estimate.systemOfMeasurement
+    this.estimtateEditFormValues.estimateid = estimate.estimateid;
 
-        this.popupVisibleEdit = true; 
-        
-        return false;
+    this.popupVisibleEdit = true;
+
+    return false;
   }
 
-  onEstimateEdited(){
-    this.popupVisibleEdit = false; 
+  onEstimateEdited() {
+    this.popupVisibleEdit = false;
   }
 
-  onEstimateCreated(){
-    this.popupVisible = false; 
+  onEstimateCreated() {
+    this.popupVisible = false;
   }
 
   copyEstimate(estimate) {
     alert('Copy Clicked for Estimate:' + estimate.name);
   }
-   
+
   ngOnDestroy(): void {
     if (this.loadedSubscription) {
       this.loadedSubscription.unsubscribe();
