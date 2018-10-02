@@ -39,6 +39,12 @@ public honeycombsku: string;
         ));
   }
 
+  getUsers(customerId: string): Observable<User[]> {
+    return this.httpClient.get<User[]>(this.env.licenseURI + '/user/list/'+ customerId).pipe(
+         catchError(this.handleError('getUsers', null)
+        ));
+  }
+
   saveCustomer(customer: Customer): Observable<Customer> {
     return this.httpClient.put<Customer>(this.env.licenseURI + '/customer', customer).pipe(
          catchError(this.handleError('saveCustomer', null)
