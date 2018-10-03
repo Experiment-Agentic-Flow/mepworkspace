@@ -26,9 +26,6 @@ export class EditComponent implements OnInit {
 
     this.estimates = new Array<Estimate>();
     this.uomLookupValues = restEstimateService.getUOMList();
-    // const u: Estimate = { id: '',  name: '', estimateid: '', estimatorName: '', 
-    // dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false };
-    // this.newEstimate = u;
   }
 
   ngOnInit() {
@@ -67,8 +64,6 @@ export class EditComponent implements OnInit {
   }
 
   checkForBatchUpdate(e) {
-
-
     if (this.updating && !e.component.hasEditData()) {  // updates finished successfully
       this.updating = false;
 
