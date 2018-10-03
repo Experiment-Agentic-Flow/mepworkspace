@@ -1,10 +1,27 @@
 <!-- <div *ngFor="let drawing of drawings">
   <button (click)="selectDrawing(drawing)">{{drawing.name}}</button>
 </div> -->
-<div>
+<!-- <div>
   <ul class="nav nav-tabs">
     <li class="nav-item" *ngFor="let drawing of drawings">
       <a class="nav-link" [ngClass]="{'active': drawing.id === activeDrawing.id}" (click)="selectDrawing(drawing)">{{drawing.name}}</a>
     </li>
   </ul>
+</div> -->
+
+<dx-select-box [dataSource]="drawings" displayExpr="name" valueExpr="id" [value]="activeDrawing.id" (onValueChanged)="onDrawingChanged($event)">
+<!-- <div *dxTemplate="let data of 'field'">
+  <div class="custom-item">
+      <i class="fas fa-balance-scale fa-2x"></i>&nbsp;
+    <dx-text-box class="product-name-active" [value]="data.name" [readOnly]="true"></dx-text-box>
+  </div>
 </div>
+<div *dxTemplate="let data of 'item'">
+  <div class="custom-item">
+      <i class="fas fa-balance-scale"></i>&nbsp;
+    <div class="product-name">
+      {{data.name}}
+    </div>
+  </div>
+</div> -->
+</dx-select-box>
