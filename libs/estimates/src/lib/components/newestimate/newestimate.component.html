@@ -1,19 +1,23 @@
 <form (submit)="onFormSubmit()">
-  <dx-form #estimateForm [formData]="newEstimate" [showValidationSummary]="true" validationGroup="estimateData">
+  <dx-form #estimateForm [formData]="newEstimate" [showValidationSummary]="true" validationGroup="estimateData"
+  [showColonAfterLabel]="false" labelLocation="top">
     <dxi-item dataField="id" [visible]="false">
       <dxo-label [visible]="false"></dxo-label>
     </dxi-item>
-    <dxi-item dataField="name" [label]="{text: 'Estimate Name'}">
+    <dxi-item dataField="name" [label]="{text: 'Estimate name'}">
       <dxi-validation-rule type="required" message="Estimate name is required"></dxi-validation-rule>
     </dxi-item>
-    <dxi-item dataField="estimateid" helpText="ID number for job (optional)" [label]="{text: 'Estimate ID'}">
-      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken" message="This is in use. Enter a unique one.">
+    <dxi-item dataField="estimateid" helpText="ID number for job (optional)" [label]="{text: 'Estimate ID (optional)'}"
+    [editorOptions]="{ placeholder: 'ID number for job (optional)' }">
+      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken" message="This is in use.  Enter a unique Estimate ID.">
       </dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="estimatorName" [editorOptions]="{value: user, readOnly: true}" [label]="{text: 'Estimator name'}">
       <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>
     </dxi-item>
-    <dxi-item dataField="dueDate" editorType="dxDateBox" [label]="{text: 'Bill date & time'}" helpText="Estimate due (optional)">
+    <dxi-item dataField="dueDate" editorType="dxDateBox" [label]="{text: 'Bill date & time (optional)'}" 
+   [editorOptions]="{ placeholder: 'Click to set', type: 'datetime', value: currentDate, reevaluate:true }">
+    <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate" message="Bill date is out of range."></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="systemOfMeasurement" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical', value:'Imperial (feet, inches)'}"
       [label]="{text: 'Units'}">
