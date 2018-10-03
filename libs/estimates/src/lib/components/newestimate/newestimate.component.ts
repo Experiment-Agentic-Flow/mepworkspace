@@ -28,6 +28,9 @@ export class NewestimateComponent implements OnInit {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
   };
+  minDate = new Date(2017, 1, 1, 8);
+  maxDate = new Date(2020, 1, 1, 8);
+  currentDate = null;
   @Input() estimtateEditValues: Estimate;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
