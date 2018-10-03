@@ -31,13 +31,14 @@ export class ViewComponent implements OnInit, OnDestroy {
   selectedIndex: number;
   estimtateEditFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
+    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
   };
   //devnote: Estimate is interface so can't instantiate new
   estimtateCreateFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
+    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
   };
+
   constructor(private estimateService: EstimatesFacade) {
   }
 

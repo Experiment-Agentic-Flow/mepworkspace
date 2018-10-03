@@ -18,17 +18,17 @@
             https://stackblitz.com/edit/angular-custom-pipes-mkah47?file=app%2Fapp.component.html-->
         <div class="row">
             <div class="col-sm-4">
-                <dx-text-box [(ngModel)]="query" placeholder="Enter the Name the Estimate(s) Starts With and Press Enter"  [showClearButton]="true"></dx-text-box>
+                <dx-text-box [(ngModel)]="query" placeholder="Enter the Name the Estimate(s) Starts With and Press Enter" [showClearButton]="true"></dx-text-box>
             </div>
         </div>
         <div class="images">
 
             <!-- <div *ngFor="let estimate of estimates$ | async; let i=index"> -->
             <div *ngFor="let estimate of estimates$ | async | startsWith : query; let i=index">
-                <div (click)="selectEstimate(estimate, i)" class="item-content">
+                <div (click)="selectEstimate(i)" class="item-content">
                     <div class="item-content">
                         <img src="assets/images/jobImage.png">
-                        <!--devnote: if we place the buttons inside the imate, the click event is not seen, perhaps come back to this-->
+                        <!--devnote: if we place the buttons inside the image, the click event is not seen, perhaps come back to this-->
                         <!-- <div class="item-buttons">
                         <dx-button icon="fa fa-trash" hint="Delete" (onClick)="deleteEstimate(estimate, i)">
                         </dx-button>
@@ -45,14 +45,14 @@
                             <div class="address">Due Date: {{estimate.dueDate | date :'short'}}</div>
                             <div class="price large-text">{{estimate.name}}</div>
                             <div class="agent">
-                                <div id="house{{estimate.id}}">
+                                <div id="estimate{{estimate.id}}">
                                     <img src="assets/images/jobImage.png">
                                     Estimate Detail
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <dx-popover target="#house{{estimate.id}}" showEvent="mouseenter" hideEvent="mouseleave"
+                    <dx-popover target="#estimate{{estimate.id}}" showEvent="mouseenter" hideEvent="mouseleave"
                         contentTemplate="popoverContent" [width]="260">
                         <dxo-position at="bottom" my="top" offset="0 2" collision="fit flip">
                         </dxo-position>
@@ -61,8 +61,9 @@
                                 <img src="" />
                                 <div>
                                     <div class="name large-text">Estimator: {{estimate.estimatorName}}</div>
-                                    <div class="phone">Created: {{estimate.createdDate | date :'short'}}</div>
-                                    <div class="phone">UOM: {{estimate.systemOfMeasurement}}</div>
+                                    <div>Created: {{estimate.createdDate | date :'short'}}</div>
+                                    <div>Units: {{estimate.systemOfMeasurement}}</div>
+                                    <div>Estimate Id: {{estimate.estimateid}}</div>
                                 </div>
                             </div>
                         </div>
