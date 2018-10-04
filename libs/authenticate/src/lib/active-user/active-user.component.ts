@@ -3,14 +3,14 @@ import { Observable } from 'rxjs';
 import * as fromActionReducer from '../+state/user.reducer'
 import * as fromActionActions from '../+state/user.actions'
 import * as fromApp from '../store/app.reducer';
- 
+
 import { Store } from '@ngrx/store';
 @Component({
-  selector: 'mep-header',
-  templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss']
+  selector: 'mep-active-user',
+  templateUrl: './active-user.component.html',
+  styleUrls: ['./active-user.component.scss']
 })
-export class HeaderComponent implements OnInit {
+export class ActiveUserComponent implements OnInit {
 
   // are we auththenicated?
   authState: Observable<fromActionReducer.UserState>;
