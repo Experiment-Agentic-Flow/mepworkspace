@@ -11,19 +11,32 @@ describe('Estimates Reducer', () => {
   let createEstimates;
 
   beforeEach(() => {
-    createEstimates = (id: string, name = '', estimateid= '', estimatorname= '', 
-    dueDate = new Date(), systemOfMeasurement= 'Imperial (feet, inches)', isDeleted= false, projectId= '', createdDate=new Date(), modifiedDate= new Date(), deletedDate= new Date()): Estimate => ({
+     createEstimates = (id: string, //uniqueid
+      name: string,
+      createdDate: Date,
+      modifiedDate: Date,
+      isDeleted: boolean,
+      systemOfMeasurement: string,
+      projectId: string,
+      estimateid: string,
+      estimatorName: string,
+      dueDate: Date,
+      deletedDate: Date): Estimate => ({
       id,
-      name: name || `name-${id}`, estimateid: '', estimatorName: '', 
-      dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date(), deletedDate: new Date() 
+      name: name || `name-${id}`, createdDate: createdDate, modifiedDate: modifiedDate,  isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
+      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName, 
+      dueDate: dueDate,  
+       deletedDate: deletedDate 
     });
+    
   });
+
 
   describe('valid Estimates actions ', () => {
     it('should return set the list of known Estimates', () => {
       const estimatess = [
-        createEstimates('PRODUCT-AAA'),
-        createEstimates('PRODUCT-zzz')
+        createEstimates('PRODUCT-AAA', 'name', new Date(), new Date(), false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date(), new Date()),
+        createEstimates('PRODUCT-BBB', 'name', new Date(), new Date(), false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date(), new Date())
       ];
       const action = new EstimatesLoaded(estimatess);
       const result: EstimatesState = estimatesReducer(initialState, action);
@@ -31,7 +44,7 @@ describe('Estimates Reducer', () => {
 
       expect(result.loaded).toBe(true);
       expect(result.estimateList.length).toBe(2);
-      expect(selId).toBe('PRODUCT-zzz');
+      expect(selId).toBe('PRODUCT-BBB');
     });
   });
 
