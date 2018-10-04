@@ -4,10 +4,10 @@ import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { LoginComponent } from './login/login.component';
-import { HeaderComponent } from './header/header.component';
+import { ActiveUserComponent } from './active-user/active-user.component';
 import { StoreModule } from '@ngrx/store';
 import { DevExtremeModule } from 'devextreme-angular';
- 
+
 // import {
 //   initialState as userInitialState,
 //   userReducer
@@ -32,8 +32,8 @@ export const authenticateRoutes: Route[] = [];
     // }),
   //  EffectsModule.forFeature([UserEffects])
   ],
-  declarations: [LoginComponent, HeaderComponent],
-  exports: [HeaderComponent, LoginComponent]
+  declarations: [LoginComponent, ActiveUserComponent],
+  exports: [ActiveUserComponent, LoginComponent]
   //providers: [UserFacade]
   ,
   providers: [ {
