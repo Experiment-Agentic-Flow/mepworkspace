@@ -4,7 +4,6 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-
 import {
   initialState as estimatesInitialState,
   estimatesReducer
@@ -22,7 +21,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { ToastModule } from '@hcworkspace/toast';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
-import {EstimatesConfig} from './config/models/EstimatesConfig';
+import { EstimatesConfig } from './config/models/EstimatesConfig';
 import { EstimatesConfigService } from './config/services/estimates-config.service';
 import { RestEstimateService } from './services/rest-estimate.service';
 import { EditComponent } from './components/edit/edit.component';
