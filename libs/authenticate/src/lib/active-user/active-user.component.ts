@@ -11,10 +11,13 @@ import { Store } from '@ngrx/store';
   styleUrls: ['./active-user.component.scss']
 })
 export class ActiveUserComponent implements OnInit {
+  popupVisible: boolean;
 
   // are we auththenicated?
   authState: Observable<fromActionReducer.UserState>;
-  constructor( private store: Store<fromApp.AppState>) { }
+  constructor( private store: Store<fromApp.AppState>) {
+    this.popupVisible = false;
+   }
 
   ngOnInit() {
     this.authState = this.store.select('auth');
@@ -27,7 +30,17 @@ export class ActiveUserComponent implements OnInit {
   logout() {
     // set isAuthenticated = false
     this.store.dispatch(new fromActionActions.Logout());
-    }
+  }
+
+  togglePopover() {
+    this.popupVisible = !this.popupVisible;
+  }
+
+  popupOpen(e) {
+    e.component.content().on("dxhoverend", () => {
+      this.togglePopover();
+    })
+  }
 
 }
 
