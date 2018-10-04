@@ -8,18 +8,29 @@ describe('Estimates Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createEstimates = (id: string, name = '', estimateid= '', estimatorname= '', 
-    dueDate = new Date(), systemOfMeasurement= 'Imperial (feet, inches)', isDeleted= false, projectId= '', createdDate=new Date(), modifiedDate= new Date(), deletedDate = new Date()): Estimate => ({
+    const createEstimates = (id: string, //uniqueid
+      name: string,
+      createdDate: Date,
+      modifiedDate: Date,
+      isDeleted: boolean,
+      systemOfMeasurement: string,
+      projectId: string,
+      estimateid: string,
+      estimatorName: string,
+      dueDate: Date,
+      deletedDate: Date): Estimate => ({
       id,
-      name: name || `name-${id}`,estimateid: '', estimatorName: '', 
-      dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: '', createdDate:new Date(), modifiedDate: new Date(),deletedDate: new Date() 
+      name: name || `name-${id}`, createdDate: createdDate, modifiedDate: modifiedDate,  isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
+      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName, 
+      dueDate: dueDate,  
+       deletedDate: deletedDate 
     });
     storeState = {
       estimates: {
-        list: [
-          createEstimates('PRODUCT-AAA'),
-          createEstimates('PRODUCT-BBB'),
-          createEstimates('PRODUCT-CCC')
+        estimateList: [
+          createEstimates('PRODUCT-AAA', 'name', new Date(), new Date(), false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date(), new Date()),
+          createEstimates('PRODUCT-BBB', 'name', new Date(), new Date(), false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date(), new Date()),
+          createEstimates('PRODUCT-CCC', 'name', new Date(), new Date(), false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date(), new Date()),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
