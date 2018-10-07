@@ -22,5 +22,6 @@ consumerSecret: 'nzKenFgc7XL2SA5QkJbFMD81t44a',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
 // from entitlements and used to fetch license
-  honeycombProductSKU: 'HON-LCC-PROD-D'
+  honeycombProductSKU: 'HON-LCC-PROD-D',
+  defaultLandingPage: 'estimates'
 };
