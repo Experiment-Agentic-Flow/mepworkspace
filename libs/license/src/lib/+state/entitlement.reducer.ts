@@ -22,7 +22,7 @@ export interface Entitlement {
 
 export interface EntitlementState {
   list: Entitlement[]; // list of Entitlement; analogous to a sql normalized table
-  selectedId?: string | number; // which Entitlement record has been selected
+  selectedId?: string; // which Entitlement record has been selected
   loaded: boolean; // has the Entitlement list been loaded
   error?: any; // last none error (if any)
 }
