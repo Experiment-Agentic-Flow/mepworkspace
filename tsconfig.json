@@ -48,6 +48,9 @@
       ],
       "@hcworkspace/settings": [
         "libs/settings/src/index.ts"
+      ],
+      "@hcworkspace/ticksheet": [
+        "libs/ticksheet/src/index.ts"
       ]
     }
   },
