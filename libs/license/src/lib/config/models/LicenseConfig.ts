@@ -12,5 +12,6 @@ export interface LicenseConfig {
     authenicationURI: string;
     licenseURI: string;
     honeycombProductSKU: string;
+    defaultLandingPage: string;
 
 }
