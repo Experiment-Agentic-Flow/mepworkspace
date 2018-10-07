@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '../../+state/estimates.facade';
 import { Subscription } from 'rxjs';
@@ -5,7 +6,6 @@ import { Estimate } from '../../+state/estimates.reducer';
 import { confirm } from 'devextreme/ui/dialog';
 import {StartsWithPipe} from './customstart.pipes';
  
-
 
 @Component({
   selector: 'mep-view',
@@ -39,7 +39,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
   };
 
-  constructor(private estimateService: EstimatesFacade) {
+  constructor(private estimateService: EstimatesFacade, private router: Router) {
   }
 
   buttonOptionsManageEstimate: any = {
@@ -70,9 +70,10 @@ export class ViewComponent implements OnInit, OnDestroy {
       if (loaded) {
 
         this.selectedEstimate = loaded[index];
-        alert('Image for ' + this.selectedEstimate.name + ' was clicked and will route to takeoff');
+        //alert('Image for ' + this.selectedEstimate.name + ' was clicked and will route to takeoff');
         this.selectedIndex = index;
         this.estimateService.selectEstimate(this.selectedEstimate.id);
+        this.router.navigate(['drawings']);
       }
     });
   }
