@@ -23,13 +23,13 @@
         </dx-color-box>
       </dxi-item>
       <dxi-item [ratio]="1">
-        <dx-select-box #selectBox [items]="mockSystemOptions" [value]="ID" displayExpr="name" (onValueChanged)="onValueChanged($event)"
+        <dx-select-box #selectBox [items]="mockSystemOptions" valueExpr="ID" displayExpr="name"
           acceptCustomValue="true" placeholder="Select or type a system" (onCustomItemCreating)="onCustomSystemCreating($event)"
           searchEnabled="true">
         </dx-select-box>
       </dxi-item>
       <dxi-item [ratio]="1">
-        <dx-tag-box #tagBox [items]="mockMaterialOptions" [value]="ID" displayExpr="name" placeholder="Select or type a materiasl(s)"
+        <dx-tag-box #tagBox [items]="mockMaterialOptions" valueExpr="ID" displayExpr="name" placeholder="Select or type a materiasl(s)"
           [showSelectionControls]="true" applyValueMode="useButtons" acceptCustomValue="true" (onCustomItemCreating)="onCustomMaterialCreating($event)"></dx-tag-box>
       </dxi-item>
     </dx-box>
