@@ -1,0 +1,62 @@
+<h3 class="text-center" class="text-danger">Page is under construction</h3>
+<h4 class="text-center">Select your system, materials and colors for selected Estimate: {{(selectedEstimates$ | async)?.name}} </h4>
+<br>
+<br>
+<h5> Systems are categories of materials, like "Chilled Water" and "Domestic Hot Water". <br> During etimation,
+  Honeycomb will color code taken-off items by system.</h5>
+
+  <div class="row">
+      <div class="col-md-12 text-left">
+        <dx-button text="Add System" (onClick)="newSystemAddVisible=true" type="default"></dx-button>
+      </div>
+    </div>
+<dx-box style="margin-top:30px;" direction="row" width="100%">
+  <dxi-item [ratio]="1">
+    <!-- <dx-box style="margin-top:20px;" direction="row" width="100%">
+      <dxi-item [ratio]="1">
+        <dx-button style="height:38px; margin-left:2px;" text="Add system" type="default" (click)="addSystem(system)"></dx-button>
+      </dxi-item>
+    </dx-box> -->
+    <dx-box style="margin-top:20px;" direction="row" width="100%" [(visible)]="newSystemAddVisible">
+      <dxi-item [ratio]="1">
+        <dx-color-box class="form-control" style="width: 80px;" applyValueMode="instantly" acceptCustomValue="false">
+        </dx-color-box>
+      </dxi-item>
+      <dxi-item [ratio]="1">
+        <dx-select-box #selectBox [items]="mockSystemOptions" valueExpr="ID" displayExpr="name"
+          acceptCustomValue="true" placeholder="Select or type a system" (onCustomItemCreating)="onCustomSystemCreating($event)"
+          searchEnabled="true">
+        </dx-select-box>
+      </dxi-item>
+      <dxi-item [ratio]="1">
+        <dx-tag-box #tagBox [items]="mockMaterialOptions" valueExpr="ID" displayExpr="name" placeholder="Select or type a materiasl(s)"
+          [showSelectionControls]="true" applyValueMode="useButtons" acceptCustomValue="true" (onCustomItemCreating)="onCustomMaterialCreating($event)"></dx-tag-box>
+      </dxi-item>
+    </dx-box>
+    <dx-list [items]="mockFilterOptions">
+      <div *dxTemplate="let item of 'item'">
+        <dx-box direction="row" width="100%">
+          <dxi-item [ratio]="1">
+            <dx-color-box class="form-control" style="width: 80px;" applyValueMode="instantly" acceptCustomValue="false">
+            </dx-color-box>
+          </dxi-item>
+          <dxi-item [ratio]="3">{{item.name}}</dxi-item>
+          <dxi-item [ratio]="1">
+            <span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystem(null, item.email)"></span>
+          </dxi-item>
+          <dxi-item [ratio]="1">
+            <span class="fa fa-save" title="Save" style="text-align: right;" (click)="saveSystem(null, item.email)"></span>
+          </dxi-item>
+          <dxi-item [ratio]="1">
+            <span class="fa fa-check" title="Set Active" style="text-align: right;" (click)="setActiveSystem(null, item.email)"></span>
+          </dxi-item>
+        </dx-box>
+      </div>
+    </dx-list>
+  </dxi-item>
+</dx-box>
+<div class="row">
+  <div class="col-md-12 text-right">
+    <dx-button text="Next: Begin Takeoff" (onClick)=naviagateTakeoff() type="default"></dx-button>
+  </div>
+</div>

@@ -8,6 +8,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { DevExtremeModule } from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
+import { UploadComponent } from './components/upload/upload.component';
 
 
 
@@ -27,7 +28,7 @@ export const drawingRoutes: Route[] = [
     ToastModule
   ],
   //providers:   
-  declarations: [DrawingComponent]
+  declarations: [DrawingComponent, UploadComponent]
 })
 
 export class DrawingsModule {}
