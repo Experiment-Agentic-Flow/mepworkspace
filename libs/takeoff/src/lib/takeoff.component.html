@@ -51,7 +51,7 @@
         </div>
       </div>
 
-      <div class="card shadow" style="position: fixed;top: 40px;right:10px; z-index: 10001;">
+      <div class="card shadow" style="position: fixed;top: 40px;left:625px; z-index: 10001;">
         <div class="card-body" style="padding: .25rem;">
           <mep-toolbar
             [tools]="tools"
@@ -70,6 +70,22 @@
           </mep-toolbar>
         </div>
       </div>
+
+      <div *ngIf="showTicksheet" style="position: fixed; top: 34px;right: 330px;z-index: 10001;">
+        <button class="btn btn-default" (click)="toggleTicksheet()">
+          <i class="fas fa-caret-right"></i>
+        </button>
+      </div>
+      <div *ngIf="showTicksheet" class="card shadow" style="position: fixed;width:320px;top: 34px;right: 0;z-index: 10001;">
+          <mep-takeoff-ticksheet></mep-takeoff-ticksheet>
+      </div>
+
+      <div *ngIf="!showTicksheet" style="position: fixed;top: 34px;right: 0;z-index: 10001;">
+        <button class="btn btn-default" (click)="toggleTicksheet()">
+          <i class="fas fa-caret-left"></i> Tick sheet
+        </button>
+      </div>
+
 
       <mep-canvas
         [canvasCommand]="activeCommand"
