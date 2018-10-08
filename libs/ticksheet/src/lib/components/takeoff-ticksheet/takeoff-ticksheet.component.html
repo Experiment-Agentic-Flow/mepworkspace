@@ -19,7 +19,14 @@
   </div>
   <div class="row">
     <div class="col">
-      Grid goes here
+      <dx-data-grid #usersGridView [dataSource]="auditTrail" keyExpr="id" >
+      <dxi-column dataField="id" [visible]=false></dxi-column>
+      <dxi-column dataField="takeoffId" [visible]=false></dxi-column>
+      <dxi-column dataField="materialId"></dxi-column>
+      <dxi-column dataField="sizeId"></dxi-column>
+      <dxi-column dataField="type"></dxi-column>
+      <dxi-column dataField="quantity"></dxi-column>
+    </dx-data-grid>
     </div>
   </div>
 </div>
