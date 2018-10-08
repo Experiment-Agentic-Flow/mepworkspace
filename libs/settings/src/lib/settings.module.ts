@@ -6,9 +6,7 @@ import { AuthguardService } from '@hcworkspace/authenticate';
 import { FormsModule } from '@angular/forms';
 import { ToastModule } from '@hcworkspace/toast';
 import { DevExtremeModule } from 'devextreme-angular';
-import { SettingtabsComponent } from './components/settingtabs/settingtabs.component';
 import { SystemComponent } from './components/system/system.component';
-import { MaterialComponent } from './components/material/material.component';
 export const settingsRoutes: Route[] = [
   
   {path: '', component: SettingComponent, canActivate: [AuthguardService]},
@@ -21,6 +19,6 @@ export const settingsRoutes: Route[] = [
     RouterModule,   
     DevExtremeModule,
     ToastModule],
-    declarations: [SettingComponent, SettingtabsComponent, SystemComponent, MaterialComponent]
+    declarations: [SettingComponent, SystemComponent]
 })
 export class SettingsModule {}
