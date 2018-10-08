@@ -1,0 +1,32 @@
+<div class="card-body" style="padding: .25rem;">
+  <div class="row">
+    <div class="col">
+      <h5 class="card-title">Tick sheet</h5>
+
+    </div>
+    <div class="col text-right">
+      <i class="fas fa-search"></i>&nbsp;&nbsp;
+      <i class="fas fa-external-link-alt"></i>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <button class="btn btn-primary">+ Add item</button>
+    </div>
+    <div class="col">
+      <button class="btn btn-default">Totals & Continue</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <dx-data-grid #usersGridView [dataSource]="auditTrail" keyExpr="id" >
+      <dxi-column dataField="id" [visible]=false></dxi-column>
+      <dxi-column dataField="takeoffId" [visible]=false></dxi-column>
+      <dxi-column dataField="materialId"></dxi-column>
+      <dxi-column dataField="sizeId"></dxi-column>
+      <dxi-column dataField="type"></dxi-column>
+      <dxi-column dataField="quantity"></dxi-column>
+    </dx-data-grid>
+    </div>
+  </div>
+</div>
