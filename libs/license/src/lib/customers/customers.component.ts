@@ -24,6 +24,9 @@ export class CustomersComponent implements OnInit, OnDestroy {
   private licenseLoadedAlive = true;
 
   customers$ = this.customerService.allCustomer$;
+  selectedCustomer$ = this.customerService.selectedCustomer$;
+  selectedEntitlement$ = this.entitlementService.selectedEntitlement$;
+  selectedLicense$ = this.licenseService.selectedLicense$;
 
   constructor(private customerService: CustomerFacade, 
     private entitlementService: EntitlementFacade,
