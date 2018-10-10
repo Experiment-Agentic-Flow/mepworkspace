@@ -15,13 +15,9 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 })
 export class CustomersComponent implements OnInit, OnDestroy {
 
-  private custCountAlive = true;
-  private singleCustomerAlive = true;
-  private customerSelected = true;
-  private entitlementsAlive = true;
+  private alive = true;
   private honeycombProductSKU = this.restLicenseService.honeycombsku;
   private defaultLandingPage = this.restLicenseService.defaultLandingPage;
-  private licenseLoadedAlive = true;
 
   customers$ = this.customerService.allCustomer$;
   selectedCustomer$ = this.customerService.selectedCustomer$;
@@ -61,7 +57,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
   }
 
   private checkForSingleCustomer() {
-    this.customerService.loaded$.pipe(takeWhile(() => this.custCountAlive), withLatestFrom(this.customerService.customerCount$))
+    this.customerService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.customerService.customerCount$))
       .subscribe(([isLoaded, count]) => {
         if (isLoaded && count < 2) {
           this.selectSingleCustomer();
@@ -71,7 +67,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
 
   private selectSingleCustomer() {
     this.customerService.singleCustomer$.pipe( 
-      takeWhile( () =>  this.singleCustomerAlive )
+      takeWhile( () =>  this.alive )
      ).subscribe( customer => {
       this.customerService.selectCustomer(customer.id);
     })
@@ -79,7 +75,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
 
 
   private onCustomerSelected() {
-    this.customerService.selectedCustomer$.pipe(takeWhile(() => this.customerSelected)).subscribe(selected => {
+    this.customerService.selectedCustomer$.pipe(takeWhile(() => this.alive)).subscribe(selected => {
       if (selected !== undefined) {
         this.entitlementService.loadAll();
       }
@@ -87,7 +83,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
   }
 
   private onEntitlementsLoaded() {
-    this.entitlementService.loaded$.pipe(takeWhile(() => this.entitlementsAlive), withLatestFrom(this.entitlementService.allEntitlement$))
+    this.entitlementService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.entitlementService.allEntitlement$))
       .subscribe(([isLoaded, allEntitlements]) => {
         if (isLoaded) {
           const target = allEntitlements.find(x => x.sku === this.honeycombProductSKU);
@@ -110,7 +106,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
   }
 
   private onLicenseLoaded() {
-    this.licenseService.loaded$.pipe(takeWhile(() => this.licenseLoadedAlive), withLatestFrom(this.licenseService.allLicense$))
+    this.licenseService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.licenseService.allLicense$))
       .subscribe(([isLoaded, license]) => {
         if (isLoaded && license !== undefined) {
           this.licenseService.selectLicense(license.licenseId);
@@ -120,10 +116,6 @@ export class CustomersComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.custCountAlive = false;
-    this.singleCustomerAlive = false;
-    this.customerSelected = false;
-    this.entitlementsAlive = false;
-    this.licenseLoadedAlive = false;
+    this.alive = false;
   }
 }
