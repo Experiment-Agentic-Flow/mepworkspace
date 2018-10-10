@@ -13,7 +13,7 @@ import { ParentnavComponent } from './parentnav/parentnav.component';
 import { PresentationModule } from '@hcworkspace/presentation';
 import { StoreModule, ActionReducer, MetaReducer  } from '@ngrx/store';
 import { localStorageSync } from 'ngrx-store-localstorage';
-import { reducers } from '@hcworkspace/authenticate';
+// import { reducers } from '@hcworkspace/authenticate';
 import { environment } from '../environments/environment';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -21,7 +21,6 @@ import { FormsModule } from '@angular/forms';
 import { EstimatesModule } from '@hcworkspace/estimates';
 import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
-import { LandingComponent } from './landing/landing.component';
 import { licenseConfig } from './module-configs/licenseConfig';
 import { credentialConfig } from './module-configs/CredentialConfig';
 import { estimateConfig } from './module-configs/estimateConfig';
@@ -29,21 +28,26 @@ import { TakeoffModule } from '@hcworkspace/takeoff';
 import { takeoffConfig } from './module-configs/takeoffConfig';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { SettingsModule } from  '@hcworkspace/settings';
+import { metaReducers, reducers } from './reducers/app.reducer';
+import { EffectsModule } from '@ngrx/effects';
+
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
 // https://stackoverflow.com/questions/47581804/angular-ngrx-store-localstorage-dont-stored-data-after-reload
 // a middleware which should achieve what we are wanting:
 // https://github.com/btroncone/ngrx-store-localstorage
 // usage npm install ngrx-store-localstorage --save
-export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
-  return localStorageSync(
-     {keys: ['auth'],
-      rehydrate: true})(reducer);
-}
-const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
+
+// moved below to reducer file
+// export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
+//   return localStorageSync(
+//      {keys: ['auth'],
+//       rehydrate: true})(reducer);
+// }
+// const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, LandingComponent],
+  declarations: [AppComponent, ParentnavComponent],
   imports: [
     FormsModule,
     BrowserModule,
@@ -59,10 +63,9 @@ const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
     SettingsModule,
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,
-    StoreModule.forRoot (reducers,
-      {metaReducers}
-    ),
-      StoreRouterConnectingModule,
+    StoreModule.forRoot (reducers, {metaReducers} ),
+    EffectsModule.forRoot([]),
+    StoreRouterConnectingModule.forRoot(),
     !environment.production ? StoreDevtoolsModule.instrument() : []
   ],
   bootstrap: [AppComponent]
