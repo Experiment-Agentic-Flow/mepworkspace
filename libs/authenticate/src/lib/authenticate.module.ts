@@ -1,4 +1,4 @@
-import { reducers, AppState } from './store/app.reducer';
+// import { reducers, AppState } from './store/app.reducer';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -17,6 +17,8 @@ import { CredentialService } from './services/credential.service';
 import { CookieService } from 'ngx-cookie-service';
 import { CredentialConfig } from './config/models/CredentialConfig';
 import { CredentialConfigService } from './config/services/credential-config.service';
+import { EffectsModule } from '@ngrx/effects';
+import { authreducer } from './+ngstate/reducers/auth.reducer';
 //import { UserEffects } from './+state/user.effects';
 //import { UserFacade } from './+state/user.facade';
 
@@ -26,7 +28,8 @@ export const authenticateRoutes: Route[] = [];
     CommonModule,
     RouterModule,
     DevExtremeModule,
-    StoreModule.forRoot(reducers,{}), // Without this declaration it throws ReducerManager error
+    StoreModule.forFeature('auth', authreducer),
+    // StoreModule.forRoot(reducers,{}), // Without this declaration it throws ReducerManager error
     // StoreModule.forFeature('user', userReducer, {
     //   initialState: userInitialState
     // }),

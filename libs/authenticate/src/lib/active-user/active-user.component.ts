@@ -1,11 +1,10 @@
 import { CustomerFacade } from '@hcworkspace/license';
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import * as fromActionReducer from '../+state/user.reducer'
-import * as fromActionActions from '../+state/user.actions'
-import * as fromApp from '../store/app.reducer';
 import { confirm } from 'devextreme/ui/dialog';
 import { Store } from '@ngrx/store';
+import { AuthState } from '../+ngstate/reducers/auth.reducer';
+import { Logout } from '../+ngstate/actions/actions';
 @Component({
   selector: 'mep-active-user',
   templateUrl: './active-user.component.html',
@@ -15,9 +14,9 @@ export class ActiveUserComponent implements OnInit {
   popupVisible: boolean;
   selectedCustomer$ = this.customerFacade.selectedCustomer$
   // are we auththenicated?
-  authState: Observable<fromActionReducer.UserState>;
+  authState: Observable<AuthState>;
   //loggedInUser: string;
-  constructor(private store: Store<fromApp.AppState>, private customerFacade: CustomerFacade) {
+  constructor(private store: Store<{auth: AuthState}>, private customerFacade: CustomerFacade) {
     this.popupVisible = false;
     this.selectedCustomer$.subscribe();
   }
@@ -37,7 +36,7 @@ export class ActiveUserComponent implements OnInit {
 
       if (dialogResult) {
         // set isAuthenticated = false
-        this.store.dispatch(new fromActionActions.Logout());
+        this.store.dispatch(new Logout());
       }
     });
   }
