@@ -42,7 +42,6 @@ export const estimatesRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     AngularFontAwesomeModule,
-    EffectsModule.forRoot([]),//without this, received console error: ngrx NullInjectorError: No provider for Actions!
     StoreModule.forFeature('estimates', estimatesReducer, {
       initialState: estimatesInitialState
     }),
