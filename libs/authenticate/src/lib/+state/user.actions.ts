@@ -1,13 +1,13 @@
 import { Action } from '@ngrx/store';
-import { SessionToken } from './user.reducer';
+// import { SessionToken } from './user.reducer';
 
-export enum UserActionTypes {
-  // LoadUser = '[User] Load User',
-  // UserLoaded = '[User] User Loaded',
-  // UserLoadError = '[User] User Load Error'
-  LOGOUT = 'LOGOUT',
-  SET_TOKEN = 'SET_TOKEN'
-}
+// export enum UserActionTypes {
+//   // LoadUser = '[User] Load User',
+//   // UserLoaded = '[User] User Loaded',
+//   // UserLoadError = '[User] User Load Error'
+//   LOGOUT = 'LOGOUT',
+//   SET_TOKEN = 'SET_TOKEN'
+// }
 
 // export class LoadUser implements Action {
 //   readonly type = UserActionTypes.LoadUser;
@@ -23,22 +23,22 @@ export enum UserActionTypes {
 //   constructor(public payload: Entity[]) {}
 // }
 
-export class Logout implements Action {
-  readonly type = UserActionTypes.LOGOUT;
-}
+// export class Logout implements Action {
+//   readonly type = UserActionTypes.LOGOUT;
+// }
 
-export class SetToken implements Action {
-  readonly type = UserActionTypes.SET_TOKEN;
+// export class SetToken implements Action {
+//   readonly type = UserActionTypes.SET_TOKEN;
 
-  constructor(public payload: SessionToken) {}
-}
+//   constructor(public payload: SessionToken) {}
+// }
 
-export type UserAction = Logout | SetToken;//LoadUser | UserLoaded | UserLoadError;
+// export type UserAction = Logout | SetToken;//LoadUser | UserLoaded | UserLoadError;
 
-export const fromUserActions = {
-  // LoadUser,
-  // UserLoaded,
-  // UserLoadError
-  Logout,
-  SetToken
-};
+// export const fromUserActions = {
+//   // LoadUser,
+//   // UserLoaded,
+//   // UserLoadError
+//   Logout,
+//   SetToken
+// };
