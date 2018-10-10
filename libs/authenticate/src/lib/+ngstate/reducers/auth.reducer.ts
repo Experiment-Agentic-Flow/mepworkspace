@@ -1,5 +1,5 @@
 import { SessionToken } from "../../model/sessionToken.model";
-import { AuthApiActions, AuthActions } from "../actions";
+import { AuthActions } from "../actions";
 
 export interface AuthState {
     token: SessionToken | null;
@@ -15,7 +15,7 @@ export interface AuthState {
   
   export function authreducer(
     state = initialState,
-    action: AuthApiActions.AuthApiActionsUnion | AuthActions.AuthActionsUnion
+    action: AuthActions.AuthActionsUnion
   ): AuthState {
     switch (action.type) {
 
@@ -25,13 +25,6 @@ export interface AuthState {
             }
         };
 
-    //   case AuthApiActions.AuthApiActionTypes.LoginSuccess: {
-    //     return {
-    //       ...state,
-    //       token: action.payload.token
-    //     };
-    //   }
-  
       case AuthActions.AuthActionTypes.Logout: {
         return initialState;
       }
