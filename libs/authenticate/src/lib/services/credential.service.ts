@@ -2,12 +2,9 @@ import { CredentialConfig } from '@hcworkspace/authenticate';
 import { Product } from './../model/credentials.model';
 import { ToastService } from '@hcworkspace/toast'
 import { Injectable, Inject } from '@angular/core';
-import { Observable, throwError, Subscription } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-// import { SessionToken } from '../+state/user.reducer';
 import { Store } from '@ngrx/store';
-// import * as fromApp from '../store/app.reducer';
-import * as fromUserActions from '../+state/user.actions';
 import { map, catchError } from 'rxjs/operators';
 import { CredentialConfigService } from '../config/services/credential-config.service';
 import { SessionToken } from '../model/sessionToken.model';

@@ -1,11 +1,8 @@
-//import { CombinedUser } from './../../model/combinedUser.model';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit } from '@angular/core';
-// import { AppState } from '@hcworkspace/authenticate';
 import { CustomerFacade, Customer, User, RestLicenseService } from '@hcworkspace/license';
 import { Store } from '@ngrx/store';
 import { AuthState } from '@hcworkspace/authenticate';
-//import { Observable } from 'rxjs/internal/Observable';
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
