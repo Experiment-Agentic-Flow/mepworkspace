@@ -2,10 +2,10 @@ import { CredentialService } from './../services/credential.service';
 import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Product } from '../model/credentials.model'
-import * as fromUserActions from '../+state/user.actions';
 import { Store } from '@ngrx/store';
-import * as fromApp from '../store/app.reducer';
 import { CookieService } from 'ngx-cookie-service';
+import { SetToken } from '../+ngstate/actions/actions';
+import { AuthState } from '../+ngstate/reducers/auth.reducer';
 
 @Component({
   selector: 'mep-login',
@@ -17,9 +17,8 @@ export class LoginComponent implements OnInit {
   constructor(private credentialService: CredentialService,
     private cookieService: CookieService,
     private router: Router,
-    private store: Store<fromApp.AppState>, private route: ActivatedRoute) {
-
-  }
+    private store: Store<{auth: AuthState}>,
+    private route: ActivatedRoute) {  }
 
   isUserAuthenticated(): boolean {
     let isAuthenticated = false;
@@ -36,7 +35,7 @@ export class LoginComponent implements OnInit {
     const authToken = parts[0];
     this.credentialService.isSessionValid(authToken).subscribe(sessionToken => {
       if (sessionToken != null) {
-        this.store.dispatch(new fromUserActions.SetToken(sessionToken));
+        this.store.dispatch(new SetToken(sessionToken));
         isAuthenticated = true;
         this.router.navigate(['']);
       }
@@ -67,7 +66,7 @@ export class LoginComponent implements OnInit {
 
         this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
           if (tpaasdata) {
-            this.store.dispatch(new fromUserActions.SetToken(tpaasdata));
+            this.store.dispatch(new SetToken(tpaasdata));
             this.router.navigate(['']);
           }
         })
