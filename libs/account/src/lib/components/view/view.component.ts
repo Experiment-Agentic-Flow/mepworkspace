@@ -1,9 +1,10 @@
 //import { CombinedUser } from './../../model/combinedUser.model';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit } from '@angular/core';
-import { AppState, UserState } from '@hcworkspace/authenticate';
+// import { AppState } from '@hcworkspace/authenticate';
 import { CustomerFacade, Customer, User, RestLicenseService } from '@hcworkspace/license';
 import { Store } from '@ngrx/store';
+import { AuthState } from '@hcworkspace/authenticate';
 //import { Observable } from 'rxjs/internal/Observable';
 @Component({
   selector: 'mep-view',
@@ -20,7 +21,7 @@ export class ViewComponent implements OnInit {
   userCount = 0;
   isAdminEndUser;
 
-  constructor(private customerService: CustomerFacade, private store: Store<AppState>,
+  constructor(private customerService: CustomerFacade, private store: Store<{auth: AuthState}>,
     private toastService: ToastService, private restLicenseService: RestLicenseService) {
 
     this.combinedUsers = new Array<User>();

@@ -4,12 +4,15 @@ import { ToastService } from '@hcworkspace/toast'
 import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError, Subscription } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { SessionToken } from '../+state/user.reducer';
+// import { SessionToken } from '../+state/user.reducer';
 import { Store } from '@ngrx/store';
-import * as fromApp from '../store/app.reducer';
+// import * as fromApp from '../store/app.reducer';
 import * as fromUserActions from '../+state/user.actions';
 import { map, catchError } from 'rxjs/operators';
 import { CredentialConfigService } from '../config/services/credential-config.service';
+import { SessionToken } from '../model/sessionToken.model';
+import { AuthState } from '../+ngstate/reducers/auth.reducer';
+import { Logout } from '../+ngstate/actions/actions';
 
 @Injectable()
 export class CredentialService {
@@ -24,7 +27,7 @@ export class CredentialService {
     @Inject(CredentialConfigService) private env: CredentialConfig,
     private http: HttpClient,
     private toastService: ToastService,
-    private store: Store<fromApp.AppState> ) {
+    private store: Store<{auth: AuthState} >) {
 
       this.tpassUrl = this.env.tpassUrl;
       this.redirectUrl = this.env.redirectUrl;
@@ -73,7 +76,7 @@ export class CredentialService {
 
   public logout() {
 
-    this.store.dispatch(new fromUserActions.Logout());
+    this.store.dispatch(new Logout());
     //this.toastService.success('User is Logged Out');
 
   }
