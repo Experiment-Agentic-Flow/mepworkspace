@@ -1,9 +1,11 @@
 import { async, TestBed } from '@angular/core/testing';
 import { DrawingsModule } from './drawings.module';
+import { DrawingsConfig } from './drawings.config';
 
 describe('DrawingsModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      providers: [{provide: DrawingsConfig, useValue: {}}],
       imports: [DrawingsModule]
     }).compileComponents();
   }));

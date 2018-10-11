@@ -33,6 +33,7 @@ licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
 estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
+conversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
 
 // from entitlements and used to fetch license
 honeycombProductSKU: 'HON-LCC-PROD-D'
