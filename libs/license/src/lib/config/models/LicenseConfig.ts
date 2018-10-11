@@ -5,7 +5,6 @@ export interface LicenseConfig {
     redirectUrl: string;
     clientIdQ: string;
     consumerKey: string;
-    consumerSecret: string;
 
     /*********************end tpaas vars***********************/
 
