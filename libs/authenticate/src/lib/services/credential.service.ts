@@ -47,21 +47,6 @@ export class CredentialService {
         }));
   }
 
-  // public loginAuthViaTpass(code: string, product: Product): any {
-  //   return this.http.post<SessionToken>(this.env.authenicationURI + '/authentication/' + code, product,
-  //     { headers: new HttpHeaders }).pipe(map(response => {
-
-  //       this.toastService.success('User is Authenticated');
-  //       return response;
-  //     })).pipe(
-  //       catchError(err => {
-  //         this.toastService.error('User is not Authenticated');
-  //         console.log('headers error:' + err);
-  //         return throwError(err);
-  //       }));
-  // }
-
-
   public isSessionValid(authToken: string): Observable<SessionToken> {
     return this.http.get<SessionToken>(this.env.authenicationURI + '/authentication/valid/token/' + authToken);
   }
