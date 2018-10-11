@@ -8,7 +8,7 @@ export const environment = {
   redirectUrl: '',
   clientIdQ: '',
   consumerKey: '',
-  consumerSecret: '',
+  productId: '',
   honeycombProductSKU: '',
   defaultLandingPage: 'estimates',
   takeoffURI: 'takeoffuri-goes-here',

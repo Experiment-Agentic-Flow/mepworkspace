@@ -4,7 +4,8 @@ export interface CredentialConfig {
     redirectUrl: string;
     clientIdQ: string;
     consumerKey: string;
-    consumerSecret: string;
+    productId: string;
+    // consumerSecret: string;
 
     authenicationURI: string;
     licenseURI: string;

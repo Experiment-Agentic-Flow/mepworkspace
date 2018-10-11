@@ -10,7 +10,7 @@ clientIdQ: '&client_id=',
 //product used for call into authentication
 //tpaas registerd honeycomb for local
 consumerKey: 'rw0f6OqywRENHawlh49Ho9Ndj8ca',
-consumerSecret: 'nzKenFgc7XL2SA5QkJbFMD81t44a',
+productId: '',
 /*********************end tpaas vars***********************/
 
 

@@ -19,15 +19,15 @@ export const environment = {
   //product used for call into authentication
   //tpaas registerd honeycomb for local
   consumerKey: 'BLmZfjGSUH0AEPp7SEU1z0vNgrQa',
-  consumerSecret: 'FYdvdJfORFPMvxvefzsUDWtLZFQa',
+  productId: '93f253ca-db35-432e-829b-1f3edb86c2cd',
   /*********************end tpaas vars***********************/
 
   // local
-  // authenicationURI: 'http://localhost:5000/authentications',
+  authenicationURI: 'http://localhost:5000/authentications',
   // licenseURI: 'http://localhost:5000/licenses',
   //estimateURI: 'http://localhost:49791/estimates',
   //dev
-  authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
+  // authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
   takeoffURI: 'takeoffuri-goes-here',
   toolsURI: 'toolsuri-goes-here',
