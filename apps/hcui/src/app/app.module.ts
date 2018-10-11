@@ -52,7 +52,7 @@ const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
     AuthenticateModule.forRoot(credentialConfig),
     EstimatesModule.forRoot(estimateConfig),
     TakeoffModule.forRoot(takeoffConfig),
-    DrawingsModule,
+    DrawingsModule.forRoot({ conversionUrl: environment.conversionURI }),
     AccountModule,
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,

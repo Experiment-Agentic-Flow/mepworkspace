@@ -1,3 +1,5 @@
-<p>
-  drawing works!
-</p>
+<mep-file-upload
+    [url]="uploadUrl"
+    [headers]="headers$ | async"
+    (uploaded)="fileUploadComplete($event)">
+</mep-file-upload>
