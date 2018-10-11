@@ -7,7 +7,6 @@ export const licenseConfig: LicenseConfig = {
     redirectUrl: environment.redirectUrl,
     clientIdQ: environment.clientIdQ,
     consumerKey: environment.consumerKey,
-    consumerSecret: environment.consumerSecret,
     authenicationURI: environment.authenicationURI,
     licenseURI: environment.licenseURI,
     honeycombProductSKU: environment.honeycombProductSKU,

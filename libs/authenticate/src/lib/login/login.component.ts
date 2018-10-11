@@ -1,7 +1,6 @@
 import { CredentialService } from './../services/credential.service';
 import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { Product } from '../model/credentials.model'
 import { Store } from '@ngrx/store';
 import { CookieService } from 'ngx-cookie-service';
 import { SetToken } from '../+ngstate/actions/actions';
@@ -48,7 +47,7 @@ export class LoginComponent implements OnInit {
     const redirectUrl = this.credentialService.redirectUrl;
     const clientIdQ = this.credentialService.clientIdQ;
     const clientId = this.credentialService.consumerKey;
-    const consumerSecret = this.credentialService.consumerSecret;
+    const productId = this.credentialService.productId;
 
     if (!this.isUserAuthenticated()) {
 
@@ -58,13 +57,8 @@ export class LoginComponent implements OnInit {
         window.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
       }
       else {
-        const product = new Product();
 
-        product.consumerKey = clientId;
-        product.consumerSecret = consumerSecret;
-        product.redirectUrl = redirectUrl;
-
-        this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
+        this.credentialService.loginAuthViaTpass(code, productId).subscribe(tpaasdata => {
           if (tpaasdata) {
             this.store.dispatch(new SetToken(tpaasdata));
             this.router.navigate(['']);

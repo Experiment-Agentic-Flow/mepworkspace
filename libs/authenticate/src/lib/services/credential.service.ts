@@ -1,5 +1,4 @@
 import { CredentialConfig } from '@hcworkspace/authenticate';
-import { Product } from './../model/credentials.model';
 import { ToastService } from '@hcworkspace/toast'
 import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
@@ -17,8 +16,8 @@ export class CredentialService {
   public redirectUrl: string;
   public clientIdQ: string;
   public consumerKey: string;
-  public consumerSecret: string;
   public honeycombProductSKU: string;
+  public productId: string;
 
   constructor(
     @Inject(CredentialConfigService) private env: CredentialConfig,
@@ -26,16 +25,16 @@ export class CredentialService {
     private toastService: ToastService,
     private store: Store<{auth: AuthState} >) {
 
-      this.tpassUrl = this.env.tpassUrl;
-      this.redirectUrl = this.env.redirectUrl;
-      this.clientIdQ = this.env.clientIdQ;
-      this.consumerKey = this.env.consumerKey;
-      this.consumerSecret = this.env.consumerSecret;
-      this.honeycombProductSKU = this.env.honeycombProductSKU;
+      this.tpassUrl = env.tpassUrl;
+      this.redirectUrl = env.redirectUrl;
+      this.clientIdQ = env.clientIdQ;
+      this.consumerKey = env.consumerKey;
+      this.honeycombProductSKU = env.honeycombProductSKU;
+      this.productId = env.productId;
   }
 
-  public loginAuthViaTpass(code: string, product: Product): any {
-    return this.http.post<SessionToken>(this.env.authenicationURI + '/authentication/' + code, product,
+  public loginAuthViaTpass(code: string, product: string): any {
+    return this.http.post<SessionToken>(this.env.authenicationURI + '/authentication/' + code + '/' + product,
       { headers: new HttpHeaders }).pipe(map(response => {
 
         this.toastService.success('User is Authenticated');
@@ -47,6 +46,21 @@ export class CredentialService {
           return throwError(err);
         }));
   }
+
+  // public loginAuthViaTpass(code: string, product: Product): any {
+  //   return this.http.post<SessionToken>(this.env.authenicationURI + '/authentication/' + code, product,
+  //     { headers: new HttpHeaders }).pipe(map(response => {
+
+  //       this.toastService.success('User is Authenticated');
+  //       return response;
+  //     })).pipe(
+  //       catchError(err => {
+  //         this.toastService.error('User is not Authenticated');
+  //         console.log('headers error:' + err);
+  //         return throwError(err);
+  //       }));
+  // }
+
 
   public isSessionValid(authToken: string): Observable<SessionToken> {
     return this.http.get<SessionToken>(this.env.authenicationURI + '/authentication/valid/token/' + authToken);

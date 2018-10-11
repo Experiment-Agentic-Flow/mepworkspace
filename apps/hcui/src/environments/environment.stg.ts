@@ -7,9 +7,9 @@ export const environment = {
   redirectUrl: 'https://stg-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   //product used for call into authentication
-  //tpaas registerd honeycomb for local
+  //tpaas registerd honeycomb for stage
   consumerKey: 'aq7xKXVZA5rzfYx8poH2XTC17yYa',
-  consumerSecret: 'S6zkqtpPohgu245bLLwJzMNw2yca',
+  productId: '',
   /*********************end tpaas vars***********************/
   // auth
   authenicationURI: 'https://stg-services.trimbleplatform.ninja/authentications',
