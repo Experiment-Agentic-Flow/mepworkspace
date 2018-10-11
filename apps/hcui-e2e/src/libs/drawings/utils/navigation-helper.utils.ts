@@ -1,20 +1,21 @@
 import { browser, by, element, $, $$ } from 'protractor';
-import { LogOnPage } from '../pages/logon.page';
+import { LogInPage } from '../pages/logIn.page';
 import { HoneycombUIPage } from '../pages/honeycomb-index.page';
 
 export class NavigationHelperUtil {
 
-    navigateToLogOnPage() : any {
+    navigateToLogInPage() : any {
+        browser.driver.manage().window().maximize();
         browser.driver.get('http://localhost:4200');
         browser.driver.sleep(5000);
     };
 
     navigateToDrawingsPage(): any {
-        this.navigateToLogOnPage();
+        this.navigateToLogInPage();
 
-        let logonPage = new LogOnPage();
+        let logInPage = new LogInPage();
 
-        logonPage.logIn('trimbleQA@gmail.com','Golden81!');
+        logInPage.logIn('trimbleQA@gmail.com','Golden81!');
                
         let honeycombUIPage = new HoneycombUIPage();
 
