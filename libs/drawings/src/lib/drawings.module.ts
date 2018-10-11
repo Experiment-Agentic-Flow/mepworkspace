@@ -1,4 +1,4 @@
-import { NgModule, ModuleWithProviders } from '@angular/core'
+import { NgModule, ModuleWithProviders, Injector } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
@@ -8,6 +8,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { DevExtremeModule } from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
+import { FileUploadComponent } from './components/file-upload/file-upload.component';
+import { DrawingsConfig } from './drawings.config';
 
 
 
@@ -25,9 +27,14 @@ export const drawingRoutes: Route[] = [
     AngularFontAwesomeModule,
     DevExtremeModule,
     ToastModule
-  ],
-  //providers:   
-  declarations: [DrawingComponent]
+  ],   
+  declarations: [DrawingComponent, FileUploadComponent]
 })
-
-export class DrawingsModule {}
+export class DrawingsModule {
+  static forRoot(config: DrawingsConfig): ModuleWithProviders {
+    return {
+      ngModule: DrawingsModule,
+      providers: [{ provide: DrawingsConfig, useValue: config }]
+    };
+  }
+}
