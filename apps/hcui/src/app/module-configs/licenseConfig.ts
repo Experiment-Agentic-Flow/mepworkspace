@@ -11,5 +11,6 @@ export const licenseConfig: LicenseConfig = {
     authenicationURI: environment.authenicationURI,
     licenseURI: environment.licenseURI,
     honeycombProductSKU: environment.honeycombProductSKU,
+    defaultLandingPage: environment.defaultLandingPage,
   }
   

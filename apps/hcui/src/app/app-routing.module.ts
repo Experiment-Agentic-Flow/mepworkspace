@@ -1,4 +1,3 @@
-import { LandingComponent } from './landing/landing.component';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { estimatesRoutes } from '@hcworkspace/estimates';
@@ -8,10 +7,10 @@ import { LicenseGuard, CustomersComponent } from '@hcworkspace/license';
 import { LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
+import { settingsRoutes } from '@hcworkspace/settings';
 
 const appRoutes: Routes = [
     { path: '', component: CustomersComponent, canActivate: [AuthguardService] },
-    { path: 'default', component: LandingComponent },
     { path: 'login', component: LoginComponent},
     { path: 'login/:code', component: LoginComponent},
     { path: 'estimates', children: estimatesRoutes, canActivate: [AuthguardService] },
@@ -19,6 +18,7 @@ const appRoutes: Routes = [
     { path: 'presentation', children: presentationRoutes, canActivate: [AuthguardService] },
     { path: 'takeoff', children: takeoffRoutes, canActivate: [AuthguardService] },
     { path: 'drawings', children: drawingRoutes, canActivate: [AuthguardService] },
+    { path: 'settings', children: settingsRoutes, canActivate: [AuthguardService] },
   ];
 
   @NgModule({

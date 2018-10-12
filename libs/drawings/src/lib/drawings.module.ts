@@ -11,12 +11,9 @@ import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { DrawingsConfig } from './drawings.config';
 
-
-
 export const drawingRoutes: Route[] = [
   {path: '', component: DrawingComponent, canActivate: [AuthguardService]},  
 ];
-
 
 @NgModule({
   imports: [
@@ -29,6 +26,7 @@ export const drawingRoutes: Route[] = [
     ToastModule
   ],   
   declarations: [DrawingComponent, FileUploadComponent]
+
 })
 export class DrawingsModule {
   static forRoot(config: DrawingsConfig): ModuleWithProviders {
