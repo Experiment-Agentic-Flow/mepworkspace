@@ -24,6 +24,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { RouterModule, Route } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { MEPCanvasProvider } from './interfaces/IMEPCanvas';
+import { TicksheetModule } from '@hcworkspace/ticksheet';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
@@ -41,7 +42,8 @@ export const takeoffRoutes: Route[] = [
     DxDropDownBoxModule,
     DxTreeViewModule,
     DxTooltipModule,
-    HttpClientModule
+    HttpClientModule,
+    TicksheetModule
   ],
   declarations: [
     TakeoffComponent,

@@ -13,6 +13,6 @@ module.exports = function(config) {
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../coverage/libs/drawings')
-    },
+    }
   });
 };

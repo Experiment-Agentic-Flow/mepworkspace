@@ -1,3 +1,10 @@
+<mep-file-upload
+    [url]="uploadUrl"
+    [headers]="headers$ | async"
+    (uploaded)="fileUploadComplete($event)">
+</mep-file-upload>
+
 <p>
   <mep-drawings-list [data]="drawings$" ></mep-drawings-list>
 </p>
+
