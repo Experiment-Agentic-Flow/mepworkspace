@@ -1,4 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { DrawingsFacade } from '../../+state/drawings.facade';
+import { Observable } from 'rxjs';
+import { Drawing } from 'libs/drawings/src/lib/+state/drawings.reducer';
 
 @Component({
   selector: 'hcworkspace-drawing',
@@ -7,9 +10,13 @@ import { Component, OnInit } from '@angular/core';
 })
 export class DrawingComponent implements OnInit {
 
-  constructor() { }
+  drawings$: Observable<Drawing[]>;
 
-  ngOnInit() {
+  constructor(private drawingsFacade: DrawingsFacade) { 
+    this.drawings$ = drawingsFacade.allDrawings$;
   }
 
+  ngOnInit() {
+    this.drawingsFacade.loadAll();
+  }
 }
