@@ -1,13 +1,12 @@
-<dx-data-grid id="gridContainer" [dataSource]="_data" [showBorders]="true" [hoverStateEnabled]="true" (onRowUpdated)="updated($event)">
+<dx-data-grid id="gridContainer" [dataSource]="_drawings" [showBorders]="true" [hoverStateEnabled]="true">
   
   <dxi-column dataField="thumbnailPath" caption="Preview" [allowSorting]="false" cellTemplate="thumbnailTemplate" allowEditing="false"></dxi-column>
   <dxi-column dataField="name"></dxi-column>
   <dxi-column dataField="type"></dxi-column>
-  <dxi-column dataField="scaleName" ></dxi-column>
+  <dxi-column dataField="scale" ></dxi-column>
   <dxi-column dataField="uploadedDate" cellTemplate="dateTemplate"></dxi-column>
   
-  <dxo-editing mode="form" [allowUpdating]="true" [useIcons]="true" [form]="{items: ['name', 'scale']}">
-  </dxo-editing>
+  <dxo-editing mode="form" [allowUpdating]="true" [useIcons]="true" [form]="{items: ['name', 'scale']}"></dxo-editing>
 
   <div class="img" *dxTemplate="let data of 'thumbnailTemplate'">
     <img class="preview" [src]="data.value"/>

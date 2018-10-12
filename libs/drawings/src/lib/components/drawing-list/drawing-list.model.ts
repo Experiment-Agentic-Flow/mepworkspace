@@ -17,7 +17,7 @@ export class DrawingListViewModel {
       return this.drawing.drawingType;
     }
     
-    get scaleName(): any {
+    get scale(): any {
       return this.drawing.scale ? this.drawing.scale.name : "No scale selected";
     }
   
