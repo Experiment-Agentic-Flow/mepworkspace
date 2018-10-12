@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Observable } from 'rxjs';
-import { Drawing } from 'libs/drawings/src/lib/+state/drawings.reducer';
+import { Drawing } from '../../+state/drawings.reducer';
 
 @Component({
   selector: 'hcworkspace-drawing',
