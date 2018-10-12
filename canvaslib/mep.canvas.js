@@ -29515,6 +29515,11 @@ var MEPCanvas = (function(self) {
   }
 
   function changeTool(tool) {
+
+    if(tool.style){
+      self.changeToolProperties(tool.style);
+    }
+
     self.keys.manager.removeWatchHandler();
     self.tool = tool;
     if (tool.name === "connectedLine" || tool.name === "pointGroup" || tool.name === "linkedView") self.runInProgress = true;
@@ -29557,11 +29562,11 @@ var MEPCanvas = (function(self) {
   }
 
   function changeToolProperties(properties) {
-    self.toolProperties = properties;
-    self.toolProperties.baseFill = properties.fill;
-    self.toolProperties.baseStroke = properties.stroke;
-    self.toolProperties.baseVertexStroke = properties.vertexStroke;
-    self.toolPropertiesChangedCallBack();
+  //  self.toolProperties = properties;
+    self.toolProperties.baseFill = self.toolProperties.fill = properties.fill;
+    self.toolProperties.baseStroke = self.toolProperties.stroke = properties.stroke;
+    self.toolProperties.baseVertexStroke = self.toolProperties.vertexStroke = properties.vertexStroke;
+   // self.toolPropertiesChangedCallBack();
   }
 
   function updateAnnotation(object, properties, updateGroup, context) {
@@ -34695,7 +34700,7 @@ var MEPCanvas = (function (self) {
                     options = setContinuedRunValues(self.tool.runInfo);
                 }
 
-                if (options.groupId === '') {
+                if (!options.groupId) {
                     options.groupId = self.utils.generateGuid();
                 }
 
@@ -35455,7 +35460,7 @@ var MEPCanvas = (function (self) {
             function (event) {
 
                 if (isConnectedPolygon() && event.e.button === 0) {
-                    if (options.groupId === '') {
+                    if (!options.groupId) {
                         options.groupId = self.utils.generateGuid();
                     }
                     runStarted = true;
@@ -35921,7 +35926,7 @@ var MEPCanvas = (function (self) {
         self.canvas.on('path:created',
             function (event) {
 
-                if (options.groupId === '') {
+                if (!options.groupId) {
                     options.groupId = self.utils.generateGuid();
                 }
 
@@ -36023,7 +36028,7 @@ var MEPCanvas = (function (self) {
 
 
 
-                    if (options.groupId === '') {
+                    if (!options.groupId) {
                         options.groupId = self.utils.generateGuid();
                         self.tool.groupId = options.groupId;
 
@@ -36202,7 +36207,7 @@ var MEPCanvas = (function (self) {
                 if (isPointGroup() && event.e.button === 0 && !draggedPoint) {
                     options.groupId = self.tool.groupId;
 
-                    if (options.groupId === '') {
+                    if (!options.groupId) {
                         options.groupId = self.utils.generateGuid();
                         self.tool.groupId = options.groupId;
                         if (self.tool.takeoffId !== null && self.tool.takeoffId !== '') {
