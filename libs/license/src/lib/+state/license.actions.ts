@@ -17,6 +17,7 @@ export enum LicenseActionTypes {
 
 export class LoadSingleLicense implements Action {
   readonly type = LicenseActionTypes.LoadSingleLicense;
+  constructor(public customerId: string, public sku: string) {}
 }
 
 export class LoadSingleLicenseError implements Action {
