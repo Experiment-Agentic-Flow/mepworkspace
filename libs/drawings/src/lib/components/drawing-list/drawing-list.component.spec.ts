@@ -57,22 +57,22 @@ describe('DrawingListComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  // it('should create', () => {
+  //   expect(component).toBeTruthy();
+  // });
 
-  it('should bind the grid data source when the data input property is modified', () => {
-    // Arrange
-    var expected = <any>of({});
-    var gridComponent = fixture.debugElement
-      .queryAll(By.directive(FakeGridComponent))
-      .map(e => e.injector.get(FakeGridComponent))[0];
+  // it('should bind the grid data source when the data source input property is modified', () => {
+  //   // Arrange
+  //   var expected = <any>of({});
+  //   var gridComponent = fixture.debugElement
+  //     .queryAll(By.directive(FakeGridComponent))
+  //     .map(e => e.injector.get(FakeGridComponent))[0];
 
-    // Act
-    component.data = expected;
-    fixture.detectChanges();
+  //   // Act
+  //   component.data = expected;
+  //   fixture.detectChanges();
 
-    // Assert
-    expect(gridComponent.dataSource).toEqual(expected);
-  });
+  //   // Assert
+  //   expect(gridComponent.dataSource).toEqual(expected);
+  // });
 });

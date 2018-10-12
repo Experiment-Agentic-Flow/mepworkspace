@@ -22,4 +22,19 @@ export class DrawingListComponent implements OnInit {
     this.drawingSelectedEvent.emit(drawing);
   }
 
+  onDrawingChanged(event) {
+    // someoneDo add undo/redo to style change
+    // let previousValue = event.previousValue;
+    // let newValue = event.value;
+    this.selectDrawingById(event.value);
+  }
+
+  selectDrawingById(drawingId) {
+    for (const drawing of this.drawings) {
+      if (drawing.id === drawingId) {
+        this.selectDrawing(drawing);
+      }
+    }
+  }
+
 }

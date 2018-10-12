@@ -7,24 +7,24 @@ import {
 } from './drawings.reducer';
 
 describe('Drawings Reducer', () => {
-  const getDrawingsId = it => it['id'];
   let createDrawings;
 
   beforeEach(() => {
     createDrawings = (id: string, name = ''): Drawing => (<any>{
+      id: id,
       name: name
     });
   });
 
   describe('valid Drawings actions ', () => {
     it('should return set the list of known Drawings', () => {
-      const drawingss = [
+      const drawings = [
         createDrawings('PRODUCT-AAA'),
         createDrawings('PRODUCT-zzz')
       ];
-      const action = new DrawingsLoaded(drawingss);
+      const action = new DrawingsLoaded(drawings);
       const result: DrawingsState = drawingsReducer(initialState, action);
-      const selId: string = getDrawingsId(result.list[1]);
+      const selId: string = result.list[1].id;
 
       expect(result.loaded).toBe(true);
       expect(result.list.length).toBe(2);

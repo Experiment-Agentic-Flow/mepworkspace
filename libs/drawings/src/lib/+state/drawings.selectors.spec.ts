@@ -3,12 +3,12 @@ import { Drawing } from './drawings.reducer';
 
 describe('Drawings Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getDrawingsId = it => it['id'];
 
   let storeState;
 
   beforeEach(() => {
     const createDrawings = (id: string, name = ''): Drawing => (<any>{
+      id: id,
       name: name
     });
     storeState = {
@@ -28,7 +28,7 @@ describe('Drawings Selectors', () => {
   describe('Drawings Selectors', () => {
     it('getAllDrawings() should return the list of Drawings', () => {
       const results = drawingsQuery.getAllDrawings(storeState);
-      const selId = getDrawingsId(results[1]);
+      const selId = results[1].id;
 
       expect(results.length).toBe(3);
       expect(selId).toBe('PRODUCT-BBB');
@@ -36,7 +36,7 @@ describe('Drawings Selectors', () => {
 
     it('getSelectedDrawings() should return the selected Entity', () => {
       const result = drawingsQuery.getSelectedDrawings(storeState);
-      const selId = getDrawingsId(result);
+      const selId = result.id;
 
       expect(selId).toBe('PRODUCT-BBB');
     });

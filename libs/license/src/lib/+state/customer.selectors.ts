@@ -33,9 +33,23 @@ const getSelectedCustomer = createSelector(
   }
 );
 
+const getCustomerCount = createSelector(
+  getCustomerState,
+  (state: CustomerState) => state.list.length
+);
+
+const getSingleCustomer = createSelector(
+  getCustomerState,
+  (state: CustomerState) => {
+    return state.list[0];
+  } 
+);
+
 export const customerQuery = {
   getLoaded,
   getError,
   getAllCustomer,
-  getSelectedCustomer
+  getSelectedCustomer,
+  getCustomerCount,
+getSingleCustomer
 };
