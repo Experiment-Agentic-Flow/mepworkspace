@@ -20,12 +20,12 @@ import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { LandingComponent } from './landing/landing.component';
 import { licenseConfig } from './module-configs/licenseConfig';
-import { credentialConfig } from './module-configs/CredentialConfig';
+import { credentialConfig } from './module-configs/credentialConfig';
 import { estimateConfig } from './module-configs/estimateConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { takeoffConfig } from './module-configs/takeoffConfig';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { drawingsConfig } from './module-configs/drawings.config';
+import { drawingsConfig } from './module-configs/drawingsConfig';
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
