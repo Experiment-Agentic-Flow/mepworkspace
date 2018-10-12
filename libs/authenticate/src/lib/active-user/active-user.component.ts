@@ -1,5 +1,6 @@
+import { takeWhile, tap } from 'rxjs/operators';
 import { CustomerFacade } from '@hcworkspace/license';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { confirm } from 'devextreme/ui/dialog';
 import { Store } from '@ngrx/store';
@@ -10,12 +11,12 @@ import { Logout } from '../+ngstate/actions/actions';
   templateUrl: './active-user.component.html',
   styleUrls: ['./active-user.component.scss']
 })
-export class ActiveUserComponent implements OnInit {
+export class ActiveUserComponent implements OnInit, OnDestroy {
   popupVisible: boolean;
   selectedCustomer$ = this.customerFacade.selectedCustomer$
   // are we auththenicated?
   authState: Observable<AuthState>;
-  //loggedInUser: string;
+  alive = true;
   constructor(private store: Store<{auth: AuthState}>, private customerFacade: CustomerFacade) {
     this.popupVisible = false;
     this.selectedCustomer$.subscribe();
@@ -23,11 +24,6 @@ export class ActiveUserComponent implements OnInit {
 
   ngOnInit() {
     this.authState = this.store.select('auth');
-    // this.store.select('auth').subscribe(data => {
-    //   if(data){ 
-    //   this.loggedInUser = data.token.name;
-    //   }
-    // });
   }
 
   logout() {
@@ -35,8 +31,11 @@ export class ActiveUserComponent implements OnInit {
     result.then((dialogResult: any) => {
 
       if (dialogResult) {
-        // set isAuthenticated = false
-        this.store.dispatch(new Logout());
+        this.authState.pipe( 
+          takeWhile( () => this.alive)          ,
+        ).subscribe( user => {
+          this.store.dispatch(new Logout( user.token.uuid ));
+        })
       }
     });
   }
@@ -49,6 +48,10 @@ export class ActiveUserComponent implements OnInit {
     e.component.content().on("dxhoverend", () => {
       this.togglePopover();
     })
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
 }

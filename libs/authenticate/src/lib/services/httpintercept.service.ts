@@ -54,7 +54,7 @@ export class HttpinterceptService implements HttpInterceptor {
                             this.toastService.error('error status 0: ' + err.status);
                         } else if (err instanceof HttpErrorResponse && err.status === 401) {
                             this.toastService.error('error status 401: ' + err.status);
-                            this.store.dispatch(new Logout());
+                            // this.store.dispatch(new Logout());
                             this.router.navigate(['login']);
 
                         }
