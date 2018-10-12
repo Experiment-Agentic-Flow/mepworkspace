@@ -3,7 +3,7 @@ import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AuthenticateModule, CredentialConfigService } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
-import { DxMenuModule } from 'node_modules/devextreme-angular';
+import { DxMenuModule } from 'devextreme-angular';
 import { CredentialService } from 'libs/authenticate/src/lib/services/credential.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 describe('AppComponent', () => {
