@@ -103,7 +103,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   addToRun(contextInfo) {
     if (contextInfo.objects && contextInfo.objects.length > 0) {
       const existingRun = contextInfo.objects[0];
-
+      // TODO use toolsService to generate command, move to takeoff.component
       const tool: CanvasCommand = {
         id: '9',
         type: TOOL_TYPE.annotation,
