@@ -4,9 +4,9 @@ import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angu
 import { Router } from '@angular/router';
 import { Estimate } from '../../+state/estimates.reducer';
 import { Store } from '@ngrx/store';
-import * as fromActionReducer from '@hcworkspace/authenticate';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
+import { AuthState } from '@hcworkspace/authenticate';
 
 
 @Component({
@@ -16,7 +16,7 @@ import { DxFormComponent } from 'devextreme-angular';
 })
 export class NewestimateComponent implements OnInit {
   @ViewChild(DxFormComponent) estimateForm: DxFormComponent;
-  authState: Observable<fromActionReducer.AppState>;
+  authState: Observable<AuthState>;
   user: string;
   // TO DO, retrieve from service
   uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
@@ -34,7 +34,9 @@ export class NewestimateComponent implements OnInit {
   @Input() estimtateEditValues: Estimate;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
-    private router: Router, private store: Store<fromActionReducer.AppState>) {
+    private router: Router, private store: Store<{auth: AuthState}>) {
+
+    //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 
   }
@@ -88,14 +90,14 @@ export class NewestimateComponent implements OnInit {
       this.toastService.success('Estimate created');
       this.router.navigate(['estimates/view']);
       this.estimateForm.instance.resetValues();
-      return false;
+      this.router.navigate(['drawings']);
     }
     else {
       this.estimateService.editEstimate(this.newEstimate, this.newEstimate.id);
       this.toastService.success('Estimate updated');
       this.saved.emit(true);
       this.estimateForm.instance.resetValues();
-      return false;
+      this.router.navigate(['drawings']);
 
     }
 

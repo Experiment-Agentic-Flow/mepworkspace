@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { AppState } from '@hcworkspace/authenticate';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { DrawingsConfig } from '../../drawings.config';
+import { AuthState } from '@hcworkspace/authenticate';
 
 @Component({
   selector: 'hcworkspace-drawing',
@@ -14,7 +14,7 @@ export class DrawingComponent implements OnInit {
   uploadUrl: string;
   headers$: Observable<{ Authorization: string }>;
 
-  constructor(config: DrawingsConfig, store: Store<AppState>) {
+  constructor(config: DrawingsConfig, store: Store<{auth: AuthState}>) {
     this.uploadUrl = `${config.conversionUrl}/convert/upload`;
 
     this.headers$ = store.select(state => state.auth.accessToken).pipe(
