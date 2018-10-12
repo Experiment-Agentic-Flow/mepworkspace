@@ -9,10 +9,17 @@ import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { DevExtremeModule } from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
-import { DrawingsConfig } from './drawings.config';
+import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { initialState as drawingsInitialState, drawingsReducer } from './+state/drawings.reducer';
+import { DrawingsEffects } from './+state/drawings.effects';
+import { DrawingsFacade } from './+state/drawings.facade';
+import { DrawingsConfig } from './config/drawings.config';
+import { DrawingsService } from './services/drawings.service';
 
 export const drawingRoutes: Route[] = [
-  {path: '', component: DrawingComponent, canActivate: [AuthguardService]},  
+  { path: '', component: DrawingComponent, canActivate: [AuthguardService] },
 ];
 
 @NgModule({
@@ -23,9 +30,15 @@ export const drawingRoutes: Route[] = [
     HttpClientModule,
     AngularFontAwesomeModule,
     DevExtremeModule,
-    ToastModule
-  ],   
-  declarations: [DrawingComponent, FileUploadComponent]
+    ToastModule,
+    StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
+    EffectsModule.forFeature([DrawingsEffects])
+  ], 
+  providers : [
+    DrawingsFacade,
+    DrawingsService
+  ],  
+  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent]
 
 })
 export class DrawingsModule {

@@ -4,5 +4,7 @@
     (uploaded)="fileUploadComplete($event)">
 </mep-file-upload>
 
-<router-outlet></router-outlet>
+<p>
+  <mep-drawings-list [data]="drawings$" ></mep-drawings-list>
+</p>
 
