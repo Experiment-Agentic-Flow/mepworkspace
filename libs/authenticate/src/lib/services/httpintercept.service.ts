@@ -1,23 +1,21 @@
 import { ToastService } from '@hcworkspace/toast';
 import { Injectable } from '@angular/core';
-import { CreateComponentOptions } from '@angular/core/src/render3/component';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngrx/store';
 import { Router } from '@angular/router';
 import { Observable, throwError } from 'rxjs';
-import * as fromApp from '../store/app.reducer';
-import * as fromUserReducers from '../+state/user.reducer';
-import * as fromUserActions from '../+state/user.actions';
 import { catchError } from 'rxjs/operators';
 import 'rxjs/add/operator/switchMap';
 import 'rxjs/add/operator/take';
+import { Logout } from '../+ngstate/actions/actions';
+import { AuthState } from '../+ngstate/reducers/auth.reducer';
 @Injectable({
     providedIn: 'root'
 })
 export class HttpinterceptService implements HttpInterceptor {
     // private copiedRequest: HttpRequest<any>
 
-    constructor(private router: Router, private toasterService: ToastService, private store: Store<fromApp.AppState>,
+    constructor(private router: Router, private toasterService: ToastService, private store: Store<{auth: AuthState}>,
         private toastService: ToastService) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
@@ -34,7 +32,7 @@ export class HttpinterceptService implements HttpInterceptor {
             // of wrapping the observable into a new returned observable,
             // lets us simply use the return value which already is an observable
 
-            .switchMap((authState: fromUserReducers.UserState) => {
+            .switchMap((authState: AuthState) => {
                 // devnote: have to dummy the header because mepvalidaton looks for a not null bearer
                 // token value regardless if the endpoint requires authorization
                 let headerValue = 'dummyToken'; 
@@ -56,7 +54,7 @@ export class HttpinterceptService implements HttpInterceptor {
                             this.toastService.error('error status 0: ' + err.status);
                         } else if (err instanceof HttpErrorResponse && err.status === 401) {
                             this.toastService.error('error status 401: ' + err.status);
-                            this.store.dispatch(new fromUserActions.Logout());
+                            // this.store.dispatch(new Logout());
                             this.router.navigate(['login']);
 
                         }
