@@ -1,5 +1,3 @@
-
- 
 import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -27,6 +25,8 @@ import { estimateConfig } from './module-configs/estimateConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { takeoffConfig } from './module-configs/takeoffConfig';
 import { DrawingsModule } from '@hcworkspace/drawings';
+import { drawingsConfig } from './module-configs/drawings.config';
+
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
 // https://stackoverflow.com/questions/47581804/angular-ngrx-store-localstorage-dont-stored-data-after-reload
@@ -52,7 +52,7 @@ const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
     AuthenticateModule.forRoot(credentialConfig),
     EstimatesModule.forRoot(estimateConfig),
     TakeoffModule.forRoot(takeoffConfig),
-    DrawingsModule,
+    DrawingsModule.forRoot(drawingsConfig),
     AccountModule,
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,

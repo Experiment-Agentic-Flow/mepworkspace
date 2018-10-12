@@ -1,0 +1,41 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { DrawingsState } from './drawings.reducer';
+
+// Lookup the 'Drawings' feature state managed by NgRx
+const getDrawingsState = createFeatureSelector<DrawingsState>('drawings');
+
+const getLoaded = createSelector(
+  getDrawingsState,
+  (state: DrawingsState) => state.loaded
+);
+const getError = createSelector(
+  getDrawingsState,
+  (state: DrawingsState) => state.error
+);
+
+const getAllDrawings = createSelector(
+  getDrawingsState,
+  getLoaded,
+  (state: DrawingsState, isLoaded) => {
+    return isLoaded ? state.list : [];
+  }
+);
+const getSelectedId = createSelector(
+  getDrawingsState,
+  (state: DrawingsState) => state.selectedId
+);
+const getSelectedDrawings = createSelector(
+  getAllDrawings,
+  getSelectedId,
+  (drawings, id) => {
+    const result = drawings.find(it => it['id'] === id);
+    return result ? Object.assign({}, result) : undefined;
+  }
+);
+
+export const drawingsQuery = {
+  getLoaded,
+  getError,
+  getAllDrawings,
+  getSelectedDrawings
+};

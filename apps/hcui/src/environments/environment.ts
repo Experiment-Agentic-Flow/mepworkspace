@@ -11,31 +11,32 @@ export const environment = {
   production: false,
 
 
-/*********************begin tpaas vars***********************/
-tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
-//this redirectUrl is the registered tpass honeycomb for local, will need to register
-redirectUrl: 'http://localhost:4200/login',
-clientIdQ: '&client_id=',
-//product used for call into authentication
-//tpaas registerd honeycomb for local
-consumerKey: 'BLmZfjGSUH0AEPp7SEU1z0vNgrQa',
-consumerSecret: 'FYdvdJfORFPMvxvefzsUDWtLZFQa',
-/*********************end tpaas vars***********************/
+  /*********************begin tpaas vars***********************/
+  tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
+  //this redirectUrl is the registered tpass honeycomb for local, will need to register
+  redirectUrl: 'http://localhost:4200/login',
+  clientIdQ: '&client_id=',
+  //product used for call into authentication
+  //tpaas registerd honeycomb for local
+  consumerKey: 'BLmZfjGSUH0AEPp7SEU1z0vNgrQa',
+  consumerSecret: 'FYdvdJfORFPMvxvefzsUDWtLZFQa',
+  /*********************end tpaas vars***********************/
 
-// local
-// authenicationURI: 'http://localhost:5000/authentications',
-// licenseURI: 'http://localhost:5000/licenses',
-//estimateURI: 'http://localhost:49791/estimates',
-//dev
-authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
-licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
-  takeoffURI: 'takeoffuri-goes-here',
+  // local
+  // authenicationURI: 'http://localhost:5000/authentications',
+  // licenseURI: 'http://localhost:5000/licenses',
+  //estimateURI: 'http://localhost:49791/estimates',
+  //dev
+  authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
+  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
+  takeoffURI: 'https://dev-portal.mepdevelopment.com/takeoff',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
-estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
+  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
+  drawingsURI: 'https://dev-portal.mepdevelopment.com',
 
-// from entitlements and used to fetch license
-honeycombProductSKU: 'HON-LCC-PROD-D'
+  // from entitlements and used to fetch license
+  honeycombProductSKU: 'HON-LCC-PROD-D'
 };
 
 /*
