@@ -1,6 +1,3 @@
-
-
- 
 import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -11,9 +8,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { PresentationModule } from '@hcworkspace/presentation';
-import { StoreModule, ActionReducer, MetaReducer  } from '@ngrx/store';
-import { localStorageSync } from 'ngrx-store-localstorage';
-// import { reducers } from '@hcworkspace/authenticate';
+import { StoreModule } from '@ngrx/store';
 import { environment } from '../environments/environment';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -22,7 +17,7 @@ import { EstimatesModule } from '@hcworkspace/estimates';
 import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { licenseConfig } from './module-configs/licenseConfig';
-import { credentialConfig } from './module-configs/CredentialConfig';
+import { credentialConfig } from './module-configs/credentialConfig';
 import { estimateConfig } from './module-configs/estimateConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { takeoffConfig } from './module-configs/takeoffConfig';
@@ -30,6 +25,8 @@ import { DrawingsModule } from '@hcworkspace/drawings';
 import { SettingsModule } from  '@hcworkspace/settings';
 import { metaReducers, reducers } from './reducers/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
+import { drawingsConfig } from './module-configs/drawingsConfig';
+
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -58,7 +55,7 @@ import { EffectsModule } from '@ngrx/effects';
     AuthenticateModule.forRoot(credentialConfig),
     EstimatesModule.forRoot(estimateConfig),
     TakeoffModule.forRoot(takeoffConfig),
-    DrawingsModule.forRoot({ conversionUrl: environment.conversionURI }),
+    DrawingsModule.forRoot(drawingsConfig),
     AccountModule,
     SettingsModule,
     LicenseModule.forRoot(licenseConfig),
