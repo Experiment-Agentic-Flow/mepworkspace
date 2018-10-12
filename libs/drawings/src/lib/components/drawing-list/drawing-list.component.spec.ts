@@ -1,6 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-
 import { DrawingListComponent } from './drawing-list.component';
 import { Input, Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -13,9 +12,8 @@ describe('DrawingListComponent', () => {
     template: ''
   })
   class FakeGridComponent {
-    @Input() dataSource: undefined;
-    @Input() showBorders: true;
-    @Input() pageSize: 12;
+    @Input() dataSource: any;
+    @Input() showBorders: boolean;
   }
 
   @Component({
@@ -23,7 +21,19 @@ describe('DrawingListComponent', () => {
     template: ''
   })
   class FakeGridColumnComponent {
-    @Input() dataField: '';
+    @Input() dataField: any;
+
+  }
+
+  @Component({
+    selector: 'dxi-editing',
+    template: ''
+  })
+  class FakeGridEditing {
+    @Input() mode: any;
+    @Input() allowUpdating: any;
+    @Input() useIcons: any;
+    @Input() form: any;
   }
 
   let fixture: ComponentFixture<DrawingListComponent>;
@@ -35,7 +45,8 @@ describe('DrawingListComponent', () => {
       declarations: [
         DrawingListComponent,
         FakeGridComponent,
-        FakeGridColumnComponent
+        FakeGridColumnComponent,
+        FakeGridEditing
       ]
     }).compileComponents();
   }));
@@ -50,7 +61,7 @@ describe('DrawingListComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should bind the grid data source when the data source input property is modified', () => {
+  it('should bind the grid data source when the data input property is modified', () => {
     // Arrange
     var expected = <any>of({});
     var gridComponent = fixture.debugElement
