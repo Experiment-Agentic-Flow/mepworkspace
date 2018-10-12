@@ -1,10 +1,10 @@
+import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '../../+state/estimates.facade';
 import { Subscription } from 'rxjs';
 import { Estimate } from '../../+state/estimates.reducer';
 import { confirm } from 'devextreme/ui/dialog';
 import {StartsWithPipe} from './customstart.pipes';
- 
 
 
 @Component({
@@ -14,7 +14,7 @@ import {StartsWithPipe} from './customstart.pipes';
 })
 
 
- 
+
 
 export class ViewComponent implements OnInit, OnDestroy {
 
@@ -39,7 +39,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
   };
 
-  constructor(private estimateService: EstimatesFacade) {
+  constructor(private estimateService: EstimatesFacade, private router: Router) {
   }
 
   buttonOptionsManageEstimate: any = {
@@ -70,9 +70,10 @@ export class ViewComponent implements OnInit, OnDestroy {
       if (loaded) {
 
         this.selectedEstimate = loaded[index];
-        alert('Image for ' + this.selectedEstimate.name + ' was clicked and will route to takeoff');
+        //alert('Image for ' + this.selectedEstimate.name + ' was clicked and will route to takeoff');
         this.selectedIndex = index;
         this.estimateService.selectEstimate(this.selectedEstimate.id);
+        this.router.navigate(['drawings']);
       }
     });
   }
@@ -127,7 +128,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  //devnote: keep per may turn back up later if we want a place to see all jobs and 
+  //devnote: keep per may turn back up later if we want a place to see all jobs and
   //edit them in a grid
   // manangeEstimates() {
   //   this.router.navigate(['estimates/edit']);
