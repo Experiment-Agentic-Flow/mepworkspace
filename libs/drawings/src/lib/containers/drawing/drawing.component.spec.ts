@@ -7,34 +7,26 @@ import { of } from 'rxjs/internal/observable/of';
 describe('DrawingComponent', () => {
   let component: DrawingComponent;
   let fixture: ComponentFixture<DrawingComponent>;
-  let loadAllSpy: jasmine.Spy;
-  let drawingsObsSpy: jasmine.Spy;
+  let drawingFacadeSpy: jasmine.SpyObj<DrawingsFacade>;
+  @Component({
+    selector: 'mep-drawings-list',
+    template: ''
+  })
+  class FakeDrawingListComponent {
+    @Input() dataSource: undefined;
+  }
 
   beforeEach(async(() => {
-    
-  }));
-
-  beforeEach(() => {
-
-    @Component({
-      selector: 'mep-drawings-list',
-      template: ''
-    })
-    class FakeDrawingListComponent {
-      @Input() dataSource: undefined;
-    }
-
-    const drawingFacade = jasmine.createSpyObj<DrawingsFacade>('DrawingFacade', ['loadAll']);
-    //drawingsObsSpy = drawingFacade.allDrawings$.and.returnValue(of([{}]));
-    
-    loadAllSpy = drawingFacade.loadAll.and.returnValue(of([]));
+    drawingFacadeSpy = jasmine.createSpyObj<DrawingsFacade>('DrawingFacade', ['loadAll']);
 
     TestBed.configureTestingModule({
       declarations: [ DrawingComponent, FakeDrawingListComponent ],
-      providers: [ {provide: DrawingsFacade, useValue: drawingFacade } ]
+      providers: [ {provide: DrawingsFacade, useValue: drawingFacadeSpy } ]
     })
     .compileComponents();
+  }));
 
+  beforeEach(() => {
     fixture = TestBed.createComponent(DrawingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -44,11 +36,7 @@ describe('DrawingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  // it('should set the drawings property on construction', () => {
-  //   drawingsObsSpy.
-  // });
-  
   it('should request to load all drawings on initialisation', () => {
-    expect(loadAllSpy.calls.any()).toBe(true, 'loadAll called');
+    expect(drawingFacadeSpy.loadAll.calls.any()).toBe(true, 'loadAll called');
   });
 });
