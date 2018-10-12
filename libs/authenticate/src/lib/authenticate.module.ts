@@ -12,6 +12,8 @@ import { CookieService } from 'ngx-cookie-service';
 import { CredentialConfig } from './config/models/CredentialConfig';
 import { CredentialConfigService } from './config/services/credential-config.service';
 import { authreducer } from './+ngstate/reducers/auth.reducer';
+import { EffectsModule } from '@ngrx/effects';
+import { AuthEffects } from './+ngstate/effects/auth.effects';
 
 export const authenticateRoutes: Route[] = [];
 @NgModule({
@@ -19,7 +21,8 @@ export const authenticateRoutes: Route[] = [];
     CommonModule,
     RouterModule,
     DevExtremeModule,
-    StoreModule.forFeature('auth', authreducer)
+    StoreModule.forFeature('auth', authreducer),
+    EffectsModule.forFeature([AuthEffects])
   ],
   declarations: [LoginComponent, ActiveUserComponent],
   exports: [ActiveUserComponent, LoginComponent]
