@@ -14,11 +14,10 @@ consumerSecret: 'nzKenFgc7XL2SA5QkJbFMD81t44a',
 /*********************end tpaas vars***********************/
 
 
-
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
-  takeoffURI: 'takeoffuri-goes-here',
+  takeoffURI: 'https://dev-portal.mepdevelopment.com/takeoff',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
 // from entitlements and used to fetch license
