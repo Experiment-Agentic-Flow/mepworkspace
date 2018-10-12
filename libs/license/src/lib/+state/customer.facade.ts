@@ -21,6 +21,8 @@ export class CustomerFacade {
   loaded$ = this.store.select(customerQuery.getLoaded);
   allCustomer$ = this.store.select(customerQuery.getAllCustomer);
   selectedCustomer$ = this.store.select(customerQuery.getSelectedCustomer);
+  customerCount$ = this.store.select(customerQuery.getCustomerCount);
+  singleCustomer$ = this.store.select(customerQuery.getSingleCustomer);
    
   constructor(private store: Store<{ customer: CustomerState }>) {}
 

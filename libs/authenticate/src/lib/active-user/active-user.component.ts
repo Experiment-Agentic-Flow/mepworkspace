@@ -1,34 +1,29 @@
+import { takeWhile, tap } from 'rxjs/operators';
 import { CustomerFacade } from '@hcworkspace/license';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
-import * as fromActionReducer from '../+state/user.reducer'
-import * as fromActionActions from '../+state/user.actions'
-import * as fromApp from '../store/app.reducer';
 import { confirm } from 'devextreme/ui/dialog';
 import { Store } from '@ngrx/store';
+import { AuthState } from '../+ngstate/reducers/auth.reducer';
+import { Logout } from '../+ngstate/actions/actions';
 @Component({
   selector: 'mep-active-user',
   templateUrl: './active-user.component.html',
   styleUrls: ['./active-user.component.scss']
 })
-export class ActiveUserComponent implements OnInit {
+export class ActiveUserComponent implements OnInit, OnDestroy {
   popupVisible: boolean;
   selectedCustomer$ = this.customerFacade.selectedCustomer$
   // are we auththenicated?
-  authState: Observable<fromActionReducer.UserState>;
-  //loggedInUser: string;
-  constructor(private store: Store<fromApp.AppState>, private customerFacade: CustomerFacade) {
+  authState: Observable<AuthState>;
+  alive = true;
+  constructor(private store: Store<{auth: AuthState}>, private customerFacade: CustomerFacade) {
     this.popupVisible = false;
     this.selectedCustomer$.subscribe();
   }
 
   ngOnInit() {
     this.authState = this.store.select('auth');
-    // this.store.select('auth').subscribe(data => {
-    //   if(data){ 
-    //   this.loggedInUser = data.token.name;
-    //   }
-    // });
   }
 
   logout() {
@@ -36,8 +31,11 @@ export class ActiveUserComponent implements OnInit {
     result.then((dialogResult: any) => {
 
       if (dialogResult) {
-        // set isAuthenticated = false
-        this.store.dispatch(new fromActionActions.Logout());
+        this.authState.pipe( 
+          takeWhile( () => this.alive)          ,
+        ).subscribe( user => {
+          this.store.dispatch(new Logout( user.token.uuid ));
+        })
       }
     });
   }
@@ -50,6 +48,10 @@ export class ActiveUserComponent implements OnInit {
     e.component.content().on("dxhoverend", () => {
       this.togglePopover();
     })
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
 }
