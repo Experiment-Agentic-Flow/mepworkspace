@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/nx/testing';
+import { readFirst, cold } from '@nrwl/nx/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -18,6 +18,7 @@ import {
   initialState,
   drawingsReducer
 } from './drawings.reducer';
+import { DrawingsService } from '../services/drawings.service';
 
 interface TestSchema {
   drawings: DrawingsState;
@@ -41,7 +42,10 @@ describe('DrawingsFacade', () => {
           StoreModule.forFeature('drawings', drawingsReducer, { initialState }),
           EffectsModule.forFeature([DrawingsEffects])
         ],
-        providers: [DrawingsFacade]
+        providers: [
+          DrawingsFacade,
+          { provide: DrawingsService, useValue: { getDrawingByJob() { return cold('a|', []); } } }
+        ]
       })
       class CustomFeatureModule {}
 

@@ -1,24 +1,17 @@
-import { reducers, AppState } from './store/app.reducer';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { LoginComponent } from './login/login.component';
-import { HeaderComponent } from './header/header.component';
+import { ActiveUserComponent } from './active-user/active-user.component';
 import { StoreModule } from '@ngrx/store';
 import { DevExtremeModule } from 'devextreme-angular';
- 
-// import {
-//   initialState as userInitialState,
-//   userReducer
-// } from './+state/user.reducer';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { CredentialService } from './services/credential.service';
 import { CookieService } from 'ngx-cookie-service';
 import { CredentialConfig } from './config/models/CredentialConfig';
 import { CredentialConfigService } from './config/services/credential-config.service';
-//import { UserEffects } from './+state/user.effects';
-//import { UserFacade } from './+state/user.facade';
+import { authreducer } from './+ngstate/reducers/auth.reducer';
 
 export const authenticateRoutes: Route[] = [];
 @NgModule({
@@ -26,15 +19,10 @@ export const authenticateRoutes: Route[] = [];
     CommonModule,
     RouterModule,
     DevExtremeModule,
-    StoreModule.forRoot(reducers,{}), // Without this declaration it throws ReducerManager error
-    // StoreModule.forFeature('user', userReducer, {
-    //   initialState: userInitialState
-    // }),
-  //  EffectsModule.forFeature([UserEffects])
+    StoreModule.forFeature('auth', authreducer)
   ],
-  declarations: [LoginComponent, HeaderComponent],
-  exports: [HeaderComponent, LoginComponent]
-  //providers: [UserFacade]
+  declarations: [LoginComponent, ActiveUserComponent],
+  exports: [ActiveUserComponent, LoginComponent]
   ,
   providers: [ {
     provide: HTTP_INTERCEPTORS,
