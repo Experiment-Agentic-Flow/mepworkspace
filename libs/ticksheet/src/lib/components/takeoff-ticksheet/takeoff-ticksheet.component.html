@@ -11,22 +11,137 @@
   </div>
   <div class="row">
     <div class="col">
-      <button class="btn btn-primary">+ Add item</button>
+      <button class="btn btn-primary" (click)="addItem()">+ Add item</button>
     </div>
-    <div class="col">
-      <button class="btn btn-default">Totals & Continue</button>
+    <div class="col text-right">
+      <button class="btn btn-default">Total & Continue</button>
     </div>
   </div>
   <div class="row">
     <div class="col">
-      <dx-data-grid #usersGridView [dataSource]="auditTrail" keyExpr="id" >
-      <dxi-column dataField="id" [visible]=false></dxi-column>
-      <dxi-column dataField="takeoffId" [visible]=false></dxi-column>
-      <dxi-column dataField="materialId"></dxi-column>
-      <dxi-column dataField="sizeId"></dxi-column>
-      <dxi-column dataField="type"></dxi-column>
-      <dxi-column dataField="quantity"></dxi-column>
-    </dx-data-grid>
+      <dx-data-grid #ticksheetGridView [dataSource]="auditTrail" keyExpr="id" [columnAutoWidth]="true"
+        (onContentReady)="onContentReady($event)"
+        (onEditingStart)="onEditingStart($event)"
+        (onRowInserted)="onRowUpdating($event)"
+        (onRowUpdating)="onRowUpdating($event)"
+        (onRowClick)="rowClicked($event)"
+        (onEditorPreparing)="onEditorPreparing($event)">
+        <dxo-paging [enabled]="true"></dxo-paging>
+        <dxo-editing mode="row" [allowUpdating]="true" [allowDeleting]="false" [allowAdding]="false" [useIcons]="true">
+        </dxo-editing>
+
+        <!-- save/cancel buttons-->
+        <!-- <dxi-column name="command-editing" width="10"
+        [allowFiltering]="false"
+        [allowSorting]="false"
+        cellTemplate="cellTemplate"
+          cellTemplate="commandEditTemplate"
+          editCellTemplate="commandTemplate">
+          <div  *dxTemplate="let data of 'commandTemplate'">
+          </div>
+          <div  *dxTemplate="let data of 'commandEditTemplate'">
+            <div class="edit-controls">
+              <button class="btn btn-link" (click)="saveData()"><i class="fas fa-save"></i></button>
+              <button class="btn btn-link" (click)="cancelEdit()"><i class="fas fa-undo-alt"></i></button>
+            </div>
+          </div>
+        </dxi-column> -->
+
+
+        <dxi-column dataField="id" [visible]=false></dxi-column>
+        <dxi-column dataField="takeoffId" [visible]=false></dxi-column>
+
+
+        <dxi-column dataField="materialId"
+          caption="Mat"
+          [setCellValue]="setMaterialValue"
+          cellTemplate="systemsTemplate"
+          editCellTemplate="systemsEditTemplate">
+
+          <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
+            <i [ngStyle]="{'color': sys.data.systemColor}" class="{{sys.data.materialIcon}}"></i>
+          </div>
+
+
+          <div *dxTemplate="let sys of 'systemsEditTemplate'">
+            <dx-select-box [width]="150" [dataSource]="groupedSystems" [value]="sys.data.materialId" valueExpr="materialId" [grouped]="true"
+              displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field" (onValueChanged)="systemChanged($event, sys.data, sys.setValue)">
+
+              <!-- drop down button template (down arrow)-->
+              <!-- <div *dxTemplate="let data of 'dropDownButton'">
+                  <div class="dx-dropdowneditor-icon"></div>
+              </div> -->
+
+              <!-- edit mode primary field -->
+              <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
+                 <i *ngIf="data" [ngStyle]="{'color': data.color}" [ngClass]="data.icon"></i>&nbsp;<i class="fas fa-caret-down fa-lg"></i>
+                <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
+              </div>
+
+              <!-- group section header -->
+              <div *dxTemplate="let data of 'group'">
+               <label [ngStyle]="{'color': data.items[0].color}">{{data.key}}</label>
+              </div>
+
+              <!-- individual list item-->
+              <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
+                <i [ngStyle]="{'color': data.color}"  [ngClass]="[data.icon, 'fa-lg']" class="fa-lg" ></i>&nbsp;
+                <div style="display:inline-block">{{data.name}}</div>
+              </div>
+
+            </dx-select-box>
+          </div>
+
+
+        </dxi-column>
+        <dxi-column dataField="itemId" [setCellValue]="setItemValue" caption="Description">
+          <dxo-lookup [dataSource]="getFilteredItems" valueExpr="id" displayExpr="name">
+          </dxo-lookup>
+        </dxi-column>
+        <dxi-column dataField="sizeId" caption="Size">
+          <dxo-lookup [dataSource]="sizes" valueExpr="id" displayExpr="name">
+          </dxo-lookup>
+        </dxi-column>
+        <dxi-column dataField="quantity" caption="Qty/Len"
+          cellTemplate="quantityTemplate"
+          editCellTemplate="quantityEditTemplate">
+
+          <div *dxTemplate="let data of 'quantityTemplate'">
+              <label>{{data.data.quantity}}</label>&nbsp;
+
+                 <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-circle"></i>
+                 <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-minus"></i>
+           </div>
+
+          <div *dxTemplate="let data of 'quantityEditTemplate'">
+
+              <div class="input-group mb-3">
+                  <dx-text-box class="form-control" [value]="data.data.quantity" (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
+                  <div class="input-group-append">
+                      <button class="btn btn-outline-secondary" (click)="$event.stopPropagation(); startRun(data.data)">
+
+                          <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-circle"></i>
+                          <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-minus"></i>
+                      </button>
+                  </div>
+              </div>
+
+           </div>
+
+        </dxi-column>
+        <!-- <dxi-column
+        name="command-editing"
+        [allowFiltering]="false"
+        [allowSorting]="false"
+        cellTemplate="startRunTemplate">
+        <div *dxTemplate="let data of 'startRunTemplate'">
+           <button class="btn btn-link" (click)="startRun(data.data)">
+              <i class="fas fa-circle"></i>
+           </button>
+        </div>
+        </dxi-column> -->
+
+      </dx-data-grid>
     </div>
   </div>
 </div>

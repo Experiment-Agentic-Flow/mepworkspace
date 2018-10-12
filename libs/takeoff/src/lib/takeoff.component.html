@@ -71,17 +71,18 @@
         </div>
       </div>
 
-      <div *ngIf="showTicksheet" style="position: fixed; top: 34px;right: 330px;z-index: 10001;">
-        <button class="btn btn-default" (click)="toggleTicksheet()">
+      <div *ngIf="showTicksheet" style="position: fixed; top: 40px;right: 470px;z-index: 10001;">
+        <button class="btn btn-default shadow" style="background-color:#fff;" (click)="toggleTicksheet()">
           <i class="fas fa-caret-right"></i>
         </button>
       </div>
-      <div *ngIf="showTicksheet" class="card shadow" style="position: fixed;width:320px;top: 34px;right: 0;z-index: 10001;">
-          <mep-takeoff-ticksheet></mep-takeoff-ticksheet>
+      <div *ngIf="showTicksheet" class="card shadow" style="position: fixed;width:470px;top: 34px;right: 0;z-index: 10001;">
+          <mep-takeoff-ticksheet (takeoffTicksheetEvent)="onTicksheetEvent($event)">
+        </mep-takeoff-ticksheet>
       </div>
 
-      <div *ngIf="!showTicksheet" style="position: fixed;top: 34px;right: 0;z-index: 10001;">
-        <button class="btn btn-default" (click)="toggleTicksheet()">
+      <div *ngIf="!showTicksheet" style="position: fixed;top: 40px;right: 0;z-index: 10001;">
+        <button class="btn btn-default shadow" style="background-color:#fff;" (click)="toggleTicksheet()">
           <i class="fas fa-caret-left"></i> Tick sheet
         </button>
       </div>

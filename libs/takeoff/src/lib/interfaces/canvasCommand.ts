@@ -54,6 +54,7 @@ export enum COMMAND {
   changeZoom = 'changeZoom',
   changeMode = 'changeMode',
   changeTool = 'changeTool',
+  changeToolProperties = 'changeToolProperties',
   toggleMode = 'toggleMode',
   toggleAnnotations = 'toggleAnnotations',
   toggleShadows = 'toggleShadows',
