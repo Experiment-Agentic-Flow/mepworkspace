@@ -2,14 +2,8 @@
 // `ng build ---prod` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
-
-
 export const environment = {
-
-
-
   production: false,
-
 
   /*********************begin tpaas vars***********************/
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
@@ -29,15 +23,16 @@ export const environment = {
   //dev
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
-  takeoffURI: 'takeoffuri-goes-here',
-  toolsURI: 'toolsuri-goes-here',
-  settingsURI: 'settingsuri-goes-here',
-  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
-  conversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
 
   // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D',
   defaultLandingPage: 'estimates',
+
+  takeoffURI: 'https://dev-portal.mepdevelopment.com/takeoff',
+  toolsURI: 'toolsuri-goes-here',
+  settingsURI: 'settingsuri-goes-here',
+  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
+  drawingsURI: 'https://dev-portal.mepdevelopment.com',
 };
 
 /*
