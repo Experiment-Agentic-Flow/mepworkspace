@@ -52,6 +52,11 @@ export class CredentialService {
     return this.http.get<SessionToken>(this.env.authenicationURI + '/authentication/valid/token/' + authToken);
   }
 
+  public logout(uuid: string): Observable<boolean> {
+    return this.http.delete<boolean>(this.env.authenicationURI + '/authentication/' + uuid);
+  }
+
+
   // placeholder for requesting a license when license server is done.
   // todo verify parameters
   private requestLicense(tenant: string, userId: string, licenseKey: string) {
@@ -71,12 +76,6 @@ export class CredentialService {
     //     { headers: new HttpHeaders() }).catch(e => Observable.of({ failure: e }));;
   }
 
-  public logout() {
-
-    this.store.dispatch(new Logout());
-    //this.toastService.success('User is Logged Out');
-
-  }
 
   // getTpassList() {
   //   return this.tpassVars;
