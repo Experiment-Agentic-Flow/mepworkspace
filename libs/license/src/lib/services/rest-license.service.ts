@@ -14,9 +14,11 @@ import { LicenseConfig } from '../config/models/LicenseConfig';
 export class RestLicenseService {
   
 public honeycombsku: string;
+public defaultLandingPage: string;
 
   constructor(@Inject(LicenseConfigService) private env: LicenseConfig, private httpClient: HttpClient, private toastService: ToastService) {
     this.honeycombsku = this.env.honeycombProductSKU;
+    this.defaultLandingPage = this.env.defaultLandingPage;
   }
 
   getCustomers(): Observable<Customer[]> {

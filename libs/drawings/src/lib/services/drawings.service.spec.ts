@@ -1,14 +1,20 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { DrawingService } from './drawings.service';
+import { DrawingsService } from './drawings.service';
+import { DrawingsConfig } from '../config/drawings.config';
+import { HttpClient } from '@angular/common/http';
 
 describe('DrawingService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [DrawingService]
+      providers: [
+        DrawingsService,
+        { provide: HttpClient, useValue: {} },
+        { provide: DrawingsConfig, useValue: {} }
+      ]
     });
   });
 
-  it('should be created', inject([DrawingService], (service: DrawingService) => {
+  it('should be created', inject([DrawingsService], (service: DrawingsService) => {
     expect(service).toBeTruthy();
   }));
 });

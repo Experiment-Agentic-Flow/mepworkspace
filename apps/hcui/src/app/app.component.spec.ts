@@ -1,10 +1,15 @@
+
 import { TestBed, async } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AuthenticateModule, CredentialConfigService } from '@hcworkspace/authenticate';
+import { AuthenticateModule, CredentialConfigService, CredentialService } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
+<<<<<<< HEAD
+import { DxMenuModule } from 'node_modules/devextreme-angular';
+=======
 import { DxMenuModule } from 'devextreme-angular';
 import { CredentialService } from 'libs/authenticate/src/lib/services/credential.service';
+>>>>>>> 93121d9069d398d978ff21a32c53659bc1194bc9
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 describe('AppComponent', () => {
   beforeEach(async(() => {

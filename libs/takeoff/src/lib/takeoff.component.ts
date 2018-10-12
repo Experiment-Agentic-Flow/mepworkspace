@@ -35,6 +35,7 @@ export class TakeoffComponent implements OnInit {
   displayHoverPanel = false;
   TOOL_CATEGORY = TOOL_CATEGORY;
   showProperties = false;
+  showTicksheet = true;
 
   contextPosition = {
     position: 'absolute',
@@ -83,6 +84,11 @@ export class TakeoffComponent implements OnInit {
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
   }
 
+  toggleTicksheet() {
+    this.showTicksheet = !this.showTicksheet;
+  }
+
+
   onToolSelected(event: any) {
     this.activeToolId = event.id;
     this.activeCommand = event;
@@ -122,6 +128,7 @@ export class TakeoffComponent implements OnInit {
       }
     }
   }
+
 
   onInputRequired(event: any) {
 
@@ -174,7 +181,7 @@ export class TakeoffComponent implements OnInit {
 
   onScaleChangedEvent(event: any) {
     this.activeDrawing.scale = event;
-    let command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, event);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, event);
     this.activeCommand = command;
   }
 
