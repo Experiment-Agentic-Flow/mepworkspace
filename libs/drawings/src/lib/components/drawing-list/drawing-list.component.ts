@@ -1,7 +1,8 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { Observable } from 'rxjs';
 import { Drawing } from '../../+state/drawings.reducer';
 import { DrawingListViewModel } from './drawing-list.model';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -12,17 +13,18 @@ export class DrawingListComponent implements OnInit {
   
   constructor() {}
   
-  @Input() 
-  set data(data: Observable<Drawing[]>) {
+  get drawing() {
+    return [];
+  }
 
-    data.map(d => d
-        .map(x => new DrawingListViewModel(x)))
-        .subscribe(data => this._data = data);
+  @Input() 
+  set drawings(drawings: Drawing[]) {
+    this._drawings = drawings.map(x => new DrawingListViewModel(x));
   }
 
   ngOnInit() { }
 
-  private _data: DrawingListViewModel[];
+  private _drawings: DrawingListViewModel[];
 }
 
 

@@ -1,6 +1,6 @@
 import { DrawingListViewModel } from "./drawing-list.model";
 
-describe('DrawingListComponent', () => {
+describe('DrawingListViewModel', () => {
 
     it('should create', () => {
         let subject = new DrawingListViewModel(<any>{});
@@ -25,14 +25,14 @@ describe('DrawingListComponent', () => {
         let drawing = { scale: { name: 'drawing-name' } }
         let subject = new DrawingListViewModel(<any>drawing);
 
-        expect(subject.name).toEqual(drawing.scale.name)
+        expect(subject.scale).toEqual(drawing.scale.name)
     });
 
     it('should provide a appropriate scale name when a drawing has no scale', () => {
         let drawing = { scale: undefined }
         let subject = new DrawingListViewModel(<any>drawing);
 
-        expect(subject.scaleName).toEqual('No scale selected')
+        expect(subject.scale).toEqual('No scale selected')
     });
 
     it('should provide the drawing upload date when a drawing has a revision', () => {

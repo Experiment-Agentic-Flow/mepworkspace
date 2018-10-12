@@ -5,6 +5,6 @@
 </mep-file-upload>
 
 <p>
-  <mep-drawings-list [data]="drawings$" ></mep-drawings-list>
+  <mep-drawings-list [drawings]="drawings$ | async"></mep-drawings-list>
 </p>
 
