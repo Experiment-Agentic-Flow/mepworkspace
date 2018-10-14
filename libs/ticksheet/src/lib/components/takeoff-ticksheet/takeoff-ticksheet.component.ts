@@ -3,7 +3,8 @@ import {
   OnInit,
   Output,
   EventEmitter,
-  ViewChild
+  ViewChild,
+  HostListener
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import { DxDataGridComponent } from 'node_modules/devextreme-angular';
@@ -24,6 +25,7 @@ export class TakeoffTicksheetComponent implements OnInit {
   auditTrail: any;
   groupedSystems: any;
   filteredSizes: any;
+  isGridClicked = false;
   @ViewChild('ticksheetGridView') tickSheetDataGrid: DxDataGridComponent;
 
   constructor() {
@@ -188,19 +190,27 @@ export class TakeoffTicksheetComponent implements OnInit {
 
   ngOnInit() {}
 
+  @HostListener('document:click', ['$event'])
+  onCLick(event) {
+    if (!this.isGridClicked) {
+      this.saveData();
+    }
+    this.isGridClicked = false;
+  }
+
+  @HostListener('click')
+  clickInside() {
+    this.isGridClicked = true;
+  }
 
   onContentReady(e) {
-    let hasChanges = this.tickSheetDataGrid.instance.hasEditData();
+    const hasChanges = this.tickSheetDataGrid.instance.hasEditData();
     e.component.columnOption('command:edit', {
-
       visible: hasChanges
     });
   }
 
   onEditingStart(e) {
-
-
-
     e.component.columnOption('command:edit', {
       visibleIndex: -1,
       width: 70,

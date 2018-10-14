@@ -1,4 +1,4 @@
-<div id="contextDiv" class="card shadow" [ngStyle]="contextPosition" *ngIf="displayContext">
+<div id="contextDiv" class="card shadow" [ngStyle]="position" *ngIf="display">
   <div class="card-body" style="padding: .25rem;">
     <ng-container *ngTemplateOutlet="getActiveTemplate();context:innerCtx">
     </ng-container>
@@ -7,12 +7,12 @@
 
 
 <!--TODO MOVE THESE TEMPLATES INTO THEIR OWN FILES-->
-<ng-template #runActiveTemplate let-contextInfo="contextInfo">
+<ng-template #runActiveTemplate let-contextInfo="selection">
   <button class="btn btn-primary" (click)="endRun()">End Run</button>
   <button class="btn btn-primary" (click)="cancelRun()">Cancel Run</button>
   <button class="btn btn-primary" [hidden]="!supportsMulti" (click)="multiPageRun()">
     <i class="fa fa-link"></i>Multipage</button>
-  <div>{{contextInfo.runType}}</div>
+  <div>{{selection.runType}}</div>
   <input type="number" id="inputElevationChange" [(ngModel)]="elevation" />
   <button class="btn btn-default" (click)="setElevation(elevation)">Change Elevation</button>
 </ng-template>
@@ -32,9 +32,9 @@
   </div>
 </ng-template>
 
-<ng-template #takeoffSelectedTemplate let-contextInfo="contextInfo">
-  <div>Takeoff SELECTED: {{contextInfo.objects[0]}}</div>
-  <button class="btn btn-link" (click)="addToRun(contextInfo)" [hidden]="!supportsAddToRun || linkPending">
+<ng-template #takeoffSelectedTemplate let-contextInfo="selection">
+  <div>Takeoff SELECTED: {{selection.objects[0]}}</div>
+  <button class="btn btn-link" (click)="addToRun(selection)" [hidden]="!supportsAddToRun || linkPending">
     Add to run
     <!-- <img id="addToRunClick" src="/img/icon-add-to-run.svg" /> -->
   </button>
