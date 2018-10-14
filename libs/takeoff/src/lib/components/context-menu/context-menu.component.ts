@@ -22,17 +22,12 @@ import {
   styleUrls: ['./context-menu.component.css']
 })
 export class ContextMenuComponent implements OnInit, OnChanges {
-  @Input()
-  contextPosition: any;
-  @Input()
-  displayContext: boolean;
-  @Input()
-  contextInfo: any;
-  @Input()
-  tools: any;
+  @Input() position: any;
+  @Input() display: boolean;
+  @Input() selection: any;
+  @Input() tools: any;
 
-  @Output()
-  contextMenuEvent = new EventEmitter<any>();
+  @Output() contextMenuEvent = new EventEmitter<any>();
 
   @ViewChild('runActiveTemplate')
   runActiveTemplate: TemplateRef<any>;
@@ -52,14 +47,14 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   innerCtx = {};
 
   ngOnInit() {
-    if (this.contextInfo) {
-      this.readContext(this.contextInfo, this.tools);
+    if (this.selection) {
+      this.readContext(this.selection, this.tools);
     }
   }
 
   ngOnChanges() {
-    if (this.contextInfo) {
-      this.readContext(this.contextInfo, this.tools);
+    if (this.selection) {
+      this.readContext(this.selection, this.tools);
     }
   }
 
@@ -97,7 +92,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
 
   activateTool(tool, $event) {
     this.contextMenuEvent.emit(tool);
-    this.displayContext = false;
+    this.display = false;
   }
 
   addToRun(contextInfo) {
@@ -127,7 +122,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
         takeoff: true
       };
       this.contextMenuEvent.emit(tool);
-      this.displayContext = false;
+      this.display = false;
     }
   }
 
@@ -152,7 +147,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
     };
 
     this.contextMenuEvent.emit(event);
-    this.displayContext = false;
+    this.display = false;
   }
 
   cancelRun() {
@@ -168,7 +163,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
       order: 0
     };
     this.contextMenuEvent.emit(event);
-    this.displayContext = false;
+    this.display = false;
   }
 
   setElevation(elevation) {
@@ -184,7 +179,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
       order: 0
     };
     this.contextMenuEvent.emit(event);
-    this.displayContext = false;
+    this.display = false;
   }
 
   multiPageRun() {
@@ -208,7 +203,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
     };
 
     this.contextMenuEvent.emit(event);
-    this.displayContext = false;
+    this.display = false;
   }
 
   checkForMultipageLinks(objects) {
