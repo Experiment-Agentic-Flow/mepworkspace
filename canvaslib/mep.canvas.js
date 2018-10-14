@@ -29332,7 +29332,8 @@ var MEPCanvas = (function(self) {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
       skipOffscreen: true,
-      objectCaching: true
+      objectCaching: true,
+      defaultCursor: 'grab'
     });
 
     if (options.viewport) setViewport(options.viewport);
@@ -29522,12 +29523,16 @@ var MEPCanvas = (function(self) {
 
     self.keys.manager.removeWatchHandler();
     self.tool = tool;
-    if (tool.name === "connectedLine" || tool.name === "pointGroup" || tool.name === "linkedView") self.runInProgress = true;
+    if (tool.name === "connectedLine" || tool.name === "pointGroup" || tool.name === "linkedView") {
+      self.runInProgress = true;
+    } 
     if (tool !== "") {
       self.canvas.isDrawingMode = false;
+      self.canvas.defaultCursor = "crosshair";
       self.runInProgress = true;
       disableAll();
     } else {
+      self.canvas.defaultCursor = "grab";
       self.runInProgress = false;
       enableAll();
     }
@@ -32411,6 +32416,7 @@ var MEPCanvas = (function (self) {
                 selectMode: false,
                 groupMode: true
             };
+            self.canvas.defaultCursor = 'grab';
             self.runInProgress = false;
             
             if (self.canvas.isDrawingMode === true) {
@@ -33550,6 +33556,8 @@ var MEPCanvas = (function (self) {
             function (event) {
                 if (!isPatternSearch() && (!self.hasTarget || event.e.which === 2)) {
                     mouseDown = true;
+                  //  self.canvas.defaultCursor = 'grabbing';
+                //    self.canvas.requestRenderAll();
                 }
             });
 
@@ -33557,6 +33565,7 @@ var MEPCanvas = (function (self) {
             function (event) {
 
                 if (!self.runInProgress && mouseDown) {
+                    self.canvas.setCursor('grabbing');
                     var delta = new fabric.Point(event.e.movementX, event.e.movementY);
                     self.canvas.relativePan(delta);
                     self.canvas.requestRenderAll();
@@ -33568,6 +33577,8 @@ var MEPCanvas = (function (self) {
              //   if (!self.hasTarget || event.e.which === 2) {
 
                     mouseDown = false;
+                  //  self.canvas.defaultCursor = 'grab';
+                  //  self.canvas.requestRenderAll();
              //   }
 
             });
