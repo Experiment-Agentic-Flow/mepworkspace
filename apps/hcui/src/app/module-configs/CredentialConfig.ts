@@ -8,7 +8,6 @@ export const credentialConfig : CredentialConfig = {
     clientIdQ: environment.clientIdQ,
     consumerKey: environment.consumerKey,
     authenicationURI: environment.authenicationURI,
-    licenseURI: environment.licenseURI,
     productId: environment.productId,
-    honeycombProductSKU: environment.honeycombProductSKU
+    logoutUrl: environment.logoutUrl,
 }
