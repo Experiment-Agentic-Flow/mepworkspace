@@ -16,6 +16,7 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 export class CustomersComponent implements OnInit, OnDestroy {
 
   private alive = true;
+  private selectedCustomerId : string;
   private honeycombProductSKU = this.restLicenseService.honeycombsku;
   private defaultLandingPage = this.restLicenseService.defaultLandingPage;
 
@@ -77,6 +78,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
   private onCustomerSelected() {
     this.customerService.selectedCustomer$.pipe(takeWhile(() => this.alive)).subscribe(selected => {
       if (selected !== undefined) {
+        this.selectedCustomerId = selected.id;
         this.entitlementService.loadAll();
       }
     });
@@ -100,7 +102,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
   private onEntitlementSelected() {
     this.entitlementService.selectedEntitlement$.pipe().subscribe(selected => {
       if (selected !== undefined) {
-        this.licenseService.loadSingle();
+        this.licenseService.loadSingle(this.selectedCustomerId, selected.sku);
       }
     });
   }
