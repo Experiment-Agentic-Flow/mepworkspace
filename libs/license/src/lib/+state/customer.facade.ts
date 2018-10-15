@@ -45,6 +45,4 @@ export class CustomerFacade {
   selectCustomer(customer: string) {
     this.store.dispatch(new CustomerSelected(customer));
   }
-
-  
 }

@@ -6,6 +6,7 @@ import { DrawingsConfig } from '../../config/drawings.config';
 import { AuthState } from '@hcworkspace/authenticate';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../+state/drawings.reducer';
+import { ConvertDrawing } from '../../+state/drawings.actions';
 
 @Component({
   selector: 'hcworkspace-drawing',
@@ -17,7 +18,7 @@ export class DrawingComponent implements OnInit {
   headers$: Observable<{ Authorization: string }>;
   drawings$: Observable<Drawing[]>;
 
-  constructor(config: DrawingsConfig, store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
+  constructor(config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
     this.uploadUrl = `${config.drawingsURI}/conversion/convert/upload`;
     this.drawings$ = drawingsFacade.allDrawings$;
 
@@ -27,7 +28,7 @@ export class DrawingComponent implements OnInit {
   }
 
   fileUploadComplete(response) {
-    console.log(response);  
+    this.store.dispatch(new ConvertDrawing('abc'));
   }
 
   ngOnInit() {
