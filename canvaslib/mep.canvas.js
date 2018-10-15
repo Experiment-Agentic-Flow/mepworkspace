@@ -32041,12 +32041,14 @@ var MEPCanvas = (function (self) {
             }
 
             if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
-                self.notifyActionPreventedCallBack('User Account does not have permissions to delete another users takeoff');
+                self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'User Account does not have permissions to delete another users takeoff.'} });
+                //self.notifyActionPreventedCallBack('User Account does not have permissions to delete another users takeoff');
                 return false;
             }
             if (removeGroup) {
                 if (object.takeoffId) {
-                    self.notifyActionPreventedCallBack('Takeoff is linked to estimating and cannot be deleted. Please unlink it first.');
+                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'Takeoff is linked to estimating and cannot be deleted. Please unlink it first.'} });
+                   // self.notifyActionPreventedCallBack('Takeoff is linked to estimating and cannot be deleted. Please unlink it first.');
                     return false;
                 }
             }
@@ -32086,7 +32088,8 @@ var MEPCanvas = (function (self) {
 
 
                 if (object.multiDrawingLink) {
-                    self.notifyActionPreventedCallBack('You cannot delete a linked point to a run on another drawing.');
+                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete a linked point to a run on another drawing.'} });
+                  //  self.notifyActionPreventedCallBack('You cannot delete a linked point to a run on another drawing.');
                     return false;
                 }
 
@@ -32094,13 +32097,15 @@ var MEPCanvas = (function (self) {
                 var connectedObjects = self.utils.getObjectGroup(object.groupId);
 
                 if (!connectedObjects || connectedObjects[0] === undefined) {
-                    self.notifyActionPreventedCallBack('An error occured while deleting a point. Please try again shortly.');
+                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'An error occured while deleting a point. Please try again shortly.'} });
+                    //self.notifyActionPreventedCallBack('An error occured while deleting a point. Please try again shortly.');
                     return false;
                 }
 
                 //last object in a group can't be deleted
                 if (object.takeoffId && connectedObjects.length <= 1 && (connectedObjects[0].groupType === 'pointGroup' || connectedObjects[0].groupType === 'searchResults')) {
-                    self.notifyActionPreventedCallBack('You cannot delete the last point on a count linked to estimating.');
+                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete the last point on a count linked to estimating.'} });
+                    //self.notifyActionPreventedCallBack('You cannot delete the last point on a count linked to estimating.');
                     return false;
                 }
 
@@ -32109,13 +32114,15 @@ var MEPCanvas = (function (self) {
                 if (object.line1Id || object.line2Id) {
 
                     if (!isDisconnectedGroupValid(object)) {
-                        self.notifyActionPreventedCallBack('You cannot delete a disconnected segment, press Shift+DEL to delete the whole object.');
+                        self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete a disconnected segment, press Shift+DEL to delete the whole object.'} });
+                       // self.notifyActionPreventedCallBack('You cannot delete a disconnected segment, press Shift+DEL to delete the whole object.');
                         return false;
                     }
 
                     //if we're down to 2 points in a connected line, they can't delete any more points.
                     if (connectedObjects.length <= 3 && connectedObjects[0].groupType === 'connectedLine') {
-                        self.notifyActionPreventedCallBack('You cannot delete any more individual points, press Shift+DEL to delete the whole object.');
+                        self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete any more individual points, press Shift+DEL to delete the whole object.'} });
+                        //self.notifyActionPreventedCallBack('You cannot delete any more individual points, press Shift+DEL to delete the whole object.');
                         return false;
                     }
 
