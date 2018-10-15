@@ -10,7 +10,8 @@ clientIdQ: '&client_id=',
 //product used for call into authentication
 //tpaas registerd honeycomb for local
 consumerKey: 'rw0f6OqywRENHawlh49Ho9Ndj8ca',
-consumerSecret: 'nzKenFgc7XL2SA5QkJbFMD81t44a',
+productId: '',
+logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin',
 /*********************end tpaas vars***********************/
 
 
