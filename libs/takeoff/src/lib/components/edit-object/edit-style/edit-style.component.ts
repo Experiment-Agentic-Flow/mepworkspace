@@ -1,4 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges } from '@angular/core';
+import { StyleProperties } from '../../../interfaces/canvasObjects';
 
 @Component({
   selector: 'mep-edit-style',
@@ -6,10 +7,10 @@ import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges } 
   styleUrls: ['./edit-style.component.css']
 })
 export class EditStyleComponent implements OnInit, OnDestroy, OnChanges {
-  @Input() styleProperties;
+  @Input() styleProperties: StyleProperties;
   @Input() styles;
   @Input() layers;
-  @Output() styleChanged = new EventEmitter<any>();
+  @Output() styleChanged = new EventEmitter<StyleProperties>();
   editStyle = false;
 
   constructor() {}

@@ -1,6 +1,6 @@
 import {Component, OnInit, Input, OnChanges, Output, EventEmitter} from '@angular/core';
 import { TakeoffService } from '../../services/takeoff.service';
-import { CanvasObject } from '../../interfaces/canvasObjects';
+import { CanvasObject, StyleProperties, TakeoffProperties, TextProperties } from '../../interfaces/canvasObjects';
 import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '../../interfaces/canvasCommand';
 import { ToolsService } from '../../services/tools.service';
 
@@ -17,9 +17,9 @@ export class EditObjectComponent implements OnInit, OnChanges {
 
   @Output() propertiesChangedEvent = new EventEmitter<any>();
   updating = false;
-  styleProperties: any;
-  takeoffProperties: any;
-  textProperties: any;
+  styleProperties: StyleProperties;
+  takeoffProperties: TakeoffProperties;
+  textProperties: TextProperties;
   showStyleEditor = false;
   showTextEditor = false;
   showTakeoffEditor = false;
@@ -71,8 +71,10 @@ export class EditObjectComponent implements OnInit, OnChanges {
     }
   }
 
-  readStyleProperties(object: CanvasObject) {
+  readStyleProperties(object: CanvasObject): StyleProperties {
     return {
+      groupId: object.groupId,
+      objectId: object.id,
       layerId: object.layerId,
       styleId: object.styleId === null ? '' : object.styleId,
       baseStroke: object.baseStroke,
@@ -84,9 +86,11 @@ export class EditObjectComponent implements OnInit, OnChanges {
     };
   }
 
-  readTakeoffProperties(object: CanvasObject) {
+  readTakeoffProperties(object: CanvasObject): TakeoffProperties {
     return {
       targetId: object.id,
+      objectId: object.id,
+      groupId: object.groupId,
       takeoffId: object.takeoffId,
       takeoffItem: object.takeoffItem === undefined ? {id: '', name: 'none'} : object.takeoffItem,
       counted: object.counted,
@@ -97,38 +101,28 @@ export class EditObjectComponent implements OnInit, OnChanges {
     };
   }
 
-  readTextProperties(object: CanvasObject) {
+  readTextProperties(object: CanvasObject): TextProperties {
     return {
+      objectId: object.id,
+      groupId: object.groupId,
       text: object.text,
       fontSize: object.fontSize,
       fontFamily: object.fontFamily
     };
   }
 
-  onStyleChanged(styleProperties) {
-    styleProperties.groupId = this.selection.targetObject.groupId;
-    styleProperties.objectId = this.selection.targetObject.id;
-
+  onStyleChanged(styleProperties: StyleProperties) {
     const styleChangeCommand = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, styleProperties);
-
     this.propertiesChangedEvent.emit(styleChangeCommand);
   }
 
-  onTextChanged(textProperties) {
-    textProperties.groupId = this.selection.targetObject.groupId;
-    textProperties.objectId = this.selection.targetObject.id;
-
+  onTextChanged(textProperties: TextProperties) {
     const textChangeCommand = this.toolsService.buildSimpleCommand(COMMAND.updateObjectText, textProperties);
-
     this.propertiesChangedEvent.emit(textChangeCommand);
   }
 
-  onTakeoffChanged(takeoffProperties) {
-    takeoffProperties.groupId = this.selection.targetObject.groupId;
-    takeoffProperties.objectId = this.selection.targetObject.id;
-
+  onTakeoffChanged(takeoffProperties: TakeoffProperties) {
     const takeoffChangeCommand = this.toolsService.buildSimpleCommand(COMMAND.updateObjectTakeoff, takeoffProperties);
-
     this.propertiesChangedEvent.emit(takeoffChangeCommand);
   }
 }

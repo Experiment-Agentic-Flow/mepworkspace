@@ -11,7 +11,7 @@ export class ToolbarComponent implements OnInit, OnChanges {
   @Input() filter: TOOL_CATEGORY = null;
   @Input() orientation: string;
   @Input() activeToolId: string;
-  @Output() toolSelectedEvent = new EventEmitter<any>();
+  @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
   activeTool: CanvasCommand = null;
   localActiveToolId = null;
   orientationClass = 'btn-group';
