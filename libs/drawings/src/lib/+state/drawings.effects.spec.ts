@@ -11,8 +11,9 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
 
 import { DrawingsEffects } from './drawings.effects';
-import { LoadDrawings, DrawingsLoaded } from './drawings.actions';
+import { LoadDrawings, DrawingsLoaded, ConvertDrawing, DrawingLoaded } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
+import { Drawing } from './drawings.reducer';
 
 describe('DrawingsEffects', () => {
   let actions: Observable<any>;
@@ -45,4 +46,14 @@ describe('DrawingsEffects', () => {
       );
     });
   });
+
+  // describe('convertDrawing$', () => {
+  //   it('should work', () => {
+  //     actions = hot('-a-|', { a: new ConvertDrawing('drawing-id-asdkfdshnf') });
+
+  //     expect(effects.convertDrawing$).toBeObservable(
+  //       hot('-a-|', { a: new DrawingLoaded(<Drawing>{}) })
+  //     );
+  //   });
+  // });
 });
