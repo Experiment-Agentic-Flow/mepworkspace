@@ -96,5 +96,6 @@ export enum CANVAS_CALLBACK {
   displayTooltipCallBack = 'displayTooltipCallBack',
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
   linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
-  linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced'
+  linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced',
+  notifyActionPreventedCallBack = 'notifyActionPreventedCallBack'
 }
