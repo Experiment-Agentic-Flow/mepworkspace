@@ -8,7 +8,6 @@ import { StoreModule } from '@ngrx/store';
 import { DevExtremeModule } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { CredentialService } from './services/credential.service';
-import { CookieService } from 'ngx-cookie-service';
 import { CredentialConfig } from './config/models/CredentialConfig';
 import { CredentialConfigService } from './config/services/credential-config.service';
 import { authreducer } from './+ngstate/reducers/auth.reducer';
@@ -32,7 +31,6 @@ export const authenticateRoutes: Route[] = [];
     useClass: HttpinterceptService,
     multi: true
   },
-  CookieService
 ],
 })
 export class AuthenticateModule {

@@ -63,6 +63,9 @@ export class CustomersComponent implements OnInit, OnDestroy {
         if (isLoaded && count < 2) {
           this.selectSingleCustomer();
         }
+        if (isLoaded && count === 0) {
+          this.toastService.error('User not associated with a customer');
+        }
       });
   }
 
