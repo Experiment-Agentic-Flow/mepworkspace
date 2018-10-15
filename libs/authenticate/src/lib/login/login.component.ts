@@ -1,7 +1,6 @@
 import { CredentialService } from './../services/credential.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { Product } from '../model/credentials.model'
 import { Store } from '@ngrx/store';
 import { SetToken } from '../+ngstate/actions/actions';
 import { AuthState } from '../+ngstate/reducers/auth.reducer';
@@ -46,7 +45,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     const redirectUrl = this.credentialService.redirectUrl;
     const clientIdQ = this.credentialService.clientIdQ;
     const clientId = this.credentialService.consumerKey;
-    const consumerSecret = this.credentialService.consumerSecret;
+    const productId = this.credentialService.productId;
 
     if (!this.isUserAuthenticated()) {
 
@@ -56,13 +55,8 @@ export class LoginComponent implements OnInit, OnDestroy {
         window.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
       }
       else {
-        const product = new Product();
 
-        product.consumerKey = clientId;
-        product.consumerSecret = consumerSecret;
-        product.redirectUrl = redirectUrl;
-
-        this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
+        this.credentialService.loginAuthViaTpass(code, productId).subscribe(tpaasdata => {
           if (tpaasdata) {
             this.store.dispatch(new SetToken(tpaasdata));
             this.router.navigate(['']);

@@ -17,7 +17,7 @@ public honeycombsku: string;
 public defaultLandingPage: string;
 
   constructor(@Inject(LicenseConfigService) private env: LicenseConfig, private httpClient: HttpClient, private toastService: ToastService) {
-    this.honeycombsku = this.env.honeycombProductSKU;
+    this.honeycombsku = this.env.productSKU;
     this.defaultLandingPage = this.env.defaultLandingPage;
   }
 
