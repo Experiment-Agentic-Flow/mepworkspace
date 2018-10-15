@@ -168,6 +168,9 @@ export class TakeoffComponent implements OnInit {
       case CANVAS_CALLBACK.linkedViewSecondaryPointPlaced:
         this.handleLinkedViewSecondary(event);
         break;
+      case CANVAS_CALLBACK.notifyActionPreventedCallBack:
+        notify(event.data.message, 'error', 2000);
+        break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
         break;
