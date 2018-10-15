@@ -5,9 +5,8 @@ export interface CredentialConfig {
     clientIdQ: string;
     consumerKey: string;
     productId: string;
-    // consumerSecret: string;
+    logoutUrl: string;
 
     authenicationURI: string;
-    licenseURI: string;
-    honeycombProductSKU: string;
+    // licenseURI: string;
 }

@@ -3,12 +3,9 @@ import { ToastService } from '@hcworkspace/toast'
 import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Store } from '@ngrx/store';
 import { map, catchError } from 'rxjs/operators';
 import { CredentialConfigService } from '../config/services/credential-config.service';
 import { SessionToken } from '../model/sessionToken.model';
-import { AuthState } from '../+ngstate/reducers/auth.reducer';
-import { Logout } from '../+ngstate/actions/actions';
 
 @Injectable()
 export class CredentialService {
@@ -16,21 +13,20 @@ export class CredentialService {
   public redirectUrl: string;
   public clientIdQ: string;
   public consumerKey: string;
-  public honeycombProductSKU: string;
   public productId: string;
+  public logoutUrl: string;
 
   constructor(
     @Inject(CredentialConfigService) private env: CredentialConfig,
     private http: HttpClient,
-    private toastService: ToastService,
-    private store: Store<{auth: AuthState} >) {
+    private toastService: ToastService ) {
 
       this.tpassUrl = env.tpassUrl;
       this.redirectUrl = env.redirectUrl;
       this.clientIdQ = env.clientIdQ;
       this.consumerKey = env.consumerKey;
-      this.honeycombProductSKU = env.honeycombProductSKU;
       this.productId = env.productId;
+      this.logoutUrl = env.logoutUrl;
   }
 
   public loginAuthViaTpass(code: string, product: string): any {
