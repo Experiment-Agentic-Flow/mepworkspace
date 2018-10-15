@@ -32,7 +32,7 @@ export interface CanvasObject {
   skewX?: number;
   skewY?: number;
   text?: string;
-  fontSize?: string;
+  fontSize?: number;
   fontFamily?: string;
   drawingId?: string;
   jobId?: string;
@@ -98,4 +98,36 @@ export enum CANVAS_OBJECT_GROUP_TYPE {
   stickyNote = 'stickyNote'
 }
 
+export interface StyleProperties {
+  groupId: string,
+  objectId: string,
+  layerId: string,
+  styleId: string,
+  baseStroke: string,
+  baseVertexStroke: string,
+  baseFill: string,
+  baseStrokeDashArray?: Array<number>,
+  strokeWidth: number,
+  radius: number
+}
 
+export interface TakeoffProperties {
+  targetId: string,
+  objectId: string,
+  groupId: string,
+  takeoffId: string,
+  takeoffItem: any,
+  counted: boolean,
+  adder: number,
+  elevation: number,
+  length: number,
+  isIsometric: boolean
+}
+
+export interface TextProperties {
+  objectId: string,
+  groupId: string,
+  text: string
+  fontSize: number,
+  fontFamily: string
+}

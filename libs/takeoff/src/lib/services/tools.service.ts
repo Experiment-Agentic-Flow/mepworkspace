@@ -51,8 +51,8 @@ export class ToolsService {
   }
 
 
-  getAllTools(): Observable<any> {
-    return this.httpClient.get(this.env.toolsURI).pipe(
+  getAllTools(): Observable<CanvasCommand[]> {
+    return this.httpClient.get<CanvasCommand[]>(this.env.toolsURI).pipe(
       catchError(this.handleError('getAllTools', []))
     );
   }
