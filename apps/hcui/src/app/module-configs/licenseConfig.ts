@@ -9,7 +9,7 @@ export const licenseConfig: LicenseConfig = {
     consumerKey: environment.consumerKey,
     authenicationURI: environment.authenicationURI,
     licenseURI: environment.licenseURI,
-    honeycombProductSKU: environment.honeycombProductSKU,
+    productSKU: environment.honeycombProductSKU,
     defaultLandingPage: environment.defaultLandingPage,
   }
   
