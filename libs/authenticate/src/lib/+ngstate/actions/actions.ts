@@ -2,34 +2,26 @@ import { Action } from '@ngrx/store';
 import { SessionToken } from '../../model/sessionToken.model';
 
 export enum AuthActionTypes {
-    
-    Logout = '[Auth] Logout',
-    SetToken = '[Auth] SetToken',
-    // LogoutConfirmation = '[Auth] Logout Confirmation',
-    // LogoutConfirmationDismiss = '[Auth] Logout Confirmation Dismiss',
-  }
-
-  export class SetToken implements Action {
-  readonly type = AuthActionTypes.SetToken;
-
-  constructor(public payload: SessionToken) {}
+  LOG_OUT = '[Auth] Logout',
+  SetToken = '[Auth] SetToken',
+  CLEAR_TOKEN = '[Auth] ClearToken'
 }
 
-  export class Logout implements Action {
-    readonly type = AuthActionTypes.Logout;
-  }
-  
-  // export class LogoutConfirmation implements Action {
-  //   readonly type = AuthActionTypes.LogoutConfirmation;
-  // }
-  
-  // export class LogoutConfirmationDismiss implements Action {
-  //   readonly type = AuthActionTypes.LogoutConfirmationDismiss;
-  // }
-  
-  export type AuthActionsUnion =
-    | Logout
-    | SetToken;
-    // | LogoutConfirmation
-    // | LogoutConfirmationDismiss;
-  
+export class SetToken implements Action {
+  readonly type = AuthActionTypes.SetToken;
+  constructor(public payload: SessionToken) { }
+}
+
+export class ClearToken implements Action {
+  readonly type = AuthActionTypes.CLEAR_TOKEN;
+}
+
+export class Logout implements Action {
+  readonly type = AuthActionTypes.LOG_OUT;
+  constructor(public payload: string) { }
+}
+
+export type AuthActionsUnion =
+  | Logout
+  | ClearToken
+  | SetToken;
