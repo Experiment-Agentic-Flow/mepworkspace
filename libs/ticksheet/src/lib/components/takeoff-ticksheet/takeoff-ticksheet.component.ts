@@ -198,15 +198,16 @@ export class TakeoffTicksheetComponent implements OnInit {
     this.isGridClicked = false;
   }
 
-  @HostListener('click')
-  clickInside() {
+  @HostListener('click', ["$event"])
+  clickInside(event) {
     this.isGridClicked = true;
+    event.stopPropagation();
   }
 
   onContentReady(e) {
     const hasChanges = this.tickSheetDataGrid.instance.hasEditData();
     e.component.columnOption('command:edit', {
-      visible: hasChanges
+      visible: false
     });
   }
 
@@ -214,7 +215,7 @@ export class TakeoffTicksheetComponent implements OnInit {
     e.component.columnOption('command:edit', {
       visibleIndex: -1,
       width: 70,
-      visible: true
+      visible: false
     });
   }
 
