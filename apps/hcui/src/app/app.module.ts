@@ -1,6 +1,3 @@
-
-
- 
 import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -28,6 +25,7 @@ import { TakeoffModule } from '@hcworkspace/takeoff';
 import { takeoffConfig } from './module-configs/takeoffConfig';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { SettingsModule } from  '@hcworkspace/settings';
+import { MaterialModule } from '@hcworkspace/material';
 import { metaReducers, reducers } from './reducers/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 
@@ -61,6 +59,7 @@ import { EffectsModule } from '@ngrx/effects';
     DrawingsModule,
     AccountModule,
     SettingsModule,
+    MaterialModule,
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,
     StoreModule.forRoot (reducers, {metaReducers} ),

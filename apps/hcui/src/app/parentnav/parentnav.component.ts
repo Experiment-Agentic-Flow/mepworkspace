@@ -34,7 +34,8 @@ export class ParentnavComponent implements OnInit {
     this.menuData = [
       { text: "Estimate", link: "/estimates" },
       { text: "Drawing", link: "/drawings"  },
-      { text: "Settings", link: "/settings"  },
+      //{ text: "Settings", link: "/settings"  },
+      { text: "Material", link: "/material"  },
       { text: "Takeoff", link: "/takeoff"  },
       { text: "Item", link: "/presentation" },
       { text: "Account", link: "/account"  },
