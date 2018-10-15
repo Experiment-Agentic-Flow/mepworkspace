@@ -51,6 +51,9 @@
       ],
       "@hcworkspace/ticksheet": [
         "libs/ticksheet/src/index.ts"
+      ],
+      "@hcworkspace/material": [
+        "libs/material/src/index.ts"
       ]
     }
   },
