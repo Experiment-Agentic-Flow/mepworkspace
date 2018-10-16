@@ -6,7 +6,6 @@ import { DrawingsConfig } from '../../config/drawings.config';
 import { AuthState } from '@hcworkspace/authenticate';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../+state/drawings.reducer';
-import { EstimatesFacade } from '@hcworkspace/estimates';
 
 @Component({
   selector: 'hcworkspace-drawing',
