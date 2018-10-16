@@ -10,7 +10,7 @@ import { RestSystemService } from '../../services/rest-system.service';
 export class SystemhostComponent implements OnInit {
   //newSystemAddVisible: boolean;
   systemMaterialList: Array<SystemMaterial>;
-  //public isEdit = true;
+  public isEdit = true;
 
   constructor(private restSystemService: RestSystemService) {
     this.systemMaterialList = new Array<SystemMaterial>();
