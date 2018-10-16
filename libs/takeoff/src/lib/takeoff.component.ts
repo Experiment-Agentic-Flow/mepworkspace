@@ -120,7 +120,7 @@ export class TakeoffComponent implements OnInit {
         case 'delete':
           this.saved = 'Object deleted.';
           notify('Object deleted event.', 'info', 1000);
-          let deleteIds = event.data.objects.map(a => a.id);
+          const deleteIds = event.data.objects.map(a => a.id);
           //this.takeoffService.deleteAllTakeoffByIds(this.activeDrawing.id, deleteIds);
           break;
         default:
@@ -168,6 +168,9 @@ export class TakeoffComponent implements OnInit {
       case CANVAS_CALLBACK.linkedViewSecondaryPointPlaced:
         this.handleLinkedViewSecondary(event);
         break;
+      case CANVAS_CALLBACK.notifyActionPreventedCallBack:
+        notify(event.data.message, 'error', 2000);
+        break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
         break;
@@ -196,14 +199,46 @@ export class TakeoffComponent implements OnInit {
     }
   }
 
+
+  onTicksheetEvent(event: any) {
+
+    //start new run with the selected type and colors
+    const styleArgs = this.createToolStyleArgs(event);
+    const toolArgs = this.createNewTakeoffArgs(event, styleArgs);
+    const toolCommand = this.toolsService.buildSimpleCommand(COMMAND.changeTool, toolArgs);
+    this.activeCommand = toolCommand;
+
+  }
+
+  private createNewTakeoffArgs(event, style) {
+    const args = {
+            takeoffId: event.takeoffId ? event.takeoffId : this.toolsService.newGuid(),
+            name: event.type === 'count' ? 'pointGroup' : 'connectedLine',
+            isAddition: event.annotationGroupId ?  true : false,
+            takeoffItem: {itemId: event.itemId, itemName: event.itemName },
+            hoverCursor: 'default',
+            style: style
+    }
+    return args;
+  }
+
+  private createToolStyleArgs(event) {
+    const args = {
+      fill: event.systemColor,
+      stroke: event.systemColor,
+      vertexStroke: event.systemColor
+    }
+    return args;
+  }
+
   private handleToolChanged(event) {
     this.activeToolId = event.data.activeToolId;
   }
 
   private handleContinueRun(event){
     if (event.data && event.data.runInfo){
-      let args = this.createContinueRunArgs(event.data.runInfo);
-      let command = this.toolsService.buildSingleUseCommand(COMMAND.changeTool, args, {displayName: 'Continue Run', cssIcon: 'fa fa-link'})
+      const args = this.createContinueRunArgs(event.data.runInfo);
+      const command = this.toolsService.buildSingleUseCommand(COMMAND.changeTool, args, {displayName: 'Continue Run', cssIcon: 'fa fa-link'})
       this.tools.push(command);
       this.tools = [].concat(this.tools); // force angular change detection by changing array reference
       notify('Continue Run Started', 'info', 1000);
@@ -211,7 +246,7 @@ export class TakeoffComponent implements OnInit {
   }
 
   private createContinueRunArgs(data) {
-    let args = {
+    const args = {
       name: data.groupType,
       groupId: data.groupId,
       takeoffId: data.takeoffId,
@@ -225,8 +260,8 @@ export class TakeoffComponent implements OnInit {
 
   private handleLinkedViewInitial(event){
     if (event.data && event.data.point){
-      let args = this.createLinkedViewArgs(event.data);
-      let command = this.toolsService.buildSingleUseCommand(COMMAND.changeTool, args, {displayName: 'Linked View', cssIcon: 'fa fa-link'})
+      const args = this.createLinkedViewArgs(event.data);
+      const command = this.toolsService.buildSingleUseCommand(COMMAND.changeTool, args, {displayName: 'Linked View', cssIcon: 'fa fa-link'})
       this.tools.push(command);
       this.tools = [].concat(this.tools); // force angular change detection by changing array reference
       notify('Linked View Started', 'info', 1000);
@@ -234,7 +269,7 @@ export class TakeoffComponent implements OnInit {
   }
 
   private createLinkedViewArgs(data) {
-    let args = {
+    const args = {
       name: 'linkedView',
       groupId: '',
       isAddition: false,

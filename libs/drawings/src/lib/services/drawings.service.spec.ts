@@ -138,7 +138,7 @@ describe('DrawingService', () => {
       expect(req.request.method).toBe('POST');
     }));
 
-    it('should make a post requests to the query/job endpoint until an empty data array is recieved', inject([DrawingsService], (service: DrawingsService) => {
+    it('should make a post requests to the query/job endpoint until an empty data array is recieved', inject([DrawingsService], async((service: DrawingsService) => {
       service.convertDrawing('drawing-id-aaa', 'filename.pdf')
         .subscribe();
 
@@ -150,9 +150,9 @@ describe('DrawingService', () => {
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([]);
       httpTestingController.expectNone('http://drawings.com/conversion/convert/query/job');
-    }));
+    })));
 
-    it('should return an observable that emits once when job is complete', inject([DrawingsService], (service: DrawingsService) => {
+    it('should return an observable that emits once when job is complete', inject([DrawingsService], async((service: DrawingsService) => {
       service.convertDrawing('drawing-id-aaa', 'filename.pdf').pipe(count())
         .subscribe(count => expect(count).toBe(1));
 
@@ -164,7 +164,7 @@ describe('DrawingService', () => {
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([]);
       httpTestingController.expectNone('http://drawings.com/conversion/convert/query/job');
-    }));
+    })));
 
     it('test', inject([DrawingsService], (service: DrawingsService) => {
       let a = hot('a', { a: 2 }).pipe(take(1), expand(v => v > 1024 ? empty() : of(v*2)), last());
