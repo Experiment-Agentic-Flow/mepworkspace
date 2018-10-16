@@ -8,9 +8,17 @@ import { Component, Output, EventEmitter, Input } from '@angular/core';
 export class FileUploadComponent {
   @Input() url;
   @Input() headers: { [name: string]: string };
-  @Output() uploaded = new EventEmitter<any>();
+  @Output() uploaded = new EventEmitter<FileUploadedEvent<any>>();
 
-  onUploaded(event: { request: XMLHttpRequest }) {
-    this.uploaded.emit(JSON.parse(event.request.response));
+  onUploaded(event: { request: XMLHttpRequest, file: File }) {
+    this.uploaded.emit({
+      response: JSON.parse(event.request.response),
+      file: event.file
+    });
   }
+}
+
+export interface FileUploadedEvent<T> {
+  response: T,
+  file: File
 }
