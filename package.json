@@ -52,7 +52,6 @@
     "jszip": "^3.1.5",
     "lodash": "^4.17.10",
     "ngrx-store-localstorage": "^5.0.1",
-    "ngx-cookie-service": "^1.0.10",
     "npm": "^6.4.1",
     "rxjs": "^6.0.0",
     "rxjs-compat": "^6.2.2",

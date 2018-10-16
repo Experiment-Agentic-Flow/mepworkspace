@@ -11,10 +11,6 @@ describe('LogOn to HoneycombUI and click on "Drawing" link', ()=>{
         navigationHelperUtil.navigateToDrawingsPage();
     });
 
-    /*afterAll(()=>{
-        browser.driver.close();
-    });*/
-
     it('should ensure that "Drawing" link works',()=>{
         let drawingsPage = new DrawingsPage();
         expect(drawingsPage.getDrawingPageUrl()).toBe('http://localhost:4200/drawings');
