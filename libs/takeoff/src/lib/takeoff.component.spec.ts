@@ -21,6 +21,7 @@ import { CANVAS_CALLBACK, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } fro
 import { ToolsService } from './services/tools.service';
 import { TakeoffConfigService } from './config/takeoff-config.service';
 import { HttpClientModule } from '@angular/common/http';
+import { TakeoffTicksheetComponent } from '@hcworkspace/ticksheet';
 
 describe('TakeoffComponent', () => {
   let component: TakeoffComponent;
@@ -122,7 +123,8 @@ describe('TakeoffComponent', () => {
         EditTextComponent,
         HoverPanelComponent,
         DrawingScaleComponent,
-        FilterTakeoffComponent
+        FilterTakeoffComponent,
+        TakeoffTicksheetComponent
       ],
       imports: [
         DxDataGridModule,
@@ -134,6 +136,7 @@ describe('TakeoffComponent', () => {
         DxDropDownBoxModule,
         DxTreeViewModule,
         HttpClientModule
+
       ],
       providers: [
         { provide: MEPCanvas, useValue: MEPCanvasStub },

@@ -12,10 +12,6 @@ describe('Data grid UI tests', ()=>{
         navigationHelperUtil.navigateToDrawingsPage();
     });
 
-   /*afterAll(()=>{
-        browser.driver.close();
-    });*/
-
     it('should ensure that data grid is displayed with correct number of columns and headings',()=>{
         let drawingsPage = new DrawingsPage();
         var columns = drawingsPage.columns;

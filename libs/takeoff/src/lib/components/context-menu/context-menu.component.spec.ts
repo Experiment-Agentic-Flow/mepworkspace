@@ -57,7 +57,7 @@ describe('ContextMenuComponent', () => {
   it('should emit a contextMenuEvent when a tool is activated', ()=>{
     component.activateTool({name: 'mockTool'}, null);
     expect(component.contextMenuEvent.emit).toHaveBeenCalled();
-    expect(component.displayContext).toBeFalsy();
+    expect(component.display).toBeFalsy();
   })
 
   it('should emit a contextMenuEvent when add to run is clicked', ()=>{
@@ -68,18 +68,18 @@ describe('ContextMenuComponent', () => {
   it('should emit a contextMenuEvent when end run is clicked', ()=>{
     component.endRun();
     expect(component.contextMenuEvent.emit).toHaveBeenCalled();
-    expect(component.displayContext).toBeFalsy();
+    expect(component.display).toBeFalsy();
   })
 
   it('should emit a contextMenuEvent when cancel run is clicked', ()=>{
     component.cancelRun();
     expect(component.contextMenuEvent.emit).toHaveBeenCalled();
-    expect(component.displayContext).toBeFalsy();
+    expect(component.display).toBeFalsy();
   })
 
   it('should emit a contextMenuEvent when multi page run is clicked', ()=>{
     component.multiPageRun();
     expect(component.contextMenuEvent.emit).toHaveBeenCalled();
-    expect(component.displayContext).toBeFalsy();
+    expect(component.display).toBeFalsy();
   })
 });
