@@ -5,13 +5,12 @@ export interface LicenseConfig {
     redirectUrl: string;
     clientIdQ: string;
     consumerKey: string;
-    consumerSecret: string;
 
     /*********************end tpaas vars***********************/
 
     authenicationURI: string;
     licenseURI: string;
-    honeycombProductSKU: string;
+    productSKU: string;
     defaultLandingPage: string;
 
 }
