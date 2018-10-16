@@ -28,6 +28,7 @@ describe('UploadComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(FileUploadComponent);
     component = fixture.componentInstance;
+    
     dxUploadStub = fixture.debugElement
       .queryAll(By.directive(DevExtremeFileUploaderStubComponent))
       .map(de => de.injector.get(DevExtremeFileUploaderStubComponent))[0];
@@ -54,13 +55,23 @@ describe('UploadComponent', () => {
     expect(dxUploadStub.uploadUrl).toBe("http://example.com/path");
   });
 
-  it('should emit an uploaded event with the http response as event data ', () => { 
+  it('should emit an uploaded event with object containing reponse data', () => { 
     let response = '{ "drawingId":"some id" }';
 
     component.uploaded.pipe(take(1)).subscribe(
-      v => expect(v).toEqual({ drawingId: 'some id' }),
+      v => expect(v).toEqual(jasmine.objectContaining({ response: { drawingId: 'some id' } })),
       e => fail(e));
 
     dxUploadStub.onUploaded.emit(<any>{ request: { response } });
+  });
+
+  it('should emit an uploaded event with object containing file', () => { 
+    let file = { name: 'filename.pdf' };
+
+    component.uploaded.pipe(take(1)).subscribe(
+      v => expect(v.file.name).toEqual('filename.pdf'),
+      e => fail(e));
+
+    dxUploadStub.onUploaded.emit(<any>{ file, request: { response: '{}' } });
   });
 });

@@ -14,6 +14,7 @@ import { CredentialConfigService } from './config/services/credential-config.ser
 import { authreducer } from './+ngstate/reducers/auth.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { AuthEffects } from './+ngstate/effects/auth.effects';
+import { AuthFacade } from './+ngstate/auth.facade';
 
 export const authenticateRoutes: Route[] = [];
 @NgModule({
@@ -32,7 +33,8 @@ export const authenticateRoutes: Route[] = [];
     useClass: HttpinterceptService,
     multi: true
   },
-  CookieService
+  CookieService,
+  AuthFacade
 ],
 })
 export class AuthenticateModule {

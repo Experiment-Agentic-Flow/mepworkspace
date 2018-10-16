@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, JsonpClientBackend } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Drawing } from '../+state/drawings.reducer';
-import { tap, map, withLatestFrom, switchMap, switchMapTo } from 'rxjs/operators';
+import { tap, map, withLatestFrom, switchMap, switchMapTo, expand, mapTo, scan, last, take } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/estimates';
-import { of } from 'rxjs';
+import { of, empty } from 'rxjs';
+import { AuthFacade } from '@hcworkspace/authenticate';
 
 @Injectable()
 export class DrawingsService {
@@ -12,31 +13,53 @@ export class DrawingsService {
   constructor(
     private config: DrawingsConfig,
     private httpClient: HttpClient,
-    private estmates: EstimatesFacade) { }
-
-  // I can't see where I can select the userId from so for now
-  // I'm just using a mock.
-  private userid$ = of('some-user-id');
+    private estmates: EstimatesFacade,
+    private auth: AuthFacade) { }
 
   getDrawingByJob(jobId: string) {
     return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + '/takeoff/drawing/job/' + jobId)
                           .map(response => response.data);
   }
 
-  convertDrawing(drawingId: string) {
+  convertDrawing(drawingId: string, filename: string) {
     return this.httpClient
       .post(this.config.drawingsURI + '/takeoff/convert', { drawingId, drawingType: 0 })
       .pipe(
-        switchMapTo(this.estmates.selectedEstimates$.pipe(withLatestFrom(this.userid$))),
-        switchMap(([selectedEstimate, userId]) => this.httpClient.post(
-          this.config.drawingsURI + '/conversion/convert/begin',
-          {
-            drawingId,
-            jobId: selectedEstimate.id,
-            userId
-          })
-        )
+        switchMapTo(this.estmates.selectedEstimates$.pipe(withLatestFrom(this.auth.userId$))),
+        take(1),
+        switchMap(([selectedEstimate, userId]) => this.httpClient
+          .post(
+            this.config.drawingsURI + '/conversion/convert/begin',
+            {
+              drawingId,
+              jobId: selectedEstimate.id,
+              userId,
+              fileName: filename,
+              colorize: true,
+              dpi: 150,
+              incomingFormat: "pdf",
+              outputFormat: "png",
+              pageToConvert: null
+            }
+          )
+          .pipe(mapTo({ jobId: selectedEstimate.id, jobFinished: false }))
+        ),
+        take(1),
+        expand(jobStatus => jobStatus.jobFinished ?
+          empty() :
+          this.httpClient
+            .post<[]>(
+              this.config.drawingsURI + '/conversion/convert/query/job',
+              { includeOnlyPending: true, jobId: jobStatus.jobId })
+            .pipe(
+              take(1),
+              map(reponse => ({ ...jobStatus, jobFinished: reponse.length == 0 })))
+        ),
+        last()
       );
-    
   }
+}
+
+interface ResponseWithJobId {
+  jobId: string;
 }
