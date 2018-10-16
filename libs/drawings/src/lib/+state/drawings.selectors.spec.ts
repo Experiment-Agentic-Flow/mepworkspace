@@ -14,11 +14,11 @@ describe('Drawings Selectors', () => {
     storeState = {
       drawings: {
         list: [
-          createDrawings('PRODUCT-AAA'),
-          createDrawings('PRODUCT-BBB'),
-          createDrawings('PRODUCT-CCC')
+          createDrawings('DRAWING-AAA'),
+          createDrawings('DRAWING-BBB'),
+          createDrawings('DRAWING-CCC')
         ],
-        selectedId: 'PRODUCT-BBB',
+        selectedId: 'DRAWING-BBB',
         error: ERROR_MSG,
         loaded: true
       }
@@ -31,14 +31,14 @@ describe('Drawings Selectors', () => {
       const selId = results[1].id;
 
       expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(selId).toBe('DRAWING-BBB');
     });
 
     it('getSelectedDrawings() should return the selected Entity', () => {
       const result = drawingsQuery.getSelectedDrawings(storeState);
       const selId = result.id;
 
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(selId).toBe('DRAWING-BBB');
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {

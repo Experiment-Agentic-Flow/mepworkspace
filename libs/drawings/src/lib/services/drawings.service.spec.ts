@@ -22,17 +22,17 @@ describe('DrawingService', () => {
     expect(service).toBeTruthy();
   }));
 
-  describe('getDrawingByJob', () => {
-    it('should make a request to the drawings endpoint with the specified job ID', inject([DrawingsService], (service: DrawingsService) => {
+  describe('getDrawingForEstimate', () => {
+    it('should make a request to the drawings endpoint with the specified ID', inject([DrawingsService], (service: DrawingsService) => {
       
-      service.getDrawingByJob("A").subscribe(drawings => {});
-      const req = httpTestingController.expectOne('https://hostname.com/takeoff/drawing/job/A');
+      service.getDrawingForEstimate("A").subscribe(drawings => {});
+      const req = httpTestingController.expectOne('https://hostname.com/takeoff/drawing/job/A')
       expect(req.request.method).toEqual('GET');
       req.flush([]);
     }));
 
     it('should return drawings', inject([DrawingsService], (service: DrawingsService) => {
-      service.getDrawingByJob("A").subscribe((drawings: any) => {
+      service.getDrawingForEstimate("A").subscribe((drawings: any) => {
         expect(drawings).toEqual(['drawing'])
       });
 

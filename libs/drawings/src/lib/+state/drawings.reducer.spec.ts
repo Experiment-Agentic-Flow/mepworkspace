@@ -19,8 +19,8 @@ describe('Drawings Reducer', () => {
   describe('valid Drawings actions ', () => {
     it('should return set the list of known Drawings', () => {
       const drawings = [
-        createDrawings('PRODUCT-AAA'),
-        createDrawings('PRODUCT-zzz')
+        createDrawings('DRAWING-AAA'),
+        createDrawings('DRAWING-zzz')
       ];
       const action = new DrawingsLoaded(drawings);
       const result: DrawingsState = drawingsReducer(initialState, action);
@@ -28,7 +28,7 @@ describe('Drawings Reducer', () => {
 
       expect(result.loaded).toBe(true);
       expect(result.list.length).toBe(2);
-      expect(selId).toBe('PRODUCT-zzz');
+      expect(selId).toBe('DRAWING-zzz');
     });
   });
 
