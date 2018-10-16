@@ -1,3 +1,16 @@
-<mep-colorselector></mep-colorselector>
+<div *ngIf="isCreate; else isUpdate">
+  <dx-select-box [items]="systems" displayExpr="name" valueExpr="id" [acceptCustomValue]="true" [searchEnabled]="true"
+    (onCustomItemCreating)="onCustomItemCreating($event)">
+    <div *dxTemplate="let data of 'item' ">
+      {{data.name}}
+      <div [ngStyle]="{'background-color': data.color, 'width':'24px', 'height':'24px', 'float':'right'}"></div>
+    </div>
+  </dx-select-box>
 
-System selector is combination of color selector and system selection (see sprint board)
+</div>
+
+<ng-template #isUpdate>
+
+  <mep-colorselector></mep-colorselector>
+  <dx-text-box></dx-text-box>
+</ng-template>
