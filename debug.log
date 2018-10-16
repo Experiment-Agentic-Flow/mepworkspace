@@ -1,0 +1,13 @@
+[1012/111149.619:ERROR:process_reader_win.cc(151)] SuspendThread: Access is denied. (0x5)
+[1012/111149.620:ERROR:process_reader_win.cc(151)] SuspendThread: Access is denied. (0x5)
+[1012/111149.620:ERROR:process_reader_win.cc(151)] SuspendThread: Access is denied. (0x5)
+[1012/111149.620:ERROR:exception_snapshot_win.cc(88)] thread ID 6784 not found in process
+[1012/111532.649:ERROR:process_reader_win.cc(151)] SuspendThread: Access is denied. (0x5)
+[1012/111532.650:ERROR:process_reader_win.cc(151)] SuspendThread: Access is denied. (0x5)
+[1012/111532.651:ERROR:process_reader_win.cc(151)] SuspendThread: Access is denied. (0x5)
+[1012/111532.651:ERROR:exception_snapshot_win.cc(88)] thread ID 10028 not found in process
+[1012/175402.960:ERROR:process_info.cc(329)] VirtualQueryEx: Access is denied. (0x5)
+[1012/175402.961:ERROR:process_info.cc(550)] ReadMemoryInfo failed
+[1012/175402.964:ERROR:process_reader_win.cc(151)] SuspendThread: Access is denied. (0x5)
+[1012/175402.964:ERROR:exception_snapshot_win.cc(88)] thread ID 6656 not found in process
+[1012/175402.964:ERROR:scoped_process_suspend.cc(40)] NtResumeProcess: An attempt was made to access an exiting process. (0xc000010a)

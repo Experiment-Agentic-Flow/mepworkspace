@@ -19,7 +19,9 @@ export class DrawingsEffects {
   @Effect()
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
     run: (action: LoadDrawings, state: DrawingsState) => {
-      return new DrawingsLoaded([]);
+        return this.drawingService.getDrawingByJob("02786f7c-e52f-432c-a808-2e9b1786c813")
+                                  .map(data => new DrawingsLoaded(data));
+
     },
     onError: (action: LoadDrawings, error) => {
       console.error('Error', error);
