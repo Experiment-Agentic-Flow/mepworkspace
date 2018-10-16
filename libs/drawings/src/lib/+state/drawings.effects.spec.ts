@@ -38,7 +38,7 @@ describe('DrawingsEffects', () => {
 
   describe('loadDrawings$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadDrawings() });
+      actions = hot('-a-|', { a: new LoadDrawings('') });
 
       expect(effects.loadDrawings$).toBeObservable(
         hot('-a-|', { a: new DrawingsLoaded([]) })

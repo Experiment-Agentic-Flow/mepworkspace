@@ -9,8 +9,8 @@ export class DrawingsService {
 
   constructor(private config: DrawingsConfig, private httpClient: HttpClient) { }
 
-  getDrawingByJob(jobId: string) : Observable<Drawing[]> {
-    return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + "/takeoff/drawing/job/" + jobId)
+  getDrawingForEstimate(estimateId: string) : Observable<Drawing[]> {
+    return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + "/takeoff/drawing/job/" + estimateId)
                           .map(response => response.data);
 
   }

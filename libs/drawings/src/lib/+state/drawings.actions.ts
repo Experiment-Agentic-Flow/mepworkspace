@@ -9,6 +9,7 @@ export enum DrawingsActionTypes {
 
 export class LoadDrawings implements Action {
   readonly type = DrawingsActionTypes.LoadDrawings;
+  constructor(public payload: string) {}
 }
 
 export class DrawingsLoadError implements Action {
