@@ -7,6 +7,7 @@ import { AuthState } from '@hcworkspace/authenticate';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../+state/drawings.reducer';
 import { ConvertDrawing } from '../../+state/drawings.actions';
+import { FileUploadedEvent } from '../../components/file-upload/file-upload.component';
 
 @Component({
   selector: 'hcworkspace-drawing',
@@ -27,8 +28,8 @@ export class DrawingComponent implements OnInit {
     );
   }
 
-  fileUploadComplete(response) {
-    this.store.dispatch(new ConvertDrawing('abc'));
+  fileUploadComplete(event: FileUploadedEvent<{ drawingId: string }>) {
+    this.store.dispatch(new ConvertDrawing(event.response.drawingId, event.file.name));
   }
 
   ngOnInit() {
