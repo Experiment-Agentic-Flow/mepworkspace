@@ -1,10 +1,22 @@
-<p>
-  systemhost works!
-</p>
+
+
+<div *ngIf="isEdit; else isStatic">
+    <mep-systemselector></mep-systemselector>
+    <p> system selector contains color selector</p>
+    <mep-completesystemmaterial></mep-completesystemmaterial>
 
 <!--adds system to dxlist-->
 <dx-button text="Save" type="default"></dx-button>
 
-<mep-systemselector></mep-systemselector>
-<mep-colorselector></mep-colorselector>
-<mep-completesystemmaterial></mep-completesystemmaterial>
+</div>
+
+<ng-template #isStatic>
+    <span>
+        <p> read only color selector </p>
+        <p> this is a readonly system selector -- just a label</p>
+      </span>
+      <p> read only list of materials and joints</p>
+    
+</ng-template>
+
+
