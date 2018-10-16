@@ -193,7 +193,12 @@ export class TakeoffTicksheetComponent implements OnInit {
   @HostListener('document:click', ['$event'])
   onCLick(event) {
     if (!this.isGridClicked) {
-      this.saveData();
+      if(this.tickSheetDataGrid.instance.hasEditData()){
+        this.saveData();
+      }
+      else{
+        this.cancelEdit();
+      }
     }
     this.isGridClicked = false;
   }
@@ -205,7 +210,6 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   onContentReady(e) {
-    const hasChanges = this.tickSheetDataGrid.instance.hasEditData();
     e.component.columnOption('command:edit', {
       visible: false
     });
