@@ -1,38 +1,35 @@
 import { CredentialService } from './../services/credential.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { Product } from '../model/credentials.model'
 import { Store } from '@ngrx/store';
-import { CookieService } from 'ngx-cookie-service';
 import { SetToken } from '../+ngstate/actions/actions';
 import { AuthState } from '../+ngstate/reducers/auth.reducer';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, OnDestroy {
+  private alive = true;
+  private authState = this.store.select('auth');
 
   constructor(private credentialService: CredentialService,
-    private cookieService: CookieService,
     private router: Router,
     private store: Store<{auth: AuthState}>,
     private route: ActivatedRoute) {  }
 
   isUserAuthenticated(): boolean {
     let isAuthenticated = false;
-    // if there's no cookie return false
-    if (!this.cookieService.check('auth')) {
-      return false;
-    }
-    const authCookie = this.cookieService.get('auth');
-    const parts = authCookie.split(':');
-    if (parts.length < 2) {
-      return false;
-    }
+    let authData: AuthState = null;
 
-    const authToken = parts[0];
+    // pull the auth data from the store
+    this.authState.pipe( takeWhile( () => this.alive  ) ).subscribe( as => {
+      authData = as;
+    });  
+
+    const authToken = authData.accessToken;
     this.credentialService.isSessionValid(authToken).subscribe(sessionToken => {
       if (sessionToken != null) {
         this.store.dispatch(new SetToken(sessionToken));
@@ -48,7 +45,7 @@ export class LoginComponent implements OnInit {
     const redirectUrl = this.credentialService.redirectUrl;
     const clientIdQ = this.credentialService.clientIdQ;
     const clientId = this.credentialService.consumerKey;
-    const consumerSecret = this.credentialService.consumerSecret;
+    const productId = this.credentialService.productId;
 
     if (!this.isUserAuthenticated()) {
 
@@ -58,13 +55,8 @@ export class LoginComponent implements OnInit {
         window.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
       }
       else {
-        const product = new Product();
 
-        product.consumerKey = clientId;
-        product.consumerSecret = consumerSecret;
-        product.redirectUrl = redirectUrl;
-
-        this.credentialService.loginAuthViaTpass(code, product).subscribe(tpaasdata => {
+        this.credentialService.loginAuthViaTpass(code, productId).subscribe(tpaasdata => {
           if (tpaasdata) {
             this.store.dispatch(new SetToken(tpaasdata));
             this.router.navigate(['']);
@@ -72,5 +64,9 @@ export class LoginComponent implements OnInit {
         })
       }
     }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

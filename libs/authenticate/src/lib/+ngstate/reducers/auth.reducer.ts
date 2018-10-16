@@ -25,7 +25,7 @@ export interface AuthState {
             }
         };
 
-      case AuthActions.AuthActionTypes.Logout: {
+      case AuthActions.AuthActionTypes.CLEAR_TOKEN: {
         return initialState;
       }
   
