@@ -4,31 +4,14 @@
 ::ng-deep .img.dx-template-wrapper {
     text-align: center;
 }
-
 ::ng-deep .dx-row td img.preview {
     background-size: cover;
     height: 70px;
     width: 150px;
 }
-
 ::ng-deep .dx-row td {
     vertical-align: middle !important;
 }
-
 ::ng-deep #gridContainer img[src=''] {
     visibility: hidden;
 }
-
-// ::ng-deep .dx-link-edit {
-//     visibility: hidden;
-// }
-// ::ng-deep .dx-link-edit::before {
-//     visibility: visible !important;
-//     display: inline-block;
-//     margin-left: 25px;
-//     font-family: "Font Awesome 5 Free";
-//     font-weight: 900;
-//     font-size: 15px;
-//     content: "\f044";
-//     color: black!important;
-// }
