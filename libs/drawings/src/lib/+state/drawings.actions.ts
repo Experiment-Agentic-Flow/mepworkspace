@@ -15,7 +15,7 @@ export class LoadDrawings implements Action {
 
 export class ConvertDrawing implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawing;
-  constructor(public drawingId: string) {}
+  constructor(public drawingId: string, public filename: string) {}
 }
 
 export class DrawingsLoadError implements Action {
@@ -23,22 +23,16 @@ export class DrawingsLoadError implements Action {
   constructor(public payload: any) {}
 }
 
-export class DrawingLoaded implements Action {
-  readonly type = DrawingsActionTypes.DrawingLoaded;
-  constructor(public drawing: Drawing) {}
-}
-
 export class DrawingsLoaded implements Action {
   readonly type = DrawingsActionTypes.DrawingsLoaded;
   constructor(public payload: Drawing[]) {}
 }
 
-export type DrawingsAction = LoadDrawings | DrawingLoaded | DrawingsLoaded | DrawingsLoadError;
+export type DrawingsAction = LoadDrawings | DrawingsLoaded | DrawingsLoadError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
   ConvertDrawing,
-  DrawingLoaded,
   DrawingsLoaded,
   DrawingsLoadError
 };

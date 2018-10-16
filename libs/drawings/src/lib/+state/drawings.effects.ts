@@ -8,8 +8,7 @@ import {
   DrawingsLoaded,
   DrawingsLoadError,
   DrawingsActionTypes,
-  ConvertDrawing,
-  DrawingLoaded
+  ConvertDrawing
 } from './drawings.actions';
 import { of } from 'rxjs';
 import { tap, mapTo } from 'rxjs/operators';
@@ -31,8 +30,9 @@ export class DrawingsEffects {
   @Effect()
   convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
-      console.log('ConvertDrawing');
-      return of(new DrawingLoaded(<Drawing>{}), new DrawingLoaded(<Drawing>{}));
+      console.log('Convert drawing.');
+      return this.drawingService.convertDrawing(action.drawingId, action.filename)
+        .pipe(mapTo(new LoadDrawings()), tap(_ => 'loaded'));
     },
     onError: (action: ConvertDrawing, error) => {
       console.error('Error', error);

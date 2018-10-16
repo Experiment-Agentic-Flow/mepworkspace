@@ -46,10 +46,6 @@ export function drawingsReducer(
       };
       break;
     }
-    case DrawingsActionTypes.DrawingLoaded: {
-      console.log('DrawingLoaded');
-      break;
-    }
   }
   return state;
 }
