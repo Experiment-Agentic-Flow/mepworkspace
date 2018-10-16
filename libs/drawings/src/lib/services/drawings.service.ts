@@ -2,14 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient, JsonpClientBackend } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Drawing } from '../+state/drawings.reducer';
-<<<<<<< HEAD
+
 import { tap, map, withLatestFrom, switchMap, switchMapTo, expand, mapTo, scan, last, take, delay } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/estimates';
 import { of, empty } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/authenticate';
-=======
+
 import { Observable } from 'rxjs';
->>>>>>> 837720762268fbf04a74a866521fc89b9d3fbfb1
+
 
 @Injectable()
 export class DrawingsService {
@@ -20,13 +20,9 @@ export class DrawingsService {
     private estmates: EstimatesFacade,
     private auth: AuthFacade) { }
 
-<<<<<<< HEAD
-  getDrawingByJob(jobId: string) {
-    return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + '/takeoff/drawing/job/' + jobId)
-=======
+
   getDrawingByJob(jobId: string) : Observable<Drawing[]> {
     return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + "/takeoff/drawing/job/" + jobId)
->>>>>>> 837720762268fbf04a74a866521fc89b9d3fbfb1
                           .map(response => response.data);
   }
 
