@@ -6,18 +6,17 @@ import { AuthguardService } from '@hcworkspace/authenticate';
 import { ToastModule } from '@hcworkspace/toast';
 import { DevExtremeModule } from 'devextreme-angular';
 import { SystemComponent } from './components/system/system.component';
-import { SystemlistComponent } from './components/systemlist/systemlist.component';
 import { SystemselectorComponent } from './components/systemselector/systemselector.component';
 import { ColorselectorComponent } from './components/colorselector/colorselector.component';
 import { CompletesystemmaterialComponent } from './components/completesystemmaterial/completesystemmaterial.component';
 import { SystemhostComponent } from './components/systemhost/systemhost.component';
-
+import { SystemhostlistComponent} from './components/systemhostlist/systemhostlist.component'}
 export const materialRoutes: Route[] = [   
   {path: '', component: MaterialComponent, canActivate: [AuthguardService]} 
 ];
 @NgModule({
   imports: [CommonModule, RouterModule, DevExtremeModule],
-  declarations: [MaterialComponent, SystemComponent, SystemlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent]
+  declarations: [MaterialComponent, SystemComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent]
 })
 
 export class MaterialModule {}
