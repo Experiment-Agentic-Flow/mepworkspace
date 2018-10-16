@@ -1,22 +1,35 @@
 <!-- <p>
   system works!
 </p> -->
-<div class="center">    
+<div class="center">
   <div class="container">
-<div class="card">
-  <div class="card-body">
-<h4 class="text-center">Select your system, materials and colors for selected Estimate: {{(selectedEstimates$ |
+    <div class="card">
+      <div class="card-body">
+        <h4 class="text-center">Select your system, materials and colors for selected Estimate: {{(selectedEstimates$ |
           async)?.name}} </h4>
-<h5> Systems are categories of materials, like "Chilled Water" and "Domestic Hot Water". <br> During etimation,
-  Honeycomb will color code taken-off items by system.</h5>
+        <h5> Systems are categories of materials, like "Chilled Water" and "Domestic Hot Water". <br> During
+          estimation,
+          Honeycomb will color code taken-off items by system.</h5>
 
- 
+
         <!-- <dx-button text="Add System" (onClick)="newSystemAddVisible=true" type="default"></dx-button> -->
-        <dx-button text="Add System" type="default"></dx-button>
-    
-<mep-systemlist></mep-systemlist>
+        <!-- <dx-button text="Add System" (onClick)="seedNewSystemMaterial()" type="default"></dx-button> -->
+        <dx-button text="Add System" (onClick)="addSystem()" type="default"></dx-button>
+        <div *ngIf="newSystemAddVisible">
+          <mep-systemhostlist></mep-systemhostlist>
+        </div>
 
+        <div class="row">
+          <div class="col-md-6">
+            <dx-button text="< Back" (onClick)=naviagateDrawing() class="btn float-left"></dx-button>
+          </div>
+          <div class="col-md-6 text-right">
+            <dx-button text="Next: Begin Takeoff" (onClick)=naviagateTakeoff() type="default" class="btn float-right"></dx-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-</div>
-</div>
-</div>
+
+<!--todo: add back and next: begin takeoff  link/buttons-->
