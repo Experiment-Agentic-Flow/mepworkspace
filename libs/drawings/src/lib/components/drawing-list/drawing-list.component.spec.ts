@@ -5,7 +5,6 @@ import { Input, Component, Directive } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { DrawingListViewModel } from './drawing-list.model';
-import { of } from 'rxjs';
 
 describe('DrawingListComponent', () => {
 

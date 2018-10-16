@@ -11,3 +11,7 @@
 [1012/175402.964:ERROR:process_reader_win.cc(151)] SuspendThread: Access is denied. (0x5)
 [1012/175402.964:ERROR:exception_snapshot_win.cc(88)] thread ID 6656 not found in process
 [1012/175402.964:ERROR:scoped_process_suspend.cc(40)] NtResumeProcess: An attempt was made to access an exiting process. (0xc000010a)
+[1016/155920.172:ERROR:process_reader_win.cc(151)] SuspendThread: Access is denied. (0x5)
+[1016/155920.173:ERROR:exception_snapshot_win.cc(88)] thread ID 72 not found in process
+[1016/172407.439:ERROR:process_reader_win.cc(151)] SuspendThread: Access is denied. (0x5)
+[1016/172407.439:ERROR:exception_snapshot_win.cc(88)] thread ID 12076 not found in process
