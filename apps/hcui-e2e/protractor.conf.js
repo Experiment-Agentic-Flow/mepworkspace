@@ -10,6 +10,7 @@ exports.config = {
     './src/**/drawing-link.e2e-spec.ts',
     './src/**/data-grid-UI-Tests.e2e-spec.ts'
   ],
+  restartBrowserBetweenTests: true,
   capabilities: {
     'browserName': 'chrome',
      chromeOptions: {

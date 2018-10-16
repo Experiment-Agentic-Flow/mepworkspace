@@ -29332,7 +29332,8 @@ var MEPCanvas = (function(self) {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
       skipOffscreen: true,
-      objectCaching: true
+      objectCaching: true,
+      defaultCursor: 'grab'
     });
 
     if (options.viewport) setViewport(options.viewport);
@@ -29515,14 +29516,23 @@ var MEPCanvas = (function(self) {
   }
 
   function changeTool(tool) {
+
+    if(tool.style){
+      self.changeToolProperties(tool.style);
+    }
+
     self.keys.manager.removeWatchHandler();
     self.tool = tool;
-    if (tool.name === "connectedLine" || tool.name === "pointGroup" || tool.name === "linkedView") self.runInProgress = true;
+    if (tool.name === "connectedLine" || tool.name === "pointGroup" || tool.name === "linkedView") {
+      self.runInProgress = true;
+    } 
     if (tool !== "") {
       self.canvas.isDrawingMode = false;
+      self.canvas.defaultCursor = "crosshair";
       self.runInProgress = true;
       disableAll();
     } else {
+      self.canvas.defaultCursor = "grab";
       self.runInProgress = false;
       enableAll();
     }
@@ -29557,11 +29567,11 @@ var MEPCanvas = (function(self) {
   }
 
   function changeToolProperties(properties) {
-    self.toolProperties = properties;
-    self.toolProperties.baseFill = properties.fill;
-    self.toolProperties.baseStroke = properties.stroke;
-    self.toolProperties.baseVertexStroke = properties.vertexStroke;
-    self.toolPropertiesChangedCallBack();
+  //  self.toolProperties = properties;
+    self.toolProperties.baseFill = self.toolProperties.fill = properties.fill;
+    self.toolProperties.baseStroke = self.toolProperties.stroke = properties.stroke;
+    self.toolProperties.baseVertexStroke = self.toolProperties.vertexStroke = properties.vertexStroke;
+   // self.toolPropertiesChangedCallBack();
   }
 
   function updateAnnotation(object, properties, updateGroup, context) {
@@ -32031,12 +32041,14 @@ var MEPCanvas = (function (self) {
             }
 
             if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
-                self.notifyActionPreventedCallBack('User Account does not have permissions to delete another users takeoff');
+                self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'User Account does not have permissions to delete another users takeoff.'} });
+                //self.notifyActionPreventedCallBack('User Account does not have permissions to delete another users takeoff');
                 return false;
             }
             if (removeGroup) {
                 if (object.takeoffId) {
-                    self.notifyActionPreventedCallBack('Takeoff is linked to estimating and cannot be deleted. Please unlink it first.');
+                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'Takeoff is linked to estimating and cannot be deleted. Please unlink it first.'} });
+                   // self.notifyActionPreventedCallBack('Takeoff is linked to estimating and cannot be deleted. Please unlink it first.');
                     return false;
                 }
             }
@@ -32076,7 +32088,8 @@ var MEPCanvas = (function (self) {
 
 
                 if (object.multiDrawingLink) {
-                    self.notifyActionPreventedCallBack('You cannot delete a linked point to a run on another drawing.');
+                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete a linked point to a run on another drawing.'} });
+                  //  self.notifyActionPreventedCallBack('You cannot delete a linked point to a run on another drawing.');
                     return false;
                 }
 
@@ -32084,13 +32097,15 @@ var MEPCanvas = (function (self) {
                 var connectedObjects = self.utils.getObjectGroup(object.groupId);
 
                 if (!connectedObjects || connectedObjects[0] === undefined) {
-                    self.notifyActionPreventedCallBack('An error occured while deleting a point. Please try again shortly.');
+                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'An error occured while deleting a point. Please try again shortly.'} });
+                    //self.notifyActionPreventedCallBack('An error occured while deleting a point. Please try again shortly.');
                     return false;
                 }
 
                 //last object in a group can't be deleted
                 if (object.takeoffId && connectedObjects.length <= 1 && (connectedObjects[0].groupType === 'pointGroup' || connectedObjects[0].groupType === 'searchResults')) {
-                    self.notifyActionPreventedCallBack('You cannot delete the last point on a count linked to estimating.');
+                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete the last point on a count linked to estimating.'} });
+                    //self.notifyActionPreventedCallBack('You cannot delete the last point on a count linked to estimating.');
                     return false;
                 }
 
@@ -32099,13 +32114,15 @@ var MEPCanvas = (function (self) {
                 if (object.line1Id || object.line2Id) {
 
                     if (!isDisconnectedGroupValid(object)) {
-                        self.notifyActionPreventedCallBack('You cannot delete a disconnected segment, press Shift+DEL to delete the whole object.');
+                        self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete a disconnected segment, press Shift+DEL to delete the whole object.'} });
+                       // self.notifyActionPreventedCallBack('You cannot delete a disconnected segment, press Shift+DEL to delete the whole object.');
                         return false;
                     }
 
                     //if we're down to 2 points in a connected line, they can't delete any more points.
                     if (connectedObjects.length <= 3 && connectedObjects[0].groupType === 'connectedLine') {
-                        self.notifyActionPreventedCallBack('You cannot delete any more individual points, press Shift+DEL to delete the whole object.');
+                        self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete any more individual points, press Shift+DEL to delete the whole object.'} });
+                        //self.notifyActionPreventedCallBack('You cannot delete any more individual points, press Shift+DEL to delete the whole object.');
                         return false;
                     }
 
@@ -32406,6 +32423,7 @@ var MEPCanvas = (function (self) {
                 selectMode: false,
                 groupMode: true
             };
+            self.canvas.defaultCursor = 'grab';
             self.runInProgress = false;
             
             if (self.canvas.isDrawingMode === true) {
@@ -33545,6 +33563,8 @@ var MEPCanvas = (function (self) {
             function (event) {
                 if (!isPatternSearch() && (!self.hasTarget || event.e.which === 2)) {
                     mouseDown = true;
+                  //  self.canvas.defaultCursor = 'grabbing';
+                //    self.canvas.requestRenderAll();
                 }
             });
 
@@ -33552,6 +33572,7 @@ var MEPCanvas = (function (self) {
             function (event) {
 
                 if (!self.runInProgress && mouseDown) {
+                    self.canvas.setCursor('grabbing');
                     var delta = new fabric.Point(event.e.movementX, event.e.movementY);
                     self.canvas.relativePan(delta);
                     self.canvas.requestRenderAll();
@@ -33563,6 +33584,8 @@ var MEPCanvas = (function (self) {
              //   if (!self.hasTarget || event.e.which === 2) {
 
                     mouseDown = false;
+                  //  self.canvas.defaultCursor = 'grab';
+                  //  self.canvas.requestRenderAll();
              //   }
 
             });
@@ -34695,7 +34718,7 @@ var MEPCanvas = (function (self) {
                     options = setContinuedRunValues(self.tool.runInfo);
                 }
 
-                if (options.groupId === '') {
+                if (!options.groupId) {
                     options.groupId = self.utils.generateGuid();
                 }
 
@@ -35455,7 +35478,7 @@ var MEPCanvas = (function (self) {
             function (event) {
 
                 if (isConnectedPolygon() && event.e.button === 0) {
-                    if (options.groupId === '') {
+                    if (!options.groupId) {
                         options.groupId = self.utils.generateGuid();
                     }
                     runStarted = true;
@@ -35921,7 +35944,7 @@ var MEPCanvas = (function (self) {
         self.canvas.on('path:created',
             function (event) {
 
-                if (options.groupId === '') {
+                if (!options.groupId) {
                     options.groupId = self.utils.generateGuid();
                 }
 
@@ -36023,7 +36046,7 @@ var MEPCanvas = (function (self) {
 
 
 
-                    if (options.groupId === '') {
+                    if (!options.groupId) {
                         options.groupId = self.utils.generateGuid();
                         self.tool.groupId = options.groupId;
 
@@ -36202,7 +36225,7 @@ var MEPCanvas = (function (self) {
                 if (isPointGroup() && event.e.button === 0 && !draggedPoint) {
                     options.groupId = self.tool.groupId;
 
-                    if (options.groupId === '') {
+                    if (!options.groupId) {
                         options.groupId = self.utils.generateGuid();
                         self.tool.groupId = options.groupId;
                         if (self.tool.takeoffId !== null && self.tool.takeoffId !== '') {

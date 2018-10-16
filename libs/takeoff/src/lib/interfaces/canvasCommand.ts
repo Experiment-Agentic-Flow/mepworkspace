@@ -54,6 +54,7 @@ export enum COMMAND {
   changeZoom = 'changeZoom',
   changeMode = 'changeMode',
   changeTool = 'changeTool',
+  changeToolProperties = 'changeToolProperties',
   toggleMode = 'toggleMode',
   toggleAnnotations = 'toggleAnnotations',
   toggleShadows = 'toggleShadows',
@@ -95,5 +96,6 @@ export enum CANVAS_CALLBACK {
   displayTooltipCallBack = 'displayTooltipCallBack',
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
   linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
-  linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced'
+  linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced',
+  notifyActionPreventedCallBack = 'notifyActionPreventedCallBack'
 }

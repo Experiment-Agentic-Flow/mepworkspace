@@ -1,15 +1,11 @@
 import { CredentialConfig } from '@hcworkspace/authenticate';
-import { Product } from './../model/credentials.model';
 import { ToastService } from '@hcworkspace/toast'
 import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Store } from '@ngrx/store';
 import { map, catchError } from 'rxjs/operators';
 import { CredentialConfigService } from '../config/services/credential-config.service';
 import { SessionToken } from '../model/sessionToken.model';
-import { AuthState } from '../+ngstate/reducers/auth.reducer';
-import { Logout } from '../+ngstate/actions/actions';
 
 @Injectable()
 export class CredentialService {
@@ -17,25 +13,24 @@ export class CredentialService {
   public redirectUrl: string;
   public clientIdQ: string;
   public consumerKey: string;
-  public consumerSecret: string;
-  public honeycombProductSKU: string;
+  public productId: string;
+  public logoutUrl: string;
 
   constructor(
     @Inject(CredentialConfigService) private env: CredentialConfig,
     private http: HttpClient,
-    private toastService: ToastService,
-    private store: Store<{auth: AuthState} >) {
+    private toastService: ToastService ) {
 
-      this.tpassUrl = this.env.tpassUrl;
-      this.redirectUrl = this.env.redirectUrl;
-      this.clientIdQ = this.env.clientIdQ;
-      this.consumerKey = this.env.consumerKey;
-      this.consumerSecret = this.env.consumerSecret;
-      this.honeycombProductSKU = this.env.honeycombProductSKU;
+      this.tpassUrl = env.tpassUrl;
+      this.redirectUrl = env.redirectUrl;
+      this.clientIdQ = env.clientIdQ;
+      this.consumerKey = env.consumerKey;
+      this.productId = env.productId;
+      this.logoutUrl = env.logoutUrl;
   }
 
-  public loginAuthViaTpass(code: string, product: Product): any {
-    return this.http.post<SessionToken>(this.env.authenicationURI + '/authentication/' + code, product,
+  public loginAuthViaTpass(code: string, product: string): any {
+    return this.http.post<SessionToken>(this.env.authenicationURI + '/authentication/' + code + '/' + product,
       { headers: new HttpHeaders }).pipe(map(response => {
 
         this.toastService.success('User is Authenticated');
@@ -51,6 +46,11 @@ export class CredentialService {
   public isSessionValid(authToken: string): Observable<SessionToken> {
     return this.http.get<SessionToken>(this.env.authenicationURI + '/authentication/valid/token/' + authToken);
   }
+
+  public logout(uuid: string): Observable<boolean> {
+    return this.http.delete<boolean>(this.env.authenicationURI + '/authentication/' + uuid);
+  }
+
 
   // placeholder for requesting a license when license server is done.
   // todo verify parameters
@@ -71,12 +71,6 @@ export class CredentialService {
     //     { headers: new HttpHeaders() }).catch(e => Observable.of({ failure: e }));;
   }
 
-  public logout() {
-
-    this.store.dispatch(new Logout());
-    //this.toastService.success('User is Logged Out');
-
-  }
 
   // getTpassList() {
   //   return this.tpassVars;
