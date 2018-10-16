@@ -8,19 +8,14 @@ export class NavigationHelperUtil {
         browser.driver.manage().window().maximize();
         browser.driver.get('http://localhost:4200');
         browser.driver.sleep(5000);
+
     };
 
     navigateToDrawingsPage(): any {
         this.navigateToLogInPage();
-
         let logInPage = new LogInPage();
-
         logInPage.logIn('trimbleQA@gmail.com','Golden81!');
-               
         let honeycombUIPage = new HoneycombUIPage();
-
-        honeycombUIPage.clickDrawingsLink();
+        honeycombUIPage.clickDrawingsLink();        
     };
-
-
 };

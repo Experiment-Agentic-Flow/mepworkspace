@@ -7,7 +7,8 @@ var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 exports.config = {
   allScriptsTimeout: 11000,
   specs: [
-    './src/**/*.e2e-spec.ts'
+    './src/**/drawing-link.e2e-spec.ts',
+    './src/**/data-grid-UI-Tests.e2e-spec.ts'
   ],
   capabilities: {
     'browserName': 'chrome',
