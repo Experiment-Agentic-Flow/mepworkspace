@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { AuthState } from '@hcworkspace/authenticate';
-import { of, Observable } from 'rxjs';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../+state/drawings.reducer';
 
