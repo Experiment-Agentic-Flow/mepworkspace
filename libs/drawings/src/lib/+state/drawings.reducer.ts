@@ -1,5 +1,4 @@
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
-import { DrawingScaleComponent } from '../../../../takeoff/src/lib/components/drawing-scale/drawing-scale.component';
 
 /**
  * Interface for the 'Drawings' data used in

@@ -1,8 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Drawing } from '../../+state/drawings.reducer';
 import { DrawingListViewModel } from './drawing-list.model';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-drawings-list',

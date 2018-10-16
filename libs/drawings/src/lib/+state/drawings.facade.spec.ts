@@ -1,55 +1,52 @@
-import { NgModule } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { readFirst, cold } from '@nrwl/nx/testing';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-import { NxModule } from '@nrwl/nx';
-import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
-import { drawingsQuery } from './drawings.selectors';
-import { LoadDrawings, DrawingsLoaded } from './drawings.actions';
-import {
-  DrawingsState,
-  Drawing,
-  initialState,
-  drawingsReducer
-} from './drawings.reducer';
-import { DrawingsService } from '../services/drawings.service';
+import { LoadDrawings } from './drawings.actions';
+import { DrawingsState } from './drawings.reducer';
 import { of, interval } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/estimates';
-import { store } from '@angular/core/src/render3/instructions';
+import { mapTo } from 'rxjs/operators';
+import { Store, MemoizedSelector } from '@ngrx/store';
 
-interface TestSchema {
-  drawings: DrawingsState;
-}
+let drawings: DrawingsState;
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
-
+  let dispatchSpy: any;
+  let drawingStateStub: any;
   beforeEach(() => {
-    storeStub= <any>{
-      select() { }, 
+    drawingStateStub = { drawings: { loaded: true, list:['A','B'] } }
+    storeStub= <any> {
+      select(selector: any) { return of(selector(drawingStateStub)); ; }, 
       dispatch(action: any) { } 
     }
 
+    dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
   });
 
-  it('should provide a property that retrieves the loaded flag from state', ()=> {
-
+  describe('loaded$', () => {
+    
+    it('should provide the loaded flag from state', () => {
+      spyOn(storeStub, 'select').and.callThrough();
+      let facade = new DrawingsFacade(storeStub);
+      
+      facade.loaded$.subscribe(loaded => {
+        expect(loaded).toEqual(drawingStateStub.drawings.loaded);
+      });
+    });
   });
 
-  it('should provide a property that retrieve a list of drawings from state', ()=> {
-
+  describe('allDrawings$', () => {
+    it('should provide drawings list from state', () => {
+      spyOn(storeStub, 'select').and.callThrough();
+      let facade = new DrawingsFacade(storeStub);
+      
+      facade.allDrawings$.subscribe(drawings => {
+        expect(drawings.length).toEqual(drawingStateStub.drawings.list.length);
+      });
+    });
   });
 
-  it('should provide a property that retrieves a list of drawings for the selected estimate', ()=> {
-
-  });
-
-  fdescribe('LoadAll', () => {
+  describe('LoadAll', () => {
     it('should dispatch a load drawings action', ()=> {
       spyOn(storeStub, 'select').and.returnValue(of({ id: 1}));
-      let dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       let facade = new DrawingsFacade(storeStub)
       
       facade.loadAll();
@@ -60,7 +57,6 @@ describe('DrawingsFacade', () => {
 
     it('should dispatch a load drawings action with the expected id', ()=> {
       spyOn(storeStub, 'select').and.returnValue(of({ id: 1}));
-      let dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       let facade = new DrawingsFacade(storeStub)
       
       facade.loadAll();
@@ -69,9 +65,8 @@ describe('DrawingsFacade', () => {
       expect(args['payload']).toEqual(1);
     });
 
-    it('should not dispatch an action when there is no selected estimate', ()=> {
+    it('should not dispatch a load drawings action when there is no selected estimate', ()=> {
       spyOn(storeStub, 'select').and.returnValue(of());
-      let dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       let facade = new DrawingsFacade(storeStub)
       
       facade.loadAll();
@@ -79,15 +74,16 @@ describe('DrawingsFacade', () => {
       expect(dispatchSpy).not.toHaveBeenCalled();
     });
 
-    // it('should not dispatch an action when the selected estimate has changed?', ()=> {
-    //   spyOn(storeStub, 'select').and.returnValue(interval(100));
-    //   let dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    //   let facade = new DrawingsFacade(storeStub)
+    it('should only ever dispatch a single load drawings action', async(done) => {
+      spyOn(storeStub, 'select').and.returnValue(interval(10).pipe(mapTo({id: 1})));
+      let facade = new DrawingsFacade(storeStub)
       
-    //   facade.loadAll();
+      facade.loadAll();
       
-    //   let args = dispatchSpy.calls.first().args[0];
-    //   expect(args['payload']).toEqual(1);
-    // });
+      setTimeout(() => {
+        expect(dispatchSpy.calls.count(1)).toEqual(1);
+        done();
+      }, 30);
+    });
   });
 });
