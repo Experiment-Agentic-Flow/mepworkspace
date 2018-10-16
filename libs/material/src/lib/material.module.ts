@@ -10,7 +10,7 @@ import { SystemselectorComponent } from './components/systemselector/systemselec
 import { ColorselectorComponent } from './components/colorselector/colorselector.component';
 import { CompletesystemmaterialComponent } from './components/completesystemmaterial/completesystemmaterial.component';
 import { SystemhostComponent } from './components/systemhost/systemhost.component';
-import { SystemhostlistComponent} from './components/systemhostlist/systemhostlist.component'}
+import { SystemhostlistComponent} from './components/systemhostlist/systemhostlist.component';
 export const materialRoutes: Route[] = [   
   {path: '', component: MaterialComponent, canActivate: [AuthguardService]} 
 ];
