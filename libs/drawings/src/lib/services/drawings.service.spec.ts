@@ -190,6 +190,24 @@ describe('DrawingService', () => {
     //     .subscribe(v => expect(v).toBe(responseData));
 
     //   httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({ data: responseData });
-    // }));
+  });
+
+  describe('getDrawingByJob', () => {
+    it('should make a request to the drawings endpoint with the specified job ID', inject([DrawingsService], (service: DrawingsService) => {
+      
+      service.getDrawingByJob("A").subscribe(drawings => {});
+      const req = httpTestingController.expectOne('https://hostname.com/takeoff/drawing/job/A');
+      expect(req.request.method).toEqual('GET');
+      req.flush([]);
+    }));
+
+    it('should return drawings', inject([DrawingsService], (service: DrawingsService) => {
+      service.getDrawingByJob("A").subscribe((drawings: any) => {
+        expect(drawings).toEqual(['drawing'])
+      });
+
+      const req = httpTestingController.expectOne('https://hostname.com/takeoff/drawing/job/A');
+      req.flush({ data: ['drawing']});
+    }));
   });
 });
