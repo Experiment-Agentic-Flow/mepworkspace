@@ -3,8 +3,8 @@
     <div class="row align-items-start">
       <div class="col">
         <h5 class="card-title">Tick sheet</h5>
-        <button style="position: fixed; right: 520px; top:42px; background-color: #fff" class="shadow btn btn-default btn-circle btn-xl"
-          (click)="addItem()">
+        <button style="position: fixed; right: 500px; top:42px; background-color: #fff" class="shadow btn btn-default btn-circle btn-xl"
+          (click)="$event.stopPropagation; addItem($event)">
           <i class="fas fa-plus"></i>
         </button>
       </div>
@@ -19,26 +19,8 @@
           (onEditingStart)="onEditingStart($event)" (onRowInserted)="onRowUpdating($event)" (onRowUpdating)="onRowUpdating($event)"
           (onRowClick)="rowClicked($event)" (onEditorPreparing)="onEditorPreparing($event)">
           <dxo-paging [enabled]="true"></dxo-paging>
-          <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false" [useIcons]="true">
+          <dxo-editing mode="row" [allowUpdating]="true" [allowDeleting]="true" [allowAdding]="false" [useIcons]="true">
           </dxo-editing>
-
-          <!-- save/cancel buttons-->
-          <!-- <dxi-column name="command-editing" width="10"
-        [allowFiltering]="false"
-        [allowSorting]="false"
-        cellTemplate="cellTemplate"
-          cellTemplate="commandEditTemplate"
-          editCellTemplate="commandTemplate">
-          <div  *dxTemplate="let data of 'commandTemplate'">
-          </div>
-          <div  *dxTemplate="let data of 'commandEditTemplate'">
-            <div class="edit-controls">
-              <button class="btn btn-link" (click)="saveData()"><i class="fas fa-save"></i></button>
-              <button class="btn btn-link" (click)="cancelEdit()"><i class="fas fa-undo-alt"></i></button>
-            </div>
-          </div>
-        </dxi-column> -->
-
 
           <dxi-column dataField="id" [visible]=false></dxi-column>
           <dxi-column dataField="takeoffId" [visible]=false></dxi-column>
@@ -111,17 +93,23 @@
             </div>
 
           </dxi-column>
-          <!-- <dxi-column
-        name="command-editing"
-        [allowFiltering]="false"
-        [allowSorting]="false"
-        cellTemplate="startRunTemplate">
-        <div *dxTemplate="let data of 'startRunTemplate'">
-           <button class="btn btn-link" (click)="startRun(data.data)">
-              <i class="fas fa-circle"></i>
-           </button>
-        </div>
-        </dxi-column> -->
+
+          <!-- save/cancel buttons-->
+          <dxi-column dataField="dirty" caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+            editCellTemplate="commandEditTemplate">
+            <div *dxTemplate="let data of 'commandTemplate'">
+                <button style="padding:0;" class="btn btn-link" (click)="$event.stopPropagation(); deleteRow($event, data)">
+                    <i class="fas fa-trash"></i>
+                  </button>
+            </div>
+            <div *dxTemplate="let data of 'commandEditTemplate'">
+
+                  <button style="padding:0;" class="btn btn-link" (click)="saveData()">
+                    <i class="fas fa-save"></i>
+                  </button>
+
+            </div>
+          </dxi-column>
 
         </dx-data-grid>
       </div>
@@ -142,7 +130,7 @@
         </div>
         <div class="row">
           <div class="col">
-              <button class="btn btn-default btn-lg btn-block">Next: Bid Closeout</button>
+            <button class="btn btn-default btn-lg btn-block">Next: Bid Closeout</button>
           </div>
         </div>
 

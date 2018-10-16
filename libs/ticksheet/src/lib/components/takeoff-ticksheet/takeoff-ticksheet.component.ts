@@ -188,13 +188,15 @@ export class TakeoffTicksheetComponent implements OnInit {
     ];
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+
+  }
 
   @HostListener('document:click', ['$event'])
   onCLick(event) {
     if (!this.isGridClicked) {
       if(this.tickSheetDataGrid.instance.hasEditData()){
-        this.saveData();
+        this.cancelEdit();
       }
       else{
         this.cancelEdit();
@@ -216,15 +218,16 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   onEditingStart(e) {
-    e.component.columnOption('command:edit', {
-      visibleIndex: -1,
-      width: 70,
-      visible: false
-    });
+    // e.component.columnOption('command:edit', {
+    //   visibleIndex: -1,
+    //   width: 70,
+    //   visible: true
+    // });
   }
 
-  addItem() {
+  addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
+    event.stopPropagation();
   }
 
   startRun(data) {
@@ -234,12 +237,18 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   rowClicked(event) {
+  //  event.stopPropagation();
+    this.isGridClicked = true;
     event.component.editRow(event.rowIndex);
     console.log(event);
   }
 
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
+  }
+
+  deleteRow(event, data) {
+    this.tickSheetDataGrid.instance.deleteRow(data.rowIndex);
   }
 
   cancelEdit() {
