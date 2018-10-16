@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, JsonpClientBackend } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Drawing } from '../+state/drawings.reducer';
-import { tap, map, withLatestFrom, switchMap, switchMapTo, expand, mapTo, scan, last, take } from 'rxjs/operators';
+import { tap, map, withLatestFrom, switchMap, switchMapTo, expand, mapTo, scan, last, take, delay } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/estimates';
 import { of, empty } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/authenticate';
@@ -47,13 +47,20 @@ export class DrawingsService {
         take(1),
         expand(jobStatus => jobStatus.jobFinished ?
           empty() :
-          this.httpClient
-            .post<[]>(
-              this.config.drawingsURI + '/conversion/convert/query/job',
-              { includeOnlyPending: true, jobId: jobStatus.jobId })
-            .pipe(
-              take(1),
-              map(reponse => ({ ...jobStatus, jobFinished: reponse.length == 0 })))
+          of(jobStatus).pipe(
+            delay(1000),
+            switchMapTo(
+              this.httpClient
+                .post<any[]>(
+                  this.config.drawingsURI + '/conversion/convert/query/job',
+                  { includeOnlyPending: true, jobId: jobStatus.jobId })
+                .pipe(
+                  take(1),
+                  map(reponse => ({ ...jobStatus, jobFinished: reponse.length == 0 })
+                )
+              )
+            )
+          )
         ),
         last()
       );
