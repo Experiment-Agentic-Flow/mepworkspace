@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SystemlistComponent } from './systemlist.component';
+import { SystemhostlistComponent } from './systemhostlist.component';
 
-describe('SystemlistComponent', () => {
-  let component: SystemlistComponent;
-  let fixture: ComponentFixture<SystemlistComponent>;
+describe('SystemhostlistComponent', () => {
+  let component: SystemhostlistComponent;
+  let fixture: ComponentFixture<SystemhostlistComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SystemlistComponent ]
+      declarations: [ SystemhostlistComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SystemlistComponent);
+    fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
