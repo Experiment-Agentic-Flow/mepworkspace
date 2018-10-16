@@ -3,7 +3,7 @@
 <div *ngIf="isEdit; else isStatic">
     <mep-systemselector></mep-systemselector>
     <p> system selector contains color selector</p>
-    <mep-completesystemmaterial></mep-completesystemmaterial>
+    <!-- <mep-completesystemmaterial></mep-completesystemmaterial> -->
 
 <!--adds system to dxlist-->
 <dx-button text="Save" type="default"></dx-button>
@@ -19,4 +19,45 @@
     
 </ng-template>
 
+<div *dxTemplate="let item of 'item'">
 
+        <table>
+          <tr>
+            <td width="40px">
+              <!-- this will be replaced with <mep-colorselector></mep-colorselector>-->
+              <dx-color-box class="form-control" [value]=item.color disabled=true>
+              </dx-color-box>
+    </td><td>
+      <!-- this will be replaced with <mep-systemselector></mep-systemselector>
+      note: System selector is combination of color selector and system selection (see sprint board) 
+      -->
+              <dx-select-box [items]="systems" [value]=item.selectedSystem displayExpr='name' valueExpr='id'>
+              </dx-select-box>
+            </td>
+          </tr>
+        </table>
+        <table>
+          <tr>
+    
+            <div *ngFor="let item2 of  item.materialJoint">
+              <td colspan="1"></td>
+              <mep-completesystemmaterial [materialsList]="materialsList" [selectedMaterial]=item2.materialId [jointsList]="jointsList"
+                [selectedJoint]=item2.jointId></mep-completesystemmaterial>
+    
+            </div>
+            <!-- <td colspan="1">
+              <span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial(item)"></span>
+            </td> -->
+          </tr>
+          <!-- <tr>
+            <td colspan="4"> <span class="fa fa-plus" title="Add Material" style="text-align: right;" (click)="addMaterial()"></span></td>
+          </tr> -->
+          <!-- <dxi-item [ratio]="1">
+            <span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial(item)"></span>
+          </dxi-item>
+          <dxi-item [ratio]="1">
+            <span class="fa fa-save" title="Save" style="text-align: right;" (click)="editSystemMaterial(item)"></span>
+          </dxi-item> -->
+        </table>
+      </div>
+    
