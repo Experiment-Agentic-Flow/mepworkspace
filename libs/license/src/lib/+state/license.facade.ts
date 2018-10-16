@@ -18,9 +18,9 @@ export class LicenseFacade {
     this.store.dispatch(new LoadLicense());
   }
 
-  loadSingle()
+  loadSingle(customerId : string, sku: string)
   {
-    this.store.dispatch(new LoadSingleLicense());
+    this.store.dispatch(new LoadSingleLicense(customerId, sku));
   }
 
   // loadSingle() {
