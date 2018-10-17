@@ -3,12 +3,32 @@
 </p>
 
 <div *ngIf="isEdit; else isStatic">
-  <mep-systemselector></mep-systemselector>
+  <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
   <p> system selector contains color selector</p>
   <!-- <mep-completesystemmaterial></mep-completesystemmaterial> -->
 
+  <div *ngFor="let item of  materialsJoints">
+    <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
+      [selectedJoint]=item.jointId></mep-completesystemmaterial>
+  </div>
+
+  <div *ngIf="systemSelected">
+      <div>
+          <span class="fa fa-plus" title="Add Material" style="text-align: right;" (click)="addMaterial()"></span>
+        </div>
+      
+        <div>
+          <span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial()"></span>
+        </div>
+      
+        <div>
+          <span class="fa fa-save" title="Save" style="text-align: right;" (click)="editSystemMaterial()"></span>
+        </div>
+  </div>
+
   <!--adds system to dxlist-->
   <dx-button text="Save" type="default"></dx-button>
+  <dx-button text="Cancel" (onClick)="onCancel()" type="default"></dx-button>
 
 </div>
 
@@ -20,4 +40,3 @@
   <p> read only list of materials and joints</p>
 
 </ng-template>
-
