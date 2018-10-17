@@ -5,7 +5,7 @@ export class DrawingListViewModel {
     constructor(private drawing: Drawing) { }
   
     get thumbnailPath(): any {
-      return this.drawing.revisions.length > 0 ? this.drawing.revisions[0].thumbPath : ''
+      return this.drawing.revisions.length > 0 ? this.drawing.revisions[this.drawing.revisions.length -1].thumbPath : ''
     }
   
     get name() { return this.drawing.name; }
@@ -22,6 +22,6 @@ export class DrawingListViewModel {
     }
   
     get uploadedDate(): any {
-      return (this.drawing.revisions && this.drawing.revisions.length > 0) ? this.drawing.revisions[0].uploadedDate : ""
+      return (this.drawing.revisions && this.drawing.revisions.length > 0) ? this.drawing.revisions[this.drawing.revisions.length -1].uploadedDate : ""
     }
   }

@@ -4,9 +4,7 @@ import { DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
 import { LoadDrawings } from './drawings.actions';
 import { filter, take } from 'rxjs/operators';
-import { EstimatesState } from 'libs/estimates/src/lib/+state/estimates.reducer';
-import { estimatesQuery } from 'libs/estimates/src/lib/+state/estimates.selectors';
-
+import { estimatesQuery, EstimatesState } from '@hcworkspace/estimates';
 
 @Injectable()
 export class DrawingsFacade {
@@ -19,7 +17,7 @@ export class DrawingsFacade {
 
   loadAll() {
     this.store.select(estimatesQuery.getSelectedEstimates)
-              .pipe(take(1), filter(selected => !!selected))
+              .pipe(take(1),filter(selected => !!selected))
               .subscribe(estimate => this.store.dispatch(new LoadDrawings(estimate.id)));
     }
 }

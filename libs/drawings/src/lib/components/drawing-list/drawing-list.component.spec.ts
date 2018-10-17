@@ -9,6 +9,7 @@ import { DrawingListViewModel } from './drawing-list.model';
 describe('DrawingListComponent', () => {
 
   @Component({
+    // tslint:disable-next-line:component-selector
     selector: 'dx-data-grid',
     template: ''
   })
@@ -19,6 +20,7 @@ describe('DrawingListComponent', () => {
   }
 
   @Component({
+    // tslint:disable-next-line:component-selector
     selector: 'dxi-column',
     template: ''
   })
@@ -31,6 +33,7 @@ describe('DrawingListComponent', () => {
   }
 
   @Component({
+    // tslint:disable-next-line:component-selector
     selector: 'dxo-editing',
     template: ''
   })
@@ -42,6 +45,7 @@ describe('DrawingListComponent', () => {
   }
 
   @Directive({
+    // tslint:disable-next-line:directive-selector
     selector: '[dxTemplate]',
   })
   class TemplateStubDirective {
@@ -74,9 +78,9 @@ describe('DrawingListComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should map the incoming drawings to drawing view models when the data input property is set', () => {
+  it('should bind the grid data source to a list of drawing view models when the drawings input property is set', () => {
     // Arrange
-    var gridComponent = fixture.debugElement
+    const gridComponent = fixture.debugElement
       .queryAll(By.directive(GridStubComponent))
       .map(e => e.injector.get(GridStubComponent))[0];
 
@@ -85,22 +89,7 @@ describe('DrawingListComponent', () => {
     fixture.detectChanges();
     
     // Assert
+    expect(gridComponent.dataSource).toBeDefined();
     expect(gridComponent.dataSource[0]).toEqual(jasmine.any(DrawingListViewModel));
-  });
-
-  describe('template', () => {
-    it('should bind the grid data source when the drawings input property is set', () => {
-      // Arrange
-      var gridComponent = fixture.debugElement
-        .queryAll(By.directive(GridStubComponent))
-        .map(e => e.injector.get(GridStubComponent))[0];
-  
-      // Act
-      subject.drawings = <any>[]
-      fixture.detectChanges();
-  
-      // Assert
-      expect(gridComponent.dataSource).toBeDefined();
-    });
   });
 });
