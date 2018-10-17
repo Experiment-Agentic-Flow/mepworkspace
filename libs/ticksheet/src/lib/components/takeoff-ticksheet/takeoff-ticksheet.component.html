@@ -15,11 +15,17 @@
     </div>
     <div class="row align-items-start">
       <div class="col">
-        <dx-data-grid #ticksheetGridView [dataSource]="auditTrail" keyExpr="id" [columnAutoWidth]="true" (onContentReady)="onContentReady($event)"
-          (onEditingStart)="onEditingStart($event)" (onRowInserted)="onRowUpdating($event)" (onRowUpdating)="onRowUpdating($event)"
-          (onRowClick)="rowClicked($event)" (onEditorPreparing)="onEditorPreparing($event)">
+        <dx-data-grid #ticksheetGridView [dataSource]="auditTrail" keyExpr="id" [columnAutoWidth]="true"
+          (onContentReady)="onContentReady($event)"
+          (onEditingStart)="onEditingStart($event)"
+          (onRowInserted)="onRowUpdating($event)"
+          (onRowUpdating)="onRowUpdating($event)"
+          (onRowClick)="rowClicked($event)"
+          (onInitNewRow)="onInitNewRow($event)"
+          (onEditorPreparing)="onEditorPreparing($event)">
           <dxo-paging [enabled]="true"></dxo-paging>
-          <dxo-editing mode="row" [allowUpdating]="true" [allowDeleting]="true" [allowAdding]="false" [useIcons]="true">
+          <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false" [useIcons]="true">
+              <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
           </dxo-editing>
 
           <dxi-column dataField="id" [visible]=false></dxi-column>
@@ -27,7 +33,7 @@
 
 
           <dxi-column dataField="materialId" caption="Mat" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate">
-
+              <dxi-validation-rule type="required"></dxi-validation-rule>
             <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
               <i [ngStyle]="{'color': sys.data.systemColor}" class="{{sys.data.materialIcon}}"></i>
             </div>
@@ -61,10 +67,12 @@
 
           </dxi-column>
           <dxi-column dataField="itemId" [setCellValue]="setItemValue" caption="Description">
+              <dxi-validation-rule type="required"></dxi-validation-rule>
             <dxo-lookup [dataSource]="getFilteredItems" valueExpr="id" displayExpr="name">
             </dxo-lookup>
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size">
+              <dxi-validation-rule type="required"></dxi-validation-rule>
             <dxo-lookup [dataSource]="sizes" valueExpr="id" displayExpr="name">
             </dxo-lookup>
           </dxi-column>
@@ -82,7 +90,7 @@
               <div class="input-group mb-3">
                 <dx-text-box class="form-control" [value]="data.data.quantity" (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
                 <div class="input-group-append">
-                  <button class="btn btn-outline-secondary" (click)="$event.stopPropagation(); startRun(data.data)">
+                  <button class="btn btn-outline-secondary" (click)="$event.stopPropagation(); startRun(data)">
 
                     <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-circle"></i>
                     <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-minus"></i>

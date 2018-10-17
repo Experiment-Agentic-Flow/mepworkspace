@@ -58,6 +58,37 @@ export class ToolsService {
   }
 
 
+  buildAddTakeoffCommand(data){
+    const styleArgs = this.createStyleArgs(data);
+    const toolArgs = this.createTakeoffArgs(data, styleArgs);
+    const command = this.buildSimpleCommand(
+      COMMAND.changeTool,
+      toolArgs
+    );
+    return command;
+  }
+
+ createTakeoffArgs(data, style) {
+    const args = {
+      takeoffId: data.takeoffId
+        ? data.takeoffId
+        : this.newGuid(),
+      name: data.type === 'count' ? 'pointGroup' : 'connectedLine',
+      isAddition: data.annotationGroupId ? true : false,
+      takeoffItem: { itemId: data.itemId, itemName: data.itemName },
+      style: style
+    };
+    return args;
+  }
+
+ createStyleArgs(data) {
+    const args = {
+      fill: data.systemColor,
+      stroke: data.systemColor,
+      vertexStroke: data.systemColor
+    };
+    return args;
+  }
 
  /**
  * Handle Http operation that failed.
