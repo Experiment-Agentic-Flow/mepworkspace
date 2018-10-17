@@ -224,15 +224,7 @@ export class TakeoffComponent implements OnInit {
   }
 
   onTicksheetEvent(event: any) {
-    //start new run with the selected type and colors
-    const styleArgs = this.createToolStyleArgs(event);
-    const toolArgs = this.createNewTakeoffArgs(event, styleArgs);
-    const toolCommand = this.toolsService.buildSimpleCommand(
-      COMMAND.changeTool,
-      toolArgs
-    );
-    this.setActiveCommand(toolCommand, HELP_MESSAGE.addTakeoffText);
-    //this.activeCommand = toolCommand;
+    this.setActiveCommand(event.command, event.message);
   }
 
   onHoverPanelEvent(id) {
@@ -256,28 +248,28 @@ export class TakeoffComponent implements OnInit {
     this.notificationMessage = null;
   }
 
-  private createNewTakeoffArgs(event, style) {
-    const args = {
-      takeoffId: event.takeoffId
-        ? event.takeoffId
-        : this.toolsService.newGuid(),
-      name: event.type === 'count' ? 'pointGroup' : 'connectedLine',
-      isAddition: event.annotationGroupId ? true : false,
-      takeoffItem: { itemId: event.itemId, itemName: event.itemName },
-      hoverCursor: 'default',
-      style: style
-    };
-    return args;
-  }
+  // private createNewTakeoffArgs(event, style) {
+  //   const args = {
+  //     takeoffId: event.takeoffId
+  //       ? event.takeoffId
+  //       : this.toolsService.newGuid(),
+  //     name: event.type === 'count' ? 'pointGroup' : 'connectedLine',
+  //     isAddition: event.annotationGroupId ? true : false,
+  //     takeoffItem: { itemId: event.itemId, itemName: event.itemName },
+  //     hoverCursor: 'default',
+  //     style: style
+  //   };
+  //   return args;
+  // }
 
-  private createToolStyleArgs(event) {
-    const args = {
-      fill: event.systemColor,
-      stroke: event.systemColor,
-      vertexStroke: event.systemColor
-    };
-    return args;
-  }
+  // private createToolStyleArgs(event) {
+  //   const args = {
+  //     fill: event.systemColor,
+  //     stroke: event.systemColor,
+  //     vertexStroke: event.systemColor
+  //   };
+  //   return args;
+  // }
 
   private handleToolChanged(event) {
     this.activeToolId = event.data.activeToolId;

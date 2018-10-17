@@ -73,7 +73,9 @@ export enum COMMAND {
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
   setDrawingScale = 'setDrawingScale',
-  setElevation = 'setElevation'
+  setElevation = 'setElevation',
+  deleteAnnotationById = 'deleteAnnotationById',
+  deleteByTakeoffId = 'deleteByTakeoffId'
 }
 
 export enum KEY_BINDING_ACTION {
