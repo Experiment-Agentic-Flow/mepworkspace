@@ -1,15 +1,11 @@
 import { TestBed, async } from '@angular/core/testing';
-
 import { Observable, of, throwError } from 'rxjs';
-
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
-
 import { DrawingsEffects } from './drawings.effects';
 import { LoadDrawings, DrawingsLoaded, DrawingsLoadError } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
@@ -42,7 +38,7 @@ describe('DrawingsEffects', () => {
 
   describe('loadDrawings$', () => {
     it('should return a drawing loaded action with the drawings payload', () => {
-      let drawingResponse = ['A', 'B'];
+      const drawingResponse = ['A', 'B'];
       spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of(drawingResponse));
       actions = hot('-a-|', { a: new LoadDrawings('A1') });
 
@@ -52,9 +48,9 @@ describe('DrawingsEffects', () => {
     });
 
     it('should make a request for the id provided in the payload', () => {
-      let getDrawingForEstimateSpy = spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of([]));
+      const getDrawingForEstimateSpy = spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of([]));
 
-      let id = 'A1'
+      const id = 'A1'
       actions = hot('-a-|', { a: new LoadDrawings(id) });
 
       effects.loadDrawings$.subscribe(x =>
@@ -64,7 +60,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should handle errors by returning a drawings load error action', () => {
-      let drawingResponse = ['A', 'B'];
+      const drawingResponse = ['A', 'B'];
       spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(throwError('error loading drawings'));
       actions = hot('-a-|', { a: new LoadDrawings('A1') });
 

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Drawing } from '../+state/drawings.reducer';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class DrawingsService {
@@ -11,7 +12,7 @@ export class DrawingsService {
 
   getDrawingForEstimate(estimateId: string) : Observable<Drawing[]> {
     return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + "/takeoff/drawing/job/" + estimateId)
-                          .map(response => response.data);
+                          .pipe(map(response => response.data));
 
   }
 }
