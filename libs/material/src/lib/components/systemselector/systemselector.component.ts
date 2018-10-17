@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
 
@@ -11,7 +11,8 @@ import { System } from '../../models/system.model';
 })
 export class SystemselectorComponent implements OnInit {
 
-  public isCreate = true;
+  @Input()
+  isCreate: boolean;
 
   @Output()
   systemSelected: EventEmitter<any> = new EventEmitter();

@@ -1,42 +1,50 @@
 <p>
-  this is the system host component
+    this is the system host component
 </p>
 
 <div *ngIf="isEdit; else isStatic">
-  <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
-  <p> system selector contains color selector</p>
-  <!-- <mep-completesystemmaterial></mep-completesystemmaterial> -->
+    <mep-systemselector (systemSelected)="onSystemSelected($event)" isCreate="true"></mep-systemselector>
+    <p> system selector contains color selector</p>
+    <!-- <mep-completesystemmaterial></mep-completesystemmaterial> -->
 
-  <div *ngFor="let item of  materialsJoints">
-    <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
-      [selectedJoint]=item.jointId></mep-completesystemmaterial>
-  </div>
+    <div *ngFor="let item of  materialsJoints">
+        <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
+            [selectedJoint]=item.jointId></mep-completesystemmaterial>
+    </div>
 
-  <div *ngIf="systemSelected">
-      <div>
-          <span class="fa fa-plus" title="Add Material" style="text-align: right;" (click)="addMaterial()"></span>
-        </div>
-      
+    <div *ngIf="systemSelected">
         <div>
-          <span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial()"></span>
+            <span class="fa fa-plus" title="Add Material" style="text-align: right;" (click)="addMaterial()"></span>
         </div>
-      
-        <div>
-          <span class="fa fa-save" title="Save" style="text-align: right;" (click)="editSystemMaterial()"></span>
-        </div>
-  </div>
 
-  <!--adds system to dxlist-->
-  <dx-button text="Save" type="default"></dx-button>
-  <dx-button text="Cancel" (onClick)="onCancel()" type="default"></dx-button>
+        <div>
+            <span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial()"></span>
+        </div>
+
+    </div>
+
+    <!--adds system to dxlist-->
+    <dx-button text="Save" type="default" (onClick)="onSave()"></dx-button>
+    <dx-button text="Cancel" (onClick)="onCancel()" type="default"></dx-button>
 
 </div>
 
 <ng-template #isStatic>
-  <span>
+    <p>too cool!!</p>
+    <!-- <span>
     <p> read only color selector </p>
     <p> this is a readonly system selector -- just a label</p>
   </span>
-  <p> read only list of materials and joints</p>
+  <p> read only list of materials and joints</p> -->
+    <!-- selectedSystemId: number;
+  selectedSystemName: string;
+  color: string;
+  materialJoint: MaterialJoint[]; -->
+    <p>{{systemMaterial.color}}</p>
+    <p>{{systemMaterial.selectedSystemName}}</p>
 
+    <div *ngFor="let item of  systemMaterial.materialsJoints">
+        <p>{{item.materialName}}</p>
+        <p>{{item.jointName}}</p>
+    </div>
 </ng-template>
