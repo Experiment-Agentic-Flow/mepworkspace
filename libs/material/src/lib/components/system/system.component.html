@@ -17,7 +17,7 @@
         <dx-button text="Add System" (onClick)="addSystem()" type="default"></dx-button>
 
         <div *ngIf="newSystemAddVisible">
-          <mep-systemhost [isEdit]="true" (cancelSystemEdit)="onCancelNewSystem($event)"></mep-systemhost>
+          <mep-systemhost [isEdit]="true" (cancelSystemEdit)="onCancelNewSystem($event)" (saveSystemMaterial)="onSaveNewSystem($event)" ></mep-systemhost>
         </div>
 
         <mep-systemhostlist [systemMaterialList]="systemsMaterials"></mep-systemhostlist>

@@ -1,7 +1,13 @@
 
  
 <dx-list [items]="systemMaterialList" itemTemplate="item" labelLocation="top">
-
-  
+ 
+    <div *dxTemplate="let item of 'item'">
+        <p>I am cool!</p>
+      <p>{{item.selectedSystemName}}</p>
+      <p>{{item.selectedSystemId}}</p>
+      <p>{{item.selectedSystemId}}</p>
+      <!-- <mep-systemhost [systemMaterial]="item"></mep-systemhost>-->
+      </div> 
 </dx-list>
 
