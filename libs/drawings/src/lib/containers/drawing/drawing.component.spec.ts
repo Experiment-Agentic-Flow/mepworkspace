@@ -22,10 +22,10 @@ describe('DrawingComponent', () => {
     @Input() drawings: Drawing[];
   }
  
-  let component: DrawingComponent;
+  let subject: DrawingComponent;
   let fixture: ComponentFixture<DrawingComponent>;
-  let storeStub: Store<{ auth: AuthState }> = <any>{ select() { return of('sessionToken'); } };
-  let drawingFacadeStub: DrawingsFacade = <any>{ get allDrawings$() { return of([{}]); }, loadAll() { console.log("called mock") } };
+  const storeStub: Store<{ auth: AuthState }> = <any>{ select() { return of('sessionToken'); } };
+  const drawingFacadeStub: DrawingsFacade = <any>{ get allDrawings$() { return of(['drawing']); }, loadAll() { } };
   let selectSpy: jasmine.Spy;
   let loadAllSpy: jasmine.Spy;
   
@@ -45,53 +45,57 @@ describe('DrawingComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingComponent);
-    component = fixture.componentInstance;
+    subject = fixture.componentInstance;
     fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(subject).toBeTruthy();
   });
 
   describe('constructor', () => {
     it('should assign upload url from settings.', () => {
-      expect(component.uploadUrl).toBe('www.test.com/conversion/convert/upload');
+      expect(subject.uploadUrl).toBe('www.test.com/conversion/convert/upload');
     });
   
     it('should assign headers observable.', () => {
-      component.headers$.subscribe(v => {
+      subject.headers$.subscribe(v => {
         expect(v).toEqual({ Authorization: 'Bearer sessionToken' });
       });
     });
   
     it('should select access token from the store.', () => {
-      let selector = selectSpy.calls.mostRecent().args[0];
+      const selector = selectSpy.calls.mostRecent().args[0];
   
-      let result = selector({ auth: { accessToken: '-accessToken-' } });
+      const result = selector({ auth: { accessToken: '-accessToken-' } });
   
       expect(result).toBe('-accessToken-');
     });
   
     it('should assign the drawings observable', () => {
-      component.drawings$.subscribe(drawings => {
-        expect(drawings.length).toEqual(1);
+      subject.drawings$.subscribe(drawings => {
+        expect(drawings).toEqual(<any>['drawing']);
       });
     });
   });
   
   describe('onInit', () => {
-    it('should request to load all drawings', () => {
+    it('should load all drawings when initialised', () => {
+      subject.drawings$.subscribe(drawings => {
+        expect(drawings).toEqual(<any>['drawing']);
+      });
+      
       expect(loadAllSpy.calls.count()).toBe(1, 'loadAll called');
     });
   });
 
   describe('template', () => {
-    it('should bind the drawing list data property with a list of drawings', () => {
-      var listComponent = fixture.debugElement
+    it('should bind drawings to the drawing lists drawings property', () => {
+      const listComponent = fixture.debugElement
         .queryAll(By.directive(DrawingListStubComponent))
         .map(e => e.injector.get(DrawingListStubComponent))[0];
 
-      component.drawings$ = of(<any>[{}]);
+      subject.drawings$ = of(<any>[{}]);
       fixture.detectChanges();
 
       expect(listComponent.drawings.length).toEqual(1);

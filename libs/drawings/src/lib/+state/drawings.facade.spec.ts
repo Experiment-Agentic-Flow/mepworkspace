@@ -4,8 +4,7 @@ import { DrawingsState } from './drawings.reducer';
 import { of, interval } from 'rxjs';
 import { mapTo } from 'rxjs/operators';
 import { Store, MemoizedSelector } from '@ngrx/store';
-
-let drawings: DrawingsState;
+import { fakeAsync, tick } from '@angular/core/testing';
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
@@ -22,12 +21,11 @@ describe('DrawingsFacade', () => {
   });
 
   describe('loaded$', () => {
-    
     it('should provide the loaded flag from state', () => {
       spyOn(storeStub, 'select').and.callThrough();
-      let facade = new DrawingsFacade(storeStub);
+      const subject = new DrawingsFacade(storeStub);
       
-      facade.loaded$.subscribe(loaded => {
+      subject.loaded$.subscribe(loaded => {
         expect(loaded).toEqual(drawingStateStub.drawings.loaded);
       });
     });
@@ -36,10 +34,10 @@ describe('DrawingsFacade', () => {
   describe('allDrawings$', () => {
     it('should provide drawings list from state', () => {
       spyOn(storeStub, 'select').and.callThrough();
-      let facade = new DrawingsFacade(storeStub);
+      const facade = new DrawingsFacade(storeStub);
       
       facade.allDrawings$.subscribe(drawings => {
-        expect(drawings.length).toEqual(drawingStateStub.drawings.list.length);
+        expect(drawings).toEqual(drawingStateStub.drawings.list);
       });
     });
   });
@@ -47,43 +45,40 @@ describe('DrawingsFacade', () => {
   describe('LoadAll', () => {
     it('should dispatch a load drawings action', ()=> {
       spyOn(storeStub, 'select').and.returnValue(of({ id: 1}));
-      let facade = new DrawingsFacade(storeStub)
+      const subject = new DrawingsFacade(storeStub)
       
-      facade.loadAll();
+      subject.loadAll();
       
-      let args = dispatchSpy.calls.first().args[0];
+      const args = dispatchSpy.calls.first().args[0];
       expect(args).toEqual(jasmine.any(LoadDrawings));
     });
 
     it('should dispatch a load drawings action with the expected id', ()=> {
       spyOn(storeStub, 'select').and.returnValue(of({ id: 1}));
-      let facade = new DrawingsFacade(storeStub)
+      const subject = new DrawingsFacade(storeStub)
       
-      facade.loadAll();
+      subject.loadAll();
       
-      let args = dispatchSpy.calls.first().args[0];
+      const args = dispatchSpy.calls.first().args[0];
       expect(args['payload']).toEqual(1);
     });
 
     it('should not dispatch a load drawings action when there is no selected estimate', ()=> {
       spyOn(storeStub, 'select').and.returnValue(of());
-      let facade = new DrawingsFacade(storeStub)
+      const subject = new DrawingsFacade(storeStub)
       
-      facade.loadAll();
+      subject.loadAll();
 
       expect(dispatchSpy).not.toHaveBeenCalled();
     });
 
-    it('should only ever dispatch a single load drawings action', async(done) => {
+    it('looks async but is synchronous', fakeAsync(() => {
       spyOn(storeStub, 'select').and.returnValue(interval(10).pipe(mapTo({id: 1})));
-      let facade = new DrawingsFacade(storeStub)
-      
-      facade.loadAll();
-      
-      setTimeout(() => {
-        expect(dispatchSpy.calls.count(1)).toEqual(1);
-        done();
-      }, 30);
-    });
+      const subject = new DrawingsFacade(storeStub)
+
+      subject.loadAll();
+      tick(30);
+      expect(dispatchSpy.calls.count(1)).toEqual(1, 'unexpected number of calls');
+    }));
   });
 });

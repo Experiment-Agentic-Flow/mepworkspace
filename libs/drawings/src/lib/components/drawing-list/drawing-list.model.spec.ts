@@ -3,55 +3,55 @@ import { DrawingListViewModel } from "./drawing-list.model";
 describe('DrawingListViewModel', () => {
 
     it('should create', () => {
-        let subject = new DrawingListViewModel(<any>{});
+        const subject = new DrawingListViewModel(<any>{});
         expect(subject).toBeTruthy();
     });
 
-    it('should provide the drawing thumbnail path when a drawing has a revision', () => {
-        let drawing = { revisions: [{ thumbPath: 'thumbpath' }] }
-        let subject = new DrawingListViewModel(<any>drawing);
+    it('should provide the latest drawing thumbnail path when there are one or more revisions', () => {
+        const drawing = { revisions: [{ thumbPath: 'thumbpath-1' }, { thumbPath: 'thumbpath-2' }] }
+        const subject = new DrawingListViewModel(<any>drawing);
 
-        expect(subject.thumbnailPath).toEqual(drawing.revisions[0].thumbPath)
+        expect(subject.thumbnailPath).toEqual('thumbpath-2')
     });
 
     it('should provide an empty drawing thumbnail path when the drawing has no revisions', () => {
-        let drawing = { revisions: [] }
-        let subject = new DrawingListViewModel(<any>drawing);
+        const drawing = { revisions: [] }
+        const subject = new DrawingListViewModel(<any>drawing);
 
         expect(subject.thumbnailPath).toBe('');
     });
 
     it('should provide the drawing scale name when a drawing has a scale', () => {
-        let drawing = { scale: { name: 'drawing-name' } }
-        let subject = new DrawingListViewModel(<any>drawing);
+        const drawing = { scale: { name: 'drawing-name' } }
+        const subject = new DrawingListViewModel(<any>drawing);
 
         expect(subject.scale).toEqual(drawing.scale.name)
     });
 
     it('should provide a appropriate scale name when a drawing has no scale', () => {
-        let drawing = { scale: undefined }
-        let subject = new DrawingListViewModel(<any>drawing);
+        const drawing = { scale: undefined }
+        const subject = new DrawingListViewModel(<any>drawing);
 
         expect(subject.scale).toEqual('No scale selected')
     });
 
-    it('should provide the drawing upload date when a drawing has a revision', () => {
-        let drawing = { revisions: [{ uploadedDate: '2020-01-01' }] }
-        let subject = new DrawingListViewModel(<any>drawing);
+    it('should provide the latest drawing upload date when there are one or more revisions', () => {
+        const drawing = { revisions: [{ uploadedDate: '2000-01-01' }, { uploadedDate: '2000-01-02' }] }
+        const subject = new DrawingListViewModel(<any>drawing);
 
-        expect(subject.uploadedDate).toEqual(drawing.revisions[0].uploadedDate)
+        expect(subject.uploadedDate).toEqual('2000-01-02')
     });
 
     it('should provide an empty drawing upload date when the drawing has no revisions', () => {
-        let drawing = { revisions: [] }
-        let subject = new DrawingListViewModel(<any>drawing);
+        const drawing = { revisions: [] }
+        const subject = new DrawingListViewModel(<any>drawing);
 
         expect(subject.uploadedDate).toBe('');
     });
 
     it('should provide the drawing type', () => {
-        let drawing = { drawingType: 'Scaled' }
-        let subject = new DrawingListViewModel(<any>drawing);
+        const drawing = { drawingType: 'Scaled' }
+        const subject = new DrawingListViewModel(<any>drawing);
 
         expect(subject.type).toBe(drawing.drawingType);
     });
