@@ -1,6 +1,7 @@
 import {MaterialJoint} from './materialJoint.model'
 export class SystemMaterial {
-    selectedSystem: number;
+    selectedSystemId: number;
+    selectedSystemName: string;
     color: string;
     materialJoint: MaterialJoint[];
     
