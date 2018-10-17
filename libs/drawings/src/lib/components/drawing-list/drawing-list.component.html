@@ -8,12 +8,12 @@
   
   <dxo-editing mode="form" [allowUpdating]="true" [useIcons]="true" [form]="{items: ['name', 'scale']}"></dxo-editing>
 
-  <div class="img" *dxTemplate="let data of 'thumbnailTemplate'">
-    <img class="preview" [src]="data.value"/>
+  <div class="img" *dxTemplate="let thumbnail of 'thumbnailTemplate'">
+    <img class="preview" [src]="thumbnail.value"/>
   </div>
 
-  <div *dxTemplate="let data of 'dateTemplate'">
-      {{data.value | date: 'yyyy/MM/dd'}}
+  <div *dxTemplate="let date of 'dateTemplate'">
+      {{date.value | date: 'yyyy/MM/dd'}}
   </div>
  
 </dx-data-grid>

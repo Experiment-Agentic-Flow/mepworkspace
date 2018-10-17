@@ -8,21 +8,16 @@ import { DrawingListViewModel } from './drawing-list.model';
   styleUrls: ['./drawing-list.component.scss']
 })
 export class DrawingListComponent implements OnInit {
-  
-  constructor() {}
-  
-  get drawing() {
-    return [];
-  }
+  private _drawings: DrawingListViewModel[];
 
   @Input() 
   set drawings(drawings: Drawing[]) {
     this._drawings = drawings.map(x => new DrawingListViewModel(x));
   }
 
-  ngOnInit() { }
+  constructor() {}
 
-  private _drawings: DrawingListViewModel[];
+  ngOnInit() { }
 }
 
 
