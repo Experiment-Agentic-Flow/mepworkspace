@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, JsonpClientBackend } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Drawing } from '../+state/drawings.reducer';
 
-import { tap, map, withLatestFrom, switchMap, switchMapTo, expand, mapTo, scan, last, take, delay, takeWhile } from 'rxjs/operators';
+import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/estimates';
-import { of, empty, interval } from 'rxjs';
+import { interval } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/authenticate';
 
 import { Observable } from 'rxjs';
@@ -17,7 +17,7 @@ export class DrawingsService {
   constructor(
     private config: DrawingsConfig,
     private httpClient: HttpClient,
-    private estmates: EstimatesFacade,
+    private estimates: EstimatesFacade,
     private auth: AuthFacade) { }
 
 
@@ -30,7 +30,7 @@ export class DrawingsService {
     return this.httpClient
       .post(this.config.drawingsURI + '/takeoff/convert', { drawingId, drawingType: 0 })
       .pipe(
-        switchMapTo(this.estmates.selectedEstimates$.pipe(withLatestFrom(this.auth.userId$))),
+        switchMapTo(this.estimates.selectedEstimates$.pipe(withLatestFrom(this.auth.userId$))),
         switchMap(([selectedEstimate, userId]) => this.httpClient
           .post(
             this.config.drawingsURI + '/conversion/convert/begin',
