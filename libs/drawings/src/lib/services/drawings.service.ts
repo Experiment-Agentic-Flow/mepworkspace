@@ -3,9 +3,9 @@ import { HttpClient, JsonpClientBackend } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Drawing } from '../+state/drawings.reducer';
 
-import { tap, map, withLatestFrom, switchMap, switchMapTo, expand, mapTo, scan, last, take, delay } from 'rxjs/operators';
+import { tap, map, withLatestFrom, switchMap, switchMapTo, expand, mapTo, scan, last, take, delay, takeWhile } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/estimates';
-import { of, empty } from 'rxjs';
+import { of, empty, interval } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/authenticate';
 
 import { Observable } from 'rxjs';
@@ -21,8 +21,8 @@ export class DrawingsService {
     private auth: AuthFacade) { }
 
 
-  getDrawingByJob(jobId: string) : Observable<Drawing[]> {
-    return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + "/takeoff/drawing/job/" + jobId)
+  getDrawingForEstimate(estimateId: string) : Observable<Drawing[]> {
+    return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + "/takeoff/drawing/job/" + estimateId)
                           .map(response => response.data);
   }
 
@@ -31,7 +31,6 @@ export class DrawingsService {
       .post(this.config.drawingsURI + '/takeoff/convert', { drawingId, drawingType: 0 })
       .pipe(
         switchMapTo(this.estmates.selectedEstimates$.pipe(withLatestFrom(this.auth.userId$))),
-        take(1),
         switchMap(([selectedEstimate, userId]) => this.httpClient
           .post(
             this.config.drawingsURI + '/conversion/convert/begin',
@@ -47,27 +46,20 @@ export class DrawingsService {
               pageToConvert: null
             }
           )
-          .pipe(mapTo({ jobId: selectedEstimate.id, jobFinished: false }))
+          .pipe(mapTo(selectedEstimate.id))
         ),
-        take(1),
-        expand(jobStatus => jobStatus.jobFinished ?
-          empty() :
-          of(jobStatus).pipe(
-            delay(1000),
-            switchMapTo(
-              this.httpClient
-                .post<any[]>(
-                  this.config.drawingsURI + '/conversion/convert/query/job',
-                  { includeOnlyPending: true, jobId: jobStatus.jobId })
-                .pipe(
-                  take(1),
-                  map(reponse => ({ ...jobStatus, jobFinished: reponse.length == 0 })
-                )
-              )
+        switchMap(jobId => interval(1000).pipe(
+          switchMapTo(this.httpClient
+            .post<any[]>(
+              this.config.drawingsURI + '/conversion/convert/query/job',
+              { includeOnlyPending: true, jobId }
             )
-          )
-        ),
-        last()
+          ),
+          map(queryResponse => ({ jobId, finished: queryResponse.length === 0 }))
+        )),
+        takeWhile(v => !v.finished),
+        last(),
+        map(v => v.jobId)
       );
   }
 }

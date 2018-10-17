@@ -1,3 +1,4 @@
+export { ClearToken } from './lib/+ngstate/actions/actions';
 export {AuthState} from './lib/+ngstate/reducers/auth.reducer';
 export {AuthFacade} from './lib/+ngstate/auth.facade';
 export * from './lib/authenticate.module';
