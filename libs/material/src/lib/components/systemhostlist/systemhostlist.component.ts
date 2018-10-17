@@ -3,7 +3,7 @@ import { Component, OnInit, Input } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { Material } from '../../models/material.model';
 import { Joint } from '../../models/joint.model';
- 
+
 
 @Component({
   selector: 'mep-systemhostlist',
@@ -11,29 +11,36 @@ import { Joint } from '../../models/joint.model';
   styleUrls: ['./systemhostlist.component.scss']
 })
 export class SystemhostlistComponent implements OnInit {
- systemMaterialList: Array<SystemMaterial>;
+  @Input()
+  systemMaterialList: SystemMaterial[];
   //materialsList: Material[];
   //jointsList: Joint[];
   //materialJoint:  [{ materialId:  -1, materialName: '',  jointId: -1, jointName: ''},
   //{ materialId:  -1, materialName: '',jointId: -1, jointName:''  } ]
 
-  constructor(private restSystemService: RestSystemService) { 
+  constructor(private restSystemService: RestSystemService) {
     //this.materialsList = this.restSystemService.getMaterials();
     //this.jointsList = this.restSystemService.getJoints(); 
-    this.systemMaterialList = new Array<SystemMaterial>();
-    const newSystemMaterial: SystemMaterial = {
-      color: '',
-      selectedSystem: -1,
-      materialJoint: [{ materialId: -1, materialName: '', jointId: -1, jointName: '' },
-      { materialId: -1, materialName: '', jointId: -1, jointName: '' }]
-    };
+    // this.systemMaterialList = new Array<SystemMaterial>();
 
-    const sysMat: SystemMaterial = { selectedSystem: null, color: null, materialJoint: newSystemMaterial.materialJoint };
-    this.systemMaterialList.push(sysMat);
-    
+
+    // const newSystemMaterial: SystemMaterial = {
+    //   color: '',
+    //   selectedSystem: -1,
+    //   materialJoint: [{ materialId: -1, materialName: '', jointId: -1, jointName: '' },
+    //   { materialId: -1, materialName: '', jointId: -1, jointName: '' }]
+    // };
+
+    // const sysMat: SystemMaterial = { selectedSystem: null, color: null, materialJoint: newSystemMaterial.materialJoint };
+    // this.systemMaterialList.push(sysMat);
+
   }
 
   ngOnInit() {
+  }
+
+  addSystem() {
+    console.log('add a system to the list');
   }
 
 }
@@ -59,12 +66,12 @@ export class SystemhostlistComponent implements OnInit {
 //     </table>
 //     <table>
 //       <tr>
-  
+
 //         <div *ngFor="let item2 of  item.materialJoint">
 //           <td colspan="1"></td>
 //           <mep-completesystemmaterial [materialsList]="materialsList" [selectedMaterial]=item2.materialId [jointsList]="jointsList"
 //             [selectedJoint]=item2.jointId></mep-completesystemmaterial>
-  
+
 //         </div>
 //         <!-- <td colspan="1">
 //                 <span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial(item)"></span>
