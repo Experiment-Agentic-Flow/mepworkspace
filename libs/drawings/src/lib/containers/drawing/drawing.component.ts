@@ -33,7 +33,7 @@ export class DrawingComponent implements OnInit {
   }
 
   fileUploadError(event: FileUploadErrorEvent) {
-    if(event.status === 401) {
+    if(event.httpStatus === 401) {
       this.store.dispatch(new ClearToken());
     }
   }
