@@ -8,10 +8,11 @@ import {
   DrawingsLoaded,
   DrawingsLoadError,
   DrawingsActionTypes,
-  ConvertDrawing
+  ConvertDrawing,
+  ConvertDrawingError
 } from './drawings.actions';
 import { of } from 'rxjs';
-import { tap, mapTo } from 'rxjs/operators';
+import { tap, mapTo, map } from 'rxjs/operators';
 
 @Injectable()
 export class DrawingsEffects {
@@ -19,9 +20,8 @@ export class DrawingsEffects {
   @Effect()
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
     run: (action: LoadDrawings, state: DrawingsState) => {
-        return this.drawingService.getDrawingByJob("02786f7c-e52f-432c-a808-2e9b1786c813")
+        return this.drawingService.getDrawingForEstimate(action.payload)
                                   .map(data => new DrawingsLoaded(data));
-
     },
     onError: (action: LoadDrawings, error) => {
       console.error('Error', error);
@@ -32,13 +32,12 @@ export class DrawingsEffects {
   @Effect()
   convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
-      console.log('Convert drawing.');
       return this.drawingService.convertDrawing(action.drawingId, action.filename)
-        .pipe(mapTo(new LoadDrawings()), tap(_ => 'loaded'));
+        .pipe(map(jobId => new LoadDrawings(jobId)))
     },
     onError: (action: ConvertDrawing, error) => {
       console.error('Error', error);
-      return new DrawingsLoadError(error);      
+      return new ConvertDrawingError(error);      
     }
   });
 

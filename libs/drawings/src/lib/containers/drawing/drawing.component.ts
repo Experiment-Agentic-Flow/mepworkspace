@@ -3,14 +3,14 @@ import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
-import { AuthState } from '@hcworkspace/authenticate';
+import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../+state/drawings.reducer';
-import { ConvertDrawing } from '../../+state/drawings.actions';
-import { FileUploadedEvent } from '../../components/file-upload/file-upload.component';
+import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
+
 
 @Component({
-  selector: 'hcworkspace-drawing',
+  selector: 'mep-drawing',
   templateUrl: './drawing.component.html',
   styleUrls: ['./drawing.component.scss']
 })
@@ -29,7 +29,13 @@ export class DrawingComponent implements OnInit {
   }
 
   fileUploadComplete(event: FileUploadedEvent<{ drawingId: string }>) {
-    this.store.dispatch(new ConvertDrawing(event.response.drawingId, event.file.name));
+    this.drawingsFacade.convertDrawing(event.response.drawingId, event.file.name);
+  }
+
+  fileUploadError(event: FileUploadErrorEvent) {
+    if(event.status === 401) {
+      this.store.dispatch(new ClearToken());
+    }
   }
 
   ngOnInit() {

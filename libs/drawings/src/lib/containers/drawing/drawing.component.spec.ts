@@ -1,11 +1,11 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
-import { Component, Input, Injectable, Pipe, PipeTransform } from '@angular/core';
+import { Component, Input, Injectable, Pipe, PipeTransform, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import { AuthState } from '@hcworkspace/authenticate';
-import { of, Observable } from 'rxjs';
+import { AuthState, ClearToken } from '@hcworkspace/authenticate';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../+state/drawings.reducer';
 
@@ -24,14 +24,22 @@ describe('DrawingComponent', () => {
  
   let component: DrawingComponent;
   let fixture: ComponentFixture<DrawingComponent>;
-  let storeStub: Store<{ auth: AuthState }> = <any>{ select() { return of('sessionToken'); } };
-  let drawingFacadeStub: DrawingsFacade = <any>{ get allDrawings$() { return of([{}]); }, loadAll() { console.log("called mock") } };
+  let storeStub: Store<{ auth: AuthState }> = <any>{ select() { return of('sessionToken'); }, dispatch() {} };
+  let drawingFacadeStub: DrawingsFacade = <any>{
+    get allDrawings$() { return of([{}]); },
+    loadAll() { console.log("called mock") },
+    convertDrawing() {}
+  };
   let selectSpy: jasmine.Spy;
+  let dispatchSpy: jasmine.Spy;
   let loadAllSpy: jasmine.Spy;
+  let convertDrawingSpy: jasmine.Spy;
   
   beforeEach(async(() => {
     selectSpy = spyOn(storeStub, 'select').and.callThrough();
+    dispatchSpy = spyOn(storeStub, 'dispatch');
     loadAllSpy = spyOn(drawingFacadeStub, 'loadAll');
+    convertDrawingSpy = spyOn(drawingFacadeStub, 'convertDrawing');
 
     TestBed.configureTestingModule({
       providers: [
@@ -95,6 +103,25 @@ describe('DrawingComponent', () => {
       fixture.detectChanges();
 
       expect(listComponent.drawings.length).toEqual(1);
+    });
+  });
+
+  describe('fileUploadComplete', () => {
+    it('should call convertDrawing on facade with correct params', () => {
+      component.fileUploadComplete({ response: { drawingId: 'drawing-id-ajr' }, file: <any>{ name: 'filename.pdf' }});
+      expect(convertDrawingSpy).toHaveBeenCalledWith('drawing-id-ajr', 'filename.pdf');
+    });
+  });
+
+  describe('fileUploadError', () => {
+    it('should dispatch ClearToken to store if event status is 401', () => {
+      component.fileUploadError(<any>{ status: 401 });
+      expect(dispatchSpy).toHaveBeenCalledWith(jasmine.any(ClearToken));
+    });
+
+    it('should NOT dispatch ClearToken to store if event status is NOT 401', () => {
+      component.fileUploadError(<any>{ status: 403 });
+      expect(dispatchSpy).not.toHaveBeenCalled();
     });
   });
 });
