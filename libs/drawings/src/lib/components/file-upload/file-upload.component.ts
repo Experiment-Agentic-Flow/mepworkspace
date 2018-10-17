@@ -9,6 +9,7 @@ export class FileUploadComponent {
   @Input() url;
   @Input() headers: { [name: string]: string };
   @Output() uploaded = new EventEmitter<FileUploadedEvent<any>>();
+  @Output() uploadError = new EventEmitter<FileUploadErrorEvent>();
 
   onUploaded(event: { request: XMLHttpRequest, file: File }) {
     this.uploaded.emit({
@@ -16,9 +17,21 @@ export class FileUploadComponent {
       file: event.file
     });
   }
+
+  onUploadError(event: { request: XMLHttpRequest, file: File }) {
+    this.uploadError.emit({
+      response: event.request.response,
+      status: event.request.response.status
+    });
+  }
 }
 
 export interface FileUploadedEvent<T> {
   response: T,
   file: File
+}
+
+export interface FileUploadErrorEvent {
+  response: any,
+  status: number
 }

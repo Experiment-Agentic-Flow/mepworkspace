@@ -1,7 +1,8 @@
 <mep-file-upload
     [url]="uploadUrl"
     [headers]="headers$ | async"
-    (uploaded)="fileUploadComplete($event)">
+    (uploaded)="fileUploadComplete($event)"
+    (uploadError)="fileUploadError($event)">
 </mep-file-upload>
 
 <p>

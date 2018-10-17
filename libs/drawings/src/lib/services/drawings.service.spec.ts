@@ -1,4 +1,4 @@
-import { TestBed, inject, async } from '@angular/core/testing';
+import { TestBed, inject, async, tick, fakeAsync } from '@angular/core/testing';
 import { DrawingsService } from './drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -123,46 +123,60 @@ describe('DrawingService', () => {
       expect(req.request.method).toBe('POST');
     }));
 
-    it('should make a post requests to the query/job with jobId and includeOnlyPending = true', inject([DrawingsService], (service: DrawingsService) => {
+    it('should make a post requests to the query/job with jobId and includeOnlyPending = true', fakeAsync(() => inject([DrawingsService], (service: DrawingsService) => {
       service.convertDrawing('drawing-id-aaa', 'filename.pdf')
         .subscribe();
 
       httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
       httpTestingController.match('http://drawings.com/conversion/convert/begin')[0].flush({});
 
+      tick(1000);
+
       let req = httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job');
+
       expect(req.request.body).toEqual({
         includeOnlyPending: true,
         jobId: 'estimate-id-ccc'
       });
-      expect(req.request.method).toBe('POST');
-    }));
 
-    it('should make a post requests to the query/job endpoint until an empty data array is recieved', inject([DrawingsService], async((service: DrawingsService) => {
+      expect(req.request.method).toBe('POST');
+    })));
+
+    it('should make a post requests to the query/job endpoint until an empty data array is recieved', fakeAsync(() => inject([DrawingsService], (service: DrawingsService) => {
       service.convertDrawing('drawing-id-aaa', 'filename.pdf')
         .subscribe();
 
       httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
       httpTestingController.match('http://drawings.com/conversion/convert/begin')[0].flush({});
 
+      tick(1000);
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
+      tick(1000);
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
+      tick(1000);
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
+      tick(1000);
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([]);
+      tick(1000);
       httpTestingController.expectNone('http://drawings.com/conversion/convert/query/job');
     })));
 
-    it('should return an observable that emits once when job is complete', inject([DrawingsService], async((service: DrawingsService) => {
+    it('should return an observable that emits only once when the job is complete', fakeAsync(() => inject([DrawingsService], (service: DrawingsService) => {
       service.convertDrawing('drawing-id-aaa', 'filename.pdf').pipe(count())
         .subscribe(count => expect(count).toBe(1));
 
       httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
       httpTestingController.match('http://drawings.com/conversion/convert/begin')[0].flush({});
 
+      tick(1000);
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
+      tick(1000);
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
+      tick(1000);
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
+      tick(1000);
       httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([]);
+      tick(1000);
       httpTestingController.expectNone('http://drawings.com/conversion/convert/query/job');
     })));
 
@@ -192,21 +206,22 @@ describe('DrawingService', () => {
     //   httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({ data: responseData });
   });
 
-  describe('getDrawingByJob', () => {
-    it('should make a request to the drawings endpoint with the specified job ID', inject([DrawingsService], (service: DrawingsService) => {
-      
-      service.getDrawingByJob("A").subscribe(drawings => {});
-      const req = httpTestingController.expectOne('https://hostname.com/takeoff/drawing/job/A');
+  describe('getDrawingForEstimate', () => {
+    it('should make a request to the drawings endpoint with the specified ID', inject([DrawingsService], (service: DrawingsService) => {   
+      service.getDrawingForEstimate("A").subscribe(drawings => {});
+
+      const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/A')
       expect(req.request.method).toEqual('GET');
+
       req.flush([]);
     }));
 
     it('should return drawings', inject([DrawingsService], (service: DrawingsService) => {
-      service.getDrawingByJob("A").subscribe((drawings: any) => {
+      service.getDrawingForEstimate("A").subscribe((drawings: any) => {
         expect(drawings).toEqual(['drawing'])
       });
 
-      const req = httpTestingController.expectOne('https://hostname.com/takeoff/drawing/job/A');
+      const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/A');
       req.flush({ data: ['drawing']});
     }));
   });
