@@ -1,4 +1,6 @@
+import { SystemMaterial } from './../../models/systemmaterial.model';
 import { Component, OnInit } from '@angular/core';
+import { RestSystemService } from '../../services/rest-system.service';
 
 @Component({
   selector: 'mep-material',
@@ -7,9 +9,13 @@ import { Component, OnInit } from '@angular/core';
 })
 export class MaterialComponent implements OnInit {
 
-  constructor() { }
+  systemsMaterialList: Array<SystemMaterial>;
+
+  constructor(private restSystemService: RestSystemService) { }
 
   ngOnInit() {
+    this.systemsMaterialList = new Array<SystemMaterial>();
+
   }
 
 }
