@@ -14,14 +14,21 @@ import { System } from '../../models/system.model';
 export class SystemhostComponent implements OnInit {
 
   systemSelected = false;
-
-      
+  selectedId: number;
+  selectedName: string;
+  selectedColor: string;
 
   @Input()
   isEdit: boolean;
 
+  @Input()
+ systemMaterial: SystemMaterial;
+
   @Output()
   cancelSystemEdit: EventEmitter<any> = new EventEmitter();
+
+  @Output()
+  saveSystemMaterial: EventEmitter<SystemMaterial> = new EventEmitter();
   
   materialList: Material[];
   jointList: Joint[];
@@ -45,12 +52,20 @@ export class SystemhostComponent implements OnInit {
     this.cancelSystemEdit.emit(null);
   }
 
+  onSave(){
+    const sysMatForSave: SystemMaterial = new SystemMaterial();
+    sysMatForSave.selectedSystemId = this.selectedId;
+    sysMatForSave.selectedSystemName = this.selectedName;
+    sysMatForSave.color = this.selectedColor;
+    sysMatForSave.materialJoint = this.materialsJoints;
+    this.saveSystemMaterial.emit(sysMatForSave);
+  }
+
   onSystemSelected(event) {
     this.systemSelected = true;
-    const selectedId = (event as System).id;
-    console.log('selected Id: ' + selectedId);
-    console.log('system selected -- load materials and JOINTS');
-
+    this.selectedId = (event as System).id;
+    this.selectedColor = (event as System).color;
+    this.selectedName = (event as System).name;
     this.materialsJoints = new Array<MaterialJoint>();
 
     const mj1: MaterialJoint = new MaterialJoint();
@@ -76,16 +91,16 @@ export class SystemhostComponent implements OnInit {
 
   }
 
-  seedNewSystemMaterial() {
-   // this.newSystemAddVisible=true;
-    const newSystemMaterial: SystemMaterial = {
-      color: '',
-      selectedSystem: -1,
-      materialJoint: [{ materialId: -1, materialName: '', jointId: -1, jointName: '' },
-      { materialId: -1, materialName: '', jointId: -1, jointName: '' }]
-    };
+  // seedNewSystemMaterial() {
+  //  // this.newSystemAddVisible=true;
+  //   const newSystemMaterial: SystemMaterial = {
+  //     color: '',
+  //     selectedSystemId: -1,
+  //     materialJoint: [{ materialId: -1, materialName: '', jointId: -1, jointName: '' },
+  //     { materialId: -1, materialName: '', jointId: -1, jointName: '' }]
+  //   };
 
-    // const sysMat: SystemMaterial = { selectedSystem: null, color: null, materialJoint: newSystemMaterial.materialJoint };
-    // this.systemMaterialList.push(sysMat);
-  }
+  //   // const sysMat: SystemMaterial = { selectedSystem: null, color: null, materialJoint: newSystemMaterial.materialJoint };
+  //   // this.systemMaterialList.push(sysMat);
+  // }
 }

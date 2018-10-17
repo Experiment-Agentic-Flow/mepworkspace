@@ -11,11 +11,11 @@ export class MaterialComponent implements OnInit {
 
   systemsMaterialList: Array<SystemMaterial>;
 
-  constructor(private restSystemService: RestSystemService) { }
+  constructor(private restSystemService: RestSystemService) {
+    this.systemsMaterialList = new Array<SystemMaterial>();
+   }
 
   ngOnInit() {
-    this.systemsMaterialList = new Array<SystemMaterial>();
-
   }
 
 }

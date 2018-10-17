@@ -1,9 +1,10 @@
+import { SystemMaterial } from './../../models/systemmaterial.model';
 import { MaterialJoint } from './../../models/materialjoint.model';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/estimates';
 import { Router } from '@angular/router';
 import { RestSystemService } from '../../services/rest-system.service';
-import { SystemMaterial } from '../../models/systemmaterial.model';
+ 
 import { SystemhostlistComponent } from '../systemhostlist/systemhostlist.component';
 @Component({
   selector: 'mep-system',
@@ -14,6 +15,8 @@ export class SystemComponent implements OnInit {
   @Input()
   systemsMaterials: SystemMaterial[];
 
+  
+
   @ViewChild(SystemhostlistComponent) 
   hostList:SystemhostlistComponent;
 
@@ -21,7 +24,9 @@ export class SystemComponent implements OnInit {
 
   newSystemAddVisible = false;
 
-  constructor(private router: Router, private estimateFacade: EstimatesFacade) {  }
+  constructor(private router: Router, private estimateFacade: EstimatesFacade) { 
+
+   }
 
   ngOnInit() {
   }
@@ -33,6 +38,13 @@ export class SystemComponent implements OnInit {
 
  onCancelNewSystem() {
    this.newSystemAddVisible = false;
+ }
+
+ onSaveNewSystem(e: SystemMaterial) {
+   console.log("selectedSystem: " + e.selectedSystemId);
+   this.systemsMaterials.push(e);
+   //todo: call add to SystemMaterial list
+   //dispatch action via SystemMaterial facade to saveSystemMaterial
  }
 
  naviagateTakeoff() {
