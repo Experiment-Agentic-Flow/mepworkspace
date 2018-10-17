@@ -1,6 +1,6 @@
 <div *ngIf="isCreate; else isUpdate">
   <dx-select-box [items]="systems" displayExpr="name" valueExpr="id" [acceptCustomValue]="true" [searchEnabled]="true"
-    (onCustomItemCreating)="onCustomItemCreating($event)">
+    (onCustomItemCreating)="onCustomItemCreating($event)" (selectedItemChange)="onSelectionChanged($event)" >
     <div *dxTemplate="let data of 'item' ">
       {{data.name}}
       <div [ngStyle]="{'background-color': data.color, 'width':'24px', 'height':'24px', 'float':'right'}"></div>
