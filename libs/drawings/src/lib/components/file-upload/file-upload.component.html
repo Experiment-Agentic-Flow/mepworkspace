@@ -1,11 +1,11 @@
 <dx-file-uploader
   labelText="Drag and drop your files here or"
   selectButtonText="Browse files"
-  [uploadUrl]="url"
+  [uploadUrl]="uploadUrl"
   multiple="true"
   accept="*"
   uploadMode="instantly"
-  [uploadHeaders]="headers"
+  [uploadHeaders]="httpHeaders"
   (onUploaded)="onUploaded($event)"
   (onUploadError)="onUploadError($event)">
 </dx-file-uploader>

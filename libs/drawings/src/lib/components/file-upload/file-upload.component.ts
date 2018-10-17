@@ -6,8 +6,8 @@ import { Component, Output, EventEmitter, Input } from '@angular/core';
   styleUrls: ['./file-upload.component.scss']
 })
 export class FileUploadComponent {
-  @Input() url;
-  @Input() headers: { [name: string]: string };
+  @Input() uploadUrl;
+  @Input() httpHeaders: { [name: string]: string };
   @Output() uploaded = new EventEmitter<FileUploadedEvent<any>>();
   @Output() uploadError = new EventEmitter<FileUploadErrorEvent>();
 
@@ -21,7 +21,7 @@ export class FileUploadComponent {
   onUploadError(event: { request: XMLHttpRequest, file: File }) {
     this.uploadError.emit({
       response: event.request.response,
-      status: event.request.response.status
+      httpStatus: event.request.status
     });
   }
 }
@@ -33,5 +33,5 @@ export interface FileUploadedEvent<T> {
 
 export interface FileUploadErrorEvent {
   response: any,
-  status: number
+  httpStatus: number
 }
