@@ -86,7 +86,8 @@ describe('DrawingsEffects', () => {
     it('should handle errors', () => {
       actions = hot('-a-|', { a: new ConvertDrawing('drawingId', 'filename.pdf') });
 
-      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'There has been an error!'));
+      const drawingsService = TestBed.get(DrawingsService);
+      const spy = spyOn(drawingsService, 'convertDrawing').and.returnValue(cold('#', {}, 'There has been an error!'));
 
       expect(subject.convertDrawing$).toBeObservable(
         hot('-a-|', { a: new ConvertDrawingError('There has been an error!') })
