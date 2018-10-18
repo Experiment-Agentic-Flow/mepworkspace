@@ -2,30 +2,126 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../ticksheet-totals/ticksheet-totals.component';
-import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule } from 'node_modules/devextreme-angular';
+import {
+  DxDataGridModule,
+  DxSelectBoxModule,
+  DxTextBoxModule
+} from 'node_modules/devextreme-angular';
 import { TakeoffConfigService } from '@hcworkspace/takeoff';
-import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  HttpClientTestingModule
+} from '@angular/common/http/testing';
+import { By } from '@angular/platform-browser';
 
 describe('TakeoffTicksheetComponent', () => {
   let component: TakeoffTicksheetComponent;
   let fixture: ComponentFixture<TakeoffTicksheetComponent>;
+  let inputEl: HTMLElement;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, DxDataGridModule, DxSelectBoxModule, DxTextBoxModule],
-      declarations: [ TakeoffTicksheetComponent,TicksheetTotalsComponent ],
-      providers: [{provide: TakeoffConfigService, useValue: {}}]
-    })
-    .compileComponents();
+      imports: [
+        HttpClientTestingModule,
+        DxDataGridModule,
+        DxSelectBoxModule,
+        DxTextBoxModule
+      ],
+      declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
+      providers: [{ provide: TakeoffConfigService, useValue: {} }]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     component = fixture.componentInstance;
+
+    //inputEl = fixture.nativeElement.querySelector('.WTF');
+    inputEl = fixture.debugElement.query(By.css('.card-body')).nativeElement;
+    //console.log(inputEl);
+
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should set isGridClicked on click event', () => {
+    const event = new Event('click', { bubbles: true });
+    inputEl.dispatchEvent(event);
+    fixture.detectChanges();
+    expect(component.isGridClicked).toBeTruthy();
+  });
+
+  it('should handle on new rows', () => {
+    const event = { data: { takeoffid: null } };
+    component.onInitNewRow(event);
+    expect(component.addRowInit).toBeTruthy();
+  });
+
+  it('should handle add items', () => {
+    const event = new Event('click', { bubbles: true });
+    component.addItem(event);
+    expect(component.addItemEvent).toBeTruthy();
+  });
+
+  it('should start a new run', () => {
+    spyOn(component, 'saveData');
+    spyOn(component.takeoffTicksheetEvent, 'emit');
+    const data = {
+      data: {
+        annotationGroupId: null,
+        id: 'auditid1',
+        itemId: 'itemid1',
+        itemName: 'Length of Pipe (steel)',
+        materialIcon: 'far fa-snowflake',
+        materialId: 'steelid1',
+        quantity: 100,
+        sizeId: 'sizeid1',
+        systemColor: '#5484ed',
+        systemId: 'systemid1',
+        systemName: 'Chilled Water',
+        takeoffId: 'takeoffid1',
+        type: 'length'
+      }
+    };
+    component.startRun(data);
+
+    expect(component.saveData).toHaveBeenCalled();
+    expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();
+  });
+
+  it('should open edit mode when a row is clicked', () => {
+    spyOn(component.tickSheetDataGrid.instance, 'editRow');
+    const event = {
+      component: component.tickSheetDataGrid.instance,
+      rowIndex: 0
+    };
+    component.rowClicked(event);
+    expect(component.tickSheetDataGrid.instance.editRow).toHaveBeenCalled();
+    expect(component.isGridClicked).toBeTruthy();
+  });
+
+  it('should call saveEditData when saveData is clicked', ()=>{
+    spyOn(component.tickSheetDataGrid.instance, 'saveEditData');
+    component.saveData();
+    expect(component.tickSheetDataGrid.instance.saveEditData).toHaveBeenCalled();
+  })
+
+  it('should call cancelEditData when cancelEdit is clicked', ()=>{
+    spyOn(component.tickSheetDataGrid.instance, 'cancelEditData');
+    component.cancelEdit();
+    expect(component.tickSheetDataGrid.instance.cancelEditData).toHaveBeenCalled();
+  })
+
+  it('should call deleteRow when deleteRow is clicked', ()=>{
+    spyOn(component.tickSheetDataGrid.instance, 'deleteRow');
+    spyOn(component.takeoffTicksheetEvent, 'emit');
+    let row={data:{takeoffId: 'takeoffId'}};
+    component.deleteRow(null, row);
+
+    expect(component.tickSheetDataGrid.instance.deleteRow).toHaveBeenCalled();
+    expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();
+  })
 });

@@ -32,6 +32,11 @@ export class TakeoffTicksheetComponent implements OnInit {
   groupedSystems: any;
   filteredSizes: any;
   isGridClicked = false;
+  //not sure of a better way to test these built in devextreme handlers
+  //so I'm setting a bool and asserting against it.
+  //todo make more better
+  addRowInit = false;
+  addItemEvent = false;
   @ViewChild('ticksheetGridView') tickSheetDataGrid: DxDataGridComponent;
 
   constructor(
@@ -78,35 +83,37 @@ export class TakeoffTicksheetComponent implements OnInit {
     event.stopPropagation();
   }
 
-  onContentReady(e) {
-    // if(e.parentType === 'dataRow' && e.dataField === 'dirty'){
-    //   let valid = this.isValidRecord(e.row.data);
-    // }
-  }
+  // onContentReady(e) {
+  //   // if(e.parentType === 'dataRow' && e.dataField === 'dirty'){
+  //   //   let valid = this.isValidRecord(e.row.data);
+  //   // }
+  // }
 
-  onEditingStart(e) {
-    // e.component.columnOption('command:edit', {
-    //   visibleIndex: -1,
-    //   width: 70,
-    //   visible: true
-    // });
-  }
+  // onEditingStart(e) {
+  //   // e.component.columnOption('command:edit', {
+  //   //   visibleIndex: -1,
+  //   //   width: 70,
+  //   //   visible: true
+  //   // });
+  // }
 
   onInitNewRow(event) {
     event.data.takeoffId = this.toolsService.newGuid();
+    this.addRowInit = true;
   }
 
   addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
+    this.addItemEvent = true;
   }
 
   startRun(data) {
+    console.log(data);
     const command = this.toolsService.buildAddTakeoffCommand(data.data);
     data.data.takeoffId = command.commandArgs.takeoffId;
 
     this.saveData();
-    console.log(data.data);
     this.takeoffTicksheetEvent.emit({
       command: command,
       message: HELP_MESSAGE.addTakeoffText
@@ -116,7 +123,6 @@ export class TakeoffTicksheetComponent implements OnInit {
   rowClicked(event) {
     this.isGridClicked = true;
     event.component.editRow(event.rowIndex);
-    console.log(event);
   }
 
   saveData() {
@@ -212,22 +218,22 @@ export class TakeoffTicksheetComponent implements OnInit {
     }
   }
 
-  isValidRecord(record) {
-    if (record) {
-      let isValid = true;
+  // isValidRecord(record) {
+  //   if (record) {
+  //     let isValid = true;
 
-      if (
-        !record.systemId ||
-        !record.materialId ||
-        !record.itemId ||
-        !record.sizeId
-      )
-        isValid = false;
+  //     if (
+  //       !record.systemId ||
+  //       !record.materialId ||
+  //       !record.itemId ||
+  //       !record.sizeId
+  //     )
+  //       isValid = false;
 
-      return isValid;
-    }
-    return false;
-  }
+  //     return isValid;
+  //   }
+  //   return false;
+  // }
 
   onQuantityChanged(evt: any, data: any): void {
     data.setValue(evt.value);
