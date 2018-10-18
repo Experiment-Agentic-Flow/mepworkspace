@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { DrawingsState, Drawing } from './drawings.reducer';
+import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
 import {
   LoadDrawings,

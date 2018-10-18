@@ -40,17 +40,17 @@ describe('DrawingsEffects', () => {
   });
 
   describe('loadDrawings$', () => {
-    it('should return a drawing loaded action with the drawings payload', () => {
+    it('should return a drawing loaded action containing the drawings payload for the specified id', () => {
       const drawingResponse = ['A', 'B'];
       spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of(drawingResponse));
-      actions = hot('-a-|', { a: new LoadDrawings('A1') });
+      actions = hot('-a-|', { a: new LoadDrawings('estimate-id') });
       
       expect(subject.loadDrawings$).toBeObservable(
         hot('-a-|', { a: new DrawingsLoaded(<any>drawingResponse) })
       );
     });
 
-    it('should make a request for the id provided in the payload', () => {
+    it('should make a drawing request for the estimate id provided in the payload', () => {
       const getDrawingForEstimateSpy = spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of([]));
       actions = hot('-a-|', { a: new LoadDrawings('estimate-id-1') });
 
