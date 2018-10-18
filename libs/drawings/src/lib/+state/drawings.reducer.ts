@@ -38,7 +38,6 @@ export function drawingsReducer(
   switch (action.type) {
     
     case DrawingsActionTypes.DrawingsLoaded: {
-      console.log("drawing.reducer: Saving drawings payload", action.payload);
       state = {
         ...state,
         list: action.payload,

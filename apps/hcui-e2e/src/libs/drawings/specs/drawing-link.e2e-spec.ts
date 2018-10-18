@@ -6,7 +6,7 @@ import { NavigationHelperUtil } from '../utils/navigation-helper.utils';
 
 describe('LogOn to HoneycombUI and click on "Drawing" link', ()=>{
 
-    beforeAll(()=>{
+    beforeEach(()=>{
         let navigationHelperUtil = new NavigationHelperUtil();
         navigationHelperUtil.navigateToDrawingsPage();
     });
@@ -15,5 +15,10 @@ describe('LogOn to HoneycombUI and click on "Drawing" link', ()=>{
         let drawingsPage = new DrawingsPage();
         expect(drawingsPage.getDrawingPageUrl()).toBe('http://localhost:4200/drawings');
     });
+
+    it('should ensure that correct page is displayed', ()=> {
+        let drawingsPage = new DrawingsPage();
+        expect((drawingsPage.pageHeader).isDisplayed());
+    })
 
 })
