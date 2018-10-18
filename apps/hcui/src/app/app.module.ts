@@ -59,7 +59,7 @@ import { EffectsModule } from '@ngrx/effects';
     DrawingsModule,
     AccountModule,
     SettingsModule,
-    MaterialModule,
+    MaterialModule.forRoot(estimateConfig),
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
