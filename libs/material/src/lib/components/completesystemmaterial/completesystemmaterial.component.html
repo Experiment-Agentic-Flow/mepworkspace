@@ -1,38 +1,44 @@
 <p>
-  completesystemmaterial works!
+    completesystemmaterial works!
 </p>
-<td> 
-<div class="dx-field">
-    <label class="dx-field-item-label dx-field-item-label-location-top" for="name">
-        <span class="dx-field-item-label-content">
-            <span class="dx-field-item-label-text">Material</span>
-        </span>
-    </label>
-    <div id="name"><dx-select-box [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'></dx-select-box></div>
-</div>
+<td>
+    <div class="dx-field">
+        <label class="dx-field-item-label dx-field-item-label-location-top" for="name">
+            <span class="dx-field-item-label-content">
+                <span class="dx-field-item-label-text">Material</span>
+            </span>
+        </label>
+        <div id="name">
+            <dx-select-box [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'
+                (selectedItemChange)="onMaterialChanged($event)"></dx-select-box>
+        </div>
+    </div>
 </td>
 
 
 <td>
- 
-<div class="dx-field">
-    <label class="dx-field-item-label dx-field-item-label-location-top" for="name1">
-        <span class="dx-field-item-label-content">
-            <span class="dx-field-item-label-text">Joining Method</span>
-        </span>
-    </label>
-    <div id="name1"><dx-select-box [items]="jointsList" [value]=selectedJoint displayExpr='jointName' valueExpr='jointId'>
-      </dx-select-box></div>
-</div>
+
+    <div class="dx-field">
+        <label class="dx-field-item-label dx-field-item-label-location-top" for="name1">
+            <span class="dx-field-item-label-content">
+                <span class="dx-field-item-label-text">Joining Method</span>
+            </span>
+        </label>
+        <div id="name1">
+            <dx-select-box [items]="jointsList" [value]=selectedJoint displayExpr='jointName' valueExpr='jointId'
+                (selectedItemChange)="onJointChanged($event)">
+            </dx-select-box>
+        </div>
+    </div>
 
 </td>
 <td>
-  <div class="dx-field">
-      <label class="dx-field-item-label dx-field-item-label-location-top" for="name2">
-          <span class="dx-field-item-label-content">
-              <span class="dx-field-item-label-text">&nbsp;</span>
-          </span>
-      </label>
-      <div id="name2"><span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial(item)"></span></div>
-  </div>
+    <div class="dx-field">
+        <label class="dx-field-item-label dx-field-item-label-location-top" for="name2">
+            <span class="dx-field-item-label-content">
+                <span class="dx-field-item-label-text">&nbsp;</span>
+            </span>
+        </label>
+        <div id="name2"><span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial()"></span></div>
+    </div>
 </td>

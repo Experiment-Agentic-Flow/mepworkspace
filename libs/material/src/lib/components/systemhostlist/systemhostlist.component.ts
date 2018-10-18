@@ -39,6 +39,12 @@ export class SystemhostlistComponent implements OnInit {
   ngOnInit() {
   }
 
+  onSelectionChanged(event) {
+    const selected: SystemMaterial = event.addedItems[0];
+    selected.showBanner = true;
+    console.log("yo");
+  }
+
   addSystem() {
     console.log('add a system to the list');
   }
