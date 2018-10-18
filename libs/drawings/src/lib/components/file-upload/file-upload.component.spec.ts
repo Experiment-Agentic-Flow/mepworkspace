@@ -13,6 +13,8 @@ class DevExtremeFileUploaderStubComponent {
   @Input() uploadHeaders: { [name: string]: string };
   // tslint:disable-next-line:no-output-on-prefix
   @Output() onUploaded = new EventEmitter<Event>();
+  // tslint:disable-next-line:no-output-on-prefix
+  @Output() onUploadError = new EventEmitter<Event>();
 }
 
 describe('UploadComponent', () => {
@@ -82,11 +84,11 @@ describe('UploadComponent', () => {
         it('should emit an uploaded error event with object containing response and http status', () => {
             const response = '{"error"}';
     
-            subject.uploaded.pipe(take(1)).subscribe(
+            subject.uploadError.pipe(take(1)).subscribe(
                 v => expect(v).toEqual(jasmine.objectContaining({ response:  "error", httpStatus: 500 })),
                 e => fail(e));
     
-            dxUploadStub.onUploaded.emit(<any>{ request: { response: "error",  status: 500 } });
+            dxUploadStub.onUploadError.emit(<any>{ request: { response: "error",  status: 500 } });
         });
     });
 });
