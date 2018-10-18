@@ -1,4 +1,6 @@
-import { NgModule } from '@angular/core';
+import { EstimatesConfig } from './config/models/EstimatesConfig';
+import { EstimatesConfigService } from './config/services/estimates-config.service';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { MaterialComponent } from './containers/material/material.component';
@@ -11,6 +13,9 @@ import { ColorselectorComponent } from './components/colorselector/colorselector
 import { CompletesystemmaterialComponent } from './components/completesystemmaterial/completesystemmaterial.component';
 import { SystemhostComponent } from './components/systemhost/systemhost.component';
 import { SystemhostlistComponent} from './components/systemhostlist/systemhostlist.component';
+import { RestSystemService } from './services/rest-system.service';
+ 
+ 
 export const materialRoutes: Route[] = [   
   {path: '', component: MaterialComponent, canActivate: [AuthguardService]} 
 ];
@@ -19,4 +24,18 @@ export const materialRoutes: Route[] = [
   declarations: [MaterialComponent, SystemComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent]
 })
 
-export class MaterialModule {}
+export class MaterialModule  {
+  public static forRoot(config: EstimatesConfig): ModuleWithProviders {
+    return {
+      ngModule: MaterialModule,
+      providers: [
+        RestSystemService, {
+          provide: EstimatesConfigService,
+          useValue: config
+        }
+      ]
+    }
+  }
+
+}
+
