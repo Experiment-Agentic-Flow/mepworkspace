@@ -1,4 +1,4 @@
-import {MaterialList} from './materialList.model';
+import {MaterialList} from './materiallist.model';
 import {JointList} from './jointList.model';
 
 export class CompleteMaterial {

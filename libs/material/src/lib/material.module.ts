@@ -1,3 +1,4 @@
+import { RestSystemService } from './services/rest-system.service';
 import { EstimatesConfig } from './config/models/EstimatesConfig';
 import { EstimatesConfigService } from './config/services/estimates-config.service';
 import { NgModule, ModuleWithProviders } from '@angular/core';
