@@ -1,3 +1,4 @@
+import { MaterialList } from './../../models/materiallist.model';
 import { MaterialJoint } from './../../models/materialjoint.model';
 import { Joint } from './../../models/joint.model';
 import { Material } from './../../models/material.model';
@@ -5,6 +6,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
+import { JointList } from '../../models/jointList.model';
 
 @Component({
   selector: 'mep-systemhost',
@@ -18,17 +20,12 @@ export class SystemhostComponent implements OnInit {
   selectedName: string;
   selectedColor: string;
 
-  @Input()
-  isEdit: boolean;
+  @Input() isEdit: boolean;
+  @Input() systemMaterial: SystemMaterial;
+  @Input() displayEditModeBanner: boolean;
 
-  @Input()
- systemMaterial: SystemMaterial;
-
-  @Output()
-  cancelSystemEdit: EventEmitter<any> = new EventEmitter();
-
-  @Output()
-  saveSystemMaterial: EventEmitter<SystemMaterial> = new EventEmitter();
+  @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
+  @Output()  saveSystemMaterial: EventEmitter<SystemMaterial> = new EventEmitter();
   
   materialList: Material[];
   jointList: Joint[];
@@ -41,6 +38,7 @@ export class SystemhostComponent implements OnInit {
 
   constructor(private restSystemService: RestSystemService) {
     // this.systemMaterialList = new Array<SystemMaterial>();
+
   }
 
   ngOnInit() {
@@ -77,6 +75,16 @@ export class SystemhostComponent implements OnInit {
     mj2.jointId = 2;
     mj2.materialId = 2;
     this.materialsJoints.push(mj2);
+  }
+
+  onMaterialSelected(material: MaterialList, index) {
+    this.materialsJoints[index].materialId = material.materialId;
+    this.materialsJoints[index].materialName = material.materialName;
+  }
+
+  onJointSelected(joint: JointList, index) {
+    this.materialsJoints[index].jointId = joint.jointId;
+    this.materialsJoints[index].jointName = joint.jointName;
   }
 
   addMaterial() {

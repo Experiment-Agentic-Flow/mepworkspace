@@ -5,20 +5,19 @@ import { EstimatesFacade } from '@hcworkspace/estimates';
 import { Router } from '@angular/router';
 import { RestSystemService } from '../../services/rest-system.service';
  
-import { SystemhostlistComponent } from '../systemhostlist/systemhostlist.component';
+// import { SystemhostlistComponent } from '../systemhostlist/systemhostlist.component';
 @Component({
   selector: 'mep-system',
   templateUrl: './system.component.html',
   styleUrls: ['./system.component.scss'],
 })
 export class SystemComponent implements OnInit {
-  @Input()
-  systemsMaterials: SystemMaterial[];
+
+  @Input() systemsMaterials: SystemMaterial[];
 
   
 
-  @ViewChild(SystemhostlistComponent) 
-  hostList:SystemhostlistComponent;
+  // @ViewChild(SystemhostlistComponent) hostList:SystemhostlistComponent;
 
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
 
@@ -41,7 +40,7 @@ export class SystemComponent implements OnInit {
  }
 
  onSaveNewSystem(e: SystemMaterial) {
-   console.log("selectedSystem: " + e.selectedSystemId);
+   this.newSystemAddVisible = false;
    this.systemsMaterials.push(e);
    //todo: call add to SystemMaterial list
    //dispatch action via SystemMaterial facade to saveSystemMaterial
