@@ -2,8 +2,6 @@ import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
 
-
-
 @Component({
   selector: 'mep-systemselector',
   templateUrl: './systemselector.component.html',
@@ -11,11 +9,7 @@ import { System } from '../../models/system.model';
 })
 export class SystemselectorComponent implements OnInit {
 
-  @Input()
-  isCreate: boolean;
-
-  @Output()
-  systemSelected: EventEmitter<any> = new EventEmitter();
+  @Output() systemSelected: EventEmitter<System> = new EventEmitter();
 
   systems: System[];
 
@@ -29,7 +23,7 @@ export class SystemselectorComponent implements OnInit {
     const newItem = data;
   }
 
-  onSelectionChanged(system) {
+  onSelectionChanged(system : System) {
     this.systemSelected.emit(system);
   }
   
