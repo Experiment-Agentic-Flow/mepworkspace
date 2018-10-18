@@ -1,4 +1,4 @@
-import { TestBed, inject, async, tick, fakeAsync } from '@angular/core/testing';
+import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
 import { DrawingsService } from './drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -17,16 +17,8 @@ describe('DrawingService', () => {
       providers: [
         DrawingsService,
         { provide: DrawingsConfig, useValue: { drawingsURI: 'http://drawings.com' } },
-        { provide: EstimatesFacade,
-          useValue: {
-            selectedEstimates$: of({ id: 'estimate-id-ccc' })
-          }
-        },
-        { provide: AuthFacade,
-          useValue: {
-            userId$: of('user-id-ddd')
-          }
-        }
+        { provide: EstimatesFacade, useFactory: () => ({ }) },
+        { provide: AuthFacade, useFactory: () => ({ }) }
       ]
     });
 
@@ -42,8 +34,14 @@ describe('DrawingService', () => {
   }));
 
   describe('convertDrawing', () => {
-    it('should make a post request to the convert endpoint with the correct body', inject([DrawingsService], (subject: DrawingsService) => {
-      subject.convertDrawing('drawing-id-zzz', 'filename.pdf')
+    it('should make a post request to the convert endpoint with the correct body', inject([DrawingsService], (service: DrawingsService) => {
+      const estimatesFacadeMock = TestBed.get(EstimatesFacade);
+      estimatesFacadeMock.selectedEstimates$ = of({ id: 'estimate-id-aaa' });
+
+      const authFacadeMock = TestBed.get(AuthFacade);
+      authFacadeMock.userId$ = of('user-id-aaa');
+
+      service.convertDrawing('drawing-id-zzz', 'filename.pdf')
         .subscribe();
 
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/convert');
@@ -51,73 +49,33 @@ describe('DrawingService', () => {
       expect(req.request.method).toBe('POST');
     }));
 
-    it('should make a post request to the begin endpoint with the correct drawingId', inject([DrawingsService], (subject: DrawingsService) => {
-      subject.convertDrawing('drawing-id-aaa', 'filename.pdf')
+    it('should make a post request to the begin endpoint with the correct data to convert the drawing', inject([DrawingsService], (service: DrawingsService) => {
+      const estimatesFacadeMock = TestBed.get(EstimatesFacade);
+      estimatesFacadeMock.selectedEstimates$ = of({ id: 'estimate-id-ccc' });
+
+      const authFacadeMock = TestBed.get(AuthFacade);
+      authFacadeMock.userId$ = of('user-id-ddd');
+
+      service.convertDrawing('drawing-id-aaa', 'filename.pdf')
         .subscribe();
 
       httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
 
       const req = httpTestingController.expectOne('http://drawings.com/conversion/convert/begin');
-      expect(req.request.body).toEqual(jasmine.objectContaining({
+
+      expect(req.request.body).toEqual({
         drawingId: 'drawing-id-aaa',
-      }));
-      expect(req.request.method).toBe('POST');
-    }));
-
-    it('should make a post request to the begin endpoint with the correct jobId', inject([DrawingsService], (subject: DrawingsService) => {
-      subject.convertDrawing('drawing-id-aaa', 'filename.pdf')
-        .subscribe();
-
-      httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
-
-      const req = httpTestingController.expectOne('http://drawings.com/conversion/convert/begin');
-      expect(req.request.body).toEqual(jasmine.objectContaining({
         jobId: 'estimate-id-ccc',
-      }));
-      expect(req.request.method).toBe('POST');
-    }));
-
-    it('should make a post request to the begin endpoint with the correct userId', inject([DrawingsService], (subject: DrawingsService) => {
-      subject.convertDrawing('drawing-id-aaa', 'filename.pdf')
-        .subscribe();
-
-      httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
-
-      const req = httpTestingController.expectOne('http://drawings.com/conversion/convert/begin');
-      expect(req.request.body).toEqual(jasmine.objectContaining({
         userId: 'user-id-ddd',
-      }));
-      expect(req.request.method).toBe('POST');
-    }));
-
-    it('should make a post request to the begin endpoint with the correct filename', inject([DrawingsService], (subject: DrawingsService) => {
-      subject.convertDrawing('drawing-id-aaa', 'filename.pdf')
-        .subscribe();
-
-      httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
-
-      const req = httpTestingController.expectOne('http://drawings.com/conversion/convert/begin');
-      expect(req.request.body).toEqual(jasmine.objectContaining({
         fileName: 'filename.pdf',
-      }));
-      expect(req.request.method).toBe('POST');
-    }));
-
-    it('should make a post request to the begin endpoint with the correct static props', inject([DrawingsService], (subject: DrawingsService) => {
-      subject.convertDrawing('drawing-id-aaa', 'filename.pdf')
-        .subscribe();
-
-      httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
-
-      const req = httpTestingController.expectOne('http://drawings.com/conversion/convert/begin');
-      expect(req.request.body).toEqual(jasmine.objectContaining({
         colorize: true,
         dpi: 150,
         incomingFormat: "pdf",
         outputFormat: "png",
         pageToConvert: null
-      }));
-      expect(req.request.method).toBe('POST');
+      });
+      
+      expect(req.request.method).toBe('POST');    
     }));
 
     it('should make a post requests to the query/job with jobId and includeOnlyPending = true', fakeAsync(() => inject([DrawingsService], (subject: DrawingsService) => {
@@ -140,48 +98,30 @@ describe('DrawingService', () => {
     })));
     
 
-    it('should make a post requests to the query/job endpoint until an empty data array is recieved', fakeAsync(() => inject([DrawingsService], (subject: DrawingsService) => {
-      subject.convertDrawing('drawing-id-aaa', 'filename.pdf')
-        .subscribe();
+    fit('should make a post requests to the query/job endpoint until no entry for the drawing is found and emits one notification when finished', inject([DrawingsService], fakeAsync((service: DrawingsService) => {
+      const estimatesFacadeMock = TestBed.get(EstimatesFacade);
+      estimatesFacadeMock.selectedEstimates$ = of({ id: 'estimate-id-ccc' });
 
-      httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
-      httpTestingController.match('http://drawings.com/conversion/convert/begin')[0].flush({});
+      const authFacadeMock = TestBed.get(AuthFacade);
+      authFacadeMock.userId$ = of('user-id-ddd');
 
-      tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
-      tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
-      tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
-      tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([]);
-      tick(1000);
-      httpTestingController.expectNone('http://drawings.com/conversion/convert/query/job');
-    })));
-
-    it('should return an observable that emits only once when the job is complete', fakeAsync(() => inject([DrawingsService], (subject: DrawingsService) => {
-      subject.convertDrawing('drawing-id-aaa', 'filename.pdf').pipe(count())
+      service.convertDrawing('drawing-id-aaa', 'filename.pdf').pipe(count())
         .subscribe(emitCount => expect(emitCount).toBe(1));
 
       httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
       httpTestingController.match('http://drawings.com/conversion/convert/begin')[0].flush({});
 
       tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
+      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ drawingId: 'drawing-id-aaa' }, { drawingId: 'drawing-id-bbb' }]);
       tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
+      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ drawingId: 'drawing-id-aaa' }, { drawingId: 'drawing-id-bbb' }]);
       tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{}]);
+      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ drawingId: 'drawing-id-aaa' }, { drawingId: 'drawing-id-bbb' }]);
       tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([]);
+      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ drawingId: 'drawing-id-bbb' }]); // no entry for drawing id so job is finished
       tick(1000);
-      httpTestingController.expectNone('http://drawings.com/conversion/convert/query/job');
+      httpTestingController.expectNone('http://drawings.com/conversion/convert/query/job'); // after job has finished confirm polling has stopped as well
     })));
-
-    it('test', inject([DrawingsService], (subject: DrawingsService) => {
-      const a = hot('a', { a: 2 }).pipe(take(1), expand(v => v > 1024 ? empty() : of(v*2)), last());
-      a.subscribe(v => console.log(v));
-    }));
   });
 
   describe('getDrawingForEstimate', () => {
