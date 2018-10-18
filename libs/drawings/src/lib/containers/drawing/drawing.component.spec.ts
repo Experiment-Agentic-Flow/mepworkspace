@@ -13,8 +13,8 @@ import { Drawing } from '../../+state/drawings.reducer';
 describe('DrawingComponent', () => {
   @Component({ selector: 'mep-file-upload', template: '' })
   class FileUploadStubComponent {
-    @Input() url: string;
-    @Input() headers;
+    @Input() uploadUrl: string;
+    @Input() httpHeaders;
   }
 
   @Component({ selector: 'mep-drawings-list', template: '' })
@@ -118,12 +118,12 @@ describe('DrawingComponent', () => {
 
   describe('fileUploadError', () => {
     it('should dispatch ClearToken to store if event status is 401', () => {
-      subject.fileUploadError(<any>{ status: 401 });
+      subject.fileUploadError(<any>{ httpStatus: 401 });
       expect(dispatchSpy).toHaveBeenCalledWith(jasmine.any(ClearToken));
     });
 
     it('should NOT dispatch ClearToken to store if event status is NOT 401', () => {
-      subject.fileUploadError(<any>{ status: 403 });
+      subject.fileUploadError(<any>{ httpStatus: 500 });
       expect(dispatchSpy).not.toHaveBeenCalled();
     });
   });
