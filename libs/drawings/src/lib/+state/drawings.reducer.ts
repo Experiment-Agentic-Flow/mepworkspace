@@ -9,7 +9,7 @@ import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
  */
 
 /* tslint:disable:no-empty-interface */
-export class Drawing {
+export interface Drawing {
   id: string;
   name: string;
   drawingStatus: string;
