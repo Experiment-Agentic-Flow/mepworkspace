@@ -7,7 +7,7 @@
     <p> system selector contains color selector</p>
     <!-- <mep-completesystemmaterial></mep-completesystemmaterial> -->
 
-    <div *ngFor="let item of  materialsJoints">
+    <div *ngFor="let item of materialsJoints">
         <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
             [selectedJoint]=item.jointId></mep-completesystemmaterial>
     </div>
