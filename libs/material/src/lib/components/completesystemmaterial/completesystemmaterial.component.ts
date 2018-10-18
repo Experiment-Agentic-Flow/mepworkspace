@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 import { MaterialList } from '../../models/materialList.model';
 import { JointList } from '../../models/jointList.model';
 
@@ -12,9 +12,23 @@ export class CompletesystemmaterialComponent implements OnInit {
   @Input() jointsList: JointList; 
   @Input() selectedMaterial: number; 
   @Input() selectedJoint: number;
+
+  @Output() materialSelected: EventEmitter<any> = new EventEmitter();
+  @Output() joinSelected: EventEmitter<any> = new EventEmitter();
   constructor() { }
 
   ngOnInit() {
   }
 
+  onJointChanged(joint: JointList) {
+    this.joinSelected.emit(joint);
+  }
+
+  onMaterialChanged(material: MaterialList) {
+    this.materialSelected.emit(material);
+  }
+
+  removeSystemMaterial() {
+
+  }
 }
