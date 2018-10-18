@@ -4,9 +4,8 @@ import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { take, tap, count, expand, last, delay } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/estimates';
-import { of, empty } from 'rxjs';
+import { of } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/authenticate';
-import { hot } from 'jasmine-marbles';
 
 describe('DrawingService', () => {
   let httpTestingController: HttpTestingController;
@@ -34,14 +33,14 @@ describe('DrawingService', () => {
   }));
 
   describe('convertDrawing', () => {
-    it('should make a post request to the convert endpoint with the correct body', inject([DrawingsService], (service: DrawingsService) => {
+    it('should make a post request to the convert endpoint with the correct body', inject([DrawingsService], (subject: DrawingsService) => {
       const estimatesFacadeMock = TestBed.get(EstimatesFacade);
       estimatesFacadeMock.selectedEstimates$ = of({ id: 'estimate-id-aaa' });
 
       const authFacadeMock = TestBed.get(AuthFacade);
       authFacadeMock.userId$ = of('user-id-aaa');
 
-      service.convertDrawing('drawing-id-zzz', 'filename.pdf')
+      subject.convertDrawing('drawing-id-zzz', 'filename.pdf')
         .subscribe();
 
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/convert');
@@ -49,14 +48,14 @@ describe('DrawingService', () => {
       expect(req.request.method).toBe('POST');
     }));
 
-    it('should make a post request to the begin endpoint with the correct data to convert the drawing', inject([DrawingsService], (service: DrawingsService) => {
+    it('should make a post request to the begin endpoint with the correct data to convert the drawing', inject([DrawingsService], (subject: DrawingsService) => {
       const estimatesFacadeMock = TestBed.get(EstimatesFacade);
       estimatesFacadeMock.selectedEstimates$ = of({ id: 'estimate-id-ccc' });
 
       const authFacadeMock = TestBed.get(AuthFacade);
       authFacadeMock.userId$ = of('user-id-ddd');
 
-      service.convertDrawing('drawing-id-aaa', 'filename.pdf')
+      subject.convertDrawing('drawing-id-aaa', 'filename.pdf')
         .subscribe();
 
       httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
@@ -97,15 +96,14 @@ describe('DrawingService', () => {
       expect(req.request.method).toBe('POST');
     })));
     
-
-    it('should make a post requests to the query/job endpoint until no entry for the drawing is found and emits one notification when finished', inject([DrawingsService], fakeAsync((service: DrawingsService) => {
+    it('should make a post requests to the query/job endpoint until no entry for the drawing is found and emits one notification when finished', inject([DrawingsService], fakeAsync((subject: DrawingsService) => {
       const estimatesFacadeMock = TestBed.get(EstimatesFacade);
       estimatesFacadeMock.selectedEstimates$ = of({ id: 'estimate-id-ccc' });
 
       const authFacadeMock = TestBed.get(AuthFacade);
       authFacadeMock.userId$ = of('user-id-ddd');
 
-      service.convertDrawing('drawing-id-aaa', 'filename.pdf').pipe(count())
+      subject.convertDrawing('drawing-id-aaa', 'filename.pdf').pipe(count())
         .subscribe(emitCount => expect(emitCount).toBe(1));
 
       httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
