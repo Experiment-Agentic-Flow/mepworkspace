@@ -1,11 +1,11 @@
-import{browser, element, by} from 'protractor';
+import { browser, by } from 'protractor';
 
-export class LogInPage{
+export class LoginPage {
     username = browser.driver.findElement(by.id('user'));
-    password = browser.driver.findElement(by.id('password'));    
+    password = browser.driver.findElement(by.id('password'));
     signInButton = browser.driver.findElement(by.id('signin'));
-           
-    logIn(name : string, password : string){
+
+    logIn(name: string, password: string) {
         this.username.clear();
         this.username.sendKeys(name);
 

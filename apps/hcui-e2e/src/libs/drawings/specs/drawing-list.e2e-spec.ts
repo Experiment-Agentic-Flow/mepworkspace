@@ -1,20 +1,16 @@
-import { browser, by, element, $, $$ } from 'protractor';
-import { LogInPage } from '../pages/logIn.page';
-import { HoneycombUIPage } from '../pages/honeycomb-index.page';
 import { DrawingsPage } from '../pages/drawings.page';
 import { NavigationHelperUtil } from '../utils/navigation-helper.utils';
-import data_grid from 'devextreme/ui/data_grid';
 
-describe('Data grid UI tests', ()=>{
-    
-    beforeAll(()=>{        
-        let navigationHelperUtil = new NavigationHelperUtil();
+describe('Drawing List UI tests', () => {
+
+    beforeAll(() => {
+        const navigationHelperUtil = new NavigationHelperUtil();
         navigationHelperUtil.navigateToDrawingsPage();
     });
 
-    it('should ensure that data grid is displayed with correct number of columns and headings',()=>{
-        let drawingsPage = new DrawingsPage();
-        var columns = drawingsPage.columns;
+    it('should ensure that drawings list displays a grid with the correct number of columns and heading', () => {
+        const drawingsPage = new DrawingsPage();
+        const columns = drawingsPage.columns;
         expect(columns.count()).toEqual(6);
         expect(columns.get(0).getText()).toMatch('Preview');
         expect(columns.get(1).getText()).toMatch('Name');
