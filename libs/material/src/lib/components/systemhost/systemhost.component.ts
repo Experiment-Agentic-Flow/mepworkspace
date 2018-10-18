@@ -5,13 +5,17 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
+import { Subscription } from 'rxjs';
+import { OnDestroy } from '@angular/core';
+import { MaterialList } from '../../models/materialList.model';
+import { JointList } from '../../models/jointList.model';
 
 @Component({
   selector: 'mep-systemhost',
   templateUrl: './systemhost.component.html',
   styleUrls: ['./systemhost.component.scss']
 })
-export class SystemhostComponent implements OnInit {
+export class SystemhostComponent implements OnInit, OnDestroy {
 
   systemSelected = false;
   selectedId: number;
@@ -22,16 +26,16 @@ export class SystemhostComponent implements OnInit {
   isEdit: boolean;
 
   @Input()
- systemMaterial: SystemMaterial;
+  systemMaterial: SystemMaterial;
 
   @Output()
   cancelSystemEdit: EventEmitter<any> = new EventEmitter();
 
   @Output()
   saveSystemMaterial: EventEmitter<SystemMaterial> = new EventEmitter();
-  
-  materialList: Material[];
-  jointList: Joint[];
+
+  materialList: MaterialList[];
+  jointList: JointList[];
 
   materialsJoints: Array<MaterialJoint>;
 
@@ -39,25 +43,54 @@ export class SystemhostComponent implements OnInit {
   // systemMaterialList: Array<SystemMaterial>;
   // public isEdit = true;
 
+  systems: System[];
+  getMaterialsSubscription: Subscription;
+  getJointsSubscription: Subscription;
+  getSystemsMaterialsSubscription: Subscription;
+
   constructor(private restSystemService: RestSystemService) {
-    // this.systemMaterialList = new Array<SystemMaterial>();
+   
   }
 
   ngOnInit() {
-    this.materialList = this.restSystemService.getMaterials();
-    this.jointList = this.restSystemService.getJoints();
+    //this.materialList = this.restSystemService.getMaterials();
+    //this.jointList = this.restSystemService.getJoints();
+    this.getMaterialsSubscription = this.restSystemService.getMaterials().subscribe(materialReturned => {
+      if (materialReturned) {
+        this.materialList = new Array<MaterialList>()
+        materialReturned.forEach(returnedMaterial => {
+          const materialVar = new MaterialList;
+          materialVar.materialId = returnedMaterial.materialId;
+          materialVar.materialName = returnedMaterial.materialName;
+          this.materialList.push(materialVar);
+        });
+      }
+    });
+
+
+    this.getJointsSubscription = this.restSystemService.getJoints().subscribe(jointReturned => {
+      if (jointReturned) {
+        this.jointList = new Array<JointList>()
+        jointReturned.forEach(returnedJoint => {
+          const jointVar = new JointList;
+          jointVar.jointId = returnedJoint.jointId;
+          jointVar.jointName = returnedJoint.jointName;
+          this.jointList.push(jointVar);
+        });
+      }
+    });
   }
 
   onCancel() {
     this.cancelSystemEdit.emit(null);
   }
 
-  onSave(){
+  onSave() {
     const sysMatForSave: SystemMaterial = new SystemMaterial();
-    sysMatForSave.selectedSystemId = this.selectedId;
-    sysMatForSave.selectedSystemName = this.selectedName;
-    sysMatForSave.color = this.selectedColor;
-    sysMatForSave.materialJoint = this.materialsJoints;
+    sysMatForSave.systemId = this.selectedId;
+    sysMatForSave.systemName = this.selectedName;
+    sysMatForSave.systemColor = this.selectedColor;
+    sysMatForSave.materialJointView = this.materialsJoints;
     this.saveSystemMaterial.emit(sysMatForSave);
   }
 
@@ -68,15 +101,39 @@ export class SystemhostComponent implements OnInit {
     this.selectedName = (event as System).name;
     this.materialsJoints = new Array<MaterialJoint>();
 
-    const mj1: MaterialJoint = new MaterialJoint();
-    mj1.jointId = 1;
-    mj1.materialId = 1;
-    this.materialsJoints.push(mj1);
+    this.getSystemsMaterialsSubscription = this.restSystemService.getSystemMaterials().subscribe(systemMaterialReturned => {
+      if (systemMaterialReturned) {
+        this.systems = new Array<System>();
+        systemMaterialReturned.forEach(returnedSystem => {
+          if (returnedSystem.systemId === this.selectedId) {
+            returnedSystem.materialJointView.forEach(mj => {
+              const mj1: MaterialJoint = new MaterialJoint();
+              mj1.materialId = mj.materialId;
+              //mj1.materialName = mj.materialName;
+              mj1.jointId = mj.jointId;
+              //mj1.jointName = mj.jointName;
+              this.materialsJoints.push(mj1);
+            })
+          }
+        });
+      }
+    });
 
-    const mj2: MaterialJoint = new MaterialJoint();
-    mj2.jointId = 2;
-    mj2.materialId = 2;
-    this.materialsJoints.push(mj2);
+
+
+
+
+
+
+    // const mj1: MaterialJoint = new MaterialJoint();
+    // mj1.jointId = 1;
+    // mj1.materialId = 1;
+    // this.materialsJoints.push(mj1);
+
+    // const mj2: MaterialJoint = new MaterialJoint();
+    // mj2.jointId = 2;
+    // mj2.materialId = 2;
+    // this.materialsJoints.push(mj2);
   }
 
   addMaterial() {
@@ -91,6 +148,18 @@ export class SystemhostComponent implements OnInit {
 
   }
 
+  ngOnDestroy() {
+
+    if (this.getMaterialsSubscription) {
+      this.getMaterialsSubscription.unsubscribe();
+    }
+    if (this.getJointsSubscription) {
+      this.getJointsSubscription.unsubscribe();
+    }
+    if (this.getSystemsMaterialsSubscription) {
+      this.getSystemsMaterialsSubscription.unsubscribe();
+    }
+  }
   // seedNewSystemMaterial() {
   //  // this.newSystemAddVisible=true;
   //   const newSystemMaterial: SystemMaterial = {

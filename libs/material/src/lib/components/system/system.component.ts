@@ -41,7 +41,7 @@ export class SystemComponent implements OnInit {
  }
 
  onSaveNewSystem(e: SystemMaterial) {
-   console.log("selectedSystem: " + e.selectedSystemId);
+   console.log("selectedSystem: " + e.systemId);
    this.systemsMaterials.push(e);
    //todo: call add to SystemMaterial list
    //dispatch action via SystemMaterial facade to saveSystemMaterial
