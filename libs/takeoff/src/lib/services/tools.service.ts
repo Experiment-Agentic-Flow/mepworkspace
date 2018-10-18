@@ -146,20 +146,6 @@ private handleError<T> (operation = 'operation', result?: T) {
         hotkey: KEY_BINDING_ACTION.select,
         order: 0
       },
-      // {
-      //    // Select Area Tool
-      //    id: 1,
-      //    type: TOOL_TYPE.annotation,
-      //    command: COMMAND.drawAnnotation,
-      //    name: "Select Polygon Area",
-      //    tool: { name: "connectedPolygon", selectMode: true },
-      //    cssIcon: null,
-      //    svgIcon: "/img/icon-select-area.svg",
-      //    enabled: true,
-      //    active: false,
-      //    hotkey: null,
-      //    order: 1
-      // },
       {
         // Pan Mode
         id: '2',
@@ -225,29 +211,6 @@ private handleError<T> (operation = 'operation', result?: T) {
         hotkey: null,
         order: 5
       },
-      // {
-      //   // Zoom Fit to Window
-      //   id: "6",
-      //   type: TOOL_TYPE.simple,
-      //   command: COMMAND.changeZoom,
-      //   name: "Fit to Window",
-      //   tool: { step: null, scalePage: true, scaleFull: false },
-      //   cssIcon: "fa fa-arrows-h",
-      //   svgIcon: null,
-      //   enabled: true,
-      //   active: false,
-      //   hotkey: null,
-      //   order: 6
-      // },
-      // {
-      //   id: "7a",
-      //   name: "",
-      //   type: TOOL_TYPE.spacer,
-      //   category: TOOL_CATEGORY.modes,
-      //   cssIcon: "space-pipe",
-      //   order: 7
-
-      // },
       {
         // Workspace Annotation Tool
         id: '7',
@@ -307,15 +270,6 @@ private handleError<T> (operation = 'operation', result?: T) {
         order: 10,
         takeoff: true
       },
-      // autocount mode is inserted here if they have the license its order is 11
-      // {
-      //   id: "7b",
-      //   name: "",
-      //   type: TOOL_TYPE.spacer, //hide extra spacer if detached mode
-      //   cssIcon: "space-pipe",
-      //   order: 12,
-      //   takeoff: true
-      // },
       {
         // Polygon Annotation Tool
         id: '10',
@@ -437,14 +391,6 @@ private handleError<T> (operation = 'operation', result?: T) {
         order: 20,
         takeoff: true
       },
-      // {
-      //   id: "7c",
-      //   name: "",
-      //   type: TOOL_TYPE.spacer,
-      //   cssIcon: "space-pipe",
-      //   order: 20
-      // },
-      // toggles
       {
         // Show/Hide Annotations
         id: '18',
@@ -531,22 +477,6 @@ private handleError<T> (operation = 'operation', result?: T) {
     // if this is a 'pro' license, add Auto Count
 
     if (licenseType === 'pro') {
-      // tools.push({
-      //   // Auto Count Mode
-      //   id: '22',
-      //   type: TOOL_TYPE.mode,
-      //   command: COMMAND.changeMode,
-      //   category: TOOL_CATEGORY.modes,
-      //   name: 'Auto Count',
-      //   tool: { name: 'capture' },
-      //   cssIcon: 'fa fa-braille',
-      //   svgIcon: null,
-      //   enabled: true,
-      //   default: false,
-      //   hotkey: KEY_BINDING_ACTION.search,
-      //   order: 11,
-      //   takeoff: true
-      // });
 
       tools.push({
         // Auto Count Annotation Tool

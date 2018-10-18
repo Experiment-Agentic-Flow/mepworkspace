@@ -32,7 +32,7 @@ export interface CanvasObject {
   skewX?: number;
   skewY?: number;
   text?: string;
-  fontSize?: number;
+  fontSize?: string;
   fontFamily?: string;
   drawingId?: string;
   jobId?: string;
@@ -128,6 +128,6 @@ export interface TextProperties {
   objectId: string,
   groupId: string,
   text: string
-  fontSize: number,
+  fontSize: string,
   fontFamily: string
 }

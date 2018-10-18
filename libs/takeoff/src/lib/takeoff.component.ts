@@ -33,7 +33,7 @@ export class TakeoffComponent implements OnInit {
   notificationMessage = null;
 
   styles = null;
-  layers = null;
+  systems = null;
   scales = null;
   takeoffItems = null;
 
@@ -98,7 +98,7 @@ export class TakeoffComponent implements OnInit {
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
     this.styles = this.settingsService.getDefaultStyles();
-    this.layers = this.settingsService.getDefaultLayers();
+    this.systems = this.settingsService.getDefaultSystems();
     this.scales = this.settingsService.getDefaultDrawingScales();
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
   }

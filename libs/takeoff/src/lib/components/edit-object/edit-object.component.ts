@@ -12,7 +12,7 @@ import { ToolsService } from '../../services/tools.service';
 export class EditObjectComponent implements OnInit, OnChanges {
   @Input() selection: any;
   @Input() styles: any;
-  @Input() layers: any;
+  @Input() systems: any;
   @Input() takeoffItems: any;
 
   @Output() propertiesChangedEvent = new EventEmitter<any>();
