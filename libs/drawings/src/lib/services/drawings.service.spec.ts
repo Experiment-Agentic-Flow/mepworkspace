@@ -125,7 +125,7 @@ describe('DrawingService', () => {
   });
 
   describe('getDrawingForEstimate', () => {
-    it('should make a request to the drawings endpoint with the specified ID', inject([DrawingsService], (subject: DrawingsService) => {   
+    it('should make a request to the drawings endpoint with the specified id', inject([DrawingsService], (subject: DrawingsService) => {   
       subject.getDrawingForEstimate("A").subscribe(drawings => {});
 
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/A')
