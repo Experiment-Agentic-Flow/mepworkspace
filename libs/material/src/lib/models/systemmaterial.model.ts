@@ -4,5 +4,5 @@ export class SystemMaterial {
     selectedSystemName: string;
     color: string;
     materialJoint: MaterialJoint[];
-    showBanner: boolean;
+    update: boolean;
 }
