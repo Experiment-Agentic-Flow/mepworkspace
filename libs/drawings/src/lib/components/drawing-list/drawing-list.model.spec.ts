@@ -21,8 +21,22 @@ describe('DrawingListViewModel', () => {
         expect(subject.thumbnailPath).toBe('');
     });
 
+    it('should provide the drawing name', () => {
+        const subject = new DrawingListViewModel(<any>{ name: 'drawing-name' });
+        
+        expect(subject.name).toEqual('drawing-name')
+    });
+
+    it('should set the drawing name', () => {
+        const subject = new DrawingListViewModel(<any>{ name: 'drawing-name' });
+        
+        subject.name = 'drawing-name-edit';
+       
+        expect(subject.name).toEqual('drawing-name-edit');
+    });
+
     it('should provide the drawing scale name when a drawing has a scale', () => {
-        const drawing = { scale: { name: 'drawing-name' } }
+        const drawing = { scale: { name: 'drawing-scale-name' } }
         const subject = new DrawingListViewModel(<any>drawing);
 
         expect(subject.scale).toEqual(drawing.scale.name)
