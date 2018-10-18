@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Drawing } from '../+state/drawings.reducer';
 
-import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile } from 'rxjs/operators';
+import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile, tap } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/estimates';
 import { interval } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/authenticate';
@@ -50,20 +50,16 @@ export class DrawingsService {
         ),
         switchMap(jobId => interval(1000).pipe(
           switchMapTo(this.httpClient
-            .post<any[]>(
+            .post<{ drawingId: string }[]>(
               this.config.drawingsURI + '/conversion/convert/query/job',
               { includeOnlyPending: true, jobId }
             )
           ),
-          map(queryResponse => ({ jobId, finished: queryResponse.length === 0 }))
+          map(queryResponse => ({ jobId, finished: !queryResponse.some(v => v.drawingId === drawingId) }))
         )),
         takeWhile(v => !v.finished),
         last(),
         map(v => v.jobId)
       );
   }
-}
-
-interface ResponseWithJobId {
-  jobId: string;
 }

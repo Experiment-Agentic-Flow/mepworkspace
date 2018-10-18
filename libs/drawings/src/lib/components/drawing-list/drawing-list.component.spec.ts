@@ -77,7 +77,7 @@ describe('DrawingListComponent', () => {
 
   it('should map the incoming drawings to drawing view models when the data input property is set', () => {
     // Arrange
-    var gridComponent = fixture.debugElement
+    const gridComponent = fixture.debugElement
       .queryAll(By.directive(GridStubComponent))
       .map(e => e.injector.get(GridStubComponent))[0];
 
@@ -92,13 +92,13 @@ describe('DrawingListComponent', () => {
   describe('template', () => {
     it('should bind the grid data source when the drawings input property is set', () => {
       // Arrange
-      var gridComponent = fixture.debugElement
+      const gridComponent = fixture.debugElement
         .queryAll(By.directive(GridStubComponent))
         .map(e => e.injector.get(GridStubComponent))[0];
   
       // Act
       subject.drawings = <any>[]
-      fixture.detectChanges();
+      fixture.detectChanges(); 
   
       // Assert
       expect(gridComponent.dataSource).toBeDefined();
