@@ -1,23 +1,26 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings } from './drawings.actions';
-import { DrawingsState } from './drawings.reducer';
+import { LoadDrawings, ConvertDrawing } from './drawings.actions';
+import {
+  DrawingsState,
+  Drawing,
+  initialState,
+  drawingsReducer
+} from './drawings.reducer';
 import { of, interval } from 'rxjs';
 import { mapTo } from 'rxjs/operators';
-import { Store, MemoizedSelector } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { fakeAsync, tick } from '@angular/core/testing';
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
-  let dispatchSpy: any;
   let drawingStateStub: any;
+  
   beforeEach(() => {
     drawingStateStub = { drawings: { loaded: true, list:['A','B'] } }
     storeStub= <any> {
       select(selector: any) { return of(selector(drawingStateStub)); ; }, 
       dispatch(action: any) { } 
     }
-
-    dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
   });
 
   describe('loaded$', () => {
@@ -43,42 +46,52 @@ describe('DrawingsFacade', () => {
   });
 
   describe('LoadAll', () => {
-    it('should dispatch a load drawings action', ()=> {
-      spyOn(storeStub, 'select').and.returnValue(of({ id: 1}));
-      const subject = new DrawingsFacade(storeStub)
-      
-      subject.loadAll();
-      
-      const args = dispatchSpy.calls.first().args[0];
-      expect(args).toEqual(jasmine.any(LoadDrawings));
-    });
+    it('should dispatch a load drawings action with the selected estimate id', ()=> {
 
-    it('should dispatch a load drawings action with the expected id', ()=> {
-      spyOn(storeStub, 'select').and.returnValue(of({ id: 1}));
+      spyOn(storeStub, 'select').and.returnValue(of({ id: 'estimate-id-1'}));
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const subject = new DrawingsFacade(storeStub)
       
       subject.loadAll();
-      
-      const args = dispatchSpy.calls.first().args[0];
-      expect(args['payload']).toEqual(1);
+      const action = <LoadDrawings>dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(LoadDrawings));
+      expect(action.estimateId).toEqual('estimate-id-1');
     });
 
     it('should not dispatch a load drawings action when there is no selected estimate', ()=> {
       spyOn(storeStub, 'select').and.returnValue(of());
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const subject = new DrawingsFacade(storeStub)
       
       subject.loadAll();
 
       expect(dispatchSpy).not.toHaveBeenCalled();
     });
+  });
 
-    it('looks async but is synchronous', fakeAsync(() => {
+    it('should only ever dispatch a single LoadDrawings action', fakeAsync(() => {
       spyOn(storeStub, 'select').and.returnValue(interval(10).pipe(mapTo({id: 1})));
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const subject = new DrawingsFacade(storeStub)
 
       subject.loadAll();
       tick(30);
-      expect(dispatchSpy.calls.count(1)).toEqual(1, 'unexpected number of calls');
+      
+      expect(dispatchSpy.calls.count()).toEqual(1, 'unexpected number of calls');
     }));
+
+  describe('convertDrawing', () => {
+    it('should dispatch a ConvertDrawing action', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub)
+    
+      subject.convertDrawing('drawing-id-aaa', 'filename.pdf');
+    
+      const args = dispatchSpy.calls.first().args[0];
+      expect(args).toEqual(jasmine.any(ConvertDrawing));
+      expect((<ConvertDrawing>args).drawingId).toEqual('drawing-id-aaa');
+      expect((<ConvertDrawing>args).filename).toEqual('filename.pdf');
+    });
   });
 });

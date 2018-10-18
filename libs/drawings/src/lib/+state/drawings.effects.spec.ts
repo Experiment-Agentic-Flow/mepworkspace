@@ -1,23 +1,26 @@
-import { TestBed, async } from '@angular/core/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { Observable, throwError, of } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot } from '@nrwl/nx/testing';
+import { hot, cold } from '@nrwl/nx/testing';
 import { DrawingsEffects } from './drawings.effects';
-import { LoadDrawings, DrawingsLoaded, DrawingsLoadError } from './drawings.actions';
+import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 
 describe('DrawingsEffects', () => {
   let actions: Observable<any>;
-  let effects: DrawingsEffects;
+  let subject: DrawingsEffects;
   let drawingsServiceStub: DrawingsService;
 
   beforeEach(() => {
     
-    drawingsServiceStub = <any>{ getDrawingForEstimate(id: string) { } };
+    drawingsServiceStub = <any>{ 
+      getDrawingForEstimate(id: string) { },
+      convertDrawing() { }
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -33,7 +36,7 @@ describe('DrawingsEffects', () => {
       ]
     });
 
-    effects = TestBed.get(DrawingsEffects);
+    subject = TestBed.get(DrawingsEffects);
   });
 
   describe('loadDrawings$', () => {
@@ -42,7 +45,7 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of(drawingResponse));
       actions = hot('-a-|', { a: new LoadDrawings('A1') });
 
-      expect(effects.loadDrawings$).toBeObservable(
+      expect(subject.loadDrawings$).toBeObservable(
         hot('-a-|', { a: new DrawingsLoaded(<any>drawingResponse) })
       );
     });
@@ -53,7 +56,7 @@ describe('DrawingsEffects', () => {
       const id = 'A1'
       actions = hot('-a-|', { a: new LoadDrawings(id) });
 
-      effects.loadDrawings$.subscribe(x =>
+      subject.loadDrawings$.subscribe(x =>
       {
         expect(getDrawingForEstimateSpy).toHaveBeenCalledWith(id);
       });
@@ -64,8 +67,29 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(throwError('error loading drawings'));
       actions = hot('-a-|', { a: new LoadDrawings('A1') });
 
-      expect(effects.loadDrawings$).toBeObservable(
+      expect(subject.loadDrawings$).toBeObservable(
         hot('-a-|', { a: new DrawingsLoadError('error loading drawings') })
+      );
+    });
+  });
+
+  describe('convertDrawing$', () => {
+    it('should work', () => {
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('a|', { a: 'some-job-id' }));
+      actions = hot('-a-|', { a: new ConvertDrawing('drawingId', 'filename.pdf') });
+
+      expect(subject.convertDrawing$).toBeObservable(
+        hot('-a-|', { a: new LoadDrawings('some-job-id') })
+      );
+    });
+
+    it('should handle errors', () => {
+      actions = hot('-a-|', { a: new ConvertDrawing('drawingId', 'filename.pdf') });
+
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'There has been an error!'));
+
+      expect(subject.convertDrawing$).toBeObservable(
+        hot('-a-|', { a: new ConvertDrawingError('There has been an error!') })
       );
     });
   });

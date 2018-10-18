@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
-import { LoadDrawings } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing } from './drawings.actions';
 import { filter, take } from 'rxjs/operators';
-import { estimatesQuery, EstimatesState } from '@hcworkspace/estimates';
+import { EstimatesState, estimatesQuery } from '@hcworkspace/estimates';
 
 @Injectable()
 export class DrawingsFacade {
@@ -20,5 +20,9 @@ export class DrawingsFacade {
               .pipe(take(1),filter(selected => !!selected))
               .subscribe(estimate => this.store.dispatch(new LoadDrawings(estimate.id)));
     }
+
+  convertDrawing(drawingId: string, filename: string) {
+    this.store.dispatch(new ConvertDrawing(drawingId, filename));
+  }
 }
 

@@ -6,5 +6,6 @@
   accept="*"
   uploadMode="instantly"
   [uploadHeaders]="headers"
-  (onUploaded)="onUploaded($event)">
+  (onUploaded)="onUploaded($event)"
+  (onUploadError)="onUploadError($event)">
 </dx-file-uploader>
