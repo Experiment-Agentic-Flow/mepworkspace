@@ -1,14 +1,18 @@
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { DrawingsState } from './drawings.reducer';
+import { DrawingsState, Drawing } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
 import {
   LoadDrawings,
   DrawingsLoaded,
   DrawingsLoadError,
-  DrawingsActionTypes
+  DrawingsActionTypes,
+  ConvertDrawing,
+  ConvertDrawingError
 } from './drawings.actions';
+import { of } from 'rxjs';
+import { tap, mapTo, map } from 'rxjs/operators';
 
 @Injectable()
 export class DrawingsEffects {
@@ -22,6 +26,18 @@ export class DrawingsEffects {
     onError: (action: LoadDrawings, error) => {
       console.error('Error', error);
       return new DrawingsLoadError(error);
+    }
+  });
+
+  @Effect()
+  convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
+    run: (action: ConvertDrawing, state: DrawingsState) => {
+      return this.drawingService.convertDrawing(action.drawingId, action.filename)
+        .pipe(map(jobId => new LoadDrawings(jobId)))
+    },
+    onError: (action: ConvertDrawing, error) => {
+      console.error('Error', error);
+      return new ConvertDrawingError(error);      
     }
   });
 
