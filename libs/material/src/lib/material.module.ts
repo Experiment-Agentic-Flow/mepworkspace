@@ -1,4 +1,6 @@
-import { NgModule } from '@angular/core';
+import { EstimatesConfig } from './config/models/EstimatesConfig';
+import { EstimatesConfigService } from './config/services/estimates-config.service';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { MaterialComponent } from './containers/material/material.component';
@@ -20,4 +22,18 @@ export const materialRoutes: Route[] = [
   declarations: [MaterialComponent, SystemComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent]
 })
 
-export class MaterialModule { }
+export class MaterialModule  {
+  public static forRoot(config: EstimatesConfig): ModuleWithProviders {
+    return {
+      ngModule: MaterialModule,
+      providers: [
+        RestSystemService, {
+          provide: EstimatesConfigService,
+          useValue: config
+        }
+      ]
+    }
+  }
+
+}
+
