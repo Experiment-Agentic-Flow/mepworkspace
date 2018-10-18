@@ -17,10 +17,9 @@ export class DrawingsService {
     private estimates: EstimatesFacade,
     private auth: AuthFacade) { }
 
-
   getDrawingForEstimate(estimateId: string) : Observable<Drawing[]> {
     return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + "/takeoff/drawing/job/" + estimateId)
-                          .map(response => response.data);
+                          .pipe(map(response => response.data));
   }
 
   convertDrawing(drawingId: string, filename: string) {
