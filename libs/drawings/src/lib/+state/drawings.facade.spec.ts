@@ -35,11 +35,12 @@ describe('DrawingsFacade', () => {
   });
 
   describe('allDrawings$', () => {
-    it('should provide drawings list from state', () => {
+    it('should provide drawings list selected from state', () => {
       spyOn(storeStub, 'select').and.callThrough();
-      const facade = new DrawingsFacade(storeStub);
       
-      facade.allDrawings$.subscribe(drawings => {
+      const subject = new DrawingsFacade(storeStub);
+
+      subject.allDrawings$.subscribe(drawings => {
         expect(drawings).toEqual(drawingStateStub.drawings.list);
       });
     });
@@ -47,16 +48,15 @@ describe('DrawingsFacade', () => {
 
   describe('LoadAll', () => {
     it('should dispatch a load drawings action with the selected estimate id', ()=> {
-
       spyOn(storeStub, 'select').and.returnValue(of({ id: 'estimate-id-1'}));
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const subject = new DrawingsFacade(storeStub)
       
       subject.loadAll();
-      const action = <LoadDrawings>dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(jasmine.any(LoadDrawings));
-      expect(action.estimateId).toEqual('estimate-id-1');
+      expect((<LoadDrawings>action).estimateId).toEqual('estimate-id-1');
     });
 
     it('should not dispatch a load drawings action when there is no selected estimate', ()=> {
@@ -88,10 +88,10 @@ describe('DrawingsFacade', () => {
     
       subject.convertDrawing('drawing-id-aaa', 'filename.pdf');
     
-      const args = dispatchSpy.calls.first().args[0];
-      expect(args).toEqual(jasmine.any(ConvertDrawing));
-      expect((<ConvertDrawing>args).drawingId).toEqual('drawing-id-aaa');
-      expect((<ConvertDrawing>args).filename).toEqual('filename.pdf');
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(ConvertDrawing));
+      expect((<ConvertDrawing>action).drawingId).toEqual('drawing-id-aaa');
+      expect((<ConvertDrawing>action).filename).toEqual('filename.pdf');
     });
   });
 });
