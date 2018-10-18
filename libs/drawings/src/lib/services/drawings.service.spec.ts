@@ -98,7 +98,7 @@ describe('DrawingService', () => {
     })));
     
 
-    fit('should make a post requests to the query/job endpoint until no entry for the drawing is found and emits one notification when finished', inject([DrawingsService], fakeAsync((service: DrawingsService) => {
+    it('should make a post requests to the query/job endpoint until no entry for the drawing is found and emits one notification when finished', inject([DrawingsService], fakeAsync((service: DrawingsService) => {
       const estimatesFacadeMock = TestBed.get(EstimatesFacade);
       estimatesFacadeMock.selectedEstimates$ = of({ id: 'estimate-id-ccc' });
 

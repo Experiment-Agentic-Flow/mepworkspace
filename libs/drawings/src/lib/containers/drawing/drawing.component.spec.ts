@@ -24,17 +24,15 @@ describe('DrawingComponent', () => {
  
   let subject: DrawingComponent;
   let fixture: ComponentFixture<DrawingComponent>;
-  const storeStub: Store<{ auth: AuthState }> = <any>{ select() { return of('sessionToken'); }, dispatch() {} };
+  let storeStub: Store<{ auth: AuthState }>;
   let drawingFacadeStub: DrawingsFacade;
 
   let selectSpy: jasmine.Spy;
   let dispatchSpy: jasmine.Spy;
   let loadAllSpy: jasmine.Spy;
-  let convertDrawingSpy: jasmine.Spy;
- 
 
   beforeEach(async(() => {
-
+    storeStub = <any>{ select() { return of('sessionToken'); }, dispatch() {} };
     drawingFacadeStub = <any> {
       allDrawings$: of([]),
       loadAll() { },
@@ -44,7 +42,6 @@ describe('DrawingComponent', () => {
     selectSpy = spyOn(storeStub, 'select').and.callThrough();
     dispatchSpy = spyOn(storeStub, 'dispatch');
     loadAllSpy = spyOn(drawingFacadeStub, 'loadAll');
-    convertDrawingSpy = spyOn(drawingFacadeStub, 'convertDrawing');
 
     TestBed.configureTestingModule({
       providers: [
@@ -111,6 +108,9 @@ describe('DrawingComponent', () => {
 
   describe('fileUploadComplete', () => {
     it('should call convertDrawing on facade with correct params', () => {
+      const facadeStub = TestBed.get(DrawingsFacade)
+      const convertDrawingSpy = spyOn(facadeStub, 'convertDrawing');
+
       subject.fileUploadComplete({ response: { drawingId: 'drawing-id-ajr' }, file: <any>{ name: 'filename.pdf' }});
       expect(convertDrawingSpy).toHaveBeenCalledWith('drawing-id-ajr', 'filename.pdf');
     });

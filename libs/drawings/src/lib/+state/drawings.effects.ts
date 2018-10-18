@@ -11,8 +11,7 @@ import {
   ConvertDrawing,
   ConvertDrawingError
 } from './drawings.actions';
-import { of } from 'rxjs';
-import { tap, mapTo, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class DrawingsEffects {
