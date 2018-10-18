@@ -7,9 +7,10 @@
     <p> system selector contains color selector</p>
     <!-- <mep-completesystemmaterial></mep-completesystemmaterial> -->
 
-    <div *ngFor="let item of  materialsJoints">
+    <div *ngFor="let item of  materialsJoints; let i = index">
         <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
-            [selectedJoint]=item.jointId></mep-completesystemmaterial>
+            [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (joinSelected)="onJointSelected($event, i)">   
+          </mep-completesystemmaterial>
     </div>
 
     <div *ngIf="systemSelected">
@@ -30,7 +31,17 @@
 </div>
 
 <ng-template #isStatic>
+  <div *ngIf="displayEditModeBanner">
+    <p>THIS IS EDIT MODE IN THE LIST</p>
+  </div>
     <p>too cool!!</p>
+
+    <p>the system name is:  {{systemMaterial.selectedSystemName}} </p>
+
+    <div *ngFor="let mj of systemMaterial.materialJoint">
+      material :  {{mj.materialName}}  joint: {{mj.jointName}}
+    </div>
+
     <!-- <span>
     <p> read only color selector </p>
     <p> this is a readonly system selector -- just a label</p>
@@ -40,11 +51,11 @@
   selectedSystemName: string;
   color: string;
   materialJoint: MaterialJoint[]; -->
-    <p>{{systemMaterial.color}}</p>
+    <!-- <p>{{systemMaterial.color}}</p>
     <p>{{systemMaterial.selectedSystemName}}</p>
 
     <div *ngFor="let item of  systemMaterial.materialsJoints">
         <p>{{item.materialName}}</p>
         <p>{{item.jointName}}</p>
-    </div>
+    </div> -->
 </ng-template>

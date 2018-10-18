@@ -1,13 +1,8 @@
 
  
-<dx-list [items]="systemMaterialList" itemTemplate="item" labelLocation="top">
- 
+<dx-list [items]="systemMaterialList" itemTemplate="item" labelLocation="top" selectionMode="single" (onSelectionChanged)="onSelectionChanged($event)">
     <div *dxTemplate="let item of 'item'">
-        <p>I am cool!</p>
-      <p>{{item.selectedSystemName}}</p>
-      <p>{{item.selectedSystemId}}</p>
-      <p>{{item.selectedSystemId}}</p>
-      <!-- <mep-systemhost [systemMaterial]="item"></mep-systemhost>-->
+      <mep-systemhost [systemMaterial]=item [displayEditModeBanner]=item.showBanner></mep-systemhost>
       </div> 
 </dx-list>
 
