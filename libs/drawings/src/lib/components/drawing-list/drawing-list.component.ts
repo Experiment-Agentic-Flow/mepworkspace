@@ -8,11 +8,11 @@ import { DrawingListViewModel } from './drawing-list.model';
   styleUrls: ['./drawing-list.component.scss']
 })
 export class DrawingListComponent implements OnInit {
-  private _drawings: DrawingListViewModel[];
+  drawingModelList: DrawingListViewModel[];
 
   @Input() 
   set drawings(drawings: Drawing[]) {
-    this._drawings = drawings.map(x => new DrawingListViewModel(x));
+    this.drawingModelList = drawings.map(x => new DrawingListViewModel(x));
   }
 
   constructor() {}
