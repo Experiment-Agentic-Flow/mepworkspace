@@ -1,12 +1,10 @@
-import{browser, element, by} from 'protractor';
+import{browser, by} from 'protractor';
 
-export class HoneycombUIPage{
+export class HoneycombIndexPage{
     drawingsLink = browser.element(by.cssContainingText("span.dx-menu-item-text","Drawing")); 
     menuBar = browser.element(by.className('dx-menu-horizontal'));    
 
     clickDrawingsLink(): any {
         this.drawingsLink.click();
     }
-
-
 }
