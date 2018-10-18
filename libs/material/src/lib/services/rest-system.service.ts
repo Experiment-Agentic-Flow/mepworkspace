@@ -7,7 +7,7 @@ import { EstimatesConfig } from '@hcworkspace/estimates';
 import { of } from 'rxjs';
 import { EstimatesConfigService } from '../config/services/estimates-config.service';
 import { catchError } from 'rxjs/operators';
-import { MaterialList } from '../models/materialList.model';
+import { MaterialList } from '../models/materiallist.model';
 import { JointList } from '../models/jointList.model';
 @Injectable({
   providedIn: 'root'
