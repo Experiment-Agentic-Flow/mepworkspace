@@ -1,41 +1,42 @@
-import { browser, by, element, $, $$ } from 'protractor';
-import { LogInPage } from '../pages/logIn.page';
-import { HoneycombUIPage } from '../pages/honeycomb-index.page';
+import { by, element } from 'protractor';
 import { DrawingsPage } from '../pages/drawings.page';
 import { NavigationHelperUtil } from '../utils/navigation-helper.utils';
 import { protractor } from 'protractor/built/ptor';
-var path = require('path');
+const path = require('path');
 
 describe('Upload Files Tests', ()=>{
-
+    const pathToDrawings = '../../../../test-data/pdf-drawings/'
     beforeEach(()=>{
-        let navigationHelperUtil = new NavigationHelperUtil();
+        const navigationHelperUtil = new NavigationHelperUtil();
         navigationHelperUtil.navigateToDrawingsPage();
     });
 
     it('should ensure that upload file window pops up when the button clicked',()=>{
-        let drawingsPage = new DrawingsPage();
+        const drawingsPage = new DrawingsPage();
         drawingsPage.clickBrowseFiles();
-        var EC = protractor.ExpectedConditions;
-        expect(EC.alertIsPresent());
+        const condtions = protractor.ExpectedConditions;
+        
+        expect(condtions.alertIsPresent());
     });
 
     it('should upload a single file', ()=>{
-        let drawingsPage = new DrawingsPage();
-        var fileToUpload = '../../../../testData/PDF Drawings/E1.1 - Trimble WCO.pdf';
-        var absolutePath = path.resolve(__dirname, fileToUpload);
+        const drawingsPage = new DrawingsPage();
+        const fileToUpload = pathToDrawings + 'E1.1 - Trimble WCO.pdf';
+        const absolutePath = path.resolve(__dirname, fileToUpload);
         element(by.css('input[type="file"]')).sendKeys(absolutePath);
+        
         drawingsPage.clickBrowseFiles();
     });
 
     it('should upload multiple files', ()=>{
-        let drawingsPage = new DrawingsPage();
-        var fileToUpload1 = '../../../../testData/PDF Drawings/E1.1 - Trimble WCO.pdf';
-        var absolutePath1 = path.resolve(__dirname, fileToUpload1);
-        var fileToUpload2 = '../../../../testData/PDF Drawings/E1.1-rev1 - Trimble WCO.pdf';
-        var absolutePath2 = path.resolve(__dirname, fileToUpload2);
+        const drawingsPage = new DrawingsPage();
+        const fileToUpload1 = pathToDrawings + 'E1.1 - Trimble WCO.pdf';
+        const absolutePath1 = path.resolve(__dirname, fileToUpload1);
+        
+        const fileToUpload2 = pathToDrawings + 'E1.1-rev1 - Trimble WCO.pdf';
+        const absolutePath2 = path.resolve(__dirname, fileToUpload2);
         element(by.css('input[type="file"]')).sendKeys(absolutePath1 + "\n" + absolutePath2);
+        
         drawingsPage.clickBrowseFiles();
     })
-
 })
