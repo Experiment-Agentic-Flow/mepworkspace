@@ -47,12 +47,12 @@ export class DrawingsService {
         ),
         switchMap(jobId => interval(1000).pipe(
           switchMapTo(this.httpClient
-            .post<{ drawingId: string }[]>(
+            .post<{ id: string }[]>(
               this.config.drawingsURI + '/conversion/convert/query/job',
               { includeOnlyPending: true, jobId }
             )
           ),
-          map(queryResponse => ({ jobId, finished: !queryResponse.some(v => v.drawingId === drawingId) }))
+          map(queryResponse => ({ jobId, finished: !queryResponse.some(v => v.id === drawingId) }))
         )),
         takeWhile(v => !v.finished),
         last(),
