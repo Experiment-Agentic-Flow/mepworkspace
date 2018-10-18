@@ -12,7 +12,7 @@ export enum DrawingsActionTypes {
 
 export class LoadDrawings implements Action {
   readonly type = DrawingsActionTypes.LoadDrawings;
-  constructor(public payload: string) {}
+  constructor(public estimateId: string) {}
 }
 
 export class ConvertDrawing implements Action {
