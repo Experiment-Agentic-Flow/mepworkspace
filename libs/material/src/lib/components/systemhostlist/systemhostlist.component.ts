@@ -53,7 +53,7 @@ export class SystemhostlistComponent implements OnInit {
   }
 
   onSaveChanges(systemMaterial: SystemMaterial, i) {
-    this.systemMaterialList[i].materialJoint = systemMaterial.materialJoint;
+    this.systemMaterialList[i].materialJointView = systemMaterial.materialJointView;
     this.systemMaterialList[i].update = false;
   }
 
