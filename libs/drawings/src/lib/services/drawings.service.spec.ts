@@ -112,13 +112,13 @@ describe('DrawingService', () => {
       httpTestingController.match('http://drawings.com/conversion/convert/begin')[0].flush({});
 
       tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ drawingId: 'drawing-id-aaa' }, { drawingId: 'drawing-id-bbb' }]);
+      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ id: 'drawing-id-aaa' }, { id: 'drawing-id-bbb' }]);
       tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ drawingId: 'drawing-id-aaa' }, { drawingId: 'drawing-id-bbb' }]);
+      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ id: 'drawing-id-aaa' }, { id: 'drawing-id-bbb' }]);
       tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ drawingId: 'drawing-id-aaa' }, { drawingId: 'drawing-id-bbb' }]);
+      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ id: 'drawing-id-aaa' }, { id: 'drawing-id-bbb' }]);
       tick(1000);
-      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ drawingId: 'drawing-id-bbb' }]); // no entry for drawing id so job is finished
+      httpTestingController.expectOne('http://drawings.com/conversion/convert/query/job').flush([{ id: 'drawing-id-bbb' }]); // no entry for drawing id so job is finished
       tick(1000);
       httpTestingController.expectNone('http://drawings.com/conversion/convert/query/job'); // after job has finished confirm polling has stopped as well
     })));
