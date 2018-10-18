@@ -13,7 +13,7 @@ describe('DrawingListComponent', () => {
     selector: 'dx-data-grid',
     template: ''
   })
-  class GridStubComponent {
+  class DxGridStubComponent {
     @Input() dataSource: any;
     @Input() showBorders: boolean;
     @Input() hoverStateEnabled: boolean;
@@ -24,7 +24,7 @@ describe('DrawingListComponent', () => {
     selector: 'dxi-column',
     template: ''
   })
-  class GridColumnStubComponent {
+  class DxGridColumnStubComponent {
     @Input() dataField: any;
     @Input() cellTemplate: any;
     @Input() allowEditing: any;
@@ -37,7 +37,7 @@ describe('DrawingListComponent', () => {
     selector: 'dxo-editing',
     template: ''
   })
-  class GridEditStubComponent {
+  class DxGridEditStubComponent {
     @Input() mode: any;
     @Input() allowUpdating: any;
     @Input() useIcons: any;
@@ -48,7 +48,7 @@ describe('DrawingListComponent', () => {
     // tslint:disable-next-line:directive-selector
     selector: '[dxTemplate]',
   })
-  class TemplateStubDirective {
+  class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
 
@@ -60,10 +60,10 @@ describe('DrawingListComponent', () => {
       imports: [HttpClientTestingModule, CommonModule],
       declarations: [
         DrawingListComponent,
-        GridStubComponent,
-        GridColumnStubComponent,
-        GridEditStubComponent,
-        TemplateStubDirective
+        DxGridStubComponent,
+        DxGridColumnStubComponent,
+        DxGridEditStubComponent,
+        DxTemplateStubDirective
       ]
     }).compileComponents();
   }));
@@ -80,16 +80,16 @@ describe('DrawingListComponent', () => {
 
   it('should bind the grid data source to a list of drawing view models when the drawings input property is set', () => {
     // Arrange
-    const gridComponentStub = fixture.debugElement
-      .queryAll(By.directive(GridStubComponent))
-      .map(e => e.injector.get(GridStubComponent))[0];
+    const dxGridStub = fixture.debugElement
+      .queryAll(By.directive(DxGridStubComponent))
+      .map(e => e.injector.get(DxGridStubComponent))[0];
 
     // Act
     subject.drawings = <any>[{}]
     fixture.detectChanges();
     
     // Assert
-    expect(gridComponentStub.dataSource).toBeDefined();
-    expect(gridComponentStub.dataSource[0]).toEqual(jasmine.any(DrawingListViewModel));
+    expect(dxGridStub.dataSource).toBeDefined();
+    expect(dxGridStub.dataSource[0]).toEqual(jasmine.any(DrawingListViewModel));
   });
 });
