@@ -44,7 +44,7 @@ describe('DrawingsEffects', () => {
       const drawingResponse = ['A', 'B'];
       spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of(drawingResponse));
       actions = hot('-a-|', { a: new LoadDrawings('A1') });
-
+      
       expect(subject.loadDrawings$).toBeObservable(
         hot('-a-|', { a: new DrawingsLoaded(<any>drawingResponse) })
       );
@@ -52,13 +52,11 @@ describe('DrawingsEffects', () => {
 
     it('should make a request for the id provided in the payload', () => {
       const getDrawingForEstimateSpy = spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of([]));
-
-      const id = 'A1'
-      actions = hot('-a-|', { a: new LoadDrawings(id) });
+      actions = hot('-a-|', { a: new LoadDrawings('estimate-id-1') });
 
       subject.loadDrawings$.subscribe(x =>
       {
-        expect(getDrawingForEstimateSpy).toHaveBeenCalledWith(id);
+        expect(getDrawingForEstimateSpy).toHaveBeenCalledWith('estimate-id-1');
       });
     });
 
@@ -85,9 +83,8 @@ describe('DrawingsEffects', () => {
 
     it('should handle errors', () => {
       actions = hot('-a-|', { a: new ConvertDrawing('drawingId', 'filename.pdf') });
-
       const drawingsService = TestBed.get(DrawingsService);
-      const spy = spyOn(drawingsService, 'convertDrawing').and.returnValue(cold('#', {}, 'There has been an error!'));
+      spyOn(drawingsService, 'convertDrawing').and.returnValue(cold('#', {}, 'There has been an error!'));
 
       expect(subject.convertDrawing$).toBeObservable(
         hot('-a-|', { a: new ConvertDrawingError('There has been an error!') })
