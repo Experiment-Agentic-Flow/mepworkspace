@@ -10,7 +10,7 @@ import { EstimatesConfigService } from '../config/services/estimates-config.serv
 @Injectable()
 export class RestEstimateService {
 
-  constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig,private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
   getEstimates(): Observable<Estimate[]> {
     return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/estimate/list').pipe(
