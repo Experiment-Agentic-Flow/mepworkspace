@@ -1,8 +1,8 @@
 
  
-<dx-list [items]="systemMaterialList" itemTemplate="item" labelLocation="top" selectionMode="single" (onSelectionChanged)="onSelectionChanged($event)">
-    <div *dxTemplate="let item of 'item'">
-      <mep-systemhost [systemMaterial]=item [displayEditModeBanner]=item.showBanner></mep-systemhost>
+<dx-list [items]="systemMaterialList" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event)">
+    <div *dxTemplate="let item of 'item'; let i = index">
+      <mep-system-update [systemMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"></mep-system-update>
       </div> 
 </dx-list>
 

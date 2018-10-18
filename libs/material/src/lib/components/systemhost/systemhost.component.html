@@ -2,10 +2,8 @@
     this is the system host component
 </p>
 
-<div *ngIf="isEdit; else isStatic">
-    <mep-systemselector (systemSelected)="onSystemSelected($event)" isCreate="true"></mep-systemselector>
-    <p> system selector contains color selector</p>
-    <!-- <mep-completesystemmaterial></mep-completesystemmaterial> -->
+<div>
+    <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
 
     <div *ngFor="let item of  materialsJoints; let i = index">
         <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
@@ -24,38 +22,7 @@
 
     </div>
 
-    <!--adds system to dxlist-->
     <dx-button text="Save" type="default" (onClick)="onSave()"></dx-button>
     <dx-button text="Cancel" (onClick)="onCancel()" type="default"></dx-button>
 
 </div>
-
-<ng-template #isStatic>
-  <div *ngIf="displayEditModeBanner">
-    <p>THIS IS EDIT MODE IN THE LIST</p>
-  </div>
-    <p>too cool!!</p>
-
-    <p>the system name is:  {{systemMaterial.selectedSystemName}} </p>
-
-    <div *ngFor="let mj of systemMaterial.materialJoint">
-      material :  {{mj.materialName}}  joint: {{mj.jointName}}
-    </div>
-
-    <!-- <span>
-    <p> read only color selector </p>
-    <p> this is a readonly system selector -- just a label</p>
-  </span>
-  <p> read only list of materials and joints</p> -->
-    <!-- selectedSystemId: number;
-  selectedSystemName: string;
-  color: string;
-  materialJoint: MaterialJoint[]; -->
-    <!-- <p>{{systemMaterial.color}}</p>
-    <p>{{systemMaterial.selectedSystemName}}</p>
-
-    <div *ngFor="let item of  systemMaterial.materialsJoints">
-        <p>{{item.materialName}}</p>
-        <p>{{item.jointName}}</p>
-    </div> -->
-</ng-template>

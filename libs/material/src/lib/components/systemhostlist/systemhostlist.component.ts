@@ -1,8 +1,9 @@
 import { RestSystemService } from '../../services/rest-system.service';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { Material } from '../../models/material.model';
 import { Joint } from '../../models/joint.model';
+import { DxListComponent } from 'devextreme-angular';
 
 
 @Component({
@@ -11,6 +12,8 @@ import { Joint } from '../../models/joint.model';
   styleUrls: ['./systemhostlist.component.scss']
 })
 export class SystemhostlistComponent implements OnInit {
+  @ViewChild(DxListComponent) list: DxListComponent;
+
   @Input()
   systemMaterialList: SystemMaterial[];
   //materialsList: Material[];
@@ -39,10 +42,19 @@ export class SystemhostlistComponent implements OnInit {
   ngOnInit() {
   }
 
-  onSelectionChanged(event) {
-    const selected: SystemMaterial = event.addedItems[0];
-    selected.showBanner = true;
-    console.log("yo");
+  private reorderItems (index1, index2) {
+    // Places the item with index1 after the item with index2 
+    this.list.instance.reorderItem(index1, index2);
+  } 
+
+  onItemSelected(e) {
+    const selected: SystemMaterial = e.itemData;
+    selected.update = true;
+  }
+
+  onSaveChanges(systemMaterial: SystemMaterial, i) {
+    this.systemMaterialList[i].materialJoint = systemMaterial.materialJoint;
+    this.systemMaterialList[i].update = false;
   }
 
   addSystem() {

@@ -1,4 +1,3 @@
-<div *ngIf="isCreate; else isUpdate">
   <dx-select-box [items]="systems" displayExpr="name" valueExpr="id" [acceptCustomValue]="true" [searchEnabled]="true"
     (onCustomItemCreating)="onCustomItemCreating($event)" (selectedItemChange)="onSelectionChanged($event)" >
     <div *dxTemplate="let data of 'item' ">
@@ -7,10 +6,4 @@
     </div>
   </dx-select-box>
 
-</div>
 
-<ng-template #isUpdate>
-
-  <mep-colorselector></mep-colorselector>
-  <dx-text-box></dx-text-box>
-</ng-template>

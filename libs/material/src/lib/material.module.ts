@@ -10,13 +10,14 @@ import { SystemselectorComponent } from './components/systemselector/systemselec
 import { ColorselectorComponent } from './components/colorselector/colorselector.component';
 import { CompletesystemmaterialComponent } from './components/completesystemmaterial/completesystemmaterial.component';
 import { SystemhostComponent } from './components/systemhost/systemhost.component';
-import { SystemhostlistComponent} from './components/systemhostlist/systemhostlist.component';
-export const materialRoutes: Route[] = [   
-  {path: '', component: MaterialComponent, canActivate: [AuthguardService]} 
+import { SystemhostlistComponent } from './components/systemhostlist/systemhostlist.component';
+import { SystemUpdateComponent } from './components/system-update/system-update.component';
+export const materialRoutes: Route[] = [
+  { path: '', component: MaterialComponent, canActivate: [AuthguardService] }
 ];
 @NgModule({
   imports: [CommonModule, RouterModule, DevExtremeModule],
-  declarations: [MaterialComponent, SystemComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent]
+  declarations: [MaterialComponent, SystemComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent]
 })
 
-export class MaterialModule {}
+export class MaterialModule { }
