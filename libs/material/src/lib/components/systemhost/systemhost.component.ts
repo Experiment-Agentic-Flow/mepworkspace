@@ -20,9 +20,9 @@ export class SystemhostComponent implements OnInit {
   selectedName: string;
   selectedColor: string;
 
-  @Input() isEdit: boolean;
-  @Input() systemMaterial: SystemMaterial;
-  @Input() displayEditModeBanner: boolean;
+  // @Input() isEdit: boolean;
+  // @Input() systemMaterial: SystemMaterial;
+  // @Input() displayEditModeBanner: boolean;
 
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
   @Output()  saveSystemMaterial: EventEmitter<SystemMaterial> = new EventEmitter();
@@ -98,17 +98,4 @@ export class SystemhostComponent implements OnInit {
   editSystemMaterial() {
 
   }
-
-  // seedNewSystemMaterial() {
-  //  // this.newSystemAddVisible=true;
-  //   const newSystemMaterial: SystemMaterial = {
-  //     color: '',
-  //     selectedSystemId: -1,
-  //     materialJoint: [{ materialId: -1, materialName: '', jointId: -1, jointName: '' },
-  //     { materialId: -1, materialName: '', jointId: -1, jointName: '' }]
-  //   };
-
-  //   // const sysMat: SystemMaterial = { selectedSystem: null, color: null, materialJoint: newSystemMaterial.materialJoint };
-  //   // this.systemMaterialList.push(sysMat);
-  // }
 }
