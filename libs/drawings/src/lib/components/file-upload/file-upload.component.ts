@@ -12,8 +12,16 @@ export class FileUploadComponent {
   @Output() uploadError = new EventEmitter<FileUploadErrorEvent>();
 
   onUploaded(event: { request: XMLHttpRequest, file: File }) {
+    let responseObj;
+    try {
+      responseObj = JSON.parse(event.request.response);
+    }
+    catch(e) {
+      responseObj = e;
+    }
+
     this.uploaded.emit({
-      response: JSON.parse(event.request.response),
+      response: responseObj,
       file: event.file
     });
   }
