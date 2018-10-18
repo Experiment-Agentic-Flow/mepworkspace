@@ -13,35 +13,40 @@ import { fakeAsync, tick } from '@angular/core/testing';
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
-  let drawingStateStub: any;
   
   beforeEach(() => {
-    drawingStateStub = { drawings: { loaded: true, list:['A','B'] } }
     storeStub= <any> {
-      select(selector: any) { return of(selector(drawingStateStub)); ; }, 
+      select(selector: any) { }, 
       dispatch(action: any) { } 
     }
   });
 
   describe('loaded$', () => {
     it('should provide the loaded flag from state', () => {
-      spyOn(storeStub, 'select').and.callThrough();
+      spyOn(storeStub, 'select').and.callFake((loadSelector) => {
+        return of(loadSelector({ drawings: { loaded: true, list:[] } }))
+      });
+
       const subject = new DrawingsFacade(storeStub);
-      
+
       subject.loaded$.subscribe(loaded => {
-        expect(loaded).toEqual(drawingStateStub.drawings.loaded);
+        expect(loaded).toEqual(true);
       });
     });
   });
 
   describe('allDrawings$', () => {
     it('should provide drawings list selected from state', () => {
-      spyOn(storeStub, 'select').and.callThrough();
+      
+      const stateDrawings = ['A', 'B'];
+      spyOn(storeStub, 'select').and.callFake((selector) => {
+        return of(selector({ drawings: { loaded: true, list: stateDrawings } }))
+      });
       
       const subject = new DrawingsFacade(storeStub);
 
       subject.allDrawings$.subscribe(drawings => {
-        expect(drawings).toEqual(drawingStateStub.drawings.list);
+        expect(drawings).toBe(<any>stateDrawings, 'unexpected drawings list state selected');
       });
     });
   });
