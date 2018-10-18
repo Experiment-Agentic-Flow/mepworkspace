@@ -6,15 +6,19 @@ import { By } from '@angular/platform-browser';
 import { take, tap } from 'rxjs/operators';
 import { HttpHeaders } from '@angular/common/http';
 
+// tslint:disable-next-line:component-selector
 @Component({selector: 'dx-file-uploader', template: ''})
 class DevExtremeFileUploaderStubComponent {
   @Input() uploadUrl: string;
   @Input() uploadHeaders: { [name: string]: string };
+  // tslint:disable-next-line:no-output-on-prefix
   @Output() onUploaded = new EventEmitter<Event>();
+  // tslint:disable-next-line:no-output-on-prefix
+  @Output() onUploadError = new EventEmitter<Event>();
 }
 
 describe('UploadComponent', () => {
-  let component: FileUploadComponent;
+  let subject: FileUploadComponent;
   let fixture: ComponentFixture<FileUploadComponent>;
   let dxUploadStub: DevExtremeFileUploaderStubComponent;
 
@@ -27,7 +31,7 @@ describe('UploadComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FileUploadComponent);
-    component = fixture.componentInstance;
+    subject = fixture.componentInstance;
     
     dxUploadStub = fixture.debugElement
       .queryAll(By.directive(DevExtremeFileUploaderStubComponent))
@@ -37,41 +41,54 @@ describe('UploadComponent', () => {
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(subject).toBeTruthy();
   });
 
   it('should bind the headers property to dx file uploader uploadHeaders', () => {
-    let headers = {};
-    component.headers = headers;
+    const headers = {};
+    subject.httpHeaders = headers;
     fixture.detectChanges();
 
     expect(dxUploadStub.uploadHeaders).toBe(headers);
   });
 
-  it('should bind the url property to dx file uploader uploadUrl', () => {
-    component.url = "http://example.com/path";
+  it('should bind the uploadUrl property to dx file uploader uploadUrl', () => {
+    subject.uploadUrl = "http://example.com/path";
     fixture.detectChanges();
 
     expect(dxUploadStub.uploadUrl).toBe("http://example.com/path");
   });
 
-  it('should emit an uploaded event with object containing reponse data', () => { 
-    let response = '{ "drawingId":"some id" }';
+    describe('uploaded event', () => {
+        
+        it('should emit an uploaded event with object containing response data', () => {
+            const response = '{ "drawingId":"some id" }';
 
-    component.uploaded.pipe(take(1)).subscribe(
-      v => expect(v).toEqual(jasmine.objectContaining({ response: { drawingId: 'some id' } })),
-      e => fail(e));
+            subject.uploaded.pipe(take(1)).subscribe(
+                v => expect(v).toEqual(jasmine.objectContaining({ response: { drawingId: 'some id' } })),
+                e => fail(e));
 
-    dxUploadStub.onUploaded.emit(<any>{ request: { response } });
-  });
+            dxUploadStub.onUploaded.emit(<any>{ request: { response } });
+        });
 
-  it('should emit an uploaded event with object containing file', () => { 
-    let file = { name: 'filename.pdf' };
+        it('should emit an uploaded event with object containing file name', () => {
+            const file = { name: 'filename.pdf' };
 
-    component.uploaded.pipe(take(1)).subscribe(
-      v => expect(v.file.name).toEqual('filename.pdf'),
-      e => fail(e));
+            subject.uploaded.pipe(take(1)).subscribe(
+                v => expect(v.file.name).toEqual('filename.pdf'),
+                e => fail(e));
 
-    dxUploadStub.onUploaded.emit(<any>{ file, request: { response: '{}' } });
-  });
+            dxUploadStub.onUploaded.emit(<any>{ file, request: { response: '{}' } });
+        });
+    
+        it('should emit an uploaded error event with object containing response and http status', () => {
+            const response = '{"error"}';
+    
+            subject.uploadError.pipe(take(1)).subscribe(
+                v => expect(v).toEqual(jasmine.objectContaining({ response:  "error", httpStatus: 500 })),
+                e => fail(e));
+    
+            dxUploadStub.onUploadError.emit(<any>{ request: { response: "error",  status: 500 } });
+        });
+    });
 });
