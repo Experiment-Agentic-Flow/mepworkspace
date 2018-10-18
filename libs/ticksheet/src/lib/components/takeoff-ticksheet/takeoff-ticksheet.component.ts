@@ -4,7 +4,8 @@ import {
   Output,
   EventEmitter,
   ViewChild,
-  HostListener
+  HostListener,
+  Input
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import { DxDataGridComponent } from 'node_modules/devextreme-angular';
@@ -19,6 +20,7 @@ import { COMMAND } from '../../../../../takeoff/src/lib/interfaces/canvasCommand
   styleUrls: ['./takeoff-ticksheet.component.css']
 })
 export class TakeoffTicksheetComponent implements OnInit {
+  @Input() enableOST = false;
   @Output() takeoffTicksheetEvent = new EventEmitter();
   // todo type these anys after basic logic working
   // might have been more practical to type them first but oh well...
@@ -54,7 +56,7 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   ngOnInit() {
-    // this.tickSheetDataGrid.editing.texts.confirmDeleteMessage = "";
+
   }
 
   @HostListener('document:click', ['$event'])

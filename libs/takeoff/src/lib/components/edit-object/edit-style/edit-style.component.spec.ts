@@ -30,6 +30,9 @@ describe('EditStyleComponent', () => {
     component = fixture.componentInstance;
 
     component.styleProperties = {
+      groupId: 'groupid1',
+      objectId: 'objectId1',
+      radius: 1,
       layerId: 'layer1',
       styleId: '400de83f-92eb-0000-0000-30b259134260',
       baseStroke: '#000000',

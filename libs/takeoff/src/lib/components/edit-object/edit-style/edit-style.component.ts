@@ -9,7 +9,7 @@ import { StyleProperties } from '../../../interfaces/canvasObjects';
 export class EditStyleComponent implements OnInit, OnDestroy, OnChanges {
   @Input() styleProperties: StyleProperties;
   @Input() styles;
-  @Input() layers;
+  @Input() systems;
   @Output() styleChanged = new EventEmitter<StyleProperties>();
   editStyle = false;
 
@@ -33,8 +33,8 @@ export class EditStyleComponent implements OnInit, OnDestroy, OnChanges {
         }
       ];
     }
-    if (this.layers === undefined) {
-      this.layers = [
+    if (this.systems === undefined) {
+      this.systems = [
         {
           id: 'layer1',
           name: 'Default Layer',
@@ -65,7 +65,7 @@ export class EditStyleComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   setLayerById(layerId) {
-    for (const layer of this.layers) {
+    for (const layer of this.systems) {
       if (layer.id === layerId) {
         this.styleProperties.layerId = layerId;
 

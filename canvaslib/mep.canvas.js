@@ -33571,7 +33571,7 @@ var MEPCanvas = (function (self) {
                 if (!isPatternSearch() && (!self.hasTarget || event.e.which === 2)) {
                     mouseDown = true;
                     self.canvas.defaultCursor = 'grabbing';
-                //    self.canvas.requestRenderAll();
+                  //  self.canvas.requestRenderAll();
                 }
             });
 

@@ -21,9 +21,11 @@ describe('EditTextComponent', () => {
     component = fixture.componentInstance;
 
     component.textProperties = {
-      text: 'text',
-      fontSize: 12,
-      fontFamily: 'wingdings'
+      objectId: 'objectId',
+      groupId: 'groupId',
+      fontFamily: 'wingdings',
+      fontSize: '12px',
+      text: 'text'
     };
 
     fixture.detectChanges();
