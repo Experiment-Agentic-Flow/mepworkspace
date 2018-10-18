@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { MaterialList } from '../../models/materialList.model';
+import { MaterialList } from '../../models/materiallist.model';
 import { JointList } from '../../models/jointList.model';
 
 @Component({

@@ -1,14 +1,11 @@
 import { MaterialList } from './../../models/materiallist.model';
 import { MaterialJoint } from './../../models/materialjoint.model';
-import { Joint } from './../../models/joint.model';
-import { Material } from './../../models/material.model';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
 import { Subscription } from 'rxjs';
 import { OnDestroy } from '@angular/core';
-import { MaterialList } from '../../models/materialList.model';
 import { JointList } from '../../models/jointList.model';
 
 @Component({
@@ -30,9 +27,6 @@ export class SystemhostComponent implements OnInit, OnDestroy {
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
   @Output()  saveSystemMaterial: EventEmitter<SystemMaterial> = new EventEmitter();
   
-  materialList: Material[];
-  jointList: Joint[];
-
   materialList: MaterialList[];
   jointList: JointList[];
 
