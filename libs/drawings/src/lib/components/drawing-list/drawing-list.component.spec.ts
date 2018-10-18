@@ -80,7 +80,7 @@ describe('DrawingListComponent', () => {
 
   it('should bind the grid data source to a list of drawing view models when the drawings input property is set', () => {
     // Arrange
-    const gridComponent = fixture.debugElement
+    const gridComponentStub = fixture.debugElement
       .queryAll(By.directive(GridStubComponent))
       .map(e => e.injector.get(GridStubComponent))[0];
 
@@ -89,7 +89,7 @@ describe('DrawingListComponent', () => {
     fixture.detectChanges();
     
     // Assert
-    expect(gridComponent.dataSource).toBeDefined();
-    expect(gridComponent.dataSource[0]).toEqual(jasmine.any(DrawingListViewModel));
+    expect(gridComponentStub.dataSource).toBeDefined();
+    expect(gridComponentStub.dataSource[0]).toEqual(jasmine.any(DrawingListViewModel));
   });
 });

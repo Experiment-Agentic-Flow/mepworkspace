@@ -5,9 +5,9 @@
     text-align: center;
 }
 ::ng-deep .dx-row td img.preview {
-    background-size: cover;
-    height: 70px;
-    width: 150px;
+    background-size: 90%;
+    //height: 70px;
+    //width: 150px;
 }
 ::ng-deep .dx-row td {
     vertical-align: middle !important;
