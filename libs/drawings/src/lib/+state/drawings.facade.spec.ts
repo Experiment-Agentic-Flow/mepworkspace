@@ -23,8 +23,8 @@ describe('DrawingsFacade', () => {
 
   describe('loaded$', () => {
     it('should provide the loaded flag from state', () => {
-      spyOn(storeStub, 'select').and.callFake((loadSelector) => {
-        return of(loadSelector({ drawings: { loaded: true, list:[] } }))
+      spyOn(storeStub, 'select').and.callFake((getLoadedSelector) => {
+        return of(getLoadedSelector({ drawings: { loaded: true, list:[] } }))
       });
 
       const subject = new DrawingsFacade(storeStub);
@@ -39,8 +39,8 @@ describe('DrawingsFacade', () => {
     it('should provide drawings list selected from state', () => {
       
       const stateDrawings = ['A', 'B'];
-      spyOn(storeStub, 'select').and.callFake((selector) => {
-        return of(selector({ drawings: { loaded: true, list: stateDrawings } }))
+      spyOn(storeStub, 'select').and.callFake((getAllDrawingsSelector) => {
+        return of(getAllDrawingsSelector({ drawings: { loaded: true, list: stateDrawings } }))
       });
       
       const subject = new DrawingsFacade(storeStub);
@@ -73,7 +73,6 @@ describe('DrawingsFacade', () => {
 
       expect(dispatchSpy).not.toHaveBeenCalled();
     });
-  });
 
     it('should only ever dispatch a single LoadDrawings action', fakeAsync(() => {
       spyOn(storeStub, 'select').and.returnValue(interval(10).pipe(mapTo({id: 1})));
@@ -85,6 +84,7 @@ describe('DrawingsFacade', () => {
       
       expect(dispatchSpy.calls.count()).toEqual(1, 'unexpected number of calls');
     }));
+  });
 
   describe('convertDrawing', () => {
     it('should dispatch a ConvertDrawing action', () => {
