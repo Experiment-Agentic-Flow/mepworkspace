@@ -8,7 +8,7 @@ exports.config = {
   allScriptsTimeout: 11000,
   specs: [
     './src/**/drawing-link.e2e-spec.ts',
-    './src/**/data-grid-UI-Tests.e2e-spec.ts',
+    './src/**/data-grid-ui-tests.e2e-spec.ts',
     './src/**/upload-files.e2e-spec.ts'
   ],
   restartBrowserBetweenTests: true,
