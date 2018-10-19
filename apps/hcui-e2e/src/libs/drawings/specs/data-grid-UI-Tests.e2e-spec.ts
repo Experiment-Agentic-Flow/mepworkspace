@@ -1,5 +1,5 @@
 import { browser, by, element, $, $$ } from 'protractor';
-import { LogInPage } from '../pages/logIn.page';
+import { LogInPage } from '../pages/login.page';
 import { HoneycombUIPage } from '../pages/honeycomb-index.page';
 import { DrawingsPage } from '../pages/drawings.page';
 import { NavigationHelperUtil } from '../utils/navigation-helper.utils';
