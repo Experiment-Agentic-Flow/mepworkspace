@@ -1,3 +1,6 @@
+import { browser, by, element, $, $$ } from 'protractor';
+import { LogInPage } from '../pages/login.page';
+import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
 import { DrawingsPage } from '../pages/drawings.page';
 import { NavigationHelperUtil } from '../utils/navigation-helper.utils';
 
