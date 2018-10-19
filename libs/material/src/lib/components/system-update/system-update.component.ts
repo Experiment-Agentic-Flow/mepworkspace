@@ -15,48 +15,28 @@ export class SystemUpdateComponent implements OnInit {
   @Input() isUpdate: boolean;
   @Input() systemMaterial: SystemMaterial;
   @Output() saveChanges: EventEmitter<SystemMaterial> = new EventEmitter();
+  @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
 
   materialList: MaterialList[];
   jointList: JointList[];
 
-
   constructor(private restSystemService: RestSystemService) { }
 
   ngOnInit() {
-    // this.materialList = this.restSystemService.getMaterials();
-    // this.jointList = this.restSystemService.getJoints();
-
-  this.restSystemService.getMaterials().subscribe(materialReturned => {
-      if (materialReturned) {
-        this.materialList = new Array<MaterialList>()
-        materialReturned.forEach(returnedMaterial => {
-          const materialVar = new MaterialList;
-          materialVar.materialId = returnedMaterial.materialId;
-          materialVar.materialName = returnedMaterial.materialName;
-          this.materialList.push(materialVar);
-        });
-      }
-    });
-
-
-    this.restSystemService.getJoints().subscribe(jointReturned => {
-      if (jointReturned) {
-        this.jointList = new Array<JointList>()
-        jointReturned.forEach(returnedJoint => {
-          const jointVar = new JointList;
-          jointVar.jointId = returnedJoint.jointId;
-          jointVar.jointName = returnedJoint.jointName;
-          this.jointList.push(jointVar);
-        });
-      }
-    });
-
+    this.materialList = this.restSystemService.Materials;
+    this.jointList = this.restSystemService.Joints;
   }
 
   onSave(e) {
     e.event.stopPropagation();
     this.saveChanges.emit(this.systemMaterial);
   }
+
+  onCancel(e) { 
+    e.event.stopPropagation();
+    this.cancelUpdate.emit(null);
+  }
+
 
   onMaterialSelected(material: Material , i) {
     this.systemMaterial.materialJointView[i].materialId = material.materialId;
@@ -68,6 +48,5 @@ export class SystemUpdateComponent implements OnInit {
     this.systemMaterial.materialJointView[i].jointName = joint.jointName;
    }
 
-  onCancel() { }
 
 }
