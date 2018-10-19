@@ -16,18 +16,13 @@ export class CompletesystemmaterialComponent implements OnInit {
   @Output() materialSelected: EventEmitter<any> = new EventEmitter();
   @Output() joinSelected: EventEmitter<any> = new EventEmitter();
 
-  constructor() {
-    this.selectedMaterial = -1;
-    this.selectedJoint = -1;
-   }
+  constructor() { }
 
   ngOnInit() {
   }
 
   onJointChanged(joint: JointList) {
-    if (joint !== undefined) {
-      this.joinSelected.emit(joint);
-    }
+    this.joinSelected.emit(joint);
   }
 
   onMaterialChanged(material: MaterialList) {
