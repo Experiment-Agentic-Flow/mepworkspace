@@ -39,9 +39,9 @@ export class SystemComponent implements OnInit {
    this.newSystemAddVisible = false;
  }
 
- onSaveNewSystem(e: SystemMaterial) {
+ onSaveNewSystem(systemMaterial: SystemMaterial) {
    this.newSystemAddVisible = false;
-   this.systemsMaterials.unshift(e);
+   this.systemsMaterials.unshift(systemMaterial);
    //todo: call add to SystemMaterial list
    //dispatch action via SystemMaterial facade to saveSystemMaterial
  }
