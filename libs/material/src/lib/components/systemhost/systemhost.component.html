@@ -7,10 +7,10 @@
 
     <div *ngFor="let item of  selectedSystemMaterial.materialJointView; let i = index">
         <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
-            [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (joinSelected)="onJointSelected($event, i)">   
-          </mep-completesystemmaterial>
+            [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (joinSelected)="onJointSelected($event, i)">
+        </mep-completesystemmaterial>
     </div>
-    
+
     <div *ngIf="systemSelected">
         <div>
             <span class="fa fa-plus" title="Add Material" style="text-align: right;" (click)="addMaterial()"></span>
