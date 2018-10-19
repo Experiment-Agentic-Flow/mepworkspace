@@ -12,10 +12,27 @@ import { JointList } from '../models/jointList.model';
 @Injectable({
   providedIn: 'root'
 })
+
 export class RestSystemService {
 
+  public SystemMaterialList: SystemMaterial[];
+  public Materials: MaterialList[];
+  public Joints: JointList[];
 
   constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+
+  initSystemMaterials(data: SystemMaterial[]) {
+    this.SystemMaterialList = data;
+  }
+
+  initMaterials(data: MaterialList[]) {
+    this.Materials = data;
+  }
+
+  initJoints(data: JointList[]) {
+    this.Joints = data;
+  }
+
 
   getMaterials(): Observable<MaterialList[]> {
     return this.httpClient.get<MaterialList[]>(this.env.estimateURI + '/material/listallmaterials').pipe(
