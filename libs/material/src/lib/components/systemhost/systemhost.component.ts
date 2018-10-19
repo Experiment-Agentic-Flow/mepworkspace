@@ -22,7 +22,7 @@ export class SystemhostComponent implements OnInit {
   materialList: MaterialList[];
   jointList: JointList[];
 
-  materialsJoints: Array<MaterialJoint>;
+  // materialsJoints: Array<MaterialJoint>;
 
   constructor(private restSystemService: RestSystemService) {
     this.selectedSystemMaterial = new SystemMaterial();
@@ -57,13 +57,13 @@ export class SystemhostComponent implements OnInit {
   }
 
   onMaterialSelected(material: MaterialList, index) {
-    this.materialsJoints[index].materialId = material.materialId;
-    this.materialsJoints[index].materialName = material.materialName;
+    this.selectedSystemMaterial.materialJointView[index].materialId = material.materialId;
+    this.selectedSystemMaterial.materialJointView[index].materialName = material.materialName;
   }
 
   onJointSelected(joint: JointList, index) {
-    this.materialsJoints[index].jointId = joint.jointId;
-    this.materialsJoints[index].jointName = joint.jointName;
+    this.selectedSystemMaterial.materialJointView[index].jointId = joint.jointId;
+    this.selectedSystemMaterial.materialJointView[index].jointName = joint.jointName;
   }
 
   addMaterial() {
