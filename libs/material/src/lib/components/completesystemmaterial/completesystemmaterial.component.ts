@@ -8,20 +8,26 @@ import { JointList } from '../../models/jointList.model';
   styleUrls: ['./completesystemmaterial.component.scss']
 })
 export class CompletesystemmaterialComponent implements OnInit {
-  @Input() materialsList: MaterialList;
-  @Input() jointsList: JointList; 
-  @Input() selectedMaterial: number; 
+  @Input() materialsList: MaterialList[];
+  @Input() jointsList: JointList[]; 
+  @Input() selectedMaterial: number;
   @Input() selectedJoint: number;
 
   @Output() materialSelected: EventEmitter<any> = new EventEmitter();
   @Output() joinSelected: EventEmitter<any> = new EventEmitter();
-  constructor() { }
+
+  constructor() {
+    this.selectedMaterial = -1;
+    this.selectedJoint = -1;
+   }
 
   ngOnInit() {
   }
 
   onJointChanged(joint: JointList) {
-    this.joinSelected.emit(joint);
+    if (joint !== undefined) {
+      this.joinSelected.emit(joint);
+    }
   }
 
   onMaterialChanged(material: MaterialList) {
@@ -29,6 +35,5 @@ export class CompletesystemmaterialComponent implements OnInit {
   }
 
   removeSystemMaterial() {
-
   }
 }

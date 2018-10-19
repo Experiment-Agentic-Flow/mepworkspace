@@ -10,7 +10,8 @@
         </label>
         <div id="name">
             <dx-select-box [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'
-                (selectedItemChange)="onMaterialChanged($event)"></dx-select-box>
+                (selectedItemChange)="onMaterialChanged($event)">
+            </dx-select-box>
         </div>
     </div>
 </td>
