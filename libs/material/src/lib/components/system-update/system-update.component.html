@@ -5,15 +5,15 @@
 <div *ngIf="isUpdate; else isStatic">
 
   <div>
-    <div [ngStyle]="{'background-color': systemMaterial.color, 'width':'24px', 'height':'24px', 'float': 'left'}">[color
+    <div [ngStyle]="{'background-color': systemMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}">[color
       selector goes here]</div>
     <div style="float: left; padding-left: 200px">
-      <dx-text-box [(value)]="systemMaterial.selectedSystemName"></dx-text-box>
+      <dx-text-box [(value)]="systemMaterial.systemName"></dx-text-box>
     </div>
   </div>
   <div style="clear: both"></div>
 
-  <div style="padding-top: 20px" *ngFor="let item of  systemMaterial.materialJoint; let i = index">
+  <div style="padding-top: 20px" *ngFor="let item of  systemMaterial.materialJointView; let i = index">
     <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
       [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (joinSelected)="onJointSelected($event, i)">
     </mep-completesystemmaterial>
@@ -22,7 +22,7 @@
 
   <div style="padding-top: 20px">
       <dx-button text="Save" type="default" (onClick)="onSave($event)"></dx-button>
-      <dx-button text="Cancel" (onClick)="onCancel()" type="default"></dx-button>
+      <dx-button text="Cancel" (onClick)="onCancel($event)" type="default"></dx-button>
   </div>
 
   
@@ -31,14 +31,14 @@
 
 <ng-template #isStatic>
   <div>
-    <div [ngStyle]="{'background-color': systemMaterial.color, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
-    <div style="float: left; padding-left: 20px; font-weight: bold"> {{systemMaterial.selectedSystemName}} </div>
+    <div [ngStyle]="{'background-color': systemMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
+    <div style="float: left; padding-left: 20px; font-weight: bold"> {{systemMaterial.systemName}} </div>
   </div>
 
   <div style="clear: both"></div>
 
   <div style="padding-top: 20px; padding-left: 50px">
-    <div *ngFor="let mj of systemMaterial.materialJoint">
+    <div *ngFor="let mj of systemMaterial.materialJointView">
       [icon] {{mj.materialName}} ({{mj.jointName}} )
     </div>
   </div>
