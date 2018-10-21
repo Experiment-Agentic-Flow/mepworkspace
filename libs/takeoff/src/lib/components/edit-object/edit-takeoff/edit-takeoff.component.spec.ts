@@ -25,6 +25,13 @@ describe('EditTakeoffComponent', () => {
     fixture = TestBed.createComponent(EditTakeoffComponent);
     component = fixture.componentInstance;
     component.takeoffProperties = {
+      targetId: 'targetId',
+      objectId: 'objectId',
+      groupId: 'groupdId',
+      adder: 0,
+      elevation: 0,
+      length: 0,
+      isIsometric: false,
       takeoffId: '',
       takeoffItem: {id: '', name: 'none'},
       counted: true

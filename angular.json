@@ -461,7 +461,8 @@
           "options": {
             "main": "libs/takeoff/src/test.ts",
             "tsConfig": "libs/takeoff/tsconfig.spec.json",
-            "karmaConfig": "libs/takeoff/karma.conf.js"
+            "karmaConfig": "libs/takeoff/karma.conf.js",
+            "sourceMap": true
           }
         },
         "lint": {
@@ -545,7 +546,8 @@
           "options": {
             "main": "libs/ticksheet/src/test.ts",
             "tsConfig": "libs/ticksheet/tsconfig.spec.json",
-            "karmaConfig": "libs/ticksheet/karma.conf.js"
+            "karmaConfig": "libs/ticksheet/karma.conf.js",
+            "sourceMap": true
           }
         },
         "lint": {

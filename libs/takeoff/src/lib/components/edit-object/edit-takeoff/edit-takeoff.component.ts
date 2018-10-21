@@ -1,4 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { TakeoffProperties } from '../../../interfaces/canvasObjects';
 
 @Component({
   selector: 'mep-edit-takeoff',
@@ -7,9 +8,9 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 })
 export class EditTakeoffComponent implements OnInit {
 
-  @Input() takeoffProperties;
+  @Input() takeoffProperties: TakeoffProperties;
   @Input() takeoffItems;
-  @Output() takeoffChanged = new EventEmitter<any>();
+  @Output() takeoffChanged = new EventEmitter<TakeoffProperties>();
 
   constructor() { }
 

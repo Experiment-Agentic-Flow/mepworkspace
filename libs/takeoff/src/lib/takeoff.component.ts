@@ -1,10 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK } from './interfaces/canvasCommand';
+import {
+  TOOL_CATEGORY,
+  CanvasCommand,
+  COMMAND,
+  CANVAS_CALLBACK
+} from './interfaces/canvasCommand';
 import { SettingsService } from './services/settings.service';
 import { ToolsService } from './services/tools.service';
 import { TakeoffService } from './services/takeoff.service';
 import { DrawingService } from './services/drawings.service';
 import notify from 'devextreme/ui/notify';
+import { HELP_MESSAGE } from './interfaces/canvasHelpMessage';
 
 @Component({
   selector: 'mep-takeoff',
@@ -13,8 +19,8 @@ import notify from 'devextreme/ui/notify';
 })
 export class TakeoffComponent implements OnInit {
   activeCommand: CanvasCommand = null;
-  activeToolId: null;
-  activeModeId: null;
+  activeToolId: string = null;
+  activeModeId: string = null;
   activeUserSettings = null;
   appSettings = null;
   activeAnnotations = null;
@@ -24,15 +30,17 @@ export class TakeoffComponent implements OnInit {
   selectedObject = null;
   contextInfo = null;
   hoverInfo = null;
+  notificationMessage = null;
 
   styles = null;
-  layers = null;
+  systems = null;
   scales = null;
   takeoffItems = null;
 
   displayContext = false;
   displaySelectedObjectBar = false;
   displayHoverPanel = false;
+  displayNotificationPanel = false;
   TOOL_CATEGORY = TOOL_CATEGORY;
   showProperties = false;
   showTicksheet = true;
@@ -59,7 +67,14 @@ export class TakeoffComponent implements OnInit {
     left: '100px',
     height: 'inherit',
     overflow: 'visible'
-  }
+  };
+
+  notificationPanelPosition = {
+    position: 'absolute',
+    top: '40px',
+    left: '40%',
+    width: '450px'
+  };
 
   tools: Array<CanvasCommand>;
 
@@ -72,14 +87,18 @@ export class TakeoffComponent implements OnInit {
 
   ngOnInit() {
     // All data is MOCKS for now, these will integrate with the state service in the library and call the correct services to get the data they need
-    this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
+    this.activeUserSettings = this.settingsService.getDefaultUserSettings(
+      'UserId'
+    );
     this.drawings = this.drawingService.getMockDrawings();
     this.activeDrawing = this.drawings[0];
-    this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(this.activeDrawing.id);
+    this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
+      this.activeDrawing.id
+    );
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
     this.styles = this.settingsService.getDefaultStyles();
-    this.layers = this.settingsService.getDefaultLayers();
+    this.systems = this.settingsService.getDefaultSystems();
     this.scales = this.settingsService.getDefaultDrawingScales();
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
   }
@@ -88,10 +107,10 @@ export class TakeoffComponent implements OnInit {
     this.showTicksheet = !this.showTicksheet;
   }
 
-
-  onToolSelected(event: any) {
-    this.activeToolId = event.id;
-    this.activeCommand = event;
+  onToolSelected(command: CanvasCommand) {
+    this.activeToolId = command.id;
+    this.setActiveCommand(command, 'run started');
+    // this.activeCommand = command;
   }
 
   selectDrawingById(drawingId) {
@@ -104,7 +123,9 @@ export class TakeoffComponent implements OnInit {
 
   onDrawingSelected(event: any) {
     this.activeDrawing = event;
-    this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(this.activeDrawing.id);
+    this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
+      this.activeDrawing.id
+    );
   }
 
   // canvas component Output() event handlers
@@ -115,11 +136,13 @@ export class TakeoffComponent implements OnInit {
         case 'save':
           this.saved = 'Object saved.';
           notify('Object saved event.', 'success', 1000);
-        //  this.takeoffService.saveTakeoff(this.activeDrawing.id, event.data.objects); remove comment when plugged into monorepo
+          this.clearNotificationMessage();
+          //  this.takeoffService.saveTakeoff(this.activeDrawing.id, event.data.objects); remove comment when plugged into monorepo
           break;
         case 'delete':
           this.saved = 'Object deleted.';
           notify('Object deleted event.', 'info', 1000);
+          this.clearNotificationMessage();
           const deleteIds = event.data.objects.map(a => a.id);
           //this.takeoffService.deleteAllTakeoffByIds(this.activeDrawing.id, deleteIds);
           break;
@@ -129,14 +152,9 @@ export class TakeoffComponent implements OnInit {
     }
   }
 
-
-  onInputRequired(event: any) {
-
-
-  }
+  onInputRequired(event: any) {}
 
   onNotifyUser(event: any) {
-
     switch (event.name) {
       case CANVAS_CALLBACK.openContextMenuCallBack:
         this.openContextMenu(event.data);
@@ -175,7 +193,10 @@ export class TakeoffComponent implements OnInit {
         console.log('No handler for canvas notify callback: ' + event.name);
         break;
     }
+  }
 
+  onNotificationPanelEvent(event: any) {
+    console.log('notification panel event occured');
   }
 
   onContextMenuEvent(event: any) {
@@ -184,7 +205,10 @@ export class TakeoffComponent implements OnInit {
 
   onScaleChangedEvent(event: any) {
     this.activeDrawing.scale = event;
-    const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, event);
+    const command = this.toolsService.buildSimpleCommand(
+      COMMAND.setDrawingScale,
+      event
+    );
     this.activeCommand = command;
   }
 
@@ -199,46 +223,66 @@ export class TakeoffComponent implements OnInit {
     }
   }
 
-
   onTicksheetEvent(event: any) {
-
-    //start new run with the selected type and colors
-    const styleArgs = this.createToolStyleArgs(event);
-    const toolArgs = this.createNewTakeoffArgs(event, styleArgs);
-    const toolCommand = this.toolsService.buildSimpleCommand(COMMAND.changeTool, toolArgs);
-    this.activeCommand = toolCommand;
-
+    this.setActiveCommand(event.command, event.message);
   }
 
-  private createNewTakeoffArgs(event, style) {
-    const args = {
-            takeoffId: event.takeoffId ? event.takeoffId : this.toolsService.newGuid(),
-            name: event.type === 'count' ? 'pointGroup' : 'connectedLine',
-            isAddition: event.annotationGroupId ?  true : false,
-            takeoffItem: {itemId: event.itemId, itemName: event.itemName },
-            hoverCursor: 'default',
-            style: style
+  onHoverPanelEvent(id) {
+    this.selectDrawingById(id);
+  }
+
+  private setActiveCommand(command, message) {
+    this.activeCommand = command;
+    if (message) {
+      this.displayNotificationMessage(message);
     }
-    return args;
   }
 
-  private createToolStyleArgs(event) {
-    const args = {
-      fill: event.systemColor,
-      stroke: event.systemColor,
-      vertexStroke: event.systemColor
-    }
-    return args;
+  private displayNotificationMessage(message) {
+    this.displayNotificationPanel = true;
+    this.notificationMessage = message;
   }
+
+  private clearNotificationMessage() {
+    this.displayNotificationPanel = false;
+    this.notificationMessage = null;
+  }
+
+  // private createNewTakeoffArgs(event, style) {
+  //   const args = {
+  //     takeoffId: event.takeoffId
+  //       ? event.takeoffId
+  //       : this.toolsService.newGuid(),
+  //     name: event.type === 'count' ? 'pointGroup' : 'connectedLine',
+  //     isAddition: event.annotationGroupId ? true : false,
+  //     takeoffItem: { itemId: event.itemId, itemName: event.itemName },
+  //     hoverCursor: 'default',
+  //     style: style
+  //   };
+  //   return args;
+  // }
+
+  // private createToolStyleArgs(event) {
+  //   const args = {
+  //     fill: event.systemColor,
+  //     stroke: event.systemColor,
+  //     vertexStroke: event.systemColor
+  //   };
+  //   return args;
+  // }
 
   private handleToolChanged(event) {
     this.activeToolId = event.data.activeToolId;
   }
 
-  private handleContinueRun(event){
-    if (event.data && event.data.runInfo){
+  private handleContinueRun(event) {
+    if (event.data && event.data.runInfo) {
       const args = this.createContinueRunArgs(event.data.runInfo);
-      const command = this.toolsService.buildSingleUseCommand(COMMAND.changeTool, args, {displayName: 'Continue Run', cssIcon: 'fa fa-link'})
+      const command = this.toolsService.buildSingleUseCommand(
+        COMMAND.changeTool,
+        args,
+        { displayName: 'Continue Run', cssIcon: 'fa fa-link' }
+      );
       this.tools.push(command);
       this.tools = [].concat(this.tools); // force angular change detection by changing array reference
       notify('Continue Run Started', 'info', 1000);
@@ -254,14 +298,18 @@ export class TakeoffComponent implements OnInit {
       continuedRun: true,
       runInfo: data,
       drawingCounts: data.drawingCount
-    }
+    };
     return args;
   }
 
-  private handleLinkedViewInitial(event){
-    if (event.data && event.data.point){
+  private handleLinkedViewInitial(event) {
+    if (event.data && event.data.point) {
       const args = this.createLinkedViewArgs(event.data);
-      const command = this.toolsService.buildSingleUseCommand(COMMAND.changeTool, args, {displayName: 'Linked View', cssIcon: 'fa fa-link'})
+      const command = this.toolsService.buildSingleUseCommand(
+        COMMAND.changeTool,
+        args,
+        { displayName: 'Linked View', cssIcon: 'fa fa-link' }
+      );
       this.tools.push(command);
       this.tools = [].concat(this.tools); // force angular change detection by changing array reference
       notify('Linked View Started', 'info', 1000);
@@ -274,7 +322,7 @@ export class TakeoffComponent implements OnInit {
       groupId: '',
       isAddition: false,
       point: data.point
-    }
+    };
     return args;
   }
 
@@ -284,8 +332,8 @@ export class TakeoffComponent implements OnInit {
   }
 
   private handleRunContinuedSuccessfully() {
-    this.tools.forEach( (item, index) => {
-      if(item.name === 'Continue Run') this.tools.splice(index,1);
+    this.tools.forEach((item, index) => {
+      if (item.name === 'Continue Run') this.tools.splice(index, 1);
     });
     this.tools = [].concat(this.tools);
   }
@@ -294,7 +342,6 @@ export class TakeoffComponent implements OnInit {
   // these should be more intelligent and position the selected object bar roughly at the center and above the selected object
   // both the selected object bar and the context menu should account for canvas and window edges
   private openSelectedObjectBar(data) {
-
     this.displaySelectedObjectBar = false;
     if (data.clickPoint) {
       this.selectedObject = null;
@@ -323,7 +370,7 @@ export class TakeoffComponent implements OnInit {
 
   private toggleHoverPanel(event) {
     this.displayHoverPanel = event.display;
-    if(event.display) {
+    if (event.display) {
       this.hoverInfo = event.object;
       this.hoverPanelPosition.left = event.coords.x + 'px';
       this.hoverPanelPosition.top = event.coords.y + 'px';
@@ -331,9 +378,4 @@ export class TakeoffComponent implements OnInit {
       this.hoverInfo = null;
     }
   }
-
-  onHoverPanelEvent(id) {
-    this.selectDrawingById(id);
-  }
-
 }
