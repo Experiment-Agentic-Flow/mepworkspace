@@ -19,6 +19,8 @@ describe('TakeoffTicksheetComponent', () => {
   let fixture: ComponentFixture<TakeoffTicksheetComponent>;
   let inputEl: HTMLElement;
 
+
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -36,9 +38,9 @@ describe('TakeoffTicksheetComponent', () => {
     fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     component = fixture.componentInstance;
 
-    //inputEl = fixture.nativeElement.querySelector('.WTF');
     inputEl = fixture.debugElement.query(By.css('.card-body')).nativeElement;
-    //console.log(inputEl);
+
+
 
     fixture.detectChanges();
   });
@@ -123,5 +125,45 @@ describe('TakeoffTicksheetComponent', () => {
 
     expect(component.tickSheetDataGrid.instance.deleteRow).toHaveBeenCalled();
     expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();
+  })
+
+
+  it('should consolidate changes between old and new models', ()=>{
+    let oldData = {item:'item', item2:'item2'};
+    let newData = {item3: 'item3', item4: 'item4'};
+    let result = component.consolidateChanges(oldData, newData);
+    expect(result.item).toBeTruthy();
+    expect(result.item2).toBeTruthy();
+    expect(result.item3).toBeTruthy();
+    expect(result.item4).toBeTruthy();
+  })
+
+  it('should update an existing record onRowUpdating', ()=>{
+    let oldData = {item:'item', item2:'item2'};
+    let newData = {item3: 'item3', item4: 'item4'};
+    let event = {oldData: oldData, newData: newData};
+    spyOn(component, 'updateRecord');
+
+    component.onRowUpdating(event);
+    expect(component.updateRecord).toHaveBeenCalled();
+
+  })
+
+  it('should save a new record onRowUpdating', ()=>{
+    let data = {item:'item', item2:'item2', item3: 'item3', item4: 'item4'};
+    let event = {data: data};
+    spyOn(component, 'updateRecord');
+
+    component.onRowUpdating(event);
+    expect(component.updateRecord).toHaveBeenCalled();
+
+  })
+
+  it('should call save record on updateRecord', ()=>{
+    let record={itemId: 'itemid1'};
+    spyOn(component, 'mockSaveRecord');  //obv change to real
+
+    component.updateRecord(record);
+    expect(component.mockSaveRecord).toHaveBeenCalled();
   })
 });
