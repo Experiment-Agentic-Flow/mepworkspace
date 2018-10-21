@@ -1,88 +1,102 @@
-<div class="card">
-        <div class="card-body">
-            <!-- <div *ngIf="selectedIndex !== -1">
-    
+<div class="row bg-white text-dark shadow-sm">
+  <div class="col text-center pt-1">
+    <button class="btn btn-link mx-2 px-5" style="border-bottom: 2px solid #197CB6;color:#197CB6;border-radius: 0;">
+      <strong>Estimates</strong>
+    </button>
+    <button class="btn btn-link mx-2 px-5" style="color: #000000;">
+      Item Database
+    </button>
+
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+
+    <div class="card">
+      <div class="card-body">
+        <!-- <div *ngIf="selectedIndex !== -1">
+
                 <h2> Estimate selected: {{(estimateState | async).estimateList[selectedIndex].name}} </h2>
-    
+
             </div> -->
-    
-            <div style="text-align: center">
-                <dx-button text="Create estimate" (onClick)="createEstimate()"></dx-button>
-                <!-- devnote: keep button per may turn back up later if we want a place to see all jobs and
+
+        <div style="text-align: center">
+          <dx-button text="Create estimate" (onClick)="createEstimate()"></dx-button>
+          <!-- devnote: keep button per may turn back up later if we want a place to see all jobs and
                      edit them in a grid -->
-                <!-- <dx-button text="Manage estimates" (onClick)="manangeEstimates()" [visible]="false"></dx-button> -->
-            </div>
-    
-            <!-- devnote: example followed for angular search, first article points to second
+          <!-- <dx-button text="Manage estimates" (onClick)="manangeEstimates()" [visible]="false"></dx-button> -->
+        </div>
+
+        <!-- devnote: example followed for angular search, first article points to second
                 https://stackoverflow.com/questions/50468805/custom-filter-search-in-angular-5
                 https://stackblitz.com/edit/angular-custom-pipes-mkah47?file=app%2Fapp.component.html-->
-            <div class="row">
-                <div class="col-sm-4">
-                    <dx-text-box [(ngModel)]="query" placeholder="Enter the Name the Estimate(s) Starts With and Press Enter"
-                        [showClearButton]="true"></dx-text-box>
-                </div>
-            </div>
-            <div class="images">
-    
-                <!-- <div *ngFor="let estimate of estimates$ | async; let i=index"> -->
-                <div *ngFor="let estimate of estimates$ | async | startsWith : query; let i=index">
-    
-                    <div (click)="selectEstimate(i)" class="item-content">
-                        <div class="item-content">
-                            <img src="assets/images/jobImage.png">
-                            <!--devnote: if we place the buttons inside the image, the click event is not seen, perhaps come back to this-->
-                            <div class="item-buttons">
-                                <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteEstimate(estimate, i);">
-                                </dx-button>
-                                <dx-button icon="fa fa-edit" hint="Edit" (click)="$event.stopPropagation(); editEstimate(estimate, i);">
-                                </dx-button>
-                                <dx-button icon="fa fa-copy" hint="Copy" (click)="$event.stopPropagation(); copyEstimate(estimate, i);">
-                                </dx-button>
-                            </div>
-                        </div>
-                        <div class="item-options">
-                            <div>
-                                <div class="address">Due Date: {{estimate.dueDate | date :'short'}}</div>
-                                <div class="price large-text">{{estimate.name}}</div>
-                                <div class="agent">
-                                    <div id="estimate{{estimate.id}}">
-                                        <img src="assets/images/jobImage.png"> Estimate Detail
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <dx-popover target="#estimate{{estimate.id}}" showEvent="mouseenter" hideEvent="mouseleave"
-                            contentTemplate="popoverContent" [width]="260">
-                            <dxo-position at="bottom" my="top" offset="0 2" collision="fit flip">
-                            </dxo-position>
-                            <div *dxTemplate="let data of 'popoverContent'">
-                                <div class="agent-details">
-                                    <img src="" />
-                                    <div>
-                                        <div class="name large-text">Estimator: {{estimate.estimatorName}}</div>
-                                        <div>Created: {{estimate.createdDate | date :'short'}}</div>
-                                        <div>Units: {{estimate.systemOfMeasurement}}</div>
-                                        <div>Estimate Id: {{estimate.estimateid}}</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </dx-popover>
-                    </div>
-                </div>
-    
-            </div>
+        <div class="row">
+          <div class="col-sm-4">
+            <dx-text-box [(ngModel)]="query" placeholder="Enter the Name the Estimate(s) Starts With and Press Enter" [showClearButton]="true"></dx-text-box>
+          </div>
         </div>
-    
-        <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
-            [closeOnOutsideClick]="true" [(visible)]="popupVisible">
-            <div *dxTemplate="let data of 'content'">
-                <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
+        <div class="images">
+
+          <!-- <div *ngFor="let estimate of estimates$ | async; let i=index"> -->
+          <div *ngFor="let estimate of estimates$ | async | startsWith : query; let i=index">
+
+            <div (click)="selectEstimate(i)" class="item-content">
+              <div class="item-content">
+                <img src="assets/images/jobImage.png">
+                <!--devnote: if we place the buttons inside the image, the click event is not seen, perhaps come back to this-->
+                <div class="item-buttons">
+                  <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteEstimate(estimate, i);">
+                  </dx-button>
+                  <dx-button icon="fa fa-edit" hint="Edit" (click)="$event.stopPropagation(); editEstimate(estimate, i);">
+                  </dx-button>
+                  <dx-button icon="fa fa-copy" hint="Copy" (click)="$event.stopPropagation(); copyEstimate(estimate, i);">
+                  </dx-button>
+                </div>
+              </div>
+              <div class="item-options">
+                <div>
+                  <div class="address">Due Date: {{estimate.dueDate | date :'short'}}</div>
+                  <div class="price large-text">{{estimate.name}}</div>
+                  <div class="agent">
+                    <div id="estimate{{estimate.id}}">
+                      <img src="assets/images/jobImage.png"> Estimate Detail
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <dx-popover target="#estimate{{estimate.id}}" showEvent="mouseenter" hideEvent="mouseleave" contentTemplate="popoverContent"
+                [width]="260">
+                <dxo-position at="bottom" my="top" offset="0 2" collision="fit flip">
+                </dxo-position>
+                <div *dxTemplate="let data of 'popoverContent'">
+                  <div class="agent-details">
+                    <img src="" />
+                    <div>
+                      <div class="name large-text">Estimator: {{estimate.estimatorName}}</div>
+                      <div>Created: {{estimate.createdDate | date :'short'}}</div>
+                      <div>Units: {{estimate.systemOfMeasurement}}</div>
+                      <div>Estimate Id: {{estimate.estimateid}}</div>
+                    </div>
+                  </div>
+                </div>
+              </dx-popover>
             </div>
-        </dx-popup>
-    
-        <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
-            [closeOnOutsideClick]="true" [(visible)]="popupVisibleEdit">
-            <div *dxTemplate="let data of 'content'">
-                <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited($event)"></mep-newestimate>
-            </div>
-        </dx-popup>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [(visible)]="popupVisible">
+    <div *dxTemplate="let data of 'content'">
+      <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
+    </div>
+  </dx-popup>
+
+  <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [(visible)]="popupVisibleEdit">
+    <div *dxTemplate="let data of 'content'">
+      <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited($event)"></mep-newestimate>
+    </div>
+  </dx-popup>
