@@ -27,7 +27,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   @Input() selection: any;
   @Input() tools: any;
 
-  @Output() contextMenuEvent = new EventEmitter<any>();
+  @Output() contextMenuEvent = new EventEmitter<CanvasCommand>();
 
   @ViewChild('runActiveTemplate')
   runActiveTemplate: TemplateRef<any>;

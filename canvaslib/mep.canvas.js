@@ -29308,6 +29308,7 @@ var MEPCanvas = (function(self) {
   self.toggleAdderMode = toggleAdderMode;
   self.setNextLinkedView = setNextLinkedView;
   self.deleteAnnotationById = deleteAnnotationById;
+  self.deleteByTakeoffId = deleteByTakeoffId;
   self.setViewport = setViewport;
   self.setDrawingDPI = setDrawingDPI;
   self.drawReviewResults = drawReviewResults;
@@ -29333,7 +29334,7 @@ var MEPCanvas = (function(self) {
       enableRetinaScaling: false,
       skipOffscreen: true,
       objectCaching: true,
-      defaultCursor: 'grab'
+      defaultCursor: 'default'
     });
 
     if (options.viewport) setViewport(options.viewport);
@@ -29532,7 +29533,7 @@ var MEPCanvas = (function(self) {
       self.runInProgress = true;
       disableAll();
     } else {
-      self.canvas.defaultCursor = "grab";
+      self.canvas.defaultCursor = "pointer";
       self.runInProgress = false;
       enableAll();
     }
@@ -29796,7 +29797,7 @@ var MEPCanvas = (function(self) {
   }
 
   function clearAnnotationTakeoffId(takeoffId, groupId) {
-    var objects = self.utils.getObjectTakeoff(takeoffId);
+    var objects = self.utils.getObjectsByTakeoffId(takeoffId);
 
     var objectsToSave = [];
 
@@ -30309,6 +30310,11 @@ var MEPCanvas = (function(self) {
   function deleteAnnotationById(annotationId) {
     var anno = self.utils.getAnnotationById(annotationId);
     if (anno) deleteAnnotation(anno, true);
+  } 
+
+  function deleteByTakeoffId(takeoffId) {
+    var takeoff = self.utils.getObjectsByTakeoffId(takeoffId);
+    if(takeoff.length>0) deleteAnnotation(takeoff[0], true);
   }
 
   function cancelRun(isExternal) {
@@ -30386,7 +30392,7 @@ var MEPCanvas = (function(self) {
   }
 
   function getObjectsByTakeoffId(takeoffId) {
-    return self.utils.getObjectTakeoff(takeoffId);
+    return self.utils.getObjectsByTakeoffId(takeoffId);
   }
 
   function getAllCountedTakeoffByGroupType(type) {
@@ -32045,13 +32051,14 @@ var MEPCanvas = (function (self) {
                 //self.notifyActionPreventedCallBack('User Account does not have permissions to delete another users takeoff');
                 return false;
             }
-            if (removeGroup) {
-                if (object.takeoffId) {
-                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'Takeoff is linked to estimating and cannot be deleted. Please unlink it first.'} });
-                   // self.notifyActionPreventedCallBack('Takeoff is linked to estimating and cannot be deleted. Please unlink it first.');
-                    return false;
-                }
-            }
+
+            // if (removeGroup) {
+            //     if (object.takeoffId) {
+            //         self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'Takeoff is linked to estimating and cannot be deleted. Please unlink it first.'} });
+            //        // self.notifyActionPreventedCallBack('Takeoff is linked to estimating and cannot be deleted. Please unlink it first.');
+            //         return false;
+            //     }
+            // }
 
             clearCanvasTextObjects();
 
@@ -32272,7 +32279,7 @@ var MEPCanvas = (function (self) {
 
         },
 
-        getObjectTakeoff: function (takeoffId) {
+        getObjectsByTakeoffId: function (takeoffId) {
             var objects = self.canvas.getObjects();
             var group = [];
             //find related group objects and return them
@@ -32347,7 +32354,7 @@ var MEPCanvas = (function (self) {
         },
 
         selectObjectsByTakeoff: function (takeoffId) {
-            var group = self.utils.getObjectTakeoff(takeoffId);
+            var group = self.utils.getObjectsByTakeoffId(takeoffId);
 
             for (var item in group) {
                 if (group.hasOwnProperty(item)) {
@@ -32423,7 +32430,7 @@ var MEPCanvas = (function (self) {
                 selectMode: false,
                 groupMode: true
             };
-            self.canvas.defaultCursor = 'grab';
+            self.canvas.defaultCursor = 'default';
             self.runInProgress = false;
             
             if (self.canvas.isDrawingMode === true) {
@@ -33563,8 +33570,8 @@ var MEPCanvas = (function (self) {
             function (event) {
                 if (!isPatternSearch() && (!self.hasTarget || event.e.which === 2)) {
                     mouseDown = true;
-                  //  self.canvas.defaultCursor = 'grabbing';
-                //    self.canvas.requestRenderAll();
+                    self.canvas.defaultCursor = 'grabbing';
+                  //  self.canvas.requestRenderAll();
                 }
             });
 
@@ -33584,7 +33591,7 @@ var MEPCanvas = (function (self) {
              //   if (!self.hasTarget || event.e.which === 2) {
 
                     mouseDown = false;
-                  //  self.canvas.defaultCursor = 'grab';
+                    self.canvas.defaultCursor = 'default';
                   //  self.canvas.requestRenderAll();
              //   }
 

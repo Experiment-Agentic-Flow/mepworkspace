@@ -3,7 +3,7 @@
     <div class="card-body" style="padding: .25rem;">
 
       <div *ngIf="inputType==CANVAS_INPUT.edit">
-        <mep-edit-object [selection]="selection" [styles]="styles" [layers]="layers" [takeoffItems]="takeoffItems" (propertiesChangedEvent)="onPropertiesChanged($event)">
+        <mep-edit-object [selection]="selection" [styles]="styles" [systems]="systems" [takeoffItems]="takeoffItems" (propertiesChangedEvent)="onPropertiesChanged($event)">
         </mep-edit-object>
       </div>
 

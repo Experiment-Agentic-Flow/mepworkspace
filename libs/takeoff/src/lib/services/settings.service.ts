@@ -78,7 +78,7 @@ export class SettingsService {
     };
   }
 
-  getDefaultLayers() {
+  getDefaultSystems() {
     return [
       {
         id: '',
