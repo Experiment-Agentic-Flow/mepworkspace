@@ -20,8 +20,8 @@
 
             </div> -->
 
-        <div style="text-align: center">
-          <dx-button text="Create estimate" (onClick)="createEstimate()"></dx-button>
+        <div class="text-right">
+          <dx-button text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
           <!-- devnote: keep button per may turn back up later if we want a place to see all jobs and
                      edit them in a grid -->
           <!-- <dx-button text="Manage estimates" (onClick)="manangeEstimates()" [visible]="false"></dx-button> -->
@@ -87,14 +87,14 @@
       </div>
     </div>
   </div>
-  <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
     [(visible)]="popupVisible">
     <div *dxTemplate="let data of 'content'">
       <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
     </div>
   </dx-popup>
 
-  <dx-popup [width]="600" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
     [(visible)]="popupVisibleEdit">
     <div *dxTemplate="let data of 'content'">
       <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited($event)"></mep-newestimate>
