@@ -24,8 +24,6 @@ export class SystemhostComponent implements OnInit {
   materialList: Material[];
   jointList: Joint[];
 
-  // materialsJoints: Array<MaterialJoint>;
-  
   constructor(private restSystemService: RestSystemService) {
     this.selectedSystemMaterial = new SystemMaterial();
      
@@ -54,7 +52,15 @@ export class SystemhostComponent implements OnInit {
 
   onSystemSelected(system: System) {
     const target = this.restSystemService.SystemMaterialList.find(x => x.systemId === system.id);
-    this.selectedSystemMaterial = target;
+    if (target !== undefined) {
+      // it'll be undefined on a new system
+      this.selectedSystemMaterial = target;
+    }
+    else {
+      this.selectedSystemMaterial = new SystemMaterial();
+      this.selectedSystemMaterial.systemName = system.name;
+    }
+
     this.systemSelected = true;
 
   }
