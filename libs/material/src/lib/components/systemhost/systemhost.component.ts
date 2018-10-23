@@ -1,11 +1,13 @@
-import { MaterialList } from './../../models/materiallist.model';
-import { MaterialJoint } from './../../models/materialjoint.model';
+//import { MaterialList } from './../../models/materiallist.model';
+//import { MaterialJoint } from './../../models/materialjoint.model';
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
 import { JointList } from '../../models/jointList.model';
-
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Joint } from '../../models/joint.model';
+import { Material } from '../../models/material.model';
 @Component({
   selector: 'mep-systemhost',
   templateUrl: './systemhost.component.html',
@@ -19,13 +21,14 @@ export class SystemhostComponent implements OnInit {
   selectedSystemMaterial: SystemMaterial;
   systemSelected = false;
 
-  materialList: MaterialList[];
-  jointList: JointList[];
+  materialList: Material[];
+  jointList: Joint[];
 
   // materialsJoints: Array<MaterialJoint>;
-
+  
   constructor(private restSystemService: RestSystemService) {
     this.selectedSystemMaterial = new SystemMaterial();
+     
   }
 
   ngOnInit() {
@@ -56,12 +59,13 @@ export class SystemhostComponent implements OnInit {
 
   }
 
-  onMaterialSelected(material: MaterialList, index) {
+  onMaterialSelected(material: Material, index) {
     this.selectedSystemMaterial.materialJointView[index].materialId = material.materialId;
     this.selectedSystemMaterial.materialJointView[index].materialName = material.materialName;
+    this.selectedSystemMaterial.materialJointView[index].base64ImageMaterial = material.base64ImageMaterial;
   }
 
-  onJointSelected(joint: JointList, index) {
+  onJointSelected(joint: Joint, index) {
     this.selectedSystemMaterial.materialJointView[index].jointId = joint.jointId;
     this.selectedSystemMaterial.materialJointView[index].jointName = joint.jointName;
   }
