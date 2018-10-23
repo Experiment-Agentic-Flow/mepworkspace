@@ -58,9 +58,12 @@ export class SystemhostComponent implements OnInit {
     }
     else {
       this.selectedSystemMaterial = new SystemMaterial();
+
+      const nextId = Math.max.apply(Math, this.restSystemService.SystemMaterialList.map(function (c) { return c.id; })) + 1;
+      this.selectedSystemMaterial.id = nextId;
+      this.selectedSystemMaterial.systemColor= "red";
       this.selectedSystemMaterial.systemName = system.name;
     }
-
     this.systemSelected = true;
 
   }
@@ -74,6 +77,10 @@ export class SystemhostComponent implements OnInit {
   onJointSelected(joint: Joint, index) {
     this.selectedSystemMaterial.materialJointView[index].jointId = joint.jointId;
     this.selectedSystemMaterial.materialJointView[index].jointName = joint.jointName;
+  }
+
+  onColorChange(color: string) {
+    this.selectedSystemMaterial.systemColor = color;
   }
 
   addMaterial() {

@@ -43,24 +43,14 @@ export class SystemselectorComponent implements OnInit {
     return { name: name, tag: true };
   }
 
-  onChange(system: System) {
+  onChange(system: any) {
+    if (!(system instanceof System)) {
+
+    }
     this.systemSelected.emit(system);
   }
 
   onSearch(search) {
     this.newSystemName = search;
-  }
-
-  onCreateCustomSystem() {
-    const nextId = Math.max.apply(Math, this.systems.map(function (c) { return c.id; })) + 1;
-    const addNew = new System();
-    addNew.id = nextId;
-    addNew.color = "red";
-    addNew.name = this.newSystemName;
-    this.systems.push(addNew);
-    this.newSystemName = null;
-    this.selectBox.close();
-    this.selectBox.select(addNew);
-    this.systemSelected.emit(addNew);
   }
 }
