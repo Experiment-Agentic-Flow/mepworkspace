@@ -1,3 +1,61 @@
-<p>
-  colorselector works!
-</p>
+<div id="trigger" (click)="showPalette()" [ngStyle]="{'background-color': systemColor, 'width':'32px', 'height':'32px'}  "></div>
+<dx-popup [showTitle]="false" [showCloseButton]="false" [height]="400" [width]="300" [(visible)]="isPopupVisible">
+  <div *dxTemplate="let data of 'content'">
+    <div class="row">
+      <div class="col">
+        <div *ngIf="showIcon('red')">
+          <dx-button style="background: red" icon="check"></dx-button>
+        </div>
+        <div *ngIf="!showIcon('red')">
+          <dx-button style="background: red; height: 32px; width: 32px;" (onClick)="setColor('red')"  ></dx-button>
+        </div>
+      </div>
+      <div class="col">
+        <div *ngIf="showIcon('blue')">
+          <dx-button style="background: blue" icon="check"></dx-button>
+        </div>
+        <div *ngIf="!showIcon('blue')">
+          <dx-button style="background: blue; height: 32px; width: 32px;" (onClick)="setColor('blue')"></dx-button>
+        </div>
+      </div>
+      <div class="col">
+        <div *ngIf="showIcon('purple')">
+          <dx-button style="background: purple" icon="check"></dx-button>
+        </div>
+        <div *ngIf="!showIcon('purple')">
+          <dx-button style="background: purple; height: 32px; width: 32px;" (onClick)="setColor('purple')"></dx-button>
+        </div>
+      </div>
+      <div class="col">
+        <div *ngIf="showIcon('orange')">
+          <dx-button style="background: orange" icon="check"></dx-button>
+        </div>
+        <div *ngIf="!showIcon('orange')">
+          <dx-button style="background: orange; height: 32px; width: 32px;" (onClick)="setColor('orange')"></dx-button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div *ngIf="showIcon('gray')">
+          <dx-button style="background: gray" icon="check"></dx-button>
+        </div>
+        <div *ngIf="!showIcon('gray')">
+          <dx-button style="background: gray; height: 32px; width: 32px;" (onClick)="setColor('gray')"></dx-button>
+        </div>
+      </div>
+      <div class="col">
+        <div *ngIf="showIcon('lime')">
+          <dx-button style="background: lime" icon="check"></dx-button>
+        </div>
+        <div *ngIf="!showIcon('lime')">
+          <dx-button style="background: lime; height: 32px; width: 32px;" (onClick)="setColor('lime')"></dx-button>
+        </div>
+      </div>
+      <div class="col"></div>
+      <div class="col"></div>
+    </div>
+
+  </div>
+  <dxo-position my="top" at="bottom" of="#trigger"></dxo-position>
+</dx-popup>

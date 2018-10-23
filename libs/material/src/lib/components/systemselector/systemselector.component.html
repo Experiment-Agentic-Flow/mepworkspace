@@ -1,9 +1,38 @@
-  <dx-select-box [items]="systems" displayExpr="name" valueExpr="id" [acceptCustomValue]="true" [searchEnabled]="true"
-    (onCustomItemCreating)="onCustomItemCreating($event)" (selectedItemChange)="onSelectionChanged($event)" >
-    <div *dxTemplate="let data of 'item' ">
-      {{data.name}}
-      <div [ngStyle]="{'background-color': data.color, 'width':'24px', 'height':'24px', 'float':'right'}"></div>
-    </div>
-  </dx-select-box>
+<!-- <dx-select-box [items]="systems" displayExpr="name" valueExpr="id" 
+[searchEnabled]="true"
+[placeholder]='"Select or type a system"'
+[acceptCustomValue]="true"
+(onKeyPress)="onKeyPress($event)"
+[showDataBeforeSearch]="true"
+(onCustomItemCreating)="createSystem($event)"
+(selectedItemChange)="onSelectionChanged($event)" >
+<div *dxTemplate="let data of 'item' ">
+  {{data.name}}
+  <div [ngStyle]="{'background-color': data.color, 'width':'24px', 'height':'24px', 'float':'right'}"></div>
+</div>
+</dx-select-box> -->
+
+<ng-select [items]="systems"
+  placeholder="Select or type a system"
+  bindLabel="name"
+  bindValue="id"
+  [(ngModel)]="selectedItem"
+  (search)="onSearch($event)"
+  (change)="onChange($event)"
+>
+<ng-template ng-option-tmp let-item="item">
+  
+  {{item.name}}
+  <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
+</ng-template>
+<ng-template ng-footer-tmp>
+  <div (click)="onCreateCustomSystem()" title="click here to create a new system">
+    Create new system {{newSystemName}}
+  </div>
+  
+</ng-template>
+
+</ng-select>
+
 
 

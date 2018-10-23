@@ -37,6 +37,7 @@
     "@angular/platform-browser-dynamic": "^6.1.0",
     "@angular/router": "^6.1.0",
     "@fortawesome/fontawesome-free": "^5.3.1",
+    "@ng-select/ng-select": "^2.11.1",
     "@ngrx/effects": "6.0.1",
     "@ngrx/entity": "6.0.1",
     "@ngrx/router-store": "6.0.1",
