@@ -19,6 +19,7 @@ import {StartsWithPipe} from './customstart.pipes';
 export class ViewComponent implements OnInit, OnDestroy {
 
   name = 'Angular 5';
+  showButtonsId = null;
   query = '';
   popupVisible: boolean;
   popupVisibleEdit: boolean;
@@ -126,6 +127,14 @@ export class ViewComponent implements OnInit, OnDestroy {
     if (this.selectedSubscription) {
       this.selectedSubscription.unsubscribe();
     }
+  }
+
+  showButtons(id) {
+    this.showButtonsId = id;
+  }
+
+  hideButtons(){
+    this.showButtonsId = null;
   }
 
   //devnote: keep per may turn back up later if we want a place to see all jobs and

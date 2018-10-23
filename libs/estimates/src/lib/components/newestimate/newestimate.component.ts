@@ -36,13 +36,14 @@ export class NewestimateComponent implements OnInit {
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
     private router: Router, private store: Store<{auth: AuthState}>) {
 
-    //devnote: neeeded so devextreme callback method can see the component properties  
+    //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 
   }
 
   buttonOptionsCreate: any = {
     text: 'Save',
+  type: 'default',
     useSubmitBehavior: true,
     width: '100%'
   };
@@ -68,7 +69,7 @@ export class NewestimateComponent implements OnInit {
       //devnote..when we edit an estimate, we don't care if they're using same estimateid
       //only newly created estimates can't use an estimateid that is non-unique to the client
       //editing an estimate infers you can't change the existing estimateid to one already used by the singed in client
-      //but the edited estimate can, of course, continue to use it's own uniquely assinged (upon create time) estimateid 
+      //but the edited estimate can, of course, continue to use it's own uniquely assinged (upon create time) estimateid
       if (loaded) {
 
         const selectedJobIndex = loaded.findIndex(p => p.estimateid === e.value && p.id !== this.newEstimate.id);
