@@ -3,7 +3,18 @@
 </p>
 
 <div>
-    <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
+    <div class="row">
+        <div *ngIf="systemSelected">
+            <div class="col-6">
+                <mep-colorselector [systemColor]="selectedSystemMaterial.systemColor"></mep-colorselector>
+            </div>
+        </div>
+        <div class="col-6">
+                <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
+            </div>
+    
+    </div>
+
 
     <div *ngFor="let item of selectedSystemMaterial.materialJointView; let i = index">
         <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
@@ -19,10 +30,11 @@
         <div>
             <span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial()"></span>
         </div>
-
     </div>
-
-    <dx-button text="Save" type="default" (onClick)="onSave()"></dx-button>
-    <dx-button text="Cancel" (onClick)="onCancel()" type="default"></dx-button>
-
+    <div style="text-align: right; padding-right: 10px">
+        <span style="padding-right: 10px">
+            <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
+        </span>
+        <dx-button type="default" class=".btnSave" text="Save" (onClick)="onSave()"></dx-button>
+    </div>
 </div>
