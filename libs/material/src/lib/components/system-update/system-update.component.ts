@@ -1,10 +1,15 @@
+import { ToastService } from '@hcworkspace/toast';
+import { RestConfigureService } from './../../services/rest-configure.service';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { Material } from '../../models/material.model';
 import { Joint } from '../../models/joint.model';
 import { RestSystemService } from '../../services/rest-system.service';
-import { MaterialList } from '../../models/materiallist.model';
-import { JointList } from '../../models/jointList.model';
+//import { MaterialList } from '../../models/materiallist.model';
+//import { JointList } from '../../models/jointList.model';
+import { DomSanitizer } from '@angular/platform-browser';
+import { Configure } from '../../models/configure.model';
+
 
 @Component({
   selector: 'mep-system-update',
@@ -17,10 +22,23 @@ export class SystemUpdateComponent implements OnInit {
   @Output() saveChanges: EventEmitter<SystemMaterial> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
 
-  materialList: MaterialList[];
-  jointList: JointList[];
-
-  constructor(private restSystemService: RestSystemService) { }
+  materialList: Material[];
+  jointList: Joint[];
+  
+  newConfigure: Configure = {
+    id: null,
+    systemId: -1,
+    systemName: '',
+    systemColor: '',
+    sort: -1,
+    materialJointView: null,
+    createdDate: null,
+    modifiedDate: null,
+    estimateId: ''
+  }; //todo: this will come from reducer definition
+  constructor(private restSystemService: RestSystemService, private sanitizer: DomSanitizer,
+    private configureService: RestConfigureService, private toastService: ToastService) {
+  }
 
   ngOnInit() {
     this.materialList = this.restSystemService.Materials;
@@ -29,24 +47,41 @@ export class SystemUpdateComponent implements OnInit {
 
   onSave(e) {
     e.event.stopPropagation();
-    this.saveChanges.emit(this.systemMaterial);
+    this.newConfigure.id = this.systemMaterial.id;
+    this.newConfigure.estimateId = "123";//this.selectedEstimateId; todo..wire vs hard code
+    this.newConfigure.systemId = this.systemMaterial.systemId;
+    this.newConfigure.systemName = this.systemMaterial.systemName;
+    this.newConfigure.systemColor = this.systemMaterial.systemColor;
+    this.newConfigure.materialJointView = this.systemMaterial.materialJointView;
+    this.saveConfigure(this.newConfigure);
   }
 
-  onCancel(e) { 
+
+  saveConfigure(configure: Configure) {
+    // container is fetching all reference data for the components
+    this.configureService.addConfigure(configure).subscribe(data => {
+      if(data){ 
+        this.configureService.initSaveConfigure(data);
+        return this.toastService.success("System Configuration Saved");
+      }
+      return this.toastService.error("Error Saving System Configuration");
+    });
+  }
+
+  onCancel(e) {
     e.event.stopPropagation();
     this.cancelUpdate.emit(null);
   }
 
 
-  onMaterialSelected(material: Material , i) {
+  onMaterialSelected(material: Material, i) {
     this.systemMaterial.materialJointView[i].materialId = material.materialId;
     this.systemMaterial.materialJointView[i].materialName = material.materialName;
-   }
+    this.systemMaterial.materialJointView[i].base64ImageMaterial = material.base64ImageMaterial
+  }
 
   onJointSelected(joint: Joint, i) {
     this.systemMaterial.materialJointView[i].jointId = joint.jointId;
     this.systemMaterial.materialJointView[i].jointName = joint.jointName;
-   }
-
-
+  }
 }
