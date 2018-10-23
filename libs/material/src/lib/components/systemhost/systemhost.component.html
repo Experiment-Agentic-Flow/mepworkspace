@@ -6,7 +6,7 @@
     <div class="row">
         <div *ngIf="systemSelected">
             <div class="col-6">
-                <mep-colorselector [systemColor]="selectedSystemMaterial.systemColor"></mep-colorselector>
+                <mep-colorselector [systemColor]="selectedSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
             </div>
         </div>
         <div class="col-6">

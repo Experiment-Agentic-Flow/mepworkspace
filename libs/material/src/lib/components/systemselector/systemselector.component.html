@@ -1,18 +1,5 @@
-<!-- <dx-select-box [items]="systems" displayExpr="name" valueExpr="id" 
-[searchEnabled]="true"
-[placeholder]='"Select or type a system"'
-[acceptCustomValue]="true"
-(onKeyPress)="onKeyPress($event)"
-[showDataBeforeSearch]="true"
-(onCustomItemCreating)="createSystem($event)"
-(selectedItemChange)="onSelectionChanged($event)" >
-<div *dxTemplate="let data of 'item' ">
-  {{data.name}}
-  <div [ngStyle]="{'background-color': data.color, 'width':'24px', 'height':'24px', 'float':'right'}"></div>
-</div>
-</dx-select-box> -->
-
 <ng-select [items]="systems"
+  [addTag]="addTag"
   placeholder="Select or type a system"
   bindLabel="name"
   bindValue="id"
@@ -25,12 +12,17 @@
   {{item.name}}
   <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
 </ng-template>
-<ng-template ng-footer-tmp>
+
+<ng-template ng-tag-tmp let-search="searchTerm">
+  Create new system: {{search}}
+</ng-template>
+
+<!-- <ng-template ng-footer-tmp>
   <div (click)="onCreateCustomSystem()" title="click here to create a new system">
     Create new system {{newSystemName}}
   </div>
   
-</ng-template>
+</ng-template> -->
 
 </ng-select>
 

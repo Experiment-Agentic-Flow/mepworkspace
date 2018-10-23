@@ -47,8 +47,6 @@ export class MaterialComponent implements OnInit {
     this.loadConfiguredSystemMaterails();
 
   }
-
-  //get their already saved systems, color, materials, joints
   loadConfiguredSystemMaterails(): any {
     this.restConfigureService.getConfigures().subscribe(data => {
 
@@ -69,7 +67,6 @@ export class MaterialComponent implements OnInit {
     });
   }
 
-  // begin get reference data
   loadSystemMaterials() {
     // container is fetching all reference data for the components
     this.restSystemService.getSystemMaterials().subscribe(data => {
@@ -88,5 +85,4 @@ export class MaterialComponent implements OnInit {
       this.restSystemService.initJoints(data);
     });
   }
-// end get reference data
 }
