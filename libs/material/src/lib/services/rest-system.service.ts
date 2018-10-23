@@ -7,8 +7,10 @@ import { EstimatesConfig } from '@hcworkspace/estimates';
 import { of } from 'rxjs';
 import { EstimatesConfigService } from '../config/services/estimates-config.service';
 import { catchError } from 'rxjs/operators';
-import { MaterialList } from '../models/materiallist.model';
-import { JointList } from '../models/jointList.model';
+//import { MaterialList } from '../models/materiallist.model';
+//import { JointList } from '../models/jointList.model';
+import { Material } from '../models/material.model';
+import { Joint } from '../models/joint.model';
 @Injectable({
   providedIn: 'root'
 })
@@ -16,8 +18,8 @@ import { JointList } from '../models/jointList.model';
 export class RestSystemService {
 
   public SystemMaterialList: SystemMaterial[];
-  public Materials: MaterialList[];
-  public Joints: JointList[];
+  public Materials: Material[];
+  public Joints: Joint[];
 
   constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
@@ -25,23 +27,23 @@ export class RestSystemService {
     this.SystemMaterialList = data;
   }
 
-  initMaterials(data: MaterialList[]) {
+  initMaterials(data: Material[]) {
     this.Materials = data;
   }
 
-  initJoints(data: JointList[]) {
+  initJoints(data: Joint[]) {
     this.Joints = data;
   }
 
 
-  getMaterials(): Observable<MaterialList[]> {
-    return this.httpClient.get<MaterialList[]>(this.env.estimateURI + '/material/listallmaterials').pipe(
+  getMaterials(): Observable<Material[]> {
+    return this.httpClient.get<Material[]>(this.env.estimateURI + '/material/listallmaterials').pipe(
       catchError(this.handleError('getMaterials', null)
       ));
   }
 
-  getJoints(): Observable<JointList[]> {
-    return this.httpClient.get<JointList[]>(this.env.estimateURI + '/material/listalljoints').pipe(
+  getJoints(): Observable<Joint[]> {
+    return this.httpClient.get<Joint[]>(this.env.estimateURI + '/material/listalljoints').pipe(
       catchError(this.handleError('getJoints', null)
       ));
   }
