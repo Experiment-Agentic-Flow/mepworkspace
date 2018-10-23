@@ -1,9 +1,6 @@
-<p>
-  system-update component
-</p>
 
 <div *ngIf="isUpdate; else isStatic">
-  <dx-text-box [(value)]="systemMaterial.id" [visible]=false></dx-text-box>
+    <dx-text-box [(value)]="systemMaterial.id" [visible]=false></dx-text-box>
   <div>
     <div [ngStyle]="{'background-color': systemMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}">[color
       selector goes here]</div>
@@ -12,28 +9,36 @@
     </div>
   </div>
   <div style="clear: both"></div>
+
   <div style="padding-top: 20px" *ngFor="let item of  systemMaterial.materialJointView; let i = index">
     <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
       [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (joinSelected)="onJointSelected($event, i)">
     </mep-completesystemmaterial>
   </div>
+
+
   <div style="padding-top: 20px">
-    <dx-button text="Save" type="default" (onClick)="onSave($event)"></dx-button>
-    <dx-button text="Cancel" (onClick)="onCancel($event)" type="default"></dx-button>
+      <dx-button text="Save" type="default" (onClick)="onSave($event)"></dx-button>
+      <dx-button text="Cancel" (onClick)="onCancel($event)" type="default"></dx-button>
   </div>
+
+  
+
 </div>
 
 <ng-template #isStatic>
-  <dx-text-box [(value)]="systemMaterial.id" [visible]=false></dx-text-box>
+    <dx-text-box [(value)]="systemMaterial.id" [visible]=false></dx-text-box>
   <div>
     <div [ngStyle]="{'background-color': systemMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
     <div style="float: left; padding-left: 20px; font-weight: bold"> {{systemMaterial.systemName}} </div>
   </div>
+
   <div style="clear: both"></div>
+
   <div style="padding-top: 20px; padding-left: 50px">
     <div *ngFor="let mj of systemMaterial.materialJointView">
-      <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail">{{mj.materialName}}
-      ({{mj.jointName}} )
+      <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail">{{mj.materialName}} ({{mj.jointName}} )
+    
     </div>
   </div>
 </ng-template>

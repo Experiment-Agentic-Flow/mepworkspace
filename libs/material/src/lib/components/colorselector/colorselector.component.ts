@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-colorselector',
@@ -8,6 +8,7 @@ import { Component, OnInit, Input } from '@angular/core';
 export class ColorselectorComponent implements OnInit {
 
   @Input() systemColor: string;
+  @Output() selectedColor: EventEmitter<string>  = new EventEmitter();
 
   isPopupVisible = false;
   constructor() { }
@@ -28,5 +29,6 @@ export class ColorselectorComponent implements OnInit {
   setColor(color: string) {
     this.systemColor = color;
     this.isPopupVisible = false;
+    this.selectedColor.emit(color);
   }
 }
