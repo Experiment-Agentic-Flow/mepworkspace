@@ -3,7 +3,7 @@
 </p>
 
 <div *ngIf="isUpdate; else isStatic">
-
+    <dx-text-box [(value)]="systemMaterial.id" [visible]=false></dx-text-box>
   <div>
     <div [ngStyle]="{'background-color': systemMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}">[color
       selector goes here]</div>
@@ -30,6 +30,7 @@
 </div>
 
 <ng-template #isStatic>
+    <dx-text-box [(value)]="systemMaterial.id" [visible]=false></dx-text-box>
   <div>
     <div [ngStyle]="{'background-color': systemMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
     <div style="float: left; padding-left: 20px; font-weight: bold"> {{systemMaterial.systemName}} </div>
@@ -39,7 +40,8 @@
 
   <div style="padding-top: 20px; padding-left: 50px">
     <div *ngFor="let mj of systemMaterial.materialJointView">
-      [icon] {{mj.materialName}} ({{mj.jointName}} )
+      <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail">{{mj.materialName}} ({{mj.jointName}} )
+    
     </div>
   </div>
 </ng-template>
