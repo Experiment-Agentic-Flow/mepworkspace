@@ -1,6 +1,9 @@
 import { SystemMaterial } from './../../models/systemmaterial.model';
 import { Component, OnInit } from '@angular/core';
 import { RestSystemService } from '../../services/rest-system.service';
+import { RestConfigureService } from './../../services/rest-configure.service';
+import { Configure } from '../../models/configure.model';
+import { config } from 'rxjs';
 
 @Component({
   selector: 'mep-material',
@@ -10,15 +13,58 @@ import { RestSystemService } from '../../services/rest-system.service';
 export class MaterialComponent implements OnInit {
 
   systemsMaterialList: Array<SystemMaterial>;
+  configureList: Array<Configure>;
+  existingSystemMaterial: SystemMaterial = {
+    id: null,
+    systemId: -1,
+    systemName: '',
+    systemColor: '',
+    materialJointView: null,
+    update: false
+  };
 
-  constructor(private restSystemService: RestSystemService) {
+
+  existingConfigure: Configure = {
+    id: null,
+    systemId: -1,
+    systemName: '',
+    systemColor: '',
+    sort: -1,
+    materialJointView: null,
+    createdDate: null,
+    modifiedDate: null,
+    estimateId: ''
+  }; //todo: this will come from reducer definition
+  constructor(private restSystemService: RestSystemService, private restConfigureService: RestConfigureService) {
     this.systemsMaterialList = new Array<SystemMaterial>();
+    this.configureList = new Array<Configure>();
   }
 
   ngOnInit() {
     this.loadSystemMaterials();
     this.loadMaterials();
     this.loadJoints();
+    this.loadConfiguredSystemMaterails();
+
+  }
+  loadConfiguredSystemMaterails(): any {
+    this.restConfigureService.getConfigures().subscribe(data => {
+
+      if (data) {
+        this.restConfigureService.initGetConfigure(data);
+        data.forEach(configure => {
+          this.existingSystemMaterial = new SystemMaterial();
+          this.existingSystemMaterial.id = configure.id;
+          this.existingSystemMaterial.systemId = configure.systemId;
+          this.existingSystemMaterial.systemName = configure.systemName;
+          this.existingSystemMaterial.systemColor = configure.systemColor;
+          this.existingSystemMaterial.materialJointView = configure.materialJointView;
+          this.existingSystemMaterial.update = false;
+          this.systemsMaterialList.push(this.existingSystemMaterial);
+        }
+        );
+      }
+    });
   }
 
   loadSystemMaterials() {
@@ -37,6 +83,6 @@ export class MaterialComponent implements OnInit {
   loadJoints() {
     this.restSystemService.getJoints().subscribe(data => {
       this.restSystemService.initJoints(data);
-    })
+    });
   }
 }
