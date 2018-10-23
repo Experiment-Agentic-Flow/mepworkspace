@@ -11,7 +11,15 @@
         <div id="name">
             <dx-select-box [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'
                 (selectedItemChange)="onMaterialChanged($event)">
+                
+                   
+                   <div *dxTemplate="let data of 'item' ">
+                    <img [src]="sanitizer.bypassSecurityTrustUrl(data.base64ImageMaterial)">
+                    <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(data.base64ImageMaterial)" class="img-thumbnail"> -->
+                    <div style="display:inline-block">{{data.materialName}}</div>
+                  </div>
             </dx-select-box>
+       
         </div>
     </div>
 </td>
