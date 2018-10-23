@@ -5,4 +5,8 @@ export class SystemMaterial {
     systemColor: string;
     materialJointView: MaterialJoint[];  
     update: boolean;
+
+    constructor() {
+        this.materialJointView = new Array<MaterialJoint>();
+    }
 }
