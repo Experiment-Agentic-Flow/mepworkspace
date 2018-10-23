@@ -11,8 +11,7 @@ import { DxListComponent } from 'devextreme-angular';
 export class SystemhostlistComponent implements OnInit {
   @ViewChild(DxListComponent) list: DxListComponent;
 
-  @Input()
-  systemMaterialList: SystemMaterial[];
+  @Input() systemMaterialList: SystemMaterial[];
 
   constructor() {  }
 

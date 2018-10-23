@@ -1,10 +1,13 @@
+import { ToastService } from '@hcworkspace/toast';
 import { SystemMaterial } from './../../models/systemmaterial.model';
 import { MaterialJoint } from './../../models/materialjoint.model';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/estimates';
 import { Router } from '@angular/router';
 import { RestSystemService } from '../../services/rest-system.service';
- 
+import { RestConfigureService } from '../../services/rest-configure.service';
+import { Configure } from '../../models/configure.model';
+
 // import { SystemhostlistComponent } from '../systemhostlist/systemhostlist.component';
 @Component({
   selector: 'mep-system',
@@ -12,45 +15,84 @@ import { RestSystemService } from '../../services/rest-system.service';
   styleUrls: ['./system.component.scss'],
 })
 export class SystemComponent implements OnInit {
-
+  nextTakeOffBtnDisabled = true;
   @Input() systemsMaterials: SystemMaterial[];
-
-  
-
+  booya: string;
+  configureForSave: Array<Configure>;
+  newConfigure: Configure = {
+    id: null,
+    systemId: -1,
+    systemName: '',
+    systemColor: '',
+    sort: -1,
+    materialJointView: null,
+    createdDate: null,
+    modifiedDate: null,
+    estimateId: ''
+  }; //todo: this will come from reducer definition
   // @ViewChild(SystemhostlistComponent) hostList:SystemhostlistComponent;
 
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
-
   newSystemAddVisible = false;
-
-  constructor(private router: Router, private estimateFacade: EstimatesFacade) { 
-
-   }
-
-  ngOnInit() {
+  selectedEstimateId: string;
+  constructor(private router: Router, private estimateFacade: EstimatesFacade,
+    private configureService: RestConfigureService, private toastService: ToastService) {
+    this.configureForSave = new Array<Configure>();
   }
 
- addSystem(){
-  //  this.hostList.addSystem();
-  this.newSystemAddVisible = true;
- }
 
- onCancelNewSystem() {
-   this.newSystemAddVisible = false;
- }
+  ngOnInit() {
+    this.nextTakeOffBtnDisabled = this.configureService.GetConfigure.length > 0 ? false : true;
+    this.selectedEstimates$.subscribe(estimate => {
+      if (estimate) {
+        this.selectedEstimateId = estimate.id;
+      }
+    });
+  }
 
- onSaveNewSystem(systemMaterial: SystemMaterial) {
-   this.newSystemAddVisible = false;
-   this.systemsMaterials.unshift(systemMaterial);
-   //todo: call add to SystemMaterial list
-   //dispatch action via SystemMaterial facade to saveSystemMaterial
- }
+  addSystem() {
+    //  this.hostList.addSystem();
+    this.newSystemAddVisible = true;
+  }
 
- naviagateTakeoff() {
-  this.router.navigate(['takeoff']);
-}
+  onCancelNewSystem() {
+    this.newSystemAddVisible = false;
+  }
 
-naviagateDrawing() {
-  this.router.navigate(['drawings']);
-}
+  onSaveNewSystem(systemMaterial: SystemMaterial) {
+    this.newSystemAddVisible = false;
+
+    //this.newConfigure.Id = systemMaterial.Id;
+    this.newConfigure.estimateId = "123"; //this.selectedEstimateId; TODO: remove hard code in favor of this.selectedEstimateId
+    this.newConfigure.systemId = systemMaterial.systemId;
+    this.newConfigure.systemName = systemMaterial.systemName;
+    this.newConfigure.systemColor = systemMaterial.systemColor;
+    this.newConfigure.materialJointView = systemMaterial.materialJointView;
+    this.nextTakeOffBtnDisabled = false;
+    this.addConfigure(systemMaterial, this.newConfigure);
+
+    //todo: call add to SystemMaterial list
+    //dispatch action via SystemMaterial facade to saveSystemMaterial
+  }
+
+  addConfigure(systemMaterial: SystemMaterial, configure: Configure) {
+    this.configureService.addConfigure(configure).subscribe(data => {
+      if (data) {
+        systemMaterial.id = data.id;
+        //present the saved configure record to top of list vs push appends to bottom
+        this.systemsMaterials.unshift(systemMaterial);
+        this.configureService.initSaveConfigure(data);
+        return this.toastService.success("System Configuration Saved");
+      }
+      return this.toastService.error("Error Saving System Configuration");
+    });
+  }
+
+  naviagateTakeoff() {
+    this.router.navigate(['takeoff']);
+  }
+
+  naviagateDrawing() {
+    this.router.navigate(['drawings']);
+  }
 }

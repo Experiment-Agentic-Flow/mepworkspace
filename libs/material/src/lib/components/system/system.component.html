@@ -5,8 +5,7 @@
   <div class="container">
     <div class="card">
       <div class="card-body">
-        <h4 class="text-center">Select your system, materials and colors for selected Estimate: {{(selectedEstimates$ |
-          async)?.name}} </h4>
+       <h4 class="text-center">Select your system, materials and colors</h4>  <!-- for selected Estimate: {{(selectedEstimates$ | async)?.name}}  -->
         <h5> Systems are categories of materials, like "Chilled Water" and "Domestic Hot Water". <br> During
           estimation,
           Honeycomb will color code taken-off items by system.</h5>
@@ -27,7 +26,7 @@
             <dx-button text="< Back" (onClick)=naviagateDrawing() class="btn float-left"></dx-button>
           </div>
           <div class="col-md-6 text-right">
-            <dx-button text="Next: Begin Takeoff" (onClick)=naviagateTakeoff() type="default" class="btn float-right"></dx-button>
+            <dx-button text="Next: Begin Takeoff" (onClick)=naviagateTakeoff() type="default" class="btn float-right" [disabled]="nextTakeOffBtnDisabled"></dx-button>
           </div>
         </div>
       </div>
