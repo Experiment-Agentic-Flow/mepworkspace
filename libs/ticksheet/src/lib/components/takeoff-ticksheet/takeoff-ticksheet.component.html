@@ -16,6 +16,7 @@
     <div class="row align-items-start">
       <div class="col">
         <dx-data-grid #ticksheetGridView [dataSource]="auditTrail" keyExpr="id" [columnAutoWidth]="true"
+        (onCellPrepared)="onCellPrepared($event)"
           (onRowInserted)="onRowUpdating($event)"
           (onRowUpdating)="onRowUpdating($event)"
           (onRowClick)="rowClicked($event)"
@@ -69,9 +70,9 @@
             <dxo-lookup [dataSource]="getFilteredItems" valueExpr="id" displayExpr="name">
             </dxo-lookup>
           </dxi-column>
-          <dxi-column dataField="sizeId" caption="Size">
+          <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue">
               <dxi-validation-rule type="required"></dxi-validation-rule>
-            <dxo-lookup [dataSource]="sizes" valueExpr="id" displayExpr="name">
+            <dxo-lookup [dataSource]="sizes" valueExpr="id" displayExpr="name" (onValueChanged)="onSizeValueChanged($event)" >
             </dxo-lookup>
           </dxi-column>
           <dxi-column dataField="quantity" caption="Qty/Len" cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate">
@@ -88,7 +89,7 @@
               <div class="input-group mb-3">
                 <dx-text-box class="form-control" [value]="data.data.quantity" (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
                 <div class="input-group-append">
-                  <button class="btn btn-outline-secondary" (click)="$event.stopPropagation(); startRun(data)">
+                  <button class="btn btn-outline-secondary" *ngIf="data.data.isValid" (click)="$event.stopPropagation(); startRun(data)">
 
                     <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-circle"></i>
                     <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-minus"></i>
