@@ -10,10 +10,7 @@
           estimation,
           Honeycomb will color code taken-off items by system.</h5>
 
-
-        <!-- <dx-button text="Add System" (onClick)="newSystemAddVisible=true" type="default"></dx-button> -->
-        <!-- <dx-button text="Add System" (onClick)="seedNewSystemMaterial()" type="default"></dx-button> -->
-        <dx-button text="Add System" (onClick)="addSystem()" type="default"></dx-button>
+        <dx-button text="Add System" (onClick)="addSystem()" id="btnAddSystem"></dx-button>
 
         <div *ngIf="newSystemAddVisible">
           <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveSystemMaterial)="onSaveNewSystem($event)" ></mep-systemhost>
@@ -23,7 +20,7 @@
 
         <div class="row">
           <div class="col-md-6">
-            <dx-button text="< Back" (onClick)=naviagateDrawing() class="btn float-left"></dx-button>
+            <dx-button text="< Back" (onClick)=naviagateDrawing() class="btn float-left" id="btnGoBack"></dx-button>
           </div>
           <div class="col-md-6 text-right">
             <dx-button text="Next: Begin Takeoff" (onClick)=naviagateTakeoff() type="default" class="btn float-right" [disabled]="nextTakeOffBtnDisabled"></dx-button>
