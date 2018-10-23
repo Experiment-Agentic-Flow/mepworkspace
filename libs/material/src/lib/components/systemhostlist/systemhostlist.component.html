@@ -1,6 +1,6 @@
 
  
-<dx-list [items]="systemMaterialList" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event)">
+<dx-list [items]="systemMaterialList" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event)" [noDataText]='""'>
     <div *dxTemplate="let item of 'item'; let i = index">
       <mep-system-update [systemMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)" (cancelUpdate)="onCancelChanged($event, i)"></mep-system-update>
       </div> 
