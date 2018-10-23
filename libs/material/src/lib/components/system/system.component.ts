@@ -42,12 +42,22 @@ export class SystemComponent implements OnInit {
 
 
   ngOnInit() {
-    this.nextTakeOffBtnDisabled = this.configureService.GetConfigure.length > 0 ? false : true;
+
+    this.decsionNextTakeoffBtn();
     this.selectedEstimates$.subscribe(estimate => {
       if (estimate) {
         this.selectedEstimateId = estimate.id;
       }
     });
+  }
+
+  private decsionNextTakeoffBtn() {
+    if (this.configureService.GetConfigure !== undefined) {
+      this.nextTakeOffBtnDisabled = this.configureService.GetConfigure.length > 0 ? false : true;
+    }
+    else {
+      this.nextTakeOffBtnDisabled = true;
+    }
   }
 
   addSystem() {
@@ -63,7 +73,7 @@ export class SystemComponent implements OnInit {
     this.newSystemAddVisible = false;
 
     //this.newConfigure.Id = systemMaterial.Id;
-    this.newConfigure.estimateId = "123"; //this.selectedEstimateId; TODO: remove hard code in favor of this.selectedEstimateId
+    this.newConfigure.estimateId = "123"; //this.selectedEstimateId; TODO: remove hard code in favor of this.selectedEstimateId..leaving hardcoded for development at moment not to be forced to estimate selection
     this.newConfigure.systemId = systemMaterial.systemId;
     this.newConfigure.systemName = systemMaterial.systemName;
     this.newConfigure.systemColor = systemMaterial.systemColor;
