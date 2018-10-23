@@ -37,7 +37,7 @@ export class TakeoffTicksheetComponent implements OnInit {
   //todo make more better
   addRowInit = false;
   addItemEvent = false;
-  @ViewChild('ticksheetGridView') tickSheetDataGrid: DxDataGridComponent;
+  @ViewChild('ticksheetGridView') tickSheetDataGrid;
 
   constructor(
     private tickSheetService: TicksheetService,
@@ -56,6 +56,7 @@ export class TakeoffTicksheetComponent implements OnInit {
 
     this.getFilteredItems = this.getFilteredItems.bind(this);
     this.getFilteredSizes = this.getFilteredSizes.bind(this);
+
 
     this.auditTrail = tickSheetService.getMockAuditTrail('drawingId');
   }
@@ -97,6 +98,10 @@ export class TakeoffTicksheetComponent implements OnInit {
   //   // });
   // }
 
+  // onRowValidating(event) {
+  //   const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+  // }
+
   onInitNewRow(event) {
     event.data.takeoffId = this.toolsService.newGuid();
     this.addRowInit = true;
@@ -109,6 +114,8 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   startRun(data) {
+    const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+    if(validateResult){
     console.log(data);
     const command = this.toolsService.buildAddTakeoffCommand(data.data);
     data.data.takeoffId = command.commandArgs.takeoffId;
@@ -117,7 +124,7 @@ export class TakeoffTicksheetComponent implements OnInit {
     this.takeoffTicksheetEvent.emit({
       command: command,
       message: HELP_MESSAGE.addTakeoffText
-    });
+    });}
   }
 
   rowClicked(event) {
@@ -204,36 +211,56 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   onEditorPreparing(e) {
+   // e.row.data.isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+
     if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
-      e.editorOptions.disabled =
-        e.row.data && e.row.data.materialId === undefined;
+      e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
+
     }
     if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
-      e.editorOptions.disabled =
-        (e.row.data && e.row.data.itemId === undefined) ||
-        e.row.data.itemId === null;
+      e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
+
       if (e.row.data.itemId !== undefined && e.row.data.itemId !== null) {
         e.row.data.type = this.getItemTypeById(e.row.data.itemId);
+
       }
+
+
+    }
+
+
+
+
+
+
+  }
+
+  onCellPrepared(event) {
+    if(event.data){
+      event.data.isValid = this.isValidRecord(event.data);
     }
   }
 
-  // isValidRecord(record) {
-  //   if (record) {
-  //     let isValid = true;
+  onSizeValueChanged(event) {
+    event.data.isValid = this.isValidRecord(event.data);
+  }
 
-  //     if (
-  //       !record.systemId ||
-  //       !record.materialId ||
-  //       !record.itemId ||
-  //       !record.sizeId
-  //     )
-  //       isValid = false;
+  isValidRecord(record) {
+    if (record) {
+      let isValid = true;
 
-  //     return isValid;
-  //   }
-  //   return false;
-  // }
+      if (
+        !record.systemId ||
+        !record.materialId ||
+        !record.itemId ||
+        !record.sizeId
+      )
+        isValid = false;
+
+      return isValid;
+    }
+    return false;
+  }
 
   onQuantityChanged(evt: any, data: any): void {
     data.setValue(evt.value);
@@ -246,6 +273,10 @@ export class TakeoffTicksheetComponent implements OnInit {
 
   setItemValue(rowData: any, value: any): void {
     rowData.sizeId = null;
+    (<any>this).defaultSetCellValue(rowData, value);
+  }
+
+  setSizeValue(rowData: any, value: any): void {
     (<any>this).defaultSetCellValue(rowData, value);
   }
 
