@@ -17,15 +17,15 @@ export class CompletesystemmaterialComponent implements OnInit {
   @Input() selectedJoint: number;
 
   @Output() materialSelected: EventEmitter<any> = new EventEmitter();
-  @Output() joinSelected: EventEmitter<any> = new EventEmitter();
-
+  @Output() jointSelected: EventEmitter<any> = new EventEmitter();
+  @Output() removeMaterialJointSelected: EventEmitter<any> = new EventEmitter();
   constructor(private sanitizer: DomSanitizer) { }
 
   ngOnInit() {
   }
 
   onJointChanged(joint: Joint) {
-    this.joinSelected.emit(joint);
+    this.jointSelected.emit(joint);
   }
 
   onMaterialChanged(material: Material) {
@@ -33,5 +33,6 @@ export class CompletesystemmaterialComponent implements OnInit {
   }
 
   removeSystemMaterial() {
+     this.removeMaterialJointSelected.emit();
   }
 }
