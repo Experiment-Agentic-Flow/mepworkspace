@@ -25,6 +25,7 @@ import { RouterModule, Route } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { MEPCanvasProvider } from './interfaces/IMEPCanvas';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
+import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
@@ -59,7 +60,8 @@ export const takeoffRoutes: Route[] = [
     EditTakeoffComponent,
     HoverPanelComponent,
     DrawingScaleComponent,
-    FilterTakeoffComponent
+    FilterTakeoffComponent,
+    NotificationPanelComponent
   ],
   providers: [SettingsService, MEPCanvasProvider]
 })

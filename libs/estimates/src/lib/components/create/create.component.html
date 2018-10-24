@@ -1,25 +1,36 @@
-<!-- <form (submit)="onFormSubmit($event)"> -->
-<div class="col-container">
 
-  <div class="col" align="top">
-    <p>We'll guide you through the process of creating your first estimate, from takeoff to closeout.
-      <br>
-      <br> First, we'll walk you through defining which materials and items you'll be using. Then we'll upload your drawings
-      and begin takeoff.</p>
-  </div>
+    <div class="container" style="width:40%;">
+      <div class="card shadow-sm my-5">
+        <div class="card-body">
+          <div class="row">
+            <div class="col text-center">
+              <h4>Create your first estimate</h4>
+            </div>
+          </div>
+          <div class="row py-2">
+            <div class="col-8" align="top">
+              <p>We'll guide you through the process of creating your first estimate, from takeoff to closeout.
+                <br>
+                <br> First, we'll walk you through defining which materials and items you'll be using. Then we'll upload your
+                drawings and begin takeoff.</p>
+            </div>
+            <div class="col-4 text-center">
+              <img src="assets/images/estimate.png">
+            </div>
+          </div>
+          <div class="row">
+            <div class="col" style="text-align: center">
+              <dx-button text="Create your first estimate" type="default" (onClick)="popupVisible = true"></dx-button>
 
-  <div class="col">
-    <img src="assets/images/estimate.png">
-  </div>
-</div>
+              <dx-button text="View Existing Estimates" (onClick)=viewEstimates()></dx-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-<div style="text-align: center">
-  <dx-button text="Create your first estimate" (onClick)="popupVisible = true"></dx-button>
 
-  <dx-button text="View Existing Estimates" (onClick)=viewEstimates()></dx-button>
-</div>
-
-<dx-popup [width]="600" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+<dx-popup [width]="400" [height]="500" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
   [(visible)]="popupVisible">
   <div *dxTemplate="let data of 'content'">
     <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>

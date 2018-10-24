@@ -6,7 +6,7 @@
         <div class="form-group">
 
           <label class="px-2">System</label>
-          <dx-select-box [dataSource]="layers" displayExpr="name" valueExpr="id" [value]="styleProperties.layerId" (onValueChanged)="onLayerChanged($event)"
+          <dx-select-box [dataSource]="systems" displayExpr="name" valueExpr="id" [value]="styleProperties.layerId" (onValueChanged)="onLayerChanged($event)"
             fieldTemplate="field">
             <div *dxTemplate="let data of 'field'">
               <div class="custom-item">
