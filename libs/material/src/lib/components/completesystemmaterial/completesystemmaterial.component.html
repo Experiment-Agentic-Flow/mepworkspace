@@ -15,7 +15,6 @@
                    
                    <div *dxTemplate="let data of 'item' ">
                     <img [src]="sanitizer.bypassSecurityTrustUrl(data.base64ImageMaterial)">
-                    <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(data.base64ImageMaterial)" class="img-thumbnail"> -->
                     <div style="display:inline-block">{{data.materialName}}</div>
                   </div>
             </dx-select-box>
