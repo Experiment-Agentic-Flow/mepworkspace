@@ -84,11 +84,17 @@ export class SystemhostComponent implements OnInit {
   }
 
   addMaterial() {
+    const singleMaterialJoint = { materialId: -1, materialName: '', jointId: -1, jointName: '', base64ImageMaterial: '' };
+    this.selectedSystemMaterial.materialJointView.push(singleMaterialJoint);
+  }
+
+  removeSystemMaterial(index) {
+    alert("index: "+ index)
 
   }
 
-  removeSystemMaterial() {
-
+  onRemoveMaterialJointSelected(selectedMaterialJointIndex){
+    this.selectedSystemMaterial.materialJointView.splice(selectedMaterialJointIndex, 1);
   }
 
   editSystemMaterial() {

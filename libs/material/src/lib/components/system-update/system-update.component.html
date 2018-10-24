@@ -1,4 +1,3 @@
-
 <div *ngIf="isUpdate; else isStatic">
   <div class="row">
     <div class="col-1">
@@ -12,7 +11,8 @@
 
   <div style="padding-top: 20px" *ngFor="let item of  systemMaterial.materialJointView; let i = index">
     <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
-      [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (joinSelected)="onJointSelected($event, i)">
+      [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
+      (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
     </mep-completesystemmaterial>
   </div>
 
@@ -31,13 +31,12 @@
     <div [ngStyle]="{'background-color': systemMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
     <div style="float: left; padding-left: 20px; font-weight: bold"> {{systemMaterial.systemName}} </div>
   </div>
-
   <div style="clear: both"></div>
-
   <div style="padding-top: 20px; padding-left: 50px">
     <div *ngFor="let mj of systemMaterial.materialJointView">
-      <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail">{{mj.materialName}} ({{mj.jointName}} )
-    
+      <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail">{{mj.materialName}}
+      ({{mj.jointName}} )
+
     </div>
   </div>
 </ng-template>

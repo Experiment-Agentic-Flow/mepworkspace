@@ -12,18 +12,22 @@
 
     <div *ngFor="let item of selectedSystemMaterial.materialJointView; let i = index">
         <div style="padding-left: 60px">
-            <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
-                [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (joinSelected)="onJointSelected($event, i)">
-            </mep-completesystemmaterial>
+                    <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
+            [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
+            (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
+        </mep-completesystemmaterial>
+
         </div>
-    </div>
+        </div>
 
     <div *ngIf="systemSelected" style="padding-top: 10px; padding-left: 60px">
         <div>
             <span class="fa fa-plus" title="Add Material"></span><a [routerLink]="" (click)="addMaterial()">Add
                 Material</a>
+                        <div (click)="addMaterial()">
+          
+            <p id="pTag">+ Add material</p>
         </div>
-    </div>
     <div *ngIf="systemSelected" style="padding-top: 10px">
         <dx-button icon="assets/images/delete_icon.png" text="Remove this system" (onClick)="removeSystemMaterial()"></dx-button>
 
