@@ -1,0 +1,41 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { TakeoffState } from './takeoff.reducer';
+
+// Lookup the 'Takeoff' feature state managed by NgRx
+const getTakeoffState = createFeatureSelector<TakeoffState>('takeoff');
+
+const getLoaded = createSelector(
+  getTakeoffState,
+  (state: TakeoffState) => state.loaded
+);
+const getError = createSelector(
+  getTakeoffState,
+  (state: TakeoffState) => state.error
+);
+
+const getAllTakeoff = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.list : [];
+  }
+);
+const getSelectedId = createSelector(
+  getTakeoffState,
+  (state: TakeoffState) => state.selectedId
+);
+const getSelectedTakeoff = createSelector(
+  getAllTakeoff,
+  getSelectedId,
+  (takeoff, id) => {
+    const result = takeoff.find(it => it['id'] === id);
+    return result ? Object.assign({}, result) : undefined;
+  }
+);
+
+export const takeoffQuery = {
+  getLoaded,
+  getError,
+  getAllTakeoff,
+  getSelectedTakeoff
+};
