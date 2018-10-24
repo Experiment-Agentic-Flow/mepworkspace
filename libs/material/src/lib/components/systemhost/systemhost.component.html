@@ -24,8 +24,9 @@
     </div>
 
     <div *ngIf="systemSelected">
-        <div>
-            <span class="fa fa-plus" title="Add Material" style="text-align: right;" (click)="addMaterial()"></span>
+        <div (click)="addMaterial()">
+          
+            <p id="pTag">+ Add material</p>
         </div>
 
         <div>
