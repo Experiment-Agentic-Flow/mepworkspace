@@ -19,6 +19,7 @@ export class SystemhostlistComponent implements OnInit {
   }
 
   onItemSelected(e) {
+    e.event.stopPropagation();
     const selected: SystemMaterial = e.itemData;
     selected.update = true;
   }
