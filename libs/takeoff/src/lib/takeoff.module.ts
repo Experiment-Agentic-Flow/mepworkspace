@@ -26,6 +26,11 @@ import { AuthguardService } from '@hcworkspace/authenticate';
 import { MEPCanvasProvider } from './interfaces/IMEPCanvas';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { initialState as takeoffInitialState, takeoffReducer } from './+state/takeoff.reducer';
+import { TakeoffEffects } from './+state/takeoff.effects';
+import { TakeoffFacade } from './+state/takeoff.facade';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
@@ -44,7 +49,9 @@ export const takeoffRoutes: Route[] = [
     DxTreeViewModule,
     DxTooltipModule,
     HttpClientModule,
-    TicksheetModule
+    TicksheetModule,
+    StoreModule.forFeature('takeoff', takeoffReducer, { initialState: takeoffInitialState }),
+    EffectsModule.forFeature([TakeoffEffects])
   ],
   declarations: [
     TakeoffComponent,
@@ -63,7 +70,7 @@ export const takeoffRoutes: Route[] = [
     FilterTakeoffComponent,
     NotificationPanelComponent
   ],
-  providers: [SettingsService, MEPCanvasProvider]
+  providers: [SettingsService, MEPCanvasProvider, TakeoffFacade]
 })
 export class TakeoffModule {
   public static forRoot(config: TakeoffConfig): ModuleWithProviders {
