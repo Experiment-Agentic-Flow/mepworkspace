@@ -25,6 +25,12 @@ export interface CanvasCommand {
   state?: boolean;
 }
 
+export interface CanvasCallback {
+  name: CANVAS_CALLBACK,
+  type: CANVAS_CALLBACK_TYPE,
+  data: any
+}
+
 export enum TOOL_TYPE {
   view = 'view',
   mode = 'mode',
@@ -67,7 +73,9 @@ export enum COMMAND {
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
   setDrawingScale = 'setDrawingScale',
-  setElevation = 'setElevation'
+  setElevation = 'setElevation',
+  deleteAnnotationById = 'deleteAnnotationById',
+  deleteByTakeoffId = 'deleteByTakeoffId'
 }
 
 export enum KEY_BINDING_ACTION {
@@ -97,5 +105,12 @@ export enum CANVAS_CALLBACK {
   runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
   linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
   linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced',
-  notifyActionPreventedCallBack = 'notifyActionPreventedCallBack'
+  notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
+  saveAnnotationsCallBack = 'saveAnnotationsCallBack'
+}
+
+export enum CANVAS_CALLBACK_TYPE {
+  data = 'data',
+  input = 'input',
+  notify = 'notify'
 }

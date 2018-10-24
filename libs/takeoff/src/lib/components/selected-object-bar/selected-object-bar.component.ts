@@ -13,7 +13,7 @@ export class SelectedObjectBarComponent implements OnInit, OnChanges {
   @Input() display: boolean;
   @Input() activeDrawing: any;
   @Input() styles: any;
-  @Input() layers: any;
+  @Input() systems: any;
   @Input() takeoffItems: any;
 
   @Output() selectedObjectEvent = new EventEmitter<any>();

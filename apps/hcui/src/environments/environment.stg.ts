@@ -16,11 +16,11 @@ export const environment = {
   authenicationURI: 'https://stg-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates',
-  drawingsURI: 'https://stg-portal.mepdevelopment.com',
   honeycombProductSKU: 'HON-LCC-PROD-D',
   defaultLandingPage: 'estimates',
   takeoffURI: 'takeoffuri-goes-here',
   toolsURI: 'toolsuri-goes-here',
-  settingsURI: 'settingsuri-goes-here'
+  settingsURI: 'settingsuri-goes-here',
+  drawingsURI: 'https://stg-portal.mepdevelopment.com',
 };
 

@@ -8,7 +8,7 @@
   </div>
   <div class="col px-2">
     <div *ngIf="showStyleEditor && editStyle">
-      <mep-edit-style [styleProperties]="styleProperties" [styles]="styles" [layers]="layers" (styleChanged)="onStyleChanged($event)"></mep-edit-style>
+      <mep-edit-style [styleProperties]="styleProperties" [styles]="styles" [systems]="systems" (styleChanged)="onStyleChanged($event)"></mep-edit-style>
     </div>
 
     <div *ngIf="showTextEditor && editText">
