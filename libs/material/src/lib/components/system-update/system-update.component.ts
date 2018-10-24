@@ -1,6 +1,6 @@
 import { ToastService } from '@hcworkspace/toast';
 import { RestConfigureService } from './../../services/rest-configure.service';
-import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, ViewChild } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { Material } from '../../models/material.model';
 import { Joint } from '../../models/joint.model';
@@ -9,6 +9,7 @@ import { RestSystemService } from '../../services/rest-system.service';
 //import { JointList } from '../../models/jointList.model';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Configure } from '../../models/configure.model';
+import { DxTextBoxComponent } from 'devextreme-angular';
 
 
 @Component({
@@ -17,6 +18,7 @@ import { Configure } from '../../models/configure.model';
   styleUrls: ['./system-update.component.scss']
 })
 export class SystemUpdateComponent implements OnInit {
+  @ViewChild("systemName")  textBox: DxTextBoxComponent;
   @Input() isUpdate: boolean;
   @Input() systemMaterial: SystemMaterial;
   @Output() saveChanges: EventEmitter<SystemMaterial> = new EventEmitter();
@@ -73,7 +75,6 @@ export class SystemUpdateComponent implements OnInit {
     this.cancelUpdate.emit(null);
   }
 
-
   onMaterialSelected(material: Material, i) {
     this.systemMaterial.materialJointView[i].materialId = material.materialId;
     this.systemMaterial.materialJointView[i].materialName = material.materialName;
@@ -84,4 +85,13 @@ export class SystemUpdateComponent implements OnInit {
     this.systemMaterial.materialJointView[i].jointId = joint.jointId;
     this.systemMaterial.materialJointView[i].jointName = joint.jointName;
   }
+
+  onColorChange(color: string) {
+    this.systemMaterial.systemColor = color;
+  }
+
+  onInit(e) {
+    e.component.focus();
+  }
+
 }

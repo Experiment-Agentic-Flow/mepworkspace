@@ -1,37 +1,34 @@
-<p>
-    this is the system host component
-</p>
-
-<div>
-    <div class="row">
+<div style="padding-top: 10px">
+    <div class="row" style="padding-bottom: 10px">
         <div *ngIf="systemSelected">
             <div class="col-6">
                 <mep-colorselector [systemColor]="selectedSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
             </div>
         </div>
         <div class="col-6">
-                <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
-            </div>
-    
+            <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
+        </div>
     </div>
-
 
     <div *ngFor="let item of selectedSystemMaterial.materialJointView; let i = index">
-        <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
-            [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (joinSelected)="onJointSelected($event, i)">
-        </mep-completesystemmaterial>
-    </div>
-
-    <div *ngIf="systemSelected">
-        <div>
-            <span class="fa fa-plus" title="Add Material" style="text-align: right;" (click)="addMaterial()"></span>
-        </div>
-
-        <div>
-            <span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial()"></span>
+        <div style="padding-left: 60px">
+            <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
+                [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (joinSelected)="onJointSelected($event, i)">
+            </mep-completesystemmaterial>
         </div>
     </div>
-    <div style="text-align: right; padding-right: 10px">
+
+    <div *ngIf="systemSelected" style="padding-top: 10px; padding-left: 60px">
+        <div>
+            <span class="fa fa-plus" title="Add Material"></span><a [routerLink]="" (click)="addMaterial()">Add
+                Material</a>
+        </div>
+    </div>
+    <div *ngIf="systemSelected" style="padding-top: 10px">
+        <dx-button icon="assets/images/delete_icon.png" text="Remove this system" (onClick)="removeSystemMaterial()"></dx-button>
+
+    </div>
+    <div style="text-align: right; padding-right: 10px; padding-top: 10px">
         <span style="padding-right: 10px">
             <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
         </span>
