@@ -9,19 +9,24 @@
         </button>
       </div>
       <div class="col text-right">
-        <i class="fas fa-search"></i>&nbsp;&nbsp;
+        <i class="fas fa-search" (click)="showSearch = !showSearch"></i>&nbsp;&nbsp;
         <i class="fas fa-external-link-alt"></i>
       </div>
     </div>
     <div class="row align-items-start">
       <div class="col">
         <dx-data-grid #ticksheetGridView [dataSource]="auditTrail" keyExpr="id" [columnAutoWidth]="true"
-        (onCellPrepared)="onCellPrepared($event)"
+          (onCellPrepared)="onCellPrepared($event)"
           (onRowInserted)="onRowUpdating($event)"
           (onRowUpdating)="onRowUpdating($event)"
           (onRowClick)="rowClicked($event)"
           (onInitNewRow)="onInitNewRow($event)"
           (onEditorPreparing)="onEditorPreparing($event)">
+          <dxo-search-panel
+            [visible]="showSearch"
+            [width]="100"
+            placeholder="Search...">
+          </dxo-search-panel>
           <dxo-paging [enabled]="true"></dxo-paging>
           <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false" [useIcons]="true">
               <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
@@ -29,6 +34,11 @@
 
           <dxi-column dataField="id" [visible]=false></dxi-column>
           <dxi-column dataField="takeoffId" [visible]=false></dxi-column>
+          <dxi-column dataField="materialIcon" [visible]=false></dxi-column>
+          <dxi-column dataField="systemId" [visible]=false></dxi-column>
+          <dxi-column dataField="systemName" [visible]=false></dxi-column>
+          <dxi-column dataField="systemColor" [visible]=false></dxi-column>
+          <dxi-column dataField="styleId" [visible]=false></dxi-column>
 
 
           <dxi-column dataField="materialId" caption="Mat" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate">
@@ -40,7 +50,7 @@
 
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
               <dx-select-box [width]="150" [dataSource]="groupedSystems" [value]="sys.data.materialId" valueExpr="materialId" [grouped]="true"
-                displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field" (onValueChanged)="systemChanged($event, sys.data, sys.setValue)">
+                displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field" (onValueChanged)="systemChanged($event, sys, sys.setValue)">
 
                 <!-- edit mode primary field -->
                 <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
