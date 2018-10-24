@@ -62,6 +62,7 @@ export class SystemUpdateComponent implements OnInit {
     this.configureService.addConfigure(configure).subscribe(data => {
       if(data){ 
         this.configureService.initSaveConfigure(data);
+        this.isUpdate = false;
         return this.toastService.success("System Configuration Saved");
       }
       return this.toastService.error("Error Saving System Configuration");
@@ -83,5 +84,9 @@ export class SystemUpdateComponent implements OnInit {
   onJointSelected(joint: Joint, i) {
     this.systemMaterial.materialJointView[i].jointId = joint.jointId;
     this.systemMaterial.materialJointView[i].jointName = joint.jointName;
+  }
+
+  onRemoveMaterialJointSelected(selectedMaterialJointIndex){
+    this.systemMaterial.materialJointView.splice(selectedMaterialJointIndex, 1);
   }
 }
