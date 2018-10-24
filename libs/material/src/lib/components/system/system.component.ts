@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { RestSystemService } from '../../services/rest-system.service';
 import { RestConfigureService } from '../../services/rest-configure.service';
 import { Configure } from '../../models/configure.model';
+import { DxButtonComponent } from 'devextreme-angular';
 
 // import { SystemhostlistComponent } from '../systemhostlist/systemhostlist.component';
 @Component({
@@ -30,7 +31,7 @@ export class SystemComponent implements OnInit {
     modifiedDate: null,
     estimateId: ''
   }; //todo: this will come from reducer definition
-  // @ViewChild(SystemhostlistComponent) hostList:SystemhostlistComponent;
+   @ViewChild(DxButtonComponent) btnAddSystem:DxButtonComponent;
 
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   newSystemAddVisible = false;
@@ -53,10 +54,12 @@ export class SystemComponent implements OnInit {
   addSystem() {
     //  this.hostList.addSystem();
     this.newSystemAddVisible = true;
+    this.btnAddSystem.disabled = true;
   }
 
   onCancelNewSystem() {
     this.newSystemAddVisible = false;
+    this.btnAddSystem.disabled = false;
   }
 
   onSaveNewSystem(systemMaterial: SystemMaterial) {
@@ -82,6 +85,7 @@ export class SystemComponent implements OnInit {
         //present the saved configure record to top of list vs push appends to bottom
         this.systemsMaterials.unshift(systemMaterial);
         this.configureService.initSaveConfigure(data);
+        this.btnAddSystem.disabled = false;
         return this.toastService.success("System Configuration Saved");
       }
       return this.toastService.error("Error Saving System Configuration");
