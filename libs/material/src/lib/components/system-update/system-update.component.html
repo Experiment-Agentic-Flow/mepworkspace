@@ -1,12 +1,12 @@
 <div *ngIf="isUpdate; else isStatic">
   <div class="row">
     <div class="col-1">
-        <mep-colorselector [systemColor]="systemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+      <mep-colorselector [systemColor]="systemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
     </div>
     <div class="col-6">
-        <dx-text-box [(value)]="systemMaterial.systemName" (onInitialized)="onInit($event)"></dx-text-box>
-      </div>
-  
+      <dx-text-box #systemName [(value)]="systemMaterial.systemName"></dx-text-box>
+    </div>
+
   </div>
 
   <div style="padding-top: 20px" *ngFor="let item of  systemMaterial.materialJointView; let i = index">
@@ -16,12 +16,15 @@
     </mep-completesystemmaterial>
   </div>
 
+  <div style="padding-top: 10px">
+    <dx-button icon="assets/images/delete_icon.png" text="Remove this system" (onClick)="removeSystemMaterial()"></dx-button>
+  </div>
 
   <div style="text-align: right; padding-top: 20px">
     <span style="padding-right: 10px">
-        <dx-button text="Cancel" (onClick)="onCancel($event)"></dx-button>
+      <dx-button text="Cancel" (onClick)="onCancel($event)"></dx-button>
     </span>
-      <dx-button text="Save" type="default" (onClick)="onSave($event)"></dx-button>
+    <dx-button text="Save" type="default" (onClick)="onSave($event)"></dx-button>
   </div>
 
 </div>

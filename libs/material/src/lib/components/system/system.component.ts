@@ -108,4 +108,15 @@ export class SystemComponent implements OnInit {
   naviagateDrawing() {
     this.router.navigate(['drawings']);
   }
+
+  onDeleteSystemMaterial(id: string) {
+    this.configureService.deleteConfigure(id).subscribe( result => {
+      if (result) {
+        this.toastService.success("System Configuration Deleted");
+      }
+      else {
+        this.toastService.error("Unable to delete System Configuration");
+      }
+    })
+  }
 }

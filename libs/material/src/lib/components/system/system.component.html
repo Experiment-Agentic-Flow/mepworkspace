@@ -16,7 +16,7 @@
           <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveSystemMaterial)="onSaveNewSystem($event)" ></mep-systemhost>
         </div>
 
-        <mep-systemhostlist [systemMaterialList]="systemsMaterials"></mep-systemhostlist>
+        <mep-systemhostlist [systemMaterialList]="systemsMaterials" (deleteSystemMaterial)="onDeleteSystemMaterial($event)" ></mep-systemhostlist>
 
         <div class="row">
           <div class="col-md-6">

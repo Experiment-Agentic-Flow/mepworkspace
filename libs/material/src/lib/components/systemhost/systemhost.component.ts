@@ -8,6 +8,8 @@ import { JointList } from '../../models/jointList.model';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Joint } from '../../models/joint.model';
 import { Material } from '../../models/material.model';
+import { confirm } from 'devextreme/ui/dialog';
+
 @Component({
   selector: 'mep-systemhost',
   templateUrl: './systemhost.component.html',
@@ -88,9 +90,13 @@ export class SystemhostComponent implements OnInit {
     this.selectedSystemMaterial.materialJointView.push(singleMaterialJoint);
   }
 
-  removeSystemMaterial(index) {
-    alert("index: "+ index)
-
+  removeSystemMaterial() {
+    const result = confirm('Are you sure you want to delete this system?', 'Delete System');
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.cancelSystemEdit.emit(null);
+      }
+    })
   }
 
   onRemoveMaterialJointSelected(selectedMaterialJointIndex){
