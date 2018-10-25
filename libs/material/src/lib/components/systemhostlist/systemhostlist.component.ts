@@ -14,13 +14,16 @@ export class SystemhostlistComponent implements OnInit {
 
   @Input() systemMaterialList: SystemMaterial[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
+  @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
+  @Output() saveSystemMaterial: EventEmitter<SystemMaterial> = new EventEmitter();
+
   constructor() {  }
 
   ngOnInit() {
   }
 
   onItemSelected(e) {
-   // e.itemElement.style.backgroundColor = 'transparent'
+    e.event.stopPropagation();
     const selected: SystemMaterial = e.itemData;
     selected.update = true;
     this.isUpdating.emit(true);
@@ -29,12 +32,17 @@ export class SystemhostlistComponent implements OnInit {
   onSaveChanges(systemMaterial: SystemMaterial, i) {
     this.systemMaterialList[i].materialJointView = systemMaterial.materialJointView;
     this.systemMaterialList[i].update = false;
-    this.isUpdating.emit(false);
+    this.saveSystemMaterial.emit(systemMaterial);
   }
 
   onCancelChanged(event, i) {
     this.systemMaterialList[i].update = false;
     this.isUpdating.emit(false);
+  }
+
+  onDeleteSystem(id: string, i) {
+    this.systemMaterialList.splice(i, 1);
+    this.deleteSystemMaterial.emit(id);
   }
 
   addSystem() {
