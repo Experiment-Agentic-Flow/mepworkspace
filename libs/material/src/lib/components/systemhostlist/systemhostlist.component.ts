@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { DxListComponent } from 'devextreme-angular';
 
@@ -12,6 +12,7 @@ export class SystemhostlistComponent implements OnInit {
   @ViewChild(DxListComponent) list: DxListComponent;
 
   @Input() systemMaterialList: SystemMaterial[];
+  @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
 
   constructor() {  }
 
@@ -31,6 +32,11 @@ export class SystemhostlistComponent implements OnInit {
 
   onCancelChanged(event, i) {
     this.systemMaterialList[i].update = false;
+  }
+
+  onDeleteSystem(id: string, i) {
+    this.systemMaterialList.splice(i, 1);
+    this.deleteSystemMaterial.emit(id);
   }
 
   addSystem() {

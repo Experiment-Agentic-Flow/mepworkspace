@@ -1,8 +1,8 @@
 
  
-<dx-list [items]="systemMaterialList" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event)" noDataText="">
+<dx-list [items]="systemMaterialList" itemTemplate="item" labelLocation="top" selectionMode="single" [activeStateEnabled]="false"  [focusStateEnabled]="false"  (onItemClick)="onItemSelected($event)" noDataText="" >
     <div *dxTemplate="let item of 'item'; let i = index"> 
-      <mep-system-update [systemMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)" (cancelUpdate)="onCancelChanged($event, i)"></mep-system-update>
+      <mep-system-update [systemMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)" (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)"></mep-system-update>
       </div> 
 </dx-list>
 

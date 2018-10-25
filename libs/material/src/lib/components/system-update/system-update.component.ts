@@ -1,6 +1,6 @@
 import { ToastService } from '@hcworkspace/toast';
 import { RestConfigureService } from './../../services/rest-configure.service';
-import { Component, OnInit, Input, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { Material } from '../../models/material.model';
 import { Joint } from '../../models/joint.model';
@@ -9,7 +9,7 @@ import { RestSystemService } from '../../services/rest-system.service';
 //import { JointList } from '../../models/jointList.model';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Configure } from '../../models/configure.model';
-import { DxTextBoxComponent } from 'devextreme-angular';
+import { confirm } from 'devextreme/ui/dialog';
 
 
 @Component({
@@ -18,11 +18,12 @@ import { DxTextBoxComponent } from 'devextreme-angular';
   styleUrls: ['./system-update.component.scss']
 })
 export class SystemUpdateComponent implements OnInit {
-  @ViewChild("systemName")  textBox: DxTextBoxComponent;
+
   @Input() isUpdate: boolean;
   @Input() systemMaterial: SystemMaterial;
   @Output() saveChanges: EventEmitter<SystemMaterial> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
+  @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
 
   materialList: Material[];
   jointList: Joint[];
@@ -91,12 +92,16 @@ export class SystemUpdateComponent implements OnInit {
     this.systemMaterial.systemColor = color;
   }
 
-  onInit(e) {
-    e.component.focus();
-  }
-
-
   onRemoveMaterialJointSelected(selectedMaterialJointIndex){
     this.systemMaterial.materialJointView.splice(selectedMaterialJointIndex, 1);
+  }
+
+  removeSystemMaterial() {
+    const result = confirm('Are you sure you want to delete this system?', 'Delete System');
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.deleteSystem.emit(this.systemMaterial.id);
+      }
+    })
   }
 }

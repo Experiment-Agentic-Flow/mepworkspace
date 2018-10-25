@@ -39,6 +39,12 @@ export class RestConfigureService {
      ));
   }
 
+  deleteConfigure(id: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(this.env.estimateURI + '/configure/' + id).pipe(
+      catchError(this.handleError('deleteConfigure', false))
+    );
+  }
+
    /**
 * Handle Http operation that failed.
 * Let the app continue.
