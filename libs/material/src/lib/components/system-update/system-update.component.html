@@ -1,27 +1,38 @@
 <div *ngIf="isUpdate; else isStatic">
-  <dx-text-box [(value)]="systemMaterial.id" [visible]=false></dx-text-box>
-  <div>
-    <div [ngStyle]="{'background-color': systemMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}">[color
-      selector goes here]</div>
-    <div style="float: left; padding-left: 200px">
+  <div class="row">
+    <div class="col-1">
+      <mep-colorselector [systemColor]="systemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+    </div>
+    <div class="col-6">
       <dx-text-box [(value)]="systemMaterial.systemName"></dx-text-box>
     </div>
+
   </div>
-  <div style="clear: both"></div>
+
   <div style="padding-top: 20px" *ngFor="let item of  systemMaterial.materialJointView; let i = index">
     <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
       [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
       (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
     </mep-completesystemmaterial>
   </div>
-  <div style="padding-top: 20px">
-    <dx-button text="Save" type="default" (onClick)="onSave($event)"></dx-button>
-    <dx-button text="Cancel" (onClick)="onCancel($event)" type="default"></dx-button>
+
+  <div style="padding-top: 10px">
+    <div>
+        <a [routerLink]="" (click)="addMaterial()">+ Add Material</a>
+    </div>
+    <dx-button icon="assets/images/delete_icon.png" text="Remove this system" (onClick)="removeSystemMaterial()"></dx-button>
   </div>
+
+  <div style="text-align: right; padding-top: 20px">
+    <span style="padding-right: 10px">
+      <dx-button text="Cancel" (onClick)="onCancel($event)"></dx-button>
+    </span>
+    <dx-button text="Save" type="default" (onClick)="onSave($event)"></dx-button>
+  </div>
+
 </div>
 
 <ng-template #isStatic>
-  <dx-text-box [(value)]="systemMaterial.id" [visible]=false></dx-text-box>
   <div>
     <div [ngStyle]="{'background-color': systemMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
     <div style="float: left; padding-left: 20px; font-weight: bold"> {{systemMaterial.systemName}} </div>

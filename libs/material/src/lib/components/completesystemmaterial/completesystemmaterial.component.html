@@ -1,6 +1,3 @@
-<p>
-    completesystemmaterial works!
-</p>
 <td>
     <div class="dx-field">
         <label class="dx-field-item-label dx-field-item-label-location-top" for="name">
@@ -47,6 +44,8 @@
                 <span class="dx-field-item-label-text">&nbsp;</span>
             </span>
         </label>
-        <div id="name2"><span class="fa fa-trash" title="Delete" style="text-align: right;" (click)="removeSystemMaterial()"></span></div>
+        <div (click)="removeSystemMaterial()">
+            <img src="assets/images/delete_icon.png">
+        </div>
     </div>
 </td>
