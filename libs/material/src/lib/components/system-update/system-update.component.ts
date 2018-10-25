@@ -50,31 +50,30 @@ export class SystemUpdateComponent implements OnInit {
 
   onSave(e) {
     e.event.stopPropagation();
-    this.newConfigure.id = this.systemMaterial.id;
-    this.newConfigure.estimateId = "123";//this.selectedEstimateId; todo..wire vs hard code
-    this.newConfigure.systemId = this.systemMaterial.systemId;
-    this.newConfigure.systemName = this.systemMaterial.systemName;
-    this.newConfigure.systemColor = this.systemMaterial.systemColor;
-    this.newConfigure.materialJointView = this.systemMaterial.materialJointView;
-    this.saveConfigure(this.newConfigure);
+    this.saveChanges.emit(this.systemMaterial);
   }
 
 
-  saveConfigure(configure: Configure) {
-    // container is fetching all reference data for the components
-    this.configureService.addConfigure(configure).subscribe(data => {
-      if(data){ 
-        this.configureService.initSaveConfigure(data);
-        this.isUpdate = false;
-        return this.toastService.success("System Configuration Saved");
-      }
-      return this.toastService.error("Error Saving System Configuration");
-    });
-  }
+  // saveConfigure(configure: Configure) {
+  //   // container is fetching all reference data for the components
+  //   this.configureService.addConfigure(configure).subscribe(data => {
+  //     if(data){ 
+  //       this.configureService.initSaveConfigure(data);
+  //       this.isUpdate = false;
+  //       return this.toastService.success("System Configuration Saved");
+  //     }
+  //     return this.toastService.error("Error Saving System Configuration");
+  //   });
+  // }
 
   onCancel(e) {
     e.event.stopPropagation();
     this.cancelUpdate.emit(null);
+  }
+
+  addMaterial() {
+    const singleMaterialJoint = { materialId: -1, materialName: '', jointId: -1, jointName: '', base64ImageMaterial: '' };
+    this.systemMaterial.materialJointView.push(singleMaterialJoint);
   }
 
   onMaterialSelected(material: Material, i) {

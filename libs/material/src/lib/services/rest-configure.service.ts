@@ -16,15 +16,15 @@ export class RestConfigureService {
 
   constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
   public GetConfigure: Configure[];
-  public SaveConfigure: Configure;
+  // public SaveConfigure: Configure;
 
   initGetConfigure(data: Configure[]) {
     this.GetConfigure = data;
   }
 
-  initSaveConfigure(data: Configure) {
-    this.SaveConfigure = data;
-  }
+  // initSaveConfigure(data: Configure) {
+  //   this.SaveConfigure = data;
+  // }
 
   getConfigures(): Observable<Configure[]> {
     return this.httpClient.get<Configure[]>(this.env.estimateURI + '/configure/listallconfigure').pipe(
