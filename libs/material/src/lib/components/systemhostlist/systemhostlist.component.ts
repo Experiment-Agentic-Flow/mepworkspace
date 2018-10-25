@@ -13,6 +13,7 @@ export class SystemhostlistComponent implements OnInit {
 
   @Input() systemMaterialList: SystemMaterial[];
   @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
+  @Output() saveSystemMaterial: EventEmitter<SystemMaterial> = new EventEmitter();
 
   constructor() {  }
 
@@ -28,6 +29,7 @@ export class SystemhostlistComponent implements OnInit {
   onSaveChanges(systemMaterial: SystemMaterial, i) {
     this.systemMaterialList[i].materialJointView = systemMaterial.materialJointView;
     this.systemMaterialList[i].update = false;
+    this.saveSystemMaterial.emit(systemMaterial);
   }
 
   onCancelChanged(event, i) {
