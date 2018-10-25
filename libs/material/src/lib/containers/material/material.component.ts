@@ -11,7 +11,6 @@ import { config } from 'rxjs';
   styleUrls: ['./material.component.scss']
 })
 export class MaterialComponent implements OnInit {
-
   systemsMaterialList: Array<SystemMaterial>;
   configureList: Array<Configure>;
   existingSystemMaterial: SystemMaterial = {
