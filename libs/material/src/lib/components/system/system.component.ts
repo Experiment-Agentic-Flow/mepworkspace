@@ -18,6 +18,7 @@ import { DxButtonComponent } from 'devextreme-angular';
 export class SystemComponent implements OnInit {
   nextTakeOffBtnDisabled = true;
   @Input() systemsMaterials: SystemMaterial[];
+
   booya: string;
   configureForSave: Array<Configure>;
   newConfigure: Configure = {
@@ -31,14 +32,17 @@ export class SystemComponent implements OnInit {
     modifiedDate: null,
     estimateId: ''
   }; //todo: this will come from reducer definition
-   @ViewChild(DxButtonComponent) btnAddSystem:DxButtonComponent;
-
+   @ViewChild("btnAddSystem") btnAddSystem: DxButtonComponent;
+   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
+   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   newSystemAddVisible = false;
   selectedEstimateId: string;
+  btnGoBackBtnDisabled: boolean;
   constructor(private router: Router, private estimateFacade: EstimatesFacade,
     private configureService: RestConfigureService, private toastService: ToastService) {
     this.configureForSave = new Array<Configure>();
+    this.btnGoBackBtnDisabled = false;
   }
 
 
@@ -53,10 +57,10 @@ export class SystemComponent implements OnInit {
 
   private decsionNextTakeoffBtn() {
     if (this.configureService.GetConfigure !== undefined) {
-      this.nextTakeOffBtnDisabled = this.configureService.GetConfigure.length > 0 ? false : true;
+      this.btnBeginTakeoff.disabled = this.configureService.GetConfigure.length > 0 ? false : true;
     }
     else {
-      this.nextTakeOffBtnDisabled = true;
+      this.btnBeginTakeoff.disabled  = true;
     }
   }
 
@@ -64,11 +68,13 @@ export class SystemComponent implements OnInit {
     //  this.hostList.addSystem();
     this.newSystemAddVisible = true;
     this.btnAddSystem.disabled = true;
+    this.btnGoBack.disabled = true;
   }
 
   onCancelNewSystem() {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
+    this.btnGoBack.disabled = false;
   }
 
   onSaveNewSystem(systemMaterial: SystemMaterial) {
@@ -80,7 +86,8 @@ export class SystemComponent implements OnInit {
     this.newConfigure.systemName = systemMaterial.systemName;
     this.newConfigure.systemColor = systemMaterial.systemColor;
     this.newConfigure.materialJointView = systemMaterial.materialJointView;
-    this.nextTakeOffBtnDisabled = false;
+    this.btnBeginTakeoff.disabled  = false;
+    this.btnGoBack.disabled = false;
     this.addConfigure(systemMaterial, this.newConfigure);
 
     //todo: call add to SystemMaterial list
@@ -107,5 +114,9 @@ export class SystemComponent implements OnInit {
 
   naviagateDrawing() {
     this.router.navigate(['drawings']);
+  }
+
+  onUpdating(e: boolean){
+    this.btnGoBack.disabled = e;
   }
 }
