@@ -1,6 +1,4 @@
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-//import { MaterialList } from '../../models/materiallist.model';
-//import { JointList } from '../../models/jointList.model';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Material } from '../../models/material.model';
 import { Joint } from '../../models/joint.model';
@@ -19,7 +17,7 @@ export class CompletesystemmaterialComponent implements OnInit {
   @Output() materialSelected: EventEmitter<any> = new EventEmitter();
   @Output() jointSelected: EventEmitter<any> = new EventEmitter();
   @Output() removeMaterialJointSelected: EventEmitter<any> = new EventEmitter();
-  constructor(private sanitizer: DomSanitizer) { }
+  constructor(public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
   }
