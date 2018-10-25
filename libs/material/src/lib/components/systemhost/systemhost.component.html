@@ -1,3 +1,4 @@
+<form (submit)="onFormSubmit($event)"> 
 <div class="systemHostDiv">
     <div *ngIf="!systemSelected">
         <div class="row">
@@ -9,16 +10,21 @@
     <div *ngIf="systemSelected">
         <div class="row" style="padding-bottom: 10px">
             <div class="col-1" style="text-align: right">
-                <mep-colorselector [systemColor]="selectedSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+                <mep-colorselector [systemColor]="selectedSystemMaterial.systemColor" (selectedColor)="onColorChange($event)">  
+                </mep-colorselector>
             </div>
             <div class="col-5">
-                <dx-text-box [(value)]="selectedSystemMaterial.systemName"></dx-text-box>
+                <dx-text-box [(value)]="selectedSystemMaterial.systemName">
+                        <dx-validator>
+                                <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+                       </dx-validator>
+                </dx-text-box>
             </div>
         </div>
         <div *ngFor="let item of selectedSystemMaterial.materialJointView; let i = index">
             <div style="padding-left: 60px">
-                <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId
-                    [jointsList]="jointList" [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)"
+                <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId
+                    [jointsList]="joint" [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)"
                     (jointSelected)="onJointSelected($event, i)" (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
                 </mep-completesystemmaterial>
 
@@ -37,6 +43,12 @@
                 <span style="padding-right: 10px">
                     <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
                 </span>
-                <dx-button type="default" class=".btnSave" text="Save" (onClick)="onSave()"></dx-button>
+                <!-- <dx-button type="default" class=".btnSave" text="Save" (onClick)="onSave()"></dx-button> -->
+              
+                <dx-button type="default" class=".btnSave" text="Save" [useSubmitBehavior]="true"></dx-button>
             </div>
         </div>
+    </div>
+    </div>
+    <dx-validation-summary id="summary"></dx-validation-summary>
+</form>
