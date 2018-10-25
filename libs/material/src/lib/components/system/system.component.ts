@@ -98,6 +98,8 @@ export class SystemComponent implements OnInit {
     this.newSystemAddVisible = false;
     this.systemsMaterials.unshift(systemMaterial);
     this.onSaveSystemMaterial(systemMaterial);
+    this.btnAddSystem.disabled = false;
+    this.btnGoBack.disabled = false;
 
     //this.newConfigure.Id = systemMaterial.Id;
     // this.newConfigure.estimateId = "123"; //this.selectedEstimateId; TODO: remove hard code in favor of this.selectedEstimateId..leaving hardcoded for development at moment not to be forced to estimate selection
@@ -105,7 +107,7 @@ export class SystemComponent implements OnInit {
     // this.newConfigure.systemName = systemMaterial.systemName;
     // this.newConfigure.systemColor = systemMaterial.systemColor;
     // this.newConfigure.materialJointView = systemMaterial.materialJointView;
-    // this.nextTakeOffBtnDisabled = false;
+    this.nextTakeOffBtnDisabled = false;
     // this.addConfigure(systemMaterial, this.newConfigure);
 
     //todo: call add to SystemMaterial list
