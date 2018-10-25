@@ -29321,6 +29321,8 @@ var MEPCanvas = (function(self) {
   self.updateObjectText = updateObjectText;
   self.updateObjectTakeoff = updateObjectTakeoff;
 
+  self.convertSVGStringToObject = convertSVGStringToObject;
+
   function init(options) {
     for (var i = 0; i < 256; i++) self.keys.pressedKeys[i] = 0;
 
@@ -29936,6 +29938,16 @@ var MEPCanvas = (function(self) {
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
+
+
+
+  function convertSVGStringToObject(svgString) {
+    fabric.loadSVGFromString(svgString, function(objects, options) {
+      var obj = fabric.util.groupSVGElements(objects, options);
+      self.canvas.add(obj).renderAll();
+    });
+  }
+
 
   function changeReviewAnnotationZOrder(objects) {
     for (var obj in objects) {
