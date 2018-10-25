@@ -10,20 +10,20 @@
           estimation,
           Honeycomb will color code taken-off items by system.</h5>
 
-        <dx-button text="Add System" (onClick)="addSystem()" id="btnAddSystem"></dx-button>
+        <dx-button #btnAddSystem text="Add System" (onClick)="addSystem()" id="btnAddSystem"></dx-button>
 
         <div *ngIf="newSystemAddVisible">
-          <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveSystemMaterial)="onSaveNewSystem($event)" ></mep-systemhost>
+          <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveSystemMaterial)="onSaveNewSystem($event)"></mep-systemhost>
         </div>
 
-        <mep-systemhostlist [systemMaterialList]="systemsMaterials"></mep-systemhostlist>
+        <mep-systemhostlist [systemMaterialList]="systemsMaterials" (isUpdating)="onUpdating($event)"></mep-systemhostlist>
 
         <div class="row">
           <div class="col-md-6">
-            <dx-button text="< Back" (onClick)=naviagateDrawing() class="btn float-left" id="btnGoBack"></dx-button>
+            <dx-button #btnGoBack text="< Back" (onClick)=naviagateDrawing() class="btn float-left" id="btnGoBack"></dx-button>
           </div>
           <div class="col-md-6 text-right">
-            <dx-button text="Next: Begin Takeoff" (onClick)=naviagateTakeoff() type="default" class="btn float-right" [disabled]="nextTakeOffBtnDisabled"></dx-button>
+            <dx-button #btnBeginTakeoff text="Next: Begin Takeoff" (onClick)=naviagateTakeoff() type="default" class="btn float-right" id="btnBeginTakeoff"></dx-button>
           </div>
         </div>
       </div>
