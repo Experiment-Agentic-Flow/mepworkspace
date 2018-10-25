@@ -1,11 +1,7 @@
-//import { MaterialList } from './../../models/materiallist.model';
-//import { MaterialJoint } from './../../models/materialjoint.model';
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { SystemMaterial } from '../../models/systemmaterial.model';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
-import { JointList } from '../../models/jointList.model';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Joint } from '../../models/joint.model';
 import { Material } from '../../models/material.model';
 import { confirm } from 'devextreme/ui/dialog';
@@ -23,8 +19,8 @@ export class SystemhostComponent implements OnInit {
   selectedSystemMaterial: SystemMaterial;
   systemSelected = false;
 
-  materialList: Material[];
-  jointList: Joint[];
+  material: Material[];
+  joint: Joint[];
 
   constructor(private restSystemService: RestSystemService) {
     this.selectedSystemMaterial = new SystemMaterial();
@@ -37,20 +33,20 @@ export class SystemhostComponent implements OnInit {
   }
 
   loadMaterials() {
-    this.materialList = this.restSystemService.Materials;
+    this.material = this.restSystemService.Materials;
   }
 
   loadJoints() {
-    this.jointList = this.restSystemService.Joints;
+    this.joint = this.restSystemService.Joints;
   }
 
   onCancel() {
     this.cancelSystemEdit.emit(null);
   }
 
-  onSave() {
-    this.saveSystemMaterial.emit(this.selectedSystemMaterial);
-  }
+  // onSave() {
+  //   this.saveSystemMaterial.emit(this.selectedSystemMaterial);
+  // }
 
   onSystemSelected(system: System) {
     const target = this.restSystemService.SystemMaterialList.find(x => x.systemId === system.id);
@@ -86,7 +82,7 @@ export class SystemhostComponent implements OnInit {
   }
 
   addMaterial() {
-    const singleMaterialJoint = { materialId: -1, materialName: '', jointId: -1, jointName: '', base64ImageMaterial: '' };
+    const singleMaterialJoint = { materialId: null, materialName: null, jointId: null, jointName: null, base64ImageMaterial: null };
     this.selectedSystemMaterial.materialJointView.push(singleMaterialJoint);
   }
 
@@ -105,5 +101,9 @@ export class SystemhostComponent implements OnInit {
 
   editSystemMaterial() {
 
+  }
+
+  onFormSubmit(e){
+    this.saveSystemMaterial.emit(this.selectedSystemMaterial);
   }
 }

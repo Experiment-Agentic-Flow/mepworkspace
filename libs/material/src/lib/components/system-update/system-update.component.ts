@@ -5,8 +5,6 @@ import { SystemMaterial } from '../../models/systemmaterial.model';
 import { Material } from '../../models/material.model';
 import { Joint } from '../../models/joint.model';
 import { RestSystemService } from '../../services/rest-system.service';
-//import { MaterialList } from '../../models/materiallist.model';
-//import { JointList } from '../../models/jointList.model';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Configure } from '../../models/configure.model';
 import { confirm } from 'devextreme/ui/dialog';
@@ -25,8 +23,8 @@ export class SystemUpdateComponent implements OnInit {
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
 
-  materialList: Material[];
-  jointList: Joint[];
+  material: Material[];
+  joint: Joint[];
   
   newConfigure: Configure = {
     id: null,
@@ -39,20 +37,23 @@ export class SystemUpdateComponent implements OnInit {
     modifiedDate: null,
     estimateId: ''
   }; //todo: this will come from reducer definition
-  constructor(private restSystemService: RestSystemService, private sanitizer: DomSanitizer,
+  constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer,
     private configureService: RestConfigureService, private toastService: ToastService) {
   }
 
   ngOnInit() {
-    this.materialList = this.restSystemService.Materials;
-    this.jointList = this.restSystemService.Joints;
+    this.material = this.restSystemService.Materials;
+    this.joint = this.restSystemService.Joints;
   }
 
-  onSave(e) {
-    e.event.stopPropagation();
+  // onSave(e) {
+  //   e.event.stopPropagation();
+  //   this.saveChanges.emit(this.systemMaterial);
+  // }
+
+  onFormSubmit(e){
     this.saveChanges.emit(this.systemMaterial);
   }
-
 
   // saveConfigure(configure: Configure) {
   //   // container is fetching all reference data for the components
@@ -72,7 +73,7 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   addMaterial() {
-    const singleMaterialJoint = { materialId: -1, materialName: '', jointId: -1, jointName: '', base64ImageMaterial: '' };
+    const singleMaterialJoint = { materialId: null, materialName: null, jointId: null, jointName: null, base64ImageMaterial: null };
     this.systemMaterial.materialJointView.push(singleMaterialJoint);
   }
 
