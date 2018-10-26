@@ -10,18 +10,17 @@
     <div *ngIf="systemSelected">
         <div class="row" style="padding-bottom: 10px">
             <div class="col-1" style="text-align: right">
-                <mep-colorselector [systemColor]="selectedSystemMaterial.systemColor" (selectedColor)="onColorChange($event)">  
-                </mep-colorselector>
+                <mep-colorselector [systemColor]="configuredSystem.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
             </div>
             <div class="col-5">
-                <dx-text-box [(value)]="selectedSystemMaterial.systemName">
+                <dx-text-box [(value)]="configuredSystem.systemName">
                         <dx-validator>
                                 <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
                        </dx-validator>
                 </dx-text-box>
             </div>
         </div>
-        <div *ngFor="let item of selectedSystemMaterial.materialJointView; let i = index">
+        <div *ngFor="let item of configuredSystem.materialJointList; let i = index">
             <div style="padding-left: 60px">
                 <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId
                     [jointsList]="joint" [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)"
