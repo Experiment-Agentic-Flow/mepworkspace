@@ -2,26 +2,26 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
-import { SystemMaterial } from '../models/systemmaterial.model';
 import { EstimatesConfig } from '@hcworkspace/estimates';
 import { of } from 'rxjs';
 import { EstimatesConfigService } from '../config/services/estimates-config.service';
 import { catchError } from 'rxjs/operators';
 import { Material } from '../models/material.model';
 import { Joint } from '../models/joint.model';
+import { SystemMaterialView } from '../models/systemmaterial.model';
 @Injectable({
   providedIn: 'root'
 })
 
 export class RestSystemService {
 
-  public SystemMaterialList: SystemMaterial[];
+  public SystemMaterialList: SystemMaterialView[];
   public Materials: Material[];
   public Joints: Joint[];
 
   constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
-  initSystemMaterials(data: SystemMaterial[]) {
+  initSystemMaterials(data: SystemMaterialView[]) {
     this.SystemMaterialList = data;
   }
 
@@ -46,8 +46,8 @@ export class RestSystemService {
       ));
   }
 
-  getSystemMaterials(): Observable<SystemMaterial[]> {
-    return this.httpClient.get<SystemMaterial[]>(this.env.estimateURI + '/material/listallsystematerials').pipe(
+  getSystemMaterials(): Observable<SystemMaterialView[]> {
+    return this.httpClient.get<SystemMaterialView[]>(this.env.estimateURI + '/material/listallsystematerials').pipe(
       catchError(this.handleError('getSystemMaterials', null)
       ));
   }
