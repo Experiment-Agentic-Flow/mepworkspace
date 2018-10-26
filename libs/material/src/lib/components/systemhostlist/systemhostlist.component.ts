@@ -1,7 +1,6 @@
+import { Configure } from './../../models/configure.model';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
-import { SystemMaterial } from '../../models/systemmaterial.model';
 import { DxListComponent } from 'devextreme-angular';
-
 
 @Component({
   selector: 'mep-systemhostlist',
@@ -12,10 +11,10 @@ export class SystemhostlistComponent implements OnInit {
 
   @ViewChild(DxListComponent) list: DxListComponent;
 
-  @Input() systemMaterialList: SystemMaterial[];
+  @Input() configuredSystems: Configure[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
-  @Output() saveSystemMaterial: EventEmitter<SystemMaterial> = new EventEmitter();
+  @Output() saveSystemMaterial: EventEmitter<Configure> = new EventEmitter();
 
   constructor() {  }
 
@@ -24,29 +23,24 @@ export class SystemhostlistComponent implements OnInit {
 
   onItemSelected(e) {
     e.event.stopPropagation();
-    const selected: SystemMaterial = e.itemData;
+    const selected: Configure = e.itemData;
     selected.update = true;
     this.isUpdating.emit(true);
   }
 
-  onSaveChanges(systemMaterial: SystemMaterial, i) {
-    this.systemMaterialList[i].materialJointView = systemMaterial.materialJointView;
-    this.systemMaterialList[i].update = false;
-    this.saveSystemMaterial.emit(systemMaterial);
+  onSaveChanges(configured: Configure, i) {
+    this.configuredSystems[i].update = false;
+    this.saveSystemMaterial.emit(configured);
   }
 
   onCancelChanged(event, i) {
-    this.systemMaterialList[i].update = false;
+    this.configuredSystems[i].update = false;
     this.isUpdating.emit(false);
   }
 
   onDeleteSystem(id: string, i) {
-    this.systemMaterialList.splice(i, 1);
+    this.configuredSystems.splice(i, 1);
     this.deleteSystemMaterial.emit(id);
   }
-
-  addSystem() {
-  }
-
 }
 

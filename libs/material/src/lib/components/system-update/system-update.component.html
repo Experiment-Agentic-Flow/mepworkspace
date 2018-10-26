@@ -1,15 +1,15 @@
 <div *ngIf="isUpdate; else isStatic">
   <div class="row">
     <div class="col-1">
-      <mep-colorselector [systemColor]="systemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+      <mep-colorselector [systemColor]="configuredSystem.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
     </div>
     <div class="col-6">
-      <dx-text-box [(value)]="systemMaterial.systemName"></dx-text-box>
+      <dx-text-box [(value)]="configuredSystem.systemName"></dx-text-box>
     </div>
 
   </div>
 
-  <div style="padding-top: 20px" *ngFor="let item of  systemMaterial.materialJointView; let i = index">
+  <div style="padding-top: 20px" *ngFor="let item of  configuredSystem.materialJointList; let i = index">
     <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
       [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
       (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
@@ -34,15 +34,14 @@
 
 <ng-template #isStatic>
   <div>
-    <div [ngStyle]="{'background-color': systemMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
-    <div style="float: left; padding-left: 20px; font-weight: bold"> {{systemMaterial.systemName}} </div>
+    <div [ngStyle]="{'background-color': configuredSystem.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
+    <div style="float: left; padding-left: 20px; font-weight: bold"> {{configuredSystem.systemName}} </div>
   </div>
   <div style="clear: both"></div>
   <div style="padding-top: 20px; padding-left: 50px">
-    <div *ngFor="let mj of systemMaterial.materialJointView">
+    <div *ngFor="let mj of configuredSystem.materialJointList">
       <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail">{{mj.materialName}}
       ({{mj.jointName}} )
-
     </div>
   </div>
 </ng-template>
