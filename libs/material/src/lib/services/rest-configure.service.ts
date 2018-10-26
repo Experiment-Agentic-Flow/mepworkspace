@@ -3,28 +3,17 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
-import { SystemMaterial } from '../models/systemmaterial.model';
 import { EstimatesConfig } from '@hcworkspace/estimates';
 import { of } from 'rxjs';
 import { EstimatesConfigService } from '../config/services/estimates-config.service';
 import { catchError } from 'rxjs/operators';
-import { Configure } from '../models/configure.model';
+import { Configure, ConfigureView } from '../models/configure.model';
 @Injectable({
   providedIn: 'root'
 })
 export class RestConfigureService {
 
   constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
-  public GetConfigure: Configure[];
-  // public SaveConfigure: Configure;
-
-  initGetConfigure(data: Configure[]) {
-    this.GetConfigure = data;
-  }
-
-  // initSaveConfigure(data: Configure) {
-  //   this.SaveConfigure = data;
-  // }
 
   getConfigures(): Observable<Configure[]> {
     return this.httpClient.get<Configure[]>(this.env.estimateURI + '/configure/listallconfigure').pipe(
@@ -33,8 +22,8 @@ export class RestConfigureService {
 
   }
 
-  addConfigure(configure: Configure): Observable<Configure> {
-    return this.httpClient.post<Configure>(this.env.estimateURI + '/configure', configure).pipe(
+  addConfigure(configure: ConfigureView): Observable<ConfigureView> {
+    return this.httpClient.post<ConfigureView>(this.env.estimateURI + '/configure', configure).pipe(
       catchError(this.handleError('addConfigure', configure)
      ));
   }

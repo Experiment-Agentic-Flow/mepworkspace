@@ -1,14 +1,11 @@
-//import { MaterialList } from './../../models/materiallist.model';
-//import { MaterialJoint } from './../../models/materialjoint.model';
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
-import { SystemMaterial } from '../../models/systemmaterial.model';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
-import { JointList } from '../../models/jointList.model';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Joint } from '../../models/joint.model';
 import { Material } from '../../models/material.model';
 import { confirm } from 'devextreme/ui/dialog';
+import { Configure } from '../../models/configure.model';
+import { MaterialJointView } from '../../models/materialJoint.model';
 
 @Component({
   selector: 'mep-systemhost',
@@ -18,17 +15,16 @@ import { confirm } from 'devextreme/ui/dialog';
 export class SystemhostComponent implements OnInit {
 
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
-  @Output() saveSystemMaterial: EventEmitter<SystemMaterial> = new EventEmitter();
+  @Output() saveConfiguredSystem: EventEmitter<Configure> = new EventEmitter();
 
-  selectedSystemMaterial: SystemMaterial;
+  configuredSystem: Configure;
   systemSelected = false;
 
   materialList: Material[];
   jointList: Joint[];
 
   constructor(private restSystemService: RestSystemService) {
-    this.selectedSystemMaterial = new SystemMaterial();
-     
+    this.configuredSystem = new Configure();
   }
 
   ngOnInit() {
@@ -49,45 +45,47 @@ export class SystemhostComponent implements OnInit {
   }
 
   onSave() {
-    this.saveSystemMaterial.emit(this.selectedSystemMaterial);
+    this.saveConfiguredSystem.emit(this.configuredSystem);
   }
 
   onSystemSelected(system: System) {
-    const target = this.restSystemService.SystemMaterialList.find(x => x.systemId === system.id);
+
+    this.configuredSystem.systemName = system.name;
+    this.configuredSystem.systemColor = "red";
+
+    const target = this.restSystemService.SystemMaterialList.find( x => x.systemId === system.id);
     if (target !== undefined) {
-      // it'll be undefined on a new system
-      this.selectedSystemMaterial = target;
+      this.configuredSystem.systemColor = system.color;
+      this.configuredSystem.materialJointList = target.materialJointView;
+      this.configuredSystem.materialJointList.forEach( x => {
+        x.base64ImageMaterial = this.restSystemService.Materials[x.materialId].base64ImageMaterial;
+      })
+
     }
     else {
-      this.selectedSystemMaterial = new SystemMaterial();
-
-      const nextId = Math.max.apply(Math, this.restSystemService.SystemMaterialList.map(function (c) { return c.id; })) + 1;
-      this.selectedSystemMaterial.id = nextId;
-      this.selectedSystemMaterial.systemColor= "red";
-      this.selectedSystemMaterial.systemName = system.name;
+      this.configuredSystem.materialJointList = new Array<MaterialJointView>();
     }
     this.systemSelected = true;
-
   }
 
   onMaterialSelected(material: Material, index) {
-    this.selectedSystemMaterial.materialJointView[index].materialId = material.materialId;
-    this.selectedSystemMaterial.materialJointView[index].materialName = material.materialName;
-    this.selectedSystemMaterial.materialJointView[index].base64ImageMaterial = material.base64ImageMaterial;
+    this.configuredSystem.materialJointList[index].materialId = material.materialId;
+    this.configuredSystem.materialJointList[index].materialName = material.materialName;
+    this.configuredSystem.materialJointList[index].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
+
   }
 
   onJointSelected(joint: Joint, index) {
-    this.selectedSystemMaterial.materialJointView[index].jointId = joint.jointId;
-    this.selectedSystemMaterial.materialJointView[index].jointName = joint.jointName;
+    this.configuredSystem.materialJointList[index].jointId = joint.jointId;
+    this.configuredSystem.materialJointList[index].jointName = joint.jointName;
   }
 
   onColorChange(color: string) {
-    this.selectedSystemMaterial.systemColor = color;
+    this.configuredSystem.systemColor = color;
   }
 
   addMaterial() {
-    const singleMaterialJoint = { materialId: -1, materialName: '', jointId: -1, jointName: '', base64ImageMaterial: '' };
-    this.selectedSystemMaterial.materialJointView.push(singleMaterialJoint);
+    this.configuredSystem.materialJointList.push( { materialId: -1, jointId: -1, id: '', materialName: '', base64ImageMaterial: '', jointName: ''});
   }
 
   removeSystemMaterial() {
@@ -99,8 +97,8 @@ export class SystemhostComponent implements OnInit {
     })
   }
 
-  onRemoveMaterialJointSelected(selectedMaterialJointIndex){
-    this.selectedSystemMaterial.materialJointView.splice(selectedMaterialJointIndex, 1);
+  onRemoveMaterialJointSelected(index){
+    this.configuredSystem.materialJointList.splice(index, 1);
   }
 
   editSystemMaterial() {

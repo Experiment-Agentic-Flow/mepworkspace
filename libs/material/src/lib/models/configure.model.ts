@@ -1,25 +1,25 @@
-import {MaterialJoint} from './materialJoint.model'
-export class Configure {
+import { MaterialJointView } from "./materialJoint.model";
+
+export interface ConfigureView
+{
     id: string;
-    systemId: number;
     systemName: string;
     systemColor: string;
-    sort: number;
-    materialJointView: MaterialJoint[];  
-    createdDate: Date;
-    modifiedDate: Date;
-    estimateId: string;
-    //update: boolean;
-
+    materialJointList: MaterialJointView[]; 
+    createdDate: Date | string | null;
+    modifiedDate: Date | string | null;
+    estimateid: string;
 }
-/*
-public string Id { get; set; }
-public int SystemId { get; set; }
-public string SystemName { get; set; }
-public string SystemColor { get; set; }
-public int Sort { get; set; }
-public List<MaterialJointView> MaterialJointView { get; set; } = new List<MaterialJointView>();
-public DateTime? CreatedDate { get; set; }
-public DateTime? ModifiedDate { get; set; }
-public string Estimateid { get; set; }
-*/
+
+export class Configure implements ConfigureView {
+    id: string;
+    systemName: string;
+    systemColor: string;
+    materialJointList: MaterialJointView[];
+    createdDate: string | Date;
+    modifiedDate: string | Date;
+    estimateid: string;
+    update: boolean; // used in app to indicate if this object is in update mode
+}
+
+
