@@ -106,6 +106,6 @@ export class SystemhostComponent implements OnInit {
   }
 
   onFormSubmit(e){
-    this.saveSystemMaterial.emit(this.selectedSystemMaterial);
+    this.saveConfiguredSystem.emit(this.configuredSystem);
   }
 }

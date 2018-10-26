@@ -38,7 +38,7 @@ export class SystemUpdateComponent implements OnInit {
   // }
 
   onFormSubmit(e){
-    this.saveChanges.emit(this.systemMaterial);
+    this.saveChanges.emit(this.configuredSystem);
   }
 
   onCancel(e) {
