@@ -12,32 +12,30 @@
         </dx-text-box>
       </div>
     </div>
-    <div class="col-6">
-      <dx-text-box [(value)]="configuredSystem.systemName"></dx-text-box>
+
+    <div style="padding-top: 20px" *ngFor="let item of  configuredSystem.materialJointList; let i = index">
+      <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId [jointsList]="joint"
+        [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
+        (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
+      </mep-completesystemmaterial>
     </div>
 
     <div style="padding-top: 10px">
       <div>
-        <!-- <a [routerLink]="" (click)="addMaterial()">+ Add Material</a> -->
         <dx-button #btnAddMateial id="btnAddMateial" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
       </div>
-      <dx-button #btnRemoveSystem id="btnRemoveSystem" icon="assets/images/delete_icon.png" text="Remove this system" (onClick)="removeSystemMaterial()"></dx-button>
+      <dx-button #btnRemoveSystem id="btnRemoveSystem" icon="assets/images/delete_icon.png" text="Remove this system"
+        (onClick)="removeSystemMaterial()"></dx-button>
     </div>
-
-  <div style="padding-top: 20px" *ngFor="let item of  configuredSystem.materialJointList; let i = index">
-    <mep-completesystemmaterial [materialsList]="materialList" [selectedMaterial]=item.materialId [jointsList]="jointList"
-      [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
-      (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
-    </mep-completesystemmaterial>
+    <div style="text-align: right; padding-top: 20px">
+        <span style="padding-right: 10px">
+          <dx-button text="Cancel" (onClick)="onCancel($event)"></dx-button>
+        </span>
+        <dx-button type="default" text="Save" [useSubmitBehavior]="true"></dx-button>
+      </div>
+  
+    <dx-validation-summary id="summary"></dx-validation-summary>
   </div>
-
-  <div style="padding-top: 10px">
-    <div>
-        <a [routerLink]="" (click)="addMaterial()">+ Add Material</a>
-    </div>
-
-  </div>
-  <dx-validation-summary id="summary"></dx-validation-summary>
 </form>
 
 <ng-template #isStatic>
