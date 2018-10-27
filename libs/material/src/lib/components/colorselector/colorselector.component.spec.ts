@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ColorselectorComponent } from './colorselector.component';
+import { DevExtremeModule } from 'devextreme-angular';
 
 describe('ColorselectorComponent', () => {
   let component: ColorselectorComponent;
@@ -8,6 +9,7 @@ describe('ColorselectorComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [DevExtremeModule],
       declarations: [ ColorselectorComponent ]
     })
     .compileComponents();

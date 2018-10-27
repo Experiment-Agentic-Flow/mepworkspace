@@ -14,7 +14,6 @@ export class SystemselectorComponent implements OnInit {
 
   @Output() systemSelected: EventEmitter<System> = new EventEmitter();
   systems: System[];
-  selectedSystemId = 0;
   newSystemName: string;
 
   constructor(private materialsService: RestSystemService) {  }
@@ -44,9 +43,6 @@ export class SystemselectorComponent implements OnInit {
   }
 
   onChange(system: any) {
-    if (!(system instanceof System)) {
-
-    }
     this.systemSelected.emit(system);
   }
 

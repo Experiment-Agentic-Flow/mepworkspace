@@ -1,4 +1,3 @@
-import { RestConfigureService } from './../../services/rest-configure.service';
 import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
 import { Material } from '../../models/material.model';
 import { Joint } from '../../models/joint.model';
