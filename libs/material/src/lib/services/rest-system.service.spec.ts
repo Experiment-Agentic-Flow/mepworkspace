@@ -1,11 +1,28 @@
 import { TestBed, inject } from '@angular/core/testing';
-
+import { EstimatesConfigService } from './../config/services/estimates-config.service';
 import { RestSystemService } from './rest-system.service';
+import { ToastService } from '@hcworkspace/toast';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
+
+class MockEstimatesConfig {
+  production: false;
+  estimateURI: ''
+}
 describe('RestSystemService', () => {
   beforeEach(() => {
+    const mockToastService = jasmine.createSpyObj('ToastService', ['error']);
+    mockToastService.error();
+
     TestBed.configureTestingModule({
-      providers: [RestSystemService]
+      imports: [
+        HttpClientTestingModule
+      ],
+      providers: [RestSystemService,
+        {provide: EstimatesConfigService, useClass: MockEstimatesConfig},
+        {provide: ToastService, useValue: mockToastService}
+      
+      ]
     });
   });
 

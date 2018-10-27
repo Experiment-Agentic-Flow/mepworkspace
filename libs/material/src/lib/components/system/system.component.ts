@@ -1,7 +1,6 @@
 import { Configure, ConfigureView } from './../../models/configure.model';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/estimates';
 import { Router } from '@angular/router';
 import { RestConfigureService } from '../../services/rest-configure.service';
 import { DxButtonComponent } from 'devextreme-angular';
@@ -18,24 +17,17 @@ export class SystemComponent implements OnInit {
   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
 
-  selectedEstimates$ = this.estimateFacade.selectedEstimates$
 
   nextTakeOffBtnDisabled = true;
   newSystemAddVisible = false;
   selectedEstimateId: string;
   btnGoBackBtnDisabled: false;
 
-  constructor(private router: Router, private estimateFacade: EstimatesFacade,
-    private configureService: RestConfigureService, private toastService: ToastService) {
+  constructor(private router: Router, private configureService: RestConfigureService, private toastService: ToastService) {
   }
 
   ngOnInit() {
     this.decsionNextTakeoffBtn();
-    this.selectedEstimates$.subscribe(estimate => {
-      if (estimate) {
-        this.selectedEstimateId = estimate.id;
-      }
-    });
   }
 
   private decsionNextTakeoffBtn() {

@@ -1,4 +1,4 @@
-export class Joint {
+export interface Joint {
     jointId: number;
     jointName: string;   
 }
