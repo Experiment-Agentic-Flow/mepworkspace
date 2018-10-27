@@ -7,7 +7,6 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { MaterialComponent } from './containers/material/material.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
-import { ToastModule } from '@hcworkspace/toast';
 import { DevExtremeModule } from 'devextreme-angular';
 import { SystemComponent } from './components/system/system.component';
 import { SystemselectorComponent } from './components/systemselector/systemselector.component';
