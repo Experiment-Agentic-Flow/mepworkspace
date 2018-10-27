@@ -44,10 +44,6 @@ export class SystemhostComponent implements OnInit {
     this.cancelSystemEdit.emit(null);
   }
 
-  // onSave() {
-  //   this.saveSystemMaterial.emit(this.selectedSystemMaterial);
-  // }
-
   onSystemSelected(system: System) {
 
     this.configuredSystem.systemName = system.name;

@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CompletesystemmaterialComponent } from './completesystemmaterial.component';
+import { DevExtremeModule } from 'devextreme-angular';
 
 describe('CompletesystemmaterialComponent', () => {
   let component: CompletesystemmaterialComponent;
@@ -8,6 +9,7 @@ describe('CompletesystemmaterialComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [DevExtremeModule],
       declarations: [ CompletesystemmaterialComponent ]
     })
     .compileComponents();
