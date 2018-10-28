@@ -35,7 +35,6 @@ export class NewestimateComponent implements OnInit {
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
     private router: Router, private store: Store<{auth: AuthState}>) {
-
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 

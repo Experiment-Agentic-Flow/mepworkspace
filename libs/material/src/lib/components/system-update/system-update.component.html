@@ -8,6 +8,9 @@
         <dx-text-box [(value)]="configuredSystem.systemName">
           <dx-validator>
             <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+            <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
+            message="This System in use.  Enter a unique System.">
+        </dxi-validation-rule>
           </dx-validator>
         </dx-text-box>
       </div>
@@ -22,9 +25,9 @@
 
     <div style="padding-top: 10px">
       <div>
-        <dx-button #btnAddMateial id="btnAddMateial" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
+        <dx-button id="btnAddMateial" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
       </div>
-      <dx-button #btnRemoveSystem id="btnRemoveSystem" icon="assets/images/delete_icon.png" text="Remove this system"
+      <dx-button id="btnRemoveSystem" icon="assets/images/delete_icon.png" text="Remove this system"
         (onClick)="removeSystemMaterial()"></dx-button>
     </div>
     <div style="text-align: right; padding-top: 20px">
