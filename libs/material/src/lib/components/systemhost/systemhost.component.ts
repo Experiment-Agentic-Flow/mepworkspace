@@ -1,3 +1,4 @@
+import { RestConfigureService } from './../../services/rest-configure.service';
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
@@ -22,9 +23,18 @@ export class SystemhostComponent implements OnInit {
 
   material: Material[];
   joint: Joint[];
-
-  constructor(private restSystemService: RestSystemService) {
+  existingConfigures: Configure[];
+  constructor(private restSystemService: RestSystemService, private configureService: RestConfigureService) {
+    //devnote: neeeded so devextreme callback method can see the component properties  
+    this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.configuredSystem = new Configure();
+    this.existingConfigures = new Array<Configure>();
+    this.configureService.getConfigures().subscribe(loaded =>
+      { if (loaded){
+        this.existingConfigures = loaded;
+      }
+      });
+
   }
 
   ngOnInit() {
@@ -49,11 +59,11 @@ export class SystemhostComponent implements OnInit {
     this.configuredSystem.systemName = system.name;
     this.configuredSystem.systemColor = "red";
 
-    const target = this.restSystemService.SystemMaterialList.find( x => x.systemId === system.id);
+    const target = this.restSystemService.SystemMaterialList.find(x => x.systemId === system.id);
     if (target !== undefined) {
       this.configuredSystem.systemColor = system.color;
       this.configuredSystem.materialJointList = target.materialJointView;
-      this.configuredSystem.materialJointList.forEach( x => {
+      this.configuredSystem.materialJointList.forEach(x => {
         x.base64ImageMaterial = this.restSystemService.Materials[x.materialId].base64ImageMaterial;
       })
 
@@ -81,7 +91,7 @@ export class SystemhostComponent implements OnInit {
   }
 
   addMaterial() {
-    this.configuredSystem.materialJointList.push( { materialId: -1, jointId: -1, id: '', materialName: '', base64ImageMaterial: '', jointName: ''});
+    this.configuredSystem.materialJointList.push({ materialId: null, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null });
   }
 
   removeSystemMaterial() {
@@ -93,15 +103,24 @@ export class SystemhostComponent implements OnInit {
     })
   }
 
-  onRemoveMaterialJointSelected(index){
+  onRemoveMaterialJointSelected(index) {
     this.configuredSystem.materialJointList.splice(index, 1);
   }
 
   editSystemMaterial() {
-
   }
 
-  onFormSubmit(e){
+  validateCallBackSystemNotTaken(e) {
+    e.isValid = true;
+        const selectedSystemIndex = this.existingConfigures.findIndex(p => p.systemName === e.value);
+        if ((selectedSystemIndex !== -1) && (e.value !== null)) {
+            e.isValid = false;
+        }
+        else e.isValid = true;
+    return e.isValid
+  }
+
+  onFormSubmit(e) {
     this.saveConfiguredSystem.emit(this.configuredSystem);
   }
 }

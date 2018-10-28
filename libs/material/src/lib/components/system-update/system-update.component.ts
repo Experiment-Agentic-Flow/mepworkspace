@@ -5,6 +5,7 @@ import { RestSystemService } from '../../services/rest-system.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Configure } from '../../models/configure.model';
 import { confirm } from 'devextreme/ui/dialog';
+import { RestConfigureService } from '../../services/rest-configure.service';
 
 @Component({
   selector: 'mep-system-update',
@@ -22,19 +23,25 @@ export class SystemUpdateComponent implements OnInit {
 
   material: Material[];
   joint: Joint[];
-  
-  constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer) {
+  existingConfigures: Configure[];
+
+  constructor(private restSystemService: RestSystemService, private configureService: RestConfigureService, 
+              public sanitizer: DomSanitizer) {
+    //devnote: neeeded so devextreme callback method can see the component properties  
+    this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
+    this.configuredSystem = new Configure();
+    this.existingConfigures = new Array<Configure>();
+    this.configureService.getConfigures().subscribe(loaded =>
+      { if (loaded){
+        this.existingConfigures = loaded;
+      }
+      });
   }
 
   ngOnInit() {
     this.material = this.restSystemService.Materials;
     this.joint = this.restSystemService.Joints;
   }
-
-  // onSave(e) {
-  //   e.event.stopPropagation();
-  //   this.saveChanges.emit(this.systemMaterial);
-  // }
 
   onFormSubmit(e){
     this.saveChanges.emit(this.configuredSystem);
@@ -46,7 +53,7 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   addMaterial() {
-    this.configuredSystem.materialJointList.push( { materialId: -1, jointId: -1, id: '', materialName: '', base64ImageMaterial: '', jointName: ''});
+    this.configuredSystem.materialJointList.push( { materialId: null, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null});
   }
 
   onMaterialSelected(material: Material, i) {
@@ -75,5 +82,15 @@ export class SystemUpdateComponent implements OnInit {
         this.deleteSystem.emit(this.configuredSystem.id);
       }
     })
+  }
+
+  validateCallBackSystemNotTaken(e) {
+    e.isValid = true;
+        const selectedSystemIndex = this.existingConfigures.findIndex(p => p.systemName === e.value);
+        if ((selectedSystemIndex !== -1) && (e.value !== null)) {
+            e.isValid = false;
+        }
+        else e.isValid = true;
+    return e.isValid
   }
 }

@@ -1,5 +1,6 @@
 import { NgSelectModule } from '@ng-select/ng-select'
 import { RestSystemService } from './services/rest-system.service';
+import { RestConfigureService } from './services/rest-configure.service';
 import { EstimatesConfig } from './config/models/EstimatesConfig';
 import { EstimatesConfigService } from './config/services/estimates-config.service';
 import { NgModule, ModuleWithProviders } from '@angular/core';
@@ -29,7 +30,7 @@ export class MaterialModule  {
     return {
       ngModule: MaterialModule,
       providers: [
-        RestSystemService, {
+        RestSystemService, RestConfigureService, {
           provide: EstimatesConfigService,
           useValue: config
         }
