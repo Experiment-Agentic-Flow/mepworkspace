@@ -23,6 +23,7 @@ export class SystemUpdateComponent implements OnInit {
 
   material: Material[];
   joint: Joint[];
+  systemUsed = false;
   existingConfigures: Configure[];
 
   constructor(private restSystemService: RestSystemService, private configureService: RestConfigureService,
@@ -41,6 +42,15 @@ export class SystemUpdateComponent implements OnInit {
   ngOnInit() {
     this.material = this.restSystemService.Materials;
     this.joint = this.restSystemService.Joints;
+    this.determineSystemUsed();
+  }
+
+  determineSystemUsed( ) {
+    // if any of the materials are used then the system is used
+    const found = this.configuredSystem.materialJointList.find( x => x.used);
+    if (found !== undefined)  {
+      this.systemUsed = true;
+    }
   }
 
   onFormSubmit(e) {
@@ -68,7 +78,7 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   addMaterial() {
-    this.configuredSystem.materialJointList.push({ materialId: null, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null });
+    this.configuredSystem.materialJointList.push({ materialId: null, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null, used: false });
   }
 
   onMaterialSelected(material: Material, i) {

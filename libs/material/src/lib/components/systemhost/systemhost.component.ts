@@ -91,7 +91,7 @@ export class SystemhostComponent implements OnInit {
   }
 
   addMaterial() {
-    this.configuredSystem.materialJointList.push({ materialId: null, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null });
+    this.configuredSystem.materialJointList.push({ materialId: null, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null, used: false });
   }
 
   removeSystemMaterial() {
