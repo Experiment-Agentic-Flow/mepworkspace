@@ -24,7 +24,8 @@ describe('MaterialComponent', () => {
       materialName: 'copper',
       base64ImageMaterial: 'string',
       jointId: 1,
-      jointName: 'buttweld'
+      jointName: 'buttweld',
+      used: false
     }
     mj.push(mji);
 
