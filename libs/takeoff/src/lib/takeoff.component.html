@@ -29,6 +29,15 @@
         </div>
       </div>
 
+      <div class="card shadow" style="position: fixed;top: 180px;left: 60px;z-index: 10001;">
+        <div class="card-body" style="padding: .25rem;">
+          <mep-svg-objects
+            [svgObjects]="svgObjects"
+            (svgObjectsEvent)="svgObjectsEvent($event)">
+          </mep-svg-objects>
+        </div>
+      </div>
+
       <div class="card shadow" style="position: fixed;top: 180px;left: 10px;z-index: 10001;">
         <div class="card-body" style="padding: .25rem;">
           <mep-toolbar

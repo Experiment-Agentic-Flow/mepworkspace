@@ -25,3 +25,26 @@
   </div>
 </div> -->
 </dx-select-box>
+<dx-button
+                class="button-info"
+                text="Edit"
+                (onClick)="editDrawing()">
+            </dx-button>
+<dx-popup
+        class="popup"
+
+        [fullScreen]="true"
+        [showTitle]="true"
+        title="Information"
+        [dragEnabled]="false"
+        [closeOnOutsideClick]="true"
+        [(visible)]="popupVisible">
+        <div *dxTemplate="let data of 'content'" [ngClass]="strokeColor" style="overflow:scroll;">
+          <!-- <object type="image/svg+xml" [data]="safeUrl"></object> -->
+          <button class="btn btn-default" (click)="changeColor('')">Default</button>
+          <button class="btn btn-default" (click)="changeColor('redStroke')">Red</button>
+          <button class="btn btn-default" (click)="changeColor('blueStroke')">Blue</button>
+          <button class="btn btn-default" (click)="changeColor('greenStroke')">Green</button>
+          <img [src]="activeDrawing.src" onload="SVGInject(this)" />
+        </div>
+    </dx-popup>

@@ -75,7 +75,9 @@ export enum COMMAND {
   setDrawingScale = 'setDrawingScale',
   setElevation = 'setElevation',
   deleteAnnotationById = 'deleteAnnotationById',
-  deleteByTakeoffId = 'deleteByTakeoffId'
+  deleteByTakeoffId = 'deleteByTakeoffId',
+  convertSVGStringToObject = 'convertSVGStringToObject',
+  drawPaths = 'drawPaths'
 }
 
 export enum KEY_BINDING_ACTION {

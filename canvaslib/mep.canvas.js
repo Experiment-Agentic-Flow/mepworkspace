@@ -29296,6 +29296,7 @@ var MEPCanvas = (function(self) {
   self.getObjectsByTakeoffId = getObjectsByTakeoffId;
   self.clearAnnotationTakeoffId = clearAnnotationTakeoffId;
   self.drawTestShape = drawTestShape;
+  self.drawPaths = drawPaths;
   self.drawSearchResults = drawSearchResults;
   self.getAllCountedTakeoffByGroupType = getAllCountedTakeoffByGroupType;
   self.toggleShadows = toggleShadows;
@@ -30413,12 +30414,35 @@ var MEPCanvas = (function(self) {
 
   function setBackgroundImage(imageUrl) {
     self.canvas.setBackgroundImage(imageUrl, self.canvas.renderAll.bind(self.canvas), {
-      width: self.canvas.width,
-      height: self.canvas.height,
+      // width: self.canvas.width,
+      // height: self.canvas.height,
+      stroke: 'red',
       originX: "left",
       originY: "top"
     });
   }
+
+  // function setBackgroundImage(imageUrl) {
+  //   self.canvas.maxCacheSideLimit = 100000000000000;
+  //   self.canvas.perfLimitSizeTotal = 100000000000000;
+  //   let colorBlend = new fabric.Image.filters.BlendColor({color: 'red', mode: 'add', alpha: 1});
+
+  //   fabric.Image.fromURL(imageUrl, function(image){
+      
+  //     image.objectCaching = false;
+  //     // image.scaleToWidth(1005);
+  //     // image.scaleToHeight(633);
+  //     image.filters.push(colorBlend);
+  //     image.applyFilters();
+  //     self.canvas.setBackgroundImage(image, self.canvas.renderAll.bind(self.canvas), {
+  //     // width: self.canvas.width,
+  //     // height: self.canvas.height,
+  //     originX: "left",
+  //     originY: "top"
+  //   });
+  //   });
+
+  // }
 
   function drawTestShape(testShapes) {
     self.canvas.loadFromJSON(testShapes, self.canvas.renderAll.bind(self.canvas));
@@ -30427,6 +30451,24 @@ var MEPCanvas = (function(self) {
       type: "notify",
       data: { notifyConnectedClient: false }
     });
+  }
+
+  function drawPaths(paths) {
+    for (var obj in paths){
+      if(paths.hasOwnProperty(obj)){
+        var newPath = new fabric.Path(paths[obj].Data, 
+          { fill: 'red', stroke: 'red', strokeWidth: 5, 
+            transformMatrix: paths[obj].Transform, 
+            // originX: "left",
+            // originY: "bottom",
+          //  left: paths[obj].Left, 
+          //  top: paths[obj].Top
+          });
+        //newPath.set({ fill: 'red', stroke: 'red', strokeWidth: 5, transformMatrix: paths[obj].Transform, originX: "left", originY: "top" });
+        self.canvas.add(newPath);
+      }
+    }
+    self.canvas.renderAll();
   }
 
   function drawSearchResults(results, shape, options, searchId) {
@@ -33231,22 +33273,21 @@ var MEPCanvas = (function (self) {
                         self.utils.setObjectSpecialStyle(selObject);
                         self.utils.saveGroupByObject(selObject, false, false, true);
                     }
-
+                    var group = null;
                     if (self.groupMode === true) {
                         var groupId = '';
                         if (selObject.groupId === undefined) {
-                            if (selObject._objects.length > 0) {
+                            if (selObject._objects && selObject._objects.length > 0) {
                                 groupId = selObject._objects[0].groupId;
                             }
                         } else {
                             groupId = selObject.groupId;
                         }
 
-                        var group = self.utils.selectObjectsByGroup(groupId);
+                        group = self.utils.selectObjectsByGroup(groupId);
+                    }
 
-
-                        //  self.canvas.renderAll();
-                        // self.objectsSelectedCallBack(group);
+                    if(group){
                         self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: group, targetObject: selObject, isExternal: false, clickPoint: clickPoint } });
 
                     } else {
