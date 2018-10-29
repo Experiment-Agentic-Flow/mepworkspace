@@ -13,6 +13,7 @@ export class CompletesystemmaterialComponent implements OnInit {
   @Input() jointsList: Joint[]; 
   @Input() selectedMaterial: number;
   @Input() selectedJoint: number;
+  @Input() used: boolean;
 
   @Output() materialSelected: EventEmitter<any> = new EventEmitter();
   @Output() jointSelected: EventEmitter<any> = new EventEmitter();
