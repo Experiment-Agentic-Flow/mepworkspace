@@ -7,7 +7,7 @@
         </label>
         <div id="name">
             <dx-select-box [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'
-                (selectedItemChange)="onMaterialChanged($event)">
+                (selectedItemChange)="onMaterialChanged($event)" [disabled]=used>
 
 
                 <div *dxTemplate="let data of 'item' ">
@@ -33,7 +33,7 @@
         </label>
         <div id="name1">
             <dx-select-box [items]="jointsList" [value]=selectedJoint displayExpr='jointName' valueExpr='jointId'
-                (selectedItemChange)="onJointChanged($event)">
+                (selectedItemChange)="onJointChanged($event)" [disabled]=used>
                 <dx-validator>
                     <dxi-validation-rule type="required" message="Joint is required"></dxi-validation-rule>
                 </dx-validator>
@@ -49,8 +49,11 @@
                 <span class="dx-field-item-label-text">&nbsp;</span>
             </span>
         </label>
-        <div (click)="removeSystemMaterial()">
+        <dx-button id="btnRemoveSystem" icon="assets/images/delete_icon.png" 
+        (onClick)="removeSystemMaterial()" [disabled]="used"></dx-button>
+
+        <!-- <div (click)="removeSystemMaterial()" >
             <img src="assets/images/delete_icon.png">
-        </div>
+        </div> -->
     </div>
 </td>
