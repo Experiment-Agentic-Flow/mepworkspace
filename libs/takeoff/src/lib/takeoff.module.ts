@@ -6,7 +6,7 @@ import { SettingsService } from './services/settings.service';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { EditObjectComponent } from './components/edit-object/edit-object.component';
-import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { SelectedObjectBarComponent } from './components/selected-object-bar/selected-object-bar.component';
 import { AutoCountComponent } from './components/auto-count/auto-count.component';
@@ -31,6 +31,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { initialState as takeoffInitialState, takeoffReducer } from './+state/takeoff.reducer';
 import { TakeoffEffects } from './+state/takeoff.effects';
 import { TakeoffFacade } from './+state/takeoff.facade';
+import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
@@ -44,6 +45,8 @@ export const takeoffRoutes: Route[] = [
     DxColorBoxModule,
     DxSelectBoxModule,
     DxTextBoxModule,
+    DxPopupModule,
+    DxButtonModule,
     FormsModule,
     DxDropDownBoxModule,
     DxTreeViewModule,
@@ -68,7 +71,8 @@ export const takeoffRoutes: Route[] = [
     HoverPanelComponent,
     DrawingScaleComponent,
     FilterTakeoffComponent,
-    NotificationPanelComponent
+    NotificationPanelComponent,
+    SvgObjectsComponent
   ],
   providers: [SettingsService, MEPCanvasProvider, TakeoffFacade]
 })

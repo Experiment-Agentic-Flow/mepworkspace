@@ -376,6 +376,21 @@ private handleError<T> (operation = 'operation', result?: T) {
         order: 19
       },
       {
+        id:'99',
+        type: TOOL_TYPE.simple,
+        category: TOOL_CATEGORY.annotations,
+        command: COMMAND.convertSVGStringToObject,
+        commandArgs: '<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><polygon fill="#f45c42" stroke="#231F20" points="25.38379,478.72852 20.88379,478.72852 22.21729,444.89551 56.05029,445.89551 54.88379,479.89551 33.38379,479.06152 33.55029,476.89551 52.88379,477.56152 53.71729,447.89551 23.88379,446.89551 22.71729,476.22852 25.71729,476.72852 "/></svg>',
+        name: 'SVG TEST',
+        cssIcon: 'fas fa-user-ninja',
+        svgIcon: null, // '/img/link.svg',
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 99,
+        takeoff: true
+      },
+      {
         // Linked View Annotation Tool
         id: '17',
         type: TOOL_TYPE.annotation,

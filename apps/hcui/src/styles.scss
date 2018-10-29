@@ -28,3 +28,16 @@ html, body {
 .dx-field-item-label-text{
   color: #838383;
 }
+
+
+.redStroke svg > g > path {
+  stroke: red !important;
+}
+
+.blueStroke svg > g > path {
+  stroke: blue !important;
+}
+
+.greenStroke svg > g > path {
+  stroke: green !important;
+}
