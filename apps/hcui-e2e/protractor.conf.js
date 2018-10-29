@@ -7,9 +7,14 @@ var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 exports.config = {
   allScriptsTimeout: 11000,
   specs: [
-    './src/**/drawing-link.e2e-spec.ts',
-    './src/**/drawing-list.e2e-spec.ts',
-    './src/**/upload-files.e2e-spec.ts'
+    //'./src/**/*.e2e-spec.ts'
+    //'./src/**/drawing-link.e2e-spec.ts',
+    //'./src/**/drawing-list.e2e-spec.ts',
+    './src/**/upload-single-file-drawing-list-rows-test.e2e-spec.ts', 
+    './src/**/upload-single-file-file-details-test.e2e-spec.ts',
+    './src/**/upload-single-file-drawing-list-refresh-test.e2e-spec.ts',       
+    //'./src/**/upload-multiple-files-drawing-list.e2e-spec.ts',
+    //'./src/**/upload-multiple-files.e2e-spec.ts'
   ],
   restartBrowserBetweenTests: true,
   capabilities: {

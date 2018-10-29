@@ -1,6 +1,9 @@
 import { browser, by, element, $, $$ } from 'protractor';
 import { LoginPage } from '../pages/logIn.page';
 import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
+import { CreateEstimatePage } from '../pages/create-estimate.page';
+import { CreateViewDeleteEstimatesHelperUtil} from './create-view-delete-estimates-helper.utils';
+import { ViewEstimatesPage } from '../pages/view-estimates.page';
 
 export class NavigationHelperUtil {
 
@@ -12,9 +15,37 @@ export class NavigationHelperUtil {
 
     navigateToDrawingsPage() {
         this.navigateToLogInPage();
-        const loginPage = new LoginPage();
+        let loginPage = new LoginPage();
         loginPage.logIn('trimbleQA@gmail.com','Golden81!');
-        const honeycombIndexPage = new HoneycombIndexPage();
+        let honeycombIndexPage = new HoneycombIndexPage();
         honeycombIndexPage.clickDrawingsLink();        
     };
+
+    navigateToEstimatePageAfterLogIn(){
+        this.navigateToLogInPage();
+        let loginPage = new LoginPage();
+        loginPage.logIn('trimbleQA@gmail.com','Golden81!');
+        let honeycombIndexPage = new HoneycombIndexPage();
+        honeycombIndexPage.clickEstimateLink();   
+    };
+
+
+    navigateToEstimatePage(): any {
+        let honeycombIndexPage = new HoneycombIndexPage();
+        honeycombIndexPage.clickEstimateLink(); 
+    }
+
+    navigateToDrawingsPageFromViewEstimatesPage(estimateName): any{
+        this.navigateToEstimatePageAfterLogIn();
+
+        let createViewDeleteEstimatesHelperUtil = new CreateViewDeleteEstimatesHelperUtil();
+        createViewDeleteEstimatesHelperUtil.createNewEstimate(estimateName);
+
+        this.navigateToEstimatePage();
+
+        createViewDeleteEstimatesHelperUtil.viewEstimate(estimateName);  
+        
+        let vieweEstimatesPage = new ViewEstimatesPage();
+        vieweEstimatesPage.clickOnSerachedEstimate();
+    }
 };
