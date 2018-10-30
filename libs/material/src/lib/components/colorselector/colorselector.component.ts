@@ -9,9 +9,20 @@ export class ColorselectorComponent implements OnInit {
 
   @Input() systemColor: string;
   @Output() selectedColor: EventEmitter<string>  = new EventEmitter();
+  public colors : string[];
 
   isPopupVisible = false;
-  constructor() { }
+
+  constructor() { 
+    this.colors = new Array<string>();
+    this.colors.push('red');
+    this.colors.push('blue');
+    this.colors.push('purple');
+    this.colors.push('orange');
+    this.colors.push('gray');
+    this.colors.push('lime');
+  }
+
 
   ngOnInit() {
   }
