@@ -1,10 +1,10 @@
-import{browser, by, element, ElementFinder} from 'protractor';
+import{browser, by, element, ElementFinder, promise} from 'protractor';
 import { forEach } from '@angular/router/src/utils/collection';
 
-export class DrawingsPage{ a : ElementFinder
+export class DrawingsPage{
     dataTable = browser.element(by.xpath('//*[@id="gridContainer"]/div/div[5]/div/table/tbody'));
     columns = this.dataTable.all(by.tagName("td"));
-    presentationDataTable = browser.element(by.css('#gridContainer > div > div.dx-datagrid-rowsview.dx-datagrid-nowrap > div > table > tbody'));
+    presentationDataTable: ElementFinder = browser.element(by.css('#gridContainer > div > div.dx-datagrid-rowsview.dx-datagrid-nowrap > div > table > tbody'));
     rows = this.presentationDataTable.all(by.tagName("tr")); 
     //firstRow =  this.presentationDataTable.all(by.tagName("tr")).first();
     //firstRowValues = this.firstRow.all(by.tagName("td"));
@@ -35,38 +35,25 @@ export class DrawingsPage{ a : ElementFinder
     }   
     
     async getVisibleRowsCount() {
-        var visibleRowsCount = this.presentationDataTable.all(by.tagName("tr")).count().then((allRowsCount,visibleRowsC =0)=>{ 
-            console.log(visibleRowsC);
-            for(var row =1; row < allRowsCount; row++){
-                let rows = this.presentationDataTable.all(by.tagName("tr"));
-                if(rows.get(row).isDisplayed()){
-                    browser.sleep(1000);
-                    visibleRowsC = visibleRowsC+1;
-                }
-                console.log(visibleRowsC);
-            }
-        return visibleRowsC;
-        }); 
-        return await visibleRowsCount;
+        return await this.presentationDataTable.all(by.tagName('tr')).filter(elementFinder => elementFinder.isDisplayed()).count();
     }
 
-    getCellValues() : any {
-        var cellValues = this.getVisibleRowsCount().then((rows_count) => {
-            let cellV = ()=>{
-                for(var row =1; row <  rows_count; row++ ){
-                    for(var column =1; column < 7; column++){
-                        let columns = this.rows.get(row).all(by.tagName("td"));
-                        return {
-                            row : row,
-                            column : column,
-                            cellValue : columns.get(column).getText(),
-                            }
-                        }
-                };
+    async getCellValues(): Promise<string[][]> {
+        const rows: string[][] = [];
+        const rowFinders: ElementFinder[] = await this.presentationDataTable
+            .all(by.tagName('tr'))
+            .filter(elementFinder => elementFinder.isDisplayed());
+
+        for(let i = 0; i < rowFinders.length; i++) {
+            const cellFinders: ElementFinder[] = await rowFinders[i].all(by.tagName('td'));
+            const cellTexts: string[] = [];
+            for(let j = 0; j < cellFinders.length; j++) {
+                cellTexts.push(await cellFinders[j].getText());
             }
-            return cellV;
-        });
-        return cellValues;
+            rows.push(cellTexts);
+        }
+
+        return rows;
     }
 
     getCellValues1(): any {

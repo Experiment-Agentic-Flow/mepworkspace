@@ -30,7 +30,7 @@ describe('Upload Files Tests', ()=>{
         createViewDeleteEstimatesHelperUtil.deleteEstimate('Upload Multiple Files');
     });
 
-    it('should upload multiple files', ()=>{
+    it('should upload multiple files', async () => {
         const drawingsPage = new DrawingsPage();
         const fileToUpload1 = pathToDrawings + 'E1.1 - Trimble WCO.pdf';
         const absolutePath1 = path.resolve(__dirname, fileToUpload1);        
@@ -38,28 +38,11 @@ describe('Upload Files Tests', ()=>{
         const absolutePath2 = path.resolve(__dirname, fileToUpload2);
         element(by.css('input[type="file"]')).sendKeys(absolutePath1 + "\n" + absolutePath2);
 
-        browser.sleep(35000);  
-        
-        /*let columns = drawingsPage.columns;*/
-        /*drawingsPage.rows.all(by.tagName("td")).then((cellValues)=>{
-            expect(cellValues[0].getText()).toEqual('E1.1-rev1 - Trimble WCO.pdf');   
-            expect(cellValues[1].getText()).toEqual('E1.1 - Trimble WCO.pdf');  
-        });*/
-
-        /*let visibleRows = drawingsPage.rows.count().then((rows_count)=>{
-            for( var row =0; row < rows_count; row ++){
-                if(drawingsPage.rows.get(row).isDisplayed()){
-                    return drawingsPage.rows.get(row);
-                }
-            }
-        });*/      
-       
-        //expect(drawingsPage.getVisibleRowsCount()).toEqual(2);
-        let cellValues = drawingsPage.getCellValues().then((cellValues)=>{
-            expect(cellValues).toEqual([
-                {row: 0, column: 1, cellValue: 'E1.1 - Trimble WCO.pdf'},
-                {row: 1, column: 1, cellValue: 'E1.1-rev1 - Trimble WCO.pdf'}
-            ]);
-        })
+        await browser.sleep(35000);  
+                  
+        const gridText: string[][] = await drawingsPage.getCellValues();
+        expect(gridText.length).toBe(2);
+        expect(gridText[0][1]).toBe('E1.1 - Trimble WCO.pdf');
+        expect(gridText[1][1]).toBe('E1.1-rev1 - Trimble WCO.pdf');
     })
 })
