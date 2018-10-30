@@ -3,6 +3,7 @@ html, body {
   background-color: #F3F3F7;
 }
 
+/* DEV EXTREME OVERRIDES*/
 .dx-menu-item {
   color: #ffffff;
 }
@@ -29,6 +30,52 @@ html, body {
   color: #838383;
 }
 
+.dx-datagrid-headers .dx-header-row {
+  background-color: #F9F9FB;
+}
+
+
+/* BOOTSTRAP OVERRIDES */
+
+.btn-default {
+  background-color: #e2e2e7;
+  color: #000000;
+}
+
+
+
+
+
+/* CUSTOM */
+
+.btn-circle.btn-xl {
+  width: 70px;
+  height: 70px;
+  padding: 10px 16px;
+  border-radius: 35px;
+  font-size: 24px;
+  line-height: 1.33;
+}
+
+.btn-circle.btn-lg {
+  width: 40px;
+  height: 40px;
+  padding: 6px 6px;
+  border-radius: 20px;
+  font-size: 16px;
+  line-height: 1.33;
+}
+
+.btn-circle {
+  width: 30px;
+  height: 30px;
+  padding: 6px 0px;
+  border-radius: 15px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.42857;
+}
+
 
 .redStroke svg > g > path {
   stroke: red !important;
@@ -40,4 +87,19 @@ html, body {
 
 .greenStroke svg > g > path {
   stroke: green !important;
+}
+
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+
+.grey-background {
+  background-color: #F9F9FB;
+}
+
+.fab-dark-grey {
+  background-color: #363545;
+  color:#ffffff;
 }
