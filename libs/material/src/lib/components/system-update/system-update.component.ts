@@ -30,11 +30,29 @@ export class SystemUpdateComponent implements OnInit {
   constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
+
   }
 
   ngOnInit() {
-    this.material = this.restSystemService.Materials;
-    this.joint = this.restSystemService.Joints;
+    // if the data isn't there go get it
+    if (this.restSystemService.Materials === undefined) {
+      this.material = this.restSystemService.Materials;
+    }
+    else {
+      this.restSystemService.getMaterials( ).subscribe( data => {
+        this.material = data;
+      });
+    }
+    if (this.restSystemService.Joints === undefined) {
+      this.joint = this.restSystemService.Joints;
+    }
+    else {
+      this.restSystemService.getJoints().subscribe( data => {
+        this.joint = data;
+      })
+    }
+    
+    
     this.determineSystemUsed();
     // deep copy
     this.configuredSystemCopy = JSON.parse(JSON.stringify(this.configuredSystem));
