@@ -39,9 +39,12 @@ export class TakeoffTicksheetComponent implements OnInit {
   addRowInit = false;
   addItemEvent = false;
   isEditing = false;
+  editIndex = null;
   drawMode = true;  //default to draw takeoff mode
 
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
+
+  @ViewChild('tbQuantity') tbQuantity;
 
   constructor(
     private tickSheetService: TicksheetService,
@@ -83,12 +86,27 @@ export class TakeoffTicksheetComponent implements OnInit {
     event.stopPropagation();
   }
 
-  // onContentReady(e) {
-  //   // if(e.parentType === 'dataRow' && e.dataField === 'dirty'){
-  //   //   let valid = this.isValidRecord(e.row.data);
-  //   // }
-  // }
+  onContentReady(e) {
+    console.log('called it');
+    // if(e.parentType === 'dataRow' && e.dataField === 'dirty'){
+    //   let valid = this.isValidRecord(e.row.data);
+    // }
+  }
 
+  onEditingStart(e) {
+    this.editIndex = e.component.getRowIndexByKey(e.key);
+  }
+
+  setDrawMode(drawMode) {
+    this.drawMode = drawMode;
+    if(!drawMode){
+      this.tickSheetDataGrid.instance.focus(this.tickSheetDataGrid.instance.getCellElement(this.editIndex, 3));
+      window.setTimeout(()=> {
+        this.tbQuantity.instance.focus();
+    }, 200);
+
+    }
+  }
   // onEditingStart(e) {
   //   // e.component.columnOption('command:edit', {
   //   //   visibleIndex: -1,
