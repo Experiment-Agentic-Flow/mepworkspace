@@ -17,7 +17,7 @@ class MockEstimatesConfig {
   }
 }
 
-fdescribe('RestConfigureService', () => {
+describe('RestConfigureService', () => {
   let injector;
   let service: RestConfigureService;
   let config: EstimatesConfig;
