@@ -2,9 +2,8 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
-import { EstimatesConfig } from '@hcworkspace/estimates';
+import {  EstimatesConfig } from '../config/models/EstimatesConfig'
 import { of } from 'rxjs';
-import { EstimatesConfigService } from '../config/services/estimates-config.service';
 import { catchError } from 'rxjs/operators';
 import { Material } from '../models/material.model';
 import { Joint } from '../models/joint.model';
@@ -12,14 +11,13 @@ import { SystemMaterialView } from '../models/systemmaterial.model';
 @Injectable({
   providedIn: 'root'
 })
-
 export class RestSystemService {
 
   public SystemMaterialList: SystemMaterialView[];
   public Materials: Material[];
   public Joints: Joint[];
 
-  constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(private config: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
   initSystemMaterials(data: SystemMaterialView[]) {
     this.SystemMaterialList = data;
@@ -35,24 +33,24 @@ export class RestSystemService {
 
 
   getMaterials(): Observable<Material[]> {
-    return this.httpClient.get<Material[]>(this.env.estimateURI + '/material/listallmaterials').pipe(
+    return this.httpClient.get<Material[]>(this.config.estimateURI + '/material/listallmaterials').pipe(
       catchError(this.handleError('getMaterials', null)
       ));
   }
 
   getJoints(): Observable<Joint[]> {
-    return this.httpClient.get<Joint[]>(this.env.estimateURI + '/material/listalljoints').pipe(
+    return this.httpClient.get<Joint[]>(this.config.estimateURI + '/material/listalljoints').pipe(
       catchError(this.handleError('getJoints', null)
       ));
   }
 
   getSystemMaterials(): Observable<SystemMaterialView[]> {
-    return this.httpClient.get<SystemMaterialView[]>(this.env.estimateURI + '/material/listallsystematerials').pipe(
+    return this.httpClient.get<SystemMaterialView[]>(this.config.estimateURI + '/material/listallsystematerials').pipe(
       catchError(this.handleError('getSystemMaterials', null)
       ));
   }
 
-  /**
+   /**
 * Handle Http operation that failed.
 * Let the app continue.
 * @param operation - name of the operation that failed
