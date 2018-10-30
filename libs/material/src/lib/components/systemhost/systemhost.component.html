@@ -1,5 +1,4 @@
 <form (submit)="onFormSubmit($event)" > 
-        <!-- <dx-form #addSystemForm   [showValidationSummary]="true" validationGroup="newSystemData"> -->
     <div class="systemHostDiv">
         <div *ngIf="!systemSelected">
             <div class="row">
@@ -30,7 +29,6 @@
                         [jointsList]="joint" [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)"
                         (jointSelected)="onJointSelected($event, i)" (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
                     </mep-completesystemmaterial>
-
                 </div>
             </div>
         </div>
@@ -49,13 +47,10 @@
                     <span style="padding-right: 10px">
                         <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
                     </span>
-                    <!-- <dx-button type="default" class=".btnSave" text="Save" (onClick)="onSave()"></dx-button> -->
-
                     <dx-button type="default" class=".btnSave" text="Save" [useSubmitBehavior]="true"></dx-button>
                 </div>
             </div>
         </div>
     </div>
     <dx-validation-summary id="summary"></dx-validation-summary>
- <!-- </dx-form> -->
 </form>
