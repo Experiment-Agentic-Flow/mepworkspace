@@ -20,6 +20,7 @@ export class Configure implements ConfigureView {
     modifiedDate: string | Date;
     estimateid: string;
     update: boolean; // used in app to indicate if this object is in update mode
+
 }
 
 

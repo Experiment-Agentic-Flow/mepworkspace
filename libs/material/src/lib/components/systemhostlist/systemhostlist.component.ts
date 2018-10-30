@@ -42,5 +42,17 @@ export class SystemhostlistComponent implements OnInit {
     this.configuredSystems.splice(i, 1);
     this.deleteSystemMaterial.emit(id);
   }
+
+  isValid = (systemName: string, id: string) => {
+    return this.isSystemNameValid(systemName, id);
+  }
+
+  isSystemNameValid(systemName: string, id: string) : boolean {
+    const selectedSystem = this.configuredSystems.find(p => p.systemName === systemName && p.id !== id );
+    if (selectedSystem !== undefined) {
+      return false;
+    }
+    return true;
+  }
 }
 
