@@ -33,7 +33,7 @@
     </div>
     <div style="text-align: right; padding-top: 20px">
         <span style="padding-right: 10px">
-          <dx-button text="Cancel" (onClick)="onCancel($event)" ></dx-button>
+          <dx-button text="Cancel" (onClick)="onCancel($event);$event.stopPropagation();" ></dx-button>
         </span>
         <dx-button type="default" text="Save" [useSubmitBehavior]="true"></dx-button>
       </div>

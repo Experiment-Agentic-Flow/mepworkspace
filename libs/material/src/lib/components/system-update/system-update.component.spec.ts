@@ -1,3 +1,6 @@
+import { Joint } from './../../models/joint.model';
+import { Material } from './../../models/material.model';
+import { MaterialJointView } from './../../models/materialjoint.model';
 import { Configure } from './../../models/configure.model';
 import { ColorselectorComponent } from './../colorselector/colorselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
@@ -9,17 +12,48 @@ import { RestSystemService } from '../../services/rest-system.service';
 import { DomSanitizer } from '@angular/platform-browser';
 
 class MockRestServiceStub {
-  Materials = jasmine.createSpy('Materials');
-  Joints = jasmine.createSpy('Joints');
-}
+  public Materials: Material[];
 
-class MockDomSanitizer {
-
+  constructor() {
+    this.Materials = new Array<Material>();
+    const item: Material = {
+      materialId: 0,
+      materialName: 'copper',
+      base64ImageMaterial: ''
+    };
+    this.Materials.push(item);
+  }
 }
 
 describe('SystemUpdateComponent', () => {
   let component: SystemUpdateComponent;
   let fixture: ComponentFixture<SystemUpdateComponent>;
+
+  const mockRestService = new MockRestServiceStub();
+
+  const mj : MaterialJointView = {
+    id: '',
+    materialId: 1,
+    materialName: 'putty',
+    base64ImageMaterial: '',
+    jointId: 1,
+    jointName: 'glue',
+    used: false
+  };
+  const mjList = new Array<MaterialJointView>();
+  mjList.push(mj);
+
+  let configuredSystem: Configure;
+  configuredSystem = {
+    id: '123',
+    systemName: 'water',
+    systemColor: 'blue',
+    materialJointList: mjList,
+    createdDate: null,
+    modifiedDate: null,
+    estimateid: '123',
+    update: true 
+  } 
 
   beforeEach(async(() => {
 
@@ -32,8 +66,11 @@ describe('SystemUpdateComponent', () => {
         CompletesystemmaterialComponent
        ],
        providers: [
-         {provide: RestSystemService, useClass: MockRestServiceStub},
-         {provide: DomSanitizer, useClass: MockDomSanitizer}
+         {provide: RestSystemService, useValue: mockRestService},
+         {provide: DomSanitizer, useValue: {
+           sanitize: () => 'safeString',
+           bypassSecurityTrustUrl: () => 'safeString'
+         }}
        ]
     }) 
     .compileComponents();
@@ -43,7 +80,6 @@ describe('SystemUpdateComponent', () => {
     fixture = TestBed.createComponent(SystemUpdateComponent);
     component = fixture.componentInstance;
     // handle inputs
-    const configuredSystem = new Configure();
     component.configuredSystem = configuredSystem;
     fixture.detectChanges();
   });
@@ -51,4 +87,57 @@ describe('SystemUpdateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should save on submit', () => {
+    let saved: Configure = configuredSystem;
+    component.saveChanges.subscribe( (data: Configure) => {
+      saved = data;
+    });
+    expect(saved.id).toEqual('123');
+  });
+
+  it('should emit on cancel', () => {
+    let cancelled = false;
+    component.cancelUpdate.subscribe( () => {
+      cancelled = true;
+    });
+    component.onCancel(null);
+    expect(cancelled).toBe(true);
+  });
+
+  it('should select material', () => {
+    const newMaterial : Material = {
+      materialId: 0,
+      materialName: 'copper',
+      base64ImageMaterial: ''
+    }
+    component.onMaterialSelected(newMaterial, 0);
+    fixture.detectChanges();
+    expect(component.configuredSystem.materialJointList[0].materialName).toEqual('copper');
+  });
+
+  it('should select joint', () => {
+    const newJoint : Joint = {
+      jointId: 3,
+      jointName: 'glue'
+    };
+    component.onJointSelected(newJoint, 0);
+    fixture.detectChanges();
+    expect(component.configuredSystem.materialJointList[0].jointName).toEqual('glue');
+  });
+
+  it('should change color', () => {
+    component.onColorChange('yellow');
+    fixture.detectChanges();
+    expect(component.configuredSystem.systemColor).toEqual('yellow');
+  });
+
+  it('should remove the material', () => {
+    const expected = 0;
+    component.onRemoveMaterialJointSelected(0);
+    fixture.detectChanges();
+    expect(component.configuredSystem.materialJointList.length).toEqual(expected);
+  });
+
+
 });
