@@ -38,6 +38,9 @@ export class TakeoffTicksheetComponent implements OnInit {
   //todo make more better
   addRowInit = false;
   addItemEvent = false;
+  isEditing = false;
+  drawMode = true;  //default to draw takeoff mode
+
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
 
   constructor(
@@ -106,7 +109,7 @@ export class TakeoffTicksheetComponent implements OnInit {
   addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
-    this.addItemEvent = true;
+    this.addItemEvent = this.isEditing = true;
   }
 
   startRun(data) {
@@ -124,12 +127,13 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   rowClicked(event) {
-    this.isGridClicked = true;
+    this.isGridClicked = this.isEditing = true;
     event.component.editRow(event.rowIndex);
   }
 
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
+    this.isEditing = false;
   }
 
   deleteRow(event, row) {
@@ -143,6 +147,7 @@ export class TakeoffTicksheetComponent implements OnInit {
 
   cancelEdit() {
     this.tickSheetDataGrid.instance.cancelEditData();
+    this.isEditing = false;
   }
 
   onRowUpdating(event) {
@@ -213,6 +218,7 @@ export class TakeoffTicksheetComponent implements OnInit {
       e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
 
     }
+
     if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
       e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
 
@@ -220,9 +226,11 @@ export class TakeoffTicksheetComponent implements OnInit {
         e.row.data.type = this.getItemTypeById(e.row.data.itemId);
 
       }
-
-
     }
+
+    // if(e.parentType === 'dataRow' && e.dataField === 'dirty') {
+    //   let isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+    // }
 
 
 
