@@ -1,3 +1,4 @@
+import { EstimatesFacade, Estimate } from '@hcworkspace/estimates';
 import { RestConfigureService } from './../../services/rest-configure.service';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemComponent } from './system.component';
@@ -7,11 +8,33 @@ import { Configure } from '../../models/configure.model';
 import { SystemhostlistComponent } from '../systemhostlist/systemhostlist.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { Observable, BehaviorSubject, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 
 class RouterStub {
   navigate(params) { }
+}
+
+class MockEstimateFacadeStub {
+  public selectedEstimates$: Observable<Estimate>;
+
+  constructor() {
+    const estimate : Estimate = {
+      id: '123',
+      name: 'foo',
+      createdDate: null,
+      modifiedDate: null,
+      isDeleted: false,
+      systemOfMeasurement: 'foo',
+      projectId: 'foo',
+      estimateid: '123',
+      estimatorName: 'ou',
+      dueDate: null,
+      deletedDate: null
+    }
+    const subj = new BehaviorSubject(estimate);
+    this.selectedEstimates$ = subj.asObservable();
+  }
 }
 
 describe('SystemComponent', () => {
@@ -19,9 +42,9 @@ describe('SystemComponent', () => {
   let fixture: ComponentFixture<SystemComponent>;
   const configuredSystems = new Array<Configure>();
   const mockConfigService = jasmine.createSpyObj('RestConfigureService', ['addConfigure', 'deleteConfigure']);
+  const mockEstimatesFacade = new MockEstimateFacadeStub();
 
   beforeEach(async(() => {
-
     mockConfigService.addConfigure.and.returnValue(of(
       {
         id: 'abc',
@@ -33,6 +56,8 @@ describe('SystemComponent', () => {
         estimateid: '5'
       }
     ));
+    
+
 
     mockConfigService.deleteConfigure.and.returnValue( of (true));
 
@@ -43,7 +68,8 @@ describe('SystemComponent', () => {
       ],
       providers: [
         { provide: Router, useClass: RouterStub },
-        { provide: RestConfigureService, useValue: mockConfigService }
+        { provide: RestConfigureService, useValue: mockConfigService },
+        {provide: EstimatesFacade, useValue: mockEstimatesFacade}
       ],
       declarations: [
         SystemComponent,
