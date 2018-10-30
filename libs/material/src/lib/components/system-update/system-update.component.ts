@@ -53,6 +53,7 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   onCancel(e) {
+    e.event.stopPropagation();
     this.configuredSystem = this.configuredSystemCopy;
     this.cancelUpdate.emit(null);
   }
