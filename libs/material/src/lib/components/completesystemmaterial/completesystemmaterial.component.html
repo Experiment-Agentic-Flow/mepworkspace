@@ -6,7 +6,7 @@
             </span>
         </label>
         <div id="name">
-            <dx-select-box [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'
+            <dx-select-box id=materialList [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'
                 (selectedItemChange)="onMaterialChanged($event)" [disabled]=used>
 
 
@@ -32,7 +32,7 @@
             </span>
         </label>
         <div id="name1">
-            <dx-select-box [items]="jointsList" [value]=selectedJoint displayExpr='jointName' valueExpr='jointId'
+            <dx-select-box id=jointlist [items]="jointsList" [value]=selectedJoint displayExpr='jointName' valueExpr='jointId'
                 (selectedItemChange)="onJointChanged($event)" [disabled]=used>
                 <dx-validator>
                     <dxi-validation-rule type="required" message="Joint is required"></dxi-validation-rule>
