@@ -1,5 +1,4 @@
-import { RestConfigureService } from './../../services/rest-configure.service';
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
 import { Joint } from '../../models/joint.model';
@@ -14,6 +13,7 @@ import { MaterialJointView } from '../../models/materialJoint.model';
   styleUrls: ['./systemhost.component.scss']
 })
 export class SystemhostComponent implements OnInit {
+  @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
 
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
   @Output() saveConfiguredSystem: EventEmitter<Configure> = new EventEmitter();
@@ -23,18 +23,10 @@ export class SystemhostComponent implements OnInit {
 
   material: Material[];
   joint: Joint[];
-  existingConfigures: Configure[];
-  constructor(private restSystemService: RestSystemService, private configureService: RestConfigureService) {
+  constructor(private restSystemService: RestSystemService) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.configuredSystem = new Configure();
-    this.existingConfigures = new Array<Configure>();
-    this.configureService.getConfigures().subscribe(loaded =>
-      { if (loaded){
-        this.existingConfigures = loaded;
-      }
-      });
-
   }
 
   ngOnInit() {
@@ -66,7 +58,6 @@ export class SystemhostComponent implements OnInit {
       this.configuredSystem.materialJointList.forEach(x => {
         x.base64ImageMaterial = this.restSystemService.Materials[x.materialId].base64ImageMaterial;
       })
-
     }
     else {
       this.configuredSystem.materialJointList = new Array<MaterialJointView>();
@@ -78,7 +69,6 @@ export class SystemhostComponent implements OnInit {
     this.configuredSystem.materialJointList[index].materialId = material.materialId;
     this.configuredSystem.materialJointList[index].materialName = material.materialName;
     this.configuredSystem.materialJointList[index].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
-
   }
 
   onJointSelected(joint: Joint, index) {
@@ -107,17 +97,10 @@ export class SystemhostComponent implements OnInit {
     this.configuredSystem.materialJointList.splice(index, 1);
   }
 
-  editSystemMaterial() {
-  }
-
   validateCallBackSystemNotTaken(e) {
-    e.isValid = true;
-        const selectedSystemIndex = this.existingConfigures.findIndex(p => p.systemName === e.value);
-        if ((selectedSystemIndex !== -1) && (e.value !== null)) {
-            e.isValid = false;
-        }
-        else e.isValid = true;
-    return e.isValid
+    const result = this.onBeforeSavingSystem(e.value, this.configuredSystem.id);
+    e.isValid = result;
+    return e.isValid;
   }
 
   onFormSubmit(e) {

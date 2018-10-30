@@ -100,4 +100,16 @@ export class SystemComponent implements OnInit {
   onUpdating(e: boolean){
     this.btnGoBack.disabled = e;
   }
+
+  isValid = (systemName: string, id: string) => {
+    return this.isSystemNameValid(systemName, id);
+  }
+
+  isSystemNameValid(systemName: string, id: string) : boolean {
+    const selectedSystem = this.configuredSystems.find(p => p.systemName === systemName && p.id !== id );
+    if (selectedSystem !== undefined) {
+      return false;
+    }
+    return true;
+  }  
 }
