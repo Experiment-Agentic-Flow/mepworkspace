@@ -15,16 +15,15 @@ export class SystemhostlistComponent implements OnInit {
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
   @Output() saveSystemMaterial: EventEmitter<Configure> = new EventEmitter();
-
+  selected: Configure;
   constructor() {  }
 
   ngOnInit() {
   }
 
   onItemSelected(e) {
-    e.event.stopPropagation();
-    const selected: Configure = e.itemData;
-    selected.update = true;
+    this.selected = e.itemData;
+    this.selected.update = true;
     this.isUpdating.emit(true);
   }
 
@@ -33,7 +32,7 @@ export class SystemhostlistComponent implements OnInit {
     this.saveSystemMaterial.emit(configured);
   }
 
-  onCancelChanged(event, i) {
+  onCancelChanged(id: string, i) {
     this.configuredSystems[i].update = false;
     this.isUpdating.emit(false);
   }

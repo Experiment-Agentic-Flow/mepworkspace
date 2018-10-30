@@ -4,7 +4,7 @@ import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { RestConfigureService } from '../../services/rest-configure.service';
 import { DxButtonComponent } from 'devextreme-angular';
-
+import { EstimatesFacade } from '@hcworkspace/estimates';
 @Component({
   selector: 'mep-system',
   templateUrl: './system.component.html',
@@ -20,14 +20,21 @@ export class SystemComponent implements OnInit {
 
   nextTakeOffBtnDisabled = true;
   newSystemAddVisible = false;
+  selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
   btnGoBackBtnDisabled: false;
-
-  constructor(private router: Router, private configureService: RestConfigureService, private toastService: ToastService) {
+ 
+  constructor(private router: Router, private configureService: RestConfigureService, private toastService: ToastService,
+              private estimateFacade: EstimatesFacade,) {
   }
 
   ngOnInit() {
     this.decsionNextTakeoffBtn();
+    this.selectedEstimates$.subscribe(estimate => {
+      if (estimate) {
+        this.selectedEstimateId = estimate.id;
+      }
+    });
   }
 
   private decsionNextTakeoffBtn() {
@@ -37,7 +44,7 @@ export class SystemComponent implements OnInit {
   onSaveSystemMaterial(system: Configure) {
     const configure : ConfigureView = {
       id: system.id,
-      estimateid:  "123",
+      estimateid: this.selectedEstimateId,
       systemName: system.systemName,
       systemColor: system.systemColor,
       materialJointList: system.materialJointList,
