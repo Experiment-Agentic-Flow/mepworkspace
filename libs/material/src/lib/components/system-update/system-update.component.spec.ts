@@ -101,7 +101,8 @@ describe('SystemUpdateComponent', () => {
     component.cancelUpdate.subscribe( () => {
       cancelled = true;
     });
-    component.onCancel(null);
+    const event = jasmine.createSpyObj('event', ['stopPropagation']);
+    component.onCancel({event: event});
     expect(cancelled).toBe(true);
   });
 
