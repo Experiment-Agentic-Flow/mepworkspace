@@ -1,3 +1,4 @@
+import { Observable } from 'rxjs/internal/Observable';
 import { Joint } from './../../models/joint.model';
 import { Material } from './../../models/material.model';
 import { MaterialJointView } from './../../models/materialjoint.model';
@@ -10,9 +11,11 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { CompletesystemmaterialComponent } from '../completesystemmaterial/completesystemmaterial.component';
 import { RestSystemService } from '../../services/rest-system.service';
 import { DomSanitizer } from '@angular/platform-browser';
+import { BehaviorSubject } from 'rxjs';
 
 class MockRestServiceStub {
   public Materials: Material[];
+
 
   constructor() {
     this.Materials = new Array<Material>();
@@ -23,6 +26,20 @@ class MockRestServiceStub {
     };
     this.Materials.push(item);
   }
+
+  getMaterials() : Observable<Material[]> {
+    const materialList = new Array<Material>();
+    const result = new BehaviorSubject(materialList);
+    return result.asObservable();
+  }
+
+  getJoints() : Observable<Joint[]> {
+    const jointist = new Array<Joint>();
+    const result = new BehaviorSubject(jointist);
+    return result.asObservable();
+  }
+
+
 }
 
 describe('SystemUpdateComponent', () => {
@@ -30,6 +47,8 @@ describe('SystemUpdateComponent', () => {
   let fixture: ComponentFixture<SystemUpdateComponent>;
 
   const mockRestService = new MockRestServiceStub();
+
+
 
   const mj : MaterialJointView = {
     id: '',
