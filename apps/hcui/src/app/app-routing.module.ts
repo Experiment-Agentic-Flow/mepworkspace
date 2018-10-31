@@ -9,6 +9,7 @@ import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { settingsRoutes } from '@hcworkspace/settings';
 import { ticksheetRoutes } from '@hcworkspace/ticksheet';
+import { materialRoutes } from '@hcworkspace/material';
 
 const appRoutes: Routes = [
     { path: '', component: CustomersComponent, canActivate: [AuthguardService] },
@@ -21,6 +22,7 @@ const appRoutes: Routes = [
     { path: 'ticksheet', children: ticksheetRoutes, canActivate: [AuthguardService] },
     { path: 'drawings', children: drawingRoutes, canActivate: [AuthguardService] },
     { path: 'settings', children: settingsRoutes, canActivate: [AuthguardService] },
+    { path: 'material', children: materialRoutes, canActivate: [AuthguardService] },
   ];
 
   @NgModule({
