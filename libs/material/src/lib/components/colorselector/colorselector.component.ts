@@ -27,7 +27,7 @@ export class ColorselectorComponent implements OnInit {
   ngOnInit() {
   }
 
-  showPalette(event) {
+  showPalette() {
     this.isPopupVisible = true;
   }
 
