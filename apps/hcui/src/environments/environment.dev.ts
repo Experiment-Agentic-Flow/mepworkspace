@@ -23,7 +23,7 @@ logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   drawingsURI: 'https://dev-portal.mepdevelopment.com',
-// from entitlements and used to fetch license
+  // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D',
   defaultLandingPage: 'estimates'
 };
