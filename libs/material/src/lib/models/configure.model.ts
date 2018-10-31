@@ -1,4 +1,4 @@
-import { MaterialJointView } from "./materialJoint.model";
+import { MaterialJointView } from "./materialjoint.model";
 
 export interface ConfigureView
 {
