@@ -79,11 +79,19 @@ export class CustomerEffects {
       }
     }
   );
+
+  @Effect()
+  customerClaim$ = this.actions$
+  // listen for the customer selected action
+  .ofType(CustomerActionTypes.CustomerSelected)
+  .pipe(
+    map ( (action: CustomerSelected) => action.customerId  ),
+    switchMap( customerId =>  this.restlicenseService.getEntitlements(customerId))).subscribe( () => {
+    });
          
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<CustomerState>,
-    private restlicenseService: RestLicenseService, 
-    private toastService: ToastService
+    private restlicenseService: RestLicenseService
   ) {}
 }
