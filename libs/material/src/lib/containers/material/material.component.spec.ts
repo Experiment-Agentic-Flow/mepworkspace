@@ -9,7 +9,7 @@ import { MaterialComponent } from './material.component';
 import { SystemComponent } from '../../components/system/system.component';
 import { of } from 'rxjs';
 import { SystemMaterialView } from '../../models/systemmaterial.model';
-import { MaterialJointView } from '../../models/materialJoint.model';
+import { MaterialJointView } from '../../models/materialjoint.model';
 
 
 describe('MaterialComponent', () => {
