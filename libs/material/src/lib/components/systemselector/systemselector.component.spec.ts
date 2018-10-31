@@ -6,7 +6,7 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
 import { RestSystemService } from '../../services/rest-system.service';
-import { MaterialJointView } from '../../models/materialJoint.model';
+import { MaterialJointView } from '../../models/materialjoint.model';
 
  class MockRestServiceStub {
   public SystemMaterialList: SystemMaterialView[];

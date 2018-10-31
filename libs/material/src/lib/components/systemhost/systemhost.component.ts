@@ -5,7 +5,7 @@ import { Joint } from '../../models/joint.model';
 import { Material } from '../../models/material.model';
 import { confirm } from 'devextreme/ui/dialog';
 import { Configure } from '../../models/configure.model';
-import { MaterialJointView } from '../../models/materialJoint.model';
+import { MaterialJointView } from '../../models/materialjoint.model';
 
 @Component({
   selector: 'mep-systemhost',
