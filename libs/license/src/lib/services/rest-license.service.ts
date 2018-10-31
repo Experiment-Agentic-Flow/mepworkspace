@@ -12,6 +12,7 @@ import { LicenseConfig } from '../config/models/LicenseConfig';
 
 @Injectable()
 export class RestLicenseService {
+
   
 public honeycombsku: string;
 public defaultLandingPage: string;
@@ -70,6 +71,13 @@ public defaultLandingPage: string;
         return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/remove', data).pipe(
           catchError(this.handleError('getLicense', null))
         );
+  }
+
+  addCustomerClaim(customerId: string): Observable<any> {
+    console.log('adding a customer claim');
+    return this.httpClient.post<any>(this.env.authenicationURI + '/customer/' + customerId, null).pipe(
+      catchError(this.handleError('addCustomerClaim', null))
+    );
   }
 
   /**
