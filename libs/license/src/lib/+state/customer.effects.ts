@@ -86,7 +86,7 @@ export class CustomerEffects {
   .ofType(CustomerActionTypes.CustomerSelected)
   .pipe(
     map ( (action: CustomerSelected) => action.customerId  ),
-    switchMap( customerId =>  this.restlicenseService.getEntitlements(customerId))).subscribe( () => {
+    switchMap( customerId =>  this.restlicenseService.addCustomerClaim(customerId))).subscribe( () => {
     });
          
   constructor(
