@@ -14,6 +14,5 @@ export const environment = {
   defaultLandingPage: 'estimates',
   takeoffURI: 'takeoffuri-goes-here',
   toolsURI: 'toolsuri-goes-here',
-  settingsURI: 'settingsuri-goes-here',
-  drawingsURI: 'drawings-uri-goes-here'
+  settingsURI: 'settingsuri-goes-here'
 };

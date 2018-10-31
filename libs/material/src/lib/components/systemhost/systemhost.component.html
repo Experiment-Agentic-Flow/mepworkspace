@@ -1,0 +1,56 @@
+<form (submit)="onFormSubmit($event)" > 
+    <div class="systemHostDiv">
+        <div *ngIf="!systemSelected">
+            <div class="row">
+                <div class="col-6">
+                    <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="systemSelected">
+            <div class="row" style="padding-bottom: 10px">
+                <div class="col-1" style="text-align: right">
+                    <mep-colorselector [systemColor]="configuredSystem.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+                </div>
+                <div class="col-5">
+                    <dx-text-box [(value)]="configuredSystem.systemName">
+                        <dx-validator>
+                            <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+                            <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
+                            message="This System in use.  Select a unique System.">
+                        </dxi-validation-rule>
+                        </dx-validator>
+                    </dx-text-box>
+                </div>
+            </div>
+            <div *ngFor="let item of configuredSystem.materialJointList; let i = index">
+                <div style="padding-left: 60px">
+                    <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId
+                        [jointsList]="joint" [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)"
+                        (jointSelected)="onJointSelected($event, i)" (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
+                    </mep-completesystemmaterial>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="systemSelected" style="padding-top: 10px; padding-left: 60px">
+            <div>
+                <div>
+                    <dx-button id="btnAddMateialNew" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
+                </div>
+                <div *ngIf="systemSelected" style="padding-top: 10px">
+                    <dx-button id="btnRemoveSystemNew" icon="assets/images/delete_icon.png" text="Remove this system"
+                        (onClick)="removeSystemMaterial()"></dx-button>
+
+                </div>
+                <div style="text-align: right; padding-right: 10px; padding-top: 10px">
+                    <span style="padding-right: 10px">
+                        <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
+                    </span>
+                    <dx-button type="default" class=".btnSave" text="Save" [useSubmitBehavior]="true"></dx-button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <dx-validation-summary id="summary"></dx-validation-summary>
+</form>
