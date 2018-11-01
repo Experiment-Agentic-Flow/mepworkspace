@@ -14,7 +14,8 @@ export enum CustomerActionTypes {
   SaveCustomer = '[Customer] Save Customer',
   SaveCustomerError = '[Customer] Save Customer Error',
   CustomerSaved = '[Customer] Customer Saved',
-  CustomerSavedError = '[Customer] Customer Saved Error'
+  CustomerSavedError = '[Customer] Customer Saved Error',
+  CustomerClaimAdded = '[Customer] Customer Claim Added'
 }
 
 export class LoadCustomer implements Action {
@@ -72,6 +73,10 @@ export class CreateUserCustomerError implements Action {
 export class UserCustomerCreated implements Action {
   readonly type = CustomerActionTypes.UserCustomerCreated;
   //constructor(public payload: User) {}
+}
+
+export class CustomerClaimAdded implements Action {
+  readonly type = CustomerActionTypes.CustomerClaimAdded;
 }
 export class UserCustomerCreatedError implements Action {
   readonly type = CustomerActionTypes.UserCustomerCreatedError;
