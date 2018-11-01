@@ -15,7 +15,7 @@ import { BehaviorSubject } from 'rxjs';
 
 class MockRestServiceStub {
   public Materials: Material[];
-
+  public isHovering: boolean;
 
   constructor() {
     this.Materials = new Array<Material>();
@@ -25,6 +25,7 @@ class MockRestServiceStub {
       base64ImageMaterial: ''
     };
     this.Materials.push(item);
+    this.isHovering = false;
   }
 
   getMaterials() : Observable<Material[]> {
@@ -116,12 +117,15 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should emit on cancel', () => {
+   
     let cancelled = false;
     component.cancelUpdate.subscribe( () => {
       cancelled = true;
     });
     const event = jasmine.createSpyObj('event', ['stopPropagation']);
     component.onCancel({event: event});
+    fixture.detectChanges();
+    expect(component.isHovering === false);
     expect(cancelled).toBe(true);
   });
 
