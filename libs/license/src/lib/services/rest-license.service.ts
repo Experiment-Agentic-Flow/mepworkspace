@@ -74,8 +74,7 @@ public defaultLandingPage: string;
   }
 
   addCustomerClaim(customerId: string): Observable<any> {
-    console.log('adding a customer claim');
-    return this.httpClient.post<any>(this.env.authenicationURI + '/customer/' + customerId, null).pipe(
+    return this.httpClient.post<any>(this.env.authenicationURI + '/authentication/customer/' + customerId, null).pipe(
       catchError(this.handleError('addCustomerClaim', null))
     );
   }
