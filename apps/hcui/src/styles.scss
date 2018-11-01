@@ -1,23 +1,98 @@
-/* You can add global styles to this file, and also import other style files */
+@import './styles/variables';
+
+
+
+
 html, body {
-  background-color: #F3F3F7;
+  color: $trimble_gray;
+  background-color: $honey_bg;
+  font-family: $primary-font;
+  font-size: $font-size-regular;
 }
 
+input{
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
 /* DEV EXTREME OVERRIDES*/
+
+.dx-overlay-wrapper{
+  color: $trimble_gray;
+  font-size: $font-size-xsmall;
+}
+
+.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+.dx-list-item, .dx-list .dx-empty-message{
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+
+.dx-field-item-label-text{
+  font-family: $primary-font;
+  font-size: $font-size-xsmall;
+  color: $gray_6;
+}
+
+.dx-button {
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+  font-weight: $font-weight-bold;
+  color: $trimble_gray;
+  border-radius: 2px;
+  height: 40px;
+}
+
+// .dx-widget {
+//   font-family: $primary-font;
+//   font-size: $font-size-small;
+//   color: $trimble_gray;
+// }
+
+.dx-widget input, .dx-widget textarea{
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $gray_6;
+}
+
+.dx-widget input::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
+  color: $gray_3;
+  opacity: 1; /* Firefox */
+}
+
+.dx-invalid.dx-texteditor {
+  border-width: 1px 1px 2px 1px;
+  border-top-color: #ddd;
+  border-right-color: #ddd;
+  border-left-color: #ddd;
+  border-bottom-color: $red_dark;
+}
+
+.dx-datagrid{
+  color: $trimble_gray;
+}
+
 .dx-menu-item {
-  color: #ffffff;
+  color: $white;
 }
 
 .dx-overlay-wrapper {
   z-index:10011!important;
 }
 
-.dx-state-focused {
-  border-width: 1px 1px 4px 1px;
+.dx-texteditor.dx-state-focused {
+  border-width: 1px 1px 2px 1px;
   border-top-color: #ddd;
   border-right-color: #ddd;
   border-left-color: #ddd;
-  border-bottom-color: #197CB6;
+  border-bottom-color: $blue_light;
 
 }
 
@@ -26,25 +101,73 @@ html, body {
   font-weight: 600;
 }
 
-.dx-field-item-label-text{
-  color: #838383;
-}
-
 .dx-datagrid-headers .dx-header-row {
-  background-color: #F9F9FB;
+  background-color: $gray_half;
 }
 
+.dx-dropdowneditor-button {
+  background-color: $white !important;
+}
+
+
+.dx-button-normal {
+  background-color: $gray_1;
+  color: $trimble_gray;
+}
+.dx-button-normal:hover:enabled {
+  background-color: $gray_2;
+}
+.dx-button-normal:disabled {
+  opacity: 0.5;
+}
+
+
+.dx-button-default {
+  background-color: $blue_light;
+  color: $white;
+}
+.dx-button-default:hover:enabled {
+  background-color: $blue;
+}
+
+.dx-button-default:disabled {
+  opacity: 0.5;
+}
 
 /* BOOTSTRAP OVERRIDES */
 
 .btn-default {
-  background-color: #e2e2e7;
-  color: #000000;
+  background-color: $gray_1;
+  color: $trimble_gray;
+}
+.btn-default:hover:enabled {
+  background-color: $gray_2;
+}
+.btn-default:disabled {
+  opacity: 0.5;
+}
+
+.nav{
+  background-color: $trimble_blue_mid;
+  color: $white;
+}
+
+.btn-primary{
+  background-color: $blue_light;
+  color: $white;
+}
+.btn-primary:hover:enabled{
+  background-color: $blue;
+}
+.btn-primary:disabled{
+  opacity: 0.5;
 }
 
 
-
-
+.h4, h4{
+  font-size: $font-size-large;
+  font-weight: $font-weight-bold;
+}
 
 /* CUSTOM */
 
