@@ -21,7 +21,7 @@ export class SystemUpdateComponent implements OnInit {
   @Output() saveChanges: EventEmitter<Configure> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
-
+  isHovering: boolean;
   material: Material[];
   joint: Joint[];
   systemUsed = false;
@@ -30,6 +30,7 @@ export class SystemUpdateComponent implements OnInit {
   constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
+    this.isHovering = false;
 
   }
 
@@ -39,7 +40,7 @@ export class SystemUpdateComponent implements OnInit {
       this.material = this.restSystemService.Materials;
     }
     else {
-      this.restSystemService.getMaterials( ).subscribe( data => {
+      this.restSystemService.getMaterials().subscribe(data => {
         this.material = data;
       });
     }
@@ -47,12 +48,11 @@ export class SystemUpdateComponent implements OnInit {
       this.joint = this.restSystemService.Joints;
     }
     else {
-      this.restSystemService.getJoints().subscribe( data => {
+      this.restSystemService.getJoints().subscribe(data => {
         this.joint = data;
       })
     }
-    
-    
+
     this.determineSystemUsed();
     // deep copy
     this.configuredSystemCopy = JSON.parse(JSON.stringify(this.configuredSystem));
@@ -72,6 +72,7 @@ export class SystemUpdateComponent implements OnInit {
 
   onCancel(e) {
     e.event.stopPropagation();
+    this.isHovering = false;
     this.configuredSystem = this.configuredSystemCopy;
     this.cancelUpdate.emit(null);
   }
