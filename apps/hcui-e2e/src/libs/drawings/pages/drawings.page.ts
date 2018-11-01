@@ -1,39 +1,59 @@
 import{browser, by, element, ElementFinder, promise} from 'protractor';
 import { forEach } from '@angular/router/src/utils/collection';
+import { BrowserWaitHelperUtil } from '../utils/browser-wait-helper.util';
+import { WSAETIMEDOUT } from 'constants';
+const path = require('path');
 
 export class DrawingsPage{
     dataTable = browser.element(by.xpath('//*[@id="gridContainer"]/div/div[5]/div/table/tbody'));
     columns = this.dataTable.all(by.tagName("td"));
     presentationDataTable: ElementFinder = browser.element(by.css('#gridContainer > div > div.dx-datagrid-rowsview.dx-datagrid-nowrap > div > table > tbody'));
-    rows = this.presentationDataTable.all(by.tagName("tr")); 
-    //firstRow =  this.presentationDataTable.all(by.tagName("tr")).first();
-    //firstRowValues = this.firstRow.all(by.tagName("td"));
-    firstRow = this.rows.all(by.xpath('./aria-rowindex=1'));
-    //visibleRows = this.getVisibleRows();
-    rowValues = this.presentationDataTable.all(by.tagName("tr")).all(by.tagName("td"));
-    browseFilesButton = browser.element(by.css('body > div > mep-root > div.h-100 > mep-drawing > mep-file-upload > dx-file-uploader > div > div > div > div.dx-fileuploader-input-wrapper > div.dx-fileuploader-button.dx-button.dx-button-normal.dx-widget.dx-button-has-text'));
+    rows = this.presentationDataTable.all(by.tagName("tr"));
     pageHeader = browser.element(by.className('dx-fileuploader-input-container'));
-    uploadedFileDetails = browser.element(by.css('body > div > mep-root > div.h-100 > mep-drawing > mep-file-upload > dx-file-uploader > div > div > div > div.dx-fileuploader-files-container > div > div.dx-fileuploader-file'));
-
+    uploadedFileDetails = browser.element(by.css('body > div > mep-root > div.h-100 > mep-drawing > mep-file-upload > dx-file-uploader > div > div > div > div.dx-fileuploader-files-container'));
+    
+                
     getDrawingPageUrl() : any {
         return browser.getCurrentUrl();
     }
 
-    clickBrowseFiles(): any {
-        this.browseFilesButton.click();
+    uploadSingleFile(fileName) : any {
+        const pathToDrawings = '../../../../test-data/pdf-drawings/';
+        const fileToUpload = pathToDrawings + fileName;
+        const absolutePath = path.resolve(__dirname, fileToUpload);
+        element(by.css('input[type="file"]')).sendKeys(absolutePath);
+
+        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
+        const timeout = 120000;
+        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.rows.first(),timeout);
     }
 
-    getFileDetails() : any {
-        return this.uploadedFileDetails.getText();
+    uploadMultipleFiles(fileName1, fileName2): any {
+        this.uploadSingleFile(fileName1);
+
+        browser.sleep(2000);
+
+        const pathToDrawings = '../../../../test-data/pdf-drawings/';
+        const fileToUpload = pathToDrawings + fileName2;
+        const absolutePath = path.resolve(__dirname, fileToUpload);
+        element(by.css('input[type="file"]')).sendKeys(absolutePath);
+
+        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
+        const timeout = 250000;  
+        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.presentationDataTable.all(by.tagName('tr')).filter(elementFinder => elementFinder.isDisplayed()).last(),timeout);     
     }
 
-    getRowValues() : any {
-        this.presentationDataTable.all(by.tagName("tr")).each((row)=>{
-           let rowValues = row.all(by.tagName("td"));
-           return rowValues;
-        });
-    }   
-    
+    async getCurrentDate() {
+        const dateFormat = require('dateformat');
+        const now = new Date();
+        const currentDate = dateFormat(now, "yyyy/mm/dd"); 
+        return currentDate;
+    }
+
+    async getFileDetails() {
+        return await this.uploadedFileDetails.getText();
+    }
+
     async getVisibleRowsCount() {
         return await this.presentationDataTable.all(by.tagName('tr')).filter(elementFinder => elementFinder.isDisplayed()).count();
     }
@@ -56,11 +76,6 @@ export class DrawingsPage{
         return rows;
     }
 
-    getCellValues1(): any {
-        for(let row in this.rows){
-
-        }
-    }
 
 }
 
