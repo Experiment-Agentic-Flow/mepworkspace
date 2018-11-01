@@ -45,7 +45,8 @@
   <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
     <div [ngStyle]="{'background-color': configuredSystem.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
     <div style="float: left; padding-left: 20px; font-weight: bold"> {{configuredSystem.systemName}} </div>
-    <img src="assets/images/PencilEdit.png" style="float: right; padding-right: 20px;" [hidden]="!isHovering">
+   <p [hidden]="!isHovering" style="float: right; padding-right: 20px;"><img src="assets/images/pencil_icon.svg">&nbsp;&nbsp;Edit
+   </p>
     <div style="clear: both"></div>
     <div style="padding-top: 20px; padding-left: 50px" class="text-left">
       <div *ngFor="let mj of configuredSystem.materialJointList">
