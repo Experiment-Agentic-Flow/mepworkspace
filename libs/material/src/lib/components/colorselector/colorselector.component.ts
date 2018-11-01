@@ -21,6 +21,8 @@ export class ColorselectorComponent implements OnInit {
     this.colors.push('orange');
     this.colors.push('gray');
     this.colors.push('lime');
+    this.colors.push('pink');
+    this.colors.push('yellow');
   }
 
 
