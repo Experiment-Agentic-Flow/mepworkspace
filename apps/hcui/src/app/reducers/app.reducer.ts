@@ -15,7 +15,12 @@ export const reducers: ActionReducerMap<AppState> = {
     router: fromRouter.routerReducer,
 };
 
-  
+// Ngrx Store Resets after browser refresh, How to make the application preserve the state?
+// https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
+// https://stackoverflow.com/questions/47581804/angular-ngrx-store-localstorage-dont-stored-data-after-reload
+// a middleware which should achieve what we are wanting:
+// https://github.com/btroncone/ngrx-store-localstorage
+// usage npm install ngrx-store-localstorage --save 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return localStorageSync(
      {keys: ['auth'],
@@ -24,6 +29,4 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 }
 
 // export const metaReducers: MetaReducer<AppState>[] = [localStorageSyncReducer];
-
-
 export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];

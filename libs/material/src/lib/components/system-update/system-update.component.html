@@ -1,0 +1,57 @@
+<form (submit)="onFormSubmit($event)">
+  <div *ngIf="isUpdate; else isStatic">
+    <div class="row">
+      <div class="col-1">
+        <mep-colorselector [systemColor]="configuredSystem.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+      </div>
+      <div class="col-6">
+        <dx-text-box [(value)]="configuredSystem.systemName" [readOnly]="systemUsed">
+          <dx-validator>
+            <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+            <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken" message="This System in use.  Enter a unique System.">
+            </dxi-validation-rule>
+          </dx-validator>
+        </dx-text-box>
+      </div>
+    </div>
+
+    <div style="padding-top: 20px" *ngFor="let item of  configuredSystem.materialJointList; let i = index">
+      <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId [jointsList]="joint"
+        [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
+        [used]=item.used (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
+      </mep-completesystemmaterial>
+    </div>
+
+    <div style="padding-top: 10px">
+      <div>
+        <dx-button id="btnAddMateial" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
+      </div>
+      <dx-button id="btnRemoveSystem" icon="assets/images/delete_icon.png" text="Remove this system" (onClick)="removeSystemMaterial()"
+        [disabled]="systemUsed"></dx-button>
+    </div>
+    <div style="text-align: right; padding-top: 20px">
+      <span style="padding-right: 10px">
+        <dx-button text="Cancel" (onClick)="onCancel($event)"></dx-button>
+      </span>
+      <dx-button type="default" text="Save" [useSubmitBehavior]="true"></dx-button>
+    </div>
+
+    <dx-validation-summary id="summary"></dx-validation-summary>
+  </div>
+</form>
+
+<ng-template #isStatic>
+  <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
+    <div [ngStyle]="{'background-color': configuredSystem.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
+    <div style="float: left; padding-left: 20px; font-weight: bold"> {{configuredSystem.systemName}} </div>
+   <p [hidden]="!isHovering" style="float: right; padding-right: 20px;"><img src="assets/images/pencil_icon.svg">&nbsp;&nbsp;Edit
+   </p>
+    <div style="clear: both"></div>
+    <div style="padding-top: 20px; padding-left: 50px" class="text-left">
+      <div *ngFor="let mj of configuredSystem.materialJointList">
+        <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail">{{mj.materialName}}
+        ({{mj.jointName}} )
+      </div>
+    </div>
+  </div>
+</ng-template>
