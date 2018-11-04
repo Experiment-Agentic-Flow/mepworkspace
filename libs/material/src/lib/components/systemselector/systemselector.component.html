@@ -1,0 +1,12 @@
+<ng-select [items]="systems" [addTag]="addTag" placeholder="Select or type a system" bindLabel="name" bindValue="id"
+   (search)="onSearch($event)" (change)="onChange($event)">
+  <ng-template ng-option-tmp let-item="item">
+
+    {{item.name}}
+    <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
+  </ng-template>
+
+  <ng-template ng-tag-tmp let-search="searchTerm">
+    Create new system: {{search}}
+  </ng-template>
+</ng-select>
