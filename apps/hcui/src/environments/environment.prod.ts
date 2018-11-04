@@ -15,5 +15,5 @@ export const environment = {
   takeoffURI: 'takeoffuri-goes-here',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
-  drawingsURI: 'drawings-uri-goes-here'
+  drawingsURI: 'drawinguri-goes-here'
 };
