@@ -1,4 +1,4 @@
-import { NgModule, ModuleWithProviders } from '@angular/core'
+import { NgModule, ModuleWithProviders, Injector } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
@@ -8,14 +8,19 @@ import { HttpClientModule } from '@angular/common/http';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { DevExtremeModule } from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
-import { UploadComponent } from './components/upload/upload.component';
-
-
+import { FileUploadComponent } from './components/file-upload/file-upload.component';
+import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { initialState as drawingsInitialState, drawingsReducer } from './+state/drawings.reducer';
+import { DrawingsEffects } from './+state/drawings.effects';
+import { DrawingsFacade } from './+state/drawings.facade';
+import { DrawingsConfig } from './config/drawings.config';
+import { DrawingsService } from './services/drawings.service';
 
 export const drawingRoutes: Route[] = [
-  {path: '', component: DrawingComponent, canActivate: [AuthguardService]},  
+  { path: '', component: DrawingComponent, canActivate: [AuthguardService] },
 ];
-
 
 @NgModule({
   imports: [
@@ -25,10 +30,22 @@ export const drawingRoutes: Route[] = [
     HttpClientModule,
     AngularFontAwesomeModule,
     DevExtremeModule,
-    ToastModule
-  ],
-  //providers:   
-  declarations: [DrawingComponent, UploadComponent]
-})
+    ToastModule,
+    StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
+    EffectsModule.forFeature([DrawingsEffects])
+  ], 
+  providers : [
+    DrawingsFacade,
+    DrawingsService
+  ],  
+  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent]
 
-export class DrawingsModule {}
+})
+export class DrawingsModule {
+  static forRoot(config: DrawingsConfig): ModuleWithProviders {
+    return {
+      ngModule: DrawingsModule,
+      providers: [{ provide: DrawingsConfig, useValue: config }]
+    };
+  }
+}

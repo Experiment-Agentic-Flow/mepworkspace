@@ -20,6 +20,7 @@ export const environment = {
   defaultLandingPage: 'estimates',
   takeoffURI: 'takeoffuri-goes-here',
   toolsURI: 'toolsuri-goes-here',
-  settingsURI: 'settingsuri-goes-here'
+  settingsURI: 'settingsuri-goes-here',
+  drawingsURI: 'https://stg-portal.mepdevelopment.com',
 };
 

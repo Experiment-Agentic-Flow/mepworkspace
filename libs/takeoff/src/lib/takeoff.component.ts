@@ -31,6 +31,7 @@ export class TakeoffComponent implements OnInit {
   contextInfo = null;
   hoverInfo = null;
   notificationMessage = null;
+  svgObjects = null;
 
   styles = null;
   systems = null;
@@ -101,6 +102,7 @@ export class TakeoffComponent implements OnInit {
     this.systems = this.settingsService.getDefaultSystems();
     this.scales = this.settingsService.getDefaultDrawingScales();
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
+    this.svgObjects = this.takeoffService.getMockSVGObjects(this.activeDrawing.id);
   }
 
   toggleTicksheet() {
@@ -110,7 +112,10 @@ export class TakeoffComponent implements OnInit {
   onToolSelected(command: CanvasCommand) {
     this.activeToolId = command.id;
     this.setActiveCommand(command, 'run started');
-    // this.activeCommand = command;
+  }
+
+  svgObjectsEvent(command: CanvasCommand) {
+    this.setActiveCommand(command, 'svg object extracted');
   }
 
   selectDrawingById(drawingId) {
@@ -126,6 +131,7 @@ export class TakeoffComponent implements OnInit {
     this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
       this.activeDrawing.id
     );
+    this.svgObjects = this.takeoffService.getMockSVGObjects(this.activeDrawing.id);
   }
 
   // canvas component Output() event handlers

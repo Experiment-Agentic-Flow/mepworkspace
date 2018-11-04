@@ -1,5 +1,11 @@
+<mep-file-upload
+    [uploadUrl]="uploadUrl"
+    [httpHeaders]="headers$ | async"
+    (uploaded)="fileUploadComplete($event)"
+    (uploadError)="fileUploadError($event)">
+</mep-file-upload>
+
 <p>
-  drawing works!
+  <mep-drawings-list [drawings]="drawings$ | async"></mep-drawings-list>
 </p>
-<mep-upload></mep-upload>
-<router-outlet></router-outlet>
+

@@ -29,6 +29,15 @@
         </div>
       </div>
 
+      <!-- <div class="card shadow" style="position: fixed;top: 180px;left: 60px;z-index: 10001;">
+        <div class="card-body" style="padding: .25rem;">
+          <mep-svg-objects
+            [svgObjects]="svgObjects"
+            (svgObjectsEvent)="svgObjectsEvent($event)">
+          </mep-svg-objects>
+        </div>
+      </div> -->
+
       <div class="card shadow" style="position: fixed;top: 180px;left: 10px;z-index: 10001;">
         <div class="card-body" style="padding: .25rem;">
           <mep-toolbar
@@ -71,8 +80,8 @@
         </div>
       </div>
 
-      <div *ngIf="showTicksheet" style="position: fixed; top: 40px;right: 450px;z-index: 10001;">
-        <button class="btn btn-default shadow" style="background-color:#fff;" (click)="toggleTicksheet()">
+      <div *ngIf="showTicksheet" style="position: fixed; top: 35px;right: 450px;z-index: 10001;">
+        <button class="btn btn-default shadow" style="background-color:#fff; width:15px; padding:0; height:50px;" (click)="toggleTicksheet()">
           <i class="fas fa-caret-right"></i>
         </button>
       </div>
@@ -87,6 +96,11 @@
         </button>
       </div>
 
+      <div style="position: fixed; bottom:0; right:0; width: 450px;z-index:10001;background-color:#fff;">
+          <div class="col text-center">
+              <mep-ticksheet-totals></mep-ticksheet-totals>
+          </div>
+        </div>
 
       <mep-canvas
         [canvasCommand]="activeCommand"
