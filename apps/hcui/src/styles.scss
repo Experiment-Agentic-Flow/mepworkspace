@@ -50,12 +50,6 @@ input{
   height: 40px;
 }
 
-// .dx-widget {
-//   font-family: $primary-font;
-//   font-size: $font-size-small;
-//   color: $trimble_gray;
-// }
-
 .dx-widget input, .dx-widget textarea{
   font-family: $primary-font;
   font-size: $font-size-small;
@@ -65,6 +59,17 @@ input{
 .dx-widget input::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
   color: $gray_3;
   opacity: 1; /* Firefox */
+}
+
+.dx-widget {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+.dx-placeholder {  //wjhy have one placeholder css when you can have 2 placeholder css
+  color: $gray_3;
+  font-style: $font-style-italic;
 }
 
 .dx-invalid.dx-texteditor {
@@ -114,6 +119,9 @@ input{
   background-color: $gray_1;
   color: $trimble_gray;
 }
+.dx-button-normal.dx-state-hover {
+  background-color: $gray_2;
+}
 .dx-button-normal:hover:enabled {
   background-color: $gray_2;
 }
@@ -125,6 +133,9 @@ input{
 .dx-button-default {
   background-color: $blue_light;
   color: $white;
+}
+.dx-button-default.dx-state-hover {
+  background-color: $blue;
 }
 .dx-button-default:hover:enabled {
   background-color: $blue;
@@ -225,6 +236,10 @@ input{
 .fab-dark-grey {
   background-color: #363545;
   color:#ffffff;
+}
+
+.total-text {
+  color: $green_light;
 }
 
 
