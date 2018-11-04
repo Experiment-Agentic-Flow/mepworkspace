@@ -1,0 +1,95 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { DrawingListComponent } from './drawing-list.component';
+import { Input, Component, Directive } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { By } from '@angular/platform-browser';
+import { DrawingListViewModel } from './drawing-list.model';
+
+describe('DrawingListComponent', () => {
+
+  @Component({
+    // tslint:disable-next-line:component-selector
+    selector: 'dx-data-grid',
+    template: ''
+  })
+  class DxGridStubComponent {
+    @Input() dataSource: any;
+    @Input() showBorders: boolean;
+    @Input() hoverStateEnabled: boolean;
+  }
+
+  @Component({
+    // tslint:disable-next-line:component-selector
+    selector: 'dxi-column',
+    template: ''
+  })
+  class DxGridColumnStubComponent {
+    @Input() dataField: any;
+    @Input() cellTemplate: any;
+    @Input() allowEditing: any;
+    @Input() allowSorting: any;
+    @Input() caption: any;
+  }
+
+  @Component({
+    // tslint:disable-next-line:component-selector
+    selector: 'dxo-editing',
+    template: ''
+  })
+  class DxGridEditStubComponent {
+    @Input() mode: any;
+    @Input() allowUpdating: any;
+    @Input() useIcons: any;
+    @Input() form: any;
+  }
+
+  @Directive({
+    // tslint:disable-next-line:directive-selector
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
+  let fixture: ComponentFixture<DrawingListComponent>;
+  let subject: DrawingListComponent;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule, CommonModule],
+      declarations: [
+        DrawingListComponent,
+        DxGridStubComponent,
+        DxGridColumnStubComponent,
+        DxGridEditStubComponent,
+        DxTemplateStubDirective
+      ]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(DrawingListComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(subject).toBeTruthy();
+  });
+
+  it('should bind the grid data source to a list of drawing view models when the drawings input property is set', () => {
+    // Arrange
+    const dxGridStub = fixture.debugElement
+      .queryAll(By.directive(DxGridStubComponent))
+      .map(e => e.injector.get(DxGridStubComponent))[0];
+
+    // Act
+    subject.drawings = <any>[{}]
+    fixture.detectChanges();
+    
+    // Assert
+    expect(dxGridStub.dataSource).toBeDefined();
+    expect(dxGridStub.dataSource[0]).toEqual(jasmine.any(DrawingListViewModel));
+  });
+});

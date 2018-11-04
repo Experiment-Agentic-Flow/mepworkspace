@@ -1,0 +1,15 @@
+::ng-deep #gridContainer {
+    height: 100%;
+}
+::ng-deep .img.dx-template-wrapper {
+    text-align: center;
+}
+::ng-deep .dx-row td img.preview {
+    background-size: 95%;
+}
+::ng-deep .dx-row td {
+    vertical-align: middle !important;
+}
+::ng-deep #gridContainer img[src=''] {
+    visibility: hidden;
+}

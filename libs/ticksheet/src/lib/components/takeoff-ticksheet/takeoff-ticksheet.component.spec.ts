@@ -49,11 +49,26 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set isGridClicked on click event', () => {
+  it('should set isGridClicked true on click event on grid', () => {
     const event = new Event('click', { bubbles: true });
     inputEl.dispatchEvent(event);
     fixture.detectChanges();
     expect(component.isGridClicked).toBeTruthy();
+  });
+
+  it('should set isGridClicked false on click event outside of grid', () => {
+    component.isGridClicked = true;
+    document.dispatchEvent(new MouseEvent('click'));
+    expect(component.isGridClicked).toBe(false);
+  });
+
+  it('should set cancel pending edits on click event outside of grid', () => {
+
+    spyOn(component, 'cancelEdit');
+    component.isGridClicked = false;
+    document.dispatchEvent(new MouseEvent('click'));
+   // expect(component.isGridClicked).toBe(false);
+    expect(component.cancelEdit).toHaveBeenCalled();
   });
 
   it('should handle on new rows', () => {
@@ -127,6 +142,13 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();
   })
 
+  it('should return false if record is not valid', ()=>{
+    let result = component.isValidRecord(null);
+    expect(result).toBeFalsy();
+
+    result = component.isValidRecord({systemId: '', materialId: '', itemId: '', sizeId: ''});
+    expect(result).toBeFalsy();
+  })
 
   it('should consolidate changes between old and new models', ()=>{
     let oldData = {item:'item', item2:'item2'};
@@ -166,4 +188,7 @@ describe('TakeoffTicksheetComponent', () => {
     component.updateRecord(record);
     expect(component.mockSaveRecord).toHaveBeenCalled();
   })
+
+
+
 });

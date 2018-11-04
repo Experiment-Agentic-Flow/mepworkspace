@@ -32,12 +32,19 @@ export class TakeoffTicksheetComponent implements OnInit {
   groupedSystems: any;
   filteredSizes: any;
   isGridClicked = false;
+  showSearch = false;
   //not sure of a better way to test these built in devextreme handlers
   //so I'm setting a bool and asserting against it.
   //todo make more better
   addRowInit = false;
   addItemEvent = false;
+  isEditing = false;
+  editIndex = null;
+  drawMode = true;  //default to draw takeoff mode
+
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
+
+  @ViewChild('tbQuantity') tbQuantity;
 
   constructor(
     private tickSheetService: TicksheetService,
@@ -68,14 +75,9 @@ export class TakeoffTicksheetComponent implements OnInit {
   @HostListener('document:click', ['$event'])
   onCLick(event) {
     if (!this.isGridClicked) {
-      //replace logic with simple cancel once ux approved
-      if (this.tickSheetDataGrid.instance.hasEditData()) {
-        this.cancelEdit();
-      } else {
-        this.cancelEdit();
-      }
-    }
-    this.isGridClicked = false;
+      this.cancelEdit();
+    }else{
+    this.isGridClicked = false;}
   }
 
   @HostListener('click', ['$event'])
@@ -84,12 +86,27 @@ export class TakeoffTicksheetComponent implements OnInit {
     event.stopPropagation();
   }
 
-  // onContentReady(e) {
-  //   // if(e.parentType === 'dataRow' && e.dataField === 'dirty'){
-  //   //   let valid = this.isValidRecord(e.row.data);
-  //   // }
-  // }
+  onContentReady(e) {
+   // console.log('called it');
+    // if(e.parentType === 'dataRow' && e.dataField === 'dirty'){
+    //   let valid = this.isValidRecord(e.row.data);
+    // }
+  }
 
+  onEditingStart(e) {
+    this.editIndex = e.component.getRowIndexByKey(e.key);
+  }
+
+  setDrawMode(drawMode) {
+    this.drawMode = drawMode;
+    if(!drawMode){
+      this.tickSheetDataGrid.instance.focus(this.tickSheetDataGrid.instance.getCellElement(this.editIndex, 3));
+      window.setTimeout(()=> {
+        this.tbQuantity.instance.focus();
+    }, 200);
+
+    }
+  }
   // onEditingStart(e) {
   //   // e.component.columnOption('command:edit', {
   //   //   visibleIndex: -1,
@@ -110,7 +127,7 @@ export class TakeoffTicksheetComponent implements OnInit {
   addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
-    this.addItemEvent = true;
+    this.addItemEvent = this.isEditing = true;
   }
 
   startRun(data) {
@@ -128,12 +145,13 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   rowClicked(event) {
-    this.isGridClicked = true;
+    this.isGridClicked = this.isEditing = true;
     event.component.editRow(event.rowIndex);
   }
 
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
+    this.isEditing = false;
   }
 
   deleteRow(event, row) {
@@ -147,6 +165,7 @@ export class TakeoffTicksheetComponent implements OnInit {
 
   cancelEdit() {
     this.tickSheetDataGrid.instance.cancelEditData();
+    this.isEditing = false;
   }
 
   onRowUpdating(event) {
@@ -217,6 +236,7 @@ export class TakeoffTicksheetComponent implements OnInit {
       e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
 
     }
+
     if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
       e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
 
@@ -224,9 +244,11 @@ export class TakeoffTicksheetComponent implements OnInit {
         e.row.data.type = this.getItemTypeById(e.row.data.itemId);
 
       }
-
-
     }
+
+    // if(e.parentType === 'dataRow' && e.dataField === 'dirty') {
+    //   let isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+    // }
 
 
 
@@ -283,14 +305,21 @@ export class TakeoffTicksheetComponent implements OnInit {
   systemChanged(event, item, setValueMethod) {
     const material = this.getMaterialById(event.value);
 
-    item.materialId = event.value;
+    //item.data.materialId = event.value;
+   // this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialId', event.value);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemColor', material.color);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialIcon', material.icon);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemName', material.systemName);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'styleId', material.styleId);
+   // item.data.systemColor = material.color;
+  //  item.data.materialIcon = material.icon;
+    // item.data.systemId = material.systemId;
+    // item.data.systemName = material.systemName;
+    // item.data.styleId = material.styleId;
 
-    item.systemColor = material.color;
-    item.materialIcon = material.icon;
-    item.systemId = material.systemId;
-    item.systemName = material.systemName;
-    item.styleId = material.styleId;
-    item.itemId = null;
+    //item.itemId = null;
+
     setValueMethod(event.value);
     console.log(event);
   }

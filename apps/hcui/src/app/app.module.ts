@@ -8,9 +8,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { PresentationModule } from '@hcworkspace/presentation';
-import { StoreModule, ActionReducer, MetaReducer  } from '@ngrx/store';
-import { localStorageSync } from 'ngrx-store-localstorage';
-// import { reducers } from '@hcworkspace/authenticate';
+import { StoreModule } from '@ngrx/store';
 import { environment } from '../environments/environment';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -19,7 +17,7 @@ import { EstimatesModule } from '@hcworkspace/estimates';
 import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { licenseConfig } from './module-configs/licenseConfig';
-import { credentialConfig } from './module-configs/CredentialConfig';
+import { credentialConfig } from './module-configs/credentialConfig';
 import { estimateConfig } from './module-configs/estimateConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { takeoffConfig } from './module-configs/takeoffConfig';
@@ -28,6 +26,8 @@ import { SettingsModule } from  '@hcworkspace/settings';
 import { MaterialModule } from '@hcworkspace/material';
 import { metaReducers, reducers } from './reducers/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
+import { drawingsConfig } from './module-configs/drawingsConfig';
+
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
@@ -41,7 +41,7 @@ import { EffectsModule } from '@ngrx/effects';
     AuthenticateModule.forRoot(credentialConfig),
     EstimatesModule.forRoot(estimateConfig),
     TakeoffModule.forRoot(takeoffConfig),
-    DrawingsModule,
+    DrawingsModule.forRoot(drawingsConfig),
     AccountModule,
     SettingsModule,
     MaterialModule.forRoot(estimateConfig),
