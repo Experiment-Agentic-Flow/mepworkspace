@@ -19,7 +19,6 @@ export class ActiveUserComponent implements OnInit, OnDestroy {
   alive = true;
   constructor(private store: Store<{auth: AuthState}>, private customerFacade: CustomerFacade) {
     this.popupVisible = false;
-    this.selectedCustomer$.subscribe();
   }
 
   ngOnInit() {
