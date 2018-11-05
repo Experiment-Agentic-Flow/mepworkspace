@@ -87,7 +87,7 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   onContentReady(e) {
-    console.log('called it');
+    // console.log('called it');
     // if(e.parentType === 'dataRow' && e.dataField === 'dirty'){
     //   let valid = this.isValidRecord(e.row.data);
     // }
