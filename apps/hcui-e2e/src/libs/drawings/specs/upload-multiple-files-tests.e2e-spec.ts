@@ -49,9 +49,9 @@ describe('Upload multiple files and', ()=>{
         expect(gridText.length).toBe(2);
         const now = new Date();
         const uploadedDate = dateFormat(now, "yyyy/mm/dd");
-        expect(gridText[0][1]).toContain('- Trimble WCO.pdf');                
+        expect(gridText[0][1]).toBe('E1.1 - Trimble WCO.pdf');                
         expect(gridText[0][4]).toEqual(uploadedDate);
-        expect(gridText[1][1]).toContain('- Trimble WCO.pdf');
+        expect(gridText[1][1]).toBe('E1.1-rev1 - Trimble WCO.pdf');
         expect(gridText[1][4]).toEqual(uploadedDate);
     }) 
 

@@ -29,7 +29,6 @@ export class NavigationHelperUtil {
         honeycombIndexPage.clickEstimateLink();   
     };
 
-
     navigateToEstimatePage(): any {
         const honeycombIndexPage = new HoneycombIndexPage();
         honeycombIndexPage.clickEstimateLink(); 

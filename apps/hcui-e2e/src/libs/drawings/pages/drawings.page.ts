@@ -11,8 +11,9 @@ export class DrawingsPage{
     rows = this.presentationDataTable.all(by.tagName("tr"));
     pageHeader = browser.element(by.className('dx-fileuploader-input-container'));
     uploadedFileDetails = browser.element(by.css('body > div > mep-root > div.h-100 > mep-drawing > mep-file-upload > dx-file-uploader > div > div > div > div.dx-fileuploader-files-container'));
+    sortingDownArrow = browser.element(by.className('dx-sort dx-sort-down'));
+    sortingUpArrow = browser.element(by.className('dx-sort dx-sort-up'));
     
-                
     getDrawingPageUrl() : any {
         return browser.getCurrentUrl();
     }
@@ -30,7 +31,7 @@ export class DrawingsPage{
 
     uploadMultipleFiles(fileName1, fileName2): any {
         this.uploadSingleFile(fileName1);
-
+        
         browser.sleep(2000);
 
         const pathToDrawings = '../../../../test-data/pdf-drawings/';
@@ -76,6 +77,17 @@ export class DrawingsPage{
         return rows;
     }
 
+    displayColumnsInAscendingOrder() : any {
+        this.columns.get(1).click();
+        this.columns.get(1).click();
+        this.columns.get(1).click();
+        browser.sleep(500); 
+    }
 
+    displayColumnsInDescendingOrder() : any {
+        this.columns.get(1).click();
+        this.columns.get(1).click();
+        browser.sleep(500); 
+    }
 }
 
