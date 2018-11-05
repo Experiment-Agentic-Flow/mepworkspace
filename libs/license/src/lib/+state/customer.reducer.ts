@@ -16,7 +16,7 @@ export interface Customer
     id: string;
     name: string;
     users: User[]; 
-    adminUsers: User[]; 
+    //adminUsers: User[]; 
 }
 
 export interface User
