@@ -16,12 +16,24 @@ import { SystemhostComponent } from './components/systemhost/systemhost.componen
 import { SystemhostlistComponent } from './components/systemhostlist/systemhostlist.component';
 import { SystemUpdateComponent } from './components/system-update/system-update.component';
 import { FormsModule } from '@angular/forms';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { initialState as configureInitialState, configureReducer } from './+state/configure.reducer';
+import { ConfigureEffects } from './+state/configure.effects';
+import { ConfigureFacade } from './+state/configure.facade';
 export const materialRoutes: Route[] = [
   { path: '', component: MaterialComponent, canActivate: [AuthguardService] }
 ];
 @NgModule({
-  imports: [CommonModule, RouterModule, DevExtremeModule, NgSelectModule, FormsModule],
-  declarations: [MaterialComponent, SystemComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent]
+  imports: [CommonModule, 
+    RouterModule, 
+    DevExtremeModule, 
+    NgSelectModule, FormsModule, 
+    StoreModule.forFeature('configure', configureReducer, 
+    { initialState: configureInitialState }), 
+    EffectsModule.forFeature([ConfigureEffects])],
+  declarations: [MaterialComponent, SystemComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent],
+  providers: [ConfigureFacade]
 })
 
 export class MaterialModule  {

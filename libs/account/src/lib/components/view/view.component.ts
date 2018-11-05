@@ -24,7 +24,7 @@ export class ViewComponent implements OnInit {
     this.combinedUsers = new Array<User>();
     const u: User = { uuid: null, firstName: null, lastName: null, email: null, isAdmin: false };
     this.newUser = u;
-    const c: Customer = { id: null, name: null, users: [], adminUsers: [] };
+    const c: Customer = { id: null, name: null, users: [] };
     this.activeCustomer = c;
   }
 
@@ -40,14 +40,7 @@ export class ViewComponent implements OnInit {
 
             this.activeCustomer.id = element.id;
             this.activeCustomer.name = element.name;
-
-            //devnote: puts admin and nonadmin users into single list for grid datasource
-            const userList$ = this.restLicenseService.getUsers(this.activeCustomer.id);
-            userList$.subscribe(x => {
-              x.forEach(y => {
-                this.combinedUsers.push(y);
-              });
-            });
+            this.combinedUsers = element.users;
           }
         });
       };
@@ -66,19 +59,19 @@ export class ViewComponent implements OnInit {
     }
   }
 
-  onRowUpdating(e) {
+  onRowUpdating() {
     if (!this.updating) {
       this.updating = true;
     }
   }
 
-  onRowInserting(e) {
+  onRowInserting() {
     if (!this.updating) {
       this.updating = true;
     }
   }
 
-  onRowRemoving(e) {
+  onRowRemoving() {
     if (!this.updating) {
       this.updating = true;
     }
@@ -102,22 +95,16 @@ export class ViewComponent implements OnInit {
         this.newUser.lastName = this.combinedUsers[i].lastName;
 
         this.customerService.addUserCustomer(this.newUser);
-
-        if (!this.combinedUsers[i].isAdmin) {
-          customerToSave.users.push(this.newUser)
-        }
-        else {
-          customerToSave.adminUsers.push(this.newUser);
-        }
+        this.newUser.isAdmin = this.combinedUsers[i].isAdmin;
+        customerToSave.users.push(this.newUser);
       }
 
       // edited records / clean slate so we take care of deleted as well
       customerToSave.users = [];
-      customerToSave.adminUsers = [];
-
+     
       this.combinedUsers.forEach(cu => {
-        cu.isAdmin ? customerToSave.adminUsers.push(cu) : customerToSave.users.push(cu);
-      })
+       customerToSave.users.push(cu);
+      });
 
       this.customerService.saveCustomer(customerToSave, this.activeCustomer.id);
       this.toastService.success('Users Saved');
