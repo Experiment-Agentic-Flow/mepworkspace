@@ -12,6 +12,7 @@ exports.config = {
     //'./src/**/drawing-list.e2e-spec.ts',
     './src/**/upload-single-file-tests.e2e-spec.ts',     
     './src/**/upload-multiple-files-tests.e2e-spec.ts', 
+    './src/**/sorting-name-column.e2e-sepc.ts'
   ],
   //restartBrowserBetweenTests: true,
   capabilities: {
