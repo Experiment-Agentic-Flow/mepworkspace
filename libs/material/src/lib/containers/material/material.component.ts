@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/estimates';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RestSystemService } from '../../services/rest-system.service';
 import { RestConfigureService } from './../../services/rest-configure.service';
 import { Configure } from '../../models/configure.model';
+import { map, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-material',
@@ -9,9 +11,10 @@ import { Configure } from '../../models/configure.model';
   styleUrls: ['./material.component.scss']
 })
 export class MaterialComponent implements OnInit {
+
   configuredSystems: Array<Configure>;
 
-  constructor(private restSystemService: RestSystemService, private restConfigureService: RestConfigureService) {
+  constructor(private restSystemService: RestSystemService, private restConfigureService: RestConfigureService, private estimatesService: EstimatesFacade) {
   }
 
   ngOnInit() {
@@ -23,12 +26,11 @@ export class MaterialComponent implements OnInit {
 
   //get tenant's already saved systems, color, materials, joints
   loadConfiguredSystemMaterails() {
-    this.restConfigureService.getConfigures().subscribe(data => {
-
-      if (data) {
-        this.configuredSystems = data;
-      }
-    });
+    this.estimatesService.selectedEstimates$.pipe( 
+      map( estimate => estimate.id),
+      switchMap(id => this.restConfigureService.getConfigures(id))).subscribe( data => {
+      this.configuredSystems = data;
+    })
   }
 
   //load reference data
