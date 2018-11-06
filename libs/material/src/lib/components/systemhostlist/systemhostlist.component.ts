@@ -1,4 +1,4 @@
-import { Configure } from './../../models/configure.model';
+import { Configure } from '../../models/configure.model';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
 

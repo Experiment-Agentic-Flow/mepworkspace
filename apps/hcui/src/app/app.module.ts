@@ -21,12 +21,14 @@ import { credentialConfig } from './module-configs/credentialConfig';
 import { estimateConfig } from './module-configs/estimateConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { takeoffConfig } from './module-configs/takeoffConfig';
+import { ticksheetConfig } from './module-configs/ticksheetConfig';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { SettingsModule } from  '@hcworkspace/settings';
 import { MaterialModule } from '@hcworkspace/material';
 import { metaReducers, reducers } from './reducers/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
+import { TicksheetModule } from '@hcworkspace/ticksheet';
 
 
 @NgModule({
@@ -41,6 +43,7 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
     AuthenticateModule.forRoot(credentialConfig),
     EstimatesModule.forRoot(estimateConfig),
     TakeoffModule.forRoot(takeoffConfig),
+    TicksheetModule.forRoot(ticksheetConfig),
     DrawingsModule.forRoot(drawingsConfig),
     AccountModule,
     SettingsModule,

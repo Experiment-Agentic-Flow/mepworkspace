@@ -1,6 +1,6 @@
-import { Store, StoreModule} from 'node_modules/@ngrx/store';
+import { Store, StoreModule} from '@ngrx/store';
 import { estimatesReducer, initialState } from '../../+state/estimates.reducer';
-import { EstimatesFacade } from './../../+state/estimates.facade';
+import { EstimatesFacade } from '../../+state/estimates.facade';
 import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from "@angular/router/testing";
 import { Router, RouterOutlet } from "@angular/router";

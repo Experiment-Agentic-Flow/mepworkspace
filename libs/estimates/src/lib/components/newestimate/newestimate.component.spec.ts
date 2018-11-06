@@ -1,9 +1,9 @@
-import { EstimatesFacade } from './../../+state/estimates.facade';
+import { EstimatesFacade } from '../../+state/estimates.facade';
 import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
  
 import { NewestimateComponent } from './newestimate.component';
-import { Store, StoreModule} from 'node_modules/@ngrx/store';
+import { Store, StoreModule} from '@ngrx/store';
 import { estimatesReducer, initialState } from '../../+state/estimates.reducer';
 import { Router, RouterOutlet } from "@angular/router";
 

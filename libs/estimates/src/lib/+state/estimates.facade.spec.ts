@@ -1,4 +1,4 @@
-import { RestEstimateService } from './../services/rest-estimate.service';
+import { RestEstimateService } from '../services/rest-estimate.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
@@ -10,7 +10,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesConfigService } from './../config/services/estimates-config.service';
+import { EstimatesConfigService } from '../config/services/estimates-config.service';
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, EstimatesLoaded } from './estimates.actions';
  

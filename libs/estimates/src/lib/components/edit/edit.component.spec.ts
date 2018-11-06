@@ -1,8 +1,8 @@
-import { EstimatesConfigService } from './../../config/services/estimates-config.service';
-import { RestEstimateService } from './../../services/rest-estimate.service';
-import { Store, StoreModule} from 'node_modules/@ngrx/store';
+import { EstimatesConfigService } from '../../config/services/estimates-config.service';
+import { RestEstimateService } from '../../services/rest-estimate.service';
+import { Store, StoreModule} from '@ngrx/store';
 import { estimatesReducer, initialState } from '../../+state/estimates.reducer';
-import { EstimatesFacade } from './../../+state/estimates.facade';
+import { EstimatesFacade } from '../../+state/estimates.facade';
 import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditComponent } from './edit.component';

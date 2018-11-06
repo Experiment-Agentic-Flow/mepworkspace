@@ -1,5 +1,5 @@
 import { ToastService } from '@hcworkspace/toast';
-import { RestLicenseService } from './../services/rest-license.service';
+import { RestLicenseService } from '../services/rest-license.service';
 import { Injectable, Pipe } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';

@@ -1,5 +1,5 @@
 import { EstimatesFacade } from '@hcworkspace/estimates';
-import { Store, StoreModule} from 'node_modules/@ngrx/store'
+import { Store, StoreModule} from '@ngrx/store'
 import { estimatesReducer, initialState } from '@hcworkspace/estimates'
 import { Router, RouterOutlet } from "@angular/router";
 import { DevExtremeModule } from 'devextreme-angular';

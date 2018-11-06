@@ -3,7 +3,7 @@ import { EditObjectComponent } from './edit-object.component';
 import { EditStyleComponent } from './edit-style/edit-style.component';
 import { EditTextComponent } from './edit-text/edit-text.component';
 import { EditTakeoffComponent } from './edit-takeoff/edit-takeoff.component';
-import { DxColorBoxModule, DxTextBoxModule, DxSelectBoxModule } from 'node_modules/devextreme-angular';
+import { DxColorBoxModule, DxTextBoxModule, DxSelectBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '../../interfaces/canvasObjects';
 import { TakeoffConfigService } from '../../config/takeoff-config.service';

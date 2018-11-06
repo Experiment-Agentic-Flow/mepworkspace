@@ -1,11 +1,11 @@
-import { Configure } from './../../models/configure.model';
-import { MaterialJointView } from './../../models/materialjoint.model';
-import { System } from './../../models/system.model';
-import { Material } from './../../models/material.model';
-import { Joint } from './../../models/joint.model';
-import { CompletesystemmaterialComponent } from './../completesystemmaterial/completesystemmaterial.component';
-import { ColorselectorComponent } from './../colorselector/colorselector.component';
-import { SystemselectorComponent } from './../systemselector/systemselector.component';
+import { Configure } from '../../models/configure.model';
+import { MaterialJointView } from '../../models/materialjoint.model';
+import { System } from '../../models/system.model';
+import { Material } from '../../models/material.model';
+import { Joint } from '../../models/joint.model';
+import { CompletesystemmaterialComponent } from '../completesystemmaterial/completesystemmaterial.component';
+import { ColorselectorComponent } from '../colorselector/colorselector.component';
+import { SystemselectorComponent } from '../systemselector/systemselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SystemhostComponent } from './systemhost.component';

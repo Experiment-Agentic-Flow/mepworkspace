@@ -8,7 +8,7 @@ import {
   Input
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { DxDataGridComponent } from 'node_modules/devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { TicksheetService } from '../../services/ticksheet.service';
 import { ToolsService } from '../../../../../takeoff/src/lib/services/tools.service';
 import { HELP_MESSAGE } from '../../../../../takeoff/src/lib/interfaces/canvasHelpMessage';

@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { RestLicenseService } from './../services/rest-license.service';
+import { RestLicenseService } from '../services/rest-license.service';
 import { LicenseState } from './license.reducer';
  
 import {

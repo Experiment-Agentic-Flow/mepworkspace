@@ -1,9 +1,9 @@
-import { ViewComponent } from './../../components/view/view.component';
+import { ViewComponent } from '../../components/view/view.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RestLicenseService } from '@hcworkspace/license';
 import { AccountComponent } from './account.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { Store, StoreModule } from 'node_modules/@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { userReducer, UserState } from '@hcworkspace/authenticate';
 import { LicenseConfigService } from '@hcworkspace/license';
