@@ -15,8 +15,8 @@ export class RestConfigureService {
 
   constructor(private config: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) {}
   
-  getConfigures(): Observable<Configure[]> {
-    return this.httpClient.get<Configure[]>(this.config.estimateURI + '/configure/listallconfigure').pipe(
+  getConfigures(estimateId: string): Observable<Configure[]> {
+    return this.httpClient.get<Configure[]>(this.config.estimateURI + '/configure/listallconfigure/' + estimateId).pipe(
       catchError(this.handleError('getConfigures', []))
     );
 
