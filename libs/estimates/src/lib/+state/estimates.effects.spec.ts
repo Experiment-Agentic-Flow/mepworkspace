@@ -1,5 +1,5 @@
-import { EstimatesConfigService } from './../config/services/estimates-config.service';
-import { RestEstimateService } from './../services/rest-estimate.service';
+import { EstimatesConfigService } from '../config/services/estimates-config.service';
+import { RestEstimateService } from '../services/rest-estimate.service';
 import { TestBed, async } from '@angular/core/testing';
 
 import { Observable } from 'rxjs';

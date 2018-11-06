@@ -25,7 +25,7 @@ import { EstimatesConfig } from './config/models/EstimatesConfig';
 import { EstimatesConfigService } from './config/services/estimates-config.service';
 import { RestEstimateService } from './services/rest-estimate.service';
 import { EditComponent } from './components/edit/edit.component';
-import {StartsWithPipe} from '././components/view/customstart.pipes';
+import {StartsWithPipe} from './components/view/customstart.pipes';
 export const estimatesRoutes: Route[] = [
   
      {path: '', component: EstimatesComponent, canActivate: [AuthguardService]},

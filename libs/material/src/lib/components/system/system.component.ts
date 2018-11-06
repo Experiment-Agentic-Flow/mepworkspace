@@ -1,4 +1,4 @@
-import { Configure, ConfigureView } from './../../models/configure.model';
+import { Configure, ConfigureView } from '../../models/configure.model';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { RestSystemService } from '../../services/rest-system.service';
-import { RestConfigureService } from './../../services/rest-configure.service';
+import { RestConfigureService } from '../../services/rest-configure.service';
 import { Configure } from '../../models/configure.model';
 
 @Component({

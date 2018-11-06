@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FilterTakeoffComponent } from './filter-takeoff.component';
-import { DxDropDownBoxModule, DxTreeViewModule } from 'node_modules/devextreme-angular';
+import { DxDropDownBoxModule, DxTreeViewModule } from 'devextreme-angular';
 
 describe('FilterTakeoffComponent', () => {
   let component: FilterTakeoffComponent;
