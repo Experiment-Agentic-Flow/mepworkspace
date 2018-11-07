@@ -1,13 +1,13 @@
-<div *ngIf="!hideMenu" class="row bg-white text-dark shadow-sm">
-  <div class="col-2">
-    <a *ngIf="!hideEstimates" routerLink="/estimates" routerLinkActive="active" class="btn btn-link mx-2 px-5">
-      <i class="fas fa-chevron-left"></i> Back To Estimates
+<div *ngIf="!hideMenu" class="row bg-white second-nav text-dark shadow-sm fixed-top-offset">
+  <div class="col-2 pt-1">
+    <a *ngIf="!hideEstimates" routerLink="/estimates" routerLinkActive="active" class="btn btn-link btn-link-wide">
+      <i class="fas fa-chevron-left"></i> Back to estimates
     </a>
   </div>
   <div class="col-8 text-center pt-1">
 
       <a routerLink="/{{item.link}}" *ngFor="let item of menuData"
-        routerLinkActive="active" class="btn btn-link mx-2">
+        routerLinkActive="active" class="btn btn-link">
         {{item.text}}
       </a>
 
