@@ -1,3 +1,5 @@
+import { ticksheetConfig } from './module-configs/ticksheetConfig';
+import { TicksheetModule } from './../../../../libs/ticksheet/src/lib/ticksheet.module';
 import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -42,6 +44,7 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
     EstimatesModule.forRoot(estimateConfig),
     TakeoffModule.forRoot(takeoffConfig),
     DrawingsModule.forRoot(drawingsConfig),
+    TicksheetModule.forRoot(ticksheetConfig),
     AccountModule,
     SettingsModule,
     MaterialModule.forRoot(estimateConfig),

@@ -1,12 +1,44 @@
-import { Injectable } from '@angular/core';
+import { catchError } from 'rxjs/operators';
+import { TicksheetConfig } from './../config/ticksheetConfig';
+import { Observable, of } from 'rxjs';
+import { Injectable, Inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { FlatConfigView } from '../models/flatConfig.model';
+import { TicksheetConfigService } from '../config/ticksheet-config.service';
+import { ToastService } from '@hcworkspace/toast';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TicksheetService {
 
-  constructor() { }
+  constructor(@Inject(TicksheetConfigService) private env: TicksheetConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
+  getConfiguredSystems(estimateId : string) : Observable<FlatConfigView[]> {
+    return this.httpClient.get<FlatConfigView[]>(this.env.estimatesURI + '/configure/listflat/' + estimateId).pipe(
+      catchError(this.handleError('getFlatList', []))
+    );
+  }
+
+
+     /**
+* Handle Http operation that failed.
+* Let the app continue.
+* @param operation - name of the operation that failed
+* @param result - optional value to return as the observable result
+*/
+private handleError<T>(operation = 'operation', result?: T) {
+  return (error: any): Observable<T> => {
+
+    // TODO: send the error to remote logging infrastructure
+    console.error(error); // log to console instead
+
+    // TODO: better job of transforming error for user consumption
+    this.toastService.error(`${operation} failed: ${error.message}`);
+    // Let the app keep running by returning an empty result.
+    return of(result as T);
+  };
+}
   getMockItems() {
     return [
       {

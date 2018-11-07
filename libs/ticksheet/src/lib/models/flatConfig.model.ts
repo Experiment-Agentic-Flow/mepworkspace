@@ -1,0 +1,12 @@
+export interface FlatConfigView
+{
+    systemId: string;
+    materialId: number;
+    systemName: string;
+    styleId: string;
+    color: string;
+    icon: string;
+    materialName: string;
+    jointId: number;
+    jointName: string;
+}
