@@ -84,9 +84,9 @@ input{
   color: $trimble_gray;
 }
 
-.dx-menu-item {
-  color: $white;
-}
+// .dx-menu-item {
+//   color: $white;
+// }
 
 .dx-overlay-wrapper {
   z-index:10011!important;
@@ -242,4 +242,6 @@ input{
   color: $green_light;
 }
 
-
+.active {
+  color: red;
+}

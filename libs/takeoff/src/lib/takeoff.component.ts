@@ -117,11 +117,14 @@ export class TakeoffComponent implements OnInit {
   }
 
   decodeTakeoffData(objects) {
-    const takeoffData = [];
+    const takeoffData = {objects: [], background: null} ;
     for (const obj of objects) {
       if (obj.auditType === AUDIT_DATA_TYPE.takeoff) {
-        const takeoff = atob(obj.primaryPayload);
-        takeoffData.push(takeoff);
+        const takeoff = JSON.parse(atob(obj.primaryPayload));
+        for(const tk of takeoff) {
+          takeoffData.objects.push(JSON.parse(tk));
+        }
+       // takeoffData.objects = takeoffData.objects.concat(JSON.parse(takeoff));
       }
     }
     return takeoffData;
@@ -150,9 +153,15 @@ export class TakeoffComponent implements OnInit {
 
   onDrawingSelected(event: any) {
     this.activeDrawing = event;
-    this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
-      this.activeDrawing.id
-    );
+
+    // this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
+    //   this.activeDrawing.id
+    // );
+    this.takeoffService.getAllTakeoffByDrawingId(this.activeDrawing.id)
+      .subscribe(result => {
+        this.activeAnnotations = this.decodeTakeoffData(result);
+    });
+
     this.svgObjects = this.takeoffService.getMockSVGObjects(
       this.activeDrawing.id
     );
@@ -192,12 +201,21 @@ export class TakeoffComponent implements OnInit {
   }
 
   createTakeoffSaveObject(drawingId, objects) {
+    const rawShapes = this.extractRawShape(objects);
     const objectToSave = {
       groupId: drawingId,
       auditType: AUDIT_DATA_TYPE.takeoff,
-      primaryPayload: btoa(objects)
+      primaryPayload: btoa(JSON.stringify(rawShapes))
     };
     return objectToSave;
+  }
+
+  extractRawShape(objects){
+    const rawShapes = [];
+    for (const obj of objects) {
+        rawShapes.push(obj.rawShape);
+      }
+    return rawShapes;
   }
 
   onInputRequired(event: any) {}

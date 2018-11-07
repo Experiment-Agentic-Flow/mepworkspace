@@ -1,3 +1,21 @@
+<div class="row bg-white text-dark shadow-sm">
+  <div class="col-2">
+    <a routerLink="/estimates" routerLinkActive="active" class="btn btn-link mx-2 px-5">
+      <i class="fas fa-chevron-left"></i> Back To Estimates
+    </a>
+  </div>
+  <div class="col-8 text-center pt-1">
 
-  <dx-menu  [items]="menuData" (onItemClick)="onClick($event)" [hoverStateEnabled]="true"
-  [focusStateEnabled]="true"></dx-menu>
+      <a routerLink="/{{item.link}}" *ngFor="let item of menuData"
+        routerLinkActive="active" class="btn btn-link mx-2">
+        {{item.text}}
+      </a>
+
+
+
+    <!-- <dx-menu [items]="menuData" (onItemClick)="onClick($event)" [hoverStateEnabled]="true" [focusStateEnabled]="true"></dx-menu> -->
+  </div>
+  <div class="col-2"></div>
+</div>
+
+<!-- style="border-bottom: 2px solid #197CB6;color:#197CB6;border-radius: 0;" -->
