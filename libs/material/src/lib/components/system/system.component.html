@@ -1,13 +1,12 @@
 
-<div class="center">
+<div class="center" style="padding-top:32px;">
   <div class="container">
-    <div class="card">
+    <div class="card mx-auto">
       <div class="card-body">
-       <h4 class="text-center">Select your system, materials and colors</h4>  
-       <br>
-        <h5> Systems are categories of materials, like "Chilled Water" and "Domestic Hot Water". <br> During
+       <h4 class="text-center">Select your system, materials and colors</h4>
+        <p> Systems are categories of materials, like "Chilled Water" and "Domestic Hot Water". <br> During
           estimation,
-          Honeycomb will color code taken-off items by system.</h5>
+          Honeycomb will color code taken-off items by system.</p>
 
         <dx-button #btnAddSystem text="Add System" (onClick)="addSystem()" id="btnAddSystem"></dx-button>
 
@@ -18,7 +17,9 @@
 
         <div class="row">
           <div class="col-md-6">
-            <dx-button #btnGoBack text="< Back" (onClick)=naviagateDrawing() class="btn float-left" id="btnGoBack"></dx-button>
+            <button #btnGoBack (click)=naviagateDrawing() class="btn btn-link float-left" id="btnGoBack">
+                <i class="fas fa-chevron-left"></i> Back
+            </button>
           </div>
           <div class="col-md-6 text-right">
             <dx-button #btnBeginTakeoff text="Next: Begin Takeoff" (onClick)=naviagateTakeoff() type="default" class="btn float-right" id="btnBeginTakeoff"></dx-button>
