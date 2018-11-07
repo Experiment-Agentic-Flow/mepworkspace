@@ -1,3 +1,4 @@
+import { FlatConfigView } from './../../models/flatConfig.model';
 import {
   Component,
   OnInit,
@@ -13,6 +14,8 @@ import { TicksheetService } from '../../services/ticksheet.service';
 import { ToolsService } from '../../../../../takeoff/src/lib/services/tools.service';
 import { HELP_MESSAGE } from '../../../../../takeoff/src/lib/interfaces/canvasHelpMessage';
 import { COMMAND } from '../../../../../takeoff/src/lib/interfaces/canvasCommand';
+import { EstimatesFacade } from '@hcworkspace/estimates';
+import { map, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -25,7 +28,7 @@ export class TakeoffTicksheetComponent implements OnInit {
   // todo type these anys after basic logic working
   // might have been more practical to type them first but oh well...
   items: any;
-  systems: any;
+  systems: FlatConfigView[];
   systems2: any;
   sizes: any;
   auditTrail: any;
@@ -48,14 +51,10 @@ export class TakeoffTicksheetComponent implements OnInit {
 
   constructor(
     private tickSheetService: TicksheetService,
+    private estimatesService: EstimatesFacade,
     private toolsService: ToolsService
   ) {
-    this.systems = tickSheetService.getMockSystems('jobId');
 
-    this.groupedSystems = new DataSource({
-      store: this.systems,
-      group: 'systemName'
-    });
 
     this.items = tickSheetService.getMockItems();
 
@@ -69,7 +68,20 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.loadConfiguredSystems();
+  }
 
+  loadConfiguredSystems() {
+    this.estimatesService.selectedEstimates$.pipe( 
+      map( estimate => estimate.id),
+      switchMap(id => this.tickSheetService.getConfiguredSystems(id))).subscribe( data => {
+        this.systems = data;
+        // this.systems = this.tickSheetService.getMockSystems('');
+        this.groupedSystems = new DataSource({
+          store: this.systems,
+          group: 'systemName'
+        });
+    });
   }
 
   @HostListener('document:click', ['$event'])

@@ -75,7 +75,8 @@
 
                 <!-- edit mode primary field -->
                 <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
-                  <i *ngIf="data" [ngStyle]="{'color': data.color}" [ngClass]="data.icon"></i>&nbsp;
+                  <!-- <i *ngIf="data" [ngStyle]="{'color': data.color}" [ngClass]="data.icon"></i>&nbsp; -->
+                  <i *ngIf="data" [ngStyle]="{'color': data.color}" ></i>&nbsp;
                   <i class="fas fa-caret-down fa-lg"></i>
                   <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
                 </div>
@@ -87,8 +88,9 @@
 
                 <!-- individual list item-->
                 <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
-                  <i [ngStyle]="{'color': data.color}" [ngClass]="[data.icon, 'fa-lg']" class="fa-lg"></i>&nbsp;
-                  <div style="display:inline-block">{{data.name}}</div>
+                  <!-- <i [ngStyle]="{'color': data.color}" [ngClass]="[data.icon, 'fa-lg']" class="fa-lg"></i>&nbsp; -->
+                  <i [ngStyle]="{'color': data.color}" class="fa-lg"></i>&nbsp;
+                  <div style="display:inline-block">{{data.materialName}}</div>
                 </div>
 
               </dx-select-box>
