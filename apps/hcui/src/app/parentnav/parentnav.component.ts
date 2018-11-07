@@ -1,45 +1,45 @@
-import { Component, OnInit, Input } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
 import { DxMenuComponent } from 'devextreme-angular';
+import { filter } from 'node_modules/rxjs/operators';
 @Component({
   selector: 'mep-parentnav',
   templateUrl: './parentnav.component.html',
   styleUrls: ['./parentnav.component.scss']
 })
 export class ParentnavComponent implements OnInit {
-  //@ViewChild(DxMenuComponent) hcMenuInstance: DxMenuComponent;
   menuData: any[];
   menuOptions: any[];
-  // selectByClickChange(key) {
-  //   //this.hcMenuInstance.instance.
-  // }
-
-  // onSelectionChanged(e: any) {
-  //   e.itemElement.style.backgroundColor = "blue";
-  //  // this.router.navigate([e.itemData.link]);
-  // }
+  hideEstimates = false;
+  hideMenu = false;
+  @Output() currentRouteChanged = new EventEmitter<string>();
 
   constructor(private router: Router) {
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => {
+       // console.log(this.router.url);
+        this.currentRouteChanged.emit(this.router.url);
+          this.hideEstimates = (this.router.url === '/estimates' || this.router.url === '/estimates/view' )? true: false;
+          this.hideMenu = this.router.url === '/takeoff' ? true : false;
+      });
   }
 
-  onClick(e: any) {
-    e.itemElement.selected = true;
-    //const item = e.itemData;
-    //e.itemelement[1].style.backgroundColor = "blue";
-    //e.itemElement.style.backgroundColor = "red";
-    this.router.navigate([e.itemData.link]);
-  }
+  // onClick(e: any) {
+  //   e.itemElement.selected = true;
+  //   this.router.navigate([e.itemData.link]);
+  // }
 
   ngOnInit() {
     this.menuData = [
-    //  { text: "Estimate", link: "/estimates" },
-      { text: "Drawing", link: "/drawings"  },
+      //  { text: "Estimate", link: "/estimates" },
+      { text: 'Drawing', link: '/drawings' },
       //{ text: "Settings", link: "/settings"  },
-      { text: "System", link: "/material"  },
-      { text: "Takeoff", link: "/takeoff"  },
-      { text: "Closeout", link: "/closeout"  },
-    //  { text: "Item", link: "/presentation" },
-   //   { text: "Account", link: "/account"  },
+      { text: 'System', link: '/material' },
+      { text: 'Takeoff', link: '/takeoff' },
+      { text: 'Closeout', link: '/closeout' }
+      //  { text: "Item", link: "/presentation" },
+      //   { text: "Account", link: "/account"  },
     ];
   }
 }
