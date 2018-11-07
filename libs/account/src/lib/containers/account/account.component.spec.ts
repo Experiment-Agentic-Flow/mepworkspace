@@ -5,7 +5,8 @@ import { AccountComponent } from './account.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { Store, StoreModule } from 'node_modules/@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { AuthState, authreducer } from '@hcworkspace/authenticate';
+//import { AuthState, authreducer } from '@hcworkspace/authenticate';
+import { AuthState  } from '@hcworkspace/authenticate';
 import { LicenseConfigService } from '@hcworkspace/license';
 import { of } from 'rxjs';
 describe('AccountComponent', () => {
@@ -16,7 +17,7 @@ describe('AccountComponent', () => {
     storeStub = <any>{ select() { return of(); }, dispatch() {} };
     TestBed.configureTestingModule({
       imports: [
-        StoreModule.forRoot({categories: authreducer}),
+     //   StoreModule.forRoot({categories: authreducer}),
         
        HttpClientTestingModule, DevExtremeModule],
       declarations: [AccountComponent, ViewComponent],
