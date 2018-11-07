@@ -1,7 +1,7 @@
 import { ConfigureLoaded } from './configure.actions';
 import {
   ConfigureState,
-  Entity,
+  Configure,
   initialState,
   configureReducer
 } from './configure.reducer';
@@ -11,9 +11,9 @@ describe('Configure Reducer', () => {
   let createConfigure;
 
   beforeEach(() => {
-    createConfigure = (id: string, name = ''): Entity => ({
+    createConfigure = (id: string, systemName = ''): Configure => ({
       id,
-      name: name || `name-${id}`
+      systemName: name || `name-${id}`
     });
   });
 
@@ -25,10 +25,10 @@ describe('Configure Reducer', () => {
       ];
       const action = new ConfigureLoaded(configures);
       const result: ConfigureState = configureReducer(initialState, action);
-      const selId: string = getConfigureId(result.list[1]);
+      const selId: string = getConfigureId(result.configurelist[1]);
 
       expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
+      expect(result.configurelist.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
   });

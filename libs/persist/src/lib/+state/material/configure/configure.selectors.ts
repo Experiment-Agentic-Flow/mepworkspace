@@ -17,7 +17,7 @@ const getAllConfigure = createSelector(
   getConfigureState,
   getLoaded,
   (state: ConfigureState, isLoaded) => {
-    return isLoaded ? state.list : [];
+    return isLoaded ? state.configurelist : [];
   }
 );
 const getSelectedId = createSelector(
@@ -33,9 +33,15 @@ const getSelectedConfigure = createSelector(
   }
 );
 
+const getConfigureCount = createSelector(
+  getConfigureState,
+  (state: ConfigureState) => state.configurelist.length
+);
+
 export const configureQuery = {
   getLoaded,
   getError,
   getAllConfigure,
-  getSelectedConfigure
+  getSelectedConfigure,
+  getConfigureCount
 };

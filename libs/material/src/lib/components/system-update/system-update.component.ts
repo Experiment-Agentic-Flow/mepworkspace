@@ -3,7 +3,9 @@ import { Material } from '../../models/material.model';
 import { Joint } from '../../models/joint.model';
 import { RestSystemService } from '../../services/rest-system.service';
 import { DomSanitizer } from '@angular/platform-browser';
-import { Configure } from '../../models/configure.model';
+//import { Configure } from '../../models/configure.model';
+//import { Configure } from '../../+state/configure.reducer'
+import { Configure } from '@hcworkspace/persist'
 import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
