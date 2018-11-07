@@ -1,13 +1,16 @@
 <div class="row nav">
   <div class="col">
-    LOGO
+    <a href="/"><img src="../assets/images/honeycomb-logo.png"></a>
+    <a *ngIf="hideMenu" routerLink="/estimates" routerLinkActive="active" class="btn btn-link mx-2 px-5">
+      <i class="fas fa-chevron-left"></i> Back To Estimates
+    </a>
   </div>
   <div class="col text-right">
     <mep-active-user></mep-active-user>
   </div>
 </div>
 
-    <mep-parentnav></mep-parentnav>
+    <mep-parentnav (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
 
 <div class="h-100">
   <router-outlet></router-outlet>
