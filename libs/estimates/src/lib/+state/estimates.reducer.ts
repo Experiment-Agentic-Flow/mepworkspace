@@ -28,14 +28,12 @@ export interface EstimatesState {
   selectedId?: string; // which Estimates record has been selected
   loaded: boolean; // has the Estimates list been loaded
   error?: any; // last none error (if any) 
-  deletedEstimateIndex: number;
 }
 
 export const initialState: EstimatesState = {
   estimateList: [],
   loaded: false, 
-  selectedId: null,
-  deletedEstimateIndex: -1
+  selectedId: null 
 };
 
 export function estimatesReducer(
@@ -68,11 +66,10 @@ export function estimatesReducer(
       }
       case EstimatesActionTypes.EstimateDelete: {
         const oldEstimates = [...state.estimateList];
-        oldEstimates.splice(state.deletedEstimateIndex, 1);
+        oldEstimates.splice(action.selectedIndex, 1);
         state = {
           ...state,
         estimateList: oldEstimates,
-        deletedEstimateIndex: -1,
         loaded: false,
         selectedId: null  
         };

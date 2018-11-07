@@ -14,7 +14,7 @@ import { configureQuery } from './configure.selectors';
 import { LoadConfigure, ConfigureLoaded } from './configure.actions';
 import {
   ConfigureState,
-  Entity,
+  Configure,
   initialState,
   configureReducer
 } from './configure.reducer';
@@ -29,9 +29,9 @@ describe('ConfigureFacade', () => {
   let createConfigure;
 
   beforeEach(() => {
-    createConfigure = (id: string, name = ''): Entity => ({
+    createConfigure = (id: string, systemName = ''): Configure => ({
       id,
-      name: name || `name-${id}`
+      systemName: name || `name-${id}`
     });
   });
 

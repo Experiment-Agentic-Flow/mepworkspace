@@ -24,6 +24,7 @@ import { takeoffConfig } from './module-configs/takeoffConfig';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { SettingsModule } from  '@hcworkspace/settings';
 import { MaterialModule } from '@hcworkspace/material';
+import { PersistModule } from '@hcworkspace/persist';
 import { metaReducers, reducers } from './reducers/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
@@ -45,6 +46,7 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
     AccountModule,
     SettingsModule,
     MaterialModule.forRoot(estimateConfig),
+    PersistModule.forRoot(estimateConfig),
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
