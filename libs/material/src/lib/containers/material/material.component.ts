@@ -1,36 +1,42 @@
 import { EstimatesFacade } from '@hcworkspace/estimates';
+import { ConfigureFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RestSystemService } from '../../services/rest-system.service';
-import { RestConfigureService } from './../../services/rest-configure.service';
-import { Configure } from '../../models/configure.model';
-import { map, switchMap } from 'rxjs/operators';
-
+import { takeWhile } from 'rxjs/operators';
+ 
 @Component({
   selector: 'mep-material',
   templateUrl: './material.component.html',
   styleUrls: ['./material.component.scss']
 })
-export class MaterialComponent implements OnInit {
+export class MaterialComponent implements OnInit, OnDestroy {
+  configuredSystems$ = this.configureFacade.allConfigure$;
+ 
+  private alive = true;
+  selectedEstimates$ = this.estimateFacade.selectedEstimates$
+  selectedEstimateId: string;
 
-  configuredSystems: Array<Configure>;
-
-  constructor(private restSystemService: RestSystemService, private restConfigureService: RestConfigureService, private estimatesService: EstimatesFacade) {
+  constructor(private restSystemService: RestSystemService, 
+    private configureFacade: ConfigureFacade, private estimateFacade: EstimatesFacade) {
   }
 
   ngOnInit() {
     this.loadSystemMaterials();
     this.loadMaterials();
     this.loadJoints();
+   
+    this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
+      if (estimate) {
+        this.selectedEstimateId = estimate.id;
+      }
+    });
+
     this.loadConfiguredSystemMaterails();
   }
 
   //get tenant's already saved systems, color, materials, joints
   loadConfiguredSystemMaterails() {
-    this.estimatesService.selectedEstimates$.pipe( 
-      map( estimate => estimate.id),
-      switchMap(id => this.restConfigureService.getConfigures(id))).subscribe( data => {
-      this.configuredSystems = data;
-    })
+      this.configureFacade.loadAll(this.selectedEstimateId);
   }
 
   //load reference data
@@ -52,4 +58,9 @@ export class MaterialComponent implements OnInit {
       this.restSystemService.initJoints(data);
     });
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+  
 }

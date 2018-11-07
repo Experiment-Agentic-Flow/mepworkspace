@@ -1,9 +1,10 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { RestConfigureService } from './rest-configure.service';
-import { EstimatesConfig } from '../config/models/EstimatesConfig'
+import { EstimatesConfig } from '../../../config/models/EstimatesConfig'
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';;
 import { ToastService } from '@hcworkspace/toast';
-import { ConfigureView } from '../models/configure.model';
+import { Configure } from '../configure/configure.reducer';
+ 
  
 describe('RestConfigureService', () => {
   let httpTestingController: HttpTestingController;
@@ -33,14 +34,15 @@ describe('RestConfigureService', () => {
   describe('addConfigure', () => {
     it('should make a post request to the configure endpoint with the correct body', inject([RestConfigureService], (subject: RestConfigureService) => {
 
-      const configureModel: ConfigureView = {
+      const configureModel: Configure = {
         id: 'MOCK_CONFIGURE_ID_1',
         systemName: 'MOCK_CONFIGURE_SYSTEMNAME',
         systemColor: 'blue',
         materialJointList: [],
         createdDate: new Date('3/22/2018'),
         modifiedDate: new Date('3/22/2018'),
-        estimateid: '123'
+        estimateid: '123',
+        update: false
       };
 
       subject.addConfigure(configureModel).subscribe(result => {

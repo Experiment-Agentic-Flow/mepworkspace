@@ -33,7 +33,7 @@ export const environment = {
   takeoffURI: 'takeoffuri-goes-here',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
-  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
+  //estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
   drawingsURI: 'https://dev-portal.mepdevelopment.com',
   // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D',

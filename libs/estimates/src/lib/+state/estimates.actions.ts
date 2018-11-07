@@ -27,9 +27,25 @@ export class LoadEstimates implements Action {
   readonly type = EstimatesActionTypes.LoadEstimates;
 }
 
+
+export class EstimatesLoaded implements Action {
+  readonly type = EstimatesActionTypes.EstimatesLoaded;
+  constructor(public payload: Estimate[]) {}
+}
+
+export class EstimatesLoadError implements Action {
+  readonly type = EstimatesActionTypes.EstimatesLoadError;
+  constructor(public payload: any) {}
+}
+
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
   constructor(public payload: Estimate) {}
+}
+
+export class EstimateCreateError implements Action {
+  readonly type = EstimatesActionTypes.EstimateCreateError;
+  constructor(public payload: any) {}
 }
 
 export class EstimateCreated implements Action {
@@ -50,20 +66,8 @@ export class EstimateDelete implements Action {
 export class EstimateDeleted implements Action {
   readonly type = EstimatesActionTypes.EstimateDeleted; 
 }
-export class EstimatesLoadError implements Action {
-  readonly type = EstimatesActionTypes.EstimatesLoadError;
-  constructor(public payload: any) {}
-}
 
-export class EstimateCreateError implements Action {
-  readonly type = EstimatesActionTypes.EstimateCreateError;
-  constructor(public payload: any) {}
-}
 
-export class EstimatesLoaded implements Action {
-  readonly type = EstimatesActionTypes.EstimatesLoaded;
-  constructor(public payload: Estimate[]) {}
-}
 
 export class EstimateSelectedError implements Action {
   readonly type = EstimatesActionTypes.EstimateSelectedError;
