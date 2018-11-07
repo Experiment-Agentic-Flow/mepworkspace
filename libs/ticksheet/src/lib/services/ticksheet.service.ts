@@ -124,76 +124,91 @@ private handleError<T>(operation = 'operation', result?: T) {
   getMockSystems (jobId) {
     return [
       {
-        materialId: 'steelid1',
-        systemId: 'systemid1',
-        systemName: 'Chilled Water',
-        styleid: 'styleid1',
-        color: '#5484ed',
-        icon: 'far fa-snowflake',
-        name: 'Steel'
-      },
-      {
-        materialId: 'copperid1',
-        systemId: 'systemid1',
-        systemName: 'Chilled Water',
-        styleid: 'styleid1',
-        color: '#5484ed',
-        icon: 'fas fa-skull',
-        name: 'Copper'
-      },
-      {
-        materialId: 'steelid2',
-        systemId: 'systemid2',
-        systemName: 'Fire Alarm',
-        styleid: 'styleid1',
-        color: '#dc2127',
-        icon: 'fas fa-bone',
-        name: 'Carbon Steel'
-      },
-      {
-        materialId: 'unobid2',
-        systemId: 'systemid2',
-        systemName: 'Fire Alarm',
-        styleid: 'styleid1',
-        color: '#dc2127',
-        icon: 'fas fa-shield-alt',
-        name: 'Unobtanium'
-      }
-    ];
+        "systemId": "700022a5-8a35-448b-9b21-830cd6d69a86",
+        "materialId": 3,
+        "systemName": "Chilled Water, Return",
+        "styleId": null,
+        "color": "lime",
+        "icon": null,
+        "materialName": "Copper",
+        "jointId": 12,
+        "jointName": "Sweat"
+      }]
   }
+
+  // getMockSystems (jobId) {
+  //   return [
+  //     {
+  //       materialId: 'steelid1',
+  //       systemId: 'systemid1',
+  //       systemName: 'Chilled Water',
+  //       styleid: 'styleid1',
+  //       color: '#5484ed',
+  //       icon: 'far fa-snowflake',
+  //       name: 'Steel'
+  //     },
+  //     {
+  //       materialId: 'copperid1',
+  //       systemId: 'systemid1',
+  //       systemName: 'Chilled Water',
+  //       styleid: 'styleid1',
+  //       color: '#5484ed',
+  //       icon: 'fas fa-skull',
+  //       name: 'Copper'
+  //     },
+  //     {
+  //       materialId: 'steelid2',
+  //       systemId: 'systemid2',
+  //       systemName: 'Fire Alarm',
+  //       styleid: 'styleid1',
+  //       color: '#dc2127',
+  //       icon: 'fas fa-bone',
+  //       name: 'Carbon Steel'
+  //     },
+  //     {
+  //       materialId: 'unobid2',
+  //       systemId: 'systemid2',
+  //       systemName: 'Fire Alarm',
+  //       styleid: 'styleid1',
+  //       color: '#dc2127',
+  //       icon: 'fas fa-shield-alt',
+  //       name: 'Unobtanium'
+  //     }
+  //   ];
+  // }
 
   getMockAuditTrail (drawingId) {
     return [
-      {
-        id: 'auditid1',
-        takeoffId: 'takeoffid1',
-        annotationGroupId: null,
-        systemId: 'systemid1',
-        systemName: 'Chilled Water',
-        systemColor: '#5484ed',
-        materialId: 'steelid1',
-        materialIcon: 'far fa-snowflake',
-        itemId: 'itemid1',
-        itemName: 'Length of Pipe (steel)',
-        sizeId: 'sizeid1',
-        type: 'length',
-        quantity: 100
-      },
-      {
-        id: 'auditid2',
-        takeoffId: 'takeoffid2',
-        annotationGroupId: null,
-        systemId: 'systemid2',
-        systemName: 'Fire Alarm',
-        systemColor: '#dc2127',
-        materialId: 'unobid2',
-        materialIcon: 'fas fa-shield-alt',
-        itemId: 'itemid8',
-        itemName: 'Hangers (unobtanium)',
-        sizeId: 'sizeid3',
-        type: 'count',
-        quantity: 5
-      }
+      // {
+      //   id: 'auditid1',
+      //   takeoffId: 'takeoffid1',
+      //   annotationGroupId: null,
+      //   systemId: 'systemid1',
+      //   systemName: 'Chilled Water',
+      //   systemColor: '#5484ed',
+      //   materialId: 'steelid1',
+      //   materialIcon: 'far fa-snowflake',
+      //   itemId: 'itemid1',
+      //   itemName: 'Length of Pipe (steel)',
+      //   sizeId: 'sizeid1',
+      //   type: 'length',
+      //   quantity: 100
+      // },
+      // {
+      //   id: 'auditid2',
+      //   takeoffId: 'takeoffid2',
+      //   annotationGroupId: null,
+      //   systemId: 'systemid2',
+      //   systemName: 'Fire Alarm',
+      //   systemColor: '#dc2127',
+      //   materialId: 'unobid2',
+      //   materialIcon: 'fas fa-shield-alt',
+      //   itemId: 'itemid8',
+      //   itemName: 'Hangers (unobtanium)',
+      //   sizeId: 'sizeid3',
+      //   type: 'count',
+      //   quantity: 5
+      // }
     ];
   }
 
