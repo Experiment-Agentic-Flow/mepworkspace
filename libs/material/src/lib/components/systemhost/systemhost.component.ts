@@ -1,10 +1,11 @@
+import { Configure } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { RestSystemService } from '../../services/rest-system.service';
 import { System } from '../../models/system.model';
 import { Joint } from '../../models/joint.model';
 import { Material } from '../../models/material.model';
 import { confirm } from 'devextreme/ui/dialog';
-import { Configure } from '../../models/configure.model';
+
 import { MaterialJointView } from '../../models/materialjoint.model';
 
 @Component({
@@ -26,8 +27,18 @@ export class SystemhostComponent implements OnInit {
   constructor(private restSystemService: RestSystemService) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
-    this.configuredSystem = new Configure();
+    this.configuredSystem = {
+      id: null,
+      systemName: null,
+      systemColor: null,
+      materialJointList: null,
+      createdDate: null,
+      modifiedDate: null,
+      estimateid: null,
+      update: false // used in app to indicate if this object is in update mode
+    }
   }
+
 
   ngOnInit() {
     this.loadMaterials();
@@ -94,6 +105,8 @@ export class SystemhostComponent implements OnInit {
   }
 
   onRemoveMaterialJointSelected(index) {
+    //devnote: it's not persisted to state yet, so
+    //can just take it out of list
     this.configuredSystem.materialJointList.splice(index, 1);
   }
 

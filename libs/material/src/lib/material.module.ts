@@ -1,6 +1,5 @@
 import { NgSelectModule } from '@ng-select/ng-select'
 import { RestSystemService } from './services/rest-system.service';
-import { RestConfigureService } from './services/rest-configure.service';
 import { EstimatesConfig } from './config/models/EstimatesConfig';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -16,11 +15,7 @@ import { SystemhostComponent } from './components/systemhost/systemhost.componen
 import { SystemhostlistComponent } from './components/systemhostlist/systemhostlist.component';
 import { SystemUpdateComponent } from './components/system-update/system-update.component';
 import { FormsModule } from '@angular/forms';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
-import { initialState as configureInitialState, configureReducer } from './+state/configure.reducer';
-import { ConfigureEffects } from './+state/configure.effects';
-import { ConfigureFacade } from './+state/configure.facade';
+
 export const materialRoutes: Route[] = [
   { path: '', component: MaterialComponent, canActivate: [AuthguardService] }
 ];
@@ -28,12 +23,9 @@ export const materialRoutes: Route[] = [
   imports: [CommonModule, 
     RouterModule, 
     DevExtremeModule, 
-    NgSelectModule, FormsModule, 
-    StoreModule.forFeature('configure', configureReducer, 
-    { initialState: configureInitialState }), 
-    EffectsModule.forFeature([ConfigureEffects])],
+    NgSelectModule, FormsModule],   
   declarations: [MaterialComponent, SystemComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent],
-  providers: [ConfigureFacade]
+
 })
 
 export class MaterialModule  {
@@ -41,7 +33,7 @@ export class MaterialModule  {
     return {
       ngModule: MaterialModule,
       providers: [
-        RestSystemService, RestConfigureService, {
+        RestSystemService, {
           provide: EstimatesConfig,
           useValue: config
         }
