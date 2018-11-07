@@ -1,4 +1,4 @@
-import { Entity, ConfigureState } from './configure.reducer';
+import { Configure, ConfigureState } from './configure.reducer';
 import { configureQuery } from './configure.selectors';
 
 describe('Configure Selectors', () => {
@@ -8,7 +8,7 @@ describe('Configure Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createConfigure = (id: string, name = ''): Entity => ({
+    const createConfigure = (id: string, name = ''): Configure => ({
       id,
       name: name || `name-${id}`
     });
