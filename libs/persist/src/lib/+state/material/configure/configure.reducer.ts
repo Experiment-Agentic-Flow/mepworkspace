@@ -38,13 +38,13 @@ export interface ConfigureState {
   error?: any; // last none error (if any)
 }
 
-export const initialState: ConfigureState = {
+export const configureInitialState: ConfigureState = {
   configurelist: [],
   loaded: false
 };
 
 export function configureReducer(
-  state: ConfigureState = initialState,
+  state: ConfigureState = configureInitialState,
   action: ConfigureAction
 ): ConfigureState {
   switch (action.type) {

@@ -29,6 +29,7 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { takeoffConfig } from './module-configs/takeoffConfig';
+import { ticksheetConfig } from './module-configs/ticksheetConfig';
 
 
 @NgModule({

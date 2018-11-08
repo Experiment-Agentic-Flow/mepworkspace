@@ -4,7 +4,6 @@ import { TakeoffService } from './services/takeoff.service';
 import { DrawingService } from './services/drawings.service';
 import notify from 'devextreme/ui/notify';
 import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK } from '@hcworkspace/persist';
-import { HELP_MESSAGE } from './interfaces/canvasHelpMessage';
 import { AUDIT_DATA_TYPE } from './interfaces/canvasObjects';
 
 @Component({
