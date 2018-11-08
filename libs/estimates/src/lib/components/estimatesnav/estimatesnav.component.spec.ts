@@ -1,12 +1,11 @@
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
-import { estimatesReducer, initialState } from '@hcworkspace/persist';
-import { EstimatesFacade } from '@hcworkspace/persist';
 import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from "@angular/router/testing";
 import { Router, RouterOutlet } from "@angular/router";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimatesnavComponent } from './estimatesnav.component';
+import { EstimatesFacade, estimatesReducer, configureInitialState } from '@hcworkspace/persist';
 class MockRouter { public navigate() {}; }
 
 describe('EstimatesnavComponent', () => {
@@ -17,7 +16,7 @@ describe('EstimatesnavComponent', () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevExtremeModule,  StoreModule.forRoot({}),
         StoreModule.forFeature('customer', estimatesReducer, {
-          initialState: initialState
+          initialState: configureInitialState
         })],
       declarations: [ EstimatesnavComponent ],
       providers: [ Store,

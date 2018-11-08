@@ -2,12 +2,13 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
-import {  EstimatesConfig } from '../config/models/EstimatesConfig'
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Material } from '../models/material.model';
 import { Joint } from '../models/joint.model';
 import { SystemMaterialView } from '../models/systemmaterial.model';
+import { PersistConfig } from '@hcworkspace/persist';
+import { PersistConfigService } from '../../config/services/persist-config.service';
 @Injectable({
   providedIn: 'root'
 })
@@ -17,7 +18,7 @@ export class RestSystemService {
   public Materials: Material[];
   public Joints: Joint[];
 
-  constructor(private config: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(@Inject(PersistConfigService)public config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
   initSystemMaterials(data: SystemMaterialView[]) {
     this.SystemMaterialList = data;

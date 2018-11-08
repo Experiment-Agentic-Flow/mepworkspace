@@ -4,7 +4,9 @@ import { EstimatesState, Estimate } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, SaveEstimates, EditEstimate } from './estimates.actions';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class EstimatesFacade {
 
   loaded$ = this.store.select(estimatesQuery.getLoaded);
