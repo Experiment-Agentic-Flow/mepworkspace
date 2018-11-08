@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
+import { Location } from '@angular/common';
 import { DxMenuComponent } from 'devextreme-angular';
 import { filter } from 'node_modules/rxjs/operators';
 @Component({
@@ -14,7 +15,7 @@ export class ParentnavComponent implements OnInit {
   hideMenu = false;
   @Output() currentRouteChanged = new EventEmitter<string>();
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private location: Location) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
@@ -41,5 +42,9 @@ export class ParentnavComponent implements OnInit {
       //  { text: "Item", link: "/presentation" },
       //   { text: "Account", link: "/account"  },
     ];
+  }
+
+  goBack() {
+    this.location.back();
   }
 }
