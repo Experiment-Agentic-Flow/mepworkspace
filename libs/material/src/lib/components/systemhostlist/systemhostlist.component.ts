@@ -1,4 +1,4 @@
-import { Configure } from '../../models/configure.model';
+import { Configure } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
 
@@ -13,7 +13,8 @@ export class SystemhostlistComponent implements OnInit {
 
   @Input() configuredSystems: Configure[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
-  @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
+  @Output() deleteSystemMaterial: EventEmitter<any> = new EventEmitter();
+  //@Output() deleteSystemMaterial = new EventEmitter<{id: string, index: number}>();
   @Output() saveSystemMaterial: EventEmitter<Configure> = new EventEmitter();
   selected: Configure;
   constructor() {  }
@@ -38,8 +39,10 @@ export class SystemhostlistComponent implements OnInit {
   }
 
   onDeleteSystem(id: string, i) {
-    this.configuredSystems.splice(i, 1);
-    this.deleteSystemMaterial.emit(id);
+    //this.configuredSystems.splice(i, 1);//let the effect do the splice
+    //this.deleteSystemMaterial.emit(id);
+    const idAndIndex = { id: id, index: i}
+    this.deleteSystemMaterial.emit(idAndIndex);
   }
 
   isValid = (systemName: string, id: string) => {
