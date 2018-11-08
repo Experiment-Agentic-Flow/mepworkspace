@@ -3,17 +3,17 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
-import {  EstimatesConfig } from '../../../config/models/EstimatesConfig'
 import { of } from 'rxjs';
-import { EstimatesConfigService } from '../../../config/services/estimates-config.service';
 import { catchError, map } from 'rxjs/operators';
 import { Configure } from '../configure/configure.reducer'
+import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { PersistConfig } from '@hcworkspace/persist';
 @Injectable({
   providedIn: 'root'
 })
 export class RestConfigureService {
 
-  constructor(private config: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) {}
+  constructor(@Inject(PersistConfigService) private config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) {}
   
   getConfigures(estimateId: string): Observable<Configure[]> {
     return this.httpClient.get<Configure[]>(this.config.estimateURI + '/configure/listallconfigure/'+ estimateId).pipe(

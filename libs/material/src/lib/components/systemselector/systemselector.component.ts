@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
-import { RestSystemService } from '../../services/rest-system.service';
-import { System } from '../../models/system.model';
+import { RestSystemService } from '../../../../../persist/src/lib/material/services/rest-system.service';
+import { System } from '../../../../../persist/src/lib/material/models/system.model';
 import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({

@@ -1,8 +1,8 @@
 import { RestSystemService } from './rest-system.service';
 import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
-import { EstimatesConfig } from '../config/models/EstimatesConfig'
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ToastService } from '@hcworkspace/toast';
+import { PersistConfigService } from '../../config/services/persist-config.service';
  
 describe('RestConfigureService', () => {
   let httpTestingController: HttpTestingController;
@@ -17,7 +17,7 @@ describe('RestConfigureService', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [RestSystemService,
-        { provide: EstimatesConfig, useValue: { estimateURI: 'http://estimates.com' }},
+        { provide: PersistConfigService, useValue: { estimateURI: 'http://estimates.com' }},
         { provide: ToastService, useValue: mockToastService }
       ]
     });
