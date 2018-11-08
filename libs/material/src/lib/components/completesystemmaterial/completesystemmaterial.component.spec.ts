@@ -1,4 +1,4 @@
-import { Joint } from './../../models/joint.model';
+import { Joint } from '../../models/joint.model';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CompletesystemmaterialComponent } from './completesystemmaterial.component';
 import { DevExtremeModule } from 'devextreme-angular';

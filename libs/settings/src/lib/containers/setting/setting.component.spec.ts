@@ -1,8 +1,8 @@
 import { EstimatesFacade } from '@hcworkspace/estimates';
-import { Store, StoreModule} from 'node_modules/@ngrx/store'
+import { Store, StoreModule} from '@ngrx/store'
 import { estimatesReducer, initialState } from '@hcworkspace/estimates'
 import { DevExtremeModule } from 'devextreme-angular';
-import { SystemComponent } from './../../components/system/system.component';
+import { SystemComponent } from '../../components/system/system.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, RouterOutlet } from "@angular/router";
 import { SettingComponent } from './setting.component';

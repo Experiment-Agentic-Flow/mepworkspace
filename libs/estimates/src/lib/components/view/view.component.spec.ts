@@ -8,8 +8,8 @@ import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
 import { StartsWithPipe } from './customstart.pipes'
 
- 
- 
+
+
 describe('ViewComponent', () => {
   let component: ViewComponent;
   let fixture: ComponentFixture<ViewComponent>;

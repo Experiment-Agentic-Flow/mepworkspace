@@ -1,4 +1,4 @@
-import { Configure } from './../../models/configure.model';
+import { Configure } from '../../models/configure.model';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostlistComponent } from './systemhostlist.component';
 import { DevExtremeModule } from 'devextreme-angular';
