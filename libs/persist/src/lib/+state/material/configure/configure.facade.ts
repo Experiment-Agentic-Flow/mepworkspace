@@ -6,8 +6,9 @@ import { ConfigureState, Configure } from './configure.reducer';
 import { configureQuery } from './configure.selectors';
 import { LoadConfigure, CreateConfigure, ConfigureDelete } from './configure.actions';
  
-
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class ConfigureFacade {
   loaded$ = this.store.select(configureQuery.getLoaded);
   allConfigure$ = this.store.select(configureQuery.getAllConfigure);

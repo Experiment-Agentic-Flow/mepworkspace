@@ -6,7 +6,7 @@ import {
   IMEPCanvas,
   MEPCanvas
 } from '../../interfaces/IMEPCanvas';
-import { CANVAS_CALLBACK, CanvasCallback, CANVAS_CALLBACK_TYPE } from '../../interfaces/canvasCommand';
+import { CANVAS_CALLBACK, CanvasCallback, CANVAS_CALLBACK_TYPE } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;

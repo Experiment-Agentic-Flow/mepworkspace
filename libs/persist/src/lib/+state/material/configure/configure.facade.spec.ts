@@ -15,7 +15,7 @@ import { LoadConfigure, ConfigureLoaded } from './configure.actions';
 import {
   ConfigureState,
   Configure,
-  initialState,
+  configureInitialState,
   configureReducer
 } from './configure.reducer';
 
@@ -40,7 +40,7 @@ describe('ConfigureFacade', () => {
       @NgModule({
         imports: [
           StoreModule.forFeature('configure', configureReducer, {
-            initialState
+            configureInitialState
           }),
           EffectsModule.forFeature([ConfigureEffects])
         ],

@@ -21,17 +21,15 @@ import { TakeoffConfig } from './config/takeoffConfig';
 import { TakeoffService } from './services/takeoff.service';
 import { TakeoffConfigService } from './config/takeoff-config.service';
 import { HttpClientModule } from '@angular/common/http';
-import { RouterModule, Route } from '@angular/router';
+import { Route } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { MEPCanvasProvider } from './interfaces/IMEPCanvas';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { initialState as takeoffInitialState, takeoffReducer } from './+state/takeoff.reducer';
-import { TakeoffEffects } from './+state/takeoff.effects';
-import { TakeoffFacade } from './+state/takeoff.facade';
 import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
+import { takeoffReducer, TakeoffEffects, initialTakeoffState, TakeoffFacade } from '@hcworkspace/persist';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
@@ -53,7 +51,7 @@ export const takeoffRoutes: Route[] = [
     DxTooltipModule,
     HttpClientModule,
     TicksheetModule,
-    StoreModule.forFeature('takeoff', takeoffReducer, { initialState: takeoffInitialState }),
+    StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
     EffectsModule.forFeature([TakeoffEffects])
   ],
   declarations: [
@@ -74,9 +72,10 @@ export const takeoffRoutes: Route[] = [
     NotificationPanelComponent,
     SvgObjectsComponent
   ],
-  providers: [SettingsService, MEPCanvasProvider, TakeoffFacade]
+  providers: [SettingsService, MEPCanvasProvider]
 })
 export class TakeoffModule {
+
   public static forRoot(config: TakeoffConfig): ModuleWithProviders {
     return {
       ngModule: TakeoffModule,

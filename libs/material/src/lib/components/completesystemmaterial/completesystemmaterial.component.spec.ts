@@ -1,8 +1,8 @@
-import { Joint } from '../../models/joint.model';
+import { Joint } from '../../../../../persist/src/lib/material/models/joint.model';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CompletesystemmaterialComponent } from './completesystemmaterial.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { Material } from '../../models/material.model';
+import { Material } from '../../../../../persist/src/lib/material/models/material.model';
 
 
 describe('CompletesystemmaterialComponent', () => {

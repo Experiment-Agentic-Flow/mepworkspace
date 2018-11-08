@@ -1,7 +1,7 @@
-import { EstimatesConfig } from '../../../config/models/EstimatesConfig';
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RestEstimateService } from './rest-estimate.service';
+import { PersistConfigService } from '../../../config/services/persist-config.service';
 
 describe('RestEstimateService', () => {
   beforeEach(() => {
@@ -9,7 +9,7 @@ describe('RestEstimateService', () => {
       imports: [
         HttpClientTestingModule
       ],
-      providers: [RestEstimateService, { provide: EstimatesConfig,
+      providers: [RestEstimateService, { provide: PersistConfigService,
         useValue: {}}]
     });
   });
