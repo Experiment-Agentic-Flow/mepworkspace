@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditTakeoffComponent } from './edit-takeoff.component';
-import { DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'node_modules/devextreme-angular';
+import { DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 
 describe('EditTakeoffComponent', () => {

@@ -3,7 +3,7 @@ import { ConfigureFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RestSystemService } from '../../services/rest-system.service';
 import { takeWhile } from 'rxjs/operators';
- 
+
 @Component({
   selector: 'mep-material',
   templateUrl: './material.component.html',
@@ -11,12 +11,12 @@ import { takeWhile } from 'rxjs/operators';
 })
 export class MaterialComponent implements OnInit, OnDestroy {
   configuredSystems$ = this.configureFacade.allConfigure$;
- 
+
   private alive = true;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
 
-  constructor(private restSystemService: RestSystemService, 
+  constructor(private restSystemService: RestSystemService,
     private configureFacade: ConfigureFacade, private estimateFacade: EstimatesFacade) {
   }
 
@@ -24,7 +24,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
     this.loadSystemMaterials();
     this.loadMaterials();
     this.loadJoints();
-   
+
     this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       if (estimate) {
         this.selectedEstimateId = estimate.id;
@@ -62,5 +62,5 @@ export class MaterialComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-  
+
 }

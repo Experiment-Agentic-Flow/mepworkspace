@@ -1,4 +1,4 @@
-import { SystemMaterialView } from './../../models/systemmaterial.model';
+import { SystemMaterialView } from '../../models/systemmaterial.model';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SystemselectorComponent } from './systemselector.component';

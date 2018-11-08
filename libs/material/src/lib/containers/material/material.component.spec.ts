@@ -1,8 +1,8 @@
-import { Configure } from './../../models/configure.model';
-import { Joint } from './../../models/joint.model';
-import { Material } from './../../models/material.model';
-import { RestConfigureService } from './../../services/rest-configure.service';
-import { RestSystemService } from './../../services/rest-system.service';
+import { Configure } from '../../models/configure.model';
+import { Joint } from '../../models/joint.model';
+import { Material } from '../../models/material.model';
+import { RestConfigureService } from '../../services/rest-configure.service';
+import { RestSystemService } from '../../services/rest-system.service';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { MaterialComponent } from './material.component';

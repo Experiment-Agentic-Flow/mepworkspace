@@ -1,7 +1,7 @@
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
- 
+
 import { NewestimateComponent } from './newestimate.component';
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
 import { estimatesReducer, initialState } from '@hcworkspace/persist';
@@ -18,7 +18,7 @@ describe('NewestimateComponent', () => {
         StoreModule.forFeature('estimates', estimatesReducer, {
           initialState: initialState
         })],
-      declarations: [ NewestimateComponent ], 
+      declarations: [ NewestimateComponent ],
       providers: [EstimatesFacade, Store,  {provide: Router,  useClass: MockRouter },
         RouterOutlet]
     })
