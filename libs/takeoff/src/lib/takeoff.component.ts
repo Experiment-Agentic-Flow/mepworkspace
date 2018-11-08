@@ -4,6 +4,8 @@ import { TakeoffService } from './services/takeoff.service';
 import { DrawingService } from './services/drawings.service';
 import notify from 'devextreme/ui/notify';
 import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK } from '@hcworkspace/persist';
+import { HELP_MESSAGE } from './interfaces/canvasHelpMessage';
+import { AUDIT_DATA_TYPE } from './interfaces/canvasObjects';
 
 @Component({
   selector: 'mep-takeoff',
@@ -85,17 +87,42 @@ export class TakeoffComponent implements OnInit {
       'UserId'
     );
     this.drawings = this.drawingService.getMockDrawings();
-    this.activeDrawing = this.drawings[0];
-    this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
-      this.activeDrawing.id
-    );
+
+
+    // this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
+    //   this.activeDrawing.id
+    // );
+
+    this.takeoffService
+      .getAllTakeoffByDrawingId(this.drawings[0].id)
+      .subscribe(result => {
+        this.activeAnnotations = this.decodeTakeoffData(result);
+        this.activeDrawing = this.drawings[0];
+      });
+
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
     this.styles = this.settingsService.getDefaultStyles();
     this.systems = this.settingsService.getDefaultSystems();
     this.scales = this.settingsService.getDefaultDrawingScales();
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
-    this.svgObjects = this.takeoffService.getMockSVGObjects(this.activeDrawing.id);
+    // this.svgObjects = this.takeoffService.getMockSVGObjects(
+    //   this.activeDrawing.id
+    // );
+  }
+
+  decodeTakeoffData(objects) {
+    const takeoffData = {objects: []} ;
+    for (const obj of objects) {
+      if (obj.auditType === AUDIT_DATA_TYPE.takeoff) {
+        const takeoff = JSON.parse(atob(obj.primaryPayload));
+        for(const tk of takeoff) {
+          takeoffData.objects.push(JSON.parse(tk));
+        }
+       // takeoffData.objects = takeoffData.objects.concat(JSON.parse(takeoff));
+      }
+    }
+    return takeoffData;
   }
 
   toggleTicksheet() {
@@ -120,11 +147,20 @@ export class TakeoffComponent implements OnInit {
   }
 
   onDrawingSelected(event: any) {
-    this.activeDrawing = event;
-    this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
+
+
+    // this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
+    //   this.activeDrawing.id
+    // );
+    this.takeoffService.getAllTakeoffByDrawingId(event.id)
+      .subscribe(result => {
+        this.activeAnnotations = this.decodeTakeoffData(result);
+        this.activeDrawing = event;
+    });
+
+    this.svgObjects = this.takeoffService.getMockSVGObjects(
       this.activeDrawing.id
     );
-    this.svgObjects = this.takeoffService.getMockSVGObjects(this.activeDrawing.id);
   }
 
   // canvas component Output() event handlers
@@ -133,13 +169,22 @@ export class TakeoffComponent implements OnInit {
     if (event && event.action !== null) {
       switch (event.action) {
         case 'save':
-          this.saved = 'Object saved.';
-          notify('Object saved event.', 'success', 1000);
-          this.clearNotificationMessage();
-          //  this.takeoffService.saveTakeoff(this.activeDrawing.id, event.data.objects); remove comment when plugged into monorepo
+          this.takeoffService
+            .saveTakeoff(
+              this.activeDrawing.id,
+              this.createTakeoffSaveObject(
+                this.activeDrawing.id,
+                event.data.objects
+              )
+            )
+            .subscribe(result => {
+              console.log(result);
+              notify('Object saved event.', 'success', 1000);
+              this.clearNotificationMessage();
+            });
+
           break;
         case 'delete':
-          this.saved = 'Object deleted.';
           notify('Object deleted event.', 'info', 1000);
           this.clearNotificationMessage();
           const deleteIds = event.data.objects.map(a => a.id);
@@ -149,6 +194,24 @@ export class TakeoffComponent implements OnInit {
           console.log('Invalid data action');
       }
     }
+  }
+
+  createTakeoffSaveObject(drawingId, objects) {
+    const rawShapes = this.extractRawShape(objects);
+    const objectToSave = {
+      groupId: drawingId,
+      auditType: AUDIT_DATA_TYPE.takeoff,
+      primaryPayload: btoa(JSON.stringify(rawShapes))
+    };
+    return objectToSave;
+  }
+
+  extractRawShape(objects){
+    const rawShapes = [];
+    for (const obj of objects) {
+        rawShapes.push(obj.rawShape);
+      }
+    return rawShapes;
   }
 
   onInputRequired(event: any) {}

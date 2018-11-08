@@ -1,6 +1,6 @@
 import { ToastService } from '@hcworkspace/toast';
-import { LicenseFacade } from './../+state/license.facade';
-import { RestLicenseService } from './../services/rest-license.service';
+import { LicenseFacade } from '../+state/license.facade';
+import { RestLicenseService } from '../services/rest-license.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CustomerFacade } from '../+state/customer.facade';
 import { EntitlementFacade } from '../+state/entitlement.facade';

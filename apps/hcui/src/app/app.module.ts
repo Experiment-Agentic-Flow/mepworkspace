@@ -43,6 +43,7 @@ import { takeoffConfig } from './module-configs/takeoffConfig';
     AuthenticateModule.forRoot(credentialConfig),
     EstimatesModule,
     TakeoffModule.forRoot(takeoffConfig),
+    TicksheetModule.forRoot(ticksheetConfig),
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AccountModule,

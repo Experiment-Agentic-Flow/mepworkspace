@@ -4,11 +4,11 @@ import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, Input, ViewChild, OnDestroy} from '@angular/core';
 import { Router } from '@angular/router';
 import { DxButtonComponent } from 'devextreme-angular';
-import { EstimatesFacade } from '@hcworkspace/estimates';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 
- 
- 
+
+
 @Component({
   selector: 'mep-system',
   templateUrl: './system.component.html',
@@ -102,7 +102,7 @@ export class SystemComponent implements OnInit, OnDestroy {
   onDeleteSystemMaterial(idandIndex: any) {
     const systemToDelete = JSON.stringify(idandIndex);
     const jsonObj = JSON.parse(systemToDelete);
-  
+
     this.btnGoBack.disabled = false;
     this.configureFacade.deleteConfigure(jsonObj.index , jsonObj.id);
     // this.configureService.deleteConfigure(id).subscribe( result => {

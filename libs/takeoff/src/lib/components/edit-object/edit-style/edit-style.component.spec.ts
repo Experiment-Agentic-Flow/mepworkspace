@@ -7,7 +7,7 @@ import {
   DxColorBoxModule,
   DxTextBoxModule,
   DxSelectBoxModule
-} from 'node_modules/devextreme-angular';
+} from 'devextreme-angular';
 
 describe('EditStyleComponent', () => {
   let component: EditStyleComponent;

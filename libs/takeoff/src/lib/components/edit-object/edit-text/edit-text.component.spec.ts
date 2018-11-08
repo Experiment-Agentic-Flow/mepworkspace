@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditTextComponent } from './edit-text.component';
-import { DxColorBoxModule } from 'node_modules/devextreme-angular';
+import { DxColorBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 
 describe('EditTextComponent', () => {

@@ -14,14 +14,14 @@ describe('ViewComponent', () => {
   let fixture: ComponentFixture<ViewComponent>;
   let storeStub: Store<{ auth: AuthState }>;
   let customerFacadeStub: CustomerFacade;
- 
+
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {} };
 
     customerFacadeStub = <any> {
       allCustomers$: of([]),
       loadAll() { },
-      isLoaded$: true 
+      isLoaded$: true
     }
     //spyOn(storeStub, 'dispatch').and.callThrough();
     // spyOn(storeStub, 'select').and.callFake((selector) => {
@@ -31,7 +31,7 @@ describe('ViewComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         //   StoreModule.forRoot({categories: authreducer}),
-           
+
           HttpClientTestingModule, DevExtremeModule],
       declarations: [ViewComponent],
       providers: [
@@ -43,7 +43,7 @@ describe('ViewComponent', () => {
   }));
 
   beforeEach(() => {
-   
+
     fixture = TestBed.createComponent(ViewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -51,7 +51,7 @@ describe('ViewComponent', () => {
 
   describe('onInit', () => {
     //it('should .', () => {
-      
+
   });
 
   it('should create', () => {
@@ -60,7 +60,7 @@ describe('ViewComponent', () => {
 
 
   it('should set updating to true onRowUpdating', () => {
-    
+
     component.onRowUpdating();
     component.updating = false;
     expect(component.updating).toEqual(false);
@@ -69,7 +69,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set updating to true onRowInserting', () => {
-     
+
     component.onRowInserting();
     component.updating = false;
     expect(component.updating).toEqual(false);
@@ -94,7 +94,7 @@ describe('ViewComponent', () => {
     component.isAdminEndUser = true;
     component.isAdminEndUser(e);
     expect(component.isAdminEndUser).toEqual(true);
-     
+
   });
 
 });

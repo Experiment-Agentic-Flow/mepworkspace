@@ -6,7 +6,7 @@ import {
   DxDataGridModule,
   DxSelectBoxModule,
   DxTextBoxModule
-} from 'node_modules/devextreme-angular';
+} from 'devextreme-angular';
 import { TakeoffConfigService } from '@hcworkspace/takeoff';
 import {
   HttpTestingController,

@@ -1,4 +1,4 @@
-import { RestEstimateService } from '../../../../persist/src/lib/config/services/rest-estimate.service';
+import { RestEstimateService } from '../../../+state/estimates/estimatesservices/rest-estimate.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
@@ -10,16 +10,21 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesConfigService } from './../config/services/estimates-config.service';
+<<<<<<< HEAD:libs/estimates/src/lib/+state/estimates.facade.spec.ts
+import { EstimatesConfigService } from '../config/services/estimates-config.service';
+=======
+import { EstimatesConfigService } from '../../../config/services/estimates-config.service';
+>>>>>>> master:libs/persist/src/lib/+state/estimates/estimates/estimates.facade.spec.ts
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, EstimatesLoaded } from './estimates.actions';
- 
+
 import {
   EstimatesState,
   Estimate,
-  initialState,
+  initialStateEstimate,
   estimatesReducer
 } from './estimates.reducer';
+
 
 interface TestSchema {
   estimates: EstimatesState;
@@ -49,30 +54,26 @@ describe('EstimatesFacade', () => {
   const ERROR_MSG = 'No Error Available';
   beforeEach(() => {
 
- 
+
       createEstimates = (id: string, //uniqueid
       name: string,
-      createdDate: Date,
-      modifiedDate: Date,
       isDeleted: boolean,
       systemOfMeasurement: string,
       projectId: string,
       estimateid: string,
       estimatorName: string,
-      dueDate: Date,
-      deletedDate: Date): Estimate => ({
+      dueDate: Date): Estimate => ({
       id,
-      name: name || `name-${id}`, createdDate: createdDate, modifiedDate: modifiedDate,  isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
-      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName, 
-      dueDate: dueDate,  
-       deletedDate: deletedDate 
+      name: name || `name-${id}`, isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
+      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
+      dueDate: dueDate
     });
     storeState = {
       estimates: {
         estimateList: [
-          createEstimates('PRODUCT-AAA', 'name', new Date(), new Date(), false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date(), new Date()),
-          createEstimates('PRODUCT-BBB', 'name', new Date(), new Date(), false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date(), new Date()),
-          createEstimates('PRODUCT-CCC', 'name', new Date(), new Date(), false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date(), new Date()),
+          createEstimates('PRODUCT-AAA', 'name', false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
+          createEstimates('PRODUCT-BBB', 'name',  false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
+          createEstimates('PRODUCT-CCC', 'name', false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
@@ -86,11 +87,11 @@ describe('EstimatesFacade', () => {
       @NgModule({
         imports: [HttpClientTestingModule,
           StoreModule.forFeature('estimates', estimatesReducer, {
-            initialState
+            initialStateEstimate
           }),
           EffectsModule.forFeature([EstimatesEffects])
         ],
-        providers: [EstimatesFacade, Store, RestEstimateService,  
+        providers: [EstimatesFacade, Store, RestEstimateService,
           { provide: EstimatesConfigService,
             useValue: {}}]
       })

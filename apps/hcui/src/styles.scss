@@ -84,9 +84,9 @@ input{
   color: $trimble_gray;
 }
 
-.dx-menu-item {
-  color: $white;
-}
+// .dx-menu-item {
+//   color: $white;
+// }
 
 .dx-overlay-wrapper {
   z-index:10011!important;
@@ -161,6 +161,20 @@ input{
 .nav{
   background-color: $trimble_blue_mid;
   color: $white;
+  height: 48px;
+}
+
+.fixed-top-offset {
+
+    position: fixed;
+    top: 48px;
+    right: 0;
+    left: 0;
+    z-index: 1030;
+
+}
+.second-nav {
+  height: 48px;
 }
 
 .btn-primary{
@@ -174,13 +188,52 @@ input{
   opacity: 0.5;
 }
 
+.btn-link {
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+  color: $trimble_gray;
+  height: 44px;
+  width: 112px;
+  padding-top: 12px;
+}
+
+.btn-link-wide {
+  width:250px;
+}
+
+.btn-link:hover {
+  border-bottom: 2px solid $blue_light;
+  color:$blue_light;
+  font-weight: $font-weight-bold;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+.btn-link.focus, .btn-link:focus {
+  border-bottom: 2px solid $blue_light;
+  color:$blue_light;
+  font-weight: $font-weight-bold;
+  border-radius: 0;
+  text-decoration: none;
+}
 
 .h4, h4{
   font-size: $font-size-large;
   font-weight: $font-weight-bold;
 }
 
+.card {
+  max-width: 672px;
+}
+
 /* CUSTOM */
+
+.footer {
+  position: absolute;
+  bottom: 0;
+  z-index: 100010;
+  width: 98%;
+}
 
 .btn-circle.btn-xl {
   width: 70px;
@@ -242,4 +295,8 @@ input{
   color: $green_light;
 }
 
-
+.active {
+  border-bottom: 2px solid #197CB6;
+  color:#197CB6;
+  border-radius: 0;
+}
