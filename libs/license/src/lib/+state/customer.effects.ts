@@ -80,14 +80,14 @@ export class CustomerEffects {
     }
   );
 
-  // @Effect()
-  // customerClaim$ = this.actions$
-  //   .ofType(CustomerActionTypes.CustomerSelected)
-  //   .pipe(map((action: CustomerSelected) => action.customerId),
-  //     switchMap(customerId => this.restlicenseService.addCustomerClaim(customerId).pipe(map(data => {
-  //       return new UserCustomerCreated();
-  //   })))
-  // );
+  @Effect()
+  customerClaim$ = this.actions$
+    .ofType(CustomerActionTypes.CustomerSelected)
+    .pipe(map((action: CustomerSelected) => action.customerId),
+      switchMap(customerId => this.restlicenseService.addCustomerClaim(customerId).pipe(map(data => {
+        return new UserCustomerCreated();
+    })))
+  );
 
   constructor(
     private actions$: Actions,
