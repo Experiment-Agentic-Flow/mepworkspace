@@ -228,6 +228,13 @@ input{
 
 /* CUSTOM */
 
+.footer {
+  position: absolute;
+  bottom: 0;
+  z-index: 100010;
+  width: 98%;
+}
+
 .btn-circle.btn-xl {
   width: 70px;
   height: 70px;
