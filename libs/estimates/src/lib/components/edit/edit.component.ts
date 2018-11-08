@@ -1,10 +1,7 @@
-import { RestEstimateService, UOMLookups } from './../../services/rest-estimate.service';
+import { RestEstimateService, UOMLookups, Estimate, EstimatesFacade } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit } from '@angular/core';
-import { Store } from '@ngrx/store';
-import * as fromStoreReducer from '../../+state/estimates.reducer';
-import { Estimate } from '../../+state/estimates.reducer';
-import { EstimatesFacade } from '../../+state/estimates.facade';
+ 
  
 @Component({
   selector: 'mep-edit',

@@ -23,9 +23,6 @@
   <dxi-column dataField="dueDate" caption="Due Date" ></dxi-column>
   <dxi-column dataField="estimatorName"caption="Estimator Name"  [allowEditing]="false" cellTemplate="cellTemplate"></dxi-column>
   <dxi-column dataField="isDeleted" caption="Is Deleted" ></dxi-column>
-  <dxi-column dataField="deletedDate" caption="Deleted Date" ></dxi-column> 
-  <dxi-column dataField="dateCreated" caption="Created Date" [visible]=false></dxi-column>
-  <dxi-column dataField="dateModified" caption="Modified Date" [visible]=false></dxi-column>
   <div *dxTemplate="let cell of 'cellTemplate'">
     <div style="color:blue">{{ cell.text }}</div>
 </div>

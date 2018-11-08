@@ -1,6 +1,6 @@
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
-import { estimatesReducer, initialState } from '../../+state/estimates.reducer';
-import { EstimatesFacade } from './../../+state/estimates.facade';
+import { estimatesReducer, initialState } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { NewestimateComponent } from './../../components/newestimate/newestimate.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { CreateComponent } from './../../components/create/create.component';
