@@ -112,9 +112,9 @@ export class TakeoffComponent implements OnInit {
     this.systems = this.settingsService.getDefaultSystems();
     this.scales = this.settingsService.getDefaultDrawingScales();
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
-    this.svgObjects = this.takeoffService.getMockSVGObjects(
-      this.activeDrawing.id
-    );
+    // this.svgObjects = this.takeoffService.getMockSVGObjects(
+    //   this.activeDrawing.id
+    // );
   }
 
   decodeTakeoffData(objects) {
