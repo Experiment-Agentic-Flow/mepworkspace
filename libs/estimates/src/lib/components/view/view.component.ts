@@ -1,12 +1,10 @@
 import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EstimatesFacade } from '../../+state/estimates.facade';
+import { EstimatesFacade } from  '@hcworkspace/persist';
 import { Subscription } from 'rxjs';
-import { Estimate } from '../../+state/estimates.reducer';
+import { Estimate } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
-import {StartsWithPipe} from './customstart.pipes';
-
-
+ 
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
@@ -32,12 +30,12 @@ export class ViewComponent implements OnInit, OnDestroy {
   selectedIndex: number;
   estimtateEditFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
+    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
   //devnote: Estimate is interface so can't instantiate new
   estimtateCreateFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
+    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
 
   constructor(private estimateService: EstimatesFacade, private router: Router) {
@@ -102,7 +100,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.estimtateEditFormValues.estimatorName = estimate.estimatorName;
     this.estimtateEditFormValues.systemOfMeasurement = estimate.systemOfMeasurement
     this.estimtateEditFormValues.estimateid = estimate.estimateid;
-
+    this.estimtateEditFormValues.dueDate = estimate.dueDate;
     this.popupVisibleEdit = true;
 
     return false;
