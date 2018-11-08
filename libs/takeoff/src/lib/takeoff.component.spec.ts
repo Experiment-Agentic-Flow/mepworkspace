@@ -35,11 +35,11 @@ import {
   TOOL_TYPE,
   COMMAND,
   TOOL_CATEGORY
-} from './interfaces/canvasCommand';
-import { ToolsService } from './services/tools.service';
+} from '../../../persist/src/lib/takeoff/models/canvasCommand';
+import { ToolsService } from '../../../persist/src/lib/takeoff/services/tools.service';
 import { TakeoffConfigService } from './config/takeoff-config.service';
 import { HttpClientModule } from '@angular/common/http';
-import { TakeoffTicksheetComponent, TicksheetModule } from '@hcworkspace/ticksheet';
+import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
 
 

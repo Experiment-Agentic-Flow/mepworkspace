@@ -1,4 +1,4 @@
-import { RestEstimateService } from './../services/rest-estimate.service';
+import { RestEstimateService } from '../../../../persist/src/lib/config/services/rest-estimate.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';

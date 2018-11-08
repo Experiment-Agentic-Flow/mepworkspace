@@ -1,12 +1,12 @@
-import { SystemMaterialView } from './../../models/systemmaterial.model';
+import { SystemMaterialView } from '../../../../../persist/src/lib/material/models/systemmaterial.model';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SystemselectorComponent } from './systemselector.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
-import { RestSystemService } from '../../services/rest-system.service';
-import { MaterialJointView } from '../../models/materialjoint.model';
+import { RestSystemService } from '../../../../../persist/src/lib/material/services/rest-system.service';
+import { MaterialJointView } from '../../../../../persist/src/lib/material/models/materialjoint.model';
 
  class MockRestServiceStub {
   public SystemMaterialList: SystemMaterialView[];

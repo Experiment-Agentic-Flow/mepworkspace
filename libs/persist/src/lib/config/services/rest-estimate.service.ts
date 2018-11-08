@@ -1,16 +1,20 @@
 import { ToastService } from '@hcworkspace/toast';
 import { Injectable, Inject } from '@angular/core';
-import { Estimate } from '../+state/estimates.reducer';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { EstimatesConfig } from '../config/models/EstimatesConfig';
-import { EstimatesConfigService } from '../config/services/estimates-config.service';
-@Injectable()
+import { PersistConfigService } from './persist-config.service';
+import { PersistConfig } from '@hcworkspace/persist';
+import { Estimate } from '@hcworkspace/estimates';
+
+@Injectable({
+  providedIn: 'root'
+})
+
 export class RestEstimateService {
 
-  constructor(@Inject(EstimatesConfigService) private env: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
   getEstimates(): Observable<Estimate[]> {
     return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/estimate/list').pipe(

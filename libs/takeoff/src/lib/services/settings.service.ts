@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { KEY_BINDING_ACTION } from '../interfaces/canvasCommand';
+import { KEY_BINDING_ACTION } from '../../../../persist/src/lib/takeoff/models/canvasCommand';
 
 @Injectable({
   providedIn: 'root'

@@ -1,4 +1,3 @@
-import { FlatConfigView } from './../../models/flatConfig.model';
 import {
   Component,
   OnInit,
@@ -9,13 +8,11 @@ import {
   Input
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { DxDataGridComponent } from 'node_modules/devextreme-angular';
-import { TicksheetService } from '../../services/ticksheet.service';
-import { ToolsService } from '../../../../../takeoff/src/lib/services/tools.service';
-import { HELP_MESSAGE } from '../../../../../takeoff/src/lib/interfaces/canvasHelpMessage';
-import { COMMAND } from '../../../../../takeoff/src/lib/interfaces/canvasCommand';
+// import { DxDataGridComponent } from 'node_modules/devextreme-angular';
 import { EstimatesFacade } from '@hcworkspace/estimates';
 import { map, switchMap } from 'rxjs/operators';
+import { DomSanitizer } from '@angular/platform-browser';
+import { TicksheetService, ToolsService, FlatConfigView, HELP_MESSAGE, COMMAND } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -52,6 +49,7 @@ export class TakeoffTicksheetComponent implements OnInit {
   constructor(
     private tickSheetService: TicksheetService,
     private estimatesService: EstimatesFacade,
+    public sanitizer: DomSanitizer,
     private toolsService: ToolsService
   ) {
 
@@ -76,7 +74,6 @@ export class TakeoffTicksheetComponent implements OnInit {
       map( estimate => estimate.id),
       switchMap(id => this.tickSheetService.getConfiguredSystems(id))).subscribe( data => {
         this.systems = data;
-        // this.systems = this.tickSheetService.getMockSystems('');
         this.groupedSystems = new DataSource({
           store: this.systems,
           group: 'systemName'
@@ -324,6 +321,7 @@ export class TakeoffTicksheetComponent implements OnInit {
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemName', material.systemName);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'styleId', material.styleId);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialJointId', material.materialJointId);
    // item.data.systemColor = material.color;
   //  item.data.materialIcon = material.icon;
     // item.data.systemId = material.systemId;

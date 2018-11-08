@@ -1,12 +1,12 @@
 import { Configure } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { RestSystemService } from '../../services/rest-system.service';
-import { System } from '../../models/system.model';
-import { Joint } from '../../models/joint.model';
-import { Material } from '../../models/material.model';
+import { RestSystemService } from '../../../../../persist/src/lib/material/services/rest-system.service';
+import { System } from '../../../../../persist/src/lib/material/models/system.model';
+import { Joint } from '../../../../../persist/src/lib/material/models/joint.model';
+import { Material } from '../../../../../persist/src/lib/material/models/material.model';
 import { confirm } from 'devextreme/ui/dialog';
 
-import { MaterialJointView } from '../../models/materialjoint.model';
+import { MaterialJointView } from '../../../../../persist/src/lib/material/models/materialjoint.model';
 
 @Component({
   selector: 'mep-systemhost',

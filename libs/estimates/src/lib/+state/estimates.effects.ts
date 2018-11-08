@@ -24,9 +24,11 @@ import {
   EditEstimateError,
   EstimateEdited
 } from './estimates.actions';
-import { RestEstimateService } from '../services/rest-estimate.service';
+import { RestEstimateService } from '../../../../persist/src/lib/config/services/rest-estimate.service';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class EstimatesEffects {
   @Effect()
   loadEstimates$ = this.dataPersistence.fetch(
