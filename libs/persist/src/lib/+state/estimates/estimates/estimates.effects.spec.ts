@@ -52,15 +52,13 @@ describe('EstimatesEffects', () => {
              [
           {id: '',  
           name: '',
-          createdDate: new Date(),
-          modifiedDate: new Date(),
           isDeleted: false,
           systemOfMeasurement: '',
           projectId: '',
           estimateid: '',
           estimatorName: '',
           dueDate: new Date(),
-          deletedDate: new Date() }
+          }
           // , {id: '',  
           // name: '',
           // createdDate: new Date(),

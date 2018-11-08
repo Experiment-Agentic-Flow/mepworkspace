@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, Input, ViewChild, OnDestroy} from '@angular/core';
 import { Router } from '@angular/router';
 import { DxButtonComponent } from 'devextreme-angular';
-import { EstimatesFacade } from '@hcworkspace/estimates';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 
  

@@ -22,15 +22,12 @@ class MockEstimateFacadeStub {
     const estimate : Estimate = {
       id: '123',
       name: 'foo',
-      createdDate: null,
-      modifiedDate: null,
       isDeleted: false,
       systemOfMeasurement: 'foo',
       projectId: 'foo',
       estimateid: '123',
       estimatorName: 'ou',
-      dueDate: null,
-      deletedDate: null
+      dueDate: null
     }
     const subj = new BehaviorSubject(estimate);
     this.selectedEstimates$ = subj.asObservable();
