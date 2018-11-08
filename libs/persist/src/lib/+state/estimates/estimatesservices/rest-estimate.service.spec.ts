@@ -1,4 +1,4 @@
-import { EstimatesConfigService } from './../config/services/estimates-config.service';
+import { EstimatesConfig } from '../../../config/models/EstimatesConfig';
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RestEstimateService } from './rest-estimate.service';
@@ -9,7 +9,7 @@ describe('RestEstimateService', () => {
       imports: [
         HttpClientTestingModule
       ],
-      providers: [RestEstimateService, { provide: EstimatesConfigService,
+      providers: [RestEstimateService, { provide: EstimatesConfig,
         useValue: {}}]
     });
   });
