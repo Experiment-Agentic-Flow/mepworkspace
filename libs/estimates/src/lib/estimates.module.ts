@@ -13,18 +13,17 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { ToastModule } from '@hcworkspace/toast';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
-import { EstimatesConfig } from './config/models/EstimatesConfig';
-import { EstimatesConfigService } from './config/services/estimates-config.service';
 import { EditComponent } from './components/edit/edit.component';
 import {StartsWithPipe} from './components/view/customstart.pipes';
+import { StoreModule } from '@ngrx/store';
+import { estimatesReducer, initialStateEst, EstimatesEffects } from '@hcworkspace/persist';
+import { EffectsModule } from '@ngrx/effects';
 export const estimatesRoutes: Route[] = [
   
      {path: '', component: EstimatesComponent, canActivate: [AuthguardService]},
      {path: 'view', component: ViewComponent, canActivate: [AuthguardService]},
      {path: 'edit', component: EditComponent, canActivate: [AuthguardService]}
 ];
-
-
 
 @NgModule({
   imports: [
@@ -33,19 +32,14 @@ export const estimatesRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     AngularFontAwesomeModule,
+    StoreModule.forFeature('estimates', estimatesReducer, {
+      initialState: initialStateEst
+    }),
+    EffectsModule.forFeature([EstimatesEffects]),
+
     DevExtremeModule,
     ToastModule
   ],
   declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent, NewestimateComponent, EditComponent, StartsWithPipe]
 })
-export class EstimatesModule {
-  public static forRoot(config: EstimatesConfig): ModuleWithProviders {
-    return {
-      ngModule: EstimatesModule,
-      providers: [{
-          provide: EstimatesConfigService,
-          useValue: config
-        }
-      ]
-    }
-  }
+export class EstimatesModule {  }

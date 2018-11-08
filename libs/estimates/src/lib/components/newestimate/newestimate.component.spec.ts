@@ -4,7 +4,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NewestimateComponent } from './newestimate.component';
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
-import { estimatesReducer, initialState } from '@hcworkspace/persist';
+import { estimatesReducer, configureInitialState } from '@hcworkspace/persist';
 import { Router, RouterOutlet } from "@angular/router";
 
 class MockRouter { public navigate() {}; }
@@ -16,7 +16,7 @@ describe('NewestimateComponent', () => {
     TestBed.configureTestingModule({
       imports: [DevExtremeModule,  StoreModule.forRoot({}),
         StoreModule.forFeature('estimates', estimatesReducer, {
-          initialState: initialState
+          initialState: configureInitialState
         })],
       declarations: [ NewestimateComponent ],
       providers: [EstimatesFacade, Store,  {provide: Router,  useClass: MockRouter },

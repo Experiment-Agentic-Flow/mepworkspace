@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges } from '@angular/core';
-import { CanvasCommand, TOOL_TYPE, TOOL_CATEGORY } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
+import { CanvasCommand, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-toolbar',

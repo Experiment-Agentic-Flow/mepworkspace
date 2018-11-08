@@ -13,6 +13,9 @@ import { SystemhostComponent } from './components/systemhost/systemhost.componen
 import { SystemhostlistComponent } from './components/systemhostlist/systemhostlist.component';
 import { SystemUpdateComponent } from './components/system-update/system-update.component';
 import { FormsModule } from '@angular/forms';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { configureReducer, ConfigureEffects, configureInitialState } from '@hcworkspace/persist';
 
 export const materialRoutes: Route[] = [
   { path: '', component: MaterialComponent, canActivate: [AuthguardService] }
@@ -20,6 +23,10 @@ export const materialRoutes: Route[] = [
 @NgModule({
   imports: [CommonModule, 
     RouterModule, 
+    StoreModule.forFeature('configure', configureReducer,
+    { initialState: configureInitialState }),
+    EffectsModule.forFeature([ConfigureEffects]),
+
     DevExtremeModule, 
     NgSelectModule, FormsModule],   
   declarations: [MaterialComponent, SystemComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent],

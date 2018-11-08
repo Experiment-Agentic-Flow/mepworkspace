@@ -9,10 +9,11 @@ import {
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 // import { DxDataGridComponent } from 'node_modules/devextreme-angular';
-import { EstimatesFacade } from '@hcworkspace/estimates';
 import { map, switchMap } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { TicksheetService, ToolsService, FlatConfigView, HELP_MESSAGE, COMMAND } from '@hcworkspace/persist';
+import { ToolsService,  HELP_MESSAGE, COMMAND, EstimatesFacade } from '@hcworkspace/persist';
+import { FlatConfigView } from '../../models/flatConfig.model';
+import { TicksheetService } from '../../services/ticksheet.service';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
