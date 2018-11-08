@@ -1,8 +1,8 @@
 import { ToastService } from '@hcworkspace/toast';
-import { EstimatesFacade } from '../../+state/estimates.facade';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
-import { Estimate } from '../../+state/estimates.reducer';
+import { Estimate } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
@@ -26,7 +26,7 @@ export class NewestimateComponent implements OnInit {
   estimateIdIsUnique: false;
   newEstimate: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: new Date(), systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
+    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
   minDate = new Date(2017, 1, 1, 8);
   maxDate = new Date(2020, 1, 1, 8);

@@ -4,7 +4,7 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { map, switchMap } from 'rxjs/operators'
 import { EstimatesState, Estimate } from './estimates.reducer';
-
+import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 import {
   LoadEstimates,
   EstimatesLoaded,
@@ -24,11 +24,9 @@ import {
   EditEstimateError,
   EstimateEdited
 } from './estimates.actions';
-import { RestEstimateService } from '../../../../persist/src/lib/config/services/rest-estimate.service';
 
-@Injectable({
-  providedIn: 'root'
-})
+
+@Injectable()
 export class EstimatesEffects {
   @Effect()
   loadEstimates$ = this.dataPersistence.fetch(
@@ -57,8 +55,7 @@ export class EstimatesEffects {
         return this.restestimateService.createEstimate(action.payload).pipe( 
           switchMap(data => 
             [
-              new EstimateCreated(data),
-             // new LoadEstimates()
+              new EstimateCreated(data)
           ]));
       },
 
@@ -80,8 +77,8 @@ export class EstimatesEffects {
       switchMap(res => 
         [
           new EstimateEdited(),
-          new EstimateSelected(res.id),
-          new LoadEstimates()
+          new EstimateSelected(res.id)//,
+          //new LoadEstimates()
       ]));
     },
     onError: (action: EditEstimate, error) => {
@@ -99,9 +96,7 @@ export class EstimatesEffects {
       run: (action: EstimateDelete, state: EstimatesState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restestimateService.deleteEstimate(action.estimateId).switchMap(res => [
-          //new EstimateSelected(action.estimateId),
-          new EstimateDeleted(),
-          new LoadEstimates(),
+          new EstimateDeleted()
       ])
       },
 

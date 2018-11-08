@@ -6,4 +6,11 @@ import { Component } from '@angular/core';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
+  hideMenu = false;
+
+  onCurrentRouteChanged(route){
+    console.log(route);
+    this.hideMenu = route === '/takeoff' ? true : false;
+  }
+
 }

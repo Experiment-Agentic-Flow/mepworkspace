@@ -2,7 +2,7 @@ import { EstimatesLoaded } from './estimates.actions';
 import {
   EstimatesState,
   Estimate,
-  initialState,
+  initialStateEst,
   estimatesReducer
 } from './estimates.reducer';
 
@@ -13,20 +13,16 @@ describe('Estimates Reducer', () => {
   beforeEach(() => {
      createEstimates = (id: string, //uniqueid
       name: string,
-      createdDate: Date,
-      modifiedDate: Date,
       isDeleted: boolean,
       systemOfMeasurement: string,
       projectId: string,
       estimateid: string,
       estimatorName: string,
-      dueDate: Date,
-      deletedDate: Date): Estimate => ({
+      dueDate: Date ): Estimate => ({
       id,
-      name: name || `name-${id}`, createdDate: createdDate, modifiedDate: modifiedDate,  isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
+      name: name || `name-${id}`, isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName, 
-      dueDate: dueDate,  
-       deletedDate: deletedDate 
+      dueDate: dueDate
     });
     
   });
@@ -35,11 +31,11 @@ describe('Estimates Reducer', () => {
   describe('valid Estimates actions ', () => {
     it('should return set the list of known Estimates', () => {
       const estimatess = [
-        createEstimates('PRODUCT-AAA', 'name', new Date(), new Date(), false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date(), new Date()),
-        createEstimates('PRODUCT-BBB', 'name', new Date(), new Date(), false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date(), new Date())
+        createEstimates('PRODUCT-AAA', 'name', false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
+        createEstimates('PRODUCT-BBB', 'name', false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date())
       ];
       const action = new EstimatesLoaded(estimatess);
-      const result: EstimatesState = estimatesReducer(initialState, action);
+      const result: EstimatesState = estimatesReducer(initialStateEst, action);
       const selId: string = getEstimatesId(result.estimateList[1]);
 
       expect(result.loaded).toBe(true);

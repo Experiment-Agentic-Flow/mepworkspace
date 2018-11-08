@@ -1,4 +1,16 @@
-import { Component, OnInit, Inject, OnChanges, SimpleChange, Input, Output, EventEmitter, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Inject,
+  OnChanges,
+  SimpleChange,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  ElementRef,
+  AfterViewInit
+} from '@angular/core';
 import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
 import { CanvasCommand, TOOL_TYPE, COMMAND, CanvasCallback, CANVAS_CALLBACK_TYPE } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
 
@@ -90,7 +102,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
         } else {
           const from = JSON.stringify(changedProp.previousValue);
           log.push(`${propName} changed from ${from} to ${to}`);
-         console.log(log);
+          console.log(log);
         }
 
         if (propName === 'canvasCommand') {
@@ -173,7 +185,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   processAnnotationsChange(annotations) {
-    this.MEPCanvas.loadAnnotations(annotations, false, null);
+    this.MEPCanvas.clearAnnotations();
+    if (annotations.objects && annotations.objects.length > 0) {
+      this.MEPCanvas.loadAnnotations(annotations, false, null);
+    }
   }
 
   processDrawingChange(drawing) {
@@ -209,5 +224,5 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           console.log('Invalid callback event type');
       }
     }
-  }
+  };
 }

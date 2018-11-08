@@ -1,5 +1,5 @@
 import { EstimatesFacade, Estimate } from '@hcworkspace/estimates';
-import { RestConfigureService } from './../../services/rest-configure.service';
+import { RestConfigureService } from '../../services/rest-configure.service';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemComponent } from './system.component';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -22,15 +22,12 @@ class MockEstimateFacadeStub {
     const estimate : Estimate = {
       id: '123',
       name: 'foo',
-      createdDate: null,
-      modifiedDate: null,
       isDeleted: false,
       systemOfMeasurement: 'foo',
       projectId: 'foo',
       estimateid: '123',
       estimatorName: 'ou',
-      dueDate: null,
-      deletedDate: null
+      dueDate: null
     }
     const subj = new BehaviorSubject(estimate);
     this.selectedEstimates$ = subj.asObservable();
