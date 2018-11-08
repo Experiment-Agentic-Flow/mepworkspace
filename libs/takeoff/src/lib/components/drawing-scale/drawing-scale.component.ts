@@ -38,7 +38,7 @@ export class DrawingScaleComponent implements OnInit {
       ];
     }
 
-    if (this.activeDrawing === undefined) {
+    if (this.activeDrawing === undefined || this.activeDrawing === null) {
       this.activeDrawing = {
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
