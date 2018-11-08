@@ -1,7 +1,7 @@
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { EstimatesFacade } from '../../+state/estimates.facade';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { Subscription } from 'rxjs';
 
 @Component({

@@ -1,4 +1,4 @@
-import { EstimatesFacade } from '@hcworkspace/estimates';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxSelectBoxComponent, DxTagBoxComponent } from 'devextreme-angular';

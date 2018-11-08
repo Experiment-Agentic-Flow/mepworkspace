@@ -12,15 +12,12 @@ import { EstimatesAction, EstimatesActionTypes, EstimateDelete } from './estimat
 export interface Estimate {
   id: string; //uniqueid
   name: string;
-  createdDate: Date;
-  modifiedDate: Date;
   isDeleted: boolean;
   systemOfMeasurement: string;
   projectId: string;
   estimateid: string;
   estimatorName: string;
   dueDate: Date;
-  deletedDate: Date;
 }
 
 export interface EstimatesState {
@@ -30,14 +27,14 @@ export interface EstimatesState {
   error?: any; // last none error (if any) 
 }
 
-export const initialState: EstimatesState = {
+export const initialStateEst: EstimatesState = {
   estimateList: [],
   loaded: false, 
   selectedId: null 
 };
 
 export function estimatesReducer(
-  state: EstimatesState = initialState,
+  state: EstimatesState = initialStateEst,
   action: EstimatesAction
 ): EstimatesState {
   switch (action.type) {
@@ -70,8 +67,7 @@ export function estimatesReducer(
         state = {
           ...state,
         estimateList: oldEstimates,
-        loaded: false,
-        selectedId: null  
+        loaded: true,
         };
         break;
       }
