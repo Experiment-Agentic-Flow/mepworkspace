@@ -117,7 +117,7 @@ export class TakeoffComponent implements OnInit {
   }
 
   decodeTakeoffData(objects) {
-    const takeoffData = {objects: [], background: null} ;
+    const takeoffData = {objects: []} ;
     for (const obj of objects) {
       if (obj.auditType === AUDIT_DATA_TYPE.takeoff) {
         const takeoff = JSON.parse(atob(obj.primaryPayload));
