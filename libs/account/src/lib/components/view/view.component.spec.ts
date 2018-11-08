@@ -6,6 +6,7 @@ import { Store} from '@ngrx/store';
 import { RestLicenseService } from '@hcworkspace/license';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevExtremeModule } from 'devextreme-angular';
+//import { AuthState, authreducer } from '@hcworkspace/authenticate';
 import { AuthState } from '@hcworkspace/authenticate';
 import { of } from 'rxjs';
 describe('ViewComponent', () => {
@@ -13,20 +14,25 @@ describe('ViewComponent', () => {
   let fixture: ComponentFixture<ViewComponent>;
   let storeStub: Store<{ auth: AuthState }>;
   let customerFacadeStub: CustomerFacade;
-  beforeEach(async(() => {
 
-    storeStub = TestBed.get(Store);
+  beforeEach(async(() => {
+    storeStub = <any>{ select() { return of(); }, dispatch() {} };
+
     customerFacadeStub = <any> {
       allCustomers$: of([]),
       loadAll() { },
       isLoaded$: true
     }
     //spyOn(storeStub, 'dispatch').and.callThrough();
-    spyOn(storeStub, 'select').and.callFake((selector) => {
-      return of(selector({ auth: { accessToken: '-accessToken-' } }));
-    });
+    // spyOn(storeStub, 'select').and.callFake((selector) => {
+    //   return of(selector({ auth: { accessToken: '-accessToken-' } }));
+    // });
 
     TestBed.configureTestingModule({
+      imports: [
+        //   StoreModule.forRoot({categories: authreducer}),
+
+          HttpClientTestingModule, DevExtremeModule],
       declarations: [ViewComponent],
       providers: [
       { provide: Store, useFactory: () => storeStub },
@@ -41,6 +47,11 @@ describe('ViewComponent', () => {
     fixture = TestBed.createComponent(ViewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  describe('onInit', () => {
+    //it('should .', () => {
+
   });
 
   it('should create', () => {

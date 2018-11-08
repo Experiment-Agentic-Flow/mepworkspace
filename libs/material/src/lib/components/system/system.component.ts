@@ -1,18 +1,21 @@
-import { Configure, ConfigureView } from '../../models/configure.model';
+import { ConfigureFacade } from '@hcworkspace/persist';
+import { Configure } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, OnDestroy} from '@angular/core';
 import { Router } from '@angular/router';
-import { RestConfigureService } from '../../services/rest-configure.service';
 import { DxButtonComponent } from 'devextreme-angular';
-import { EstimatesFacade } from '@hcworkspace/estimates';
+import { EstimatesFacade } from '@hcworkspace/persist';
+import { takeWhile } from 'rxjs/operators';
+
+
+
 @Component({
   selector: 'mep-system',
   templateUrl: './system.component.html',
   styleUrls: ['./system.component.scss'],
 })
-export class SystemComponent implements OnInit {
+export class SystemComponent implements OnInit, OnDestroy {
   @Input() configuredSystems: Configure[];
-
   @ViewChild("btnAddSystem") btnAddSystem: DxButtonComponent;
   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
@@ -20,17 +23,18 @@ export class SystemComponent implements OnInit {
 
   nextTakeOffBtnDisabled = true;
   newSystemAddVisible = false;
+  private alive = true;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
   btnGoBackBtnDisabled: false;
- 
-  constructor(private router: Router, private configureService: RestConfigureService, private toastService: ToastService,
-              private estimateFacade: EstimatesFacade,) {
+
+  constructor(private router: Router, private toastService: ToastService,
+              private estimateFacade: EstimatesFacade, private configureFacade: ConfigureFacade) {
   }
 
   ngOnInit() {
     this.decsionNextTakeoffBtn();
-    this.selectedEstimates$.subscribe(estimate => {
+    this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       if (estimate) {
         this.selectedEstimateId = estimate.id;
       }
@@ -42,7 +46,7 @@ export class SystemComponent implements OnInit {
   }
 
   onSaveSystemMaterial(system: Configure) {
-    const configure : ConfigureView = {
+    const configure : Configure = {
       id: system.id,
       estimateid: this.selectedEstimateId,
       systemName: system.systemName,
@@ -50,16 +54,20 @@ export class SystemComponent implements OnInit {
       materialJointList: system.materialJointList,
       createdDate: null,
       modifiedDate: null,
+      update: false
     }
 
-    this.configureService.addConfigure(configure).subscribe( data => {
-      if (data) {
-        system.id = data.id;
-        this.decsionNextTakeoffBtn();
-        return this.toastService.success("System Configuration Saved");
-      }
-      return this.toastService.error("Error Saving System Configuration");
-    })
+    //dispatch action to add configure
+    this.configureFacade.createConfigure(configure);
+    this.decsionNextTakeoffBtn();
+    // this.configureService.addConfigure(configure).subscribe( data => {
+    //   if (data) {
+    //     system.id = data.id;
+    //     this.decsionNextTakeoffBtn();
+    //     return this.toastService.success("System Configuration Saved");
+    //   }
+    //   return this.toastService.error("Error Saving System Configuration");
+    // });
   }
 
   addSystem() {
@@ -91,17 +99,21 @@ export class SystemComponent implements OnInit {
     this.router.navigate(['drawings']);
   }
 
-  onDeleteSystemMaterial(id: string) {
+  onDeleteSystemMaterial(idandIndex: any) {
+    const systemToDelete = JSON.stringify(idandIndex);
+    const jsonObj = JSON.parse(systemToDelete);
+
     this.btnGoBack.disabled = false;
-    this.configureService.deleteConfigure(id).subscribe( result => {
-      if (result) {
-        this.decsionNextTakeoffBtn();
-        this.toastService.success("System Configuration Deleted");
-      }
-      else {
-        this.toastService.error("Unable to delete System Configuration");
-      }
-    })
+    this.configureFacade.deleteConfigure(jsonObj.index , jsonObj.id);
+    // this.configureService.deleteConfigure(id).subscribe( result => {
+    //   if (result) {
+    //     this.decsionNextTakeoffBtn();
+    //     this.toastService.success("System Configuration Deleted");
+    //   }
+    //   else {
+    //     this.toastService.error("Unable to delete System Configuration");
+    //   }
+    // });
   }
 
   onUpdating(e: boolean){
@@ -118,5 +130,9 @@ export class SystemComponent implements OnInit {
       return false;
     }
     return true;
-  }  
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }

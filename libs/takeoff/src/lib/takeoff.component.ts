@@ -93,16 +93,17 @@ export class TakeoffComponent implements OnInit {
       'UserId'
     );
     this.drawings = this.drawingService.getMockDrawings();
-    this.activeDrawing = this.drawings[0];
+
 
     // this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
     //   this.activeDrawing.id
     // );
 
     this.takeoffService
-      .getAllTakeoffByDrawingId(this.activeDrawing.id)
+      .getAllTakeoffByDrawingId(this.drawings[0].id)
       .subscribe(result => {
         this.activeAnnotations = this.decodeTakeoffData(result);
+        this.activeDrawing = this.drawings[0];
       });
 
     this.tools = this.toolsService.getTools('pro', false);
@@ -152,14 +153,15 @@ export class TakeoffComponent implements OnInit {
   }
 
   onDrawingSelected(event: any) {
-    this.activeDrawing = event;
+
 
     // this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
     //   this.activeDrawing.id
     // );
-    this.takeoffService.getAllTakeoffByDrawingId(this.activeDrawing.id)
+    this.takeoffService.getAllTakeoffByDrawingId(event.id)
       .subscribe(result => {
         this.activeAnnotations = this.decodeTakeoffData(result);
+        this.activeDrawing = event;
     });
 
     this.svgObjects = this.takeoffService.getMockSVGObjects(
