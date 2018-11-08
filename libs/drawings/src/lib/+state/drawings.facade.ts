@@ -4,7 +4,7 @@ import { DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
 import { LoadDrawings, ConvertDrawing } from './drawings.actions';
 import { filter, take } from 'rxjs/operators';
-import { EstimatesState, estimatesQuery } from '@hcworkspace/estimates';
+import { EstimatesState, estimatesQuery } from '@hcworkspace/persist';
 
 @Injectable()
 export class DrawingsFacade {

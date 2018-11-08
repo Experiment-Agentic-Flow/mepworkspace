@@ -30,7 +30,7 @@
           <div *ngIf="showButtonsId==estimate.id" class="hoverButtons">
             <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteEstimate(estimate, i);">
             </dx-button>
-            <dx-button icon="fa fa-edit" hint="Edit" (click)="$event.stopPropagation(); editEstimate(estimate, i);">
+            <dx-button icon="fas fa-pencil-alt" hint="Edit" (click)="$event.stopPropagation(); editEstimate(estimate, i);">
             </dx-button>
             <dx-button icon="fa fa-copy" hint="Copy" (click)="$event.stopPropagation(); copyEstimate(estimate, i);">
             </dx-button>
