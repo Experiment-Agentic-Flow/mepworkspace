@@ -12,7 +12,7 @@ import {
   CANVAS_OBJECT_TYPE,
   CANVAS_OBJECT_GROUP_TYPE
 } from '../../interfaces/canvasObjects';
-import { CANVAS_INPUT } from '../../interfaces/canvasCommand';
+import { CANVAS_INPUT } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
 
 describe('SelectedObjectComponent', () => {
   let component: SelectedObjectBarComponent;

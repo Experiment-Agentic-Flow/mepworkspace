@@ -1,40 +1,44 @@
 import { ToastService } from '@hcworkspace/toast';
 import { Injectable, Inject } from '@angular/core';
-import { Estimate } from '../estimates/estimates.reducer';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { EstimatesConfig } from '../../../config/models/EstimatesConfig'
-import { EstimatesConfigService } from '../../../config/services/estimates-config.service';
-@Injectable()
+import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { PersistConfig } from '../../../config/models/PersistConfig';
+import { Estimate } from '../estimates/estimates.reducer';
+
+@Injectable({
+  providedIn: 'root'
+})
+
 export class RestEstimateService {
 
-  constructor(private config: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
   getEstimates(): Observable<Estimate[]> {
-    return this.httpClient.get<Estimate[]>(this.config.estimateURI + '/estimate/list').pipe(
+    return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/estimate/list').pipe(
      
       catchError(this.handleError('getEstimates', []))
     );
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-   return this.httpClient.post<Estimate>(this.config.estimateURI + '/estimate',estimate).pipe(
+   return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate',estimate).pipe(
      
     catchError(this.handleError('createEstimate', estimate))
   );
 }
 
   deleteEstimate(estimateId: string): Observable<any> {
-    return this.httpClient.delete(this.config.estimateURI + '/estimate/' + estimateId).pipe(
+    return this.httpClient.delete(this.env.estimateURI + '/estimate/' + estimateId).pipe(
      
       catchError(this.handleError('deleteEstimate', null))
      );
   }
 
   saveEstimates(estimates: Estimate[]): Observable<Estimate[]> {
-    return this.httpClient.put<Estimate[]>(this.config.estimateURI + '/estimate', estimates).pipe(
+    return this.httpClient.put<Estimate[]>(this.env.estimateURI + '/estimate', estimates).pipe(
          catchError(this.handleError('saveEstimates', estimates)
         ));
   }
@@ -62,6 +66,7 @@ getUOMList() {
   return uomListOfValues;
 }
 }
+
 
 export class UOMLookups {
   Name: string;

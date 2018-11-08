@@ -1,5 +1,5 @@
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
-import { estimatesReducer, initialState } from '@hcworkspace/persist';
+import { estimatesReducer, configureInitialState } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { NewestimateComponent } from './../../components/newestimate/newestimate.component';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -19,7 +19,7 @@ describe('EstimatesComponent', () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevExtremeModule, StoreModule.forRoot({}),
         StoreModule.forFeature('customer', estimatesReducer, {
-          initialState: initialState
+          initialState: configureInitialState
         })],
       declarations: [ EstimatesComponent, CreateComponent, NewestimateComponent ],
       providers: [ EstimatesFacade, Store,

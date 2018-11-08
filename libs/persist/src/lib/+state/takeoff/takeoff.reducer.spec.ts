@@ -2,7 +2,7 @@ import { TakeoffLoaded } from './takeoff.actions';
 import {
   TakeoffState,
   Entity,
-  initialState,
+  initialTakeoffState,
   takeoffReducer
 } from './takeoff.reducer';
 
@@ -24,7 +24,7 @@ describe('Takeoff Reducer', () => {
         createTakeoff('PRODUCT-zzz')
       ];
       const action = new TakeoffLoaded(takeoffs);
-      const result: TakeoffState = takeoffReducer(initialState, action);
+      const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
       const selId: string = getTakeoffId(result.list[1]);
 
       expect(result.loaded).toBe(true);
@@ -36,9 +36,9 @@ describe('Takeoff Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = takeoffReducer(initialState, action);
+      const result = takeoffReducer(initialTakeoffState, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toBe(initialTakeoffState);
     });
   });
 });

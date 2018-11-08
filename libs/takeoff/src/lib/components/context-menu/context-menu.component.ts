@@ -14,7 +14,7 @@ import {
   COMMAND,
   KEY_BINDING_ACTION,
   TOOL_CATEGORY
-} from '../../interfaces/canvasCommand';
+} from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
 
 @Component({
   selector: 'mep-context-menu',

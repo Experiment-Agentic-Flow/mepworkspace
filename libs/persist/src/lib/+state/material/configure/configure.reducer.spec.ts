@@ -2,7 +2,7 @@ import { ConfigureLoaded } from './configure.actions';
 import {
   ConfigureState,
   Configure,
-  initialState,
+  configureInitialState,
   configureReducer
 } from './configure.reducer';
 
@@ -13,6 +13,12 @@ describe('Configure Reducer', () => {
   beforeEach(() => {
     createConfigure = (id: string, systemName = ''): Configure => ({
       id,
+      systemColor: '',
+      materialJointList: null,
+      createdDate: null,
+      modifiedDate: null,
+      estimateid: 'abc',
+      update: true,
       systemName: name || `name-${id}`
     });
   });
@@ -24,7 +30,7 @@ describe('Configure Reducer', () => {
         createConfigure('PRODUCT-zzz')
       ];
       const action = new ConfigureLoaded(configures);
-      const result: ConfigureState = configureReducer(initialState, action);
+      const result: ConfigureState = configureReducer(configureInitialState, action);
       const selId: string = getConfigureId(result.configurelist[1]);
 
       expect(result.loaded).toBe(true);
@@ -36,9 +42,9 @@ describe('Configure Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = configureReducer(initialState, action);
+      const result = configureReducer(configureInitialState, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toBe(configureInitialState);
     });
   });
 });
