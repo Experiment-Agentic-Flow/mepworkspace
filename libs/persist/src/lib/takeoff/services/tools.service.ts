@@ -1,26 +1,23 @@
+import { PersistConfig } from '@hcworkspace/persist';
 import { Injectable, Inject } from '@angular/core';
-import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY} from '../interfaces/canvasCommand';
-import { TakeoffConfigService } from '../config/takeoff-config.service';
-import { TakeoffConfig } from '../config/takeoffConfig';
+import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY} from '../models/canvasCommand';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { Guid } from 'guid-typescript';
+import { PersistConfigService } from '../../config/services/persist-config.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ToolsService {
 
-  constructor(@Inject(TakeoffConfigService)public env: TakeoffConfig,private httpClient: HttpClient) { }
+  constructor(@Inject(PersistConfigService)public env: PersistConfig,private httpClient: HttpClient) { }
 
   // not ideal, move to somewhere else (utils) or use a third party
   newGuid() {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-      const r = (Math.random() * 16) | 0,
-        v = c == 'x' ? r : (r & 0x3) | 0x8;
-      return v.toString(16);
-    });
+    return Guid.create().toString();
   }
 
   // use this to create one off tool commands. move hard coded ones to here.
@@ -75,7 +72,7 @@ export class ToolsService {
         : this.newGuid(),
       name: data.type === 'count' ? 'pointGroup' : 'connectedLine',
       isAddition: data.annotationGroupId ? true : false,
-      takeoffItem: { itemId: data.itemId, itemName: data.itemName },
+      takeoffItem: { itemId: data.itemId, itemName: data.itemName, materialJointId: data.materialJointId },
       style: style
     };
     return args;

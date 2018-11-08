@@ -18,13 +18,13 @@ export interface TakeoffState {
   error?: any; // last none error (if any)
 }
 
-export const initialState: TakeoffState = {
+export const initialTakeoffState: TakeoffState = {
   list: [],
   loaded: false
 };
 
 export function takeoffReducer(
-  state: TakeoffState = initialState,
+  state: TakeoffState = initialTakeoffState,
   action: TakeoffAction
 ): TakeoffState {
   switch (action.type) {

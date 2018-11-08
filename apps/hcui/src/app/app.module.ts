@@ -1,5 +1,3 @@
-import { ticksheetConfig } from './module-configs/ticksheetConfig';
-import { TicksheetModule } from './../../../../libs/ticksheet/src/lib/ticksheet.module';
 import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -20,9 +18,7 @@ import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { licenseConfig } from './module-configs/licenseConfig';
 import { credentialConfig } from './module-configs/credentialConfig';
-import { estimateConfig } from './module-configs/estimateConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
-import { takeoffConfig } from './module-configs/takeoffConfig';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { SettingsModule } from  '@hcworkspace/settings';
 import { MaterialModule } from '@hcworkspace/material';
@@ -30,6 +26,9 @@ import { PersistModule } from '@hcworkspace/persist';
 import { metaReducers, reducers } from './reducers/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
+import { TicksheetModule } from '@hcworkspace/ticksheet';
+import { persistConfig } from './module-configs/persistConfig';
+import { takeoffConfig } from './module-configs/takeoffConfig';
 
 
 @NgModule({
@@ -42,14 +41,14 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
     AppRoutingModule,
     NxModule.forRoot(),
     AuthenticateModule.forRoot(credentialConfig),
-    EstimatesModule.forRoot(estimateConfig),
+    EstimatesModule,
     TakeoffModule.forRoot(takeoffConfig),
     DrawingsModule.forRoot(drawingsConfig),
-    TicksheetModule.forRoot(ticksheetConfig),
+    TicksheetModule,
     AccountModule,
     SettingsModule,
-    MaterialModule.forRoot(estimateConfig),
-    PersistModule.forRoot(estimateConfig),
+    MaterialModule,
+    PersistModule.forRoot(persistConfig),
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,
     StoreModule.forRoot (reducers, {metaReducers} ),

@@ -9,4 +9,5 @@ export interface FlatConfigView
     materialName: string;
     jointId: number;
     jointName: string;
+    materialJointId: string;
 }

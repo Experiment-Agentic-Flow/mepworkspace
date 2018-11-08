@@ -1,15 +1,15 @@
 import { Configure } from './../../models/configure.model';
-import { Joint } from './../../models/joint.model';
-import { Material } from './../../models/material.model';
+import { Joint } from '../../../../../persist/src/lib/material/models/joint.model';
+import { Material } from '../../../../../persist/src/lib/material/models/material.model';
 import { RestConfigureService } from './../../services/rest-configure.service';
-import { RestSystemService } from './../../services/rest-system.service';
+import { RestSystemService } from '../../../../../persist/src/lib/material/services/rest-system.service';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { MaterialComponent } from './material.component';
 import { SystemComponent } from '../../components/system/system.component';
 import { of } from 'rxjs';
-import { SystemMaterialView } from '../../models/systemmaterial.model';
-import { MaterialJointView } from '../../models/materialjoint.model';
+import { SystemMaterialView } from '../../../../../persist/src/lib/material/models/systemmaterial.model';
+import { MaterialJointView } from '../../../../../persist/src/lib/material/models/materialjoint.model';
 
 
 describe('MaterialComponent', () => {

@@ -60,23 +60,23 @@
           <dxi-column dataField="systemName" [visible]=false></dxi-column>
           <dxi-column dataField="systemColor" [visible]=false></dxi-column>
           <dxi-column dataField="styleId" [visible]=false></dxi-column>
+          <dxi-column dataField="materialJointId" [visible]=false></dxi-column>
 
 
           <dxi-column dataField="materialId" caption="Mat" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate">
               <dxi-validation-rule type="required"></dxi-validation-rule>
             <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
-              <i [ngStyle]="{'color': sys.data.systemColor}" class="{{sys.data.materialIcon}}"></i>
+              <img [src]="sanitizer.bypassSecurityTrustUrl(sys.data.materialIcon)" class="img-thumbnail">
             </div>
 
 
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
-              <dx-select-box [width]="150" [dataSource]="groupedSystems" [value]="sys.data.materialId" valueExpr="materialId" [grouped]="true"
+              <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialId" valueExpr="materialId" [grouped]="true"
                 displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field" (onValueChanged)="systemChanged($event, sys, sys.setValue)">
 
                 <!-- edit mode primary field -->
                 <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
-                  <!-- <i *ngIf="data" [ngStyle]="{'color': data.color}" [ngClass]="data.icon"></i>&nbsp; -->
-                  <i *ngIf="data" [ngStyle]="{'color': data.color}" ></i>&nbsp;
+                  <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail">
                   <i class="fas fa-caret-down fa-lg"></i>
                   <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
                 </div>
@@ -85,12 +85,11 @@
                 <div *dxTemplate="let data of 'group'">
                   <label [ngStyle]="{'color': data.items[0].color}">{{data.key}}</label>
                 </div>
-
+                
                 <!-- individual list item-->
                 <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
-                  <!-- <i [ngStyle]="{'color': data.color}" [ngClass]="[data.icon, 'fa-lg']" class="fa-lg"></i>&nbsp; -->
-                  <i [ngStyle]="{'color': data.color}" class="fa-lg"></i>&nbsp;
-                  <div style="display:inline-block">{{data.materialName}}</div>
+                  <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail">
+                  <div style="display:inline-block">{{data.materialName}}&nbsp;({{data.jointName}})</div>
                 </div>
 
               </dx-select-box>

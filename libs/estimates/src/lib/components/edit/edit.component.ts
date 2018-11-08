@@ -1,4 +1,4 @@
-import { RestEstimateService, UOMLookups } from './../../services/rest-estimate.service';
+import { RestEstimateService, UOMLookups } from '../../../../../persist/src/lib/config/services/rest-estimate.service';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';

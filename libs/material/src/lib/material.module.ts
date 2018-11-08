@@ -1,7 +1,5 @@
 import { NgSelectModule } from '@ng-select/ng-select'
-import { RestSystemService } from './services/rest-system.service';
-import { EstimatesConfig } from './config/models/EstimatesConfig';
-import { NgModule, ModuleWithProviders } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { MaterialComponent } from './containers/material/material.component';
@@ -28,18 +26,5 @@ export const materialRoutes: Route[] = [
 
 })
 
-export class MaterialModule  {
-  public static forRoot(config: EstimatesConfig): ModuleWithProviders {
-    return {
-      ngModule: MaterialModule,
-      providers: [
-        RestSystemService, {
-          provide: EstimatesConfig,
-          useValue: config
-        }
-      ]
-    }
-  }
-
-}
+export class MaterialModule  {}
 

@@ -1,6 +1,6 @@
 import { Component, OnInit, Inject, OnChanges, SimpleChange, Input, Output, EventEmitter, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
-import { CanvasCommand, TOOL_TYPE, COMMAND, CanvasCallback, CANVAS_CALLBACK_TYPE } from '../../interfaces/canvasCommand';
+import { CanvasCommand, TOOL_TYPE, COMMAND, CanvasCallback, CANVAS_CALLBACK_TYPE } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
 
 @Component({
   selector: 'mep-canvas',

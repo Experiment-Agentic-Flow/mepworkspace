@@ -1,4 +1,4 @@
-import { EstimatesConfigService } from './../config/services/estimates-config.service';
+import { EstimatesConfigService } from '../../../../../estimates/src/lib/config/services/estimates-config.service';
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RestEstimateService } from './rest-estimate.service';
