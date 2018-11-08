@@ -191,6 +191,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   processAnnotationsChange(annotations) {
+    this.MEPCanvas.clearAnnotations();
     if (annotations.objects && annotations.objects.length > 0) {
       this.MEPCanvas.loadAnnotations(annotations, false, null);
     }
