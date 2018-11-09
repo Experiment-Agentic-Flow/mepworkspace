@@ -1,7 +1,7 @@
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { ConfigureFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { RestSystemService } from '../../services/rest-system.service';
+import { RestSystemService } from '../../../../../persist/src/lib/material/services/rest-system.service';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
