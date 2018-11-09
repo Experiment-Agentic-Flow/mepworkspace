@@ -7,7 +7,6 @@ import { TicksheetTotalsComponent } from './components/ticksheet-totals/tickshee
 import { Route } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { TicksheetConfig } from './config/ticksheetConfig';
-import { TicksheetService } from './services/ticksheet.service';
 import { TicksheetConfigService } from './config/ticksheet-config.service';
 
 export const ticksheetRoutes: Route[] = [
@@ -30,7 +29,7 @@ export class TicksheetModule {
     return {
       ngModule: TicksheetModule,
       providers: [
-        TicksheetService, {
+        {
           provide: TicksheetConfigService,
           useValue: config
         }
