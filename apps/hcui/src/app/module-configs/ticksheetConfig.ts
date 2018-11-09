@@ -3,5 +3,6 @@ import { TicksheetConfig } from "@hcworkspace/ticksheet";
 
 export const ticksheetConfig: TicksheetConfig = {
     production : environment.production,
-    ticksheetURI: environment.ticksheetURI
+    ticksheetURI: environment.ticksheetURI,
+    estimateURI: environment.estimateURI
   }

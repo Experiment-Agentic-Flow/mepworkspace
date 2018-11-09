@@ -15,7 +15,7 @@ import { LoadTakeoff, TakeoffLoaded } from './takeoff.actions';
 import {
   TakeoffState,
   Entity,
-  initialState,
+  initialTakeoffState,
   takeoffReducer
 } from './takeoff.reducer';
 
@@ -39,7 +39,7 @@ describe('TakeoffFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('takeoff', takeoffReducer, { initialState }),
+          StoreModule.forFeature('takeoff', takeoffReducer, { initialTakeoffState }),
           EffectsModule.forFeature([TakeoffEffects])
         ],
         providers: [TakeoffFacade]
