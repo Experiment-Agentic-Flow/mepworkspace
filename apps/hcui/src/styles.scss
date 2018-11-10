@@ -145,6 +145,78 @@ input{
   opacity: 0.5;
 }
 
+
+
+.dx-fileuploader-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  border: 1px dashed $gray_6;
+  border-radius: 3px;
+  padding: 20px;
+
+  .dx-fileuploader-button {
+      order: 1;
+      background-color: $blue_light;
+      color: $white;
+      border-radius: 2px;
+      width: 150px;
+      margin: auto;
+
+      &:hover {
+          background-color: $blue;
+      }
+
+      &:active {
+          background-color: $blue;
+          color: $white;
+      }
+
+      &.dx-state-focused {
+          background-color: $blue;
+      }
+  }
+}
+
+.dx-fileuploader-input-container {
+  order: 0;
+  text-align: center;
+  height: 200px;
+  background-color: $gray_half;
+  background-image: url('./assets/images/pdf-icon.svg');
+  background-repeat: no-repeat;
+  background-position: 50% 10%;
+  background-size: auto 75%;
+  margin-bottom: 5px;
+
+  .dx-fileuploader-input-label {
+      height: initial;
+      top: auto;
+      bottom: 0;
+      font-weight: bold;
+  }
+}
+
+.dx-fileuploader-dragover {
+  .dx-fileuploader-input-wrapper {
+      border: 1px dashed $gray_6;
+      border-radius: 3px;
+      padding: 20px;
+
+      .dx-fileuploader-button {
+          display: initial;
+      }
+  }
+
+  .dx-fileuploader-input-container {
+      border: none;
+  }
+
+  .dx-fileuploader-input-label {
+      padding: 8px 9px;
+  }
+}
+
+
 /* BOOTSTRAP OVERRIDES */
 
 .btn-default {
@@ -229,7 +301,7 @@ input{
 /* CUSTOM */
 
 .footer {
-  position: absolute;
+  position: fixed;
   bottom: 0;
   z-index: 100010;
   width: 98%;
