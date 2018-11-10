@@ -1,11 +1,8 @@
-import { Component, Input, EventEmitter, Output, OnInit, ViewChild } from '@angular/core';
-import { Material } from '../../models/material.model';
-import { Joint } from '../../models/joint.model';
-import { RestSystemService } from '../../services/rest-system.service';
+
+import { Material } from '@hcworkspace/persist';
+import { Joint } from '@hcworkspace/persist';
+import { RestSystemService } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
-import { Material } from '../../../../../persist/src/lib/material/models/material.model';
-import { Joint } from '../../../../../persist/src/lib/material/models/joint.model';
-import { RestSystemService } from '../../../../../persist/src/lib/material/services/rest-system.service';
 import { DomSanitizer } from '@angular/platform-browser';
 //import { Configure } from '../../models/configure.model';
 //import { Configure } from '../../+state/configure.reducer'

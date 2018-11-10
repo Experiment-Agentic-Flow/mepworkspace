@@ -19,3 +19,13 @@ export * from './lib/takeoff/models/canvasHelpMessage';
 export * from './lib/+state/takeoff/takeoff.reducer';
 export * from './lib/+state/takeoff/takeoff.effects';
 export * from './lib/+state/takeoff/takeoff.facade';
+
+export * from './lib/material/services/rest-system.service';
+
+export * from './lib/material/models/completematerial.model';
+export * from './lib/material/models/joint.model';
+export * from './lib/material/models/material.model';
+export * from './lib/material/models/materialjoint.model';
+export * from './lib/material/models/system.model';
+export * from './lib/material/models/systemmaterial.model';
+

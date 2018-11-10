@@ -1,8 +1,8 @@
 import { EstimatesFacade, Configure } from '@hcworkspace/persist';
 import { ConfigureFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
-import { RestSystemService } from '../../services/rest-system.service';
-import { takeWhile, withLatestFrom, map, switchMap } from 'rxjs/operators';
+import { RestSystemService } from '@hcworkspace/persist';
+import { takeWhile } from 'rxjs/operators';
 import { DxButtonComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/toast';

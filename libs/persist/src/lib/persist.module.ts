@@ -4,7 +4,6 @@ import { PersistConfig } from './config/models/PersistConfig';
 import { PersistConfigService } from './config/services/persist-config.service';
 
 @NgModule({
-    EffectsModule.forFeature([EstimatesEffects]),
   imports: [
     CommonModule
   ]
@@ -20,8 +19,6 @@ export class PersistModule {
           }
         ]
       }
-      ]
     }
-  }
 
 }
