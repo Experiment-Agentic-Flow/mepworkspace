@@ -17,3 +17,10 @@ export * from './lib/takeoff/models/canvasHelpMessage';
 export * from './lib/+state/takeoff/takeoff.reducer';
 export * from './lib/+state/takeoff/takeoff.effects';
 export * from './lib/+state/takeoff/takeoff.facade';
+
+export * from './lib/takeoff/interfaces/canvasObjects';
+export * from './lib/takeoff/services/takeoff.service';
+export * from './lib/takeoff/services/tools.service';
+export * from './lib/takeoff/interfaces/canvasObjects';
+export * from './lib/config/services/persist-config.service';
+

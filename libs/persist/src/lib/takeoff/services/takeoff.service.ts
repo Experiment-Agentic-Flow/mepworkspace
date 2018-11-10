@@ -1,8 +1,8 @@
+import { PersistConfig } from '@hcworkspace/persist';
+import { PersistConfigService } from './../../config/services/persist-config.service';
 import { Injectable, Inject } from '@angular/core';
 import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
 import { Observable, of } from 'rxjs';
-import { TakeoffConfigService } from '../config/takeoff-config.service';
-import { TakeoffConfig } from '../config/takeoffConfig';
 import { HttpClient } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 
@@ -12,7 +12,7 @@ import { catchError } from 'rxjs/operators';
 export class TakeoffService {
 
 
-  constructor(@Inject(TakeoffConfigService)public env: TakeoffConfig, private httpClient: HttpClient) { }
+  constructor(@Inject(PersistConfigService)public env: PersistConfig, private httpClient: HttpClient) { }
 
 
   getAllTakeoffByDrawingId(drawingId): Observable<any> {
