@@ -5,7 +5,6 @@ import { RouterModule, Route } from '@angular/router';
 import { MaterialComponent } from './containers/material/material.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { DevExtremeModule } from 'devextreme-angular';
-import { SystemComponent } from './components/system/system.component';
 import { SystemselectorComponent } from './components/systemselector/systemselector.component';
 import { ColorselectorComponent } from './components/colorselector/colorselector.component';
 import { CompletesystemmaterialComponent } from './components/completesystemmaterial/completesystemmaterial.component';
@@ -29,7 +28,7 @@ export const materialRoutes: Route[] = [
 
     DevExtremeModule, 
     NgSelectModule, FormsModule],   
-  declarations: [MaterialComponent, SystemComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent],
+  declarations: [MaterialComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent],
 
 })
 
