@@ -21,16 +21,7 @@ export class EntitlementEffects {
     EntitlementActionTypes.LoadEntitlement,
     {
       run: (action: LoadEntitlement, state: EntitlementState) => {
-        // Your custom REST 'load' logic goes here. For now just return an empty list...
-  
-      this.customerService.selectedCustomer$.subscribe(customer=>{
-        if (customer){
-          this.custId = customer.id;
-
-          }
-      });
-
-      return this.restlicenseService.getEntitlements(this.custId).pipe(map (data => {
+      return this.restlicenseService.getEntitlements(action.selectedCustomerId).pipe(map (data => {
         //dispatch action from effect
         return new EntitlementLoaded(data);
       }));

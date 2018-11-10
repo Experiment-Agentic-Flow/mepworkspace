@@ -1,3 +1,4 @@
+import { RestConfigureService } from '@hcworkspace/persist';
 import { Configure } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
@@ -13,13 +14,14 @@ export class SystemhostlistComponent implements OnInit {
 
   @Input() configuredSystems: Configure[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
-  @Output() deleteSystemMaterial: EventEmitter<any> = new EventEmitter();
-  //@Output() deleteSystemMaterial = new EventEmitter<{id: string, index: number}>();
+  @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
   @Output() saveSystemMaterial: EventEmitter<Configure> = new EventEmitter();
   selected: Configure;
-  constructor() {  }
+ 
+  constructor(private restConfigureService: RestConfigureService) { }
 
   ngOnInit() {
+ 
   }
 
   onItemSelected(e) {
@@ -34,23 +36,27 @@ export class SystemhostlistComponent implements OnInit {
   }
 
   onCancelChanged(id: string, i) {
+   const savedConfigs$ = this.restConfigureService.getConfigures(this.configuredSystems[i].estimateid)
+   savedConfigs$.subscribe(data=>{
+     const viewData = data.find(rec=>rec.id === this.configuredSystems[i].id);
+     this.configuredSystems[i].systemName = viewData.systemName;
+     this.configuredSystems[i].systemColor = viewData.systemColor
+     this.configuredSystems[i].materialJointList = viewData.materialJointList;
+    });
     this.configuredSystems[i].update = false;
     this.isUpdating.emit(false);
   }
 
   onDeleteSystem(id: string, i) {
-    //this.configuredSystems.splice(i, 1);//let the effect do the splice
-    //this.deleteSystemMaterial.emit(id);
-    const idAndIndex = { id: id, index: i}
-    this.deleteSystemMaterial.emit(idAndIndex);
+    this.deleteSystemMaterial.emit(id);
   }
 
   isValid = (systemName: string, id: string) => {
     return this.isSystemNameValid(systemName, id);
   }
 
-  isSystemNameValid(systemName: string, id: string) : boolean {
-    const selectedSystem = this.configuredSystems.find(p => p.systemName === systemName && p.id !== id );
+  isSystemNameValid(systemName: string, id: string): boolean {
+    const selectedSystem = this.configuredSystems.find(p => p.systemName === systemName && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }

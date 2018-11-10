@@ -2,7 +2,7 @@ import { Observable } from 'rxjs/internal/Observable';
 import { Joint } from './../../models/joint.model';
 import { Material } from './../../models/material.model';
 import { MaterialJointView } from './../../models/materialjoint.model';
-import { Configure } from './../../models/configure.model';
+import { Configure } from '@hcworkspace/persist';
 import { ColorselectorComponent } from './../colorselector/colorselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 

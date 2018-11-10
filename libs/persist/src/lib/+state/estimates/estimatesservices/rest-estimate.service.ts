@@ -7,7 +7,9 @@ import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { EstimatesConfig } from '../../../config/models/EstimatesConfig'
 import { EstimatesConfigService } from '../../../config/services/estimates-config.service';
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class RestEstimateService {
 
   constructor(private config: EstimatesConfig, private httpClient: HttpClient, private toastService: ToastService) { }

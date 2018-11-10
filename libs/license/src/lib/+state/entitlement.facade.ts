@@ -18,8 +18,8 @@ export class EntitlementFacade {
 
   constructor(private store: Store<{ entitlement: EntitlementState }>) {}
 
-  loadAll() {
-    this.store.dispatch(new LoadEntitlement());
+  loadAll(selectedCustomerId: string) {
+    this.store.dispatch(new LoadEntitlement(selectedCustomerId));
   }
 
   selectEntitlement(entitlement: string) {

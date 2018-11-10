@@ -20,8 +20,6 @@ export class LicenseEffects {
    @Effect()
   loadLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LoadSingleLicense, {
     run: (single: LoadSingleLicense, state: LicenseState) => {
-
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
       return this.restlicenseService.getLicense(single.customerId, single.sku).pipe(map (data => {
         return new LicenseSingleLoaded(data)
       }));
@@ -31,7 +29,6 @@ export class LicenseEffects {
       return new LicenseLoadError(error);
     }
   }); 
-
 
   constructor(
     private actions$: Actions,

@@ -101,7 +101,7 @@ export class EstimatesSavedError implements Action {
 
 export class EditEstimate implements Action {
   readonly type = EstimatesActionTypes.EditEstimate;
-  constructor(public payload: Estimate, public esetimateId: string) {}
+  constructor(public payload: Estimate, public estimateId: string) {}
 }
 
 export class EditEstimateError implements Action {
