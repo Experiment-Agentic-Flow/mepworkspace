@@ -2,7 +2,7 @@ import { CustomerFacade } from './customer.facade';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { RestLicenseService } from './../services/rest-license.service';
+import { RestLicenseService } from '../services/rest-license.service';
 import { EntitlementState } from './entitlement.reducer';
  
 import {

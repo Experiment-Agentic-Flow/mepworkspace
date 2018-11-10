@@ -1,5 +1,5 @@
 import { ToastService } from '@hcworkspace/toast';
-import { RestLicenseService } from './../services/rest-license.service';
+import { RestLicenseService } from '../services/rest-license.service';
 import { Injectable, Pipe } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -26,7 +26,7 @@ import {
 @Injectable()
 export class CustomerEffects {
   // selectedCustomer$: any;
-  // custid = ''; 
+  // custid = '';
   @Effect()
   loadCustomer$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomer, {
     run: (action: LoadCustomer, state: CustomerState) => {
@@ -80,14 +80,14 @@ export class CustomerEffects {
     }
   );
 
-  // @Effect()
-  // customerClaim$ = this.actions$
-  //   .ofType(CustomerActionTypes.CustomerSelected)
-  //   .pipe(map((action: CustomerSelected) => action.customerId),
-  //     switchMap(customerId => this.restlicenseService.addCustomerClaim(customerId).pipe(map(data => {
-  //       return new UserCustomerCreated();
-  //   })))
-  // );
+  @Effect()
+  customerClaim$ = this.actions$
+    .ofType(CustomerActionTypes.CustomerSelected)
+    .pipe(map((action: CustomerSelected) => action.customerId),
+      switchMap(customerId => this.restlicenseService.addCustomerClaim(customerId).pipe(map(data => {
+        return new UserCustomerCreated();
+    })))
+  );
 
   constructor(
     private actions$: Actions,

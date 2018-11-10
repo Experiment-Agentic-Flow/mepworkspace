@@ -10,17 +10,21 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
+<<<<<<< HEAD:libs/estimates/src/lib/+state/estimates.facade.spec.ts
+import { EstimatesConfigService } from '../config/services/estimates-config.service';
+=======
 import { EstimatesConfigService } from '../../../config/services/estimates-config.service';
+>>>>>>> master:libs/persist/src/lib/+state/estimates/estimates/estimates.facade.spec.ts
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, EstimatesLoaded } from './estimates.actions';
- 
+
 import {
   EstimatesState,
   Estimate,
   initialStateEstimate,
   estimatesReducer
 } from './estimates.reducer';
- 
+
 
 interface TestSchema {
   estimates: EstimatesState;
@@ -50,7 +54,7 @@ describe('EstimatesFacade', () => {
   const ERROR_MSG = 'No Error Available';
   beforeEach(() => {
 
- 
+
       createEstimates = (id: string, //uniqueid
       name: string,
       isDeleted: boolean,
@@ -61,7 +65,7 @@ describe('EstimatesFacade', () => {
       dueDate: Date): Estimate => ({
       id,
       name: name || `name-${id}`, isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
-      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName, 
+      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate
     });
     storeState = {
@@ -87,7 +91,7 @@ describe('EstimatesFacade', () => {
           }),
           EffectsModule.forFeature([EstimatesEffects])
         ],
-        providers: [EstimatesFacade, Store, RestEstimateService,  
+        providers: [EstimatesFacade, Store, RestEstimateService,
           { provide: EstimatesConfigService,
             useValue: {}}]
       })

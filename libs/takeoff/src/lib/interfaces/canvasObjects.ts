@@ -79,6 +79,11 @@ export enum CANVAS_OBJECT_TYPE {
   circle = 'circle'
 }
 
+export enum AUDIT_DATA_TYPE {
+  takeoff = 'takeoff',
+  auditTrail = 'auditTrail'
+}
+
 
 export enum CANVAS_OBJECT_GROUP_TYPE {
   connectedLine = 'connectedLine',
