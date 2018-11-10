@@ -1,12 +1,14 @@
+
+import { Material } from '@hcworkspace/persist';
+import { Joint } from '@hcworkspace/persist';
+import { RestSystemService } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
-import { Material } from '../../../../../persist/src/lib/material/models/material.model';
-import { Joint } from '../../../../../persist/src/lib/material/models/joint.model';
-import { RestSystemService } from '../../../../../persist/src/lib/material/services/rest-system.service';
 import { DomSanitizer } from '@angular/platform-browser';
 //import { Configure } from '../../models/configure.model';
 //import { Configure } from '../../+state/configure.reducer'
 import { Configure } from '@hcworkspace/persist'
 import { confirm } from 'devextreme/ui/dialog';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'mep-system-update',
@@ -17,9 +19,7 @@ export class SystemUpdateComponent implements OnInit {
 
   @Input() isUpdate: boolean;
   @Input() configuredSystem: Configure;
-
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
-
   @Output() saveChanges: EventEmitter<Configure> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
@@ -27,8 +27,7 @@ export class SystemUpdateComponent implements OnInit {
   material: Material[];
   joint: Joint[];
   systemUsed = false;
-  configuredSystemCopy: Configure;
-
+  //configuredSystemCopy: Configure;
   constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
@@ -57,7 +56,7 @@ export class SystemUpdateComponent implements OnInit {
 
     this.determineSystemUsed();
     // deep copy
-    this.configuredSystemCopy = JSON.parse(JSON.stringify(this.configuredSystem));
+    //this.configuredSystemCopy = JSON.parse(JSON.stringify(this.configuredSystem));
   }
 
   determineSystemUsed() {
@@ -75,7 +74,7 @@ export class SystemUpdateComponent implements OnInit {
   onCancel(e) {
     e.event.stopPropagation();
     this.isHovering = false;
-    this.configuredSystem = this.configuredSystemCopy;
+  //  this.configuredSystem = this.configuredSystemCopy;
     this.cancelUpdate.emit(null);
   }
 
