@@ -82,7 +82,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
     this.customerService.selectedCustomer$.pipe(takeWhile(() => this.alive)).subscribe(selected => {
       if (selected !== undefined) {
         this.selectedCustomerId = selected.id;
-        this.entitlementService.loadAll();
+        this.entitlementService.loadAll(this.selectedCustomerId);
       }
     });
   }

@@ -56,15 +56,6 @@ export function customerReducer(
       };
       break;
     }
-    // case CustomerActionTypes.CustomerSaved: {
-    //     state = {
-    //       ...state,
-    //      list: [...state.list, action.payload],
-    //       loaded: false,
-    //       selectedId: action.customerId
-    //     };
-    //     break;
-    //   }
     case CustomerActionTypes.CustomerSelected: {
       state = {
         ...state,

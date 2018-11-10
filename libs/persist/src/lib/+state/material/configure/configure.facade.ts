@@ -4,16 +4,18 @@ import { Store } from '@ngrx/store';
 
 import { ConfigureState, Configure } from './configure.reducer';
 import { configureQuery } from './configure.selectors';
-import { LoadConfigure, CreateConfigure, ConfigureDelete } from './configure.actions';
- 
+import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure } from './configure.actions';
 
-@Injectable()
+
+@Injectable({
+  providedIn: 'root'
+})
 export class ConfigureFacade {
   loaded$ = this.store.select(configureQuery.getLoaded);
   allConfigure$ = this.store.select(configureQuery.getAllConfigure);
   selectedConfigure$ = this.store.select(configureQuery.getSelectedConfigure);
   configureCount$ = this.store.select(configureQuery.getConfigureCount);
-  constructor(private store: Store<{ configure: ConfigureState }>) {}
+  constructor(private store: Store<{ configure: ConfigureState }>) { }
 
   loadAll(estimateId: string) {
     this.store.dispatch(new LoadConfigure(estimateId));
@@ -23,7 +25,11 @@ export class ConfigureFacade {
     this.store.dispatch(new CreateConfigure(configure));
   }
 
-  deleteConfigure(selectedIndex: number, configureSelId: string){
-    this.store.dispatch(new ConfigureDelete(selectedIndex, configureSelId))
+  editConfigure(configure: Configure) {
+    this.store.dispatch(new EditConfigure(configure));
+  }
+
+  deleteConfigure(configureSelId: string) {
+    this.store.dispatch(new ConfigureDelete( configureSelId))
   }
 }

@@ -1,4 +1,4 @@
-import { Configure } from './../../models/configure.model';
+import { Configure } from '@hcworkspace/persist';
 import { MaterialJointView } from './../../models/materialjoint.model';
 import { System } from './../../models/system.model';
 import { Material } from './../../models/material.model';
@@ -135,7 +135,18 @@ describe('SystemhostComponent', () => {
       materialName: 'copper',
       base64ImageMaterial: ''
     }
-    const configured = new Configure();
+    let configured: Configure;
+
+    configured = {
+      id: null,
+      systemName: null,
+      systemColor: null,
+      materialJointList: null,
+      createdDate: null,
+      modifiedDate: null,
+      estimateid: null,
+      update: false // used in app to indicate if this object is in update mode
+    }
     configured.materialJointList =  mockRestService.SystemMaterialList[0].materialJointView;
     component.configuredSystem = configured;
 
@@ -150,7 +161,18 @@ describe('SystemhostComponent', () => {
       jointName: 'glue'
     };
 
-    const configured = new Configure();
+    let configured: Configure;
+
+    configured = {
+      id: null,
+      systemName: null,
+      systemColor: null,
+      materialJointList: null,
+      createdDate: null,
+      modifiedDate: null,
+      estimateid: null,
+      update: false // used in app to indicate if this object is in update mode
+    }
     configured.materialJointList =  mockRestService.SystemMaterialList[0].materialJointView;
     component.configuredSystem = configured;
 
@@ -166,7 +188,18 @@ describe('SystemhostComponent', () => {
   });
 
   it('should remove the material', () => {
-    const configured = new Configure();
+    let configured: Configure;
+
+    configured = {
+      id: null,
+      systemName: null,
+      systemColor: null,
+      materialJointList: null,
+      createdDate: null,
+      modifiedDate: null,
+      estimateid: null,
+      update: false // used in app to indicate if this object is in update mode
+    }
     configured.materialJointList =  mockRestService.SystemMaterialList[0].materialJointView;
     component.configuredSystem = configured;
 
