@@ -1,7 +1,5 @@
 import { NgSelectModule } from '@ng-select/ng-select'
-import { RestSystemService } from './services/rest-system.service';
-import { EstimatesConfig } from './config/models/EstimatesConfig';
-import { NgModule, ModuleWithProviders } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { MaterialComponent } from './containers/material/material.component';
@@ -14,6 +12,9 @@ import { SystemhostComponent } from './components/systemhost/systemhost.componen
 import { SystemhostlistComponent } from './components/systemhostlist/systemhostlist.component';
 import { SystemUpdateComponent } from './components/system-update/system-update.component';
 import { FormsModule } from '@angular/forms';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { configureReducer, ConfigureEffects, configureInitialState } from '@hcworkspace/persist';
 
 export const materialRoutes: Route[] = [
   { path: '', component: MaterialComponent, canActivate: [AuthguardService] }
@@ -21,24 +22,15 @@ export const materialRoutes: Route[] = [
 @NgModule({
   imports: [CommonModule, 
     RouterModule, 
+    StoreModule.forFeature('configure', configureReducer,
+    { initialState: configureInitialState }),
+    EffectsModule.forFeature([ConfigureEffects]),
+
     DevExtremeModule, 
     NgSelectModule, FormsModule],   
   declarations: [MaterialComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent],
 
 })
 
-export class MaterialModule  {
-  public static forRoot(config: EstimatesConfig): ModuleWithProviders {
-    return {
-      ngModule: MaterialModule,
-      providers: [
-        RestSystemService, {
-          provide: EstimatesConfig,
-          useValue: config
-        }
-      ]
-    }
-  }
-
-}
+export class MaterialModule  {}
 

@@ -1,11 +1,10 @@
 import { Injectable, Inject } from '@angular/core';
 import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { TakeoffConfigService } from '../config/takeoff-config.service';
 import { TakeoffConfig } from '../config/takeoffConfig';
 import { HttpClient } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -13,11 +12,11 @@ import { of } from 'rxjs';
 export class TakeoffService {
 
 
-  constructor(@Inject(TakeoffConfigService)public env: TakeoffConfig,private httpClient: HttpClient) { }
+  constructor(@Inject(TakeoffConfigService)public env: TakeoffConfig, private httpClient: HttpClient) { }
 
 
   getAllTakeoffByDrawingId(drawingId): Observable<any> {
-    return this.httpClient.get(this.env.takeoffURI + drawingId).pipe(
+    return this.httpClient.get(this.env.takeoffURI + '/audit/' + drawingId).pipe(
       catchError(this.handleError('getAllTakeoffByDrawingId', []))
     );
   }
@@ -29,7 +28,7 @@ export class TakeoffService {
   }
 
   saveTakeoff(drawingId, takeoff): Observable<any> {
-    return this.httpClient.post(this.env.takeoffURI + 'save/' + drawingId, takeoff).pipe(
+    return this.httpClient.put(this.env.takeoffURI + '/audit/', takeoff).pipe(
       catchError(this.handleError('saveTakeoff', []))
     );
   }

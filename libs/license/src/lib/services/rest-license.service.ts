@@ -1,5 +1,5 @@
-import { LicenseConfigService } from './../config/services/license-config.service';
-import { Customer, User } from './../+state/customer.reducer';
+import { LicenseConfigService } from '../config/services/license-config.service';
+import { Customer, User } from '../+state/customer.reducer';
 import { Injectable, Inject } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';

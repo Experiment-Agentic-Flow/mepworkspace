@@ -3,13 +3,17 @@ import { Joint } from './../../models/joint.model';
 import { Material } from './../../models/material.model';
 import { MaterialJointView } from './../../models/materialjoint.model';
 import { Configure } from '@hcworkspace/persist';
+import { Joint } from '../../../../../persist/src/lib/material/models/joint.model';
+import { Material } from '../../../../../persist/src/lib/material/models/material.model';
+import { MaterialJointView } from '../../../../../persist/src/lib/material/models/materialjoint.model';
+import { Configure } from './../../models/configure.model';
 import { ColorselectorComponent } from './../colorselector/colorselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SystemUpdateComponent } from './system-update.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { CompletesystemmaterialComponent } from '../completesystemmaterial/completesystemmaterial.component';
-import { RestSystemService } from '../../services/rest-system.service';
+import { RestSystemService } from '../../../../../persist/src/lib/material/services/rest-system.service';
 import { DomSanitizer } from '@angular/platform-browser';
 import { BehaviorSubject } from 'rxjs';
 

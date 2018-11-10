@@ -8,11 +8,12 @@ import {
   Input
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { DxDataGridComponent } from 'node_modules/devextreme-angular';
+// import { DxDataGridComponent } from 'node_modules/devextreme-angular';
+import { map, switchMap } from 'rxjs/operators';
+import { DomSanitizer } from '@angular/platform-browser';
+import { ToolsService,  HELP_MESSAGE, COMMAND, EstimatesFacade } from '@hcworkspace/persist';
+import { FlatConfigView } from '../../models/flatConfig.model';
 import { TicksheetService } from '../../services/ticksheet.service';
-import { ToolsService } from '../../../../../takeoff/src/lib/services/tools.service';
-import { HELP_MESSAGE } from '../../../../../takeoff/src/lib/interfaces/canvasHelpMessage';
-import { COMMAND } from '../../../../../takeoff/src/lib/interfaces/canvasCommand';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -25,7 +26,7 @@ export class TakeoffTicksheetComponent implements OnInit {
   // todo type these anys after basic logic working
   // might have been more practical to type them first but oh well...
   items: any;
-  systems: any;
+  systems: FlatConfigView[];
   systems2: any;
   sizes: any;
   auditTrail: any;
@@ -48,14 +49,11 @@ export class TakeoffTicksheetComponent implements OnInit {
 
   constructor(
     private tickSheetService: TicksheetService,
+    private estimatesService: EstimatesFacade,
+    public sanitizer: DomSanitizer,
     private toolsService: ToolsService
   ) {
-    this.systems = tickSheetService.getMockSystems('jobId');
 
-    this.groupedSystems = new DataSource({
-      store: this.systems,
-      group: 'systemName'
-    });
 
     this.items = tickSheetService.getMockItems();
 
@@ -69,7 +67,19 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.loadConfiguredSystems();
+  }
 
+  loadConfiguredSystems() {
+    this.estimatesService.selectedEstimates$.pipe( 
+      map( estimate => estimate.id),
+      switchMap(id => this.tickSheetService.getConfiguredSystems(id))).subscribe( data => {
+        this.systems = data;
+        this.groupedSystems = new DataSource({
+          store: this.systems,
+          group: 'systemName'
+        });
+    });
   }
 
   @HostListener('document:click', ['$event'])
@@ -312,6 +322,7 @@ export class TakeoffTicksheetComponent implements OnInit {
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemName', material.systemName);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'styleId', material.styleId);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialJointId', material.materialJointId);
    // item.data.systemColor = material.color;
   //  item.data.materialIcon = material.icon;
     // item.data.systemId = material.systemId;

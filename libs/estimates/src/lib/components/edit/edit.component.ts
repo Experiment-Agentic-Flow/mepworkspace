@@ -1,8 +1,8 @@
 import { RestEstimateService, UOMLookups, Estimate, EstimatesFacade } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit } from '@angular/core';
- 
- 
+
+
 @Component({
   selector: 'mep-edit',
   templateUrl: './edit.component.html',

@@ -3,6 +3,11 @@ import { MaterialJointView } from './../../models/materialjoint.model';
 import { System } from './../../models/system.model';
 import { Material } from './../../models/material.model';
 import { Joint } from './../../models/joint.model';
+import { Configure } from './../../models/configure.model';
+import { MaterialJointView } from '../../../../../persist/src/lib/material/models/materialjoint.model';
+import { System } from '../../../../../persist/src/lib/material/models/system.model';
+import { Material } from '../../../../../persist/src/lib/material/models/material.model';
+import { Joint } from '../../../../../persist/src/lib/material/models/joint.model';
 import { CompletesystemmaterialComponent } from './../completesystemmaterial/completesystemmaterial.component';
 import { ColorselectorComponent } from './../colorselector/colorselector.component';
 import { SystemselectorComponent } from './../systemselector/systemselector.component';
@@ -12,8 +17,8 @@ import { SystemhostComponent } from './systemhost.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
-import { RestSystemService } from '../../services/rest-system.service';
-import { SystemMaterialView } from '../../models/systemmaterial.model';
+import { RestSystemService } from '../../../../../persist/src/lib/material/services/rest-system.service';
+import { SystemMaterialView } from '../../../../../persist/src/lib/material/models/systemmaterial.model';
 
 class MockRestServiceStub {
   public Materials: Material[];
