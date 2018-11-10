@@ -11,6 +11,7 @@ export enum EntitlementActionTypes {
 
 export class LoadEntitlement implements Action {
   readonly type = EntitlementActionTypes.LoadEntitlement;
+  constructor(public selectedCustomerId: string) {}
 }
 
 export class EntitlementLoadError implements Action {
