@@ -50,7 +50,7 @@
     <div style="padding-top: 20px; padding-left: 50px" class="text-left">
       <div *ngFor="let mj of configuredSystem.materialJointList">
         <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail">{{mj.materialName}}
-        ({{mj.jointName}} )
+        ({{mj.jointName}})
       </div>
     </div>
   </div>

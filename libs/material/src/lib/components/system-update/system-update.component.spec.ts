@@ -1,4 +1,8 @@
 import { Observable } from 'rxjs/internal/Observable';
+import { Joint } from './../../models/joint.model';
+import { Material } from './../../models/material.model';
+import { MaterialJointView } from './../../models/materialjoint.model';
+import { Configure } from '@hcworkspace/persist';
 import { Joint } from '../../../../../persist/src/lib/material/models/joint.model';
 import { Material } from '../../../../../persist/src/lib/material/models/material.model';
 import { MaterialJointView } from '../../../../../persist/src/lib/material/models/materialjoint.model';
