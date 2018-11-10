@@ -1,10 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { SettingsService } from './services/settings.service';
-import { TakeoffService } from './services/takeoff.service';
 import { DrawingService } from './services/drawings.service';
 import notify from 'devextreme/ui/notify';
-import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK } from '@hcworkspace/persist';
-import { AUDIT_DATA_TYPE } from './interfaces/canvasObjects';
+import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, AUDIT_DATA_TYPE, TakeoffService } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-takeoff',

@@ -1,7 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 
 import { TakeoffService } from './takeoff.service';
-import { TakeoffConfigService } from '../config/takeoff-config.service';
+import { TakeoffConfigService } from '../../../../../takeoff/src/lib/config/takeoff-config.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 
 
