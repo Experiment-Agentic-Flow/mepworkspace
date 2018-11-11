@@ -14,6 +14,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { ToolsService,  HELP_MESSAGE, COMMAND, EstimatesFacade } from '@hcworkspace/persist';
 import { FlatConfigView } from '../../models/flatConfig.model';
 import { TicksheetService } from '../../services/ticksheet.service';
+import { AUDIT_DATA_TYPE } from '../../../../../takeoff/src/lib/interfaces/canvasObjects';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -63,7 +64,24 @@ export class TakeoffTicksheetComponent implements OnInit {
     this.getFilteredSizes = this.getFilteredSizes.bind(this);
 
 
-    this.auditTrail = tickSheetService.getMockAuditTrail('drawingId');
+    this.tickSheetService
+    .getAuditTrailByDrawingId('mockDrawingId1')
+    .subscribe(result => {
+      this.auditTrail = this.decodeAuditTrail(result);
+    });
+
+   // this.auditTrail = tickSheetService.getMockAuditTrail('mockDrawingId1');
+  }
+
+  decodeAuditTrail(objects) {
+    const auditTrail = [];
+    for (const obj of objects) {
+      if (obj.auditType === AUDIT_DATA_TYPE.auditTrail) {
+        const row = JSON.parse(atob(obj.primaryPayload));
+        auditTrail.push(row);
+      }
+    }
+    return auditTrail;
   }
 
   ngOnInit() {
@@ -71,7 +89,7 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   loadConfiguredSystems() {
-    this.estimatesService.selectedEstimates$.pipe( 
+    this.estimatesService.selectedEstimates$.pipe(
       map( estimate => estimate.id),
       switchMap(id => this.tickSheetService.getConfiguredSystems(id))).subscribe( data => {
         this.systems = data;
@@ -96,12 +114,6 @@ export class TakeoffTicksheetComponent implements OnInit {
     event.stopPropagation();
   }
 
-  onContentReady(e) {
-   // console.log('called it');
-    // if(e.parentType === 'dataRow' && e.dataField === 'dirty'){
-    //   let valid = this.isValidRecord(e.row.data);
-    // }
-  }
 
   onEditingStart(e) {
     this.editIndex = e.component.getRowIndexByKey(e.key);
@@ -117,20 +129,11 @@ export class TakeoffTicksheetComponent implements OnInit {
 
     }
   }
-  // onEditingStart(e) {
-  //   // e.component.columnOption('command:edit', {
-  //   //   visibleIndex: -1,
-  //   //   width: 70,
-  //   //   visible: true
-  //   // });
-  // }
 
-  // onRowValidating(event) {
-  //   const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
-  // }
 
   onInitNewRow(event) {
     event.data.takeoffId = this.toolsService.newGuid();
+    event.data.id = this.toolsService.newGuid();
     this.addRowInit = true;
   }
 
@@ -195,10 +198,10 @@ export class TakeoffTicksheetComponent implements OnInit {
 
     //do more with the new record, send command to canvas to update properties
     //call out to db
-    this.mockSaveRecord(record);
+    this.saveRecord(record);
   }
 
-  mockSaveRecord(newRecord) {
+  saveRecord(newRecord) {
     if (newRecord.id) {
       const updateItem = this.auditTrail.find(
         this.findIndexToUpdate,
@@ -207,7 +210,21 @@ export class TakeoffTicksheetComponent implements OnInit {
 
       const index = this.auditTrail.indexOf(updateItem);
       if (index > 0) this.auditTrail[index] = newRecord;
+
+      this.tickSheetService.saveAuditTrail(this.createAuditSaveObject('mockDrawingId1',newRecord)).subscribe(result => {
+        console.log(result);
+      });
+
     }
+  }
+
+  createAuditSaveObject(drawingId, record) {
+    const objectToSave = {
+      groupId: drawingId,
+      auditType: AUDIT_DATA_TYPE.auditTrail,
+      primaryPayload: btoa(JSON.stringify(record))
+    };
+    return objectToSave;
   }
 
   findIndexToUpdate(newItem) {

@@ -20,8 +20,19 @@ export class TicksheetService {
     );
   }
 
+  getAuditTrailByDrawingId(drawingId): Observable<any> {
+    return this.httpClient.get(this.env.ticksheetURI + '/audit/' + drawingId).pipe(
+      catchError(this.handleError('getAuditTrailByDrawingId', []))
+    );
+  }
 
-     /**
+  saveAuditTrail(audit): Observable<any> {
+    return this.httpClient.put(this.env.ticksheetURI + '/audit/', audit).pipe(
+      catchError(this.handleError('saveAuditTrail', []))
+    );
+  }
+
+/**
 * Handle Http operation that failed.
 * Let the app continue.
 * @param operation - name of the operation that failed
