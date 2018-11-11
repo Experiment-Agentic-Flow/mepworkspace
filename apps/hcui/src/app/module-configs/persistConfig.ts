@@ -5,5 +5,6 @@ export const persistConfig: PersistConfig = {
     production : environment.production,
     estimateURI: environment.estimateURI,
     toolsURI: environment.toolsURI,
-    takeoffURI: environment.takeoffURI
+    takeoffURI: environment.takeoffURI,
+    ticksheetURI: environment.ticksheetURI,
   }

@@ -3,4 +3,5 @@ export interface PersistConfig {
     estimateURI: string;
     toolsURI: string;
     takeoffURI: string;
+    ticksheetURI: string;
 }

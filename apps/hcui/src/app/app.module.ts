@@ -28,7 +28,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
-import { ticksheetConfig } from './module-configs/ticksheetConfig';
 
 
 @NgModule({
@@ -43,7 +42,7 @@ import { ticksheetConfig } from './module-configs/ticksheetConfig';
     AuthenticateModule.forRoot(credentialConfig),
     EstimatesModule,
     TakeoffModule,
-    TicksheetModule.forRoot(ticksheetConfig),
+    TicksheetModule,
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AccountModule,
