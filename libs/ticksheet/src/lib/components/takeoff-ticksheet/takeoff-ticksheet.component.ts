@@ -5,7 +5,8 @@ import {
   EventEmitter,
   ViewChild,
   HostListener,
-  Input
+  Input,
+  OnChanges
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 // import { DxDataGridComponent } from 'node_modules/devextreme-angular';
@@ -21,8 +22,9 @@ import { AUDIT_DATA_TYPE } from '../../../../../takeoff/src/lib/interfaces/canva
   templateUrl: './takeoff-ticksheet.component.html',
   styleUrls: ['./takeoff-ticksheet.component.css']
 })
-export class TakeoffTicksheetComponent implements OnInit {
+export class TakeoffTicksheetComponent implements OnInit, OnChanges {
   @Input() enableOST = false;
+  @Input() activeDrawing: any;
   @Output() takeoffTicksheetEvent = new EventEmitter();
   // todo type these anys after basic logic working
   // might have been more practical to type them first but oh well...
@@ -55,22 +57,12 @@ export class TakeoffTicksheetComponent implements OnInit {
     private toolsService: ToolsService
   ) {
 
-
     this.items = tickSheetService.getMockItems();
-
     this.sizes = tickSheetService.getMockSizes();
 
     this.getFilteredItems = this.getFilteredItems.bind(this);
     this.getFilteredSizes = this.getFilteredSizes.bind(this);
 
-
-    this.tickSheetService
-    .getAuditTrailByDrawingId('mockDrawingId1')
-    .subscribe(result => {
-      this.auditTrail = this.decodeAuditTrail(result);
-    });
-
-   // this.auditTrail = tickSheetService.getMockAuditTrail('mockDrawingId1');
   }
 
   decodeAuditTrail(objects) {
@@ -86,6 +78,11 @@ export class TakeoffTicksheetComponent implements OnInit {
 
   ngOnInit() {
     this.loadConfiguredSystems();
+    this.loadTicksheet();
+  }
+
+  ngOnChanges() {
+    this.loadTicksheet();
   }
 
   loadConfiguredSystems() {
@@ -98,6 +95,16 @@ export class TakeoffTicksheetComponent implements OnInit {
           group: 'systemName'
         });
     });
+  }
+
+  loadTicksheet() {
+    if(this.activeDrawing && this.activeDrawing.id){
+      this.tickSheetService.getAuditTrailByDrawingId(this.activeDrawing.id)
+        .subscribe(result => {
+          this.auditTrail = this.decodeAuditTrail(result);
+      });
+    }
+
   }
 
   @HostListener('document:click', ['$event'])
@@ -211,7 +218,7 @@ export class TakeoffTicksheetComponent implements OnInit {
       const index = this.auditTrail.indexOf(updateItem);
       if (index > 0) this.auditTrail[index] = newRecord;
 
-      this.tickSheetService.saveAuditTrail(this.createAuditSaveObject('mockDrawingId1',newRecord)).subscribe(result => {
+      this.tickSheetService.saveAuditTrail(this.createAuditSaveObject(this.activeDrawing.id, newRecord)).subscribe(result => {
         console.log(result);
       });
 
