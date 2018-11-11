@@ -169,13 +169,7 @@ export class TakeoffComponent implements OnInit {
       switch (event.action) {
         case 'save':
           this.takeoffService
-            .saveTakeoff(
-              this.activeDrawing.id,
-              this.createTakeoffSaveObject(
-                this.activeDrawing.id,
-                event.data.objects
-              )
-            )
+            .saveTakeoff(this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects))
             .subscribe(result => {
               console.log(result);
               notify('Object saved event.', 'success', 1000);
