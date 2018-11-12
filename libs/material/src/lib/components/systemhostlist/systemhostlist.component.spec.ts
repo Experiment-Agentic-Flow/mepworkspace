@@ -1,4 +1,4 @@
-import { Configure } from '../../models/configure.model';
+import { Configure } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostlistComponent } from './systemhostlist.component';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -30,7 +30,21 @@ describe('SystemhostlistComponent', () => {
     fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
     component.configuredSystems = new Array<Configure>();
-    component.selected = new Configure();
+
+    let configured: Configure;
+
+    configured = {
+      id: null,
+      systemName: null,
+      systemColor: null,
+      materialJointList: null,
+      createdDate: null,
+      modifiedDate: null,
+      estimateid: null,
+      update: false // used in app to indicate if this object is in update mode
+    }
+
+    component.selected = configured;
     const _configureModel = {
       id: null,
       systemName: null,
