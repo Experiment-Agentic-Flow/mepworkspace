@@ -27,7 +27,7 @@ export class TakeoffService {
     );
   }
 
-  saveTakeoff(drawingId, takeoff): Observable<any> {
+  saveTakeoff(takeoff): Observable<any> {
     return this.httpClient.put(this.env.takeoffURI + '/audit/', takeoff).pipe(
       catchError(this.handleError('saveTakeoff', []))
     );

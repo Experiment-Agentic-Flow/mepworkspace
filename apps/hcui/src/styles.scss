@@ -1,4 +1,6 @@
 @import './styles/variables';
+@import './styles/bootstrap-overrides';
+@import './styles/devextreme-overrides';
 
 
 
@@ -15,288 +17,7 @@ input{
   font-size: $font-size-small;
   color: $trimble_gray;
 }
-/* DEV EXTREME OVERRIDES*/
 
-.dx-overlay-wrapper{
-  color: $trimble_gray;
-  font-size: $font-size-xsmall;
-}
-
-.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
-  font-family: $primary-font;
-  font-size: $font-size-small;
-  color: $trimble_gray;
-}
-
-.dx-list-item, .dx-list .dx-empty-message{
-  font-family: $primary-font;
-  font-size: $font-size-small;
-  color: $trimble_gray;
-}
-
-
-.dx-field-item-label-text{
-  font-family: $primary-font;
-  font-size: $font-size-xsmall;
-  color: $gray_6;
-}
-
-.dx-button {
-  font-family: $primary-font;
-  font-size: $font-size-regular;
-  font-weight: $font-weight-bold;
-  color: $trimble_gray;
-  border-radius: 2px;
-  height: 40px;
-}
-
-.dx-widget input, .dx-widget textarea{
-  font-family: $primary-font;
-  font-size: $font-size-small;
-  color: $gray_6;
-}
-
-.dx-widget input::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
-  color: $gray_3;
-  opacity: 1; /* Firefox */
-}
-
-.dx-widget {
-  font-family: $primary-font;
-  font-size: $font-size-small;
-  color: $trimble_gray;
-}
-
-.dx-placeholder {  //wjhy have one placeholder css when you can have 2 placeholder css
-  color: $gray_3;
-  font-style: $font-style-italic;
-}
-
-.dx-invalid.dx-texteditor {
-  border-width: 1px 1px 2px 1px;
-  border-top-color: #ddd;
-  border-right-color: #ddd;
-  border-left-color: #ddd;
-  border-bottom-color: $red_dark;
-}
-
-.dx-datagrid{
-  color: $trimble_gray;
-}
-
-// .dx-menu-item {
-//   color: $white;
-// }
-
-.dx-overlay-wrapper {
-  z-index:10011!important;
-}
-
-.dx-texteditor.dx-state-focused {
-  border-width: 1px 1px 2px 1px;
-  border-top-color: #ddd;
-  border-right-color: #ddd;
-  border-left-color: #ddd;
-  border-bottom-color: $blue_light;
-
-}
-
-.dx-popup-title{
-  border-bottom: 0;
-  font-weight: 600;
-}
-
-.dx-datagrid-headers .dx-header-row {
-  background-color: $gray_half;
-}
-
-.dx-dropdowneditor-button {
-  background-color: $white !important;
-}
-
-
-.dx-button-normal {
-  background-color: $gray_1;
-  color: $trimble_gray;
-}
-.dx-button-normal.dx-state-hover {
-  background-color: $gray_2;
-}
-.dx-button-normal:hover:enabled {
-  background-color: $gray_2;
-}
-.dx-button-normal:disabled {
-  opacity: 0.5;
-}
-
-
-.dx-button-default {
-  background-color: $blue_light;
-  color: $white;
-}
-.dx-button-default.dx-state-hover {
-  background-color: $blue;
-}
-.dx-button-default:hover:enabled {
-  background-color: $blue;
-}
-
-.dx-button-default:disabled {
-  opacity: 0.5;
-}
-
-
-
-.dx-fileuploader-input-wrapper {
-  display: flex;
-  flex-direction: column;
-  border: 1px dashed $gray_6;
-  border-radius: 3px;
-  padding: 20px;
-
-  .dx-fileuploader-button {
-      order: 1;
-      background-color: $blue_light;
-      color: $white;
-      border-radius: 2px;
-      width: 150px;
-      margin: auto;
-
-      &:hover {
-          background-color: $blue;
-      }
-
-      &:active {
-          background-color: $blue;
-          color: $white;
-      }
-
-      &.dx-state-focused {
-          background-color: $blue;
-      }
-  }
-}
-
-.dx-fileuploader-input-container {
-  order: 0;
-  text-align: center;
-  height: 200px;
-  background-color: $gray_half;
-  background-image: url('./assets/images/pdf-icon.svg');
-  background-repeat: no-repeat;
-  background-position: 50% 10%;
-  background-size: auto 75%;
-  margin-bottom: 5px;
-
-  .dx-fileuploader-input-label {
-      height: initial;
-      top: auto;
-      bottom: 0;
-      font-weight: bold;
-  }
-}
-
-.dx-fileuploader-dragover {
-  .dx-fileuploader-input-wrapper {
-      border: 1px dashed $gray_6;
-      border-radius: 3px;
-      padding: 20px;
-
-      .dx-fileuploader-button {
-          display: initial;
-      }
-  }
-
-  .dx-fileuploader-input-container {
-      border: none;
-  }
-
-  .dx-fileuploader-input-label {
-      padding: 8px 9px;
-  }
-}
-
-
-/* BOOTSTRAP OVERRIDES */
-
-.btn-default {
-  background-color: $gray_1;
-  color: $trimble_gray;
-}
-.btn-default:hover:enabled {
-  background-color: $gray_2;
-}
-.btn-default:disabled {
-  opacity: 0.5;
-}
-
-.nav{
-  background-color: $trimble_blue_mid;
-  color: $white;
-  height: 48px;
-}
-
-.fixed-top-offset {
-
-    position: fixed;
-    top: 48px;
-    right: 0;
-    left: 0;
-    z-index: 1030;
-
-}
-.second-nav {
-  height: 48px;
-}
-
-.btn-primary{
-  background-color: $blue_light;
-  color: $white;
-}
-.btn-primary:hover:enabled{
-  background-color: $blue;
-}
-.btn-primary:disabled{
-  opacity: 0.5;
-}
-
-.btn-link {
-  font-family: $primary-font;
-  font-size: $font-size-regular;
-  color: $trimble_gray;
-  height: 44px;
-  width: 112px;
-  padding-top: 12px;
-}
-
-.btn-link-wide {
-  width:250px;
-}
-
-.btn-link:hover {
-  border-bottom: 2px solid $blue_light;
-  color:$blue_light;
-  font-weight: $font-weight-bold;
-  border-radius: 0;
-  text-decoration: none;
-}
-
-.btn-link.focus, .btn-link:focus {
-  border-bottom: 2px solid $blue_light;
-  color:$blue_light;
-  font-weight: $font-weight-bold;
-  border-radius: 0;
-  text-decoration: none;
-}
-
-.h4, h4{
-  font-size: $font-size-large;
-  font-weight: $font-weight-bold;
-}
-
-.card {
-  max-width: 672px;
-}
 
 /* CUSTOM */
 
@@ -355,12 +76,12 @@ input{
 
 
 .grey-background {
-  background-color: #F9F9FB;
+  background-color: $gray_half;
 }
 
 .fab-dark-grey {
-  background-color: #363545;
-  color:#ffffff;
+  background-color: $trimble_gray;
+  color:$white;
 }
 
 .total-text {
@@ -368,7 +89,7 @@ input{
 }
 
 .active {
-  border-bottom: 2px solid #197CB6;
-  color:#197CB6;
+  border-bottom: 2px solid $blue_light;
+  color:$blue_light;
   border-radius: 0;
 }

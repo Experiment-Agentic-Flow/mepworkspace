@@ -186,7 +186,7 @@ describe('TakeoffTicksheetComponent', () => {
     spyOn(component, 'mockSaveRecord');  //obv change to real
 
     component.updateRecord(record);
-    expect(component.mockSaveRecord).toHaveBeenCalled();
+    expect(component.saveRecord).toHaveBeenCalled();
   })
 
 
