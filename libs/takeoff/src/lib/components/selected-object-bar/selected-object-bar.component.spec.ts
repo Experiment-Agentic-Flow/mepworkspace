@@ -7,12 +7,12 @@ import { EditStyleComponent } from '../edit-object/edit-style/edit-style.compone
 import { EditTakeoffComponent } from '../edit-object/edit-takeoff/edit-takeoff.component';
 import { EditTextComponent } from '../edit-object/edit-text/edit-text.component';
 import { FormsModule } from '@angular/forms';
-import { DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'node_modules/devextreme-angular';
+import { DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import {
   CANVAS_OBJECT_TYPE,
   CANVAS_OBJECT_GROUP_TYPE
 } from '../../interfaces/canvasObjects';
-import { CANVAS_INPUT } from '../../interfaces/canvasCommand';
+import { CANVAS_INPUT } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
 
 describe('SelectedObjectComponent', () => {
   let component: SelectedObjectBarComponent;

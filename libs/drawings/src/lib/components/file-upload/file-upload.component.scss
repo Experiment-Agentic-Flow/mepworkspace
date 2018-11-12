@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 @import './colors.scss';
 
 ::ng-deep .dx-fileuploader-input-wrapper {
@@ -68,3 +69,77 @@
         padding: 8px 9px;
     }
 }
+=======
+// // these don't match the styles in the style guide, need to move and refactor to styles.scss under the hcui app
+
+// @import './colors.scss';
+
+// ::ng-deep .dx-fileuploader-input-wrapper {
+//     display: flex;
+//     flex-direction: column;
+//     border: 1px dashed $col_gray_3;
+//     border-radius: 3px;
+//     padding: 20px;
+
+//     .dx-fileuploader-button {
+//         order: 1;
+//         background-color: $col_blue;
+//         color: $col_white;
+//         border-radius: 2px;
+//         width: 150px;
+//         margin: auto;
+
+//         &:hover {
+//             background-color: $col_blue_light;
+//         }
+
+//         &:active {
+//             background-color: $col_blue_dark;
+//             color: $col_white;
+//         }
+
+//         &.dx-state-focused {
+//             background-color: $col_blue;
+//         }
+//     }
+// }
+
+// ::ng-deep .dx-fileuploader-input-container {
+//     order: 0;
+//     text-align: center;
+//     height: 200px;
+//     background-color: $col_gray_light;
+//     background-image: url('./pdf-icon.svg');
+//     background-repeat: no-repeat;
+//     background-position: 50% 10%;
+//     background-size: auto 75%;
+//     margin-bottom: 5px;
+
+//     .dx-fileuploader-input-label {
+//         height: initial;
+//         top: auto;
+//         bottom: 0;
+//         font-weight: bold;
+//     }
+// }
+
+// ::ng-deep .dx-fileuploader-dragover {
+//     .dx-fileuploader-input-wrapper {
+//         border: 1px dashed $col_gray_3;
+//         border-radius: 3px;
+//         padding: 20px;
+
+//         .dx-fileuploader-button {
+//             display: initial;
+//         }
+//     }
+
+//     .dx-fileuploader-input-container {
+//         border: none;
+//     }
+
+//     .dx-fileuploader-input-label {
+//         padding: 8px 9px;
+//     }
+// }
+>>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c

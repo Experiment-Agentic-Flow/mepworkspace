@@ -1,22 +1,27 @@
-import { ViewComponent } from './../../components/view/view.component';
+import { ViewComponent } from '../../components/view/view.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RestLicenseService } from '@hcworkspace/license';
 import { AccountComponent } from './account.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { Store, StoreModule } from 'node_modules/@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { userReducer, UserState } from '@hcworkspace/authenticate';
+//import { AuthState, authreducer } from '@hcworkspace/authenticate';
+import { AuthState  } from '@hcworkspace/authenticate';
 import { LicenseConfigService } from '@hcworkspace/license';
+import { of } from 'rxjs';
 describe('AccountComponent', () => {
   let component: AccountComponent;
   let fixture: ComponentFixture<AccountComponent>;
-  let store: Store<UserState>;
+  let storeStub: Store<{ auth: AuthState }>;
   beforeEach(async(() => {
+    storeStub = <any>{ select() { return of(); }, dispatch() {} };
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({categories: userReducer}),
-        HttpClientTestingModule, DevExtremeModule],
+      imports: [
+     //   StoreModule.forRoot({categories: authreducer}),
+        
+       HttpClientTestingModule, DevExtremeModule],
       declarations: [AccountComponent, ViewComponent],
-      providers: [Store, RestLicenseService,
+      providers: [ { provide: Store, useFactory: () => storeStub }, RestLicenseService, 
         { provide: LicenseConfigService,
           useValue: {}}
          ]
@@ -31,9 +36,9 @@ describe('AccountComponent', () => {
   });
 
   beforeEach(() => {
-    store = TestBed.get(Store);
+    storeStub = TestBed.get(Store);
   
-    spyOn(store, 'dispatch').and.callThrough();
+    spyOn(storeStub, 'dispatch').and.callThrough();
   
     //fixture = TestBed.createComponent(component);
     component = fixture.componentInstance;

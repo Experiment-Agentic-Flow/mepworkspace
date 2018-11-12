@@ -6,6 +6,7 @@ import {
   IMEPCanvas,
   MEPCanvas
 } from '../../interfaces/IMEPCanvas';
+import { CANVAS_CALLBACK, CanvasCallback, CANVAS_CALLBACK_TYPE } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -123,17 +124,29 @@ describe('CanvasComponent', () => {
   })
 
   it('should emit data callbacks from the canvas with a dataChangedEvent', ()=>{
-    component.callbackDelegate({type: 'data'});
+    const callback :CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.data,
+    name: CANVAS_CALLBACK.saveAnnotationsCallBack,
+    data: ''};
+    component.callbackDelegate(callback);
     expect(component.dataChangedEvent.emit).toHaveBeenCalled();
   })
 
   it('should emit input callbacks from the canvas with an inputRequiredEvent', ()=>{
-    component.callbackDelegate({type: 'input'});
+    const callback :CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.input,
+    name: CANVAS_CALLBACK.objectsSelectedCallBack,
+    data: ''};
+    component.callbackDelegate(callback);
     expect(component.inputRequiredEvent.emit).toHaveBeenCalled();
   })
 
   it('should emit notify callbacks from the canvas with a notificationEvent', ()=>{
-    component.callbackDelegate({type: 'notify'});
+    const callback :CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.notify,
+    name: CANVAS_CALLBACK.notifyActionPreventedCallBack,
+    data: ''};
+    component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
   })
 });

@@ -1,9 +1,6 @@
-import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { EstimatesFacade } from '../../+state/estimates.facade';
-import { Estimate } from '../../+state/estimates.reducer';
-import { Observable } from 'rxjs';
+import { Estimate } from  '@hcworkspace/persist'
 
 
 @Component({
@@ -14,7 +11,7 @@ import { Observable } from 'rxjs';
 export class CreateComponent implements OnInit {
   estimtateCreateFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null, createdDate: new Date(), modifiedDate: new Date(), deletedDate: new Date()
+    dueDate: null, systemOfMeasurement: null, isDeleted: false, projectId: null
   };
   popupVisible: boolean;
 
@@ -28,7 +25,7 @@ export class CreateComponent implements OnInit {
     this.router.navigate(['/estimates/view']);
   }
 
-  onEstimateCreated(e) {
+  onEstimateCreated() {
     this.popupVisible = false;
   }
 }

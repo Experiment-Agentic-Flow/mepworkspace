@@ -1,0 +1,36 @@
+import { NgSelectModule } from '@ng-select/ng-select'
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule, Route } from '@angular/router';
+import { MaterialComponent } from './containers/material/material.component';
+import { AuthguardService } from '@hcworkspace/authenticate';
+import { DevExtremeModule } from 'devextreme-angular';
+import { SystemselectorComponent } from './components/systemselector/systemselector.component';
+import { ColorselectorComponent } from './components/colorselector/colorselector.component';
+import { CompletesystemmaterialComponent } from './components/completesystemmaterial/completesystemmaterial.component';
+import { SystemhostComponent } from './components/systemhost/systemhost.component';
+import { SystemhostlistComponent } from './components/systemhostlist/systemhostlist.component';
+import { SystemUpdateComponent } from './components/system-update/system-update.component';
+import { FormsModule } from '@angular/forms';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { configureReducer, ConfigureEffects, configureInitialState } from '@hcworkspace/persist';
+
+export const materialRoutes: Route[] = [
+  { path: '', component: MaterialComponent, canActivate: [AuthguardService] }
+];
+@NgModule({
+  imports: [CommonModule, 
+    RouterModule, 
+    StoreModule.forFeature('configure', configureReducer,
+    { initialState: configureInitialState }),
+    EffectsModule.forFeature([ConfigureEffects]),
+
+    DevExtremeModule, 
+    NgSelectModule, FormsModule],   
+  declarations: [MaterialComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent],
+
+})
+
+export class MaterialModule  {}
+

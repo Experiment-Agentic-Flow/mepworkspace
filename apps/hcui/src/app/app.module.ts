@@ -18,30 +18,27 @@ import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { licenseConfig } from './module-configs/licenseConfig';
 import { credentialConfig } from './module-configs/credentialConfig';
+<<<<<<< HEAD
 import { estimateConfig } from './module-configs/estimateConfig';
+=======
+>>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
 import { TakeoffModule } from '@hcworkspace/takeoff';
-import { takeoffConfig } from './module-configs/takeoffConfig';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { SettingsModule } from  '@hcworkspace/settings';
+import { MaterialModule } from '@hcworkspace/material';
+import { PersistModule } from '@hcworkspace/persist';
 import { metaReducers, reducers } from './reducers/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
+<<<<<<< HEAD
 
+=======
+import { TicksheetModule } from '@hcworkspace/ticksheet';
+import { persistConfig } from './module-configs/persistConfig';
+import { takeoffConfig } from './module-configs/takeoffConfig';
+import { ticksheetConfig } from './module-configs/ticksheetConfig';
+>>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
 
-// Ngrx Store Resets after browser refresh, How to make the application preserve the state?
-// https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
-// https://stackoverflow.com/questions/47581804/angular-ngrx-store-localstorage-dont-stored-data-after-reload
-// a middleware which should achieve what we are wanting:
-// https://github.com/btroncone/ngrx-store-localstorage
-// usage npm install ngrx-store-localstorage --save
-
-// moved below to reducer file
-// export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
-//   return localStorageSync(
-//      {keys: ['auth'],
-//       rehydrate: true})(reducer);
-// }
-// const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
@@ -53,11 +50,19 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
     AppRoutingModule,
     NxModule.forRoot(),
     AuthenticateModule.forRoot(credentialConfig),
-    EstimatesModule.forRoot(estimateConfig),
+    EstimatesModule,
     TakeoffModule.forRoot(takeoffConfig),
+<<<<<<< HEAD
     DrawingsModule.forRoot(drawingsConfig),
+=======
+    TicksheetModule.forRoot(ticksheetConfig),
+    DrawingsModule.forRoot(drawingsConfig),
+    TicksheetModule,
+>>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
     AccountModule,
     SettingsModule,
+    MaterialModule,
+    PersistModule.forRoot(persistConfig),
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,
     StoreModule.forRoot (reducers, {metaReducers} ),

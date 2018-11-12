@@ -1,0 +1,118 @@
+export interface CanvasCommand {
+  id?: string;
+  name?: string;
+  type: TOOL_TYPE;
+  category: TOOL_CATEGORY;
+  command?: COMMAND;
+  commandArgs?: any;
+  tool?: any;
+  takeoff?: boolean;
+  executed?: boolean;
+  cssIcon?: string;
+  svgIcon?: string;
+  enabled?: boolean;
+  default?: boolean;
+  active?: boolean;
+  allowAnnotations?: boolean;
+  hotkey?: KEY_BINDING_ACTION;
+  order?: number;
+  offName?: string;
+  offCssIcon?: string;
+  offEnableTools?: boolean;
+  onName?: string;
+  onCssIcon?: string;
+  onEnableTools?: boolean;
+  state?: boolean;
+}
+
+export interface CanvasCallback {
+  name: CANVAS_CALLBACK,
+  type: CANVAS_CALLBACK_TYPE,
+  data: any
+}
+
+export enum TOOL_TYPE {
+  view = 'view',
+  mode = 'mode',
+  annotation = 'annotation',
+  annotationList = 'annotationList',
+  toggle = 'toggle',
+  compare = 'compare',
+  simple = 'simple',
+  state = 'state'
+}
+
+export enum CANVAS_INPUT {
+  edit = 'edit',
+  search = 'search'
+}
+
+export enum TOOL_CATEGORY {
+  views = 'views',
+  modes = 'modes',
+  annotations = 'annotations',
+  commands = 'commands',
+  singleUseCommand = 'singleUseCommand'
+}
+
+export enum COMMAND {
+  drawAnnotation = 'drawAnnotation',
+  changeZoom = 'changeZoom',
+  changeMode = 'changeMode',
+  changeTool = 'changeTool',
+  changeToolProperties = 'changeToolProperties',
+  toggleMode = 'toggleMode',
+  toggleAnnotations = 'toggleAnnotations',
+  toggleShadows = 'toggleShadows',
+  toggleCrosshair = 'toggleCrosshair',
+  togglePolar = 'togglePolar',
+  toolActivationRequested = 'toolActivationRequested',
+  endRun = 'endRun',
+  cancelRun = 'cancelRun',
+  updateObjectStyle = 'updateObjectStyle',
+  updateObjectText = 'updateObjectText',
+  updateObjectTakeoff = 'updateObjectTakeoff',
+  setDrawingScale = 'setDrawingScale',
+  setElevation = 'setElevation',
+  deleteAnnotationById = 'deleteAnnotationById',
+  deleteByTakeoffId = 'deleteByTakeoffId',
+  convertSVGStringToObject = 'convertSVGStringToObject',
+  drawPaths = 'drawPaths'
+}
+
+export enum KEY_BINDING_ACTION {
+  pan = 'pan',
+  select = 'select',
+  count = 'count',
+  length = 'length',
+  polygon = 'polygon',
+  search = 'search',
+  disconnect = 'disconnect',
+  uncount = 'uncount',
+  adder = 'adder',
+  polar = 'polar',
+  endRun = 'endRun',
+  cancelRun = 'cancelRun',
+  setElevation = 'setElevation'
+}
+
+export enum CANVAS_CALLBACK {
+  openContextMenuCallBack = 'openContextMenuCallBack',
+  closeContextMenuCallBack = 'closeContextMenuCallBack',
+  toolChangedCallBack = 'toolChangedCallBack',
+  objectsSelectedCallBack = 'objectsSelectedCallBack',
+  selectionClearedCallBack = 'selectionClearedCallBack',
+  continueRunCallBack = 'continueRunCallBack',
+  displayTooltipCallBack = 'displayTooltipCallBack',
+  runContinuedSuccessfullyCallBack = 'runContinuedSuccessfullyCallBack',
+  linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
+  linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced',
+  notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
+  saveAnnotationsCallBack = 'saveAnnotationsCallBack'
+}
+
+export enum CANVAS_CALLBACK_TYPE {
+  data = 'data',
+  input = 'input',
+  notify = 'notify'
+}

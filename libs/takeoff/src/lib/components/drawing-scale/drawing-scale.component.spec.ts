@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DrawingScaleComponent } from './drawing-scale.component';
-import { DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'node_modules/devextreme-angular';
+import { DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;

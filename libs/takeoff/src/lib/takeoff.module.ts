@@ -6,7 +6,7 @@ import { SettingsService } from './services/settings.service';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { EditObjectComponent } from './components/edit-object/edit-object.component';
-import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { SelectedObjectBarComponent } from './components/selected-object-bar/selected-object-bar.component';
 import { AutoCountComponent } from './components/auto-count/auto-count.component';
@@ -21,10 +21,15 @@ import { TakeoffConfig } from './config/takeoffConfig';
 import { TakeoffService } from './services/takeoff.service';
 import { TakeoffConfigService } from './config/takeoff-config.service';
 import { HttpClientModule } from '@angular/common/http';
-import { RouterModule, Route } from '@angular/router';
+import { Route } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { MEPCanvasProvider } from './interfaces/IMEPCanvas';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
+import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
+import { takeoffReducer, TakeoffEffects, initialTakeoffState, TakeoffFacade } from '@hcworkspace/persist';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
@@ -38,12 +43,16 @@ export const takeoffRoutes: Route[] = [
     DxColorBoxModule,
     DxSelectBoxModule,
     DxTextBoxModule,
+    DxPopupModule,
+    DxButtonModule,
     FormsModule,
     DxDropDownBoxModule,
     DxTreeViewModule,
     DxTooltipModule,
     HttpClientModule,
-    TicksheetModule
+    TicksheetModule,
+    StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
+    EffectsModule.forFeature([TakeoffEffects])
   ],
   declarations: [
     TakeoffComponent,
@@ -59,11 +68,14 @@ export const takeoffRoutes: Route[] = [
     EditTakeoffComponent,
     HoverPanelComponent,
     DrawingScaleComponent,
-    FilterTakeoffComponent
+    FilterTakeoffComponent,
+    NotificationPanelComponent,
+    SvgObjectsComponent
   ],
   providers: [SettingsService, MEPCanvasProvider]
 })
 export class TakeoffModule {
+
   public static forRoot(config: TakeoffConfig): ModuleWithProviders {
     return {
       ngModule: TakeoffModule,

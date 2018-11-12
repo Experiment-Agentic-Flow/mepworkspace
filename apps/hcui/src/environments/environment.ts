@@ -20,11 +20,20 @@ export const environment = {
   // local
   // authenicationURI: 'http://localhost:5000/authentications',
   // licenseURI: 'http://localhost:5000/licenses',
-  //estimateURI: 'http://localhost:49791/estimates',
+  // estimateURI: 'http://localhost:49791/estimates',
   //dev
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
+<<<<<<< HEAD
 
+=======
+  takeoffURI: 'https://dev-services.trimbleplatform.ninja/audits',
+  ticksheetURI: 'https://dev-services.trimbleplatform.ninja/audits',
+  toolsURI: 'toolsuri-goes-here',
+  settingsURI: 'settingsuri-goes-here',
+  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
+  drawingsURI: 'https://dev-portal.mepdevelopment.com',
+>>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
   // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D',
   defaultLandingPage: 'estimates',

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges } from '@angular/core';
-import { CanvasCommand, TOOL_TYPE, TOOL_CATEGORY } from '../../interfaces/canvasCommand';
+import { CanvasCommand, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-toolbar',
@@ -11,7 +11,7 @@ export class ToolbarComponent implements OnInit, OnChanges {
   @Input() filter: TOOL_CATEGORY = null;
   @Input() orientation: string;
   @Input() activeToolId: string;
-  @Output() toolSelectedEvent = new EventEmitter<any>();
+  @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
   activeTool: CanvasCommand = null;
   localActiveToolId = null;
   orientationClass = 'btn-group';

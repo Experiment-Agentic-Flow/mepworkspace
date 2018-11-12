@@ -1,0 +1,112 @@
+//import { ConfigureView } from './../models/configure.model';
+import { Injectable } from '@angular/core';
+import { Effect, Actions } from '@ngrx/effects';
+import { DataPersistence } from '@nrwl/nx';
+import { RestConfigureService } from '../configureservices/rest-configure.service'
+import { ConfigureState, Configure } from './configure.reducer';
+ 
+ 
+import {
+  LoadConfigure,
+  ConfigureLoaded,
+  ConfigureLoadError,
+  ConfigureActionTypes,
+  CreateConfigure,
+  ConfigureCreated,
+  ConfigureCreateError,
+  ConfigureDelete,
+  ConfigureDeleted,
+  ConfigureDeleteError,
+  ConfigureEdited,
+  EditConfigure,
+  EditConfigureError
+} from './configure.actions';
+import { map, switchMap } from 'rxjs/operators';
+
+
+//TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
+//and mongo where the ConfigureView does not have the update bool attribute on it
+@Injectable()
+export class ConfigureEffects {
+  configureList = new Array<Configure>();
+  @Effect()
+  loadConfigure$ = this.dataPersistence.fetch(
+    ConfigureActionTypes.LoadConfigure,
+    {
+      run: (action: LoadConfigure, state: ConfigureState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.restConfigureServicve.getConfigures(action.configureId).pipe(map (data => {
+          return new ConfigureLoaded(data);
+        }));
+      },
+
+      onError: (action: LoadConfigure, error) => {
+        console.error('Error', error);
+        return new ConfigureLoadError(error);
+      }
+    }
+  );
+  @Effect()
+  createConfigure$ = this.dataPersistence.fetch(
+    ConfigureActionTypes.CreateConfigure,
+    {
+      run: (action: CreateConfigure, state: ConfigureState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.restConfigureServicve.addConfigure(action.payload).pipe( 
+          switchMap(data => 
+            [
+              new ConfigureCreated(data) 
+          ]));
+      },
+
+      onError: (action: CreateConfigure, error) => {
+        console.error('Error', error);
+        return new ConfigureCreateError(error);
+      }
+    }
+  );
+
+
+  @Effect()
+  editConfigure$ = this.dataPersistence.fetch(ConfigureActionTypes.EditConfigure, {
+    run: (action: EditConfigure, state: ConfigureState) => {
+      // Your custom REST 'load' logic goes here. For now just return an empty list...
+      // devote: addConfigure handles save and update
+      return this.restConfigureServicve.addConfigure(action.payload).pipe( 
+        switchMap(data => 
+          [
+          new ConfigureEdited(),
+      ]));
+    },
+    onError: (action: EditConfigure, error) => {
+      console.error('Error', error);
+      return new EditConfigureError(error);
+    }
+  });
+
+  @Effect()
+  deleteEstimate$ = this.dataPersistence.fetch(
+    ConfigureActionTypes.ConfigureDelete,
+    {
+      run: (action: ConfigureDelete, state: ConfigureState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.restConfigureServicve.deleteConfigure(action.configureId).switchMap(res => [
+          new ConfigureDeleted() 
+      ])
+      },
+      onError: (action: ConfigureDelete, error) => {
+        console.error('Error', error);
+        return new ConfigureDeleteError(error);
+      }
+    }
+  );
+  constructor(
+    private actions$: Actions,
+    private dataPersistence: DataPersistence<ConfigureState>,
+    private restConfigureServicve: RestConfigureService
+  ) {
+     
+
+
+  }
+}

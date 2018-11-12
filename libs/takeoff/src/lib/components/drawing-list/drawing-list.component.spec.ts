@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DrawingListComponent } from './drawing-list.component';
-import { DxSelectBoxModule } from 'node_modules/devextreme-angular';
+import { DxSelectBoxModule } from 'devextreme-angular';
 
 describe('DrawingListComponent', () => {
   let component: DrawingListComponent;

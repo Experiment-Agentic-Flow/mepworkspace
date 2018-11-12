@@ -14,7 +14,7 @@ import {
   COMMAND,
   KEY_BINDING_ACTION,
   TOOL_CATEGORY
-} from '../../interfaces/canvasCommand';
+} from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
 
 @Component({
   selector: 'mep-context-menu',
@@ -27,7 +27,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   @Input() selection: any;
   @Input() tools: any;
 
-  @Output() contextMenuEvent = new EventEmitter<any>();
+  @Output() contextMenuEvent = new EventEmitter<CanvasCommand>();
 
   @ViewChild('runActiveTemplate')
   runActiveTemplate: TemplateRef<any>;

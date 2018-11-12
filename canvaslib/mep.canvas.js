@@ -29296,6 +29296,7 @@ var MEPCanvas = (function(self) {
   self.getObjectsByTakeoffId = getObjectsByTakeoffId;
   self.clearAnnotationTakeoffId = clearAnnotationTakeoffId;
   self.drawTestShape = drawTestShape;
+  self.drawPaths = drawPaths;
   self.drawSearchResults = drawSearchResults;
   self.getAllCountedTakeoffByGroupType = getAllCountedTakeoffByGroupType;
   self.toggleShadows = toggleShadows;
@@ -29308,6 +29309,7 @@ var MEPCanvas = (function(self) {
   self.toggleAdderMode = toggleAdderMode;
   self.setNextLinkedView = setNextLinkedView;
   self.deleteAnnotationById = deleteAnnotationById;
+  self.deleteByTakeoffId = deleteByTakeoffId;
   self.setViewport = setViewport;
   self.setDrawingDPI = setDrawingDPI;
   self.drawReviewResults = drawReviewResults;
@@ -29319,6 +29321,8 @@ var MEPCanvas = (function(self) {
   self.updateObjectStyle = updateObjectStyle;
   self.updateObjectText = updateObjectText;
   self.updateObjectTakeoff = updateObjectTakeoff;
+
+  self.convertSVGStringToObject = convertSVGStringToObject;
 
   function init(options) {
     for (var i = 0; i < 256; i++) self.keys.pressedKeys[i] = 0;
@@ -29333,7 +29337,7 @@ var MEPCanvas = (function(self) {
       enableRetinaScaling: false,
       skipOffscreen: true,
       objectCaching: true,
-      defaultCursor: 'grab'
+      defaultCursor: 'default'
     });
 
     if (options.viewport) setViewport(options.viewport);
@@ -29532,7 +29536,7 @@ var MEPCanvas = (function(self) {
       self.runInProgress = true;
       disableAll();
     } else {
-      self.canvas.defaultCursor = "grab";
+      self.canvas.defaultCursor = "pointer";
       self.runInProgress = false;
       enableAll();
     }
@@ -29796,7 +29800,7 @@ var MEPCanvas = (function(self) {
   }
 
   function clearAnnotationTakeoffId(takeoffId, groupId) {
-    var objects = self.utils.getObjectTakeoff(takeoffId);
+    var objects = self.utils.getObjectsByTakeoffId(takeoffId);
 
     var objectsToSave = [];
 
@@ -29935,6 +29939,16 @@ var MEPCanvas = (function(self) {
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
+
+
+
+  function convertSVGStringToObject(svgString) {
+    fabric.loadSVGFromString(svgString, function(objects, options) {
+      var obj = fabric.util.groupSVGElements(objects, options);
+      self.canvas.add(obj).renderAll();
+    });
+  }
+
 
   function changeReviewAnnotationZOrder(objects) {
     for (var obj in objects) {
@@ -30309,6 +30323,11 @@ var MEPCanvas = (function(self) {
   function deleteAnnotationById(annotationId) {
     var anno = self.utils.getAnnotationById(annotationId);
     if (anno) deleteAnnotation(anno, true);
+  } 
+
+  function deleteByTakeoffId(takeoffId) {
+    var takeoff = self.utils.getObjectsByTakeoffId(takeoffId);
+    if(takeoff.length>0) deleteAnnotation(takeoff[0], true);
   }
 
   function cancelRun(isExternal) {
@@ -30386,7 +30405,7 @@ var MEPCanvas = (function(self) {
   }
 
   function getObjectsByTakeoffId(takeoffId) {
-    return self.utils.getObjectTakeoff(takeoffId);
+    return self.utils.getObjectsByTakeoffId(takeoffId);
   }
 
   function getAllCountedTakeoffByGroupType(type) {
@@ -30395,12 +30414,35 @@ var MEPCanvas = (function(self) {
 
   function setBackgroundImage(imageUrl) {
     self.canvas.setBackgroundImage(imageUrl, self.canvas.renderAll.bind(self.canvas), {
-      width: self.canvas.width,
-      height: self.canvas.height,
+      // width: self.canvas.width,
+      // height: self.canvas.height,
+      stroke: 'red',
       originX: "left",
       originY: "top"
     });
   }
+
+  // function setBackgroundImage(imageUrl) {
+  //   self.canvas.maxCacheSideLimit = 100000000000000;
+  //   self.canvas.perfLimitSizeTotal = 100000000000000;
+  //   let colorBlend = new fabric.Image.filters.BlendColor({color: 'red', mode: 'add', alpha: 1});
+
+  //   fabric.Image.fromURL(imageUrl, function(image){
+      
+  //     image.objectCaching = false;
+  //     // image.scaleToWidth(1005);
+  //     // image.scaleToHeight(633);
+  //     image.filters.push(colorBlend);
+  //     image.applyFilters();
+  //     self.canvas.setBackgroundImage(image, self.canvas.renderAll.bind(self.canvas), {
+  //     // width: self.canvas.width,
+  //     // height: self.canvas.height,
+  //     originX: "left",
+  //     originY: "top"
+  //   });
+  //   });
+
+  // }
 
   function drawTestShape(testShapes) {
     self.canvas.loadFromJSON(testShapes, self.canvas.renderAll.bind(self.canvas));
@@ -30409,6 +30451,24 @@ var MEPCanvas = (function(self) {
       type: "notify",
       data: { notifyConnectedClient: false }
     });
+  }
+
+  function drawPaths(paths) {
+    for (var obj in paths){
+      if(paths.hasOwnProperty(obj)){
+        var newPath = new fabric.Path(paths[obj].Data, 
+          { fill: 'red', stroke: 'red', strokeWidth: 5, 
+            transformMatrix: paths[obj].Transform, 
+            // originX: "left",
+            // originY: "bottom",
+          //  left: paths[obj].Left, 
+          //  top: paths[obj].Top
+          });
+        //newPath.set({ fill: 'red', stroke: 'red', strokeWidth: 5, transformMatrix: paths[obj].Transform, originX: "left", originY: "top" });
+        self.canvas.add(newPath);
+      }
+    }
+    self.canvas.renderAll();
   }
 
   function drawSearchResults(results, shape, options, searchId) {
@@ -32045,13 +32105,14 @@ var MEPCanvas = (function (self) {
                 //self.notifyActionPreventedCallBack('User Account does not have permissions to delete another users takeoff');
                 return false;
             }
-            if (removeGroup) {
-                if (object.takeoffId) {
-                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'Takeoff is linked to estimating and cannot be deleted. Please unlink it first.'} });
-                   // self.notifyActionPreventedCallBack('Takeoff is linked to estimating and cannot be deleted. Please unlink it first.');
-                    return false;
-                }
-            }
+
+            // if (removeGroup) {
+            //     if (object.takeoffId) {
+            //         self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'Takeoff is linked to estimating and cannot be deleted. Please unlink it first.'} });
+            //        // self.notifyActionPreventedCallBack('Takeoff is linked to estimating and cannot be deleted. Please unlink it first.');
+            //         return false;
+            //     }
+            // }
 
             clearCanvasTextObjects();
 
@@ -32272,7 +32333,7 @@ var MEPCanvas = (function (self) {
 
         },
 
-        getObjectTakeoff: function (takeoffId) {
+        getObjectsByTakeoffId: function (takeoffId) {
             var objects = self.canvas.getObjects();
             var group = [];
             //find related group objects and return them
@@ -32347,7 +32408,7 @@ var MEPCanvas = (function (self) {
         },
 
         selectObjectsByTakeoff: function (takeoffId) {
-            var group = self.utils.getObjectTakeoff(takeoffId);
+            var group = self.utils.getObjectsByTakeoffId(takeoffId);
 
             for (var item in group) {
                 if (group.hasOwnProperty(item)) {
@@ -32423,7 +32484,7 @@ var MEPCanvas = (function (self) {
                 selectMode: false,
                 groupMode: true
             };
-            self.canvas.defaultCursor = 'grab';
+            self.canvas.defaultCursor = 'default';
             self.runInProgress = false;
             
             if (self.canvas.isDrawingMode === true) {
@@ -33212,22 +33273,21 @@ var MEPCanvas = (function (self) {
                         self.utils.setObjectSpecialStyle(selObject);
                         self.utils.saveGroupByObject(selObject, false, false, true);
                     }
-
+                    var group = null;
                     if (self.groupMode === true) {
                         var groupId = '';
                         if (selObject.groupId === undefined) {
-                            if (selObject._objects.length > 0) {
+                            if (selObject._objects && selObject._objects.length > 0) {
                                 groupId = selObject._objects[0].groupId;
                             }
                         } else {
                             groupId = selObject.groupId;
                         }
 
-                        var group = self.utils.selectObjectsByGroup(groupId);
+                        group = self.utils.selectObjectsByGroup(groupId);
+                    }
 
-
-                        //  self.canvas.renderAll();
-                        // self.objectsSelectedCallBack(group);
+                    if(group){
                         self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: group, targetObject: selObject, isExternal: false, clickPoint: clickPoint } });
 
                     } else {
@@ -33563,8 +33623,8 @@ var MEPCanvas = (function (self) {
             function (event) {
                 if (!isPatternSearch() && (!self.hasTarget || event.e.which === 2)) {
                     mouseDown = true;
-                  //  self.canvas.defaultCursor = 'grabbing';
-                //    self.canvas.requestRenderAll();
+                    self.canvas.defaultCursor = 'grabbing';
+                  //  self.canvas.requestRenderAll();
                 }
             });
 
@@ -33584,7 +33644,7 @@ var MEPCanvas = (function (self) {
              //   if (!self.hasTarget || event.e.which === 2) {
 
                     mouseDown = false;
-                  //  self.canvas.defaultCursor = 'grab';
+                    self.canvas.defaultCursor = 'default';
                   //  self.canvas.requestRenderAll();
              //   }
 

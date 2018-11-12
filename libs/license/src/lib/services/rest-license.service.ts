@@ -1,5 +1,5 @@
-import { LicenseConfigService } from './../config/services/license-config.service';
-import { Customer, User } from './../+state/customer.reducer';
+import { LicenseConfigService } from '../config/services/license-config.service';
+import { Customer, User } from '../+state/customer.reducer';
 import { Injectable, Inject } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
@@ -12,6 +12,7 @@ import { LicenseConfig } from '../config/models/LicenseConfig';
 
 @Injectable()
 export class RestLicenseService {
+
   
 public honeycombsku: string;
 public defaultLandingPage: string;
@@ -70,6 +71,12 @@ public defaultLandingPage: string;
         return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/remove', data).pipe(
           catchError(this.handleError('getLicense', null))
         );
+  }
+
+  addCustomerClaim(customerId: string): Observable<any> {
+    return this.httpClient.post<any>(this.env.authenicationURI + '/authentication/customer/' + customerId, null).pipe(
+      catchError(this.handleError('addCustomerClaim', null))
+    );
   }
 
   /**
