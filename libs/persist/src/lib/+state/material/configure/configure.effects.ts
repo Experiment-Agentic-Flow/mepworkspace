@@ -16,7 +16,10 @@ import {
   ConfigureCreateError,
   ConfigureDelete,
   ConfigureDeleted,
-  ConfigureDeleteError
+  ConfigureDeleteError,
+  ConfigureEdited,
+  EditConfigure,
+  EditConfigureError
 } from './configure.actions';
 import { map, switchMap } from 'rxjs/operators';
 
@@ -62,6 +65,24 @@ export class ConfigureEffects {
       }
     }
   );
+
+
+  @Effect()
+  editConfigure$ = this.dataPersistence.fetch(ConfigureActionTypes.EditConfigure, {
+    run: (action: EditConfigure, state: ConfigureState) => {
+      // Your custom REST 'load' logic goes here. For now just return an empty list...
+      // devote: addConfigure handles save and update
+      return this.restConfigureServicve.addConfigure(action.payload).pipe( 
+        switchMap(data => 
+          [
+          new ConfigureEdited(),
+      ]));
+    },
+    onError: (action: EditConfigure, error) => {
+      console.error('Error', error);
+      return new EditConfigureError(error);
+    }
+  });
 
   @Effect()
   deleteEstimate$ = this.dataPersistence.fetch(

@@ -2,11 +2,13 @@ export * from './lib/persist.module';
 export * from './lib/+state/material/configure/configure.facade';
 export * from './lib/+state/material/configure/configure.reducer'
 export * from './lib/+state/material/configure/configure.selectors';
+export * from './lib/+state/material/configureservices/rest-configure.service'
 export * from './lib/+state/material/configure/configure.effects';
 
 export * from './lib/+state/estimates/estimates/estimates.facade';
 export * from './lib/+state/estimates/estimates/estimates.reducer'
 export * from './lib/+state/estimates/estimates/estimates.selectors';
+export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
 export * from './lib/+state/estimates/estimates/estimates.effects';
 
 export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
@@ -17,3 +19,13 @@ export * from './lib/takeoff/models/canvasHelpMessage';
 export * from './lib/+state/takeoff/takeoff.reducer';
 export * from './lib/+state/takeoff/takeoff.effects';
 export * from './lib/+state/takeoff/takeoff.facade';
+
+export * from './lib/material/services/rest-system.service';
+
+export * from './lib/material/models/completematerial.model';
+export * from './lib/material/models/joint.model';
+export * from './lib/material/models/material.model';
+export * from './lib/material/models/materialjoint.model';
+export * from './lib/material/models/system.model';
+export * from './lib/material/models/systemmaterial.model';
+

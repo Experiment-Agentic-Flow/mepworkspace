@@ -56,19 +56,37 @@ export function configureReducer(
       };
       break;
     }
-    case ConfigureActionTypes.ConfigureCreated: {
-      const targetConfigure = state.configurelist.find(x => x.id === null);
-      targetConfigure.id = action.payload.id;
-      targetConfigure.createdDate = action.payload.createdDate;
+    case ConfigureActionTypes.ConfigureCreated: { 
+      const oldConfigures = [...state.configurelist];
+      oldConfigures.unshift(action.payload);
       state = {
         ...state,
-        loaded: true
+        //configurelist: [...state.configurelist, action.payload],
+        configurelist: oldConfigures,
+       loaded: true
+      };
+      break;
+    }
+    case ConfigureActionTypes.EditConfigure: {
+      const targetConfigureIndex = state.configurelist.findIndex(x => x.id === action.payload.id);
+      const configure = state.configurelist[targetConfigureIndex];
+      const updatedConfigure = {
+      ...configure,
+       ...action.payload
+       };     
+      const configurelist = [...state.configurelist];   
+      configurelist[targetConfigureIndex] = updatedConfigure;
+           
+      state  = {
+      ...state,
+      configurelist: configurelist
       };
       break;
     }
     case ConfigureActionTypes.ConfigureDelete: {
       const oldConfigures = [...state.configurelist];
-      oldConfigures.splice(action.selectedIndex, 1);
+      const targetConfigureIndex = state.configurelist.findIndex(x => x.id === action.configureId);
+      oldConfigures.splice(targetConfigureIndex, 1);
       state = {
         ...state,
         configurelist: oldConfigures,

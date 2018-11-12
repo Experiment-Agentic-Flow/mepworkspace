@@ -10,9 +10,16 @@ export enum ConfigureActionTypes {
   ConfigureCreateError =  '[Configure] Configure Create Error',
   ConfigureCreated = '[Configure] Configure Created',
 
+
+  EditConfigure = '[Configure] Configure Edit',
+  EditConfigureError = '[Configure] Configure Edit Error',
+  ConfigureEdited = '[Configure] Configure Edited',
+  ConfigureEditedError = '[Configure] Configure Edited Error',
+
   ConfigureDelete = '[Configure] Configure Delete',
   ConfigureDeleted = '[Configure] Configure Deleted',
   ConfigureDeleteError = '[Configure] Configure Delete Error'
+
 }
 
 export class LoadConfigure implements Action {
@@ -48,7 +55,7 @@ export class ConfigureCreated implements Action {
 
 export class ConfigureDelete implements Action {
   readonly type = ConfigureActionTypes.ConfigureDelete;
-  constructor(public selectedIndex: number, public configureId: string) {}
+  constructor(public configureId: string) {}
 }
  
 export class ConfigureDeleted implements Action {
@@ -61,6 +68,26 @@ export class ConfigureDeleteError implements Action {
   constructor(public payload: any) {}
 }
 
+
+export class EditConfigure implements Action {
+  readonly type = ConfigureActionTypes.EditConfigure;
+  constructor(public payload: Configure) {}
+}
+
+export class EditConfigureError implements Action {
+  readonly type = ConfigureActionTypes.EditConfigureError;
+  constructor(public payload: any) {}
+}
+
+export class ConfigureEdited implements Action {
+  readonly type = ConfigureActionTypes.ConfigureEdited;
+}
+
+export class ConfigureEditedError implements Action {
+  readonly type = ConfigureActionTypes.ConfigureEditedError;
+  constructor(public payload: any) {}
+}
+
 export type ConfigureAction =
   | LoadConfigure
   | ConfigureLoaded
@@ -70,7 +97,11 @@ export type ConfigureAction =
   | ConfigureCreated
   | ConfigureDelete
   | ConfigureDeleted
-  | ConfigureDeleteError;
+  | ConfigureDeleteError 
+  | EditConfigure
+  | EditConfigureError
+  | ConfigureEdited
+  | ConfigureEditedError;
 
 export const fromConfigureActions = {
   LoadConfigure,
@@ -81,5 +112,9 @@ export const fromConfigureActions = {
   ConfigureCreated,
   ConfigureDelete,
   ConfigureDeleted,
-  ConfigureDeleteError
+  ConfigureDeleteError,
+  EditConfigure,
+  EditConfigureError,
+  ConfigureEdited,
+  ConfigureEditedError
 };
