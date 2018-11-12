@@ -29,3 +29,5 @@ export * from './lib/material/models/materialjoint.model';
 export * from './lib/material/models/system.model';
 export * from './lib/material/models/systemmaterial.model';
 
+export * from './lib/config/services/persist-config.service'
+
