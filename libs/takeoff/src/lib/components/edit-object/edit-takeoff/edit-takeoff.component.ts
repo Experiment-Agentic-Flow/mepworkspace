@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { TakeoffProperties } from '../../../interfaces/canvasObjects';
+import { TakeoffProperties } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-edit-takeoff',

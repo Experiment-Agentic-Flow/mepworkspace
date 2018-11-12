@@ -1,8 +1,15 @@
 import {Component, OnInit, Input, OnChanges, Output, EventEmitter} from '@angular/core';
-import { TakeoffService } from '../../services/takeoff.service';
-import { CanvasObject, StyleProperties, TakeoffProperties, TextProperties } from '../../interfaces/canvasObjects';
-import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
-import { ToolsService } from '../../../../../persist/src/lib/takeoff/services/tools.service';
+import { ToolsService, 
+  COMMAND, 
+  TakeoffService,
+  CanvasCommand, 
+  TOOL_TYPE, 
+  TOOL_CATEGORY, 
+  KEY_BINDING_ACTION, 
+  CanvasObject, 
+  StyleProperties, 
+  TakeoffProperties, 
+  TextProperties } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-edit-object',

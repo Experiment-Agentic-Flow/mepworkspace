@@ -20,6 +20,14 @@ export * from './lib/+state/takeoff/takeoff.reducer';
 export * from './lib/+state/takeoff/takeoff.effects';
 export * from './lib/+state/takeoff/takeoff.facade';
 
+export * from './lib/takeoff/interfaces/canvasObjects';
+export * from './lib/takeoff/services/takeoff.service';
+export * from './lib/takeoff/services/tools.service';
+export * from './lib/takeoff/interfaces/canvasObjects';
+export * from './lib/takeoff/models/takeoff-model';
+export * from './lib/config/services/persist-config.service';
+
+
 export * from './lib/material/services/rest-system.service';
 
 export * from './lib/material/models/completematerial.model';
@@ -29,3 +37,10 @@ export * from './lib/material/models/materialjoint.model';
 export * from './lib/material/models/system.model';
 export * from './lib/material/models/systemmaterial.model';
 
+export * from './lib/+state/ticksheet/line-items.facade';
+export * from './lib/+state/ticksheet/line-items.reducer';
+export * from './lib/+state/ticksheet/line-items.selectors';
+export * from './lib/+state/ticksheet/line-items.effects';
+export * from './lib/ticksheet/services/ticksheet.service';
+export * from './lib/ticksheet/models/flatConfig.model';
+export * from './lib/takeoff/interfaces/canvasObjects';

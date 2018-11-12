@@ -5,9 +5,9 @@ import { EditTextComponent } from './edit-text/edit-text.component';
 import { EditTakeoffComponent } from './edit-takeoff/edit-takeoff.component';
 import { DxColorBoxModule, DxTextBoxModule, DxSelectBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '../../interfaces/canvasObjects';
-import { TakeoffConfigService } from '../../config/takeoff-config.service';
 import { HttpClientModule } from '@angular/common/http';
+import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 
 
 describe('EditObjectComponent', () => {
@@ -74,7 +74,7 @@ describe('EditObjectComponent', () => {
       ],
       imports: [DxColorBoxModule, FormsModule, DxTextBoxModule, DxSelectBoxModule, HttpClientModule],
       providers:[
-        {provide: TakeoffConfigService, useValue: {}}
+        {provide: PersistConfigService, useValue: {}}
       ]
     }).compileComponents();
   }));
