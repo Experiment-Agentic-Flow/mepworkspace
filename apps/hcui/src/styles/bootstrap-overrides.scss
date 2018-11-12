@@ -1,0 +1,80 @@
+/* BOOTSTRAP OVERRIDES */
+
+.btn-default {
+  background-color: $gray_1;
+  color: $trimble_gray;
+}
+.btn-default:hover:enabled {
+  background-color: $gray_2;
+}
+.btn-default:disabled {
+  opacity: 0.5;
+}
+
+.nav{
+  background-color: $trimble_blue_mid;
+  color: $white;
+  height: 48px;
+}
+
+.fixed-top-offset {
+
+    position: fixed;
+    top: 48px;
+    right: 0;
+    left: 0;
+    z-index: 1030;
+
+}
+.second-nav {
+  height: 48px;
+}
+
+.btn-primary{
+  background-color: $blue_light;
+  color: $white;
+}
+.btn-primary:hover:enabled{
+  background-color: $blue;
+}
+.btn-primary:disabled{
+  opacity: 0.5;
+}
+
+.btn-link {
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+  color: $trimble_gray;
+  height: 44px;
+  width: 112px;
+  padding-top: 12px;
+}
+
+.btn-link-wide {
+  width:250px;
+}
+
+.btn-link:hover {
+  border-bottom: 2px solid $blue_light;
+  color:$blue_light;
+  font-weight: $font-weight-bold;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+.btn-link.focus, .btn-link:focus {
+  border-bottom: 2px solid $blue_light;
+  color:$blue_light;
+  font-weight: $font-weight-bold;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+.h4, h4{
+  font-size: $font-size-large;
+  font-weight: $font-weight-bold;
+}
+
+.card {
+  max-width: 672px;
+}

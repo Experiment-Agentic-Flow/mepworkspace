@@ -35,7 +35,6 @@
     <div class="row align-items-start">
       <div class="col">
         <dx-data-grid #ticksheetGridView [dataSource]="auditTrail" keyExpr="id" [columnAutoWidth]="true" [hoverStateEnabled]="true"
-          (onContentReady)="onContentReady($event)"
           (onCellPrepared)="onCellPrepared($event)"
           (onRowInserted)="onRowUpdating($event)"
           (onRowUpdating)="onRowUpdating($event)"
@@ -85,7 +84,7 @@
                 <div *dxTemplate="let data of 'group'">
                   <label [ngStyle]="{'color': data.items[0].color}">{{data.key}}</label>
                 </div>
-                
+
                 <!-- individual list item-->
                 <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
                   <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail">
