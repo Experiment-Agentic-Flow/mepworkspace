@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, OnChanges, Output, EventEmitter } from '@angular/core';
-import { CANVAS_INPUT } from '../../interfaces/canvasCommand';
+import { CANVAS_INPUT } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
 import { CANVAS_OBJECT_GROUP_TYPE } from '../../interfaces/canvasObjects';
 
 @Component({
@@ -13,7 +13,7 @@ export class SelectedObjectBarComponent implements OnInit, OnChanges {
   @Input() display: boolean;
   @Input() activeDrawing: any;
   @Input() styles: any;
-  @Input() layers: any;
+  @Input() systems: any;
   @Input() takeoffItems: any;
 
   @Output() selectedObjectEvent = new EventEmitter<any>();

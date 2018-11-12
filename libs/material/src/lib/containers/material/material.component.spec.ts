@@ -1,0 +1,228 @@
+import { Configure, Estimate, ConfigureFacade, EstimatesFacade } from '@hcworkspace/persist';
+import { Joint } from './../../models/joint.model';
+import { Material } from './../../models/material.model';
+import { RestConfigureService } from '@hcworkspace/persist';
+import { RestSystemService } from './../../services/rest-system.service';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockComponent } from 'ng-mocks';
+import { MaterialComponent } from './material.component';
+import { of, BehaviorSubject, Observable } from 'rxjs';
+import { SystemMaterialView } from '../../models/systemmaterial.model';
+import { MaterialJointView } from '../../models/materialjoint.model';
+import { Router } from '@angular/router';
+import { SystemhostlistComponent } from '../../components/systemhostlist/systemhostlist.component';
+import { SystemhostComponent } from '../../components/systemhost/systemhost.component';
+import { DevExtremeModule } from 'devextreme-angular';
+import { RouterTestingModule } from '@angular/router/testing';
+import { By } from '@angular/platform-browser';
+class RouterStub {
+  navigate(params) { }
+}
+
+ 
+ 
+
+describe('MaterialComponent', () => {
+  let subject: MaterialComponent;
+  let fixture: ComponentFixture<MaterialComponent>;
+  //const mockConfigService = jasmine.createSpyObj('ConfigureFacade', ['loadAll', 'createConfigure', 'deleteConfigure', 'editConfigure']);
+ // const mockEstimatesFacade = new MockEstimateFacadeStub();
+  
+  let configureFacadeStub: ConfigureFacade;
+  let estimateFacadeStub: EstimatesFacade;
+  beforeEach(async(() => {
+
+    configureFacadeStub = <any> {
+      allConfigure$: of([]),
+      configureCount$: of([]),
+      loaded$: of([]),
+      loadAll() { },
+      createConfigure() {},
+      deleteConfigure() {},
+      editConfigure() {},
+    };
+
+    estimateFacadeStub = <any> {
+      selectedEstimates$: of([]) 
+    };
+
+    const mj = new Array<MaterialJointView>();
+    const mji: MaterialJointView = {
+      id: '1',
+      materialId: 1,
+      materialName: 'copper',
+      base64ImageMaterial: 'string',
+      jointId: 1,
+      jointName: 'buttweld',
+      used: false
+    }
+    mj.push(mji);
+
+    const systemMaterialList = new Array<SystemMaterialView>();
+
+    const item: SystemMaterialView = {
+      id: '1',
+      systemId: 1,
+      systemName: 'beer supply',
+      systemColor: 'red',
+      sort: 0,
+      materialJointView: mj
+    }
+    systemMaterialList.push(item);
+
+
+    const mockRestService = jasmine.createSpyObj('RestSystemService',
+      [
+        'getSystemMaterials',
+        'initSystemMaterials',
+        'getMaterials',
+        'initMaterials',
+        'getJoints',
+        'initJoints'
+      ]);
+
+    const materials = new Array<Material>();
+    const mat: Material = {
+      materialId: 1,
+      materialName: 'copper',
+      base64ImageMaterial: 'string'
+    };
+    materials.push(mat);
+
+    const joints = new Array<Joint>();
+    const joint: Joint = {
+      jointId: 1,
+      jointName: 'butweld'
+    }
+    joints.push(joint);
+
+    mockRestService.getSystemMaterials.and.returnValue(of(systemMaterialList));
+    mockRestService.getMaterials.and.returnValue(of(materials));
+    mockRestService.getJoints.and.returnValue(of(joints))
+
+
+    // const configsList = new Array<Configure>();
+    // const configsList = Observable<Configure[]>;
+    // mockConfigService.getConfigures.and.returnValue( of ( configsList ));
+
+    TestBed.configureTestingModule({
+      imports: [
+        DevExtremeModule,
+        RouterTestingModule
+      ],
+      providers: [
+        { provide: RestSystemService, useValue: mockRestService },
+        { provide: ConfigureFacade, useFactory: () => configureFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+      ]
+      ,
+      declarations: [
+        MaterialComponent,
+        SystemhostComponent,
+        SystemhostlistComponent
+      ]
+    }).overrideComponent(SystemhostComponent, {
+      set: {
+        selector: 'mep-systemhost',
+        template: `<p>System host component</p>`
+      }
+    })
+      .overrideComponent(SystemhostlistComponent, {
+        set: {
+          selector: 'mep-systemhostlist',
+          template: `<p>System host list component</p>`
+        }
+      })
+      .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(MaterialComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(subject).toBeTruthy();
+  });
+
+  // it('should be disabled -- begin takoff button', () => {
+  //   const targetDe = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
+  //   const targetEl = targetDe.nativeElement;
+  //   // const result =  targetEl.getAttribute('disabled');
+  //   // expect(result).toEqual(true);
+  // });
+
+
+  it('should save system material', () => {
+    const item: Configure = {
+      id: null,
+      systemName: 'b',
+      systemColor: 'red',
+      materialJointList: [],
+      createdDate: '',
+      modifiedDate: '',
+      estimateid: '',
+      update: false
+    };
+    const createConfigureSpy = spyOn(configureFacadeStub, 'createConfigure').and.callThrough();
+    subject.onSaveSystemMaterial(item);
+    expect(createConfigureSpy).toHaveBeenCalled();
+  });
+
+
+  it('should add a system', () => {
+    subject.addSystem();
+  });
+
+  it('it should cancel new system', () => {
+    subject.onCancelNewSystem();
+  });
+
+
+
+  it('it should save a new system', () => {
+    const item: Configure = {
+      id: null,
+      systemName: 'b',
+      systemColor: 'red',
+      materialJointList: [],
+      createdDate: '',
+      modifiedDate: '',
+      estimateid: '',
+      update: false
+    };
+
+    const createConfigureSpy = spyOn(configureFacadeStub, 'createConfigure').and.callThrough();
+    subject.onSaveNewSystem(item);
+    expect(createConfigureSpy).toHaveBeenCalled();
+   
+  });
+
+
+  it('should delete the system', () => {
+    const deleteConfigureSpy = spyOn(configureFacadeStub, 'deleteConfigure').and.callThrough();
+    const testfixture = TestBed.createComponent(MaterialComponent);
+    subject = testfixture.componentInstance;
+    testfixture.detectChanges();
+    subject.onDeleteSystemMaterial('a');
+    expect(deleteConfigureSpy).toHaveBeenCalled();
+  });
+
+  // it('should enable takeoff button', () => {
+  //   const item: Configure = {
+  //     id: 'a',
+  //     systemName: 'b',
+  //     systemColor: 'red',
+  //     materialJointList: [],
+  //     createdDate: '',
+  //     modifiedDate: '',
+  //     estimateid: '',
+  //     update: false
+  //   };
+  //   configureFacadeStub.createConfigure(item);
+
+  // });
+
+
+});

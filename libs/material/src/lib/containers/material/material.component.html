@@ -1,0 +1,31 @@
+<div class="center">
+    <div class="container">
+      <div class="card">
+        <div class="card-body">
+         <h4 class="text-center">Select your system, materials and colors</h4>  
+         <br>
+          <h5> Systems are categories of materials, like "Chilled Water" and "Domestic Hot Water". <br> During
+            estimation,
+            Honeycomb will color code taken-off items by system.</h5>
+  
+          <dx-button #btnAddSystem text="Add System" (onClick)="addSystem()" id="btnAddSystem"></dx-button>
+  
+          <div *ngIf="newSystemAddVisible">
+            <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveConfiguredSystem)="onSaveNewSystem($event)" [onBeforeSavingSystem]="isValid"></mep-systemhost>
+          </div>
+          <mep-systemhostlist [configuredSystems]="configuredSystems" (isUpdating)="onUpdating($event)" (deleteSystemMaterial)="onDeleteSystemMaterial($event)" 
+          (saveSystemMaterial)="onSaveSystemMaterial($event)"></mep-systemhostlist>
+  
+          <div class="row">
+            <div class="col-md-6">
+              <dx-button #btnGoBack text="< Back" (onClick)=naviagateDrawing() class="btn float-left" id="btnGoBack"></dx-button>
+            </div>
+            <div class="col-md-6 text-right">
+              <dx-button #btnBeginTakeoff text="Next: Begin Takeoff" (onClick)=naviagateTakeoff() type="default" class="btn float-right" id="btnBeginTakeoff"></dx-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  

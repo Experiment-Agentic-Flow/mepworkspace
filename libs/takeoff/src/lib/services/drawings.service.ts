@@ -35,6 +35,32 @@ export class DrawingService {
         }
       },
       {
+        id: 'mockDrawingId1a',
+        name: 'MockSVGDrawing2',
+        src: '../assets/images/mockSVGDrawing_page1.svg',
+        scale:
+        {
+          id: 'scale1',
+          name: '1\' = 10 feet',
+          screenLength: 1.0,
+          scaleType: 'Engineering',
+          screenUoM: {
+            id: '5786b056abcf3357ba547080',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false
+          },
+          drawingLength: 10.0,
+          drawingUoM: {
+            id: '57868145abcf3357ba547073',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false
+          },
+          order: 200
+        }
+      },
+      {
         id: 'mockDrawingId2',
         name: 'MockJPGDrawing',
         src: '../assets/images/MultiDrawing888.jpg',

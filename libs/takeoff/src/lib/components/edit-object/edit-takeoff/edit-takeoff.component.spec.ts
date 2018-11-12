@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditTakeoffComponent } from './edit-takeoff.component';
-import { DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'node_modules/devextreme-angular';
+import { DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 
 describe('EditTakeoffComponent', () => {
@@ -25,6 +25,13 @@ describe('EditTakeoffComponent', () => {
     fixture = TestBed.createComponent(EditTakeoffComponent);
     component = fixture.componentInstance;
     component.takeoffProperties = {
+      targetId: 'targetId',
+      objectId: 'objectId',
+      groupId: 'groupdId',
+      adder: 0,
+      elevation: 0,
+      length: 0,
+      isIsometric: false,
       takeoffId: '',
       takeoffItem: {id: '', name: 'none'},
       counted: true

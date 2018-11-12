@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditTextComponent } from './edit-text.component';
-import { DxColorBoxModule } from 'node_modules/devextreme-angular';
+import { DxColorBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 
 describe('EditTextComponent', () => {
@@ -21,9 +21,11 @@ describe('EditTextComponent', () => {
     component = fixture.componentInstance;
 
     component.textProperties = {
-      text: 'text',
-      fontSize: 12,
-      fontFamily: 'wingdings'
+      objectId: 'objectId',
+      groupId: 'groupId',
+      fontFamily: 'wingdings',
+      fontSize: '12px',
+      text: 'text'
     };
 
     fixture.detectChanges();

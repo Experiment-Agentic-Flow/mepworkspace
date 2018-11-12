@@ -1,12 +1,17 @@
+<<<<<<< HEAD
 import{browser, by, element, ElementFinder, promise} from 'protractor';
 import { forEach } from '@angular/router/src/utils/collection';
 import { BrowserWaitHelperUtil } from '../utils/browser-wait-helper.util';
 import { WSAETIMEDOUT } from 'constants';
 const path = require('path');
+=======
+import{browser, by} from 'protractor';
+>>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
 
 export class DrawingsPage{
     dataTable = browser.element(by.xpath('//*[@id="gridContainer"]/div/div[5]/div/table/tbody'));
     columns = this.dataTable.all(by.tagName("td"));
+<<<<<<< HEAD
     presentationDataTable: ElementFinder = browser.element(by.css('#gridContainer > div > div.dx-datagrid-rowsview.dx-datagrid-nowrap > div > table > tbody'));
     rows = this.presentationDataTable.all(by.tagName("tr"));
     pageHeader = browser.element(by.className('dx-fileuploader-input-container'));
@@ -16,10 +21,16 @@ export class DrawingsPage{
     editIconLink = browser.element(by.className('dx-link dx-link-edit dx-icon-edit'));
     saveButtonOnEditPopUp = browser.element(by.className('dx-button-text'));
 
+=======
+    browseFilesButton = browser.element(by.css('body > div > mep-root > div.h-100 > mep-drawing > mep-file-upload > dx-file-uploader > div > div > div > div.dx-fileuploader-input-wrapper > div.dx-fileuploader-button.dx-button.dx-button-normal.dx-widget.dx-button-has-text'));
+    pageHeader = browser.element(by.className('dx-fileuploader-input-container'));
+   
+>>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
     getDrawingPageUrl() : any {
         return browser.getCurrentUrl();
     }
 
+<<<<<<< HEAD
     uploadSingleFile(fileName) : any {
         const pathToDrawings = '../../../../test-data/pdf-drawings/';
         const fileToUpload = pathToDrawings + fileName;
@@ -97,6 +108,10 @@ export class DrawingsPage{
         const browserWaitHelperUtil = new BrowserWaitHelperUtil();
         const timeout = 250000;
         browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.saveButtonOnEditPopUp,timeout);
+=======
+    clickBrowseFiles(): any {
+        this.browseFilesButton.click();
+>>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
     }
 }
 

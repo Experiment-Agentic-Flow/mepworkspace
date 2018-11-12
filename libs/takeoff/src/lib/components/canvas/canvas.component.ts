@@ -1,6 +1,18 @@
-import { Component, OnInit, Inject, OnChanges, SimpleChange, Input, Output, EventEmitter, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Inject,
+  OnChanges,
+  SimpleChange,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  ElementRef,
+  AfterViewInit
+} from '@angular/core';
 import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
-import { CanvasCommand, TOOL_TYPE, COMMAND } from '../../interfaces/canvasCommand';
+import { CanvasCommand, TOOL_TYPE, COMMAND, CanvasCallback, CANVAS_CALLBACK_TYPE } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-canvas',
@@ -16,9 +28,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() activeAnnotations: any;
   @Input() activeDrawing: any;
   @Input() canvasCommand: CanvasCommand;
-  @Output() dataChangedEvent = new EventEmitter<any>();
-  @Output() inputRequiredEvent = new EventEmitter<any>();
-  @Output() notificationEvent = new EventEmitter<any>();
+  @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
+  @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
+  @Output() notificationEvent = new EventEmitter<CanvasCallback>();
 
   changeLog: string[] = [];
   @ViewChild('canvasContainer') canvasContainerElement: ElementRef;
@@ -90,7 +102,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
         } else {
           const from = JSON.stringify(changedProp.previousValue);
           log.push(`${propName} changed from ${from} to ${to}`);
-         console.log(log);
+          console.log(log);
         }
 
         if (propName === 'canvasCommand') {
@@ -173,7 +185,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   processAnnotationsChange(annotations) {
-    this.MEPCanvas.loadAnnotations(annotations, false, null);
+    this.MEPCanvas.clearAnnotations();
+    if (annotations.objects && annotations.objects.length > 0) {
+      this.MEPCanvas.loadAnnotations(annotations, false, null);
+    }
   }
 
   processDrawingChange(drawing) {
@@ -193,21 +208,21 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   // a callbackEvent is an object returned from the canvas after a data change, request for input or notify event
   // { name: "callbackName", type: ("data", "input", "notify"), action:"save/delete/etc" payload: varies }
-  public callbackDelegate = (callbackEvent: any): any => {
+  public callbackDelegate = (callbackEvent: CanvasCallback): any => {
     if (callbackEvent !== null && callbackEvent.type !== null) {
       switch (callbackEvent.type) {
-        case 'data':
+        case CANVAS_CALLBACK_TYPE.data:
           this.dataChangedEvent.emit(callbackEvent);
           break;
-        case 'input':
+        case CANVAS_CALLBACK_TYPE.input:
           this.inputRequiredEvent.emit(callbackEvent);
           break;
-        case 'notify':
+        case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
           break;
         default:
           console.log('Invalid callback event type');
       }
     }
-  }
+  };
 }

@@ -1,4 +1,4 @@
-import { AuthActionTypes } from './../actions/actions';
+import { AuthActionTypes } from '../actions/actions';
 import { Injectable } from "@angular/core";
 import { Effect, Actions } from "@ngrx/effects";
 import { AuthActions } from "../actions";

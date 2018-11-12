@@ -1,8 +1,15 @@
 import { browser, by, element, $, $$ } from 'protractor';
+<<<<<<< HEAD
 import { LoginPage } from '../pages/login.page';
 import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
 import { DrawingsPage } from '../pages/drawings.page';
 import { NavigationHelperUtil } from '../utils/navigation-helper.util';
+=======
+import { LogInPage } from '../pages/logIn.page';
+import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
+import { DrawingsPage } from '../pages/drawings.page';
+import { NavigationHelperUtil } from '../utils/navigation-helper.utils';
+>>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
 
 describe('LogOn to HoneycombUI and click on "Drawing" link', ()=>{
 

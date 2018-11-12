@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-
+import {DomSanitizer} from '@angular/platform-browser';
 @Component({
   selector: 'mep-drawing-list',
   templateUrl: './drawing-list.component.html',
@@ -10,15 +10,20 @@ export class DrawingListComponent implements OnInit {
   @Input() drawings: Array<any>;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
   activeDrawing = null;
+  popupVisible = false;
+  safeUrl = null;
+  strokeColor = '';
 
-  constructor() { }
+  constructor(private sanitizer: DomSanitizer) { }
 
   ngOnInit() {
     this.activeDrawing = this.drawings[0];
+    this.safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.activeDrawing.src);
   }
 
   selectDrawing(drawing) {
     this.activeDrawing = drawing;
+    this.safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.activeDrawing.src);
     this.drawingSelectedEvent.emit(drawing);
   }
 
@@ -35,6 +40,14 @@ export class DrawingListComponent implements OnInit {
         this.selectDrawing(drawing);
       }
     }
+  }
+
+  editDrawing() {
+    this.popupVisible = true;
+  }
+
+  changeColor(color) {
+    this.strokeColor = color;
   }
 
 }

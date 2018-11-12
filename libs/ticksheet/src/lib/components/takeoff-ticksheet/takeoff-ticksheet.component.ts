@@ -4,10 +4,16 @@ import {
   Output,
   EventEmitter,
   ViewChild,
-  HostListener
+  HostListener,
+  Input
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { DxDataGridComponent } from 'node_modules/devextreme-angular';
+// import { DxDataGridComponent } from 'node_modules/devextreme-angular';
+import { map, switchMap } from 'rxjs/operators';
+import { DomSanitizer } from '@angular/platform-browser';
+import { ToolsService,  HELP_MESSAGE, COMMAND, EstimatesFacade } from '@hcworkspace/persist';
+import { FlatConfigView } from '../../models/flatConfig.model';
+import { TicksheetService } from '../../services/ticksheet.service';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -15,231 +21,161 @@ import { DxDataGridComponent } from 'node_modules/devextreme-angular';
   styleUrls: ['./takeoff-ticksheet.component.css']
 })
 export class TakeoffTicksheetComponent implements OnInit {
+  @Input() enableOST = false;
   @Output() takeoffTicksheetEvent = new EventEmitter();
   // todo type these anys after basic logic working
   // might have been more practical to type them first but oh well...
   items: any;
-  systems: any;
+  systems: FlatConfigView[];
   systems2: any;
   sizes: any;
   auditTrail: any;
   groupedSystems: any;
   filteredSizes: any;
   isGridClicked = false;
-  @ViewChild('ticksheetGridView') tickSheetDataGrid: DxDataGridComponent;
+  showSearch = false;
+  //not sure of a better way to test these built in devextreme handlers
+  //so I'm setting a bool and asserting against it.
+  //todo make more better
+  addRowInit = false;
+  addItemEvent = false;
+  isEditing = false;
+  editIndex = null;
+  drawMode = true;  //default to draw takeoff mode
 
-  constructor() {
-    this.systems = [
-      {
-        materialId: 'steelid1',
-        systemId: 'systemid1',
-        systemName: 'Chilled Water',
-        styleid: 'styleid1',
-        color: '#5484ed',
-        icon: 'far fa-snowflake',
-        name: 'Steel'
-      },
-      {
-        materialId: 'copperid1',
-        systemId: 'systemid1',
-        systemName: 'Chilled Water',
-        styleid: 'styleid1',
-        color: '#5484ed',
-        icon: 'fas fa-skull',
-        name: 'Copper'
-      },
-      {
-        materialId: 'steelid2',
-        systemId: 'systemid2',
-        systemName: 'Fire Alarm',
-        styleid: 'styleid1',
-        color: '#dc2127',
-        icon: 'fas fa-bone',
-        name: 'Carbon Steel'
-      },
-      {
-        materialId: 'unobid2',
-        systemId: 'systemid2',
-        systemName: 'Fire Alarm',
-        styleid: 'styleid1',
-        color: '#dc2127',
-        icon: 'fas fa-shield-alt',
-        name: 'Unobtanium'
-      }
-    ];
+  @ViewChild('ticksheetGridView') tickSheetDataGrid;
 
-    this.groupedSystems = new DataSource({
-      store: this.systems,
-      group: 'systemName'
-    });
+  @ViewChild('tbQuantity') tbQuantity;
 
-    this.items = [
-      {
-        id: 'itemid1',
-        materialId: 'steelid1',
-        name: 'Length of Pipe (steel)',
-        type: 'length',
-        sizes: ['sizeid1', 'sizeid2']
-      },
-      {
-        id: 'itemid2',
-        materialId: 'steelid1',
-        name: 'Hangers (steel)',
-        type: 'count',
-        sizes: ['sizeid1', 'sizeid2']
-      },
-      {
-        id: 'itemid3',
-        materialId: 'copperid1',
-        name: 'Length of Pipe (copper)',
-        type: 'length',
-        sizes: ['sizeid1', 'sizeid2']
-      },
-      {
-        id: 'itemid4',
-        materialId: 'copperid1',
-        name: 'Hangers (copper)',
-        type: 'count',
-        sizes: ['sizeid1', 'sizeid2']
-      },
-      {
-        id: 'itemid5',
-        materialId: 'steelid2',
-        name: 'Length of Pipe (carbon steel)',
-        type: 'length',
-        sizes: ['sizeid1', 'sizeid2']
-      },
-      {
-        id: 'itemid6',
-        materialId: 'steelid2',
-        name: 'Hangers (carbon steel)',
-        type: 'count',
-        sizes: ['sizeid1', 'sizeid2']
-      },
-      {
-        id: 'itemid7',
-        materialId: 'unobid2',
-        name: 'Length of Pipe (unobtanium)',
-        type: 'length',
-        sizes: ['sizeid3', 'sizeid4']
-      },
-      {
-        id: 'itemid8',
-        materialId: 'unobid2',
-        name: 'Hangers (unobtanium)',
-        type: 'count',
-        sizes: ['sizeid3', 'sizeid4']
-      }
-    ];
+  constructor(
+    private tickSheetService: TicksheetService,
+    private estimatesService: EstimatesFacade,
+    public sanitizer: DomSanitizer,
+    private toolsService: ToolsService
+  ) {
 
-    this.sizes = [
-      {
-        id: 'sizeid1',
-        name: '1/2'
-      },
-      {
-        id: 'sizeid2',
-        name: '1/4'
-      },
-      {
-        id: 'sizeid3',
-        name: '1/8'
-      },
-      {
-        id: 'sizeid4',
-        name: '1/16'
-      }
-    ];
+
+    this.items = tickSheetService.getMockItems();
+
+    this.sizes = tickSheetService.getMockSizes();
 
     this.getFilteredItems = this.getFilteredItems.bind(this);
     this.getFilteredSizes = this.getFilteredSizes.bind(this);
 
-    this.auditTrail = [
-      {
-        id: 'auditid1',
-        takeoffId: 'takeoffid1',
-        annotationGroupId: null,
-        systemId: 'systemid1',
-        systemName: 'Chilled Water',
-        systemColor: '#5484ed',
-        materialId: 'steelid1',
-        materialIcon: 'far fa-snowflake',
-        itemId: 'itemid1',
-        itemName: 'Length of Pipe (steel)',
-        sizeId: 'sizeid1',
-        type: 'length',
-        quantity: 100
-      },
-      {
-        id: 'auditid2',
-        takeoffId: 'takeoffid2',
-        annotationGroupId: null,
-        systemId: 'systemid2',
-        systemName: 'Fire Alarm',
-        systemColor: '#dc2127',
-        materialId: 'unobid2',
-        materialIcon: 'fas fa-shield-alt',
-        itemId: 'itemid8',
-        itemName: 'Hangers (unobtanium)',
-        sizeId: 'sizeid3',
-        type: 'count',
-        quantity: 5
-      }
-    ];
+
+    this.auditTrail = tickSheetService.getMockAuditTrail('drawingId');
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.loadConfiguredSystems();
+  }
+
+  loadConfiguredSystems() {
+    this.estimatesService.selectedEstimates$.pipe( 
+      map( estimate => estimate.id),
+      switchMap(id => this.tickSheetService.getConfiguredSystems(id))).subscribe( data => {
+        this.systems = data;
+        this.groupedSystems = new DataSource({
+          store: this.systems,
+          group: 'systemName'
+        });
+    });
+  }
 
   @HostListener('document:click', ['$event'])
   onCLick(event) {
     if (!this.isGridClicked) {
-      this.saveData();
-    }
-    this.isGridClicked = false;
+      this.cancelEdit();
+    }else{
+    this.isGridClicked = false;}
   }
 
-  @HostListener('click', ["$event"])
+  @HostListener('click', ['$event'])
   clickInside(event) {
     this.isGridClicked = true;
     event.stopPropagation();
   }
 
   onContentReady(e) {
-    const hasChanges = this.tickSheetDataGrid.instance.hasEditData();
-    e.component.columnOption('command:edit', {
-      visible: false
-    });
+   // console.log('called it');
+    // if(e.parentType === 'dataRow' && e.dataField === 'dirty'){
+    //   let valid = this.isValidRecord(e.row.data);
+    // }
   }
 
   onEditingStart(e) {
-    e.component.columnOption('command:edit', {
-      visibleIndex: -1,
-      width: 70,
-      visible: false
-    });
+    this.editIndex = e.component.getRowIndexByKey(e.key);
   }
 
-  addItem() {
+  setDrawMode(drawMode) {
+    this.drawMode = drawMode;
+    if(!drawMode){
+      this.tickSheetDataGrid.instance.focus(this.tickSheetDataGrid.instance.getCellElement(this.editIndex, 3));
+      window.setTimeout(()=> {
+        this.tbQuantity.instance.focus();
+    }, 200);
+
+    }
+  }
+  // onEditingStart(e) {
+  //   // e.component.columnOption('command:edit', {
+  //   //   visibleIndex: -1,
+  //   //   width: 70,
+  //   //   visible: true
+  //   // });
+  // }
+
+  // onRowValidating(event) {
+  //   const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+  // }
+
+  onInitNewRow(event) {
+    event.data.takeoffId = this.toolsService.newGuid();
+    this.addRowInit = true;
+  }
+
+  addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
+    event.stopPropagation();
+    this.addItemEvent = this.isEditing = true;
   }
 
   startRun(data) {
-    this.saveData();
+    const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+    if(validateResult){
     console.log(data);
-    this.takeoffTicksheetEvent.emit(data);
+    const command = this.toolsService.buildAddTakeoffCommand(data.data);
+    data.data.takeoffId = command.commandArgs.takeoffId;
+
+    this.saveData();
+    this.takeoffTicksheetEvent.emit({
+      command: command,
+      message: HELP_MESSAGE.addTakeoffText
+    });}
   }
 
   rowClicked(event) {
+    this.isGridClicked = this.isEditing = true;
     event.component.editRow(event.rowIndex);
-    console.log(event);
   }
 
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
+    this.isEditing = false;
+  }
+
+  deleteRow(event, row) {
+    if (row.data.takeoffId) {
+      const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, row.data.takeoffId);
+      this.takeoffTicksheetEvent.emit({ command: command, message: null });
+    }
+
+    this.tickSheetDataGrid.instance.deleteRow(row.rowIndex);
   }
 
   cancelEdit() {
     this.tickSheetDataGrid.instance.cancelEditData();
+    this.isEditing = false;
   }
 
   onRowUpdating(event) {
@@ -249,18 +185,17 @@ export class TakeoffTicksheetComponent implements OnInit {
       this.updateRecord(newRecord);
     } else {
       this.updateRecord(event.data);
-      //save event this.auditTrail.push(newRecord)
     }
   }
 
-  updateRecord(newRecord) {
-    const item = this.getItemById(newRecord.itemId);
-    newRecord.type = item.type;
-    newRecord.itemName = item.name;
+  updateRecord(record) {
+    const item = this.getItemById(record.itemId);
+    record.type = item.type;
+    record.itemName = item.name;
 
     //do more with the new record, send command to canvas to update properties
     //call out to db
-    this.mockSaveRecord(newRecord);
+    this.mockSaveRecord(record);
   }
 
   mockSaveRecord(newRecord) {
@@ -305,18 +240,58 @@ export class TakeoffTicksheetComponent implements OnInit {
   }
 
   onEditorPreparing(e) {
+   // e.row.data.isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+
     if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
-      e.editorOptions.disabled =
-        e.row.data && e.row.data.materialId === undefined;
+      e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
+
     }
+
     if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
-      e.editorOptions.disabled =
-        (e.row.data && e.row.data.itemId === undefined) ||
-        e.row.data.itemId === null;
+      e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
+
       if (e.row.data.itemId !== undefined && e.row.data.itemId !== null) {
         e.row.data.type = this.getItemTypeById(e.row.data.itemId);
+
       }
     }
+
+    // if(e.parentType === 'dataRow' && e.dataField === 'dirty') {
+    //   let isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+    // }
+
+
+
+
+
+
+  }
+
+  onCellPrepared(event) {
+    if(event.data){
+      event.data.isValid = this.isValidRecord(event.data);
+    }
+  }
+
+  onSizeValueChanged(event) {
+    event.data.isValid = this.isValidRecord(event.data);
+  }
+
+  isValidRecord(record) {
+    if (record) {
+      let isValid = true;
+
+      if (
+        !record.systemId ||
+        !record.materialId ||
+        !record.itemId ||
+        !record.sizeId
+      )
+        isValid = false;
+
+      return isValid;
+    }
+    return false;
   }
 
   onQuantityChanged(evt: any, data: any): void {
@@ -333,17 +308,29 @@ export class TakeoffTicksheetComponent implements OnInit {
     (<any>this).defaultSetCellValue(rowData, value);
   }
 
+  setSizeValue(rowData: any, value: any): void {
+    (<any>this).defaultSetCellValue(rowData, value);
+  }
+
   systemChanged(event, item, setValueMethod) {
     const material = this.getMaterialById(event.value);
 
-    item.materialId = event.value;
+    //item.data.materialId = event.value;
+   // this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialId', event.value);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemColor', material.color);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialIcon', material.icon);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemName', material.systemName);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'styleId', material.styleId);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialJointId', material.materialJointId);
+   // item.data.systemColor = material.color;
+  //  item.data.materialIcon = material.icon;
+    // item.data.systemId = material.systemId;
+    // item.data.systemName = material.systemName;
+    // item.data.styleId = material.styleId;
 
-    item.systemColor = material.color;
-    item.materialIcon = material.icon;
-    item.systemId = material.systemId;
-    item.systemName = material.systemName;
-    item.styleId = material.styleId;
-    item.itemId = null;
+    //item.itemId = null;
+
     setValueMethod(event.value);
     console.log(event);
   }
