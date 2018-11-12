@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, OnChanges, Output, EventEmitter } from '@angular/core';
-import { CANVAS_INPUT } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
-import { CANVAS_OBJECT_GROUP_TYPE } from '../../interfaces/canvasObjects';
+import { CANVAS_INPUT, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-selected-object-bar',
