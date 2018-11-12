@@ -24,6 +24,7 @@ export * from './lib/takeoff/interfaces/canvasObjects';
 export * from './lib/takeoff/services/takeoff.service';
 export * from './lib/takeoff/services/tools.service';
 export * from './lib/takeoff/interfaces/canvasObjects';
+export * from './lib/takeoff/models/takeoff-model';
 export * from './lib/config/services/persist-config.service';
 
 
