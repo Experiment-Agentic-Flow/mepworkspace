@@ -72,7 +72,7 @@ export class ToolsService {
         : this.newGuid(),
       name: data.type === 'count' ? 'pointGroup' : 'connectedLine',
       isAddition: data.annotationGroupId ? true : false,
-      takeoffItem: { itemId: data.itemId, itemName: data.itemName, materialJointId: data.materialJointId },
+      takeoffItem: { itemId: data.itemId, itemName: data.itemName, materialJointId: data.materialJointId, configuredSystemId: data.systemId },
       style: style
     };
     return args;

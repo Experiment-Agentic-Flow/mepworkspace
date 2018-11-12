@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { TextProperties } from '../../../interfaces/canvasObjects';
+import { TextProperties } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-edit-text',
