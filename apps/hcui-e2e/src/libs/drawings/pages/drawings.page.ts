@@ -13,7 +13,9 @@ export class DrawingsPage{
     uploadedFileDetails = browser.element(by.css('body > div > mep-root > div.h-100 > mep-drawing > mep-file-upload > dx-file-uploader > div > div > div > div.dx-fileuploader-files-container'));
     sortingDownArrow = browser.element(by.className('dx-sort dx-sort-down'));
     sortingUpArrow = browser.element(by.className('dx-sort dx-sort-up'));
-    
+    editIconLink = browser.element(by.className('dx-link dx-link-edit dx-icon-edit'));
+    saveButtonOnEditPopUp = browser.element(by.className('dx-button-text'));
+
     getDrawingPageUrl() : any {
         return browser.getCurrentUrl();
     }
@@ -88,6 +90,13 @@ export class DrawingsPage{
         this.columns.get(1).click();
         this.columns.get(1).click();
         browser.sleep(500); 
+    }
+
+    clickEditIconLink() : any {
+        this.editIconLink.click();
+        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
+        const timeout = 250000;
+        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.saveButtonOnEditPopUp,timeout);
     }
 }
 
