@@ -90,7 +90,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.drawings = this.drawingService.getMockDrawings();
 
 
-    this.loadTakeoffsForDrawing(this.drawings[0].id);
+    this.loadTakeoffsForDrawing(this.drawings[0]);
 
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
@@ -100,13 +100,13 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
   }
 
-  private loadTakeoffsForDrawing(drawingId: string) {
-    this.takeoffFacade.loadAll(drawingId);
+  private loadTakeoffsForDrawing(drawing: any) {
+    this.takeoffFacade.loadAll(drawing.id);
     this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
       .subscribe(([isLoaded, allTakeoffData]) => {
         if (isLoaded) {
           this.activeAnnotations = this.decodeTakeoffData(allTakeoffData);
-          this.activeDrawing = this.drawings[0];
+          this.activeDrawing = drawing;
         }
       });
   }
@@ -152,7 +152,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     // this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
     //   this.activeDrawing.id
     // );
-    this.loadTakeoffsForDrawing(event.id);
+    this.loadTakeoffsForDrawing(event);
 
     this.svgObjects = this.takeoffService.getMockSVGObjects(
       this.activeDrawing.id
