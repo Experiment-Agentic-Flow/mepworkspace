@@ -40,7 +40,7 @@ export class TakeoffService {
   }
 
   deleteAllTakeoffByIds(drawingId, takeoffIds): Observable<any> {
-    return this.httpClient.delete(this.env.takeoffURI + 'deleteAll/' + drawingId,  takeoffIds).pipe(
+    return this.httpClient.delete(this.env.takeoffURI + '/deleteAll/' + drawingId,  takeoffIds).pipe(
       catchError(this.handleError('deleteTakeoffById', []))
     );
   }
