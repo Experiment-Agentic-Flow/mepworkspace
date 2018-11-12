@@ -13,9 +13,9 @@ import DataSource from 'devextreme/data/data_source';
 import { map, switchMap } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ToolsService,  HELP_MESSAGE, COMMAND, EstimatesFacade } from '@hcworkspace/persist';
-import { FlatConfigView } from '../../models/flatConfig.model';
-import { TicksheetService } from '../../services/ticksheet.service';
-import { AUDIT_DATA_TYPE } from '../../../../../takeoff/src/lib/interfaces/canvasObjects';
+import { AUDIT_DATA_TYPE } from '@hcworkspace/persist';
+import { FlatConfigView} from '@hcworkspace/persist';
+import { TicksheetService } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
