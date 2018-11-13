@@ -8,6 +8,12 @@ const getLoaded = createSelector(
   getConfigureState,
   (state: ConfigureState) => state.loaded
 );
+
+const getLoadedFlat = createSelector(
+  getConfigureState,
+  (state: ConfigureState) => state.loadedFlat
+);
+
 const getError = createSelector(
   getConfigureState,
   (state: ConfigureState) => state.error
@@ -20,6 +26,15 @@ const getAllConfigure = createSelector(
     return isLoaded ? state.configurelist : [];
   }
 );
+
+const getAllConfigureFlat = createSelector(
+  getConfigureState,
+  getLoadedFlat,
+  (state: ConfigureState, isLoadedFlat) => {
+    return isLoadedFlat ? state.configureFlatlist : [];
+  }
+);
+
 const getSelectedId = createSelector(
   getConfigureState,
   (state: ConfigureState) => state.selectedId
@@ -40,8 +55,10 @@ const getConfigureCount = createSelector(
 
 export const configureQuery = {
   getLoaded,
+  getLoadedFlat,
   getError,
   getAllConfigure,
+  getAllConfigureFlat,
   getSelectedConfigure,
   getConfigureCount
 };
