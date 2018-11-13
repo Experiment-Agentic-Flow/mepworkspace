@@ -3,16 +3,16 @@ import { Observable, of } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
-import { TicksheetConfigService } from '../config/ticksheet-config.service';
-import { TicksheetConfig } from '../config/ticksheetConfig';
 import { FlatConfigView } from '../models/flatConfig.model';
+import { PersistConfig } from '../../config/models/PersistConfig';
+import { PersistConfigService } from '../../config/services/persist-config.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TicksheetService {
 
-  constructor(@Inject(TicksheetConfigService) private env: TicksheetConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
   getConfiguredSystems(estimateId : string) : Observable<FlatConfigView[]> {
     return this.httpClient.get<FlatConfigView[]>(this.env.estimateURI + '/configure/listflat/' + estimateId).pipe(
