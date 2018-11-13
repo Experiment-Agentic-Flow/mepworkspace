@@ -180,9 +180,11 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   createTakeoffSaveObject(drawingId, objects) : TakeoffModel {
+    const objectGroupId = objects[0].groupId;
     const rawShapes = this.extractRawShape(objects);
     const objectToSave : TakeoffModel = {
       groupId: drawingId,
+      itemId: objectGroupId,
       auditType: AUDIT_DATA_TYPE.takeoff,
       primaryPayload: btoa(JSON.stringify(rawShapes))
     };
