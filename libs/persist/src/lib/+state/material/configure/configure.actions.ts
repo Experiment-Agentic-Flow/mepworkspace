@@ -24,7 +24,7 @@ export enum ConfigureActionTypes {
 
 export class LoadConfigure implements Action {
   readonly type = ConfigureActionTypes.LoadConfigure;
-  constructor( public configureId: string){}
+  constructor( public estimateId: string){}
 }
 
 export class ConfigureLoadError implements Action {

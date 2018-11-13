@@ -22,7 +22,6 @@ export class MaterialComponent implements OnInit, OnDestroy {
   nextTakeOffBtnDisabled = true;
   newSystemAddVisible = false;
   private alive = true;
-  selectedEstimates$ = this.estimateFacade.selectedEstimates$
   allConfigures$ = this.configureFacade.allConfigure$;
   selectedEstimateId: string;
   
@@ -32,18 +31,14 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.loadSystemMaterials();
-    this.loadMaterials();
-    this.loadJoints();
 
-    this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
-      if (estimate) {
-        this.selectedEstimateId = estimate.id;
-      }
-    });
-
-    this.loadConfiguredSystemMaterails();
-    this.decsionNextTakeoffBtn();
+    //TODO: all reference data may be loaded from our dedicated reference library
+     this.loadSystemMaterials();
+     this.loadMaterials();
+     //TODO: this needs to be data driven by material selected
+     this.loadJoints();
+     this.loadConfiguredSystemMaterails();
+     this.decsionNextTakeoffBtn();
    
   }
 
@@ -53,15 +48,14 @@ export class MaterialComponent implements OnInit, OnDestroy {
   //configure store versus live stream before changes are persisted
   loadConfiguredSystemMaterails() {
 
-    this.configureFacade.loadAll(this.selectedEstimateId);
-
+    //devnote: estimate view component dispatches action for this.configureFacade.loadAll(this.selectedEstimateId)
+    //thus we have this.configuredSystems when we get here
     this.configuredSystems$.pipe(takeWhile(() => this.alive))
     .subscribe(data => {
       this.configuredSystems = data;
     });
   }
 
-  
   //load reference data
   loadSystemMaterials() {
     this.restSystemService.getSystemMaterials().subscribe(data => {
@@ -142,16 +136,10 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
     this.btnGoBack.disabled = false;
     this.configureFacade.deleteConfigure(id);
+    //TODO: consider toast message for 
+    //this.toastService.success("System Configuration Deleted");
+    //this.toastService.error("Unable to delete System Configuration");
     this.decsionNextTakeoffBtn();
-    // this.configureService.deleteConfigure(id).subscribe( result => {
-    //   if (result) {
-    //     this.decsionNextTakeoffBtn();
-    //     this.toastService.success("System Configuration Deleted");
-    //   }
-    //   else {
-    //     this.toastService.error("Unable to delete System Configuration");
-    //   }
-    // });
   }
 
   onUpdating(e: boolean) {
