@@ -1,7 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ToolsService } from './tools.service';
-import { TakeoffConfigService } from '../../../../../takeoff/src/lib/config/takeoff-config.service';
+import { PersistConfigService } from '../../config/services/persist-config.service';
 
 describe('ToolsService', () => {
   beforeEach(() => {
@@ -9,7 +9,7 @@ describe('ToolsService', () => {
       imports:[HttpClientTestingModule],
       providers: [
         ToolsService,
-        {provide: TakeoffConfigService, useValue: {}}
+        {provide: PersistConfigService, useValue: {}}
       ]
     });
   });
