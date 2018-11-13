@@ -6,23 +6,24 @@ import {
   ViewChild,
   HostListener,
   Input,
-  OnChanges
+  OnChanges,
+  OnDestroy
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 // import { DxDataGridComponent } from 'node_modules/devextreme-angular';
-import { map, switchMap } from 'rxjs/operators';
+import { map, switchMap, takeWhile } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ToolsService,  HELP_MESSAGE, COMMAND, EstimatesFacade } from '@hcworkspace/persist';
-import { AUDIT_DATA_TYPE } from '@hcworkspace/persist';
+import { ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, AUDIT_DATA_TYPE, ConfigureFacade, TicksheetService } from '@hcworkspace/persist';
 import { FlatConfigView} from '@hcworkspace/persist';
-import { TicksheetService } from '@hcworkspace/persist';
+
+
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
   styleUrls: ['./takeoff-ticksheet.component.css']
 })
-export class TakeoffTicksheetComponent implements OnInit, OnChanges {
+export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() enableOST = false;
   @Input() activeDrawing: any;
   @Output() takeoffTicksheetEvent = new EventEmitter();
@@ -45,16 +46,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges {
   isEditing = false;
   editIndex = null;
   drawMode = true;  //default to draw takeoff mode
-
+  selectedEstimates$ = this.estimatesService.selectedEstimates$
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
-
+  private alive = true;
   @ViewChild('tbQuantity') tbQuantity;
 
   constructor(
     private tickSheetService: TicksheetService,
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
-    private toolsService: ToolsService
+    private toolsService: ToolsService,
+    private configureFacade: ConfigureFacade
+    
   ) {
 
     this.items = tickSheetService.getMockItems();
@@ -62,7 +65,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges {
 
     this.getFilteredItems = this.getFilteredItems.bind(this);
     this.getFilteredSizes = this.getFilteredSizes.bind(this);
-
+    
   }
 
   decodeAuditTrail(objects) {
@@ -86,14 +89,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges {
   }
 
   loadConfiguredSystems() {
-    this.estimatesService.selectedEstimates$.pipe(
-      map( estimate => estimate.id),
-      switchMap(id => this.tickSheetService.getConfiguredSystems(id))).subscribe( data => {
-        this.systems = data;
-        this.groupedSystems = new DataSource({
-          store: this.systems,
-          group: 'systemName'
-        });
+    this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
+      if (estimate) {
+        this.configureFacade.loadAllFlat(estimate.id);
+      }
     });
   }
 
@@ -104,7 +103,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges {
           this.auditTrail = this.decodeAuditTrail(result);
       });
     }
-
   }
 
   @HostListener('document:click', ['$event'])
@@ -380,4 +378,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges {
       }
     }
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
 }
