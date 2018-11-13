@@ -1,4 +1,3 @@
-import { LoadConfigure } from './../../../../../persist/src/lib/+state/material/configure/configure.actions';
 import { ConfigureFacade } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';

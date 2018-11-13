@@ -1,10 +1,9 @@
-import { switchMapTo } from 'rxjs/operators';
 import { RestSystemService } from './../../../material/services/rest-system.service';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureState, Configure } from './configure.reducer';
 import { configureQuery } from './configure.selectors';
-import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure } from './configure.actions';
+import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure, LoadConfigureFlat } from './configure.actions';
  
 @Injectable({
   providedIn: 'root'
@@ -19,6 +18,10 @@ export class ConfigureFacade {
 
   loadAll(estimateId: string) {
     this.store.dispatch(new LoadConfigure(estimateId));
+  }
+
+  loadAllFlat(estimateId: string) {
+    this.store.dispatch(new LoadConfigureFlat(estimateId));
   }
 
   createConfigure(configure: Configure) {

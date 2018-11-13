@@ -1,10 +1,10 @@
+import { TicksheetService } from './../../../ticksheet/services/ticksheet.service';
 //import { ConfigureView } from './../models/configure.model';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { RestConfigureService } from '../configureservices/rest-configure.service'
 import { ConfigureState, Configure } from './configure.reducer';
- 
  
 import {
   LoadConfigure,
@@ -19,7 +19,9 @@ import {
   ConfigureDeleteError,
   ConfigureEdited,
   EditConfigure,
-  EditConfigureError
+  EditConfigureError,
+  LoadConfigureFlat,
+  ConfigureLoadedFlat
 } from './configure.actions';
 import { map, switchMap } from 'rxjs/operators';
 
@@ -41,6 +43,23 @@ export class ConfigureEffects {
       },
 
       onError: (action: LoadConfigure, error) => {
+        console.error('Error', error);
+        return new ConfigureLoadError(error);
+      }
+    }
+  );
+  @Effect()
+  loadConfigureFlat$ = this.dataPersistence.fetch(
+    ConfigureActionTypes.LoadConfigureFlat,
+    {
+      run: (action: LoadConfigureFlat, state: ConfigureState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.tickSheetService.getConfiguredSystems(action.estimateId).pipe(map (data => {
+          return new ConfigureLoadedFlat(data);
+        }));
+      },
+
+      onError: (action: LoadConfigureFlat, error) => {
         console.error('Error', error);
         return new ConfigureLoadError(error);
       }
@@ -103,7 +122,8 @@ export class ConfigureEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<ConfigureState>,
-    private restConfigureServicve: RestConfigureService
+    private restConfigureServicve: RestConfigureService,
+    private tickSheetService: TicksheetService
   ) {
      
 

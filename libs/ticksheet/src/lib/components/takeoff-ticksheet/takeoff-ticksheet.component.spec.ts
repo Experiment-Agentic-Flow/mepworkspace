@@ -8,6 +8,8 @@ import {
   DxTextBoxModule
 } from 'devextreme-angular';
 import { TakeoffConfigService } from '@hcworkspace/takeoff';
+
+
 import {
   HttpTestingController,
   HttpClientTestingModule
@@ -18,8 +20,6 @@ describe('TakeoffTicksheetComponent', () => {
   let component: TakeoffTicksheetComponent;
   let fixture: ComponentFixture<TakeoffTicksheetComponent>;
   let inputEl: HTMLElement;
-
-
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -37,11 +37,7 @@ describe('TakeoffTicksheetComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     component = fixture.componentInstance;
-
     inputEl = fixture.debugElement.query(By.css('.card-body')).nativeElement;
-
-
-
     fixture.detectChanges();
   });
 
@@ -135,7 +131,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should call deleteRow when deleteRow is clicked', ()=>{
     spyOn(component.tickSheetDataGrid.instance, 'deleteRow');
     spyOn(component.takeoffTicksheetEvent, 'emit');
-    let row={data:{takeoffId: 'takeoffId'}};
+    const row={data:{takeoffId: 'takeoffId'}};
     component.deleteRow(null, row);
 
     expect(component.tickSheetDataGrid.instance.deleteRow).toHaveBeenCalled();
@@ -151,9 +147,9 @@ describe('TakeoffTicksheetComponent', () => {
   })
 
   it('should consolidate changes between old and new models', ()=>{
-    let oldData = {item:'item', item2:'item2'};
-    let newData = {item3: 'item3', item4: 'item4'};
-    let result = component.consolidateChanges(oldData, newData);
+    const oldData = {item:'item', item2:'item2'};
+    const newData = {item3: 'item3', item4: 'item4'};
+    const result = component.consolidateChanges(oldData, newData);
     expect(result.item).toBeTruthy();
     expect(result.item2).toBeTruthy();
     expect(result.item3).toBeTruthy();
@@ -161,9 +157,9 @@ describe('TakeoffTicksheetComponent', () => {
   })
 
   it('should update an existing record onRowUpdating', ()=>{
-    let oldData = {item:'item', item2:'item2'};
-    let newData = {item3: 'item3', item4: 'item4'};
-    let event = {oldData: oldData, newData: newData};
+    const oldData = {item:'item', item2:'item2'};
+    const newData = {item3: 'item3', item4: 'item4'};
+    const event = {oldData: oldData, newData: newData};
     spyOn(component, 'updateRecord');
 
     component.onRowUpdating(event);
@@ -172,8 +168,8 @@ describe('TakeoffTicksheetComponent', () => {
   })
 
   it('should save a new record onRowUpdating', ()=>{
-    let data = {item:'item', item2:'item2', item3: 'item3', item4: 'item4'};
-    let event = {data: data};
+    const data = {item:'item', item2:'item2', item3: 'item3', item4: 'item4'};
+    const event = {data: data};
     spyOn(component, 'updateRecord');
 
     component.onRowUpdating(event);
@@ -182,13 +178,11 @@ describe('TakeoffTicksheetComponent', () => {
   })
 
   it('should call save record on updateRecord', ()=>{
-    let record={itemId: 'itemid1'};
+    const record={itemId: 'itemid1'};
     spyOn(component, 'mockSaveRecord');  //obv change to real
 
     component.updateRecord(record);
     expect(component.saveRecord).toHaveBeenCalled();
   })
-
-
 
 });
