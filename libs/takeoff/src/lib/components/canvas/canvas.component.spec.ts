@@ -6,7 +6,7 @@ import {
   IMEPCanvas,
   MEPCanvas
 } from '../../interfaces/IMEPCanvas';
-import { CANVAS_CALLBACK, CanvasCallback, CANVAS_CALLBACK_TYPE } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
+import { CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCallback } from '@hcworkspace/persist';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -39,7 +39,8 @@ describe('CanvasComponent', () => {
     setPolarMode: (state: boolean) => null,
     hideAnnotations: () => null,
     showAnnotations: () => null,
-    cancelRun: (externalRequest: boolean) => null
+    cancelRun: (externalRequest: boolean) => null,
+    clearAnnotations: () => null
   };
 
   beforeEach(async(() => {

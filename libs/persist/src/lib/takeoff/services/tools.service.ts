@@ -13,7 +13,7 @@ import { PersistConfig } from '../../config/models/PersistConfig';
 })
 export class ToolsService {
 
-  constructor(@Inject(PersistConfigService)public env: PersistConfig,private httpClient: HttpClient) { }
+  constructor(@Inject(PersistConfigService)public env: PersistConfig, private httpClient: HttpClient) { }
 
   // not ideal, move to somewhere else (utils) or use a third party
   newGuid() {

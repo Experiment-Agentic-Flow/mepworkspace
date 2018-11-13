@@ -1,3 +1,5 @@
+import { PersistConfigService, TakeoffModel } from '@hcworkspace/persist';
+import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffComponent } from './takeoff.component';
@@ -29,18 +31,14 @@ import { FormsModule } from '@angular/forms';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
-import {
-  CANVAS_CALLBACK,
-  CanvasCommand,
-  TOOL_TYPE,
-  COMMAND,
-  TOOL_CATEGORY
-} from '../../../persist/src/lib/takeoff/models/canvasCommand';
-import { ToolsService } from '../../../persist/src/lib/takeoff/services/tools.service';
-import { TakeoffConfigService } from './config/takeoff-config.service';
+
 import { HttpClientModule } from '@angular/common/http';
-import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
+import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CANVAS_CALLBACK, TakeoffFacade } from '@hcworkspace/persist';
+import { StoreModule } from '@ngrx/store';
+import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
+import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
+import { of } from 'rxjs';
 
 
 describe('TakeoffComponent', () => {
@@ -50,6 +48,15 @@ describe('TakeoffComponent', () => {
   let MEPCanvasStub: IMEPCanvas;
   let mockDrawings;
   let toolsService: ToolsService;
+  let takeoffFacadeStub: TakeoffFacade;
+
+  takeoffFacadeStub = <any> {
+    loaded$: of([]),
+    allTakeoff$: of([]),
+    loadAll() {},
+    deleteAllTakeoffByIds(id: any, ids: any) {},
+    saveTakeoff(id: any, model: TakeoffModel) {}
+  }
 
   MEPCanvasStub = {
     init: (options: any) => true,
@@ -72,7 +79,8 @@ describe('TakeoffComponent', () => {
     setPolarMode: (state: boolean) => null,
     hideAnnotations: () => null,
     showAnnotations: () => null,
-    cancelRun: (externalRequest: boolean) => null
+    cancelRun: (externalRequest: boolean) => null,
+    clearAnnotations: () => null
   };
 
   mockDrawings = [
@@ -146,10 +154,13 @@ describe('TakeoffComponent', () => {
         HoverPanelComponent,
         DrawingScaleComponent,
         FilterTakeoffComponent,
-        NotificationPanelComponent
-
+        NotificationPanelComponent,
+        MockComponent(TakeoffTicksheetComponent),
+        MockComponent(TicksheetTotalsComponent)
       ],
       imports: [
+        StoreModule.forRoot({}),
+        StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
         DxDataGridModule,
         DxColorBoxModule,
         FormsModule,
@@ -159,11 +170,12 @@ describe('TakeoffComponent', () => {
         DxDropDownBoxModule,
         DxTreeViewModule,
         HttpClientModule,
-        TicksheetModule
+
       ],
       providers: [
         { provide: MEPCanvas, useValue: MEPCanvasStub },
-        { provide: TakeoffConfigService, useValue: {} }
+        { provide: PersistConfigService, useValue: {}},
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -207,13 +219,22 @@ describe('TakeoffComponent', () => {
     expect(component.activeCommand.command).toBe('mockCommand');
   });
 
-  //replace with service mock call ./components/toolbarons when services are wired up
   it('should react to a data change save event', () => {
-    component.onDataChanged({ action: 'save' });
-    expect(component.saved).toBe('Object saved.');
+    spyOn(takeoffFacadeStub, 'saveTakeoff').and.callThrough();
+
+    component.onDataChanged({ action: 'save',
+    data: {
+      objects: [
+        { id: 1, name: 'object1' },
+        { id: 2, name: 'object2' },
+        { id: 3, name: 'object3' }
+      ]
+    } });
+    expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
   });
 
   it('should react to a data change delete event', () => {
+    spyOn(takeoffFacadeStub, 'deleteAllTakeoffByIds').and.callThrough();
     component.onDataChanged({
       action: 'delete',
       data: {
@@ -224,7 +245,7 @@ describe('TakeoffComponent', () => {
         ]
       }
     });
-    expect(component.saved).toBe('Object deleted.');
+    expect(takeoffFacadeStub.deleteAllTakeoffByIds).toHaveBeenCalled();
   });
 
   it('should call drawingSelected if selectDrawingByID is called with a valid id', () => {
