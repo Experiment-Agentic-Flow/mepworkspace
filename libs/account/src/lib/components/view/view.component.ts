@@ -1,14 +1,15 @@
 import { ToastService } from '@hcworkspace/toast';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CustomerFacade, Customer, User, RestLicenseService } from '@hcworkspace/license';
 import { Store } from '@ngrx/store';
 import { AuthState } from '@hcworkspace/authenticate';
+import { takeWhile } from 'rxjs/operators';
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
-export class ViewComponent implements OnInit {
+export class ViewComponent implements OnInit, OnDestroy {
   combinedUsers: Array<User>;
   newUser: User;
   selectedCustomer$ = this.customerService.selectedCustomer$;
@@ -17,7 +18,7 @@ export class ViewComponent implements OnInit {
   updating = false;
   userCount = 0;
   isAdminEndUser;
-
+  private alive = true;
   constructor(private customerService: CustomerFacade, private store: Store<{auth: AuthState}>,
     private toastService: ToastService, private restLicenseService: RestLicenseService) {
 
@@ -29,13 +30,13 @@ export class ViewComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.store.select('auth').subscribe(data => {
+    this.store.select('auth').pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.isAdminEndUser = data.token.email;
     });
 
-    this.customerService.loaded$.subscribe(loaded => {
+    this.customerService.loaded$.pipe(takeWhile(() => this.alive)).subscribe(loaded => {
       if (loaded) {
-        this.selectedCustomer$.subscribe(element => {
+        this.selectedCustomer$.pipe(takeWhile(() => this.alive)).subscribe(element => {
           if (element) {
 
             this.activeCustomer.id = element.id;
@@ -110,5 +111,7 @@ export class ViewComponent implements OnInit {
       this.toastService.success('Users Saved');
     }
   }
-
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }
