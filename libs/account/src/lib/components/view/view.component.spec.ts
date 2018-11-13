@@ -1,4 +1,4 @@
-import { LicenseConfigService, CustomerFacade } from '@hcworkspace/license';
+import { LicenseConfigService, CustomerFacade, Customer, User } from '@hcworkspace/license';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxDataGridModule } from 'node_modules/devextreme-angular'
 import { ViewComponent } from './view.component';
@@ -21,7 +21,14 @@ describe('ViewComponent', () => {
     customerFacadeStub = <any> {
       allCustomers$: of([]),
       loadAll() { },
-      isLoaded$: true
+      loaded$: of([]),
+      selectedCustomer$: of([]),
+      customerCount$: of([]),
+      singleCustomer$: of([]),
+      saveCustomer(customer: Customer, customerId: any) {},
+      addUserCustomer(user: User) {},
+      userCustomerCreated(user: User) {},
+      selectCustomer(customer: any){}
     }
     //spyOn(storeStub, 'dispatch').and.callThrough();
     // spyOn(storeStub, 'select').and.callFake((selector) => {
@@ -88,13 +95,23 @@ describe('ViewComponent', () => {
 
 
   it('should disallow edit of adminuser onEditorPreparing', () => {
-    //e.editorOptions.disabled
-   // const e = { Object: { dataRow: "dataRow", dataField: "email" } }
     const e = {};
     component.isAdminEndUser = true;
-    component.isAdminEndUser(e);
+
+    spyOn(component, 'onEditorPreparing');
+    component.onEditorPreparing('any');
+    expect(component.onEditorPreparing).toHaveBeenCalled();
     expect(component.isAdminEndUser).toEqual(true);
 
   });
+
+  // it('should save a customer', () => {
+  //  // spyOn(customerFacadeStub, 'saveCustomer').and.callThrough();
+  // // const event = {e: any}
+  //   spyOn(component, 'checkForBatchUpdate');
+  //   component.checkForBatchUpdate('any');
+  //   expect(component.checkForBatchUpdate).toHaveBeenCalled();
+  // });
+   
 
 });
