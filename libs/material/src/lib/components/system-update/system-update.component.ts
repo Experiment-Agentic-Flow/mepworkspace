@@ -79,7 +79,7 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   addMaterial() {
-    this.configuredSystem.materialJointList.push({ materialId: null, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null, used: false });
+    this.configuredSystem.materialJointList.push({ materialId: 0, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null, used: false });
   }
 
   onMaterialSelected(material: Material, i) {

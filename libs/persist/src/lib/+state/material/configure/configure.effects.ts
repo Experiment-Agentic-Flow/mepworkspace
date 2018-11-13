@@ -35,7 +35,7 @@ export class ConfigureEffects {
     {
       run: (action: LoadConfigure, state: ConfigureState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restConfigureServicve.getConfigures(action.configureId).pipe(map (data => {
+        return this.restConfigureServicve.getConfigures(action.estimateId).pipe(map (data => {
           return new ConfigureLoaded(data);
         }));
       },
