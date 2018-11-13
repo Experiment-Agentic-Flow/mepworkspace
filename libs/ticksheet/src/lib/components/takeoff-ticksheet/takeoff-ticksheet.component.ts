@@ -227,6 +227,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges {
   createAuditSaveObject(drawingId, record) {
     const objectToSave = {
       groupId: drawingId,
+      itemId: record.id,
       auditType: AUDIT_DATA_TYPE.auditTrail,
       primaryPayload: btoa(JSON.stringify(record))
     };
