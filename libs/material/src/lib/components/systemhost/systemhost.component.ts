@@ -1,12 +1,12 @@
 import { Configure } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { RestSystemService } from '../../../../../persist/src/lib/material/services/rest-system.service';
-import { System } from '../../../../../persist/src/lib/material/models/system.model';
-import { Joint } from '../../../../../persist/src/lib/material/models/joint.model';
-import { Material } from '../../../../../persist/src/lib/material/models/material.model';
+import { RestSystemService } from '@hcworkspace/persist';
+import { System } from '@hcworkspace/persist';
+import { Joint } from '@hcworkspace/persist';
+import { Material } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
 
-import { MaterialJointView } from '../../../../../persist/src/lib/material/models/materialjoint.model';
+import { MaterialJointView } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-systemhost',
@@ -92,7 +92,7 @@ export class SystemhostComponent implements OnInit {
   }
 
   addMaterial() {
-    this.configuredSystem.materialJointList.push({ materialId: null, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null, used: false });
+    this.configuredSystem.materialJointList.push({ materialId: 0, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null, used: false });
   }
 
   removeSystemMaterial() {
@@ -101,7 +101,7 @@ export class SystemhostComponent implements OnInit {
       if (dialogResult) {
         this.cancelSystemEdit.emit(null);
       }
-    })
+    });
   }
 
   onRemoveMaterialJointSelected(index) {

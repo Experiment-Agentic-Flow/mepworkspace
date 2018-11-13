@@ -1,12 +1,11 @@
+import { switchMapTo } from 'rxjs/operators';
+import { RestSystemService } from './../../../material/services/rest-system.service';
 import { Injectable } from '@angular/core';
-
 import { Store } from '@ngrx/store';
-
 import { ConfigureState, Configure } from './configure.reducer';
 import { configureQuery } from './configure.selectors';
 import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure } from './configure.actions';
-
-
+ 
 @Injectable({
   providedIn: 'root'
 })
@@ -15,7 +14,8 @@ export class ConfigureFacade {
   allConfigure$ = this.store.select(configureQuery.getAllConfigure);
   selectedConfigure$ = this.store.select(configureQuery.getSelectedConfigure);
   configureCount$ = this.store.select(configureQuery.getConfigureCount);
-  constructor(private store: Store<{ configure: ConfigureState }>) { }
+  constructor(private store: Store<{ configure: ConfigureState }>, private restSystemService: RestSystemService) { }
+
 
   loadAll(estimateId: string) {
     this.store.dispatch(new LoadConfigure(estimateId));
