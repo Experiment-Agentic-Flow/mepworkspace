@@ -46,7 +46,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   isEditing = false;
   editIndex = null;
   drawMode = true;  //default to draw takeoff mode
-  selectedEstimates$ = this.estimatesService.selectedEstimates$
+  //selectedEstimates$ = this.estimatesService.selectedEstimates$
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   private alive = true;
   @ViewChild('tbQuantity') tbQuantity;
@@ -88,11 +88,24 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.loadTicksheet();
   }
 
+  //TODO work in progress
+  // loadConfiguredSystems() {
+  //   this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
+  //     if (estimate) {
+  //       this.configureFacade.loadAllFlat(estimate.id);
+  //     }
+  //   });
+  // }
+
   loadConfiguredSystems() {
-    this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
-      if (estimate) {
-        this.configureFacade.loadAllFlat(estimate.id);
-      }
+    this.estimatesService.selectedEstimates$.pipe(
+      map( estimate => estimate.id),
+      switchMap(id => this.tickSheetService.getConfiguredSystems(id))).subscribe( data => {
+        this.systems = data;
+        this.groupedSystems = new DataSource({
+          store: this.systems,
+          group: 'systemName'
+        });
     });
   }
 
