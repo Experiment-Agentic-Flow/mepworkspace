@@ -24,7 +24,7 @@ export class TakeoffFacade {
     this.store.dispatch(new LoadTakeoff(drawingId));
   }
 
-  saveTakeoff(takeoffModel: TakeoffModel) {
+  saveTakeoff(drawingId: string, takeoffModel: TakeoffModel) {
     this.store.dispatch(new SaveTakeoff(takeoffModel));
   }
 
