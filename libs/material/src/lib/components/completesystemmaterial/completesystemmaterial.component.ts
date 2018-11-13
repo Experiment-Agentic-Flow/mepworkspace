@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { Material } from '../../../../../persist/src/lib/material/models/material.model';
-import { Joint } from '../../../../../persist/src/lib/material/models/joint.model';
+import { Material } from '@hcworkspace/persist';
+import { Joint } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-completesystemmaterial',

@@ -1,20 +1,21 @@
-import { Configure, Estimate, ConfigureFacade, EstimatesFacade } from '@hcworkspace/persist';
-import { Joint } from './../../models/joint.model';
-import { Material } from './../../models/material.model';
+import { Configure, Estimate, ConfigureFacade, EstimatesFacade, PersistConfigService, } from '@hcworkspace/persist';
+import { Joint } from '@hcworkspace/persist';
+import { Material } from '@hcworkspace/persist';
 import { RestConfigureService } from '@hcworkspace/persist';
-import { RestSystemService } from './../../services/rest-system.service';
+import { RestSystemService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { MaterialComponent } from './material.component';
 import { of, BehaviorSubject, Observable } from 'rxjs';
-import { SystemMaterialView } from '../../models/systemmaterial.model';
-import { MaterialJointView } from '../../models/materialjoint.model';
+import { SystemMaterialView } from '@hcworkspace/persist';
+import { MaterialJointView } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { SystemhostlistComponent } from '../../components/systemhostlist/systemhostlist.component';
 import { SystemhostComponent } from '../../components/systemhost/systemhost.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { By } from '@angular/platform-browser';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 class RouterStub {
   navigate(params) { }
 }
@@ -27,7 +28,7 @@ describe('MaterialComponent', () => {
   let fixture: ComponentFixture<MaterialComponent>;
   //const mockConfigService = jasmine.createSpyObj('ConfigureFacade', ['loadAll', 'createConfigure', 'deleteConfigure', 'editConfigure']);
  // const mockEstimatesFacade = new MockEstimateFacadeStub();
-  
+   const configuredSystems = new Array<Configure>();
   let configureFacadeStub: ConfigureFacade;
   let estimateFacadeStub: EstimatesFacade;
   beforeEach(async(() => {
@@ -80,7 +81,7 @@ describe('MaterialComponent', () => {
         'getJoints',
         'initJoints'
       ]);
-
+   
     const materials = new Array<Material>();
     const mat: Material = {
       materialId: 1,
@@ -108,9 +109,12 @@ describe('MaterialComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         DevExtremeModule,
-        RouterTestingModule
+        RouterTestingModule,
+        HttpClientTestingModule,
       ],
       providers: [
+        { provide: Router, useClass: RouterStub },
+        { provide: PersistConfigService, useValue: {} },
         { provide: RestSystemService, useValue: mockRestService },
         { provide: ConfigureFacade, useFactory: () => configureFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
@@ -139,6 +143,7 @@ describe('MaterialComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(MaterialComponent);
     subject = fixture.componentInstance;
+    subject.configuredSystems = configuredSystems;
     fixture.detectChanges();
   });
 
