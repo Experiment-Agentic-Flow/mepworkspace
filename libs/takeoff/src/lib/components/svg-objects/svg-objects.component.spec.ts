@@ -1,6 +1,8 @@
+import { PersistConfigService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SvgObjectsComponent } from './svg-objects.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('SvgObjectsComponent', () => {
   let component: SvgObjectsComponent;
@@ -8,7 +10,11 @@ describe('SvgObjectsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SvgObjectsComponent ]
+      declarations: [ SvgObjectsComponent ],
+      imports:[HttpClientTestingModule],
+      providers: [
+        {provide: PersistConfigService, useValue: {}}
+      ]
     })
     .compileComponents();
   }));
