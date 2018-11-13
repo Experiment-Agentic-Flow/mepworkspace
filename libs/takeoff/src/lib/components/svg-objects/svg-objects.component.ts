@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { CanvasCommand, COMMAND } from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
-import { ToolsService } from '../../../../../persist/src/lib/takeoff/services/tools.service';
+import { CanvasCommand, ToolsService, COMMAND } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-svg-objects',
