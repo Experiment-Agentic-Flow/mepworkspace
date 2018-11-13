@@ -9,7 +9,7 @@ import { takeWhile } from 'rxjs/operators';
   templateUrl: './systemhostlist.component.html',
   styleUrls: ['./systemhostlist.component.scss']
 })
-export class SystemhostlistComponent implements OnInit, OnDestroy {
+export class SystemhostlistComponent implements OnInit {
 
   @ViewChild(DxListComponent) list: DxListComponent;
 
@@ -18,7 +18,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
   @Output() saveSystemMaterial: EventEmitter<Configure> = new EventEmitter();
   selected: Configure;
-  alive: any;
+  //private alive=true;
 
   constructor(private restConfigureService: RestConfigureService) {
   }
@@ -38,13 +38,21 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   onCancelChanged(id: string, i) {
-     const savedConfigs$ = this.restConfigureService.getConfigures(this.configuredSystems[i].estimateid)
-     savedConfigs$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
-       const viewData = data.find(rec=>rec.id === this.configuredSystems[i].id);
-       this.configuredSystems[i].systemName = viewData.systemName;
-       this.configuredSystems[i].systemColor = viewData.systemColor
-       this.configuredSystems[i].materialJointList = viewData.materialJointList;
-      });
+    const savedConfigs$ = this.restConfigureService.getConfigures(this.configuredSystems[i].estimateid);
+    savedConfigs$.subscribe(data => {
+      const viewData = data.find(rec => rec.id === this.configuredSystems[i].id);
+      this.configuredSystems[i].systemName = viewData.systemName;
+      this.configuredSystems[i].systemColor = viewData.systemColor
+      this.configuredSystems[i].materialJointList = viewData.materialJointList;
+    });
+    //allConfigure$ has mutated at this point so can't revert this way ..figuring out why
+    // this.configureFacade.allConfigure$.pipe(takeWhile(() => this.alive)).subscribe(data => {
+    //   const viewData = data.find(rec => rec.id === this.configuredSystems[i].id);
+    //   this.configuredSystems[i].systemName = viewData.systemName;
+    //   this.configuredSystems[i].systemColor = viewData.systemColor
+    //   this.configuredSystems[i].materialJointList = viewData.materialJointList;
+    // }
+    // );
     this.configuredSystems[i].update = false;
     this.isUpdating.emit(false);
   }
@@ -65,8 +73,8 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     return true;
   }
 
-  ngOnDestroy() {
-    this.alive = false;
-  }
+  // ngOnDestroy() {
+  //   this.alive = false;
+  // }
 }
 
