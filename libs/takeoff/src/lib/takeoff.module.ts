@@ -26,7 +26,7 @@ import { NotificationPanelComponent } from './components/notification-panel/noti
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
-import { takeoffReducer, TakeoffEffects, initialTakeoffState, TakeoffFacade } from '@hcworkspace/persist';
+import { takeoffReducer, TakeoffEffects, initialTakeoffState } from '@hcworkspace/persist';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
