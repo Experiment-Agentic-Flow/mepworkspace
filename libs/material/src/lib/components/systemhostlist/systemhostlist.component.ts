@@ -1,14 +1,15 @@
-import { RestConfigureService } from '@hcworkspace/persist';
+import { RestConfigureService, ConfigureFacade } from '@hcworkspace/persist';
 import { Configure } from '@hcworkspace/persist';
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-systemhostlist',
   templateUrl: './systemhostlist.component.html',
   styleUrls: ['./systemhostlist.component.scss']
 })
-export class SystemhostlistComponent implements OnInit {
+export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxListComponent) list: DxListComponent;
 
@@ -17,13 +18,14 @@ export class SystemhostlistComponent implements OnInit {
   @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
   @Output() saveSystemMaterial: EventEmitter<Configure> = new EventEmitter();
   selected: Configure;
- 
-  constructor(private restConfigureService: RestConfigureService) { }
+  alive: any;
 
-  ngOnInit() {
- 
+  constructor(private restConfigureService: RestConfigureService) {
   }
 
+  ngOnInit() {
+
+  }
   onItemSelected(e) {
     this.selected = e.itemData;
     this.selected.update = true;
@@ -36,13 +38,13 @@ export class SystemhostlistComponent implements OnInit {
   }
 
   onCancelChanged(id: string, i) {
-   const savedConfigs$ = this.restConfigureService.getConfigures(this.configuredSystems[i].estimateid)
-   savedConfigs$.subscribe(data=>{
-     const viewData = data.find(rec=>rec.id === this.configuredSystems[i].id);
-     this.configuredSystems[i].systemName = viewData.systemName;
-     this.configuredSystems[i].systemColor = viewData.systemColor
-     this.configuredSystems[i].materialJointList = viewData.materialJointList;
-    });
+     const savedConfigs$ = this.restConfigureService.getConfigures(this.configuredSystems[i].estimateid)
+     savedConfigs$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
+       const viewData = data.find(rec=>rec.id === this.configuredSystems[i].id);
+       this.configuredSystems[i].systemName = viewData.systemName;
+       this.configuredSystems[i].systemColor = viewData.systemColor
+       this.configuredSystems[i].materialJointList = viewData.materialJointList;
+      });
     this.configuredSystems[i].update = false;
     this.isUpdating.emit(false);
   }
@@ -61,6 +63,10 @@ export class SystemhostlistComponent implements OnInit {
       return false;
     }
     return true;
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
 
