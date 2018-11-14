@@ -60,7 +60,8 @@ export function configureReducer(
       state = {
         ...state,
         configurelist: action.payload,
-        loaded: true
+        loaded: true,
+        loadedFlat: false
       };
       break;
     }
@@ -79,7 +80,8 @@ export function configureReducer(
         ...state,
         //configurelist: [...state.configurelist, action.payload],
         configurelist: oldConfigures,
-       loaded: true
+       loaded: true,
+       loadedFlat: false
       };
       break;
     }
@@ -95,7 +97,9 @@ export function configureReducer(
            
       state  = {
       ...state,
-      configurelist: configurelist
+      configurelist: configurelist,
+      loaded: true,
+      loadedFlat: false
       };
       break;
     }
@@ -106,7 +110,8 @@ export function configureReducer(
       state = {
         ...state,
         configurelist: oldConfigures,
-        loaded: true,
+        loaded: true, 
+        loadedFlat: false
       };
       break;
     }
