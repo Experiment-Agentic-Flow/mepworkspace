@@ -46,10 +46,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   isEditing = false;
   editIndex = null;
   drawMode = true;  //default to draw takeoff mode
-  selectedEstimates$ = this.estimatesService.selectedEstimates$
+  selectedEstimates$ = this.estimatesService.selectedEstimates$;
   loadedFlat$ = this.configureFacade.loadedFlat$;
-  allConfigureFlat$ = this.configureFacade.allConfigureFlat$
-  allConfigures
+  allConfigureFlat$ = this.configureFacade.allConfigureFlat$;
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   private alive = true;
   @ViewChild('tbQuantity') tbQuantity;
