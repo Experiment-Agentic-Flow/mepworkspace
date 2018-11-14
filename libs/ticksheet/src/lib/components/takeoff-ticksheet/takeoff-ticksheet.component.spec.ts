@@ -1,3 +1,4 @@
+import { EstimatesFacade, TicksheetService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
@@ -7,20 +8,49 @@ import {
   DxSelectBoxModule,
   DxTextBoxModule
 } from 'devextreme-angular';
-import { TakeoffConfigService } from '@hcworkspace/takeoff';
 
 
 import {
-  HttpTestingController,
   HttpClientTestingModule
 } from '@angular/common/http/testing';
-import { By } from '@angular/platform-browser';
+import { By, DomSanitizer } from '@angular/platform-browser';
+import { PersistConfigService, ToolsService, ConfigureFacade } from '@hcworkspace/persist';
+import { of } from 'rxjs';
+
+class TickSheetStub {
+  getMockItems() {
+    return null;
+  }
+  getMockSizes() {
+    return null;
+  }
+  getConfiguredSystems(id) {
+    return null;
+  }
+}
+
+
+class SanitizerStub {
+
+}
+
+class ToolsStub {}
+
+class ConfigureStub {}
 
 describe('TakeoffTicksheetComponent', () => {
+
   let component: TakeoffTicksheetComponent;
   let fixture: ComponentFixture<TakeoffTicksheetComponent>;
   let inputEl: HTMLElement;
 
+  let estimatesStub: EstimatesFacade;
+
+  estimatesStub = <any> {
+    selectedEstimates$: of(['123']),
+  
+  }
+  
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -30,7 +60,14 @@ describe('TakeoffTicksheetComponent', () => {
         DxTextBoxModule
       ],
       declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
-      providers: [{ provide: TakeoffConfigService, useValue: {} }]
+      providers: [
+        { provide: PersistConfigService, useValue: {} }, 
+        { provide: TicksheetService, useClass: TickSheetStub},
+        { provide: EstimatesFacade, useFactory: () => estimatesStub},
+        { provide: DomSanitizer, useClass: SanitizerStub},
+        { provide: ToolsService, useClass: ToolsStub },
+        { provide: ConfigureFacade, useClass: ConfigureStub}
+      ]
     }).compileComponents();
   }));
 
@@ -41,7 +78,7 @@ describe('TakeoffTicksheetComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  fit('should create', () => {
     expect(component).toBeTruthy();
   });
 
@@ -179,7 +216,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   it('should call save record on updateRecord', ()=>{
     const record={itemId: 'itemid1'};
-    spyOn(component, 'mockSaveRecord');  //obv change to real
+    spyOn(component, 'saveRecord');  //obv change to real
 
     component.updateRecord(record);
     expect(component.saveRecord).toHaveBeenCalled();

@@ -10,11 +10,11 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-<<<<<<< HEAD:libs/estimates/src/lib/+state/estimates.facade.spec.ts
-import { EstimatesConfigService } from '../config/services/estimates-config.service';
-=======
-import { EstimatesConfigService } from '../../../config/services/estimates-config.service';
->>>>>>> master:libs/persist/src/lib/+state/estimates/estimates/estimates.facade.spec.ts
+// <<<<<<< HEAD:libs/estimates/src/lib/+state/estimates.facade.spec.ts
+// import { EstimatesConfigService } from '../config/services/estimates-config.service';
+// =======
+// import { EstimatesConfigService } from '../../../config/services/estimates-config.service';
+// >>>>>>> master:libs/persist/src/lib/+state/estimates/estimates/estimates.facade.spec.ts
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, EstimatesLoaded } from './estimates.actions';
 

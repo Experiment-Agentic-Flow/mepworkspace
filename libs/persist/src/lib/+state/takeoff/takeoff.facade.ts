@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteAllTakeoff } from './takeoff.actions';
+import { LoadTakeoff, SaveTakeoff, DeleteAllTakeoff, UnloadTakeoff } from './takeoff.actions';
 import { TakeoffModel } from '@hcworkspace/persist';
 import { TakeoffDeleteAll } from '../../takeoff/models/takeoff-delete';
 
@@ -22,6 +22,10 @@ export class TakeoffFacade {
 
   loadAll(drawingId: string) {
     this.store.dispatch(new LoadTakeoff(drawingId));
+  }
+
+  drawingSelected() {
+    this.store.dispatch(new UnloadTakeoff());
   }
 
   saveTakeoff(takeoffModel: TakeoffModel) {

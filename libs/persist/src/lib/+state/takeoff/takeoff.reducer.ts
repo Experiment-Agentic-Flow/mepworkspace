@@ -36,6 +36,14 @@ export function takeoffReducer(
       };
       break;
     }
+    case TakeoffActionTypes.UnloadTakeoff: {
+      state = {
+        ...state,
+        list: [],
+        loaded: false
+      };
+      break;
+    }    
   }
   return state;
 }
