@@ -1,12 +1,10 @@
-import { Configure, Estimate, ConfigureFacade, EstimatesFacade, PersistConfigService, } from '@hcworkspace/persist';
+import { Configure, ConfigureFacade, EstimatesFacade, PersistConfigService, } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
 import { Material } from '@hcworkspace/persist';
-import { RestConfigureService } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent } from 'ng-mocks';
 import { MaterialComponent } from './material.component';
-import { of, BehaviorSubject, Observable } from 'rxjs';
+import { of } from 'rxjs';
 import { SystemMaterialView } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
@@ -14,14 +12,21 @@ import { SystemhostlistComponent } from '../../components/systemhostlist/systemh
 import { SystemhostComponent } from '../../components/systemhost/systemhost.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
-import { By } from '@angular/platform-browser';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+
+// IMPORTANT DEV NOTE regarding testing of the ng-select component...
+// This component is NOT jasmine friendly.  To test any mep component with ng-select within it's DOM tree 
+// we've had to use the MockComponent found in the ng-mocks package.  We've on occasion witnessed the MockComponent
+// failing to generate a mock instance and complain of EOF and assorted syntax violations.  The remedy for this 
+// problem was to update to the latest version of ng-mocks.
+//
+// https://github.com/ike18t/ng-mocks
+// https://github.com/ng-select/ng-select
+//
+
 class RouterStub {
   navigate(params) { }
 }
-
- 
- 
 
 describe('MaterialComponent', () => {
   let subject: MaterialComponent;
