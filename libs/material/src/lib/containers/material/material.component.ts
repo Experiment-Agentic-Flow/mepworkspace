@@ -23,8 +23,8 @@ export class MaterialComponent implements OnInit, OnDestroy {
   newSystemAddVisible = false;
   private alive = true;
   allConfigures$ = this.configureFacade.allConfigure$;
+  selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
-  
   configuredSystems = new Array<Configure>();
   constructor(private restSystemService: RestSystemService,
     private configureFacade: ConfigureFacade, private estimateFacade: EstimatesFacade, private router: Router, private toastService: ToastService, ) {
@@ -39,6 +39,11 @@ export class MaterialComponent implements OnInit, OnDestroy {
      this.loadJoints();
      this.loadConfiguredSystemMaterails();
      this.decsionNextTakeoffBtn();
+     this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
+      if (estimate) {
+        this.selectedEstimateId = estimate.id;
+      }
+    });
    
   }
 
@@ -50,7 +55,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
     //devnote: estimate view component dispatches action for this.configureFacade.loadAll(this.selectedEstimateId)
     //thus we have this.configuredSystems when we get here
-    this.configuredSystems$.pipe(takeWhile(() => this.alive))
+    this.configureFacade.allConfigure$.pipe(takeWhile(() => this.alive))
     .subscribe(data => {
       this.configuredSystems = data;
     });
