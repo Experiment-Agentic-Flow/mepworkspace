@@ -74,7 +74,9 @@ export class ConfigureEffects {
         return this.restConfigureServicve.addConfigure(action.payload).pipe( 
           switchMap(data => 
             [
-              new ConfigureCreated(data) 
+              new ConfigureCreated(data),
+              //devnote: ticksheet needs the newly created system
+              new LoadConfigureFlat(action.payload.estimateid)
           ]));
       },
 
