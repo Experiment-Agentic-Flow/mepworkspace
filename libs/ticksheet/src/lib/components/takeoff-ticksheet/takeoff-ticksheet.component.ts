@@ -151,14 +151,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   setDrawMode(drawMode) {
     this.drawMode = drawMode;
-    if wMode) {
+    if(!drawMode){
       this.tickSheetDataGrid.instance.focus(this.tickSheetDataGrid.instance.getCellElement(this.editIndex, 3));
-      window.setTimeout(() => {
+      window.setTimeout(()=> {
         this.tbQuantity.instance.focus();
-      }, 200);
+    }, 200);
 
     }
   }
+
 
 
   onInitNewRow(event) {
