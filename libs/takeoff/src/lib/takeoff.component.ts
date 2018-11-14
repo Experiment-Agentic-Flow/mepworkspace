@@ -147,11 +147,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDrawingSelected(event: any) {
-
-
-    // this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
-    //   this.activeDrawing.id
-    // );
+    this.takeoffFacade.drawingSelected();
     this.loadTakeoffsForDrawing(event);
 
     this.svgObjects = this.takeoffService.getMockSVGObjects(

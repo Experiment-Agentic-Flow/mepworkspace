@@ -15,6 +15,7 @@ import {
 } from '@angular/common/http/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
 import { PersistConfigService, ToolsService, ConfigureFacade } from '@hcworkspace/persist';
+import { of } from 'rxjs';
 
 class TickSheetStub {
   getMockItems() {
@@ -23,11 +24,11 @@ class TickSheetStub {
   getMockSizes() {
     return null;
   }
+  getConfiguredSystems(id) {
+    return null;
+  }
 }
 
-class EstimateStub {
-
-}
 
 class SanitizerStub {
 
@@ -43,6 +44,13 @@ describe('TakeoffTicksheetComponent', () => {
   let fixture: ComponentFixture<TakeoffTicksheetComponent>;
   let inputEl: HTMLElement;
 
+  let estimatesStub: EstimatesFacade;
+
+  estimatesStub = <any> {
+    selectedEstimates$: of(['123']),
+  
+  }
+  
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -55,7 +63,7 @@ describe('TakeoffTicksheetComponent', () => {
       providers: [
         { provide: PersistConfigService, useValue: {} }, 
         { provide: TicksheetService, useClass: TickSheetStub},
-        { provide: EstimatesFacade, useClass: EstimateStub},
+        { provide: EstimatesFacade, useFactory: () => estimatesStub},
         { provide: DomSanitizer, useClass: SanitizerStub},
         { provide: ToolsService, useClass: ToolsStub },
         { provide: ConfigureFacade, useClass: ConfigureStub}
