@@ -14,6 +14,7 @@ import { MockComponent } from 'ng-mocks';
 import { RestSystemService } from '@hcworkspace/persist';
 import { SystemMaterialView } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 class MockRestServiceStub {
   public Materials: Material[];
   public Joints: Joint[];
@@ -63,9 +64,16 @@ class MockRestServiceStub {
   }
 }
 
+// @Component({
+//   selector: 'mep-systemselector',
+//   template: '<p>mep system selector</p>'
+// })
+// class MockSystemSeletorComponent {}
+
 describe('SystemhostComponent', () => {
   let component: SystemhostComponent;
   let fixture: ComponentFixture<SystemhostComponent>;
+
 
   const mockRestService = new MockRestServiceStub();
 
@@ -75,6 +83,7 @@ describe('SystemhostComponent', () => {
         RouterTestingModule],
       declarations: [ 
         SystemhostComponent,
+        // MockSystemSeletorComponent,
         MockComponent(SystemselectorComponent),
         MockComponent(ColorselectorComponent),
         MockComponent(CompletesystemmaterialComponent)
@@ -92,7 +101,7 @@ describe('SystemhostComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  fit('should create', () => {
     expect(component).toBeTruthy();
   });
 
