@@ -29,7 +29,7 @@
               <a
                 routerLink="/material"
                 class="btn btn-primary"
-                [class.disabled]="systemsButtonDisabled$ | async"
+                [class.disabled]="(canSelectSystems$ | async) == false"
               >
                 <span>Next: Select systems</span>  
               </a>
