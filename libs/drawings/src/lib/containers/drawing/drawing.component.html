@@ -25,13 +25,13 @@
             </div>
           </div>
           <div class="row">
-            <div class="col text-right">
+            <div class="col text-right" style="padding-top: 2px">
               <a
                 routerLink="/material"
-                routerLinkActive="active"
                 class="btn btn-primary"
+                [class.disabled]="systemsButtonDisabled$ | async"
               >
-                Next: Select systems
+                <span>Next: Select systems</span>  
               </a>
             </div>
           </div>
