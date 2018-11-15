@@ -1,5 +1,4 @@
-import { EstimatesConfigService } from '../config/services/estimates-config.service';
-import { RestEstimateService } from '../services/rest-estimate.service';
+import { RestEstimateService } from './../estimatesservices/rest-estimate.service';
 import { TestBed, async } from '@angular/core/testing';
 
 import { Observable } from 'rxjs';
@@ -15,6 +14,7 @@ import { hot } from '@nrwl/nx/testing';
 import { EstimatesEffects } from './estimates.effects';
 import { LoadEstimates, EstimatesLoaded } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { PersistConfigService } from '@hcworkspace/persist';
  
  
 describe('EstimatesEffects', () => {
@@ -34,7 +34,7 @@ describe('EstimatesEffects', () => {
         EstimatesEffects,
         DataPersistence,
         provideMockActions(() => actions),
-        { provide: EstimatesConfigService,
+        { provide: PersistConfigService,
           useValue: {}}
       ]
     });

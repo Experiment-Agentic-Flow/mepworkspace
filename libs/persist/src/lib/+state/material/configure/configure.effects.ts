@@ -23,7 +23,7 @@ import {
   LoadConfigureFlat,
   ConfigureLoadedFlat
 } from './configure.actions';
-import { map, switchMap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
@@ -72,10 +72,11 @@ export class ConfigureEffects {
       run: (action: CreateConfigure, state: ConfigureState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restConfigureServicve.addConfigure(action.payload).pipe( 
-          switchMap(data => 
-            [
-              new ConfigureCreated(data) 
-          ]));
+          map(data => {
+            return new ConfigureCreated(data) ;
+          }
+                          
+          ));
       },
 
       onError: (action: CreateConfigure, error) => {
@@ -92,10 +93,13 @@ export class ConfigureEffects {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       // devote: addConfigure handles save and update
       return this.restConfigureServicve.addConfigure(action.payload).pipe( 
-        switchMap(data => 
-          [
-          new ConfigureEdited(),
-      ]));
+        map(data => 
+          {
+            return new ConfigureEdited();
+          }
+          
+          
+      ));
     },
     onError: (action: EditConfigure, error) => {
       console.error('Error', error);
@@ -109,9 +113,11 @@ export class ConfigureEffects {
     {
       run: (action: ConfigureDelete, state: ConfigureState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restConfigureServicve.deleteConfigure(action.configureId).switchMap(res => [
-          new ConfigureDeleted() 
-      ])
+        return this.restConfigureServicve.deleteConfigure(action.configureId).pipe(
+          map( data => {
+            return new ConfigureDeleted();
+          }
+          ))
       },
       onError: (action: ConfigureDelete, error) => {
         console.error('Error', error);
