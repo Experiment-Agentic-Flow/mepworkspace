@@ -30,9 +30,8 @@ export class RestEstimateService {
   );
 }
 
-  deleteEstimate(estimateId: string): Observable<any> {
+  deleteEstimate(estimateId: string): Observable<boolean> {
     return this.httpClient.delete(this.env.estimateURI + '/estimate/' + estimateId).pipe(
-     
       catchError(this.handleError('deleteEstimate', null))
      );
   }
