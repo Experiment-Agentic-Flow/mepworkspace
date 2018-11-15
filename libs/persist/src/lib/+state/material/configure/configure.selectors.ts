@@ -39,6 +39,7 @@ const getSelectedId = createSelector(
   getConfigureState,
   (state: ConfigureState) => state.selectedId
 );
+
 const getSelectedConfigure = createSelector(
   getAllConfigure,
   getSelectedId,
