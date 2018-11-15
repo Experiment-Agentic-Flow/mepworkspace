@@ -123,8 +123,7 @@ describe('MaterialComponent', () => {
         { provide: RestSystemService, useValue: mockRestService },
         { provide: ConfigureFacade, useFactory: () => configureFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-      ]
-      ,
+      ],
       declarations: [
         MaterialComponent,
         SystemhostComponent,

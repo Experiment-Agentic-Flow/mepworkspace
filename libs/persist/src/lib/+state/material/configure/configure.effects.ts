@@ -66,8 +66,7 @@ export class ConfigureEffects {
     }
   );
   @Effect()
-  createConfigure$ = this.dataPersistence.fetch(
-    ConfigureActionTypes.CreateConfigure,
+  createConfigure$ = this.dataPersistence.pessimisticUpdate(ConfigureActionTypes.CreateConfigure,  
     {
       run: (action: CreateConfigure, state: ConfigureState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
@@ -87,9 +86,8 @@ export class ConfigureEffects {
     }
   );
 
-
   @Effect()
-  editConfigure$ = this.dataPersistence.fetch(ConfigureActionTypes.EditConfigure, {
+  editConfigure$ = this.dataPersistence.pessimisticUpdate(ConfigureActionTypes.EditConfigure, {
     run: (action: EditConfigure, state: ConfigureState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       // devote: addConfigure handles save and update

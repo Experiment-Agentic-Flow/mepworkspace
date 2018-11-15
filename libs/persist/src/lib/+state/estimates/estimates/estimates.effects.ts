@@ -30,7 +30,7 @@ import {
   EstimateEdited,
   EstimateSelectedError
 } from './estimates.actions';
-import { LoadConfigure } from '../../material/configure/configure.actions';
+ 
 
 
 @Injectable()
@@ -54,8 +54,7 @@ export class EstimatesEffects {
   );
 
   @Effect()
-  createEstimate$ = this.dataPersistence.fetch(
-    EstimatesActionTypes.CreateEstimate,
+  createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate,
     {
       run: (action: CreateEstimate, state: EstimatesState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
@@ -72,10 +71,8 @@ export class EstimatesEffects {
       }
     }
   );
-
-
   @Effect()
-  editEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EditEstimate, {
+  editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate, state: EstimatesState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       // devnote: https://medium.com/@amcdnl/dispatching-multiple-actions-from-ngrx-effects-c1447ceb6b22

@@ -18,9 +18,7 @@ describe('EstimatesComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevExtremeModule, StoreModule.forRoot({}),
-        StoreModule.forFeature('customer', estimatesReducer, {
-          initialState: configureInitialState
-        })],
+      ],
       declarations: [ EstimatesComponent, CreateComponent, NewestimateComponent ],
       providers: [ EstimatesFacade, Store,
 
