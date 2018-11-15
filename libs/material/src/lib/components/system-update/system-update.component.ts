@@ -1,5 +1,6 @@
+import { takeWhile } from 'rxjs/operators';
 
-import { Material } from '@hcworkspace/persist';
+import { Material, ConfigureFacade } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
@@ -27,8 +28,9 @@ export class SystemUpdateComponent implements OnInit {
   material: Material[];
   joint: Joint[];
   systemUsed = false;
+  alive: any;
   //configuredSystemCopy: Configure;
-  constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer) {
+  constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer, private configureFacade: ConfigureFacade) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isHovering = false;
@@ -74,12 +76,13 @@ export class SystemUpdateComponent implements OnInit {
   onCancel(e) {
     e.event.stopPropagation();
     this.isHovering = false;
-  //  this.configuredSystem = this.configuredSystemCopy;
+    //  original values were getting lost on successive edits
+    //  this.configuredSystem = this.configuredSystemCopy;
     this.cancelUpdate.emit(null);
   }
 
   addMaterial() {
-    this.configuredSystem.materialJointList.push({ materialId: null, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null, used: false });
+    this.configuredSystem.materialJointList.push({ materialId: 0, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null, used: false });
   }
 
   onMaterialSelected(material: Material, i) {

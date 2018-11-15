@@ -10,7 +10,8 @@ import { EstimatesState, estimatesQuery } from '@hcworkspace/persist';
 export class DrawingsFacade {
 
   loaded$ = this.store.select(drawingsQuery.getLoaded);
-  allDrawings$ = this.store.select(drawingsQuery.getAllDrawings);
+  public get allDrawings$() { return this.store.select(drawingsQuery.getAllDrawings) }
+
   selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings);
 
   constructor(private store: Store<{ drawings: DrawingsState, estimates: EstimatesState }>) { }

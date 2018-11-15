@@ -1,10 +1,15 @@
+import { RestSystemService } from './../../../material/services/rest-system.service';
+import { ConfigureFacade } from './../../material/configure/configure.facade';
+import { RestConfigureService } from '../../material/configureservices/rest-configure.service';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { map, switchMap } from 'rxjs/operators'
+import { map, switchMap, switchMapTo } from 'rxjs/operators'
 import { EstimatesState, Estimate } from './estimates.reducer';
+
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
+ 
 import {
   LoadEstimates,
   EstimatesLoaded,
@@ -22,8 +27,10 @@ import {
   EstimatesSaved,
   EditEstimate,
   EditEstimateError,
-  EstimateEdited
+  EstimateEdited,
+  EstimateSelectedError
 } from './estimates.actions';
+import { LoadConfigure } from '../../material/configure/configure.actions';
 
 
 @Injectable()
@@ -122,11 +129,14 @@ export class EstimatesEffects {
       return new SaveEstimatesError(error);
     }
   });
-
+  
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<EstimatesState>,
     private http: HttpClient,
-    private restestimateService: RestEstimateService
+    private restestimateService: RestEstimateService,
+    private restConfigureService: RestConfigureService,
+    private configureFacade: ConfigureFacade,
+    private restSystemService: RestSystemService
   ) {}
 }
