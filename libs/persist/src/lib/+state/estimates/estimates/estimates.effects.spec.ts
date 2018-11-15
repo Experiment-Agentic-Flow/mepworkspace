@@ -1,7 +1,7 @@
 import { RestEstimateService } from './../estimatesservices/rest-estimate.service';
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -12,16 +12,21 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { EstimatesEffects } from './estimates.effects';
-import { LoadEstimates, EstimatesLoaded } from './estimates.actions';
+import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EstimateSelected } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate } from '@hcworkspace/persist';
  
  
 describe('EstimatesEffects', () => {
   let actions: Observable<any>;
   let effects: EstimatesEffects;
+  let restEstimateServiceStub: RestEstimateService;
 
   beforeEach(() => {
+    restEstimateServiceStub = <any>{
+      createEstimate(estimate: Estimate) {}
+    }
+
     TestBed.configureTestingModule({
       imports: [
         NxModule.forRoot(),
@@ -30,7 +35,7 @@ describe('EstimatesEffects', () => {
         HttpClientTestingModule    
       ],
       providers: [
-        RestEstimateService,
+        { provide: RestEstimateService, useFactory: () => restEstimateServiceStub },
         EstimatesEffects,
         DataPersistence,
         provideMockActions(() => actions),
@@ -40,6 +45,25 @@ describe('EstimatesEffects', () => {
     });
 
     effects = TestBed.get(EstimatesEffects);
+  });
+
+  fdescribe('createEstimate$', () => {
+
+    it('should emit actions for estimate created with the payload of the created estimate and estimate selected with the id of the created estimate', () => {
+      const createdEstimateResponse = <any>{ id: 'estimate-id'};
+      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(of(createdEstimateResponse));
+     
+      // mock hot observable stream containing a single action (a) which is to be handled by the effect.
+      actions = hot('-a-|', { a: new CreateEstimate(<any>{ id: 'estimate-id'}) });
+      
+      const actionsEmitted = [];
+      effects.createEstimate$.subscribe(action => actionsEmitted.push(action)
+        , null
+        , () => {
+          expect(actionsEmitted[0]).toEqual(new EstimateCreated(createdEstimateResponse));
+          expect(actionsEmitted[1]).toEqual(new EstimateSelected(createdEstimateResponse.id));
+      });
+    });
   });
 
   //devnote: ignore til this is figured out
