@@ -1,6 +1,6 @@
 import { browser, by, element, $, $$ } from 'protractor';
 import { LoginPage } from '../pages/login.page';
-import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
+//import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../pages/drawings.page';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
 import { ViewEstimatesPage } from '../pages/view-estimates.page';

@@ -50,6 +50,7 @@
     "dateformat": "^3.0.3",
     "devextreme": "^18.1.5",
     "devextreme-angular": "^18.1.5",
+    "elementor": "^2.1.0",
     "font-awesome": "^4.7.0",
     "guid-typescript": "^1.0.9",
     "jquery": "^3.3.1",
