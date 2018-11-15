@@ -1,4 +1,5 @@
 import { ConfigureAction, ConfigureActionTypes } from './configure.actions';
+import { FlatConfigView } from '@hcworkspace/persist';
 
 /**
  * Interface for the 'Configure' data used in
@@ -33,14 +34,21 @@ export interface MaterialJoint {
 
 export interface ConfigureState {
   configurelist: Configure[]; // list of Configure; analogous to a sql normalized table
+  configureFlatlist: FlatConfigView[]; //list of flattened configure that ticksheet binds to
   selectedId?: string | number; // which Configure record has been selected
   loaded: boolean; // has the Configure list been loaded
+
+  selectedFlatId?: string | number; // which Configure record has been selected
+  loadedFlat: boolean; // has the Configure list been loaded
+
   error?: any; // last none error (if any)
 }
 
 export const configureInitialState: ConfigureState = {
   configurelist: [],
-  loaded: false
+  configureFlatlist: [],
+  loaded: false,
+  loadedFlat: false
 };
 
 export function configureReducer(
@@ -52,7 +60,16 @@ export function configureReducer(
       state = {
         ...state,
         configurelist: action.payload,
-        loaded: true
+        loaded: true,
+        loadedFlat: false
+      };
+      break;
+    }
+    case ConfigureActionTypes.ConfigureLoadedFlat: {
+      state = {
+        ...state,
+        configureFlatlist: action.payload,
+        loadedFlat: true
       };
       break;
     }
@@ -63,7 +80,8 @@ export function configureReducer(
         ...state,
         //configurelist: [...state.configurelist, action.payload],
         configurelist: oldConfigures,
-       loaded: true
+       loaded: true,
+       loadedFlat: false
       };
       break;
     }
@@ -79,7 +97,9 @@ export function configureReducer(
            
       state  = {
       ...state,
-      configurelist: configurelist
+      configurelist: configurelist,
+      loaded: true,
+      loadedFlat: false
       };
       break;
     }
@@ -90,7 +110,8 @@ export function configureReducer(
       state = {
         ...state,
         configurelist: oldConfigures,
-        loaded: true,
+        loaded: true, 
+        loadedFlat: false
       };
       break;
     }

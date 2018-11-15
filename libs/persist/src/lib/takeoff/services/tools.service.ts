@@ -13,7 +13,7 @@ import { PersistConfig } from '../../config/models/PersistConfig';
 })
 export class ToolsService {
 
-  constructor(@Inject(PersistConfigService)public env: PersistConfig,private httpClient: HttpClient) { }
+  constructor(@Inject(PersistConfigService)public env: PersistConfig, private httpClient: HttpClient) { }
 
   // not ideal, move to somewhere else (utils) or use a third party
   newGuid() {
@@ -72,7 +72,7 @@ export class ToolsService {
         : this.newGuid(),
       name: data.type === 'count' ? 'pointGroup' : 'connectedLine',
       isAddition: data.annotationGroupId ? true : false,
-      takeoffItem: { itemId: data.itemId, itemName: data.itemName, materialJointId: data.materialJointId },
+      takeoffItem: { itemId: data.itemId, itemName: data.itemName, materialJointId: data.materialJointId, configuredSystemId: data.systemId },
       style: style
     };
     return args;

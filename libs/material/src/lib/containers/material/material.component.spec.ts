@@ -1,33 +1,39 @@
-import { Configure, Estimate, ConfigureFacade, EstimatesFacade } from '@hcworkspace/persist';
-import { Joint } from './../../models/joint.model';
-import { Material } from './../../models/material.model';
-import { RestConfigureService } from '@hcworkspace/persist';
-import { RestSystemService } from './../../services/rest-system.service';
+import { Configure, ConfigureFacade, EstimatesFacade, PersistConfigService, } from '@hcworkspace/persist';
+import { Joint } from '@hcworkspace/persist';
+import { Material } from '@hcworkspace/persist';
+import { RestSystemService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent } from 'ng-mocks';
 import { MaterialComponent } from './material.component';
-import { of, BehaviorSubject, Observable } from 'rxjs';
-import { SystemMaterialView } from '../../models/systemmaterial.model';
-import { MaterialJointView } from '../../models/materialjoint.model';
+import { of } from 'rxjs';
+import { SystemMaterialView } from '@hcworkspace/persist';
+import { MaterialJointView } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { SystemhostlistComponent } from '../../components/systemhostlist/systemhostlist.component';
 import { SystemhostComponent } from '../../components/systemhost/systemhost.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
-import { By } from '@angular/platform-browser';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+
+// IMPORTANT DEV NOTE regarding testing of the ng-select component...
+// This component is NOT jasmine friendly.  To test any mep component with ng-select within it's DOM tree 
+// we've had to use the MockComponent found in the ng-mocks package.  We've on occasion witnessed the MockComponent
+// failing to generate a mock instance and complain of EOF and assorted syntax violations.  The remedy for this 
+// problem was to update to the latest version of ng-mocks.
+//
+// https://github.com/ike18t/ng-mocks
+// https://github.com/ng-select/ng-select
+//
+
 class RouterStub {
   navigate(params) { }
 }
-
- 
- 
 
 describe('MaterialComponent', () => {
   let subject: MaterialComponent;
   let fixture: ComponentFixture<MaterialComponent>;
   //const mockConfigService = jasmine.createSpyObj('ConfigureFacade', ['loadAll', 'createConfigure', 'deleteConfigure', 'editConfigure']);
  // const mockEstimatesFacade = new MockEstimateFacadeStub();
-  
+   const configuredSystems = new Array<Configure>();
   let configureFacadeStub: ConfigureFacade;
   let estimateFacadeStub: EstimatesFacade;
   beforeEach(async(() => {
@@ -80,7 +86,7 @@ describe('MaterialComponent', () => {
         'getJoints',
         'initJoints'
       ]);
-
+   
     const materials = new Array<Material>();
     const mat: Material = {
       materialId: 1,
@@ -108,9 +114,12 @@ describe('MaterialComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         DevExtremeModule,
-        RouterTestingModule
+        RouterTestingModule,
+        HttpClientTestingModule,
       ],
       providers: [
+        { provide: Router, useClass: RouterStub },
+        { provide: PersistConfigService, useValue: {} },
         { provide: RestSystemService, useValue: mockRestService },
         { provide: ConfigureFacade, useFactory: () => configureFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
@@ -139,6 +148,7 @@ describe('MaterialComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(MaterialComponent);
     subject = fixture.componentInstance;
+    subject.configuredSystems = configuredSystems;
     fixture.detectChanges();
   });
 

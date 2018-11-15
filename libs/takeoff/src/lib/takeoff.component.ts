@@ -1,17 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SettingsService } from './services/settings.service';
-import { TakeoffService } from './services/takeoff.service';
 import { DrawingService } from './services/drawings.service';
 import notify from 'devextreme/ui/notify';
-import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK } from '@hcworkspace/persist';
-import { AUDIT_DATA_TYPE } from './interfaces/canvasObjects';
+import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, AUDIT_DATA_TYPE, TakeoffService, TakeoffFacade, TakeoffModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-takeoff',
   templateUrl: './takeoff.component.html',
   styleUrls: ['./takeoff.component.css']
 })
-export class TakeoffComponent implements OnInit {
+export class TakeoffComponent implements OnInit, OnDestroy {
+
+  alive = true;
   activeCommand: CanvasCommand = null;
   activeToolId: string = null;
   activeModeId: string = null;
@@ -77,6 +78,7 @@ export class TakeoffComponent implements OnInit {
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffService: TakeoffService,
+    private takeoffFacade: TakeoffFacade,
     private drawingService: DrawingService
   ) {}
 
@@ -88,16 +90,7 @@ export class TakeoffComponent implements OnInit {
     this.drawings = this.drawingService.getMockDrawings();
 
 
-    // this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
-    //   this.activeDrawing.id
-    // );
-
-    this.takeoffService
-      .getAllTakeoffByDrawingId(this.drawings[0].id)
-      .subscribe(result => {
-        this.activeAnnotations = this.decodeTakeoffData(result);
-        this.activeDrawing = this.drawings[0];
-      });
+    this.loadTakeoffsForDrawing(this.drawings[0]);
 
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
@@ -105,9 +98,17 @@ export class TakeoffComponent implements OnInit {
     this.systems = this.settingsService.getDefaultSystems();
     this.scales = this.settingsService.getDefaultDrawingScales();
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
-    // this.svgObjects = this.takeoffService.getMockSVGObjects(
-    //   this.activeDrawing.id
-    // );
+  }
+
+  private loadTakeoffsForDrawing(drawing: any) {
+    this.takeoffFacade.loadAll(drawing.id);
+    this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
+      .subscribe(([isLoaded, allTakeoffData]) => {
+        if (isLoaded) {
+          this.activeAnnotations = this.decodeTakeoffData(allTakeoffData);
+          this.activeDrawing = drawing;
+        }
+      });
   }
 
   decodeTakeoffData(objects) {
@@ -146,16 +147,8 @@ export class TakeoffComponent implements OnInit {
   }
 
   onDrawingSelected(event: any) {
-
-
-    // this.activeAnnotations = this.takeoffService.getMockTakeoffByDrawingId(
-    //   this.activeDrawing.id
-    // );
-    this.takeoffService.getAllTakeoffByDrawingId(event.id)
-      .subscribe(result => {
-        this.activeAnnotations = this.decodeTakeoffData(result);
-        this.activeDrawing = event;
-    });
+    this.takeoffFacade.drawingSelected();
+    this.loadTakeoffsForDrawing(event);
 
     this.svgObjects = this.takeoffService.getMockSVGObjects(
       this.activeDrawing.id
@@ -168,26 +161,13 @@ export class TakeoffComponent implements OnInit {
     if (event && event.action !== null) {
       switch (event.action) {
         case 'save':
-          this.takeoffService
-            .saveTakeoff(
-              this.activeDrawing.id,
-              this.createTakeoffSaveObject(
-                this.activeDrawing.id,
-                event.data.objects
-              )
-            )
-            .subscribe(result => {
-              console.log(result);
-              notify('Object saved event.', 'success', 1000);
-              this.clearNotificationMessage();
-            });
-
+          this.takeoffFacade.saveTakeoff(this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects));
           break;
         case 'delete':
           notify('Object deleted event.', 'info', 1000);
           this.clearNotificationMessage();
           const deleteIds = event.data.objects.map(a => a.id);
-          //this.takeoffService.deleteAllTakeoffByIds(this.activeDrawing.id, deleteIds);
+          this.takeoffFacade.deleteAllTakeoffByIds(this.activeDrawing.id, deleteIds);
           break;
         default:
           console.log('Invalid data action');
@@ -195,10 +175,12 @@ export class TakeoffComponent implements OnInit {
     }
   }
 
-  createTakeoffSaveObject(drawingId, objects) {
+  createTakeoffSaveObject(drawingId, objects) : TakeoffModel {
+    const objectGroupId = objects[0].groupId;
     const rawShapes = this.extractRawShape(objects);
-    const objectToSave = {
+    const objectToSave : TakeoffModel = {
       groupId: drawingId,
+      itemId: objectGroupId,
       auditType: AUDIT_DATA_TYPE.takeoff,
       primaryPayload: btoa(JSON.stringify(rawShapes))
     };
@@ -438,5 +420,9 @@ export class TakeoffComponent implements OnInit {
     } else {
       this.hoverInfo = null;
     }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

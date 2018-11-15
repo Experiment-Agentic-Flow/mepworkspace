@@ -1,4 +1,4 @@
-import { NgModule, ModuleWithProviders } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffComponent } from './takeoff.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
@@ -17,9 +17,6 @@ import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
-import { TakeoffConfig } from './config/takeoffConfig';
-import { TakeoffService } from './services/takeoff.service';
-import { TakeoffConfigService } from './config/takeoff-config.service';
 import { HttpClientModule } from '@angular/common/http';
 import { Route } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
@@ -29,7 +26,7 @@ import { NotificationPanelComponent } from './components/notification-panel/noti
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
-import { takeoffReducer, TakeoffEffects, initialTakeoffState, TakeoffFacade } from '@hcworkspace/persist';
+import { takeoffReducer, TakeoffEffects, initialTakeoffState } from '@hcworkspace/persist';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
@@ -74,17 +71,5 @@ export const takeoffRoutes: Route[] = [
   ],
   providers: [SettingsService, MEPCanvasProvider]
 })
-export class TakeoffModule {
+export class TakeoffModule {}
 
-  public static forRoot(config: TakeoffConfig): ModuleWithProviders {
-    return {
-      ngModule: TakeoffModule,
-      providers: [
-        TakeoffService, {
-          provide: TakeoffConfigService,
-          useValue: config
-        }
-      ]
-    }
-  }
-}

@@ -1,4 +1,4 @@
-<form (submit)="onFormSubmit($event)" > 
+<form (submit)="onFormSubmit($event)">
     <div class="systemHostDiv">
         <div *ngIf="!systemSelected">
             <div class="row">
@@ -17,8 +17,8 @@
                         <dx-validator>
                             <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
                             <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
-                            message="This System in use.  Select a unique System.">
-                        </dxi-validation-rule>
+                                message="This System in use.  Select a unique System.">
+                            </dxi-validation-rule>
                         </dx-validator>
                     </dx-text-box>
                 </div>
@@ -36,7 +36,7 @@
         <div *ngIf="systemSelected" style="padding-top: 10px; padding-left: 60px">
             <div>
                 <div>
-                    <dx-button id="btnAddMateialNew" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
+                    <dx-button id="btnAddMaterialNew" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
                 </div>
                 <div *ngIf="systemSelected" style="padding-top: 10px">
                     <dx-button id="btnRemoveSystemNew" icon="assets/images/delete_icon.png" text="Remove this system"

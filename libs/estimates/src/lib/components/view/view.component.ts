@@ -1,9 +1,11 @@
+import { ConfigureFacade } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from  '@hcworkspace/persist';
 import { Subscription } from 'rxjs';
 import { Estimate } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
+ 
  
 @Component({
   selector: 'mep-view',
@@ -38,7 +40,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
 
-  constructor(private estimateService: EstimatesFacade, private router: Router) {
+  constructor(private estimateService: EstimatesFacade, private router: Router, private configureService: ConfigureFacade) {
   }
 
   buttonOptionsManageEstimate: any = {
@@ -72,6 +74,7 @@ export class ViewComponent implements OnInit, OnDestroy {
         //alert('Image for ' + this.selectedEstimate.name + ' was clicked and will route to takeoff');
         this.selectedIndex = index;
         this.estimateService.selectEstimate(this.selectedEstimate.id);
+        this.configureService.loadAll(this.selectedEstimate.id);
         this.router.navigate(['drawings']);
       }
     });

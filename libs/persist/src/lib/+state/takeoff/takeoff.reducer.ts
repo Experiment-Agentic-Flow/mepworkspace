@@ -9,10 +9,10 @@ import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity {}
+export interface TakeoffAnnotation {}
 
 export interface TakeoffState {
-  list: Entity[]; // list of Takeoff; analogous to a sql normalized table
+  list: TakeoffAnnotation[]; // list of Takeoff; analogous to a sql normalized table
   selectedId?: string | number; // which Takeoff record has been selected
   loaded: boolean; // has the Takeoff list been loaded
   error?: any; // last none error (if any)
@@ -36,6 +36,14 @@ export function takeoffReducer(
       };
       break;
     }
+    case TakeoffActionTypes.UnloadTakeoff: {
+      state = {
+        ...state,
+        list: [],
+        loaded: false
+      };
+      break;
+    }    
   }
   return state;
 }
