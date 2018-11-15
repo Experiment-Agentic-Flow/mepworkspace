@@ -15,7 +15,6 @@ export enum ConfigureActionTypes {
   ConfigureCreateError =  '[Configure] Configure Create Error',
   ConfigureCreated = '[Configure] Configure Created',
 
-
   EditConfigure = '[Configure] Configure Edit',
   EditConfigureError = '[Configure] Configure Edit Error',
   ConfigureEdited = '[Configure] Configure Edited',
