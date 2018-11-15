@@ -23,7 +23,7 @@ import {
   LoadConfigureFlat,
   ConfigureLoadedFlat
 } from './configure.actions';
-import { map } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
@@ -71,11 +71,12 @@ export class ConfigureEffects {
       run: (action: CreateConfigure, state: ConfigureState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restConfigureServicve.addConfigure(action.payload).pipe( 
-          map(data => {
-            return new ConfigureCreated(data) ;
-          }
-                          
-          ));
+          switchMap(data => 
+            [
+              new ConfigureCreated(data),
+              //devnote: ticksheet needs the newly created system
+              new LoadConfigureFlat(action.payload.estimateid)
+          ]));
       },
 
       onError: (action: CreateConfigure, error) => {
