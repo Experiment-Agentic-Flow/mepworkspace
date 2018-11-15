@@ -47,9 +47,9 @@ describe('Estimates Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = estimatesReducer(initialState, action);
+      const result = estimatesReducer(initialStateEst, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toBe(initialStateEst);
     });
   });
 });

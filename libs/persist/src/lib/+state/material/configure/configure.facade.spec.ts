@@ -30,8 +30,14 @@ describe('ConfigureFacade', () => {
 
   beforeEach(() => {
     createConfigure = (id: string, systemName = ''): Configure => ({
-      id,
-      systemName: name || `name-${id}`
+      id: '123',
+      systemName: 'cookies',
+      systemColor: 'black',
+      materialJointList: null,
+      createdDate: null,
+      modifiedDate: null,
+      estimateid: '123',
+      update: false
     });
   });
 
@@ -39,9 +45,7 @@ describe('ConfigureFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('configure', configureReducer, {
-            configureInitialState
-          }),
+          StoreModule.forFeature('configure', configureReducer, { initialState: configureInitialState }),
           EffectsModule.forFeature([ConfigureEffects])
         ],
         providers: [ConfigureFacade]
@@ -74,7 +78,7 @@ describe('ConfigureFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        facade.loadAll();
+        facade.loadAll('123');
 
         list = await readFirst(facade.allConfigure$);
         isLoaded = await readFirst(facade.loaded$);

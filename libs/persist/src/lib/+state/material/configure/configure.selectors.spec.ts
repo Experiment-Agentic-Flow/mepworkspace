@@ -9,8 +9,14 @@ describe('Configure Selectors', () => {
 
   beforeEach(() => {
     const createConfigure = (id: string, name = ''): Configure => ({
-      id,
-      name: name || `name-${id}`
+      id: '123',
+      systemName: 'cookies',
+      systemColor: 'black',
+      materialJointList: null,
+      createdDate: null,
+      modifiedDate: null,
+      estimateid: '123',
+      update: false
     });
     storeState = {
       configure: {
