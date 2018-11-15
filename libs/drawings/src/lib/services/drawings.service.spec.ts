@@ -2,8 +2,8 @@ import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
 import { DrawingsService } from './drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { take, tap, count, expand, last, delay } from 'rxjs/operators';
-import { EstimatesFacade } from '@hcworkspace/estimates';
+import {  count } from 'rxjs/operators';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/authenticate';
 
