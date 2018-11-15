@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
-import { TakeoffState } from './takeoff.reducer';
+import { TakeoffState, TakeoffAnnotation } from './takeoff.reducer';
 import {
   LoadTakeoff,
   TakeoffLoaded,

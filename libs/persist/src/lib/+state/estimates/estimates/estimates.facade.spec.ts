@@ -10,20 +10,16 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-// <<<<<<< HEAD:libs/estimates/src/lib/+state/estimates.facade.spec.ts
-// import { EstimatesConfigService } from '../config/services/estimates-config.service';
-// =======
-// import { EstimatesConfigService } from '../../../config/services/estimates-config.service';
-// >>>>>>> master:libs/persist/src/lib/+state/estimates/estimates/estimates.facade.spec.ts
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, EstimatesLoaded } from './estimates.actions';
 
 import {
   EstimatesState,
   Estimate,
-  initialStateEstimate,
+  initialStateEst,
   estimatesReducer
 } from './estimates.reducer';
+import { PersistConfigService } from '../../../config/services/persist-config.service';
 
 
 interface TestSchema {
@@ -34,22 +30,7 @@ describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
   let store: Store<TestSchema>;
   let createEstimates;
-
-  // beforeEach(() => {
-  //   createEstimates = (id: string, name: string, createdDate = null, modifiedDate = null, isDeleted = false, systemofM = '', pId: string, eId: string, eName = '', dueDate = null, deletedDate = null): Estimate => ({
-  //     id: id,
-  //     name: name,
-  //     projectId: pId,
-  //     estimateid: eId,
-  //     createdDate: createdDate,
-  //     modifiedDate: modifiedDate,
-  //     isDeleted: isDeleted,
-  //     systemOfMeasurement: systemofM,
-  //     estimatorName: eName,
-  //     dueDate: dueDate,
-  //     deletedDate: deletedDate
-  //   })
-  // });
+  
   let storeState;
   const ERROR_MSG = 'No Error Available';
   beforeEach(() => {
@@ -86,13 +67,13 @@ describe('EstimatesFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [HttpClientTestingModule,
-          StoreModule.forFeature('estimates', estimatesReducer, {
-            initialStateEstimate
+          StoreModule.forFeature('estimates', estimatesReducer, { initialState: 
+            initialStateEst
           }),
           EffectsModule.forFeature([EstimatesEffects])
         ],
         providers: [EstimatesFacade, Store, RestEstimateService,
-          { provide: EstimatesConfigService,
+          { provide: PersistConfigService,
             useValue: {}}]
       })
       class CustomFeatureModule {}
