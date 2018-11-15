@@ -8,26 +8,27 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../+state/drawings.reducer';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
 
-
 @Component({
   selector: 'mep-drawing',
   templateUrl: './drawing.component.html',
   styleUrls: ['./drawing.component.scss']
 })
 export class DrawingComponent implements OnInit {
-  uploadUrl: string;
-  headers$: Observable<{ Authorization: string }>;
-  drawings$: Observable<Drawing[]>;
-  systemsButtonDisabled$: Observable<boolean>;
+  
+  get headers$(): Observable<{ Authorization: string }> { 
+    return this.store.select(state => state.auth.accessToken)
+                      .pipe(map(token => ({ Authorization: `Bearer ${token}` })));
+  }
+  get drawings$(): Observable<Drawing[]> { 
+    return this.drawingsFacade.allDrawings$; 
+  }
+  get canSelectSystems$(): Observable<boolean> { 
+    return this.drawingsFacade.allDrawings$.pipe(map(x => x && x.length > 0)); 
+  }
+  get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload`}
 
-  constructor(config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
-    this.uploadUrl = `${config.drawingsURI}/conversion/convert/upload`;
-    this.drawings$ = drawingsFacade.allDrawings$;
-    this.systemsButtonDisabled$ = drawingsFacade.allDrawings$.pipe(map(x => x.length === 0));
+  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
     
-    this.headers$ = store.select(state => state.auth.accessToken).pipe(
-      map(token => ({ Authorization: `Bearer ${token}` }))
-    );
   }
 
   fileUploadComplete(event: FileUploadedEvent<{ drawingId: string }>) {
