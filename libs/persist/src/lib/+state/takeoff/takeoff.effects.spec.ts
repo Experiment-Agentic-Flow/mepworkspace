@@ -1,6 +1,6 @@
 import { TestBed, async } from '@angular/core/testing';
 
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -12,10 +12,16 @@ import { hot } from '@nrwl/nx/testing';
 
 import { TakeoffEffects } from './takeoff.effects';
 import { LoadTakeoff, TakeoffLoaded } from './takeoff.actions';
+import { PersistConfigService } from '../../config/services/persist-config.service';
+import { TakeoffAnnotation } from './takeoff.reducer';
+import { TakeoffService } from '../../takeoff/services/takeoff.service';
 
 describe('TakeoffEffects', () => {
   let actions: Observable<any>;
   let effects: TakeoffEffects;
+
+  const mockTakeoffService = jasmine.createSpyObj('TakeoffService',['getAllTakeoffByDrawingId'] );
+  mockTakeoffService.getAllTakeoffByDrawingId.and.returnValue(of(new Array<TakeoffAnnotation>()) );
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -27,6 +33,8 @@ describe('TakeoffEffects', () => {
       providers: [
         TakeoffEffects,
         DataPersistence,
+        {provide: PersistConfigService, useValue: {}},
+        {provide: TakeoffService, useValue: mockTakeoffService },
         provideMockActions(() => actions)
       ]
     });
@@ -36,7 +44,7 @@ describe('TakeoffEffects', () => {
 
   describe('loadTakeoff$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadTakeoff() });
+      actions = hot('-a-|', { a: new LoadTakeoff('abc') });
       expect(effects.loadTakeoff$).toBeObservable(
         hot('-a-|', { a: new TakeoffLoaded([]) })
       );
