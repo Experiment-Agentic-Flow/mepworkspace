@@ -135,7 +135,9 @@
   flex-direction: column;
   border: 1px dashed $gray_6;
   border-radius: 3px;
+  border-color: $gray_2;
   padding: 20px;
+  background-color: $gray_half;
 
   .dx-fileuploader-button {
       order: 1;
