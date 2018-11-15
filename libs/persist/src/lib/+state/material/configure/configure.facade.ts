@@ -11,9 +11,9 @@ import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure, LoadCon
 export class ConfigureFacade {
   loaded$ = this.store.select(configureQuery.getLoaded);
   allConfigure$ = this.store.select(configureQuery.getAllConfigure);
+  selectedConfigure$ = this.store.select(configureQuery.getSelectedConfigure);
   loadedFlat$ = this.store.select(configureQuery.getLoadedFlat);
   allConfigureFlat$ = this.store.select(configureQuery.getAllConfigureFlat);
-  selectedConfigure$ = this.store.select(configureQuery.getSelectedConfigure);
   configureCount$ = this.store.select(configureQuery.getConfigureCount);
   constructor(private store: Store<{ configure: ConfigureState }>, private restSystemService: RestSystemService) { }
 

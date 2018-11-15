@@ -1,12 +1,10 @@
-import { EstimatesConfigService } from './../../config/services/estimates-config.service';
 
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
-
 import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditComponent } from './edit.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-
+import { PersistConfigService } from '@hcworkspace/persist';
 describe('EditComponent', () => {
   let component: EditComponent;
   let fixture: ComponentFixture<EditComponent>;
@@ -15,9 +13,8 @@ describe('EditComponent', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, DevExtremeModule, StoreModule,  StoreModule.forRoot({})],
       declarations: [ EditComponent ],
-      providers: [ Store,
-        { provide: EstimatesConfigService,
-          useValue: {}}]
+      providers: [ Store, { provide: PersistConfigService, useValue: {}}
+      ]
     })
     .compileComponents();
   }));
