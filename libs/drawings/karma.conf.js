@@ -9,11 +9,7 @@ module.exports = function(config) {
   config.set({
     ...baseConfig,
     autoWatch: true,
-<<<<<<< HEAD
-    singleRun: false,
-=======
     singleRun: true,
->>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../coverage/libs/drawings')

@@ -1,9 +1,4 @@
 import { browser, by, element, $, $$ } from 'protractor';
-import { LoginPage } from '../pages/logIn.page';
-import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
-import { CreateEstimatePage } from '../pages/create-estimate.page';
-import { CreateViewDeleteEstimatesHelperUtil} from './create-view-delete-estimates-helper.util';
-import { ViewEstimatesPage } from '../pages/view-estimates.page';
 import { protractor } from 'protractor/built/ptor';
 
 export class BrowserWaitHelperUtil {
@@ -25,6 +20,16 @@ export class BrowserWaitHelperUtil {
 
     browserWaitUntilDataGridChanges(elementName, timeout): any {
         const until = protractor.ExpectedConditions;
+    }
+
+    browserWaitUntilUrlIs(url,timeout):any{
+        const until = protractor.ExpectedConditions;
+        browser.wait(until.urlIs(url),timeout)
+    }
+
+    browserWaitUntilUrlIsAfterLogin(url,timeout):any{
+        const until = protractor.ExpectedConditions;
+        browser.driver.wait(until.urlIs(url),timeout)
     }
 
 };

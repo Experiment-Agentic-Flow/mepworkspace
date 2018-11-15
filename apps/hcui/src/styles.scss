@@ -4,9 +4,6 @@
 
 
 html, body {
-<<<<<<< HEAD
-  background-color: #F3F3F7;
-=======
   color: $trimble_gray;
   background-color: $honey_bg;
   font-family: $primary-font;
@@ -51,7 +48,6 @@ input{
   color: $trimble_gray;
   border-radius: 2px;
   height: 40px;
->>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
 }
 
 .dx-widget input, .dx-widget textarea{
@@ -94,9 +90,6 @@ input{
 
 .dx-overlay-wrapper {
   z-index:10011!important;
-<<<<<<< HEAD
-}
-=======
 }
 
 .dx-texteditor.dx-state-focused {
@@ -379,4 +372,3 @@ input{
   color:#197CB6;
   border-radius: 0;
 }
->>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c

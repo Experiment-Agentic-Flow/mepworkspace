@@ -24,25 +24,19 @@ describe('Sort Name column', ()=>{
 
     beforeEach(()=>{
         navigationHelperUtil.navigateToDrawingsPageFromViewEstimatesPage('Upload Multiple Files');
-        browser.sleep(1000);
     });
 
     afterEach(() => {
         navigationHelperUtil.navigateToEstimatePage();        
         createViewDeleteEstimatesHelperUtil.deleteEstimate('Upload Multiple Files');
-        browser.sleep(1000);
-        navigationHelperUtil.navigateToEstimatePage();
     });
 
     it('in ascending order and ensure that files are displayed in ascending order in drawing list', async ()=> {
         drawingsPage.uploadMultipleFiles('E1.1 - Trimble WCO.pdf','E2.1 - Trimble WCO.pdf');
 
         drawingsPage.displayColumnsInAscendingOrder();
-        await browser.sleep(500);
         expect(drawingsPage.sortingUpArrow.isDisplayed()); 
 
-        await browser.sleep(2000); 
-                   
         const gridText: string[][] = await drawingsPage.getCellValues();
 
         expect(gridText[0][1]).toBe('E1.1 - Trimble WCO.pdf');  
@@ -53,11 +47,8 @@ describe('Sort Name column', ()=>{
         drawingsPage.uploadMultipleFiles('E1.1 - Trimble WCO.pdf','E2.1 - Trimble WCO.pdf');
 
         drawingsPage.displayColumnsInDescendingOrder();
-        await browser.sleep(500);
         expect(drawingsPage.sortingDownArrow.isDisplayed());
-
-        await browser.sleep(2000); 
-                   
+                
         const gridText: string[][] = await drawingsPage.getCellValues();
         
         expect(gridText[0][1]).toBe('E2.1 - Trimble WCO.pdf');  

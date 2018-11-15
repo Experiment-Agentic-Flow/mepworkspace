@@ -20,32 +20,26 @@ describe('Upload multiple files and', ()=>{
 
     /*beforeAll(()=>{
         navigationHelperUtil.navigateToEstimatePageAfterLogIn();
-        navigationHelperUtil.navigateToDrawingsPageFromViewEstimatesPage('Upload Single File');
     })*/
 
     beforeEach(()=>{
         navigationHelperUtil.navigateToDrawingsPageFromViewEstimatesPage('Upload Multiple Files');
-        browser.sleep(1000);
     });
 
     afterEach(() => {
         navigationHelperUtil.navigateToEstimatePage();        
         createViewDeleteEstimatesHelperUtil.deleteEstimate('Upload Multiple Files');
-        browser.sleep(1000);
-        navigationHelperUtil.navigateToEstimatePage();
     });
 
     it('ensure that uploaded file details are correct', async ()=> {
         drawingsPage.uploadMultipleFiles('E1.1 - Trimble WCO.pdf','E1.1-rev1 - Trimble WCO.pdf');
-        await browser.sleep(2000);          
-        const fileDetails = await drawingsPage.getFileDetails();
-        expect(fileDetails.replace(/\n/g,' ')).toMatch('E1.1 - Trimble WCO.pdf 410 kb Uploaded E1.1-rev1 - Trimble WCO.pdf 400 kb Uploaded'); 
+        const fileDetails = await drawingsPage.getFileDetails(0);
+        expect(fileDetails.replace(/\n/g,' ')).toMatch('E1.1 - Trimble WCO.pdf 410 kb Uploaded'); 
     })
 
     it('ensure that drawing list is refreshed and number of rows displayed and uploaded files details are correct', async () => {
-        drawingsPage.uploadMultipleFiles('E1.1 - Trimble WCO.pdf','E1.1-rev1 - Trimble WCO.pdf');         
-        await browser.sleep(2000); 
-
+        drawingsPage.uploadMultipleFiles('E1.1 - Trimble WCO.pdf','E1.1-rev1 - Trimble WCO.pdf');
+        browser.sleep(5000);
         const gridText: string[][] = await drawingsPage.getCellValues();
         expect(gridText.length).toBe(2);
         expect(gridText[0][1]).toBe('E1.1 - Trimble WCO.pdf');                
@@ -53,6 +47,4 @@ describe('Upload multiple files and', ()=>{
         expect(gridText[1][1]).toBe('E1.1-rev1 - Trimble WCO.pdf');
         expect(gridText[1][4]).toEqual(await drawingsPage.getCurrentDate());
     }) 
-
-
 })

@@ -15,39 +15,37 @@ const originalTimeout = jasmine.DEFAULT_TIMEOUT_INTERVAL;
 
 describe('Upload single file and', ()=>{
     const pathToDrawings = '../../../../test-data/pdf-drawings/'
-    const navigationHelperUtil = new NavigationHelperUtil();
     const createViewDeleteEstimatesHelperUtil = new CreateViewDeleteEstimatesHelperUtil();
-    const drawingsPage = new DrawingsPage();
+    const drawingsPage = new DrawingsPage();     
 
-    beforeAll(()=>{        
-        navigationHelperUtil.navigateToEstimatePageAfterLogIn()
+    beforeAll(()=>{      
+        const navigationHelperUtil = new NavigationHelperUtil();
+        navigationHelperUtil.navigateToEstimatePageAfterLogIn();
     })
 
     beforeEach(()=>{
+        const navigationHelperUtil = new NavigationHelperUtil();
         navigationHelperUtil.navigateToDrawingsPageFromViewEstimatesPage('Upload Single File');
-        browser.sleep(1000);
     });
 
     afterEach(() => {
+        const navigationHelperUtil = new NavigationHelperUtil();
         navigationHelperUtil.navigateToEstimatePage();        
         createViewDeleteEstimatesHelperUtil.deleteEstimate('Upload Single File');
-        browser.sleep(1000);
-        navigationHelperUtil.navigateToEstimatePage();
     });
 
     it('ensure that uploaded file details are correct', async ()=> {
         drawingsPage.uploadSingleFile('E1.1-rev1 - Trimble WCO.pdf');          
-        await browser.sleep(1000); 
-        const fileDetails = await drawingsPage.getFileDetails();  
+        const fileDetails = await drawingsPage.getFileDetails(0);  
         expect(fileDetails.replace(/\n/g,' ')).toMatch('E1.1-rev1 - Trimble WCO.pdf 400 kb Uploaded');  
     });
 
     it('ensure that drawing list is refreshed and uploaded file details and number of rows displayed are correct', async ()=> {
         drawingsPage.uploadSingleFile('E1.1-rev1 - Trimble WCO.pdf');
-        await browser.sleep(1000);          
+        browser.sleep(5000);
         const gridText: string[][] = await drawingsPage.getCellValues();
         expect(gridText.length).toBe(1);
         expect(gridText[0][1]).toBe('E1.1-rev1 - Trimble WCO.pdf');               
-        expect(gridText[0][4]).toEqual(await drawingsPage.getCurrentDate());          
-    }); 
+        expect(gridText[0][4]).toEqual(await drawingsPage.getCurrentDate()); 
+    });
 })

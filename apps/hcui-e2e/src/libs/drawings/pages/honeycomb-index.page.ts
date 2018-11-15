@@ -1,31 +1,20 @@
 import{browser, by} from 'protractor';
+import { CreateEstimatePage } from '../pages/create-estimate.page';
+import { ViewEstimatesPage } from '../pages/view-estimates.page';
+import { BrowserWaitHelperUtil} from '../utils/browser-wait-helper.util';
 
 export class HoneycombIndexPage{
     drawingsLink = browser.element(by.cssContainingText("span.dx-menu-item-text","Drawing")); 
     menuBar = browser.element(by.className('dx-menu-horizontal'));    
-<<<<<<< HEAD
-    estimateLink = browser.element(by.cssContainingText("span.dx-menu-item-text","Estimate")); 
-    createEstimateButton = browser.element(by.cssContainingText("span.dx-button-text","Create your first estimate")); 
-    viewExistingEstimatesButton = browser.element(by.cssContainingText("span.dx-button-text",'View Existing Estimates'));
-=======
->>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
+    estimateLink = browser.element(by.css('a[href="/estimates"]'));
 
     clickDrawingsLink(): any {
         this.drawingsLink.click();
     }
-<<<<<<< HEAD
 
     clickEstimateLink() : any {
-        this.estimateLink.click();  
+        this.estimateLink.click(); 
+        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
+        browserWaitHelperUtil.browserWaitUntilUrlIs("http://localhost:4200/estimates",100000);
     }
-
-    clickCreateEstimateButton() : any {
-        this.createEstimateButton.click();
-    }
-
-    clickViewExistingEstimatesButton() : any {
-        this.viewExistingEstimatesButton.click();
-    }
-=======
->>>>>>> 4533cff11710f53d30685de997f9af61c8a9a70c
 }
