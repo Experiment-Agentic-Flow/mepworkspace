@@ -39,7 +39,7 @@ describe('Upload multiple files and', ()=>{
 
     it('ensure that drawing list is refreshed and number of rows displayed and uploaded files details are correct', async () => {
         drawingsPage.uploadMultipleFiles('E1.1 - Trimble WCO.pdf','E1.1-rev1 - Trimble WCO.pdf');
-        browser.sleep(5000);
+        await browser.sleep(20000);
         const gridText: string[][] = await drawingsPage.getCellValues();
         expect(gridText.length).toBe(2);
         expect(gridText[0][1]).toBe('E1.1 - Trimble WCO.pdf');                
