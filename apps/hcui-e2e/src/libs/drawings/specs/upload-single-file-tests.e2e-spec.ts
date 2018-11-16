@@ -35,7 +35,7 @@ describe('Upload single file and', ()=>{
     });
 
     it('ensure that uploaded file details are correct', async ()=> {
-        drawingsPage.uploadSingleFile('E1.1-rev1 - Trimble WCO.pdf');          
+        drawingsPage.uploadSingleFile('E1.1-rev1 - Trimble WCO.pdf');  
         const fileDetails = await drawingsPage.getFileDetails(0);  
         expect(fileDetails.replace(/\n/g,' ')).toMatch('E1.1-rev1 - Trimble WCO.pdf 400 kb Uploaded');  
     });
