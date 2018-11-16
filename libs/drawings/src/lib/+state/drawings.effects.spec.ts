@@ -43,7 +43,9 @@ describe('DrawingsEffects', () => {
 
     it('should return a drawing loaded action with a payload of drawings for the specified id', () => {
       const drawingResponse = ['A', 'B'];
-      spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of(drawingResponse));
+      spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.callFake((estimateId)  => {
+        if(estimateId === 'estimate-id') return of(drawingResponse) 
+      });
       
       actions = hot('-a-|', { a: new LoadDrawings('estimate-id') });
       

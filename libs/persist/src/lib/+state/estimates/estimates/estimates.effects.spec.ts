@@ -51,9 +51,12 @@ describe('EstimatesEffects', () => {
 
     it('should emit actions for estimate created with the payload of the created estimate and estimate selected with the id of the created estimate', () => {
       const createdEstimateResponse = <any>{ id: 'estimate-id'};
-      spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(of(createdEstimateResponse));
+      spyOn(restEstimateServiceStub, 'createEstimate').and.callFake((estimate)  => {
+        //ensure call being made with expected params.
+        if(estimate.id ===  'estimate-id') return of(createdEstimateResponse);
+      });
      
-      // mock hot observable stream containing a single action (a) which is to be handled by the effect.
+      //mock hot observable stream containing a single action (a) which is to be handled by the effect.
       actions = hot('-a-|', { a: new CreateEstimate(<any>{ id: 'estimate-id'}) });
       
       const actionsEmitted = [];
