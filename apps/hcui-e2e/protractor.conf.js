@@ -5,28 +5,32 @@ const { SpecReporter } = require('jasmine-spec-reporter');
 var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 
 exports.config = {
-  allScriptsTimeout: 11000,
+  allScriptsTimeout: 30000,
   specs: [
-    './src/**/drawing-link.e2e-spec.ts',
-    './src/**/drawing-list.e2e-spec.ts',
-    './src/**/upload-files.e2e-spec.ts'
+    //'./src/**/*.e2e-spec.ts'
+    //'./src/**/drawing-link.e2e-spec.ts',
+    //'./src/**/drawing-list.e2e-spec.ts',
+    './src/**/upload-single-file-tests.e2e-spec.ts',     
+    './src/**/upload-multiple-files-tests.e2e-spec.ts', 
+    //'./src/**/sorting-name-column.e2e-sepc.ts'
   ],
-  restartBrowserBetweenTests: true,
+  //restartBrowserBetweenTests: true,
   capabilities: {
     'browserName': 'chrome',
      chromeOptions: {
       args: [
-          '--no-sandbox',
-          '--start-maximized'
+          //'--no-sandbox',
+          //'--start-maximized',
+          //'--disable-gpu'
       ]
     },
   },
   directConnect: true,
-  baseUrl: 'http://localhost:4200/',
+  baseUrl: 'http://localhost:4200',
   framework: 'jasmine',
   jasmineNodeOpts: {
     showColors: true,
-    defaultTimeoutInterval: 30000,
+    defaultTimeoutInterval: 200000,
     print: function() {}
   },
   onPrepare() {

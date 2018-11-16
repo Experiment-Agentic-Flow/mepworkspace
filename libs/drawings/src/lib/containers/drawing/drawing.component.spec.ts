@@ -30,7 +30,7 @@ describe('DrawingComponent', () => {
     storeStub = <any>{ select() { return of(); }, dispatch() {} };
 
     drawingFacadeStub = <any> {
-      allDrawings$: of([]),
+      get allDrawings$() { return of([]);},
       loadAll() { },
       convertDrawing() {}
     };
@@ -55,6 +55,20 @@ describe('DrawingComponent', () => {
     expect(subject).toBeTruthy();
   });
 
+  // describe('systemsButtonDisabled$', () => {
+  //   it('should emit false when there are no drawing and true when there are drawings', ()=>{
+
+  //     const loadAllSpy = spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of());
+      
+  //     const testfixture = TestBed.createComponent(DrawingComponent);
+  //     subject = testfixture.componentInstance;
+  //     testfixture.detectChanges();
+      
+  //     expect(loadAllSpy).toHaveBeenCalled();
+
+  //   });
+  // });
+
   describe('constructor', () => {
     it('should assign upload url from settings.', () => {
       expect(subject.uploadUrl).toBe('www.test.com/conversion/convert/upload');
@@ -77,6 +91,10 @@ describe('DrawingComponent', () => {
   
     it('should assign the drawings observable.', () => {
       expect(subject.drawings$).toBeTruthy();
+    });
+
+    it('should assign the systemButtonDisabled observable.', () => {
+      expect(subject.systemsButtonDisabled$).toBeTruthy();
     });
   });
   
@@ -103,6 +121,34 @@ describe('DrawingComponent', () => {
       fixture.detectChanges();
 
       expect(listComponentStub.drawings).toEqual(<any>['A']);
+    });
+
+    it('should disable the select systems buttons when there are no drawings', () => {
+      //spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([]));
+      //const testfixture = TestBed.createComponent(DrawingComponent);
+      const selectSystemsLink: HTMLElement = fixture.nativeElement.querySelector('a')
+      fixture.detectChanges();
+      
+      console.log(selectSystemsLink.className);
+      expect(selectSystemsLink.classList).toContain('disabled');
+
+    });
+
+    it('should enable the select systems buttons when there are drawings present', () => {
+
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.callFake(() => {
+        console.log("fake prop called :");
+        return of([]);
+      }); 
+      console.log("creating component locally");
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      
+      const selectSystemsLink: HTMLElement = testfixture.nativeElement.querySelector('a')
+      
+      fixture.detectChanges();
+
+      console.log(selectSystemsLink.className);
+      expect(selectSystemsLink.classList).not.toContain('disabled');
     });
   });
 
