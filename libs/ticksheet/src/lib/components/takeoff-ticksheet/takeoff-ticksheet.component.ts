@@ -132,12 +132,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     //     }
     //   });
 
-    if (this.activeDrawing && this.activeDrawing.id) {
-      this.tickSheetService.getAuditTrailByDrawingId(this.activeDrawing.id)
-        .subscribe(result => {
-          this.auditTrail = this.decodeAuditTrail(result);
-        });
-    }
+    // if (this.activeDrawing && this.activeDrawing.id) {
+    //   this.tickSheetService.getAuditTrailByDrawingId(this.activeDrawing.id)
+    //     .subscribe(result => {
+    //       this.auditTrail = this.decodeAuditTrail(result);
+    //     });
+    // }
   }
 
   @HostListener('document:click', ['$event'])
@@ -246,13 +246,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   saveRecord(newRecord) {
     if (newRecord.id) {
-      const updateItem = this.auditTrail.find(
+      const updateItem = this.activeAuditTrail.find(
         this.findIndexToUpdate,
         newRecord.id
       );
 
-      const index = this.auditTrail.indexOf(updateItem);
-      if (index > 0) this.auditTrail[index] = newRecord;
+      const index = this.activeAuditTrail.indexOf(updateItem);
+      if (index > 0) this.activeAuditTrail[index] = newRecord;
 
       // this.tickSheetService.saveAuditTrail(this.createAuditSaveObject(this.activeDrawing.id, newRecord)).subscribe(result => {
       //   console.log(result);

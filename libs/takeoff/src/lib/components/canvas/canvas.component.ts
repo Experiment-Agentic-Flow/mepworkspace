@@ -62,9 +62,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
     this.MEPCanvas.init(options);
 
-    if (this.activeDrawing) {
-      this.processDrawingChange(this.activeDrawing);
-    }
+    // if (this.activeDrawing) {
+    //   this.processDrawingChange(this.activeDrawing);
+    // }
 
     if (this.activeAnnotations) {
       this.processAnnotationsChange(this.activeAnnotations);
@@ -186,18 +186,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   processAnnotationsChange(annotations) {
     this.MEPCanvas.clearAnnotations();
-    if (annotations && annotations.objects && annotations.objects.length > 0) {
-      this.MEPCanvas.loadAnnotations(annotations, false, null);
-    }
+  //  if (annotations && annotations.objects && annotations.objects.length > 0) {
+      this.MEPCanvas.loadAnnotations(annotations, this.activeDrawing, null);
+   // }
   }
 
   processDrawingChange(drawing) {
-    this.MEPCanvas.setActiveRevisionId(drawing.id);
-    this.MEPCanvas.setActiveRevisionName(drawing.name);
-    this.MEPCanvas.setBackgroundImage(drawing.src);
-    if (drawing.scale) {
-      this.MEPCanvas.setDrawingScale(drawing.scale);
-    }
+    // this.MEPCanvas.setActiveRevisionId(drawing.id);
+    // this.MEPCanvas.setActiveRevisionName(drawing.name);
+    // this.MEPCanvas.setBackgroundImage(drawing.src);
+    // if (drawing.scale) {
+    //   this.MEPCanvas.setDrawingScale(drawing.scale);
+    // }
   }
 
   processStateChange(change) {
