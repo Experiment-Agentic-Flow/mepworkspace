@@ -18,11 +18,13 @@ export class DrawingComponent implements OnInit {
   uploadUrl: string;
   headers$: Observable<{ Authorization: string }>;
   drawings$: Observable<Drawing[]>;
+  systemsButtonDisabled$: Observable<boolean>;
 
   constructor(config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
     this.uploadUrl = `${config.drawingsURI}/conversion/convert/upload`;
     this.drawings$ = drawingsFacade.allDrawings$;
-
+    this.systemsButtonDisabled$ = drawingsFacade.allDrawings$.pipe(map(x => x.length === 0));
+    
     this.headers$ = store.select(state => state.auth.accessToken).pipe(
       map(token => ({ Authorization: `Bearer ${token}` }))
     );
