@@ -16,6 +16,19 @@ export class DrawingsPage{
     sortingUpArrow = browser.element(by.className('dx-sort dx-sort-up'));
     editIconLink = browser.element(by.className('dx-link dx-link-edit dx-icon-edit'));
     saveButtonOnEditPopUp = browser.element(by.className('dx-button-text'));
+    nextSelectSystemsLinkClass = browser.element(by.xpath('/html/body/div/mep-root/div[2]/mep-drawing/div/div/div/div/div/div[4]/div'));
+    nextSelectSystemsLink = browser.element(by.xpath('/html/body/div/mep-root/div[2]/mep-drawing/div/div/div/div/div/div[4]/div/a'));
+
+    getClass() : any {
+        return this.nextSelectSystemsLink.getAttribute('class');
+    }
+
+    getNextSelectSystemsButton() : any {
+        const button = this.nextSelectSystemsLink.getAttribute('class').then((buttonClass)=>{
+            return browser.element(by.className(''+buttonClass));
+        })
+        return button;
+    }
 
     getDrawingPageUrl() : any {
         return browser.getCurrentUrl();
@@ -32,16 +45,14 @@ export class DrawingsPage{
     }
 
     uploadMultipleFiles(fileName1, fileName2): any {
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-
         this.uploadSingleFile(fileName1);
-
-        const pathToDrawings = '../../../../test-data/pdf-drawings/';
+        this.uploadSingleFile(fileName2);
+        /*const pathToDrawings = '../../../../test-data/pdf-drawings/';
         const fileToUpload = pathToDrawings + fileName2;
         const absolutePath = path.resolve(__dirname, fileToUpload);
         element(by.css('input[type="file"]')).sendKeys(absolutePath);
         
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.presentationDataTable.all(by.tagName('tr')).filter(elementFinder => elementFinder.isDisplayed()).last(),250000);     
+        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.presentationDataTable.all(by.tagName('tr')).filter(elementFinder => elementFinder.isDisplayed()).last(),250000);     */
     }
 
     async getCurrentDate() {
