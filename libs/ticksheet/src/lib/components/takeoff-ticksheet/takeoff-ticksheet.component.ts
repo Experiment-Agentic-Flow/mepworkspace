@@ -12,7 +12,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, AUDIT_DATA_TYPE, ConfigureFacade, TicksheetService } from '@hcworkspace/persist';
+import { ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, AUDIT_DATA_TYPE, ConfigureFacade, TicksheetService, TakeoffViewModel } from '@hcworkspace/persist';
 import { FlatConfigView } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 
@@ -26,7 +26,9 @@ import { ToastService } from '@hcworkspace/toast';
 export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() enableOST = false;
   @Input() activeDrawing: any;
+  @Input() activeAuditTrail: any;
   @Output() takeoffTicksheetEvent = new EventEmitter();
+  @Output() takeoffTicksheetDataEvent = new EventEmitter();
   // todo type these anys after basic logic working
   // might have been more practical to type them first but oh well...
   items: any;
@@ -118,8 +120,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
     });
   }
- 
+
   loadTicksheet() {
+    console.log(this.activeAuditTrail);
+    // this.takeoffFacade.loadAll(drawing.id);
+    // this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
+    //   .subscribe(([isLoaded, allTakeoffData]) => {
+    //     if (isLoaded) {
+    //       this.activeAnnotations = this.decodeTakeoffData(allTakeoffData);
+    //       this.activeDrawing = drawing;
+    //     }
+    //   });
+
     if (this.activeDrawing && this.activeDrawing.id) {
       this.tickSheetService.getAuditTrailByDrawingId(this.activeDrawing.id)
         .subscribe(result => {
@@ -242,21 +254,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       const index = this.auditTrail.indexOf(updateItem);
       if (index > 0) this.auditTrail[index] = newRecord;
 
-      this.tickSheetService.saveAuditTrail(this.createAuditSaveObject(this.activeDrawing.id, newRecord)).subscribe(result => {
-        console.log(result);
-      });
+      // this.tickSheetService.saveAuditTrail(this.createAuditSaveObject(this.activeDrawing.id, newRecord)).subscribe(result => {
+      //   console.log(result);
+      // });
+
+      this.takeoffTicksheetDataEvent.emit(newRecord);
 
     }
-  }
-
-  createAuditSaveObject(drawingId, record) {
-    const objectToSave = {
-      groupId: drawingId,
-      itemId: record.id,
-      auditType: AUDIT_DATA_TYPE.auditTrail,
-      primaryPayload: btoa(JSON.stringify(record))
-    };
-    return objectToSave;
   }
 
   findIndexToUpdate(newItem) {

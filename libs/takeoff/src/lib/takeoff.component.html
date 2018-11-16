@@ -86,7 +86,12 @@
         </button>
       </div>
       <div *ngIf="showTicksheet" class="card shadow h-100" style="position: fixed;width:450px;top: 50px;right: 0;z-index: 10001;">
-          <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [enableOST]="true" (takeoffTicksheetEvent)="onTicksheetEvent($event)">
+          <mep-takeoff-ticksheet
+            [activeDrawing]="activeDrawing"
+            [activeAuditTrail]="activeAuditTrail"
+            [enableOST]="true"
+            (takeoffTicksheetEvent)="onTicksheetEvent($event)"
+            (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)">
         </mep-takeoff-ticksheet>
       </div>
 

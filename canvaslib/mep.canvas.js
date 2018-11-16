@@ -29515,7 +29515,8 @@ var MEPCanvas = (function(self) {
     });
 
     self.processEvent.select = false;
-    self.canvas.clear();
+   // self.canvas.clear();
+    self.canvas.remove(...self.canvas.getObjects().concat());
     self.processEvent.select = true;
   }
 
@@ -31782,7 +31783,7 @@ var MEPCanvas = (function (self) {
             }
             // prevent null saves
             if (objects.length > 0)
-                self.callback({ name: "saveAnnotationsCallBack", type: "data", action: "save", data: { objects: objects, isNew: isNew, notify: notify, context: context } });
+                self.callback({ name: "saveAnnotationsCallBack", type: "data", action: "save", data: { objects: objects, isNew: isNew, notify: notify, context: context, groupCount: groupCount } });
             // self.saveAnnotationsCallBack(objects, isNew, notify, context);
 
         },
@@ -34778,7 +34779,10 @@ var MEPCanvas = (function (self) {
                     options = setContinuedRunValues(self.tool.runInfo);
                 }
 
-                if (!options.groupId) {
+                if(self.tool.groupId)
+                    options.groupId = self.tool.groupId;
+
+                if (!self.tool.groupId && !options.groupId) {
                     options.groupId = self.utils.generateGuid();
                 }
 
@@ -36285,14 +36289,19 @@ var MEPCanvas = (function (self) {
                 if (isPointGroup() && event.e.button === 0 && !draggedPoint) {
                     options.groupId = self.tool.groupId;
 
+                    if(self.tool.groupId)
+                        options.groupId = self.tool.groupId;
+
+                    if (self.tool.takeoffId !== null && self.tool.takeoffId !== '') {
+                        options.counted = true;
+                        options.takeoffId = self.tool.takeoffId;
+                        options.takeoffItem = self.tool.takeoffItem;
+                    }
+
                     if (!options.groupId) {
                         options.groupId = self.utils.generateGuid();
                         self.tool.groupId = options.groupId;
-                        if (self.tool.takeoffId !== null && self.tool.takeoffId !== '') {
-                            options.counted = true;
-                            options.takeoffId = self.tool.takeoffId;
-                            options.takeoffItem = self.tool.takeoffItem;
-                        }
+     
                     } else if (options.groupId !== '' && self.tool.isAddition && !additionStarted) {
                         var group = self.utils.getObjectGroup(options.groupId);
                         group = _.sortBy(group, 'ordinal');
