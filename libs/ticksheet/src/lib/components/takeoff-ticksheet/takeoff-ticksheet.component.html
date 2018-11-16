@@ -34,7 +34,7 @@
 
     <div class="row align-items-start">
       <div class="col">
-        <dx-data-grid #ticksheetGridView [dataSource]="auditTrail" keyExpr="id" [columnAutoWidth]="true" [hoverStateEnabled]="true"
+        <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true" [hoverStateEnabled]="true"
           (onCellPrepared)="onCellPrepared($event)"
           (onRowInserted)="onRowUpdating($event)"
           (onRowUpdating)="onRowUpdating($event)"

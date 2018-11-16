@@ -9,7 +9,7 @@ export class DrawingService {
   getMockDrawings() {
     return [
       {
-        id: 'mockDrawingId1',
+        id: 'mockDrawingId11',
         name: 'MockSVGDrawing',
         src: '../assets/images/Topkapi_Palace_plan.svg',
         scale:
@@ -35,7 +35,7 @@ export class DrawingService {
         }
       },
       {
-        id: 'mockDrawingId1a',
+        id: 'mockDrawingId11a',
         name: 'MockSVGDrawing2',
         src: '../assets/images/mockSVGDrawing_page1.svg',
         scale:
