@@ -12,7 +12,7 @@ interface IMEPCanvas {
   changeTool: (mode: any) => void;
   drawTestShape: (testShapes: any, backgroundUrl: string) => void;
   setBackgroundImage: (imageUrl: string) => void;
-  loadAnnotations: (annotations: any, notify: boolean, defaultSelectedId: string) => void;
+  loadAnnotations: (annotations: any, drawing: any, defaultSelectedId: string) => void;
   toggleShadows: (state: boolean) => void;
   setPolarMode: (state: boolean) => void;
   hideAnnotations: () => void;

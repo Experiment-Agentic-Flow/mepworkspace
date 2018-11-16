@@ -29337,7 +29337,7 @@ var MEPCanvas = (function(self) {
       enableRetinaScaling: false,
       skipOffscreen: true,
       objectCaching: true,
-      defaultCursor: 'default'
+      defaultCursor: "default"
     });
 
     if (options.viewport) setViewport(options.viewport);
@@ -29463,30 +29463,39 @@ var MEPCanvas = (function(self) {
     if (self.canvas.height !== viewport.height) self.canvas.setHeight(viewport.height);
   }
 
-  function loadAnnotations(annotations, notify, defaultSelectedId) {
-    self.processEvent.select = false;
-    self.canvas.loadFromJSON(annotations);
-    self.updateAnnotationVersion();
-    self.processEvent.select = true;
-    self.activeSelectionGroupId = null;
-    self.bindConnectedObjects();
-    self.bindObjectDecorations();
-    toggleShadows(self.renderShadows);
+  function loadAnnotations(annotations, drawing, defaultSelectedId) {
+    if (annotations) {
+      self.processEvent.select = false;
+      self.canvas.loadFromJSON(annotations);
+      self.updateAnnotationVersion();
+      self.processEvent.select = true;
+      self.activeSelectionGroupId = null;
+      self.bindConnectedObjects();
+      self.bindObjectDecorations();
+      toggleShadows(self.renderShadows);
 
-    if (defaultSelectedId) {
-      var groupId = self.utils.getObjectGroupIdById(defaultSelectedId);
-      selectObjectsByGroupId(groupId, false);
+      if (defaultSelectedId) {
+        var groupId = self.utils.getObjectGroupIdById(defaultSelectedId);
+        selectObjectsByGroupId(groupId, false);
+      }
+
+      if (self.detached) {
+        //lock all takeoff if user is running in detached mode (no signaLR)
+        disableAllTakeoff(false);
+        disableByGroupType("linkedView", false);
+      }
+
+      self.canvas.renderAll();
+      //   drawTestShape();
+    }
+    
+    if (drawing) {
+      self.setBackgroundImage(drawing.src);
+      self.setActiveRevisionId(drawing.id);
+      self.setActiveRevisionName(drawing.name);
+      if (drawing.scale) self.setDrawingScale(drawing.scale);
     }
 
-    if (self.detached) {
-      //lock all takeoff if user is running in detached mode (no signaLR)
-      disableAllTakeoff(false);
-      disableByGroupType("linkedView", false);
-    }
-
-    self.canvas.renderAll();
-    //   drawTestShape();
-    //  self.loadAnnotationsCallback(notify);
     self.callback({
       name: "loadAnnotationsCallback",
       type: "notify",
@@ -29515,14 +29524,13 @@ var MEPCanvas = (function(self) {
     });
 
     self.processEvent.select = false;
-   // self.canvas.clear();
+    // self.canvas.clear();
     self.canvas.remove(...self.canvas.getObjects().concat());
     self.processEvent.select = true;
   }
 
   function changeTool(tool) {
-
-    if(tool.style){
+    if (tool.style) {
       self.changeToolProperties(tool.style);
     }
 
@@ -29530,7 +29538,7 @@ var MEPCanvas = (function(self) {
     self.tool = tool;
     if (tool.name === "connectedLine" || tool.name === "pointGroup" || tool.name === "linkedView") {
       self.runInProgress = true;
-    } 
+    }
     if (tool !== "") {
       self.canvas.isDrawingMode = false;
       self.canvas.defaultCursor = "crosshair";
@@ -29572,11 +29580,11 @@ var MEPCanvas = (function(self) {
   }
 
   function changeToolProperties(properties) {
-  //  self.toolProperties = properties;
+    //  self.toolProperties = properties;
     self.toolProperties.baseFill = self.toolProperties.fill = properties.fill;
     self.toolProperties.baseStroke = self.toolProperties.stroke = properties.stroke;
     self.toolProperties.baseVertexStroke = self.toolProperties.vertexStroke = properties.vertexStroke;
-   // self.toolPropertiesChangedCallBack();
+    // self.toolPropertiesChangedCallBack();
   }
 
   function updateAnnotation(object, properties, updateGroup, context) {
@@ -29868,7 +29876,6 @@ var MEPCanvas = (function(self) {
           strokeWidth: properties.strokeWidth,
           styleId: properties.styleId,
           layerId: properties.layerId
-
         });
 
         self.utils.setObjectSpecialStyle(objectGroup[obj]);
@@ -29920,7 +29927,7 @@ var MEPCanvas = (function(self) {
       object = self.utils.getAnnotationById(properties.targetId);
     }
 
-    if(object) {
+    if (object) {
       object.set({
         takeoffItem: properties.takeoffItem,
         counted: properties.counted,
@@ -29934,14 +29941,12 @@ var MEPCanvas = (function(self) {
       object.dirty = true;
       objectsToSave.push(object);
     }
-    
+
     self.canvas.renderAll();
     self.utils.saveObjects(objectsToSave, false, false, true, null);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
-
-
 
   function convertSVGStringToObject(svgString) {
     fabric.loadSVGFromString(svgString, function(objects, options) {
@@ -29949,7 +29954,6 @@ var MEPCanvas = (function(self) {
       self.canvas.add(obj).renderAll();
     });
   }
-
 
   function changeReviewAnnotationZOrder(objects) {
     for (var obj in objects) {
@@ -30324,11 +30328,11 @@ var MEPCanvas = (function(self) {
   function deleteAnnotationById(annotationId) {
     var anno = self.utils.getAnnotationById(annotationId);
     if (anno) deleteAnnotation(anno, true);
-  } 
+  }
 
   function deleteByTakeoffId(takeoffId) {
     var takeoff = self.utils.getObjectsByTakeoffId(takeoffId);
-    if(takeoff.length>0) deleteAnnotation(takeoff[0], true);
+    if (takeoff.length > 0) deleteAnnotation(takeoff[0], true);
   }
 
   function cancelRun(isExternal) {
@@ -30417,33 +30421,11 @@ var MEPCanvas = (function(self) {
     self.canvas.setBackgroundImage(imageUrl, self.canvas.renderAll.bind(self.canvas), {
       // width: self.canvas.width,
       // height: self.canvas.height,
-      stroke: 'red',
+      stroke: "red",
       originX: "left",
       originY: "top"
     });
   }
-
-  // function setBackgroundImage(imageUrl) {
-  //   self.canvas.maxCacheSideLimit = 100000000000000;
-  //   self.canvas.perfLimitSizeTotal = 100000000000000;
-  //   let colorBlend = new fabric.Image.filters.BlendColor({color: 'red', mode: 'add', alpha: 1});
-
-  //   fabric.Image.fromURL(imageUrl, function(image){
-      
-  //     image.objectCaching = false;
-  //     // image.scaleToWidth(1005);
-  //     // image.scaleToHeight(633);
-  //     image.filters.push(colorBlend);
-  //     image.applyFilters();
-  //     self.canvas.setBackgroundImage(image, self.canvas.renderAll.bind(self.canvas), {
-  //     // width: self.canvas.width,
-  //     // height: self.canvas.height,
-  //     originX: "left",
-  //     originY: "top"
-  //   });
-  //   });
-
-  // }
 
   function drawTestShape(testShapes) {
     self.canvas.loadFromJSON(testShapes, self.canvas.renderAll.bind(self.canvas));
@@ -30455,16 +30437,18 @@ var MEPCanvas = (function(self) {
   }
 
   function drawPaths(paths) {
-    for (var obj in paths){
-      if(paths.hasOwnProperty(obj)){
-        var newPath = new fabric.Path(paths[obj].Data, 
-          { fill: 'red', stroke: 'red', strokeWidth: 5, 
-            transformMatrix: paths[obj].Transform, 
-            // originX: "left",
-            // originY: "bottom",
-          //  left: paths[obj].Left, 
+    for (var obj in paths) {
+      if (paths.hasOwnProperty(obj)) {
+        var newPath = new fabric.Path(paths[obj].Data, {
+          fill: "red",
+          stroke: "red",
+          strokeWidth: 5,
+          transformMatrix: paths[obj].Transform
+          // originX: "left",
+          // originY: "bottom",
+          //  left: paths[obj].Left,
           //  top: paths[obj].Top
-          });
+        });
         //newPath.set({ fill: 'red', stroke: 'red', strokeWidth: 5, transformMatrix: paths[obj].Transform, originX: "left", originY: "top" });
         self.canvas.add(newPath);
       }
