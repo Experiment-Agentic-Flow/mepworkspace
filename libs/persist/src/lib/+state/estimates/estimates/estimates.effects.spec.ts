@@ -47,7 +47,7 @@ describe('EstimatesEffects', () => {
     effects = TestBed.get(EstimatesEffects);
   });
 
-  fdescribe('createEstimate$', () => {
+  describe('createEstimate$', () => {
 
     it('should emit actions for estimate created with the payload of the created estimate and estimate selected with the id of the created estimate', () => {
       const createdEstimateResponse = <any>{ id: 'estimate-id'};
