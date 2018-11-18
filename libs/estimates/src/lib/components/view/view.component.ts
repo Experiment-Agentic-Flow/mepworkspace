@@ -18,7 +18,6 @@ import { confirm } from 'devextreme/ui/dialog';
 
 export class ViewComponent implements OnInit, OnDestroy {
 
-  name = 'Angular 5';
   showButtonsId = null;
   query = '';
   popupVisible: boolean;
@@ -34,7 +33,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
-  //devnote: Estimate is interface so can't instantiate new
+ 
   estimtateCreateFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
@@ -67,14 +66,17 @@ export class ViewComponent implements OnInit, OnDestroy {
 
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
     this.selectedSubscription = this.estimates$.subscribe(loaded => {
-      console.log("this.estimatesLoaded$:" + loaded)
+      //console.log("this.estimatesLoaded$:" + loaded)
       if (loaded) {
 
-        this.selectedEstimate = loaded[index];
-        //alert('Image for ' + this.selectedEstimate.name + ' was clicked and will route to takeoff');
+        this.selectedEstimate = loaded[index];      
         this.selectedIndex = index;
         this.estimateService.selectEstimate(this.selectedEstimate.id);
+        //TODO: consider dispatching this action from an EstimateSelected Effect
         this.configureService.loadAll(this.selectedEstimate.id);
+        //TOOO: this is where drawings should be loaded, 
+        //then they can skip the drawings page and go straight
+        //to takeoff/ticksheet
         this.router.navigate(['drawings']);
       }
     });

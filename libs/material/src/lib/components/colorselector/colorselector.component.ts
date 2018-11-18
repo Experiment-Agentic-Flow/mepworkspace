@@ -15,16 +15,15 @@ export class ColorselectorComponent implements OnInit {
 
   constructor() { 
     this.colors = new Array<string>();
-    this.colors.push('red');
-    this.colors.push('blue');
-    this.colors.push('purple');
-    this.colors.push('orange');
-    this.colors.push('gray');
-    this.colors.push('lime');
-    this.colors.push('pink');
-    this.colors.push('yellow');
+    this.colors.push('#ff0000');//red 
+    this.colors.push('#0000ff');//blue 
+    this.colors.push('#800080');//purple  
+    this.colors.push('#ffa500');//orange 
+    this.colors.push('#808080');//gray  
+    this.colors.push('#00ff00');//lime 
+    this.colors.push('#ffc0cb');//pink  
+    this.colors.push('#ffff00');//yellow  
   }
-
 
   ngOnInit() {
   }
