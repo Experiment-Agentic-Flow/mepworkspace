@@ -18,7 +18,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   updating = false;
   userCount = 0;
   isAdminEndUser;
-  private alive = true;
+  alive = true;
   constructor(private customerService: CustomerFacade, private store: Store<{auth: AuthState}>,
     private toastService: ToastService, private restLicenseService: RestLicenseService) {
 
