@@ -2,9 +2,10 @@ import { ConfigureFacade } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from  '@hcworkspace/persist';
-import { Subscription } from 'rxjs';
 import { Estimate } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { ToastService } from '@hcworkspace/toast';
  
  
 @Component({
@@ -24,11 +25,9 @@ export class ViewComponent implements OnInit, OnDestroy {
   popupVisibleEdit: boolean;
   estimates$ = this.estimateService.allEstimates$;
   estimatesLoaded$ = this.estimateService.loaded$;
-  selectedEstimates$ = this.estimateService.selectedEstimates$;
-  loadedSubscription: Subscription;
-  selectedSubscription: Subscription;
   selectedEstimate: Estimate;
   selectedIndex: number;
+  alive = true;
   estimtateEditFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
@@ -39,7 +38,8 @@ export class ViewComponent implements OnInit, OnDestroy {
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
 
-  constructor(private estimateService: EstimatesFacade, private router: Router, private configureService: ConfigureFacade) {
+  constructor(private estimateService: EstimatesFacade, private router: Router, private configureService: ConfigureFacade, 
+    private toastService: ToastService) {
   }
 
   buttonOptionsManageEstimate: any = {
@@ -52,21 +52,25 @@ export class ViewComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
     //so we don't overwrite loaded estimates
-    this.loadedSubscription = this.estimatesLoaded$.subscribe(loaded => {
-      console.log("this.estimatesLoaded$:" + loaded)
-      if (loaded) {
-        this.estimates$.subscribe(() => {
-        });
+    // this.loadedSubscription = this.estimatesLoaded$.subscribe(loaded => {
+    //   //console.log("this.estimatesLoaded$:" + loaded)
+    //   if (loaded) {
+    //     this.estimates$.subscribe(() => {
+    //     });
+    //   }
+    // });
+    this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$))
+    .subscribe(([isLoaded, estimates]) => {
+      if (isLoaded) {
+        this.toastService.success('Estimates Loaded');
       }
     });
-
   }
 
   selectEstimate(index) {
 
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
-    this.selectedSubscription = this.estimates$.subscribe(loaded => {
-      //console.log("this.estimatesLoaded$:" + loaded)
+    this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(loaded => {
       if (loaded) {
 
         this.selectedEstimate = loaded[index];      
@@ -123,15 +127,6 @@ export class ViewComponent implements OnInit, OnDestroy {
     alert('Copy Clicked for Estimate:' + estimate.name);
   }
 
-  ngOnDestroy(): void {
-    if (this.loadedSubscription) {
-      this.loadedSubscription.unsubscribe();
-    }
-    if (this.selectedSubscription) {
-      this.selectedSubscription.unsubscribe();
-    }
-  }
-
   showButtons(id) {
     this.showButtonsId = id;
   }
@@ -140,6 +135,9 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.showButtonsId = null;
   }
 
+  ngOnDestroy() {
+    this.alive = false;
+  }
   //devnote: keep per may turn back up later if we want a place to see all jobs and
   //edit them in a grid
   // manangeEstimates() {

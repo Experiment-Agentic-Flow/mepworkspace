@@ -28,7 +28,7 @@ export class SystemUpdateComponent implements OnInit {
   material: Material[];
   joint: Joint[];
   systemUsed = false;
-  alive: any;
+  alive = true;
   //configuredSystemCopy: Configure;
   constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer, private configureFacade: ConfigureFacade) {
     //devnote: neeeded so devextreme callback method can see the component properties  
