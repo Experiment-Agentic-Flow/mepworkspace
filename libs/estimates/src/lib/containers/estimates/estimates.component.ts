@@ -2,7 +2,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { Subscription } from 'rxjs';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-estimates',
@@ -10,14 +10,13 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./estimates.component.scss']
 })
 export class EstimatesComponent implements OnInit, OnDestroy {
-
-  loadedSubscription: Subscription;
+  alive = true;
   constructor(private estimateService: EstimatesFacade) {
 
     //so we don't overwrite
-      this.loadedSubscription = this.estimateService.loaded$.subscribe(loaded => {
-      console.log("this.estimatesLoaded$:" + loaded)
-      if (!loaded) {
+    this.estimateService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimateService.allEstimates$))
+    .subscribe(([isLoaded, allEstimates]) => {
+      if (!isLoaded) {
         this.estimateService.loadAll();
       }
     });
@@ -26,7 +25,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   ngOnInit() {
   }
 
-  ngOnDestroy(): void {
-    this.loadedSubscription.unsubscribe();
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
