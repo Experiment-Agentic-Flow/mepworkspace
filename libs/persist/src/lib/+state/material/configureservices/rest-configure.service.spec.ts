@@ -1,9 +1,9 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { RestConfigureService } from './rest-configure.service';
-import { EstimatesConfig } from '../../config/models/EstimatesConfig';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';;
 import { ToastService } from '@hcworkspace/toast';
 import { Configure } from '../configure/configure.reducer';
+import { PersistConfigService } from '../../../config/services/persist-config.service';
 
 
 describe('RestConfigureService', () => {
@@ -16,7 +16,7 @@ describe('RestConfigureService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         RestConfigureService,
-        { provide: EstimatesConfig, useValue: { estimateURI: 'http://estimates.com' }},
+        { provide: PersistConfigService, useValue: { estimateURI: 'http://estimates.com' }},
         { provide: ToastService, useValue: mockToastService }
       ]
     });
@@ -60,7 +60,7 @@ describe('RestConfigureService', () => {
   describe('getConfigures', () => {
     it('should make a get request to the configure/listallconfigure endpoint with the correct body', inject([RestConfigureService], (subject: RestConfigureService) => {
 
-      subject.getConfigures().subscribe(result => {
+      subject.getConfigures('123').subscribe(result => {
         expect(result).toBeDefined();
       });
 

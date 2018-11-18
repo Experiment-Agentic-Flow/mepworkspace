@@ -24,7 +24,7 @@ module.exports = () => {
       fixWebpackSourcePaths: true
     },
     reporters: ['progress', 'kjhtml'],
-    port: 9876,
+    port: 9877,
     colors: true,
     logLevel: constants.LOG_INFO,
     autoWatch: false,

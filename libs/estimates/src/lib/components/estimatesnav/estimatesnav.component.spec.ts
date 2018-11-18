@@ -15,9 +15,7 @@ describe('EstimatesnavComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevExtremeModule,  StoreModule.forRoot({}),
-        StoreModule.forFeature('customer', estimatesReducer, {
-          initialState: configureInitialState
-        })],
+      ],
       declarations: [ EstimatesnavComponent ],
       providers: [ Store,
         {provide: Router,  useClass: MockRouter, EstimatesFacade, Store },

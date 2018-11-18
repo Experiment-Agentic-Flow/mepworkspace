@@ -44,7 +44,7 @@ export class CustomerEffects {
 
 
   @Effect()
-  saveCustomer$ = this.dataPersistence.fetch(CustomerActionTypes.SaveCustomer, {
+  saveCustomer$ = this.dataPersistence.pessimisticUpdate(CustomerActionTypes.SaveCustomer, {
     run: (action: SaveCustomer, state: CustomerState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       // devnote: https://medium.com/@amcdnl/dispatching-multiple-actions-from-ngrx-effects-c1447ceb6b22
@@ -62,7 +62,7 @@ export class CustomerEffects {
   });
 
   @Effect()
-  createUserCustomer$ = this.dataPersistence.fetch(
+  createUserCustomer$ = this.dataPersistence.pessimisticUpdate(
     CustomerActionTypes.CreateUserCustomer,
     {
       run: (action: CreateUserCustomer, state: CustomerState) => {
