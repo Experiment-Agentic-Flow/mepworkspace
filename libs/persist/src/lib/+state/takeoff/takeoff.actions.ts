@@ -1,6 +1,5 @@
-import { TakeoffModel } from './../../takeoff/models/takeoff-model';
+import { TakeoffDataModel, TakeoffViewModel } from './../../takeoff/models/takeoff-model';
 import {Action} from '@ngrx/store';
-import {TakeoffAnnotation} from './takeoff.reducer';
 import { TakeoffDeleteAll } from '../../takeoff/models/takeoff-delete';
 
 export enum TakeoffActionTypes {
@@ -10,6 +9,7 @@ export enum TakeoffActionTypes {
   TakeoffSaveError = "[Takeoff] Takeoff Save Error",
   SaveTakeoff = "[Takeoff] Save Takeoff",
   TakeoffSaved = "[Takeoff] Takeoff Saved",
+  UpdateTakeoff = "[Takeoff] Update Takeoff",
   DeleteAllTakeoff = "[Takeoff] Delete All Takeoff",
   AllTakeoffsDeleted = "[Takeoff] All Takeoffs Deleted",
   UnloadTakeoff = "[Takeoff]  UnloadTakeoff"
@@ -41,12 +41,12 @@ export class TakeoffSaved implements Action {
 
 export class TakeoffLoaded implements Action {
  readonly type = TakeoffActionTypes.TakeoffLoaded;
- constructor(public payload: TakeoffAnnotation[]) { }
+ constructor(public payload: TakeoffViewModel[]) { }
 }
 
 export class SaveTakeoff implements Action {
   readonly type = TakeoffActionTypes.SaveTakeoff;
-  constructor( public payload: TakeoffModel) {}
+  constructor( public payload: TakeoffViewModel, public counts: any) {}
 }
 
 export class DeleteAllTakeoff implements Action {
@@ -59,11 +59,12 @@ export class AllTakeoffsDeleted implements Action {
   constructor( public payload: any ) {}
 }
 
-export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffLoadError | UnloadTakeoff;
+export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff;
 
 export const fromTakeoffActions = {
   LoadTakeoff,
   UnloadTakeoff,
   TakeoffLoaded,
-  TakeoffLoadError
+  TakeoffLoadError,
+  SaveTakeoff
 };
