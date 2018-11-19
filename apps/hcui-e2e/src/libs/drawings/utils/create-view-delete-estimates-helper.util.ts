@@ -1,6 +1,4 @@
-import { browser, by, element, $, $$, ExpectedConditions } from 'protractor';
-import { LoginPage } from '../pages/logIn.page';
-import { NavigationHelperUtil } from './navigation-helper.util';
+import { browser, by } from 'protractor';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
 import { ViewEstimatesPage} from '../pages/view-estimates.page';
 import { BrowserWaitHelperUtil} from '../utils/browser-wait-helper.util';
@@ -16,7 +14,6 @@ export class CreateViewDeleteEstimatesHelperUtil {
 
     createNewEstimate(estimateName){
         browser.getCurrentUrl().then((url)=>{
-            const currentUrl = url.toString();
             if( url === 'http://localhost:4200/estimates'){
                 this.estimatesPage.clickCreateYourFirstEstimateButton();                
             }else if (url === 'http://localhost:4200/estimates/view'){
@@ -29,7 +26,23 @@ export class CreateViewDeleteEstimatesHelperUtil {
     }
 
     viewEstimate(estimateName){
-        this.estimatesPage.clickViewExistingEstimatesButton(); 
+        this.estimatesPage.clickViewExistingEstimatesButton();
+        this.browserWaitHelperUtil.browserWaitUntilUrlIs('http://localhost:4200/estimates/view',100000);
+        this.viewEstimatesPage.enterEstimateNameInSearchBox(estimateName);
+        this.browserWaitHelperUtil.browserWaitUntilVisibilityOf(browser.element(by.cssContainingText("h5",''+estimateName)),100000);
+    }
+
+    checkIfEstimateAlreadyExistsBeforeCreatingANewOne(estimateName): any {
+        browser.get('http://localhost:4200/estimates/view');
+        this.browserWaitHelperUtil.browserWaitUntilUrlIs('http://localhost:4200/estimates/view',100000);
+        browser.element.all(by.cssContainingText("h5",''+estimateName)).count().then((count)=>{
+            for(let i=1; i<=count; i++){
+                this.deleteEstimate(estimateName);
+            } 
+        },()=>{
+
+        })
+
     }
 
     deleteEstimate(estimateName) {

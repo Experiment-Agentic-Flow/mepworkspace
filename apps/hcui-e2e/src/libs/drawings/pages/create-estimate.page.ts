@@ -1,5 +1,4 @@
 import{ browser, by } from 'protractor';
-import { CreateViewDeleteEstimatesHelperUtil } from '../utils/create-view-delete-estimates-helper.util';
 
 export class CreateEstimatePage {
     estimateName = browser.element(by.xpath('//input[@name="name"]')); 
