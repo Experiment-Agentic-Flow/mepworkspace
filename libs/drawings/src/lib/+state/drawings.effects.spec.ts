@@ -40,9 +40,13 @@ describe('DrawingsEffects', () => {
   });
 
   describe('loadDrawings$', () => {
-    it('should return a drawing loaded action containing the drawings payload for the specified id', () => {
+
+    it('should return a drawing loaded action with a payload of drawings for the specified id', () => {
       const drawingResponse = ['A', 'B'];
-      spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of(drawingResponse));
+      spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.callFake((estimateId)  => {
+        if(estimateId === 'estimate-id') return of(drawingResponse) 
+      });
+      
       actions = hot('-a-|', { a: new LoadDrawings('estimate-id') });
       
       expect(subject.loadDrawings$).toBeObservable(
@@ -50,19 +54,10 @@ describe('DrawingsEffects', () => {
       );
     });
 
-    it('should make a drawing request for the estimate id provided in the payload', () => {
-      const getDrawingForEstimateSpy = spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(of([]));
-      actions = hot('-a-|', { a: new LoadDrawings('estimate-id-1') });
-
-      subject.loadDrawings$.subscribe(x =>
-      {
-        expect(getDrawingForEstimateSpy).toHaveBeenCalledWith('estimate-id-1');
-      });
-    });
-
     it('should handle errors by returning a drawings load error action', () => {
       const drawingResponse = ['A', 'B'];
       spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(throwError('error loading drawings'));
+      
       actions = hot('-a-|', { a: new LoadDrawings('A1') });
 
       expect(subject.loadDrawings$).toBeObservable(
