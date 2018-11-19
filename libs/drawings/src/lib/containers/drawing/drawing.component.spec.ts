@@ -21,6 +21,16 @@ describe('DrawingComponent', () => {
     @Input() drawings: Drawing[];
   }
  
+  @Component({
+    // tslint:disable-next-line:component-selector
+    selector: 'dx-button',
+    template: ''
+  })
+  class DxButtonStubComponent {
+    @Input() disabled: boolean;
+  }
+
+
   let subject: DrawingComponent;
   let fixture: ComponentFixture<DrawingComponent>;
   let storeStub: Store<{ auth: AuthState }>;
@@ -43,7 +53,7 @@ describe('DrawingComponent', () => {
         { provide: DrawingsConfig, useFactory: () => configStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub }
       ],
-      declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent]
+      declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent, DxButtonStubComponent]
     }).compileComponents();
   }));
 
@@ -60,7 +70,7 @@ describe('DrawingComponent', () => {
   describe('onInit', () => {
     it('should request drawings to be loaded when initialised.', () => {
        // Need to setup the spy and then construct the component locally otherwise we would miss the call.
-      const loadAllSpy = spyOn(drawingFacadeStub, 'loadAll').and.callThrough();
+      const loadAllSpy = spyOn(drawingFacadeStub, 'loadAll');
       
       const testfixture = TestBed.createComponent(DrawingComponent);
       subject = testfixture.componentInstance;
@@ -119,11 +129,13 @@ describe('DrawingComponent', () => {
       spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([]));
       
       const testfixture = TestBed.createComponent(DrawingComponent);
-      const selectSystemsLink: HTMLElement = testfixture.nativeElement.querySelector('a')
+      const dxButtonStub: DxButtonStubComponent = testfixture.debugElement
+        .queryAll(By.directive(DxButtonStubComponent))
+        .map(e => e.injector.get(DxButtonStubComponent))[0];
       
       testfixture.detectChanges();
     
-      expect(selectSystemsLink.classList).toContain('disabled');
+      expect(dxButtonStub.disabled).toBe(true);
     });
 
     it('should enable the select systems buttons when drawings have been uploaded', () => {
@@ -132,11 +144,14 @@ describe('DrawingComponent', () => {
       // being subscribed to in the template.
       spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([{}]));
       const testfixture = TestBed.createComponent(DrawingComponent);
-      const selectSystemsLink: HTMLElement = testfixture.nativeElement.querySelector('a')
+      const dxButtonStub: DxButtonStubComponent = testfixture.debugElement
+        .queryAll(By.directive(DxButtonStubComponent))
+        .map(e => e.injector.get(DxButtonStubComponent))[0];
+      
       
       testfixture.detectChanges(); // Activates subscriptions. 
 
-      expect(selectSystemsLink.classList).not.toContain('disabled');
+      expect(dxButtonStub.disabled).toBe(false);
     });
   });
 

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { DxButtonComponent } from 'devextreme-angular';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
@@ -10,8 +11,7 @@ import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-u
 
 @Component({
   selector: 'mep-drawing',
-  templateUrl: './drawing.component.html',
-  styleUrls: ['./drawing.component.scss']
+  templateUrl: './drawing.component.html'
 })
 export class DrawingComponent implements OnInit {
   
