@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
-import { TakeoffState, TakeoffAnnotation } from './takeoff.reducer';
+import { TakeoffState } from './takeoff.reducer';
 import {
   LoadTakeoff,
   TakeoffLoaded,
@@ -17,14 +17,25 @@ import {
 } from './takeoff.actions';
 import { TakeoffService } from '../../takeoff/services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
+import { TakeoffDataModel, TakeoffViewModel } from '../../takeoff/models/takeoff-model';
+import { CanvasObject } from '../../takeoff/interfaces/canvasObjects';
 
 @Injectable()
 export class TakeoffEffects {
   @Effect()
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: TakeoffState) => {
-      return this.takeoffService.saveTakeoff(action.payload).pipe(
-        tap( _ => this.toast.success('Object saved event')
+
+      const objectToSave : TakeoffDataModel = {
+        groupId: action.payload.groupId,
+        itemId: action.payload.itemId,
+        auditType: action.payload.auditType,
+        primaryPayload: btoa(JSON.stringify(action.payload.primaryPayload)),
+        secondaryPayload: btoa(JSON.stringify(action.payload.secondaryPayload)),
+      };
+
+      return this.takeoffService.saveTakeoff(objectToSave).pipe(
+        tap( _ => this.toast.success('Takeoff Saved.')
         ),
         map( data => {
           return new TakeoffSaved(data);
@@ -32,7 +43,7 @@ export class TakeoffEffects {
       )
     },
     onError: (action: SaveTakeoff, error) => {
-      this.toast.error('Error saving Object (takeoff)');
+      this.toast.error('Error saving Takeoff');
       return new TakeoffSaveError(error);
     }
   });
@@ -43,7 +54,25 @@ export class TakeoffEffects {
     run: (action: LoadTakeoff, state: TakeoffState) => {
       return this.takeoffService.getAllTakeoffByDrawingId(action.payload).pipe(
         map ( data => {
-          return new TakeoffLoaded(data);
+
+          const unpackedData: TakeoffViewModel[] = [];
+          for (const obj of data) {      //unpack array of results
+            const takeoffData: CanvasObject[] = [];
+            const takeoff: string[] = JSON.parse(atob(obj.primaryPayload)); //primarypayload is array of canvasObjects encoded as a base64 string. decode it with atob and json parse result to get array of strings
+            for(const tk of takeoff) {
+              const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
+              takeoffData.push(tkvalue);
+            }
+            unpackedData.push({
+              groupId: obj.groupId,
+              itemId: obj.itemId,
+              auditType: 'composite',
+              primaryPayload: takeoffData,
+              secondaryPayload: obj.secondaryPayload ? JSON.parse(atob(obj.secondaryPayload)) : null //audit trail entry is base64 encoded string, decode with atob and json parse to get AuditTrailRecord
+            });
+          }
+
+          return new TakeoffLoaded(unpackedData);
         })
       )
     },

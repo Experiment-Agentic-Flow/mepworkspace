@@ -3,7 +3,8 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SettingsService } from './services/settings.service';
 import { DrawingService } from './services/drawings.service';
 import notify from 'devextreme/ui/notify';
-import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, AUDIT_DATA_TYPE, TakeoffService, TakeoffFacade, TakeoffModel } from '@hcworkspace/persist';
+import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, AUDIT_DATA_TYPE, TakeoffService, TakeoffFacade, TakeoffDataModel, TakeoffViewModel, CanvasObject, AuditTrailRecord } from '@hcworkspace/persist';
+import { isUndefined } from 'util';
 
 @Component({
   selector: 'mep-takeoff',
@@ -19,6 +20,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeUserSettings = null;
   appSettings = null;
   activeAnnotations = null;
+  activeAuditTrail: AuditTrailRecord[] = null;
   drawings = null;
   activeDrawing = null;
   saved = '';
@@ -77,7 +79,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
-    private takeoffService: TakeoffService,
     private takeoffFacade: TakeoffFacade,
     private drawingService: DrawingService
   ) {}
@@ -101,28 +102,40 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   private loadTakeoffsForDrawing(drawing: any) {
+    this.activeDrawing = drawing;
     this.takeoffFacade.loadAll(drawing.id);
     this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
       .subscribe(([isLoaded, allTakeoffData]) => {
         if (isLoaded) {
-          this.activeAnnotations = this.decodeTakeoffData(allTakeoffData);
-          this.activeDrawing = drawing;
+          this.activeAnnotations = null;
+          this.activeAuditTrail = null;
+          console.log('loadTakeoffsForDrawing event');
+          this.activeAnnotations = this.combineTakeoff(allTakeoffData);
+          this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
+
         }
       });
   }
 
-  decodeTakeoffData(objects) {
-    const takeoffData = {objects: []} ;
-    for (const obj of objects) {
-      if (obj.auditType === AUDIT_DATA_TYPE.takeoff) {
-        const takeoff = JSON.parse(atob(obj.primaryPayload));
-        for(const tk of takeoff) {
-          takeoffData.objects.push(JSON.parse(tk));
-        }
-       // takeoffData.objects = takeoffData.objects.concat(JSON.parse(takeoff));
-      }
+  combineTakeoff(allTakeoffData: TakeoffViewModel[]) {
+    const takeoffData = {objects: []};
+    takeoffData.objects = [];
+    for (const obj of allTakeoffData) {
+      if(obj.primaryPayload && obj.primaryPayload.length > 0)
+        takeoffData.objects = takeoffData.objects.concat(obj.primaryPayload);
     }
     return takeoffData;
+  }
+
+  combineAuditTrail(allTakeoffData: TakeoffViewModel[]){
+    let combinedAuditTrail: AuditTrailRecord[] = [];
+    combinedAuditTrail = [];
+    for(const obj of allTakeoffData){
+      if(obj.secondaryPayload){
+        combinedAuditTrail.push(obj.secondaryPayload);
+      }
+    }
+    return combinedAuditTrail;
   }
 
   toggleTicksheet() {
@@ -148,11 +161,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   onDrawingSelected(event: any) {
     this.takeoffFacade.drawingSelected();
-    this.loadTakeoffsForDrawing(event);
+    this.activeAnnotations = null;
+    this.activeAuditTrail = null;
+    this.takeoffFacade.loadAll(event.id);
+    this.activeDrawing = event;
+    //this.loadTakeoffsForDrawing(event);
 
-    this.svgObjects = this.takeoffService.getMockSVGObjects(
-      this.activeDrawing.id
-    );
+    // this.svgObjects = this.takeoffService.getMockSVGObjects(
+    //   this.activeDrawing.id
+    // );
   }
 
   // canvas component Output() event handlers
@@ -161,7 +178,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     if (event && event.action !== null) {
       switch (event.action) {
         case 'save':
-          this.takeoffFacade.saveTakeoff(this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects));
+          this.takeoffFacade.saveTakeoff(this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects), event.data.groupCount);
           break;
         case 'delete':
           notify('Object deleted event.', 'info', 1000);
@@ -175,20 +192,51 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  createTakeoffSaveObject(drawingId, objects) : TakeoffModel {
+  createTakeoffSaveObject(drawingId, objects) : TakeoffViewModel {
     const objectGroupId = objects[0].groupId;
     const rawShapes = this.extractRawShape(objects);
-    const objectToSave : TakeoffModel = {
+    const objectToSave : TakeoffViewModel = {
       groupId: drawingId,
       itemId: objectGroupId,
-      auditType: AUDIT_DATA_TYPE.takeoff,
-      primaryPayload: btoa(JSON.stringify(rawShapes))
+      auditType: 'composite',
+      primaryPayload: rawShapes,
+      secondaryPayload: null //reducer will handle locating any existing records and update them
     };
     return objectToSave;
   }
 
+  updateSecondaryPayload(groupId, counts) {
+    const auditTrailRecord = this.activeAuditTrail.find(x => x.itemId === groupId);
+    if (auditTrailRecord) {
+      auditTrailRecord.quantity = counts.countedLength ? counts.countedLength : counts.countedCount;
+      const newRecord = Object.assign({}, auditTrailRecord);
+      return newRecord;
+    };
+    return null;
+  }
+
+  onTicksheetDataEvent(event: any) {
+
+      const objectToSave: TakeoffViewModel = {
+        groupId: this.activeDrawing.id,
+        itemId: event.id,
+        auditType: 'composite',
+        primaryPayload: null,
+        secondaryPayload: event
+      };
+
+
+    this.takeoffFacade.saveTakeoff(objectToSave, null);
+  }
+
+  setPrimaryPayload(itemId){
+    const annotations = this.activeAnnotations.objects.find(x => x.groupId === itemId);
+    const newRecord = Object.assign({}, annotations);
+      return newRecord ? newRecord : null;
+  }
+
   extractRawShape(objects){
-    const rawShapes = [];
+    const rawShapes: CanvasObject[] = [];
     for (const obj of objects) {
         rawShapes.push(obj.rawShape);
       }
