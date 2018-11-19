@@ -28,6 +28,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
+import { OrchestrationEffects } from './+state/orchestration.effects';
 
 
 @NgModule({
@@ -52,7 +53,7 @@ import { persistConfig } from './module-configs/persistConfig';
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
-    EffectsModule.forRoot([]),
+    EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
     !environment.production ? StoreDevtoolsModule.instrument() : []
   ],
