@@ -1,14 +1,12 @@
 import{browser, by, element, ElementFinder, promise} from 'protractor';
-import { forEach } from '@angular/router/src/utils/collection';
 import { BrowserWaitHelperUtil } from '../utils/browser-wait-helper.util';
-import { WSAETIMEDOUT } from 'constants';
 const path = require('path');
 
 export class DrawingsPage{
     dataTable = browser.element(by.xpath('//*[@id="gridContainer"]/div/div[5]/div/table/tbody'));
     columns = this.dataTable.all(by.tagName("td"));
     presentationDataTable : ElementFinder = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated dx-scrollable-customizable-scrollbars')).element(by.tagName('tbody'));
-    rows = this.presentationDataTable.all(by.tagName("tr"));
+    rows = this.presentationDataTable.all(by.tagName('tr'));
     pageHeader = browser.element(by.className('dx-fileuploader-input-container'));
     uploadedFileDetailForAllFiles = browser.element(by.xpath('//div[@class="dx-fileuploader-files-container"]'));
     uploadedFileDetails = this.uploadedFileDetailForAllFiles.all(by.xpath('//div[@class="dx-fileuploader-file-container"]'));
@@ -19,7 +17,7 @@ export class DrawingsPage{
     nextSelectSystemsLinkClass = browser.element(by.xpath('/html/body/div/mep-root/div[2]/mep-drawing/div/div/div/div/div/div[4]/div'));
     nextSelectSystemsLink = browser.element(by.xpath('/html/body/div/mep-root/div[2]/mep-drawing/div/div/div/div/div/div[4]/div/a'));
 
-    getClass() : any {
+    getNextSelectSystemsClass() : any {
         return this.nextSelectSystemsLink.getAttribute('class');
     }
 
@@ -46,13 +44,7 @@ export class DrawingsPage{
 
     uploadMultipleFiles(fileName1, fileName2): any {
         this.uploadSingleFile(fileName1);
-        this.uploadSingleFile(fileName2);
-        /*const pathToDrawings = '../../../../test-data/pdf-drawings/';
-        const fileToUpload = pathToDrawings + fileName2;
-        const absolutePath = path.resolve(__dirname, fileToUpload);
-        element(by.css('input[type="file"]')).sendKeys(absolutePath);
-        
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.presentationDataTable.all(by.tagName('tr')).filter(elementFinder => elementFinder.isDisplayed()).last(),250000);     */
+        this.uploadSingleFile(fileName2);        
     }
 
     async getCurrentDate() {
@@ -89,26 +81,23 @@ export class DrawingsPage{
     }
 
     displayColumnsInAscendingOrder() : any {
+        this.columns.get(1).click();
+        this.columns.get(1).click();
+        this.columns.get(1).click();
         const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-
-        this.columns.get(1).click();
-        this.columns.get(1).click();
-        this.columns.get(1).click();
         browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.sortingUpArrow,100000);
     }
 
     displayColumnsInDescendingOrder() : any {
+        this.columns.get(1).click();
+        this.columns.get(1).click();
         const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-
-        this.columns.get(1).click();
-        this.columns.get(1).click();
         browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.sortingDownArrow,100000); 
     }
 
     clickEditIconLink() : any {
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-
         this.editIconLink.click();
+        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
         browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.saveButtonOnEditPopUp,1000000);
     }
 }

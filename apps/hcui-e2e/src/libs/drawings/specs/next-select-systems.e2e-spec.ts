@@ -1,19 +1,15 @@
-import { browser, by, element, $, $$, protractor } from 'protractor';
-import { LoginPage } from '../pages/login.page';
-import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
+import { browser } from 'protractor';
 import { DrawingsPage } from '../pages/drawings.page';
-import { CreateEstimatePage } from '../pages/create-estimate.page';
-import { ViewEstimatesPage } from '../pages/view-estimates.page';
 import { NavigationHelperUtil } from '../utils/navigation-helper.util';
 import { CreateViewDeleteEstimatesHelperUtil } from '../utils/create-view-delete-estimates-helper.util'
 
 describe('Next Select System Button Tests', ()=>{
-    const pathToDrawings = '../../../../test-data/pdf-drawings/'
     const navigationHelperUtil = new NavigationHelperUtil();
     const createViewDeleteEstimatesHelperUtil = new CreateViewDeleteEstimatesHelperUtil();
     const drawingsPage = new DrawingsPage();
 
     beforeAll(()=>{
+        navigationHelperUtil.logInIfUserIsNotAlreadyLoggedInAndNavigateToEstimatesPage();
         navigationHelperUtil.navigateToDrawingsPageFromViewEstimatesPage('Next: Select Syetsm Tests');
     })
 
@@ -23,7 +19,7 @@ describe('Next Select System Button Tests', ()=>{
     });
 
     it('ensure that button is disabled when no files are uploaded', ()=> {
-        expect(drawingsPage.getClass()).toMatch("btn btn-primary disabled");
+        expect(drawingsPage.getNextSelectSystemsClass()).toMatch("btn btn-primary disabled");
     });
 
     it('ensure that button is not clickable when no files are uploaded', ()=> {
