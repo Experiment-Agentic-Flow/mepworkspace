@@ -13,7 +13,7 @@ describe('Sort Name column', ()=>{
     })
 
     beforeEach(()=>{
-        navigationHelperUtil.navigateToDrawingsPageFromViewEstimatesPage('Sort Name Column Tests');
+        createViewDeleteEstimatesHelperUtil.createEstimateFromEstimatesPage('Sort Name Column Tests');
         drawingsPage.uploadMultipleFiles('E1.1 - Trimble WCO.pdf','E2.1 - Trimble WCO.pdf');
     })
 

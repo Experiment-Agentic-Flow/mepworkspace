@@ -10,7 +10,7 @@ describe('Next Select System Button Tests', ()=>{
 
     beforeAll(()=>{
         navigationHelperUtil.logInIfUserIsNotAlreadyLoggedInAndNavigateToEstimatesPage();
-        navigationHelperUtil.navigateToDrawingsPageFromViewEstimatesPage('Next: Select Syetsm Tests');
+        createViewDeleteEstimatesHelperUtil.createEstimateFromEstimatesPage('Next: Select Syetsm Tests');
     })
 
     afterAll(() => {

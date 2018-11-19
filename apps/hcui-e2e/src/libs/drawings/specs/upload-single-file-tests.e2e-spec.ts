@@ -9,7 +9,7 @@ describe('Upload single file and', ()=>{
 
     beforeAll(()=>{              
         navigationHelperUtil.logInIfUserIsNotAlreadyLoggedInAndNavigateToEstimatesPage();
-        navigationHelperUtil.navigateToDrawingsPageFromViewEstimatesPage('Upload Single File');
+        createViewDeleteEstimatesHelperUtil.createEstimateFromEstimatesPage('Upload Single File');
         drawingsPage.uploadSingleFile('E1.1-rev1 - Trimble WCO.pdf'); 
     })
 

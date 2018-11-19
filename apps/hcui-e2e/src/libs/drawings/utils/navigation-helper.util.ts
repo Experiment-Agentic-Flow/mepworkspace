@@ -43,14 +43,4 @@ export class NavigationHelperUtil {
         honeycombIndexPage.clickEstimateLink(); 
     };
     
-    navigateToDrawingsPageFromViewEstimatesPage(estimateName): any{
-        const createViewDeleteEstimatesHelperUtil = new CreateViewDeleteEstimatesHelperUtil();
-        createViewDeleteEstimatesHelperUtil.checkIfEstimateAlreadyExistsBeforeCreatingANewOne(estimateName);
-        createViewDeleteEstimatesHelperUtil.createNewEstimate(estimateName);
-        this.navigateToEstimatePage();
-        createViewDeleteEstimatesHelperUtil.viewEstimate(estimateName);
-        const vieweEstimatesPage = new ViewEstimatesPage();         
-        vieweEstimatesPage.clickOnSerachedEstimate(estimateName);
-    };
-
 };
