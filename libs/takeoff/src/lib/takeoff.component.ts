@@ -3,8 +3,9 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SettingsService } from './services/settings.service';
 import { DrawingService } from './services/drawings.service';
 import notify from 'devextreme/ui/notify';
-import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, AUDIT_DATA_TYPE, TakeoffService, TakeoffFacade, TakeoffDataModel, TakeoffViewModel, CanvasObject, AuditTrailRecord } from '@hcworkspace/persist';
+import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, AUDIT_DATA_TYPE, TakeoffService, TakeoffFacade, TakeoffDataModel, TakeoffViewModel, CanvasObject, AuditTrailRecord, EstimatesFacade } from '@hcworkspace/persist';
 import { isUndefined } from 'util';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-takeoff',
@@ -23,6 +24,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
   drawings = null;
   activeDrawing = null;
+  activeEstimate = null;
   saved = '';
   selectedObject = null;
   contextInfo = null;
@@ -76,11 +78,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   tools: Array<CanvasCommand>;
 
+  drawingSub: any;
+  takeoffSub: any;
+
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
-    private drawingService: DrawingService
+    private drawingsFacade: DrawingsFacade,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   ngOnInit() {
@@ -88,10 +94,34 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.activeUserSettings = this.settingsService.getDefaultUserSettings(
       'UserId'
     );
-    this.drawings = this.drawingService.getMockDrawings();
+    //this.drawings = this.drawingService.getMockDrawings();
+    this.activeEstimate = this.estimatesFacade.selectedEstimates$
+    this.drawingSub = this.drawingsFacade.selectedDrawings$.subscribe(
+       selectedDrawing => {
+         if(selectedDrawing){
+          this.activeDrawing = selectedDrawing;
+          this.takeoffFacade.drawingSelected();
+          this.takeoffFacade.loadAll(selectedDrawing.id);
+          //this.loadTakeoffsForDrawing(selectedDrawing);
+        }
+        else {
+          this.takeoffFacade.drawingSelected();
+        }
+      }
+     );
 
+     this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
+     .subscribe(([isLoaded, allTakeoffData]) => {
+       if (isLoaded) {
+         this.activeAnnotations = null;
+         this.activeAuditTrail = null;
+         this.activeAnnotations = this.combineTakeoff(allTakeoffData);
+         this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
 
-    this.loadTakeoffsForDrawing(this.drawings[0]);
+       }
+     });
+
+  //  this.loadTakeoffsForDrawing(this.drawings[0]);
 
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
@@ -102,19 +132,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   private loadTakeoffsForDrawing(drawing: any) {
-    this.activeDrawing = drawing;
-    this.takeoffFacade.loadAll(drawing.id);
-    this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
-      .subscribe(([isLoaded, allTakeoffData]) => {
-        if (isLoaded) {
-          this.activeAnnotations = null;
-          this.activeAuditTrail = null;
-          console.log('loadTakeoffsForDrawing event');
-          this.activeAnnotations = this.combineTakeoff(allTakeoffData);
-          this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
+    if(drawing){
 
-        }
-      });
+
+    }
   }
 
   combineTakeoff(allTakeoffData: TakeoffViewModel[]) {
@@ -471,6 +492,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.drawingSub.unsubscribe();
+    this.takeoffSub.unsubscribe();
     this.alive = false;
   }
 }

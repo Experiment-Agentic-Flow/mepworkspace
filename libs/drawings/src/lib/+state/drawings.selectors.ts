@@ -37,5 +37,6 @@ export const drawingsQuery = {
   getLoaded,
   getError,
   getAllDrawings,
+  getSelectedId,
   getSelectedDrawings
 };
