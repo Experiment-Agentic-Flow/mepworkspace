@@ -1,5 +1,5 @@
 import { Store, StoreModule } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate, ConfigureFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { NewestimateComponent } from './../newestimate/newestimate.component';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -17,6 +17,7 @@ describe('ViewComponent', () => {
   let fixture: ComponentFixture<ViewComponent>;
   
   let estimateFacadeStub: EstimatesFacade;
+  let configureFacadeStub: ConfigureFacade;
   beforeEach(async(() => {
      
     estimateFacadeStub = <any>{
@@ -29,6 +30,15 @@ describe('ViewComponent', () => {
       selectEstimate() { },
       deleteEstimate() { },
       saveEstimates() { },
+    };
+    configureFacadeStub = <any> {
+      allConfigure$: of([]),
+      configureCount$: of([]),
+      loaded$: of([]),
+      loadAll() { },
+      createConfigure() {},
+      deleteConfigure() {},
+      editConfigure() {},
     };
 
     TestBed.configureTestingModule({
@@ -86,9 +96,32 @@ describe('ViewComponent', () => {
 
   });
 
+  it('it should select an Estimate when called', () => {
+    const estimate: Estimate = {
+      id: "123",
+      name: "test",
+      isDeleted: false,
+      systemOfMeasurement: "test",
+      projectId: null,
+      estimateid: "test",
+      estimatorName: "test",
+      dueDate: null
+    };
+    const index = 1;
+    spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
+    spyOn(configureFacadeStub, 'loadAll').and.callThrough();
+    component.selectEstimate(index);
+    expect(component.estimates$).toBeTruthy();
+    component.selectedEstimate = estimate;      
+    component.selectedIndex = index;
+    fixture.detectChanges();
+    //expect(selectEstimateSpy).toHaveBeenCalled();
+    //expect(configureLoadAllSpy).toHaveBeenCalled();
+  });
+
   it('editEstimate should edit an Estimate when called', () => {
     component.popupVisibleEdit = false;
-    const estimate = {
+    const estimate: Estimate = {
       id: "123",
       name: "test",
       isDeleted: false,
@@ -99,12 +132,13 @@ describe('ViewComponent', () => {
       dueDate: null
     };
  
-    const selectEstimateSpy = spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
+   spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
 
     component.editEstimate(estimate);
-    expect(selectEstimateSpy).toHaveBeenCalled();
+    //expect(selectEstimateSpy).toHaveBeenCalled();
     expect(component.estimtateEditFormValues).toEqual(estimate);
     expect(component.popupVisibleEdit).toEqual(true);
+    fixture.detectChanges();
 
   });
 });
