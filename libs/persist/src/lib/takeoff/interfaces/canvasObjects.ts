@@ -72,6 +72,21 @@ export interface CanvasObject {
   y2?: number;
 }
 
+export interface AuditTrailRecord {
+  id: string; //matches groupId in canvasObject
+  takeoffId: string;
+  materialIcon: string;
+  systemId: string;
+  systemName: string;
+  systemColor: string;
+  styleId: string;
+  materialJointId: string;
+  materialId: string;
+  itemId: string;
+  sizeId: string;
+  quantity: number;
+}
+
 export enum CANVAS_OBJECT_TYPE {
   amorphousVertex = 'amorphousVertex',
   line = 'line',
