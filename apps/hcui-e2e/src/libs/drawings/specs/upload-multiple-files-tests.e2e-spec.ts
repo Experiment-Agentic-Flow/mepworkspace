@@ -10,7 +10,7 @@ describe('Upload multiple files and', ()=>{
 
     beforeAll(()=>{        
         navigationHelperUtil.logInIfUserIsNotAlreadyLoggedInAndNavigateToEstimatesPage();
-        navigationHelperUtil.navigateToDrawingsPageFromViewEstimatesPage('Upload Multiple Files');
+        createViewDeleteEstimatesHelperUtil.createEstimateFromEstimatesPage('Upload Multiple Files');
         drawingsPage.uploadMultipleFiles('E1.1 - Trimble WCO.pdf','E1.1-rev1 - Trimble WCO.pdf');
     })
 

@@ -45,6 +45,11 @@ export class CreateViewDeleteEstimatesHelperUtil {
 
     }
 
+    createEstimateFromEstimatesPage(estimateName): any{
+        this.checkIfEstimateAlreadyExistsBeforeCreatingANewOne(estimateName);
+        this.createNewEstimate(estimateName);
+    };
+
     deleteEstimate(estimateName) {
         this.viewEstimate(estimateName);
         this.viewEstimatesPage.deleteEstimate(estimateName);
