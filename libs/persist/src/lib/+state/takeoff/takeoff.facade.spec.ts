@@ -14,24 +14,28 @@ import { takeoffQuery } from './takeoff.selectors';
 import { LoadTakeoff, TakeoffLoaded } from './takeoff.actions';
 import {
   TakeoffState,
-  Entity,
   initialTakeoffState,
-  takeoffReducer
+  takeoffReducer,
+  TakeoffAnnotation
 } from './takeoff.reducer';
+import { PersistConfigService } from '../../config/services/persist-config.service';
+import { TakeoffService } from '@hcworkspace/persist';
+import { of } from 'rxjs';
 
 interface TestSchema {
   takeoff: TakeoffState;
 }
 
 describe('TakeoffFacade', () => {
+
   let facade: TakeoffFacade;
   let store: Store<TestSchema>;
   let createTakeoff;
 
   beforeEach(() => {
-    createTakeoff = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
+    createTakeoff = (id: string, name = ''): TakeoffState => ({
+      list: null,
+      loaded: false
     });
   });
 
@@ -39,12 +43,20 @@ describe('TakeoffFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('takeoff', takeoffReducer, { initialTakeoffState }),
+          StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
           EffectsModule.forFeature([TakeoffEffects])
         ],
-        providers: [TakeoffFacade]
+        providers: [
+          TakeoffFacade,
+
+          {provide: PersistConfigService, useValue: {}},
+        ]
       })
       class CustomFeatureModule {}
+
+
+      const mockTakeoffService = jasmine.createSpyObj('TakeoffService',['getAllTakeoffByDrawingId'] );
+      mockTakeoffService.getAllTakeoffByDrawingId.and.returnValue(of(new Array<TakeoffAnnotation>()) );
 
       @NgModule({
         imports: [
@@ -55,7 +67,14 @@ describe('TakeoffFacade', () => {
         ]
       })
       class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
+      TestBed.configureTestingModule({ 
+        imports: [
+          RootModule
+        ],
+        providers: [
+          {provide: TakeoffService, useValue: mockTakeoffService }
+        ]
+       });
 
       store = TestBed.get(Store);
       facade = TestBed.get(TakeoffFacade);
@@ -72,7 +91,7 @@ describe('TakeoffFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        facade.loadAll();
+        facade.loadAll('123');
 
         list = await readFirst(facade.allTakeoff$);
         isLoaded = await readFirst(facade.loaded$);
