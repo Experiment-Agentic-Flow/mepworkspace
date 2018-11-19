@@ -72,6 +72,7 @@ export class EstimatesEffects {
       }
     }
   );
+  
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate, state: EstimatesState) => {
