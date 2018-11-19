@@ -157,6 +157,7 @@
   border-color: $gray_2;
   padding: 20px;
   background-color: $gray_half;
+  margin: 1px;
 
   .dx-fileuploader-button {
     order: 1;
@@ -202,9 +203,11 @@
 
 .dx-fileuploader-dragover {
   .dx-fileuploader-input-wrapper {
-      border: 2px solid $orange_dark;
-      border-radius: 3px;
-      padding: 20px;
+    border: 2px solid $orange_dark;
+    border-radius: 3px;
+    margin: 0px;
+    padding: 20px;
+
     .dx-fileuploader-button {
       display: initial;
     }
