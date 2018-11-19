@@ -49,6 +49,9 @@
     },
     "persist": {
       "tags": []
+    },
+    "item": {
+      "tags": []
     }
   }
 }
