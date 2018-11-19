@@ -50,7 +50,7 @@ export class DrawingsPage{
     async getCurrentDate() {
         const dateFormat = require('dateformat');
         const now = new Date();
-        const currentDate = dateFormat(now, "yyyy/mm/dd"); 
+        const currentDate = dateFormat(now, "yyyy/mm/dd HH:MM"); 
         return currentDate;
     }
 
