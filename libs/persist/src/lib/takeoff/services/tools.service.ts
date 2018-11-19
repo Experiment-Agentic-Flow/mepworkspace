@@ -67,9 +67,8 @@ export class ToolsService {
 
  createTakeoffArgs(data, style) {
     const args = {
-      takeoffId: data.takeoffId
-        ? data.takeoffId
-        : this.newGuid(),
+      takeoffId: data.takeoffId ? data.takeoffId : this.newGuid(),
+      groupId: data.id ? data.id : this.newGuid(),
       name: data.type === 'count' ? 'pointGroup' : 'connectedLine',
       isAddition: data.annotationGroupId ? true : false,
       takeoffItem: { itemId: data.itemId, itemName: data.itemName, materialJointId: data.materialJointId, configuredSystemId: data.systemId },

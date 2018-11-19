@@ -1,7 +1,6 @@
 import { TakeoffLoaded } from './takeoff.actions';
 import {
   TakeoffState,
-  Entity,
   initialTakeoffState,
   takeoffReducer
 } from './takeoff.reducer';
@@ -11,9 +10,9 @@ describe('Takeoff Reducer', () => {
   let createTakeoff;
 
   beforeEach(() => {
-    createTakeoff = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
+    createTakeoff = (id: string, name = ''): TakeoffState => ({
+      list: null,
+      loaded: false
     });
   });
 
@@ -29,7 +28,8 @@ describe('Takeoff Reducer', () => {
 
       expect(result.loaded).toBe(true);
       expect(result.list.length).toBe(2);
-      expect(selId).toBe('PRODUCT-zzz');
+      //devnote: invalid as selected Id doesn't currently apply and takeoffstate not defined
+      // expect(selId).toBe('PRODUCT-zzz');
     });
   });
 

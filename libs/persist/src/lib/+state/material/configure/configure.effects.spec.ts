@@ -12,6 +12,8 @@ import { hot } from '@nrwl/nx/testing';
 
 import { ConfigureEffects } from './configure.effects';
 import { LoadConfigure, ConfigureLoaded } from './configure.actions';
+import { PersistConfigService } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('ConfigureEffects', () => {
   let actions: Observable<any>;
@@ -20,12 +22,14 @@ describe('ConfigureEffects', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
+        HttpClientTestingModule,
         NxModule.forRoot(),
         StoreModule.forRoot({}),
         EffectsModule.forRoot([])
       ],
       providers: [
         ConfigureEffects,
+        {provide: PersistConfigService, useValue: {}},
         DataPersistence,
         provideMockActions(() => actions)
       ]
@@ -36,7 +40,7 @@ describe('ConfigureEffects', () => {
 
   describe('loadConfigure$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadConfigure() });
+      actions = hot('-a-|', { a: new LoadConfigure('123') });
       expect(effects.loadConfigure$).toBeObservable(
         hot('-a-|', { a: new ConfigureLoaded([]) })
       );
