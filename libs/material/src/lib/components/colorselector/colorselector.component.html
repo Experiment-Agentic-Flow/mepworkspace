@@ -1,5 +1,5 @@
 <div id="trigger" (click)="showPalette()" [ngStyle]="{'background-color': systemColor, 'width':'32px', 'height':'32px'}  "></div>
-<dx-popup [showTitle]="false" [showCloseButton]="false" [height]="400" [width]="300" [(visible)]="isPopupVisible">
+<dx-popup [showTitle]="false" [showCloseButton]="false" [height]="400" [width]="300" [(visible)]="isPopupVisible" [closeOnOutsideClick]="true">
   <div *dxTemplate="let data of 'content'">
     <div class="row">
       <div class="col-md-3" *ngFor="let color of colors; let i = index">
