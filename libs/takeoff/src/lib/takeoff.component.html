@@ -6,13 +6,16 @@
         <div class="card-body" style="padding: .25rem;">
           <div class="row">
             <div class="col">
-              <mep-drawing-list
+                <mep-drawing-select
+                  (drawingSelectedEvent)="onDrawingSelected($event)">
+                </mep-drawing-select>
+              <!-- <mep-drawing-list
                 [drawings]="drawings"
                 (drawingSelectedEvent)="onDrawingSelected($event)">
-              </mep-drawing-list>
+              </mep-drawing-list> -->
             </div>
           </div>
-          <div class="row my-2">
+          <!-- <div class="row my-2">
             <div class="col-sm-8">
               <mep-drawing-scale
                 [activeDrawing]="activeDrawing"
@@ -25,7 +28,7 @@
 
               </mep-filter-takeoff>
             </div>
-          </div>
+          </div> -->
         </div>
       </div>
 
@@ -152,6 +155,11 @@
   [display]="displayNotificationPanel"
   [position]="notificationPanelPosition"
   [message]="notificationMessage"
-  (notificationPanelEvent)= "onNotificationPanelEvent($event)"
->
+  (notificationPanelEvent)= "onNotificationPanelEvent($event)">
 </mep-notification-panel>
+
+<div style="position: fixed;top: 5px;right: 45%;z-index: 10001;color:#fff;">
+    <div *ngIf="(activeEstimate | async) || {}; let estimate">
+        <h2> {{estimate?.name}} </h2>
+    </div>
+</div>
