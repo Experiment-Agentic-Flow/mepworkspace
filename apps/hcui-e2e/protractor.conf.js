@@ -7,7 +7,7 @@ var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 exports.config = {
   allScriptsTimeout: 30000,
   specs: [
-    './src/**/*.e2e-spec.ts'
+      './src/**/*.e2e-spec.ts'
   ],
   //restartBrowserBetweenTests: true,
   capabilities: {

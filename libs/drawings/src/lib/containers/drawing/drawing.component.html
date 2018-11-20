@@ -26,13 +26,14 @@
           </div>
           <div class="row">
             <div class="col text-right" style="padding-top: 2px">
-              <a
+              <dx-button 
+                text="Next: Select systems"  
+                type="default" 
+                class="btn btn-primary float-right" 
+                id="btnSelectSystems"
                 routerLink="/material"
-                class="btn btn-primary"
-                [class.disabled]="systemsButtonDisabled$ | async"
-              >
-                <span>Next: Select systems</span>  
-              </a>
+                [disabled]="(canSelectSystems$ | async) == false"
+              ></dx-button>
             </div>
           </div>
         </div>
