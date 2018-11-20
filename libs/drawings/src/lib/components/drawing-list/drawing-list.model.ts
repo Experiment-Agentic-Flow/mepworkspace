@@ -7,6 +7,10 @@ export class DrawingListViewModel {
     get thumbnailPath(): string {
       return this.drawing.revisions.length > 0 ? this.drawing.revisions[this.drawing.revisions.length -1].thumbPath : ''
     }
+
+    get imagePath(): string {
+      return this.drawing.revisions.length > 0 ? this.drawing.revisions[this.drawing.revisions.length -1].path : ''
+    }
   
     get name(): string { 
       return this.drawing.name; 

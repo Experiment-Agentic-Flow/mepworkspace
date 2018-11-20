@@ -17,6 +17,31 @@ describe('DrawingListComponent', () => {
     @Input() dataSource: any;
     @Input() showBorders: boolean;
     @Input() hoverStateEnabled: boolean;
+    onCellClick(data: any) { }
+  }
+
+  @Component({
+    // tslint:disable-next-line:component-selector
+    selector: 'dx-popup',
+    template: ''
+  })
+  class DxPopupStubComponent {
+    @Input() visible: any;
+    @Input() showTitle: any;
+    @Input() closeOnOutsideClick: any;
+    onHidden() { }
+  }
+
+  @Component({
+    // tslint:disable-next-line:component-selector
+    selector: 'dx-load-indicator',
+    template: ''
+  })
+  class DxLoadIndicatorComponent {
+    @Input() visible: any;
+    @Input() showTitle: any;
+    @Input() closeOnOutsideClick: any;
+    onHidden() { }
   }
 
   @Component({
@@ -63,7 +88,9 @@ describe('DrawingListComponent', () => {
         DxGridStubComponent,
         DxGridColumnStubComponent,
         DxGridEditStubComponent,
-        DxTemplateStubDirective
+        DxTemplateStubDirective,
+        DxPopupStubComponent,
+        DxLoadIndicatorComponent
       ]
     }).compileComponents();
   }));
@@ -87,9 +114,34 @@ describe('DrawingListComponent', () => {
     // Act
     subject.drawings = <any>[{}]
     fixture.detectChanges();
-    
+
     // Assert
     expect(dxGridStub.dataSource).toBeDefined();
     expect(dxGridStub.dataSource[0]).toEqual(jasmine.any(DrawingListViewModel));
   });
+
+  it('should display a popup showing an enlarged image of the preview thumbnail when the drawing thumbnail is clicked ', () => {
+
+    // Arrange
+    const dxGridStub = fixture.debugElement
+      .queryAll(By.directive(DxGridStubComponent))
+      .map(e => e.injector.get(DxGridStubComponent))[0];
+
+    subject.drawings = <any>[{}]
+    spyOn(dxGridStub, 'onCellClick').and.callFake((eventData)=> {
+      subject.previewClick(eventData);
+    });
+    
+    // Act
+    dxGridStub.onCellClick( { data: { imagePath: 'img-url'}});
+    fixture.detectChanges();
+
+    // Assert
+    const dxPopupStub = fixture.debugElement
+      .queryAll(By.directive(DxPopupStubComponent))
+      .map(e => e.injector.get(DxPopupStubComponent))[0];
+
+    expect(dxPopupStub.visible).toBeTruthy();
+  });
+
 });
