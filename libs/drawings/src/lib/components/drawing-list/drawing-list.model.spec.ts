@@ -7,6 +7,20 @@ describe('DrawingListViewModel', () => {
         expect(subject).toBeTruthy();
     });
 
+    it('should provide the latest drawing image path when there are one or more revisions', () => {
+        const drawing = { revisions: [{ path: 'image-path-1' }, { path: 'image-path-2' }] }
+        const subject = new DrawingListViewModel(<any>drawing);
+
+        expect(subject.imagePath).toEqual('image-path-2')
+    });
+
+    it('should provide an empty drawing image path when the drawing has no revisions', () => {
+        const drawing = { revisions: [] }
+        const subject = new DrawingListViewModel(<any>drawing);
+
+        expect(subject.imagePath).toBe('');
+    });
+
     it('should provide the latest drawing thumbnail path when there are one or more revisions', () => {
         const drawing = { revisions: [{ thumbPath: 'thumbpath-1' }, { thumbPath: 'thumbpath-2' }] }
         const subject = new DrawingListViewModel(<any>drawing);

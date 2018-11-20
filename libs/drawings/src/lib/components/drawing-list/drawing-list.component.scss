@@ -1,15 +1,24 @@
 ::ng-deep #gridContainer {
     height: 100%;
 }
-::ng-deep .img.dx-template-wrapper {
-    text-align: center;
-}
-::ng-deep .dx-row td img.preview {
-    background-size: 95%;
-}
 ::ng-deep .dx-row td {
     vertical-align: middle !important;
 }
 ::ng-deep #gridContainer img[src=''] {
     visibility: hidden;
+}
+::ng-deep .image-container {
+	display: -webkit-flex;
+  	display: flex;
+ 	align-items: center;
+    justify-content: center;
+}
+::ng-deep .dx-template-wrapper img {
+    width: auto; 
+    height:auto; 
+    max-height:99%;
+}
+::ng-deep dx-load-indicator {
+    height:"60"; 
+    width:"60";
 }
