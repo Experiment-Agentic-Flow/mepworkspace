@@ -2,7 +2,7 @@ import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
 import { DrawingsService } from './drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { take, tap, count, expand, last, delay } from 'rxjs/operators';
+import { count } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/authenticate';
@@ -73,8 +73,8 @@ describe('DrawingService', () => {
         outputFormat: "png",
         pageToConvert: null
       });
-    
-       expect(req.request.method).toBe('POST');    
+      
+      expect(req.request.method).toBe('POST');    
     }));
 
     it('should make a post requests to the query/job with jobId and includeOnlyPending = true', fakeAsync(() => inject([DrawingsService], (subject: DrawingsService) => {
