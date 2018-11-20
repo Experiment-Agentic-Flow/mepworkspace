@@ -114,7 +114,7 @@ export class EstimatesEffects {
   );
 
   @Effect()
-  saveEstimates$ = this.dataPersistence.fetch(EstimatesActionTypes.SaveEstimates, {
+  saveEstimates$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.SaveEstimates, {
     run: (action: SaveEstimates, state: EstimatesState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list..
       return this.restestimateService.saveEstimates(action.payload).pipe( 
