@@ -13,7 +13,7 @@ describe('DrawingComponent', () => {
   @Component({ selector: 'mep-file-upload', template: '' })
   class FileUploadStubComponent {
     @Input() uploadUrl: string;
-    @Input() httpHeaders;
+    @Input() httpHeaders: { Authorization: string };
   }
 
   @Component({ selector: 'mep-drawings-list', template: '' })
@@ -21,16 +21,28 @@ describe('DrawingComponent', () => {
     @Input() drawings: Drawing[];
   }
  
+  @Component({
+    // tslint:disable-next-line:component-selector
+    selector: 'dx-button',
+    template: ''
+  })
+  class DxButtonStubComponent {
+    @Input() disabled: boolean;
+  }
+
+
   let subject: DrawingComponent;
   let fixture: ComponentFixture<DrawingComponent>;
   let storeStub: Store<{ auth: AuthState }>;
   let drawingFacadeStub: DrawingsFacade;
+  let configStub: DrawingsConfig;
 
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {} };
+    configStub = <any>{ get drawingsURI() { return 'www.test.com';} };
 
     drawingFacadeStub = <any> {
-      allDrawings$: of([]),
+      get allDrawings$() { return of();},
       loadAll() { },
       convertDrawing() {}
     };
@@ -38,10 +50,10 @@ describe('DrawingComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: Store, useFactory: () => storeStub },
-        { provide: DrawingsConfig, useValue: { drawingsURI: 'www.test.com' } },
+        { provide: DrawingsConfig, useFactory: () => configStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub }
       ],
-      declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent]
+      declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent, DxButtonStubComponent]
     }).compileComponents();
   }));
 
@@ -55,35 +67,10 @@ describe('DrawingComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('constructor', () => {
-    it('should assign upload url from settings.', () => {
-      expect(subject.uploadUrl).toBe('www.test.com/conversion/convert/upload');
-    });
-  
-    it('should assign the headers observable that includes an auth header containing the access token from the store.', () => {
-      // Need to setup the spy and then construct the component locally otherwise we would miss the call.
-      spyOn(storeStub, 'select').and.callFake((selector) => {
-        return of(selector({ auth: { accessToken: '-accessToken-' } }));
-      });
-
-      const testfixture = TestBed.createComponent(DrawingComponent);
-      subject = testfixture.componentInstance;
-      testfixture.detectChanges();
-
-      subject.headers$.subscribe(header => {
-        expect(header).toEqual({ Authorization: 'Bearer -accessToken-' });
-      });
-    });
-  
-    it('should assign the drawings observable.', () => {
-      expect(subject.drawings$).toBeTruthy();
-    });
-  });
-  
   describe('onInit', () => {
     it('should request drawings to be loaded when initialised.', () => {
        // Need to setup the spy and then construct the component locally otherwise we would miss the call.
-      const loadAllSpy = spyOn(drawingFacadeStub, 'loadAll').and.callThrough();
+      const loadAllSpy = spyOn(drawingFacadeStub, 'loadAll');
       
       const testfixture = TestBed.createComponent(DrawingComponent);
       subject = testfixture.componentInstance;
@@ -94,15 +81,77 @@ describe('DrawingComponent', () => {
   });
 
   describe('template', () => {
-    it('should bind drawings to the drawings list drawings property', () => {
-      const listComponentStub = fixture.debugElement
+    it('should bind the drawings list drawings property with the collection of drawings', () => {
+
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of(<any>['A']));
+
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      const listComponentStub = testfixture.debugElement
         .queryAll(By.directive(DrawingListStubComponent))
         .map(e => e.injector.get(DrawingListStubComponent))[0];
 
-      subject.drawings$ = of(<any>['A']);
-      fixture.detectChanges();
+      testfixture.detectChanges();
 
       expect(listComponentStub.drawings).toEqual(<any>['A']);
+    });
+
+    it('should bind the upload component httpHeaders property', () => {
+
+      spyOn(storeStub, 'select').and.callFake((selector) => {
+        return of(selector({ auth: { accessToken: '-accessToken-' } }));
+      });
+
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      const uploadComponentStub = testfixture.debugElement
+        .queryAll(By.directive(FileUploadStubComponent))
+        .map(e => e.injector.get(FileUploadStubComponent))[0];
+
+      testfixture.detectChanges();
+
+      expect(uploadComponentStub.httpHeaders).toEqual({ Authorization: 'Bearer -accessToken-' });
+    });
+
+    it('should bind the file upload components upload url property with an upload url based on the drawings URI', () => {
+
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('www.upload.com')
+      
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      const uploadComponentStub = testfixture.debugElement
+        .queryAll(By.directive(FileUploadStubComponent))
+        .map(e => e.injector.get(FileUploadStubComponent))[0];
+
+      testfixture.detectChanges();
+
+      expect(uploadComponentStub.uploadUrl).toEqual('www.upload.com/conversion/convert/upload');
+    });
+
+    it('should disable the select systems buttons when there are no uploaded drawings', () => {
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([]));
+      
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      const dxButtonStub: DxButtonStubComponent = testfixture.debugElement
+        .queryAll(By.directive(DxButtonStubComponent))
+        .map(e => e.injector.get(DxButtonStubComponent))[0];
+      
+      testfixture.detectChanges();
+    
+      expect(dxButtonStub.disabled).toBe(true);
+    });
+
+    it('should enable the select systems buttons when drawings have been uploaded', () => {
+
+      // Need to create component locally so we can control the value emitted by the observable 
+      // being subscribed to in the template.
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([{}]));
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      const dxButtonStub: DxButtonStubComponent = testfixture.debugElement
+        .queryAll(By.directive(DxButtonStubComponent))
+        .map(e => e.injector.get(DxButtonStubComponent))[0];
+      
+      
+      testfixture.detectChanges(); // Activates subscriptions. 
+
+      expect(dxButtonStub.disabled).toBe(false);
     });
   });
 

@@ -1,8 +1,17 @@
-import { AUDIT_DATA_TYPE } from "../interfaces/canvasObjects";
+import { CanvasObject, AuditTrailRecord } from "../interfaces/canvasObjects";
 
-export interface TakeoffModel {
+export interface TakeoffDataModel {
     groupId: string;
     itemId: string;
-    auditType: AUDIT_DATA_TYPE;
+    auditType: string;
     primaryPayload: string;
+    secondaryPayload: string;
+}
+
+export interface TakeoffViewModel {
+  groupId: string;
+  itemId: string;
+  auditType: string;
+  primaryPayload: CanvasObject[];
+  secondaryPayload: AuditTrailRecord;
 }
