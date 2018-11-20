@@ -36,7 +36,7 @@ export class DrawingListComponent implements OnInit {
 
   public imageLoad()
   {
-    //this.hasImageLoaded = true;
+    this.hasImageLoaded = true;
   }
 
   
