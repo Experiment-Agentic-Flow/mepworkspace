@@ -1,6 +1,7 @@
 import { RestEstimateService, UOMLookups, Estimate, EstimatesFacade } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
 
 
 @Component({
@@ -8,38 +9,35 @@ import { Component, OnInit } from '@angular/core';
   templateUrl: './edit.component.html',
   styleUrls: ['./edit.component.scss']
 })
-export class EditComponent implements OnInit {
-  estimates$ = this.estimateService.allEstimates$;
-  estimatesLoaded$ = this.estimateService.loaded$;
+export class EditComponent implements OnInit, OnDestroy {
+ 
   selectedEstimates$ = this.estimateService.selectedEstimates$
   estimates: Array<Estimate>;
   updating = false;
   estimatesCount = 0;
   newEstimate: Estimate;
   uomLookupValues: UOMLookups[];
-  //uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
+  alive = true;
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
-  private restEstimateService: RestEstimateService) {
+    private restEstimateService: RestEstimateService) {
 
     this.estimates = new Array<Estimate>();
     this.uomLookupValues = restEstimateService.getUOMList();
   }
 
   ngOnInit() {
-    this.estimatesLoaded$.subscribe(isLoaded => {
-      if (isLoaded) {
-        this.estimates$.subscribe(element => {
-          if (element) {
+     
+    this.estimateService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimateService.allEstimates$))
+      .subscribe(([isLoaded, allEstimates]) => {
+        if (isLoaded) {
 
-            element.forEach(item => {
-              this.estimates.push(item);
-            });
-          }
-        });
-
-        this.estimatesCount = this.estimates.length;
-      }
-    });
+          allEstimates.forEach(item => {
+            this.estimates.push(item);
+          });
+          this.estimatesCount = this.estimates.length;
+          this.toastService.success('Estimates Loaded');
+        }
+      });
   }
 
   onRowUpdating(e) {
@@ -82,6 +80,10 @@ export class EditComponent implements OnInit {
       this.estimateService.saveEstimates(this.estimates);
       this.toastService.success('Estimates Saved');
     }
+  }
+  
+  ngOnDestroy() {
+    this.alive = false;
   }
 
 }
