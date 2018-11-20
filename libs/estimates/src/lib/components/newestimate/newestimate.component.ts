@@ -34,7 +34,7 @@ export class NewestimateComponent implements OnInit {
   @Input() estimtateEditValues: Estimate;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
-    private router: Router, private store: Store<{auth: AuthState}>) {
+    private router: Router, private store: Store<{ auth: AuthState }>) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 
@@ -42,7 +42,7 @@ export class NewestimateComponent implements OnInit {
 
   buttonOptionsCreate: any = {
     text: 'Save',
-  type: 'default',
+    type: 'default',
     useSubmitBehavior: true,
     width: '100%'
   };
@@ -73,7 +73,7 @@ export class NewestimateComponent implements OnInit {
 
         const selectedJobIndex = loaded.findIndex(p => p.estimateid === e.value && p.id !== this.newEstimate.id);
         if ((selectedJobIndex !== -1) && (e.value !== null)) {
-            e.isValid = false;
+          e.isValid = false;
         }
         else e.isValid = true;
       }
@@ -98,7 +98,6 @@ export class NewestimateComponent implements OnInit {
       this.saved.emit(true);
       this.estimateForm.instance.resetValues();
       this.router.navigate(['drawings']);
-
     }
 
   }
