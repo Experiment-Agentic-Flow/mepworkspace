@@ -71,7 +71,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   notificationPanelPosition = {
     position: 'absolute',
-    top: '40px',
+    top: '55px',
     left: '40%',
     width: '450px'
   };
@@ -103,9 +103,11 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.takeoffFacade.drawingSelected();
           this.takeoffFacade.loadAll(selectedDrawing.id);
           //this.loadTakeoffsForDrawing(selectedDrawing);
+          this.clearNotificationMessage();
         }
         else {
           this.takeoffFacade.drawingSelected();
+          this.displayNotificationMessage('Select a drawing from the list to the left.');
         }
       }
      );
@@ -200,6 +202,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       switch (event.action) {
         case 'save':
           this.takeoffFacade.saveTakeoff(this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects), event.data.groupCount);
+          // fix for broken link to ticksheet if initial takeoff
+          if(this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0 ){
+            this.takeoffFacade.drawingSelected();
+            this.takeoffFacade.loadAll(this.activeDrawing.id);
+          }
+          this.clearNotificationMessage();
           break;
         case 'delete':
           notify('Object deleted event.', 'info', 1000);
