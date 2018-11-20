@@ -4,7 +4,7 @@ import { DrawingListComponent } from './drawing-list.component';
 import { Input, Component, Directive } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
-import { DrawingListViewModel } from './drawing-list.model';
+import { DrawingListModel } from './drawing-list.model';
 
 describe('DrawingListComponent', () => {
 
@@ -37,7 +37,7 @@ describe('DrawingListComponent', () => {
     selector: 'dx-load-indicator',
     template: ''
   })
-  class DxLoadIndicatorComponent {
+  class DxLoadIndicatorStubComponent {
     @Input() visible: any;
     @Input() showTitle: any;
     @Input() closeOnOutsideClick: any;
@@ -90,7 +90,7 @@ describe('DrawingListComponent', () => {
         DxGridEditStubComponent,
         DxTemplateStubDirective,
         DxPopupStubComponent,
-        DxLoadIndicatorComponent
+        DxLoadIndicatorStubComponent
       ]
     }).compileComponents();
   }));
@@ -117,10 +117,10 @@ describe('DrawingListComponent', () => {
 
     // Assert
     expect(dxGridStub.dataSource).toBeDefined();
-    expect(dxGridStub.dataSource[0]).toEqual(jasmine.any(DrawingListViewModel));
+    expect(dxGridStub.dataSource[0]).toEqual(jasmine.any(DrawingListModel));
   });
 
-  it('should display a popup showing an enlarged image of the preview thumbnail when the drawing thumbnail is clicked ', () => {
+  it('should display a popup showing the enlarged image of the drawing when the drawing thumbnail is clicked ', () => {
 
     // Arrange
     const dxGridStub = fixture.debugElement
@@ -129,19 +129,18 @@ describe('DrawingListComponent', () => {
 
     subject.drawings = <any>[{}]
     spyOn(dxGridStub, 'onCellClick').and.callFake((eventData)=> {
-      subject.previewClick(eventData);
+      subject.itemSelected(eventData);
     });
     
     // Act
-    dxGridStub.onCellClick( { data: { imagePath: 'img-url'}});
+    dxGridStub.onCellClick( { column: { name: 'thumbnailPreview'}, data: { imagePath: 'drawing-img-path'}});
     fixture.detectChanges();
 
     // Assert
     const dxPopupStub = fixture.debugElement
       .queryAll(By.directive(DxPopupStubComponent))
       .map(e => e.injector.get(DxPopupStubComponent))[0];
-
+    
     expect(dxPopupStub.visible).toBeTruthy();
   });
-
 });

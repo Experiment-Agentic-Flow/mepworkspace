@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Drawing } from '../../+state/drawings.reducer';
-import { DrawingListViewModel } from './drawing-list.model';
+import { DrawingListModel } from './drawing-list.model';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -8,21 +8,27 @@ import { DrawingListViewModel } from './drawing-list.model';
   styleUrls: ['./drawing-list.component.scss']
 })
 export class DrawingListComponent implements OnInit {
-  drawingModelList: DrawingListViewModel[];
-  currentDrawing: DrawingListViewModel;
+  drawingListModels: DrawingListModel[];
+  currentDrawing: DrawingListModel;
   hasImageLoaded = false;
 
   @Input() 
   set drawings(drawings: Drawing[]) {
-    this.drawingModelList = drawings.map(x => new DrawingListViewModel(x));
+    this.drawingListModels = drawings.map(drawing => new DrawingListModel(drawing));
   }
 
-  public previewClick(event: any)
+  constructor() {}
+
+  ngOnInit() { }
+
+  public itemSelected(event: { column: { name: string }, data: DrawingListModel})
   {
-    this.currentDrawing = <DrawingListViewModel>event.data;
+    if(event.column.name === "thumbnailPreview"){
+      this.currentDrawing = event.data;
+    }
   }
 
-  public popupHidden()
+  public imagePopupHidden()
   {
     this.hasImageLoaded = false;
     this.currentDrawing = null;
@@ -30,14 +36,10 @@ export class DrawingListComponent implements OnInit {
 
   public imageLoad()
   {
-    this.hasImageLoaded = true;
+    //this.hasImageLoaded = true;
   }
 
-  constructor() {}
-
-  ngOnInit() { 
-    
-  }
+  
 }
 
 

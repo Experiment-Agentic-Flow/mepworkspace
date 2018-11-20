@@ -1,6 +1,6 @@
 import { Drawing } from "../../+state/drawings.reducer";
 
-export class DrawingListViewModel {
+export class DrawingListModel {
   
     constructor(private drawing: Drawing) { }
   

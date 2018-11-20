@@ -1,6 +1,6 @@
-<dx-data-grid id="gridContainer" [dataSource]="drawingModelList" [showBorders]="true" [hoverStateEnabled]="true" (onCellClick)="previewClick($event)">
+<dx-data-grid id="gridContainer" [dataSource]="drawingListModels" [showBorders]="true" [hoverStateEnabled]="true" (onCellClick)="itemSelected($event)">
 
-  <dxi-column dataField="thumbnailPath" caption="Preview" [allowSorting]="false" cellTemplate="thumbnailTemplate"></dxi-column>
+  <dxi-column dataField="thumbnailPath" caption="Preview" name="thumbnailPreview" [allowSorting]="false" cellTemplate="thumbnailTemplate"></dxi-column>
   <dxi-column dataField="name"></dxi-column>
   <dxi-column dataField="type"></dxi-column>
   <dxi-column dataField="scale"></dxi-column>
@@ -20,7 +20,7 @@
   [showTitle]="true"
   [closeOnOutsideClick]="true"
   [(visible)]="currentDrawing"
-  (onHidden)="popupHidden()">
+  (onHidden)="imagePopupHidden()">
   <div class="image-container" *dxTemplate="let data of 'content'">
       <dx-load-indicator [visible]="!hasImageLoaded"></dx-load-indicator>
       <img [hidden]="!hasImageLoaded" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
