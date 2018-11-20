@@ -174,6 +174,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onInitNewRow(event) {
     event.data.takeoffId = this.toolsService.newGuid();
     event.data.id = this.toolsService.newGuid();
+    event.data.quantity = 0;
     this.addRowInit = true;
   }
 

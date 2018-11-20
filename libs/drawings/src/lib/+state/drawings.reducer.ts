@@ -21,7 +21,7 @@ export interface Drawing {
 
 export interface DrawingsState {
   list: Drawing[]; // list of Drawings; analogous to a sql normalized table
-  selectedId?: string | number; // which Drawings record has been selected
+  selectedId?: string; // which Drawings record has been selected
   loaded: boolean; // has the Drawings list been loaded
   error?: any; // last none error (if any)
 }
@@ -36,12 +36,28 @@ export function drawingsReducer(
   action: DrawingsAction
 ): DrawingsState {
   switch (action.type) {
-    
+
     case DrawingsActionTypes.DrawingsLoaded: {
       state = {
         ...state,
         list: action.payload,
         loaded: true
+      };
+      break;
+    }
+
+    case DrawingsActionTypes.SelectDrawing: {
+      state = {
+        ...state,
+        selectedId: action.drawingId
+      };
+      break;
+    }
+
+    case DrawingsActionTypes.ClearSelectedDrawing: {
+      state = {
+        ...state,
+        selectedId: null
       };
       break;
     }
