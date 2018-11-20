@@ -14,19 +14,7 @@ export class DrawingsPage{
     sortingUpArrow = browser.element(by.className('dx-sort dx-sort-up'));
     editIconLink = browser.element(by.className('dx-link dx-link-edit dx-icon-edit'));
     saveButtonOnEditPopUp = browser.element(by.className('dx-button-text'));
-    nextSelectSystemsLinkClass = browser.element(by.xpath('/html/body/div/mep-root/div[2]/mep-drawing/div/div/div/div/div/div[4]/div'));
-    nextSelectSystemsLink = browser.element(by.xpath('/html/body/div/mep-root/div[2]/mep-drawing/div/div/div/div/div/div[4]/div/a'));
-
-    getNextSelectSystemsClass() : any {
-        return this.nextSelectSystemsLink.getAttribute('class');
-    }
-
-    getNextSelectSystemsButton() : any {
-        const button = this.nextSelectSystemsLink.getAttribute('class').then((buttonClass)=>{
-            return browser.element(by.className(''+buttonClass));
-        })
-        return button;
-    }
+    nextSelectSystemsButton = browser.element(by.id('btnSelectSystems'));
 
     getDrawingPageUrl() : any {
         return browser.getCurrentUrl();
