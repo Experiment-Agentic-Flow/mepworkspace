@@ -1,4 +1,5 @@
 import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
+import { TakeoffViewModel } from '../../takeoff/models/takeoff-model';
 
 /**
  * Interface for the 'Takeoff' data used in
@@ -9,10 +10,9 @@ import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface TakeoffAnnotation {}
 
 export interface TakeoffState {
-  list: TakeoffAnnotation[]; // list of Takeoff; analogous to a sql normalized table
+  list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
   selectedId?: string | number; // which Takeoff record has been selected
   loaded: boolean; // has the Takeoff list been loaded
   error?: any; // last none error (if any)
@@ -43,7 +43,45 @@ export function takeoffReducer(
         loaded: false
       };
       break;
-    }    
+    }
+    case TakeoffActionTypes.SaveTakeoff: {
+      const existingIdx = state.list.findIndex(
+        x => x.itemId === action.payload.itemId
+      );
+      const takeoff = state.list[existingIdx];
+
+      if (takeoff) {
+        const updatedTakeoff: TakeoffViewModel = {
+          ...takeoff
+        };
+
+
+
+        // need to create a new object for either primary or secondary payload if they don't exist on the existing takeoff
+        // if they do exist need to update secondary payload (audit trail) with the quantity from action.counts
+
+        updatedTakeoff.primaryPayload = action.payload.primaryPayload ? action.payload.primaryPayload.slice(0) : updatedTakeoff.primaryPayload;
+        updatedTakeoff.secondaryPayload = updatedTakeoff.secondaryPayload ? updatedTakeoff.secondaryPayload : {...action.payload.secondaryPayload};
+        updatedTakeoff.secondaryPayload.quantity = action.counts.countedLength ? action.counts.countedLength : action.counts.countedCount;
+        action.payload.primaryPayload = updatedTakeoff.primaryPayload;
+        action.payload.secondaryPayload = updatedTakeoff.secondaryPayload;
+        const list = [...state.list];
+        list[existingIdx] = updatedTakeoff;
+
+        state = {
+          ...state,
+          list: list,
+          loaded: true
+        };
+        break;
+      } else {
+        state = {
+          ...state,
+          list: [...state.list, action.payload]
+        };
+        break;
+      }
+    }
   }
   return state;
 }
