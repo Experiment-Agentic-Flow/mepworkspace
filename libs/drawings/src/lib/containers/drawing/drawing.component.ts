@@ -23,7 +23,7 @@ export class DrawingComponent implements OnInit {
     return this.drawingsFacade.allDrawings$; 
   }
   get canSelectSystems$(): Observable<boolean> { 
-    return this.drawingsFacade.allDrawings$.pipe(map(x => x && x.length > 0)); 
+    return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings && drawings.length > 0)); 
   }
   get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload`}
 
