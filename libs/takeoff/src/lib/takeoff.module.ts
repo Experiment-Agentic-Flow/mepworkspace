@@ -27,6 +27,7 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
 import { takeoffReducer, TakeoffEffects, initialTakeoffState } from '@hcworkspace/persist';
+import { DrawingsModule } from '@hcworkspace/drawings';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
@@ -49,7 +50,8 @@ export const takeoffRoutes: Route[] = [
     HttpClientModule,
     TicksheetModule,
     StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
-    EffectsModule.forFeature([TakeoffEffects])
+    EffectsModule.forFeature([TakeoffEffects]),
+    DrawingsModule
   ],
   declarations: [
     TakeoffComponent,

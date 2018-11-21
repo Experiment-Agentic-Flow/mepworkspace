@@ -23,7 +23,7 @@ export const reducers: ActionReducerMap<AppState> = {
 // usage npm install ngrx-store-localstorage --save
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return localStorageSync(
-     {keys: ['auth', 'estimates'],
+     {keys: ['auth', 'estimates', 'drawings'],
       rehydrate: true}
     )(reducer);
 }
