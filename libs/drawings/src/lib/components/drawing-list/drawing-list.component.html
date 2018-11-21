@@ -1,4 +1,4 @@
-<dx-data-grid id="gridContainer" [dataSource]="drawingModelList" [showBorders]="true" [hoverStateEnabled]="true">
+<!-- <dx-data-grid id="gridContainer" [dataSource]="drawingModelList" [showBorders]="true" [hoverStateEnabled]="true">
   
   <dxi-column dataField="thumbnailPath" caption="Preview" [allowSorting]="false" cellTemplate="thumbnailTemplate" allowEditing="false"></dxi-column>
   <dxi-column dataField="name"></dxi-column>
@@ -16,4 +16,33 @@
       {{date.value | date: 'yyyy/MM/dd'}}
   </div>
  
-</dx-data-grid>
+</dx-data-grid> -->
+
+<dx-list [dataSource]="drawingModelList"
+  allowItemReordering="true"
+  allowItemDeleting="true"
+  searchEnabled="true"
+  searchExpr="name">
+
+  <div *dxTemplate="let item of 'item'">
+    <div class="row">
+      <div class="col-3">
+          <img src="{{item.thumbnailPath}}" />
+      </div>
+      <div class="col">
+        <div class="row">
+          <div class="col-auto">
+            <div class="font-weight-bold">Name:</div>
+            <div class="font-weight-bold">Scale:</div>
+            <div class="font-weight-bold">Uploaded:</div>
+          </div>
+          <div class="col">
+            <div>{{item.name}}</div>
+            <div>{{item.scale}}</div>
+            <div>{{item.uploadedDate | date}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dx-list>
