@@ -1,19 +1,30 @@
-<dx-data-grid id="gridContainer" [dataSource]="drawingModelList" [showBorders]="true" [hoverStateEnabled]="true">
-  
-  <dxi-column dataField="thumbnailPath" caption="Preview" [allowSorting]="false" cellTemplate="thumbnailTemplate" allowEditing="false"></dxi-column>
+<dx-data-grid id="gridContainer" [dataSource]="drawingListModels" [showBorders]="true" [hoverStateEnabled]="true" (onCellClick)="itemSelected($event)">
+
+  <dxi-column dataField="thumbnailPath" caption="Preview" name="thumbnailPreview" [allowSorting]="false" cellTemplate="thumbnailTemplate"></dxi-column>
   <dxi-column dataField="name"></dxi-column>
   <dxi-column dataField="type"></dxi-column>
-  <dxi-column dataField="scale" ></dxi-column>
+  <dxi-column dataField="scale"></dxi-column>
   <dxi-column dataField="uploadedDate" cellTemplate="dateTemplate"></dxi-column>
-  
-  <dxo-editing mode="form" [allowUpdating]="true" [useIcons]="true" [form]="{items: ['name', 'scale']}"></dxo-editing>
 
-  <div class="img" *dxTemplate="let thumbnail of 'thumbnailTemplate'">
-    <img class="preview" [src]="thumbnail.value"/>
+  <div class="image-container" *dxTemplate="let thumbnail of 'thumbnailTemplate'">
+    <img id="preview-img" class="preview" [src]="thumbnail.value"/>
   </div>
 
   <div *dxTemplate="let date of 'dateTemplate'">
-      {{date.value | date: 'yyyy/MM/dd HH:MM'}}
+    {{date.value | date: 'yyyy/MM/dd HH:MM'}}
   </div>
- 
+
 </dx-data-grid>
+
+<dx-popup
+  [showTitle]="true"
+  [closeOnOutsideClick]="true"
+  [(visible)]="currentDrawing"
+  (onHidden)="imagePopupHidden()"
+  [title]="currentDrawing ? currentDrawing.name : ''"
+  dragEnabled="false">
+  <div class="image-container" *dxTemplate="let data of 'content'">
+      <dx-load-indicator [visible]="!hasImageLoaded"></dx-load-indicator>
+      <img [hidden]="!hasImageLoaded" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
+  </div>
+</dx-popup>
