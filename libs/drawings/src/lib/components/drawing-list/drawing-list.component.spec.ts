@@ -23,12 +23,13 @@ describe('DrawingListComponent', () => {
   @Component({
     // tslint:disable-next-line:component-selector
     selector: 'dx-popup',
-    template: ''
+    template: '',
   })
   class DxPopupStubComponent {
     @Input() visible: any;
     @Input() showTitle: any;
     @Input() closeOnOutsideClick: any;
+    @Input() title: any;
     onHidden() { }
   }
 
@@ -138,6 +139,27 @@ describe('DrawingListComponent', () => {
     expect(subject.currentDrawing.imagePath).toEqual('drawing-img-path');
   });
 
+  it('should display the title of the drawing on the drawing popup', () => {
+
+    // Arrange
+    const dxGridStub = fixture.debugElement
+      .queryAll(By.directive(DxGridStubComponent))
+      .map(e => e.injector.get(DxGridStubComponent))[0];
+
+    // Act
+    const cellClickEventData = { column: { name: 'thumbnailPreview'}, data: <any>{ imagePath: 'drawing-img-path', name: 'drawing-name'} };
+    subject.itemSelected(cellClickEventData);
+    fixture.detectChanges();
+    
+    // Assert
+    const dxPopupStub: DxPopupStubComponent = fixture.debugElement
+      .queryAll(By.directive(DxPopupStubComponent))
+      .map(e => e.injector.get(DxPopupStubComponent))[0];
+    
+    expect(dxPopupStub.title).toEqual('drawing-name');
+  });
+
+    
   it('should display a busy indicator while drawing image is loading', () => {
 
     // Arrange

@@ -12,8 +12,8 @@ export class DrawingListModel {
       return this.drawing.revisions.length > 0 ? this.drawing.revisions[this.drawing.revisions.length -1].path : ''
     }
   
-    get name(): string { 
-      return this.drawing.name; 
+    get name(): string {   
+      return this.drawing.name.replace(/\.pdf$/i, '');
     }
     set name(name: string) {
       this.drawing.name = name; 
