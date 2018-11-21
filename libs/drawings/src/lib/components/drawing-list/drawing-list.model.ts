@@ -20,7 +20,7 @@ export class DrawingListViewModel {
     }
     
     get scale(): string {
-      return this.drawing.scale ? this.drawing.scale.name : "No scale selected";
+      return this.drawing.scale ? this.drawing.scale.name : "No set";
     }
   
     get uploadedDate(): string {

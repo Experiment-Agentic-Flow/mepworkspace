@@ -1,3 +1,5 @@
+@import '../../../../../../apps/hcui/src/styles/colors.scss';
+
 ::ng-deep #gridContainer {
     height: 100%;
 }
@@ -12,4 +14,30 @@
 }
 ::ng-deep #gridContainer img[src=''] {
     visibility: hidden;
+}
+
+::ng-deep .dx-list-static-delete-button {
+    background-color: transparent;
+    border: none;
+    border-radius: 18px;
+    width: 36px;
+    height: 36px;
+
+    :hover {
+        background-color: #F4D1D3;
+        border-radius: 18px;
+
+        .dx-icon {
+            background-color: #BC0911;
+        }
+    }
+
+    .dx-icon::before {
+        content: none;
+    }
+
+    .dx-icon {
+        background-color: #363545;
+        mask: url(trash-icon.svg) no-repeat 50% 50%;
+    }
 }
