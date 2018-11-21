@@ -28,7 +28,7 @@ export const materialRoutes: Route[] = [
     DevExtremeModule, 
     NgSelectModule, FormsModule],   
   declarations: [MaterialComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent],
-
+   exports: [ColorselectorComponent, SystemUpdateComponent, CompletesystemmaterialComponent]
 })
 
 export class MaterialModule  {}

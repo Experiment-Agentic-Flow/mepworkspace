@@ -1,3 +1,4 @@
+
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
@@ -6,7 +7,10 @@ import { ItemComponent } from './containers/item/item.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DevExtremeModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
+import { SeedsystemsComponent } from './components/seedsystems/seedsystems.component';
+import { MaterialModule} from '@hcworkspace/material';
  
+
 export const itemRoutes: Route[] = [
   { path: '', component: ItemComponent, canActivate: [AuthguardService] }
 ];
@@ -19,8 +23,8 @@ export const itemRoutes: Route[] = [
     //{ initialState: itemInitialState }),
     //EffectsModule.forFeature([ItemEffects]),
     DevExtremeModule, 
-    NgSelectModule, FormsModule],   
-  declarations: [ItemComponent],
+    NgSelectModule, FormsModule, MaterialModule],   
+  declarations: [ItemComponent, SeedsystemsComponent]
 
 })
 

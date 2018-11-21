@@ -1,0 +1,116 @@
+<p>
+    seedsystems works!
+</p>
+<div class="row mt-3">
+    <div class="col-2">
+        <div style="border: 1px solid #e9e9e9; height:700px;">
+            <div style="border: 8px solid #f5f5f5; height:100%;">
+                <div style="border: 1px solid #e9e9e9; padding: 20px 30px; height: 100%">
+                    <div style="height: 30px;">
+                        <h5 style="display: inline-flex;">Systems</h5>
+                        <dx-button class="pull-right" style="position: absolute; right: 55px;" text="New" (onClick)="onCreateSystem()"
+                            type="success"></dx-button>
+                    </div>
+                    <hr>
+                    <div style="overflow-x: auto; height: 580px;">
+                        <div class="list-group" style="font-size: 13px">
+                            <div *ngFor="let system of systems" class="list-group-item list-group-item-action flex-column align-items-start"
+                                (click)="onSelectItem(system.id)">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <div [ngStyle]="{'background-color': system.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
+                                    <p>{{system.systemName}}</p>
+
+                                    <small>
+                                        <!-- <fa-icon style="cursor: pointers;" [icon]="faTrash" (click)="confirmDeleteService(config)"></fa-icon> -->
+                                        <dx-button id="btnRemoveSystemNew" icon="assets/images/delete_icon.png"
+                                            (onClick)="removeSystemMaterial()"></dx-button>
+                                    </small>
+                                </div>
+                                <!-- <ul>
+                                    <li *ngFor="let item of config.items" class="mb-1" style="cursor: pointer;" (click)="onSelectItem(item.id, item.masterId, item.environment)">{{item.environment}}</li>
+                                </ul> -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-10">
+        <div style="border: 1px solid #e9e9e9; height: 700px;">
+            <div style="border: 8px solid #f5f5f5;; height: 100%;">
+                <div style="border: 1px solid #e9e9e9; padding: 20px 30px; height: 100%;" *ngIf="showDetail">
+                    <h5 class="mb-1">{{focusedSystemMaterial.systemName}}</h5>
+                    <div style="padding-top: 20px" *ngFor="let item of focusedSystemMaterial.materialJointView let i = index">
+                        <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId [jointsList]="joint"
+                          [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
+                          [used]=item.used (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
+                        </mep-completesystemmaterial>
+                      </div>
+                    <!-- <div [hidden]="activeConfiguration.masterId === ''">
+                        <div style="height: 30px;">
+                            <h5 style="display:inline-flex">{{activeConfiguration.serviceName}} ({{activeConfiguration.environment}})</h5><span style="position: absolute; right: 55px;">Master Id: <strong>{{activeConfiguration.masterId}}</strong></span>
+                        </div>
+                        <hr>
+                        <form (submit)="onItemFormSubmit()">
+                            <dx-form [formData]="activeConfiguration">
+                                <dxi-item dataField="settings" editorType="dxTextArea" [editorOptions]="{ height: 480, value:'', spellcheck: false }" >
+                                    <dxi-validation-rule type="required" message="Configuration is required"></dxi-validation-rule>
+                                </dxi-item>
+                                <dxi-item dataField="activationTime" editorType="dxDateBox" [editorOptions]="{type: 'datetime'}"></dxi-item>
+                                <dxi-item itemType="button" alignment="left" [buttonOptions]="buttonOptions"></dxi-item>
+                            </dx-form>
+                        </form>
+                    </div>
+                    <div [hidden]="activeConfiguration.masterId !== ''">
+                        <h5>Select an item on the left</h5>
+                    </div> -->
+
+                    <!-- <dx-list [items]="focusedSystemMaterial" itemTemplate="item" labelLocation="top" selectionMode="single"
+                        (onItemClick)="onItemSelected($event);$event.stopPropagation;" noDataText=""
+                        [focusStateEnabled]="false" [activeStateEnabled]="false"> 
+                        <div *dxTemplate="let item of 'item'; let i = index">-->
+                            <!-- <mep-system-update [configuredSystem]=focusedSystemMaterial [isUpdate]=focusedSystemMaterial.update (saveChanges)="onSaveChanges($event, i)"
+                                [onBeforeSavingSystem]="isValid" (cancelUpdate)="onCancelChanged($event, i)"
+                                (deleteSystem)="onDeleteSystem($event, i)"> -->
+                                <!-- <mep-system-update [configuredSystem]="focusedSystemMaterial" [isUpdate]="false">
+                            </mep-system-update> -->
+                        <!-- </div> -->
+                    <!-- </dx-list> -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<dx-popup [width]="500" [height]="250" [showTitle]="true" title="New System" [dragEnabled]="false"
+    [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+
+     <div *dxTemplate="let data of 'content'">  
+        <form (submit)="onFormSubmit($event)">
+            <!-- <dx-form [formData]="systems"> -->
+            <!-- <dx-form> -->
+            <div class="row">
+                <div class="col-1" [ngStyle]="{'background-color': defaultColor, 'width':'24px', 'height':'24px', 'float': 'left'}">
+                    <mep-colorselector [systemColor]="newSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+                </div>
+                <!-- <div class="col-6">
+                            <dxi-item dataField="name">
+                                <dxi-validation-rule type="required" message="System Name is required"></dxi-validation-rule>
+                            </dxi-item>
+                        </div> -->
+                <!-- <dx-text-box [(value)]="configuredSystem.systemName" [readOnly]="systemUsed"> -->
+                <!-- <dx-text-box [(value)]="configuredSystem.systemName"  > -->
+                <dx-text-box [(value)]="newSystemMaterial.systemName">
+                    <dx-validator>
+                        <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+                        <!-- <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken" message="This System in use.  Enter a unique System.">
+                                  </dxi-validation-rule> -->
+                    </dx-validator>
+                </dx-text-box>
+                <dx-button type="default" text="Save" [useSubmitBehavior]="true" alignment="right"></dx-button>
+            </div>
+        </form>
+    </div>
+</dx-popup>
