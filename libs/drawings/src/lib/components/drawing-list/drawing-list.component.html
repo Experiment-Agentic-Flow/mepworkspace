@@ -20,7 +20,9 @@
   [showTitle]="true"
   [closeOnOutsideClick]="true"
   [(visible)]="currentDrawing"
-  (onHidden)="imagePopupHidden()">
+  (onHidden)="imagePopupHidden()"
+  [title]="currentDrawing ? currentDrawing.name : ''"
+  dragEnabled="false">
   <div class="image-container" *dxTemplate="let data of 'content'">
       <dx-load-indicator [visible]="!hasImageLoaded"></dx-load-indicator>
       <img [hidden]="!hasImageLoaded" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
