@@ -31,5 +31,5 @@ describe('Upload multiple files and', ()=>{
         expect(gridText[0][4]).toEqual(await drawingsPage.getCurrentDate());
         expect(gridText[1][1]).toBe('E1.1-rev1 - Trimble WCO.pdf');
         expect(gridText[1][4]).toEqual(await drawingsPage.getCurrentDate());
-    }) 
+    })
 })

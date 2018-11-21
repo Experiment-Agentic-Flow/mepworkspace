@@ -3,7 +3,6 @@ import { BrowserWaitHelperUtil} from '../utils/browser-wait-helper.util';
 
 export class HoneycombIndexPage{
     drawingsLink = browser.element(by.xpath('//a[@class="btn btn-link"][@href="/drawings"]')); 
-    menuBar = browser.element(by.className('dx-menu-horizontal'));    
     estimateLink = browser.element(by.css('a[href="/estimates"]'));
     userAvatar = browser.element(by.css('#userAvatar'));
 

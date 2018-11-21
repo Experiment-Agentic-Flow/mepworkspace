@@ -9,14 +9,10 @@ exports.config = {
   specs: [
       './src/**/*.e2e-spec.ts'
   ],
-  //restartBrowserBetweenTests: true,
   capabilities: {
     'browserName': 'chrome',
      chromeOptions: {
       args: [
-          //'--no-sandbox',
-          //'--start-maximized',
-          //'--disable-gpu'
       ]
     },
   },
