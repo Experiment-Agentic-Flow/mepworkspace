@@ -7,7 +7,6 @@ export class DrawingsPage{
     columns = this.dataTable.all(by.tagName("td"));
     presentationDataTable : ElementFinder = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated dx-scrollable-customizable-scrollbars')).element(by.tagName('tbody'));
     rows = this.presentationDataTable.all(by.tagName('tr'));
-    pageHeader = browser.element(by.className('dx-fileuploader-input-container'));
     uploadedFileDetailForAllFiles = browser.element(by.xpath('//div[@class="dx-fileuploader-files-container"]'));
     uploadedFileDetails = this.uploadedFileDetailForAllFiles.all(by.xpath('//div[@class="dx-fileuploader-file-container"]'));
     sortingDownArrow = browser.element(by.className('dx-sort dx-sort-down'));
@@ -16,8 +15,23 @@ export class DrawingsPage{
     saveButtonOnEditPopUp = browser.element(by.className('dx-button-text'));
     nextSelectSystemsButton = browser.element(by.id('btnSelectSystems'));
 
+    checkIfButtonIsClickable(): any {
+        return this.nextSelectSystemsButton.click().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        }
+        )
+    }
+
     getDrawingPageUrl() : any {
         return browser.getCurrentUrl();
+    }
+
+    uploadMultipleFiles(...fileNames){
+        fileNames.forEach((fileName)=>{
+            this.uploadSingleFile(fileName);
+        });
     }
 
     uploadSingleFile(fileName) : any {
@@ -28,11 +42,6 @@ export class DrawingsPage{
 
         const browserWaitHelperUtil = new BrowserWaitHelperUtil();
         browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.presentationDataTable.all(by.tagName('tr')).filter(elementFinder => elementFinder.isDisplayed()).last(),250000);     
-    }
-
-    uploadMultipleFiles(fileName1, fileName2): any {
-        this.uploadSingleFile(fileName1);
-        this.uploadSingleFile(fileName2);        
     }
 
     async getCurrentDate() {

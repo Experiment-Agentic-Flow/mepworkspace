@@ -19,10 +19,9 @@ describe('Next Select System Button Tests', ()=>{
     });
 
     it('ensure that button is not clickable when no files are uploaded', ()=> {
-        drawingsPage.nextSelectSystemsButton.click().then(()=>{
-            console.log("Test Failed.Link is clickable when it should not");
-        },()=>{}
-        )
+        drawingsPage.checkIfButtonIsClickable().then((result)=>{
+            expect(result).toBe(false);
+        })
     });
 
     it('ensure correct background color is displayed for the button when no files are uploaded', ()=> {
@@ -35,7 +34,9 @@ describe('Next Select System Button Tests', ()=>{
     });
 
     it('ensure that button is clickable when a file is uploaded and correct url is displayed when button is clicked', ()=> {
-        drawingsPage.nextSelectSystemsButton.click();
+        drawingsPage.checkIfButtonIsClickable().then((result)=>{
+            expect(result).toBe(true);
+        })
         expect(browser.getCurrentUrl()).toEqual("http://localhost:4200/material");
     });
 })
