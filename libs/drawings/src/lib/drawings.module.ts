@@ -5,7 +5,7 @@ import { AuthguardService } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { DxPopupModule, DxTemplateModule, DxDataGridModule, DxFileUploaderModule, DxLoadIndicatorModule, DxButtonModule } from 'devextreme-angular';
+import { DxPopupModule, DxTemplateModule, DxDataGridModule, DxFileUploaderModule, DxLoadIndicatorModule, DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
@@ -34,6 +34,7 @@ export const drawingRoutes: Route[] = [
     DxTemplateModule,
     DxPopupModule,
     DxFileUploaderModule,
+    DxSelectBoxModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ], 
