@@ -35,6 +35,5 @@ export class DrawingsFacade {
   clearSelectedDrawing() {
     this.store.dispatch(new ClearSelectedDrawing());
   }
-
 }
 
