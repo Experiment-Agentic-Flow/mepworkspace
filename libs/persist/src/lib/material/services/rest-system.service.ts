@@ -51,6 +51,13 @@ export class RestSystemService {
       ));
   }
 
+  //TODO: swithmap to getSystemMaterials after adding one 
+  addSystemMaterial(systemMaterialView: SystemMaterialView): Observable<SystemMaterialView> {
+    return this.httpClient.post<SystemMaterialView>(this.config.estimateURI + '/material/savesystemmaterial', systemMaterialView).pipe(
+      catchError(this.handleError('addSystemMaterial', systemMaterialView)
+     ));  
+  }
+
    /**
 * Handle Http operation that failed.
 * Let the app continue.
