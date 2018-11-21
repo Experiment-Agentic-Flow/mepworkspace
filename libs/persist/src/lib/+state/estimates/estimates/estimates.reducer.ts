@@ -66,6 +66,7 @@ export function estimatesReducer(
         oldEstimates.splice(action.selectedIndex, 1);
         state = {
           ...state,
+        selectedId: null,
         estimateList: oldEstimates,
         loaded: true,
         };

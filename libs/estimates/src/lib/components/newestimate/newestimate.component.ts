@@ -87,11 +87,13 @@ export class NewestimateComponent implements OnInit {
     if (this.newEstimate.id === null) {
       this.estimateService.createEstimate(this.newEstimate);
       this.toastService.success('Estimate created');
+      this.estimateForm.instance.resetValues();
       this.saved.emit(true);
     }
     else {
       this.estimateService.editEstimate(this.newEstimate, this.newEstimate.id);
       this.toastService.success('Estimate updated');
+      this.estimateForm.instance.resetValues();
       this.saved.emit(true);
     }
   }
