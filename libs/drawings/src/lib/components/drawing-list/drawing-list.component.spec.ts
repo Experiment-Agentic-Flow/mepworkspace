@@ -39,9 +39,6 @@ describe('DrawingListComponent', () => {
   })
   class DxLoadIndicatorStubComponent {
     @Input() visible: any;
-    @Input() showTitle: any;
-    @Input() closeOnOutsideClick: any;
-    onHidden() { }
   }
 
   @Component({
@@ -120,27 +117,57 @@ describe('DrawingListComponent', () => {
     expect(dxGridStub.dataSource[0]).toEqual(jasmine.any(DrawingListModel));
   });
 
-  it('should display a popup showing the enlarged image of the drawing when the drawing thumbnail is clicked ', () => {
+  it('should display a popup that shows the full image of a drawing when the drawing thumbnail has been clicked ', () => {
 
     // Arrange
     const dxGridStub = fixture.debugElement
       .queryAll(By.directive(DxGridStubComponent))
       .map(e => e.injector.get(DxGridStubComponent))[0];
 
-    subject.drawings = <any>[{}]
-    spyOn(dxGridStub, 'onCellClick').and.callFake((eventData)=> {
-      subject.itemSelected(eventData);
-    });
-    
     // Act
-    dxGridStub.onCellClick( { column: { name: 'thumbnailPreview'}, data: { imagePath: 'drawing-img-path'}});
+    const cellClickEventData = { column: { name: 'thumbnailPreview'}, data: <any>{ imagePath: 'drawing-img-path'} };
+    subject.itemSelected(cellClickEventData);
     fixture.detectChanges();
 
     // Assert
     const dxPopupStub = fixture.debugElement
       .queryAll(By.directive(DxPopupStubComponent))
       .map(e => e.injector.get(DxPopupStubComponent))[0];
-    
+  
     expect(dxPopupStub.visible).toBeTruthy();
+    expect(subject.currentDrawing.imagePath).toEqual('drawing-img-path');
+  });
+
+  it('should display a busy indicator while drawing image is loading', () => {
+
+    // Arrange
+    const dxGridStub = fixture.debugElement
+      .queryAll(By.directive(DxGridStubComponent))
+      .map(e => e.injector.get(DxGridStubComponent))[0];
+
+    // Act
+    const cellClickEventData = { column: { name: 'thumbnailPreview'}, data: <any>{ imagePath: 'drawing-img-path'} };
+    subject.itemSelected(cellClickEventData);
+    fixture.detectChanges();
+
+    // Assert
+    expect(subject.hasImageLoaded).toBeFalsy();
+  });
+
+  it('should hide the busy indicator when the drawing image has loaded', () => {
+
+    // Arrange
+    const dxGridStub = fixture.debugElement
+      .queryAll(By.directive(DxGridStubComponent))
+      .map(e => e.injector.get(DxGridStubComponent))[0];
+
+    // Act
+    const cellClickEventData = { column: { name: 'thumbnailPreview'}, data: <any>{ imagePath: 'drawing-img-path'} };
+    subject.itemSelected(cellClickEventData);
+    subject.imageLoad();
+    fixture.detectChanges();
+
+    // Assert
+    expect(subject.hasImageLoaded).toBeTruthy();
   });
 });
