@@ -7,7 +7,9 @@ export enum DrawingsActionTypes {
   ConvertDrawingError = '[Drawings] Convert Drawing Error',
   DrawingLoaded = '[Drawings] Drawing Loaded',
   DrawingsLoaded = '[Drawings] Drawings Loaded',
-  DrawingsLoadError = '[Drawings] Drawings Load Error'
+  DrawingsLoadError = '[Drawings] Drawings Load Error',
+  SelectDrawing = '[Drawings] Select Drawing',
+  ClearSelectedDrawing = '[Drawings] Clear Selected Drawing'
 }
 
 export class LoadDrawings implements Action {
@@ -35,12 +37,24 @@ export class DrawingsLoaded implements Action {
   constructor(public payload: Drawing[]) {}
 }
 
-export type DrawingsAction = LoadDrawings | DrawingsLoaded | DrawingsLoadError | ConvertDrawing | ConvertDrawingError;
+export class SelectDrawing implements Action {
+  readonly type = DrawingsActionTypes.SelectDrawing;
+  constructor(public drawingId: string) {}
+}
+
+export class ClearSelectedDrawing implements Action {
+  readonly type = DrawingsActionTypes.ClearSelectedDrawing;
+  constructor() {}
+}
+
+export type DrawingsAction = LoadDrawings | DrawingsLoaded | DrawingsLoadError | ConvertDrawing | ConvertDrawingError | SelectDrawing | ClearSelectedDrawing;
 
 export const fromDrawingsActions = {
   LoadDrawings,
   ConvertDrawing,
   ConvertDrawingError,
   DrawingsLoaded,
-  DrawingsLoadError
+  DrawingsLoadError,
+  SelectDrawing,
+  ClearSelectedDrawing
 };
