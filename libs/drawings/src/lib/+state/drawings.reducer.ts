@@ -16,7 +16,8 @@ export interface Drawing {
   drawingType: string;
   uploaded: string;
   scale: { name: string };
-  revisions: any[]
+  revisions: any[];
+  jobId: string;
 }
 
 export interface DrawingsState {
