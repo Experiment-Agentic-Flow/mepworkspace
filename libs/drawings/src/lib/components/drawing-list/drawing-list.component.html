@@ -7,7 +7,7 @@
   <dxi-column dataField="uploadedDate" cellTemplate="dateTemplate"></dxi-column>
 
   <div class="image-container" *dxTemplate="let thumbnail of 'thumbnailTemplate'">
-    <img id="preview-img" class="preview" [src]="thumbnail.value"/>
+    <img id="thumbnail-image" [src]="thumbnail.value"/>
   </div>
 
   <div *dxTemplate="let date of 'dateTemplate'">
