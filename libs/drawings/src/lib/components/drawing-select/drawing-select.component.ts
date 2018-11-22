@@ -9,17 +9,13 @@ import { Observable } from 'rxjs';
   styleUrls: ['./drawing-select.component.css']
 })
 export class DrawingSelectComponent implements OnInit {
-  //@Input() drawings: Array<any>;
-  //selectedDrawing: Observable<Drawing>;
-  selectedId: Observable<string>;
+  selectedId$: Observable<string>;
   drawings$: Observable<Drawing[]>;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
-
-
   constructor(private drawingsFacade: DrawingsFacade) {
     this.drawings$ = drawingsFacade.allDrawings$;
-    this.selectedId = drawingsFacade.selectedId$;
+    this.selectedId$ = drawingsFacade.selectedId$;
    }
 
   ngOnInit() {
