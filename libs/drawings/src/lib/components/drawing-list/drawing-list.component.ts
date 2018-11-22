@@ -21,11 +21,9 @@ export class DrawingListComponent implements OnInit {
 
   ngOnInit() { }
 
-  public itemSelected(event: { column: { name: string }, data: DrawingListModel})
+  public itemSelected(item: DrawingListModel)
   {
-    if(event.column.name === "thumbnailPreview"){
-      this.currentDrawing = event.data;
-    }
+    this.currentDrawing = item;
   }
 
   public imagePopupHidden()

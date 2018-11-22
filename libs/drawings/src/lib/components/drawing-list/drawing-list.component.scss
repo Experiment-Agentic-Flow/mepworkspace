@@ -1,14 +1,5 @@
 @import '../../../../../../apps/hcui/src/styles/colors.scss';
 
-::ng-deep #gridContainer {
-    height: 100%;
-}
-::ng-deep .dx-row td {
-    vertical-align: middle !important;
-}
-::ng-deep #gridContainer img[src=''] {
-    visibility: hidden;
-}
 ::ng-deep .image-container {
 	display: -webkit-flex;
   	display: flex;
@@ -23,6 +14,7 @@
 ::ng-deep dx-load-indicator {
     height:"80"; 
     width:"80";
+}
 
 ::ng-deep .dx-list-static-delete-button {
     background-color: transparent;
@@ -48,4 +40,12 @@
         background-color: #363545;
         mask: url(trash-icon.svg) no-repeat 50% 50%;
     }
+}
+
+::ng-deep .dx-item {
+    cursor: context-menu;
+}
+
+::ng-deep .action {
+    cursor: pointer;
 }

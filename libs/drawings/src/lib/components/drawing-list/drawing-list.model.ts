@@ -24,7 +24,7 @@ export class DrawingListModel {
     }
     
     get scale(): string {
-      return this.drawing.scale ? this.drawing.scale.name : "No set";
+      return this.drawing.scale ? this.drawing.scale.name : "Not set";
     }
   
     get uploadedDate(): string {

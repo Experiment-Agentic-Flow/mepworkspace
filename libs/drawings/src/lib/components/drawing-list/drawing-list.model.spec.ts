@@ -66,7 +66,7 @@ describe('DrawingListModel', () => {
         const drawing = { scale: undefined }
         const subject = new DrawingListModel(<any>drawing);
 
-        expect(subject.scale).toEqual('No scale selected')
+        expect(subject.scale).toEqual('Not set')
     });
 
     it('should provide the latest drawing upload date when there are one or more revisions', () => {
