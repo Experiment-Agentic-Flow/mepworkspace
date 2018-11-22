@@ -2,8 +2,7 @@ import { Component, Output, EventEmitter, Input } from '@angular/core';
 
 @Component({
   selector: 'mep-file-upload',
-  templateUrl: './file-upload.component.html',
-  styleUrls: ['./file-upload.component.scss']
+  templateUrl: './file-upload.component.html'
 })
 export class FileUploadComponent {
   @Input() uploadUrl;

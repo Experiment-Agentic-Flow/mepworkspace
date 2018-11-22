@@ -1,4 +1,3 @@
-<dx-select-box [dataSource]="drawings$ | async" displayExpr="name" valueExpr="id" [value]="selectedId | async" (onValueChanged)="onDrawingChanged($event)">
+<dx-select-box [dataSource]="drawings$ | async" displayExpr="name" valueExpr="id" [value]="selectedId$ | async" (onValueChanged)="onDrawingChanged($event)">
 
 </dx-select-box>
-<!-- [drawings]="drawings$ | async" -->

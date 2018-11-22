@@ -10,7 +10,8 @@ import { EstimatesState, estimatesQuery } from '@hcworkspace/persist';
 export class DrawingsFacade {
 
   loaded$ = this.store.select(drawingsQuery.getLoaded);
-  allDrawings$ = this.store.select(drawingsQuery.getAllDrawings);
+  public get allDrawings$() { return this.store.select(drawingsQuery.getAllDrawings) }
+
   selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings);
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
@@ -18,9 +19,9 @@ export class DrawingsFacade {
 
   loadAll() {
     this.store.select(estimatesQuery.getSelectedEstimates)
-              .pipe(take(1),filter(selected => !!selected))
-              .subscribe(estimate => this.store.dispatch(new LoadDrawings(estimate.id)));
-    }
+      .pipe(take(1), filter(selected => !!selected))
+      .subscribe(estimate => this.store.dispatch(new LoadDrawings(estimate.id)));
+  }
 
   convertDrawing(drawingId: string, filename: string) {
     this.store.dispatch(new ConvertDrawing(drawingId, filename));
