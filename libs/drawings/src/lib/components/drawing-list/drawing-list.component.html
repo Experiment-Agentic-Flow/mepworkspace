@@ -8,7 +8,7 @@
   dragEnabled="false">
   <div id="preview-container" class="image-container" *dxTemplate="let data of 'content'">
       <dx-load-indicator id="preview-loading" [visible]="!hasImageLoaded"></dx-load-indicator>
-      <img [hidden]="!hasImageLoaded" id="preview-image" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
+      <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
   </div>
 </dx-popup>
 
@@ -19,9 +19,9 @@
   searchExpr="name"
 >
   <div *dxTemplate="let item of 'item'">
-    <div class="row">
+    <div [attr.id]="item.id" class="row">
       <div class="col-3 action" (click)="itemSelected(item)">
-          <img id="thumnail-image" src="{{item.thumbnailPath}}" />
+          <img id="drawing-thumnail" src="{{item.thumbnailPath}}" />
       </div>
       <div class="col">
         <div class="row">
@@ -31,9 +31,9 @@
             <div class="font-weight-bold">Uploaded:</div>
           </div>
           <div class="col">
-            <div>{{item.name}}</div>
-            <div>{{item.scale}}</div>
-            <div>{{item.uploadedDate | date}}</div>
+            <div id="drawing-name">{{item.name}}</div>
+            <div id="drawing-scale">{{item.scale}}</div>
+            <div id="drawing-upload-date">{{item.uploadedDate | date}}</div>
           </div>
         </div>
       </div>
