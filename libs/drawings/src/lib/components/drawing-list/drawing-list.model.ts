@@ -3,7 +3,11 @@ import { Drawing } from "../../+state/drawings.reducer";
 export class DrawingListModel {
   
     constructor(private drawing: Drawing) { }
-  
+
+    get id(): string {
+      return this.drawing.id;
+    }
+
     get thumbnailPath(): string {
       return this.drawing.revisions.length > 0 ? this.drawing.revisions[this.drawing.revisions.length -1].thumbPath : ''
     }

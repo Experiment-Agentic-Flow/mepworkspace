@@ -23,6 +23,7 @@ export class DrawingListComponent implements OnInit {
 
   public itemSelected(item: DrawingListModel)
   {
+    console.log("id=" + item.id);
     this.currentDrawing = item;
   }
 
