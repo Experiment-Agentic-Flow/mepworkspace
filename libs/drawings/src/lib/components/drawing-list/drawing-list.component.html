@@ -12,16 +12,16 @@
   </div>
 </dx-popup>
 
-<dx-list [dataSource]="drawingModelList"
+<dx-list [dataSource]="drawingListModels"
   allowItemReordering="true"
   allowItemDeleting="true"
   searchEnabled="true"
-  searchExpr="name">
-
+  searchExpr="name"
+>
   <div *dxTemplate="let item of 'item'">
     <div class="row">
-      <div class="col-3">
-          <img src="{{item.thumbnailPath}}" />
+      <div class="col-3 action" (click)="itemSelected(item)">
+          <img id="thumnail-image" src="{{item.thumbnailPath}}" />
       </div>
       <div class="col">
         <div class="row">
