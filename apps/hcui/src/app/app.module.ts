@@ -23,6 +23,7 @@ import { DrawingsModule } from '@hcworkspace/drawings';
 import { SettingsModule } from  '@hcworkspace/settings';
 import { MaterialModule } from '@hcworkspace/material';
 import { PersistModule } from '@hcworkspace/persist';
+import { ItemModule } from '@hcworkspace/item';
 import { metaReducers, reducers } from './reducers/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
@@ -49,6 +50,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
     AccountModule,
     SettingsModule,
     MaterialModule,
+    ItemModule,
     PersistModule.forRoot(persistConfig),
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,

@@ -20,10 +20,10 @@ export const reducers: ActionReducerMap<AppState> = {
 // https://stackoverflow.com/questions/47581804/angular-ngrx-store-localstorage-dont-stored-data-after-reload
 // a middleware which should achieve what we are wanting:
 // https://github.com/btroncone/ngrx-store-localstorage
-// usage npm install ngrx-store-localstorage --save 
+// usage npm install ngrx-store-localstorage --save
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return localStorageSync(
-     {keys: ['auth'],
+     {keys: ['auth', 'estimates', 'drawings'],
       rehydrate: true}
     )(reducer);
 }

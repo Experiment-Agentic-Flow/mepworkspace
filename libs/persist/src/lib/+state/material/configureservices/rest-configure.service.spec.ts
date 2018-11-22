@@ -4,8 +4,8 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { ToastService } from '@hcworkspace/toast';
 import { Configure } from '../configure/configure.reducer';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
- 
- 
+
+
 describe('RestConfigureService', () => {
   let httpTestingController: HttpTestingController;
 
@@ -68,12 +68,12 @@ describe('RestConfigureService', () => {
       expect(req.request.method).toEqual('GET');
     }));
 
-    
+
     it('should return an error if getConfigures fails', inject([RestConfigureService], (subject: RestConfigureService) => {
-      
-      const error = 'error'; 
+
+      const error = 'error';
         spyOn(subject, 'getConfigures').and.throwError(error);
-        expect(error).toBeDefined(); 
+        expect(error).toBeDefined();
       }));
   });
 
@@ -89,7 +89,7 @@ describe('RestConfigureService', () => {
     }));
   });
 
-   
+
   describe('deleteConfigures', () => {
     it('should delete the correct data', inject([RestConfigureService], (subject: RestConfigureService) => {
     subject.deleteConfigure("3").subscribe((data: any) => {
@@ -102,6 +102,5 @@ describe('RestConfigureService', () => {
     });
 
 });
- 
 
- 
+

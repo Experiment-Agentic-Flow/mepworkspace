@@ -6,7 +6,7 @@ import {DomSanitizer} from '@angular/platform-browser';
   styleUrls: ['./drawing-list.component.css']
 })
 export class DrawingListComponent implements OnInit {
-
+//TODO DEPRECATEED: REMOVE THIS COMPONENT BUT SAVE THE SVG CODE
   @Input() drawings: Array<any>;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
   activeDrawing = null;
