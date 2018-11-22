@@ -10,8 +10,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, EstimatesLoaded } from './estimates.actions';
+import { EstimatesLoaded } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -31,7 +30,6 @@ describe('EstimatesFacade', () => {
   let store: Store<TestSchema>;
   let createEstimates;
   
-  let storeState;
   const ERROR_MSG = 'No Error Available';
   beforeEach(() => {
 
@@ -49,18 +47,6 @@ describe('EstimatesFacade', () => {
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate
     });
-    storeState = {
-      estimates: {
-        estimateList: [
-          createEstimates('PRODUCT-AAA', 'name', false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-BBB', 'name',  false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-CCC', 'name', false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
-        ],
-        selectedId: 'PRODUCT-BBB',
-        error: ERROR_MSG,
-        loaded: true
-      }
-    };
   });
 
   describe('used in NgModule', () => {

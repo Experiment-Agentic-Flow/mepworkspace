@@ -17,7 +17,7 @@
     </dxi-item>
     <dxi-item dataField="dueDate" editorType="dxDateBox" [label]="{text: 'Bid date & time'}"
    [editorOptions]="{ placeholder: 'Select', type: 'datetime', reevaluate:true, width: '100%' }">
-    <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate" message="Bid date is out of range."></dxi-validation-rule>
+    <!-- <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate" message="Bid date is out of range."></dxi-validation-rule> -->
     </dxi-item>
     <dxi-item dataField="systemOfMeasurement" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical', value:'Imperial (feet, inches)'}"
       [label]="{text: 'Units'}">

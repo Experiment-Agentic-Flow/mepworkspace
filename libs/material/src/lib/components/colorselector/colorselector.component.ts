@@ -23,6 +23,14 @@ export class ColorselectorComponent implements OnInit {
     this.colors.push('#00ff00');//lime 
     this.colors.push('#ffc0cb');//pink  
     this.colors.push('#ffff00');//yellow  
+    this.colors.push('#E67E22 ');//light brown 
+    this.colors.push('#E117CC ');//fuscia 
+    this.colors.push('#1E8449');//pea green  
+    this.colors.push('#7FB3D5');//slate blue 
+    this.colors.push('#BA4A00 ');//dark brown  
+    this.colors.push('#EBE1F9');//lilac 
+    this.colors.push('#AAF0F5');//aqua/sky blue  
+    this.colors.push('#DEF5AA');//mint green  
   }
 
   ngOnInit() {

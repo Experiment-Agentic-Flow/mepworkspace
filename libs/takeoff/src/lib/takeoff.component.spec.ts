@@ -1,4 +1,4 @@
-import { PersistConfigService, TakeoffModel } from '@hcworkspace/persist';
+import { PersistConfigService, TakeoffDataModel } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -55,7 +55,7 @@ describe('TakeoffComponent', () => {
     allTakeoff$: of([]),
     loadAll() {},
     deleteAllTakeoffByIds(id: any, ids: any) {},
-    saveTakeoff(id: any, model: TakeoffModel) {}
+    saveTakeoff(id: any, model: TakeoffDataModel) {}
   }
 
   MEPCanvasStub = {
