@@ -44,5 +44,6 @@ export * from './lib/+state/ticksheet/line-items.selectors';
 export * from './lib/+state/ticksheet/line-items.effects';
 export * from './lib/ticksheet/services/ticksheet.service';
 export * from './lib/ticksheet/models/flatConfig.model';
+export * from './lib/takeoff/interfaces/canvasObjects';
 export * from './lib/config/services/persist-config.service'
 

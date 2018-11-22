@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { DxButtonComponent } from 'devextreme-angular';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
@@ -8,24 +9,26 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../+state/drawings.reducer';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
 
-
 @Component({
   selector: 'mep-drawing',
-  templateUrl: './drawing.component.html',
-  styleUrls: ['./drawing.component.scss']
+  templateUrl: './drawing.component.html'
 })
 export class DrawingComponent implements OnInit {
-  uploadUrl: string;
-  headers$: Observable<{ Authorization: string }>;
-  drawings$: Observable<Drawing[]>;
+  
+  get headers$(): Observable<{ Authorization: string }> { 
+    return this.store.select(state => state.auth.accessToken)
+                      .pipe(map(token => ({ Authorization: `Bearer ${token}` })));
+  }
+  get drawings$(): Observable<Drawing[]> { 
+    return this.drawingsFacade.allDrawings$; 
+  }
+  get canSelectSystems$(): Observable<boolean> { 
+    return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings && drawings.length > 0)); 
+  }
+  get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload`}
 
-  constructor(config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
-    this.uploadUrl = `${config.drawingsURI}/conversion/convert/upload`;
-    this.drawings$ = drawingsFacade.allDrawings$;
-
-    this.headers$ = store.select(state => state.auth.accessToken).pipe(
-      map(token => ({ Authorization: `Bearer ${token}` }))
-    );
+  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
+    
   }
 
   fileUploadComplete(event: FileUploadedEvent<{ drawingId: string }>) {
