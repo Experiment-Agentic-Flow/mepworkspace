@@ -1,21 +1,3 @@
-<dx-data-grid id="gridContainer" [dataSource]="drawingListModels" [showBorders]="true" [hoverStateEnabled]="true" (onCellClick)="itemSelected($event)">
-
-  <dxi-column dataField="thumbnailPath" caption="Preview" name="thumbnailPreview" [allowSorting]="false" cellTemplate="thumbnailTemplate"></dxi-column>
-  <dxi-column dataField="name"></dxi-column>
-  <dxi-column dataField="type"></dxi-column>
-  <dxi-column dataField="scale"></dxi-column>
-  <dxi-column dataField="uploadedDate" cellTemplate="dateTemplate"></dxi-column>
-
-  <div class="image-container" *dxTemplate="let thumbnail of 'thumbnailTemplate'">
-    <img id="thumbnail-image" [src]="thumbnail.value"/>
-  </div>
-
-  <div *dxTemplate="let date of 'dateTemplate'">
-    {{date.value | date: 'yyyy/MM/dd HH:MM'}}
-  </div>
-
-</dx-data-grid>
-
 <dx-popup
   id="preview-popup"
   [showTitle]="true"
@@ -29,3 +11,32 @@
       <img [hidden]="!hasImageLoaded" id="preview-image" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
   </div>
 </dx-popup>
+
+<dx-list [dataSource]="drawingModelList"
+  allowItemReordering="true"
+  allowItemDeleting="true"
+  searchEnabled="true"
+  searchExpr="name">
+
+  <div *dxTemplate="let item of 'item'">
+    <div class="row">
+      <div class="col-3">
+          <img src="{{item.thumbnailPath}}" />
+      </div>
+      <div class="col">
+        <div class="row">
+          <div class="col-auto">
+            <div class="font-weight-bold">Name:</div>
+            <div class="font-weight-bold">Scale:</div>
+            <div class="font-weight-bold">Uploaded:</div>
+          </div>
+          <div class="col">
+            <div>{{item.name}}</div>
+            <div>{{item.scale}}</div>
+            <div>{{item.uploadedDate | date}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dx-list>
