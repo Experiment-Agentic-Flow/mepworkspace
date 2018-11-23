@@ -27,8 +27,8 @@ describe('Sort Name column', ()=>{
         expect(drawingsPage.sortingUpArrow.isDisplayed()); 
         await browser.sleep(1000);
         const gridText: string[][] = await drawingsPage.getCellValues();
-        expect(gridText[0][1]).toBe('E1.1 - Trimble WCO.pdf');  
-        expect(gridText[1][1]).toBe('E2.1 - Trimble WCO.pdf');
+        expect(gridText[0][1]).toBe('E1.1 - Trimble WCO');  
+        expect(gridText[1][1]).toBe('E2.1 - Trimble WCO');
     });
 
     it('in descending order and ensure that files are displayed in descending order in drawing list', async ()=> {
@@ -36,7 +36,7 @@ describe('Sort Name column', ()=>{
         expect(drawingsPage.sortingDownArrow.isDisplayed());
         await browser.sleep(1000);
         const gridText: string[][] = await drawingsPage.getCellValues();  
-        expect(gridText[0][1]).toBe('E2.1 - Trimble WCO.pdf');  
-        expect(gridText[1][1]).toBe('E1.1 - Trimble WCO.pdf');
+        expect(gridText[0][1]).toBe('E2.1 - Trimble WCO');  
+        expect(gridText[1][1]).toBe('E1.1 - Trimble WCO');
     });
 })

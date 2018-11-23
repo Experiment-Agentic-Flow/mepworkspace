@@ -6,6 +6,7 @@ export class DrawingsPage{
     dataTable = browser.element(by.xpath('//*[@id="gridContainer"]/div/div[5]/div/table/tbody'));
     columns = this.dataTable.all(by.tagName("td"));
     presentationDataTable : ElementFinder = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated dx-scrollable-customizable-scrollbars')).element(by.tagName('tbody'));
+    presentationDataTablePreviewImage = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated dx-scrollable-customizable-scrollbars')).element(by.tagName('tbody'));
     rows = this.presentationDataTable.all(by.tagName('tr'));
     uploadedFileDetailForAllFiles = browser.element(by.xpath('//div[@class="dx-fileuploader-files-container"]'));
     uploadedFileDetails = this.uploadedFileDetailForAllFiles.all(by.xpath('//div[@class="dx-fileuploader-file-container"]'));
@@ -14,7 +15,16 @@ export class DrawingsPage{
     editIconLink = browser.element(by.className('dx-link dx-link-edit dx-icon-edit'));
     saveButtonOnEditPopUp = browser.element(by.className('dx-button-text'));
     nextSelectSystemsButton = browser.element(by.id('btnSelectSystems'));
+    previewPopup = browser.element(by.id('preview-popup'));
+    previewLoading = browser.element(by.id('preview-loading'));
+    previewImageThumbnail = browser.element(by.id('thumbnail-image'));
+    previewImage = browser.element(by.id('preview-image'));
+    previewImageCloseButton = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
 
+    getPreviewImageTitle(): any {
+        return this.previewPopup.getAttribute('ng-reflect-title');
+    }
+    
     checkIfButtonIsClickable(): any {
         return this.nextSelectSystemsButton.click().then(()=>{
             return true;
@@ -22,6 +32,23 @@ export class DrawingsPage{
             return false;
         }
         )
+    }
+
+    clickPreviewImage(row): any {
+        this.presentationDataTable.all(by.tagName('tr')).then((allRows)=>{
+            const previewImageRow = allRows[row];
+            previewImageRow.all(by.tagName('td')).then((allColumns)=>{
+                allColumns[0].click();
+                const browserWaitHelperUtil = new BrowserWaitHelperUtil();
+                browserWaitHelperUtil.browserWaitUntilInvisibilityOf(this.previewLoading,100000);
+            })                
+        });
+    }
+
+    closePreviewImage(): any {
+        this.previewImageCloseButton.click();
+        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
+        browserWaitHelperUtil.browserWaitUntilInvisibilityOf(this.previewPopup,100000);
     }
 
     getDrawingPageUrl() : any {
