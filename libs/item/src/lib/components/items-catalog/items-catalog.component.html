@@ -1,8 +1,10 @@
 <dx-tile-view [items]="(scheduleFittings | async)?.fittings" 
   [baseItemHeight]="125" 
   [baseItemWidth]="125" 
-  [height]="800"
   [width]="500"
+  [height]="400"
+  [showScrollbar]="true"
+  direction="vertical"
   (onItemClick)="itemSelected($event)">
   <div *dxTemplate="let data of 'item'" style="border-style: solid; border-width: 2px">
     <div style="text-align: center">

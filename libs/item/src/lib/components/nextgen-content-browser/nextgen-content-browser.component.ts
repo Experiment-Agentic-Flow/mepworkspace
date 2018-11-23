@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
-import { ItemService, CatalogFolder, ConsumerSchedule } from '@hcworkspace/persist';
+import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
+import { CatalogFolder, ConsumerSchedule } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-nextgen-content-browser',
@@ -7,10 +8,11 @@ import { ItemService, CatalogFolder, ConsumerSchedule } from '@hcworkspace/persi
   styleUrls: ['./nextgen-content-browser.component.scss']
 })
 export class NextgenContentBrowserComponent implements OnInit {
-  
-  catalog = this.itemService.getNextGenCatalog();
 
-  constructor(private itemService: ItemService) { }
+  @Input() catalog: Observable<CatalogFolder[]>;
+  @Output() scheduleSelected: EventEmitter<string> = new EventEmitter();
+  
+  constructor() { }
 
   ngOnInit() {
   }
@@ -19,7 +21,7 @@ export class NextgenContentBrowserComponent implements OnInit {
     const selected : CatalogFolder = e.itemData;
     if (selected.schedules.length > 0) {
       const schedule : ConsumerSchedule = selected.schedules[0];
-      this.itemService.scheduleSelected(schedule.id);
+      this.scheduleSelected.emit(schedule.id);
     }
   }
 
