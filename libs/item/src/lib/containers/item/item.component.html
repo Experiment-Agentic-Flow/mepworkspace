@@ -1,6 +1,25 @@
-<mep-seedsystems [systems]="systems" (saveSystemMaterial)="onSaveSystemMaterial($event)" [material]="material" [joint]="joint"></mep-seedsystems>
-<p>
-  item works!
-</p>
-<mep-nextgen-content-browser></mep-nextgen-content-browser>
-
+<div class="row">
+    <div class="col-lg-6">
+        <mep-seedsystems [systems]="systems" (saveSystemMaterial)="onSaveSystemMaterial($event)" [material]="material"
+            [joint]="joint"></mep-seedsystems>
+    </div>
+    <div class="col-lg-6">
+        <div class="row">
+            <div class="col-lg-6">
+                <mep-nextgen-content-browser></mep-nextgen-content-browser>
+            </div>
+            <div class="col-lg-6">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <mep-fitting-detail></mep-fitting-detail>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <mep-items-catalog></mep-items-catalog>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
