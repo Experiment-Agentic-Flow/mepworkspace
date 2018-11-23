@@ -5,11 +5,9 @@ import { Joint } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-//import { Configure } from '../../models/configure.model';
-//import { Configure } from '../../+state/configure.reducer'
 import { Configure } from '@hcworkspace/persist'
 import { confirm } from 'devextreme/ui/dialog';
-import { NgForm } from '@angular/forms';
+
 
 @Component({
   selector: 'mep-system-update',
