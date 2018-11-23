@@ -26,7 +26,7 @@ describe('Upload single file and', ()=>{
     it('ensure that drawing list is refreshed and uploaded file details and number of rows displayed are correct', async ()=> {
         const gridText: string[][] = await drawingsPage.getCellValues();
         expect(gridText.length).toBe(1);
-        expect(gridText[0][1]).toBe('E1.1-rev1 - Trimble WCO.pdf');               
+        expect(gridText[0][1]).toBe('E1.1-rev1 - Trimble WCO');               
         expect(gridText[0][4]).toEqual(await drawingsPage.getCurrentDate()); 
     });
 })
