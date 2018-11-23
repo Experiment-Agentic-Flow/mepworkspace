@@ -17,11 +17,12 @@
   allowItemDeleting="true"
   searchEnabled="true"
   searchExpr="name"
+  id="drawing-list"
 >
   <div *dxTemplate="let item of 'item'">
-    <div [attr.id]="item.id" class="row">
+    <div [attr.id]="'drawing_' + item.index" class="row">
       <div class="col-3 action" (click)="itemSelected(item)">
-          <img id="drawing-thumnail" src="{{item.thumbnailPath}}" />
+          <img [attr.id]="'drawing-thumbnail_' + item.index" src="{{item.thumbnailPath}}" />
       </div>
       <div class="col">
         <div class="row">
@@ -31,9 +32,9 @@
             <div class="font-weight-bold">Uploaded:</div>
           </div>
           <div class="col">
-            <div id="drawing-name">{{item.name}}</div>
-            <div id="drawing-scale">{{item.scale}}</div>
-            <div id="drawing-upload-date">{{item.uploadedDate | date : 'yyyy/MM/dd HH:mm'}}</div>
+            <div [attr.id]="'drawing-name_' + item.index">{{item.name}}</div>
+            <div [attr.id]="'drawing-scale_' + item.index">{{item.scale}}</div>
+            <div [attr.id]="'drawing-upload-date_' + item.index">{{item.uploadedDate | date : 'yyyy/MM/dd HH:mm'}}</div>
           </div>
         </div>
       </div>

@@ -89,5 +89,11 @@ describe('DrawingListModel', () => {
 
         expect(subject.type).toBe(drawing.drawingType);
     });
+
+    it('should provide the drawing index', () => {
+        const drawing = { };
+        const subject = new DrawingListModel(<any>drawing,1);
+        expect(subject.index).toEqual(1);
+    });
 });
 
