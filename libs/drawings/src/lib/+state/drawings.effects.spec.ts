@@ -18,7 +18,7 @@ describe('DrawingsEffects', () => {
   beforeEach(() => {
     
     drawingsServiceStub = <any>{ 
-      getDrawingForEstimate(id: string) { },
+      getDrawingsForEstimate(id: string) { },
       convertDrawing() { }
     };
 
@@ -43,7 +43,7 @@ describe('DrawingsEffects', () => {
 
     it('should return a drawing loaded action with a payload of drawings for the specified id', () => {
       const drawingResponse = ['A', 'B'];
-      spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.callFake((estimateId)  => {
+      spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.callFake((estimateId)  => {
         if(estimateId === 'estimate-id') return of(drawingResponse) 
       });
       
@@ -56,7 +56,7 @@ describe('DrawingsEffects', () => {
 
     it('should handle errors by returning a drawings load error action', () => {
       const drawingResponse = ['A', 'B'];
-      spyOn(drawingsServiceStub, 'getDrawingForEstimate').and.returnValue(throwError('error loading drawings'));
+      spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.returnValue(throwError('error loading drawings'));
       
       actions = hot('-a-|', { a: new LoadDrawings('A1') });
 
