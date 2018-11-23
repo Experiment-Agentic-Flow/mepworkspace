@@ -19,7 +19,7 @@ export class DrawingsEffects {
   @Effect()
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
     run: (action: LoadDrawings, state: DrawingsState) => {
-        return this.drawingService.getDrawingForEstimate(action.estimateId)
+        return this.drawingService.getDrawingsForEstimate(action.estimateId)
                                   .map(data => new DrawingsLoaded(data));
     },
     onError: (action: LoadDrawings, error) => {
