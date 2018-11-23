@@ -1,8 +1,10 @@
+import { flatMap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
 import { RestitemService } from './../../services/restitem.service';
 import { Component, OnInit } from '@angular/core';
-import { RestSystemService, SystemMaterialView, Material, Joint } from '@hcworkspace/persist';
+import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-item',
@@ -11,20 +13,25 @@ import { RestSystemService, SystemMaterialView, Material, Joint } from '@hcworks
 })
 export class ItemComponent implements OnInit {
 
+  catalog = this.itemService.getNextGenCatalog();
+
+  scheduleFittings: Observable<ScheduleFittings>;
+  fittingDetail: Observable<FittingDetail>;
+
   systems: SystemMaterialView[];
   material: Material[];
   joint: Joint[];
   constructor(private toastService: ToastService,
-    private restSystemService: RestSystemService) {
-
-
-  }
+    private itemService: ItemService,
+    private restSystemService: RestSystemService) {  }
 
   ngOnInit() {
     this.loadSystemMaterials();
     this.loadMaterials();
     //TODO: this needs to be data driven by material selected
-    this.loadJoints();
+    this.loadJoints();  // keep those joints loaded!
+    this.initScheduleFittings();
+    this.initFittingDetail();
   }
 
   loadSystemMaterials() {
@@ -76,4 +83,27 @@ export class ItemComponent implements OnInit {
     );
   }
 
+  onScheduleSelected(scheduleId: string) {
+    this.itemService.scheduleSelected(scheduleId);
+  }
+
+  initScheduleFittings() {
+    this.scheduleFittings = this.itemService.onScheduleSelected.pipe(
+      flatMap( id => {
+        return this.itemService.getSchedule(id)
+      })
+    )
+  }
+
+  onFittingSelected(fittingEntryId) {
+    this.itemService.fittingSelected(fittingEntryId);
+  }
+
+  initFittingDetail() {
+    this.fittingDetail = this.itemService.onFittingSelected.pipe(
+      flatMap(id => {
+        return this.itemService.getFittingDetail(id)
+      })
+    );    
+  }
 }

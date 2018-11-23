@@ -1,7 +1,6 @@
 import { Observable } from 'rxjs/internal/Observable';
-import { ItemService, ScheduleFittings, Fitting } from '@hcworkspace/persist';
-import { Component, OnInit } from '@angular/core';
-import { flatMap } from 'rxjs/operators';
+import { ScheduleFittings, Fitting } from '@hcworkspace/persist';
+import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-items-catalog',
@@ -10,21 +9,15 @@ import { flatMap } from 'rxjs/operators';
 })
 export class ItemsCatalogComponent implements OnInit {
 
-  scheduleFittings: Observable<ScheduleFittings>;
+  @Input() scheduleFittings: Observable<ScheduleFittings>;
+  @Output() fittingSelected: EventEmitter<string> = new EventEmitter();
 
-  constructor(private itemsService: ItemService) { }
+  constructor() { }
 
-  ngOnInit() {
-
-    this.scheduleFittings = this.itemsService.onScheduleSelected.pipe(
-      flatMap(id => {
-        return this.itemsService.getSchedule(id)
-      })
-    );
-  }
+  ngOnInit() {  }
 
   itemSelected(e) {
     const fitting: Fitting = e.itemData;
-    this.itemsService.fittingSelected(fitting.fittingEntryId);
+    this.fittingSelected.emit(fitting.fittingEntryId);
   }
 }
