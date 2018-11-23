@@ -1,0 +1,71 @@
+<p>
+    seedsystems works!
+</p>
+<div class="row mt-3">
+    <div class="col-2">
+        <div style="border: 1px solid #e9e9e9; height:700px;">
+            <div style="border: 8px solid #f5f5f5; height:100%;">
+                <div style="border: 1px solid #e9e9e9; padding: 20px 30px; height: 100%">
+                    <div style="height: 30px;">
+                        <h5 style="display: inline-flex;">Systems</h5>
+                        <dx-button class="pull-right" style="position: absolute; right: 55px;" text="New" (onClick)="onCreateSystem()"
+                            type="success"></dx-button>
+                    </div>
+                    <hr>
+                    <div style="overflow-x: auto; height: 580px;">
+                        <div class="list-group" style="font-size: 13px">
+                            <div *ngFor="let system of systems" class="list-group-item list-group-item-action flex-column align-items-start"
+                                (click)="onSelectItem(system.id)">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <div [ngStyle]="{'background-color': system.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
+                                    <p>{{system.systemName}}</p>
+                                    <small>
+                                        <dx-button id="btnRemoveSystemNew" icon="assets/images/delete_icon.png"
+                                            (onClick)="removeSystemMaterial()"></dx-button>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-10">
+        <div style="border: 1px solid #e9e9e9; height: 700px;">
+            <div style="border: 8px solid #f5f5f5;; height: 100%;">
+                <div style="border: 1px solid #e9e9e9; padding: 20px 30px; height: 100%;" *ngIf="showDetail">
+                    <h5 class="mb-1">{{focusedSystemMaterial.systemName}}</h5>
+                    <div style="padding-top: 20px" *ngFor="let item of focusedSystemMaterial.materialJointView let i = index">
+                        <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId
+                            [jointsList]="joint" [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)"
+                            (jointSelected)="onJointSelected($event, i)" [used]=item.used (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
+                        </mep-completesystemmaterial>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<dx-popup [width]="500" [height]="250" [showTitle]="true" title="New System" [dragEnabled]="false"
+    [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+    <div *dxTemplate="let data of 'content'">
+        <form (submit)="onFormSubmit($event)">
+            <div class="row">
+                <div class="col-1" [ngStyle]="{'background-color': defaultColor, 'width':'24px', 'height':'24px', 'float': 'left'}">
+                    <mep-colorselector [systemColor]="newSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+                </div>
+                <dx-text-box [(value)]="newSystemMaterial.systemName">
+                    <dx-validator>
+                        <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+                        <!-- <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken" message="This System in use.  Enter a unique System.">
+                                  </dxi-validation-rule> -->
+                    </dx-validator>
+                </dx-text-box>
+                <dx-button type="default" text="Save" [useSubmitBehavior]="true" alignment="right"></dx-button>
+            </div>
+        </form>
+    </div>
+</dx-popup>

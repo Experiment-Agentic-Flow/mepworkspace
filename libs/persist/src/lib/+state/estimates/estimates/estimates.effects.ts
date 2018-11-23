@@ -99,7 +99,7 @@ export class EstimatesEffects {
     {
       run: (action: EstimateDelete, state: EstimatesState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restestimateService.deleteEstimate(action.estimateId).pipe(
+        return this.restestimateService.deleteEstimate(action.id).pipe(
           map( data => {
             return new EstimateDeleted();
           })
