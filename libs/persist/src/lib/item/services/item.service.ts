@@ -1,0 +1,72 @@
+import { Observable, of, Subject } from 'rxjs';
+import { Injectable, Inject } from '@angular/core';
+import { PersistConfigService } from '../../config/services/persist-config.service';
+import { PersistConfig } from '../../config/models/PersistConfig';
+import { HttpClient } from '@angular/common/http';
+import { ToastService } from '@hcworkspace/toast';
+import { CatalogFolder } from '../models/folder-model';
+import { catchError } from 'rxjs/operators';
+import { ScheduleFittings } from '../models/scheduleFittings-model';
+import { FittingDetail } from '../models/fittingDetail-model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ItemService {
+
+  private selectedSchedule = new Subject<string>();
+  private selectedFitting = new Subject<string>();
+
+  onScheduleSelected = this.selectedSchedule.asObservable();
+
+  onFittingSelected = this.selectedFitting.asObservable();
+
+  scheduleSelected(id: string) {
+    this.selectedSchedule.next(id);
+  }
+
+  fittingSelected(id: string) {
+    this.selectedFitting.next(id);
+  }
+
+  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+
+  getNextGenCatalog(): Observable<CatalogFolder[]> {
+    return this.httpClient.get<CatalogFolder[]>(this.config.estimateURI + '/consumer').pipe(
+      catchError(this.handleError('consumer', null)
+      ));
+  }
+
+  getSchedule(id: string): Observable<ScheduleFittings> {
+    return this.httpClient.get<ScheduleFittings>(this.config.estimateURI + '/consumer/getschedule/' + id).pipe(
+      catchError(this.handleError('get schedule', null)
+    ));
+  }
+
+  getFittingDetail(id: string): Observable<FittingDetail> {
+    return this.httpClient.get<FittingDetail>(this.config.estimateURI + '/consumer/fittingentryid/' + id).pipe(
+      catchError(this.handleError('get schedule', null)
+    ));
+  }
+
+
+  /**
+* Handle Http operation that failed.
+* Let the app continue.
+* @param operation - name of the operation that failed
+* @param result - optional value to return as the observable result
+*/
+  private handleError<T>(operation = 'operation', result?: T) {
+    return (error: any): Observable<T> => {
+
+      // TODO: send the error to remote logging infrastructure
+      console.error(error); // log to console instead
+
+      // TODO: better job of transforming error for user consumption
+      this.toastService.error(`${operation} failed: ${error.message}`);
+      // Let the app keep running by returning an empty result.
+      return of(result as T);
+    };
+  }
+}
+

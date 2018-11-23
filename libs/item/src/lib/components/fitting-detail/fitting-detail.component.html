@@ -1,0 +1,39 @@
+
+<table>
+  <tr>
+    <th>Property</th>
+    <th>Value</th>
+  </tr>
+  <tr>
+    <td>fittingEntryID</td>
+    <td>{{ (fittingDetail | async)?.fittingEntryID }}</td>
+  </tr>
+  <tr>
+    <td>longDescription</td>
+    <td> {{ (fittingDetail | async)?.longDescription}}  </td>
+  </tr>
+  <tr>
+    <td>shortDescription</td>
+    <td> {{ (fittingDetail | async)?.shortDescription }}  </td>
+  </tr>
+  <tr>
+    <td>manufacturerName</td>
+    <td> {{ (fittingDetail | async)?.manufacturerName}}  </td>
+  </tr>
+  <tr>
+    <td>fittingUnitsName</td>
+    <td> {{ (fittingDetail | async)?.fittingUnitsName}}  </td>
+  </tr>
+  <tr>
+    <td>installType</td>
+    <td> {{ (fittingDetail | async)?.installType  }}  </td>
+  </tr>
+  <tr>
+    <td>materialSchedule</td>
+    <td> {{ (fittingDetail | async)?.materialSchedule}} </td>
+  </tr>
+  <tr>
+    <td>materialName</td>
+    <td> {{ (fittingDetail | async)?.materialName }}  </td>
+  </tr>
+</table>

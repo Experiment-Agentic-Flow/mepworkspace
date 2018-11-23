@@ -43,5 +43,10 @@ export * from './lib/+state/ticksheet/line-items.selectors';
 export * from './lib/+state/ticksheet/line-items.effects';
 export * from './lib/ticksheet/services/ticksheet.service';
 export * from './lib/ticksheet/models/flatConfig.model';
-export * from './lib/config/services/persist-config.service'
+export * from './lib/config/services/persist-config.service';
+
+export * from './lib/item/services/item.service';
+export * from './lib/item/models/folder-model';
+export * from './lib/item/models/scheduleFittings-model';
+export * from './lib/item/models/fittingDetail-model';
 

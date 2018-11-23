@@ -6,6 +6,9 @@ import { ItemComponent } from './containers/item/item.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DevExtremeModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
+import { NextgenContentBrowserComponent } from './components/nextgen-content-browser/nextgen-content-browser.component';
+import { ItemsCatalogComponent } from './components/items-catalog/items-catalog.component';
+import { FittingDetailComponent } from './components/fitting-detail/fitting-detail.component';
  
 export const itemRoutes: Route[] = [
   { path: '', component: ItemComponent, canActivate: [AuthguardService] }
@@ -20,7 +23,7 @@ export const itemRoutes: Route[] = [
     //EffectsModule.forFeature([ItemEffects]),
     DevExtremeModule, 
     NgSelectModule, FormsModule],   
-  declarations: [ItemComponent],
+  declarations: [ItemComponent, NextgenContentBrowserComponent, ItemsCatalogComponent, FittingDetailComponent],
 
 })
 

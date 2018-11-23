@@ -1,0 +1,18 @@
+<div class="row"> 
+  <div class="col-lg">
+      <dx-tile-view [items]="(scheduleFittings | async)?.fittings" [baseItemHeight]="125" [baseItemWidth]="125" (onItemClick)="itemSelected($event)">
+          <div *dxTemplate="let data of 'item'" style="border-style: solid; border-width: 2px">
+            <div style="text-align: center">
+              <img [src]="data.imageBase64" class="img-thumbnail" width="50" height="50">
+            </div>
+            <div style="text-align: center">
+              {{data.longDescription}}
+            </div>
+          </div>
+        </dx-tile-view>
+  </div>
+  <div class="col-lg">
+    <mep-fitting-detail></mep-fitting-detail>
+  </div>
+
+</div>
