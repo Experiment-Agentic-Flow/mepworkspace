@@ -14,7 +14,7 @@ export class DrawingListComponent implements OnInit {
 
   @Input() 
   set drawings(drawings: Drawing[]) {
-    this.drawingListModels = drawings.map(drawing => new DrawingListModel(drawing));
+    this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
   }
 
   constructor() {}

@@ -124,7 +124,7 @@ describe('DrawingService', () => {
 
   describe('getDrawingForEstimate', () => {
     it('should make a request to the drawings endpoint with the specified id', inject([DrawingsService], (subject: DrawingsService) => {   
-      subject.getDrawingForEstimate("A").subscribe(drawings => {});
+      subject.getDrawingsForEstimate("A").subscribe(drawings => {});
 
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/A')
       expect(req.request.method).toEqual('GET');
@@ -133,7 +133,7 @@ describe('DrawingService', () => {
     }));
 
     it('should return drawings', inject([DrawingsService], (subject: DrawingsService) => {
-      subject.getDrawingForEstimate("A").subscribe((drawings: any) => {
+      subject.getDrawingsForEstimate("A").subscribe((drawings: any) => {
         expect(drawings).toEqual(['drawing'])
       });
 
