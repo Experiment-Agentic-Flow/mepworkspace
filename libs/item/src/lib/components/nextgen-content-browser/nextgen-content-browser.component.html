@@ -1,0 +1,15 @@
+<div class="row">
+  <div class="col-lg-2">
+      <dx-tree-view
+      id="simple-treeview"
+      [items]="catalog | async"
+      [width]="300"
+      (onItemClick)="selectItem($event)">
+    </dx-tree-view>
+  </div>
+  <div class="col-lg">
+    <mep-items-catalog></mep-items-catalog>
+  </div>
+</div>
+
+
