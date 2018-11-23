@@ -17,6 +17,7 @@ export interface Drawing {
   uploaded: string;
   scale: { name: string };
   revisions: any[]
+  order: number;
 }
 
 export interface DrawingsState {

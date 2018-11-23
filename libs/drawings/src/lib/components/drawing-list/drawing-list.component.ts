@@ -14,18 +14,17 @@ export class DrawingListComponent implements OnInit {
 
   @Input() 
   set drawings(drawings: Drawing[]) {
-    this.drawingListModels = drawings.map(drawing => new DrawingListModel(drawing));
+    this.drawingListModels = drawings.map(drawing => new DrawingListModel(drawing, drawings.indexOf(drawing)));
   }
 
   constructor() {}
 
   ngOnInit() { }
 
-  public itemSelected(event: { column: { name: string }, data: DrawingListModel})
+  public itemSelected(item: DrawingListModel)
   {
-    if(event.column.name === "thumbnailPreview"){
-      this.currentDrawing = event.data;
-    }
+    console.log("id=" + item.id);
+    this.currentDrawing = item;
   }
 
   public imagePopupHidden()
