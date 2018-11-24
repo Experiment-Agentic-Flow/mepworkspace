@@ -1,3 +1,4 @@
+import { AuthguardService } from './../../../../../libs/authenticate/src/lib/services/authgard.service';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Location } from '@angular/common';
@@ -15,7 +16,7 @@ export class ParentnavComponent implements OnInit {
   hideMenu = false;
   @Output() currentRouteChanged = new EventEmitter<string>();
 
-  constructor(private router: Router, private location: Location) {
+  constructor(private router: Router, private location: Location, private authService: AuthguardService) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
@@ -40,9 +41,12 @@ export class ParentnavComponent implements OnInit {
       { text: 'Takeoff', link: '/takeoff' },
       { text: 'Closeout', link: '/closeout' },
       { text: 'Items', link: '/item' }//,
-      //  { text: "Item", link: "/presentation" },
      // { text: "Account", link: "/account"  } 
     ];
+
+    // if (this.authService.isTrimbleAdmin()) {
+    //   this.menuData.push( { text: 'Items', link: '/item' }  );
+    // }
   }
 
   goBack() {
