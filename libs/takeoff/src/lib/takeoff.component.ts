@@ -86,8 +86,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade
-  ) {}
+    private estimatesFacade: EstimatesFacade) {}
 
   ngOnInit() {
     // All data is MOCKS for now, these will integrate with the state service in the library and call the correct services to get the data they need
