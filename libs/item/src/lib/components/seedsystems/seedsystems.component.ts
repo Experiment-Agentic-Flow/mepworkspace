@@ -1,15 +1,15 @@
+import { RestSystemService } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { SystemMaterialView, Material, Joint } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-seedsystems',
   templateUrl: './seedsystems.component.html',
-  styleUrls: ['./seedsystems.component.css']
+  styleUrls: ['./seedsystems.component.scss']
 })
 export class SeedsystemsComponent implements OnInit {
   @Input() systems: SystemMaterialView[];
   @Output() saveSystemMaterial: EventEmitter<SystemMaterialView> = new EventEmitter();
-  //systemMaterial: SystemMaterialView;
   showDetail = false;
   newSystemMaterial: SystemMaterialView = {
     id: null,
@@ -18,10 +18,11 @@ export class SeedsystemsComponent implements OnInit {
     systemColor: "#ffc0cb",
     sort: 0,
     materialJointView: null
-  } // used in app to indicate if this object is in update mode
+  }
   focusedSystemMaterial: SystemMaterialView;
   @Input() material: Material[];
   @Input() joint: Joint[];
+  @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   popupVisible = false;
   buttonOptions: any = {
     text: 'Save',
@@ -29,27 +30,33 @@ export class SeedsystemsComponent implements OnInit {
     useSubmitBehavior: true
   };
   defaultColor: "#ffc0cb";
-  constructor() { }
+  selectedSystemMaterialId: string;
+  constructor(private restSystemService: RestSystemService) { }
 
   ngOnInit() {
-   
   }
-
-  
 
   onCreateSystem() {
     this.popupVisible = true;
   }
 
+  //not sure we'll wire this
   removeSystemMaterial() {
-
   }
 
   onFormSubmit() {
-    const systemLength =  this.systems.length;//hack to bump the counter on systemid and sort cols
+    const systemLength = this.systems.length;//hack to bump the counter on systemid and sort cols
     this.newSystemMaterial.sort = systemLength;
     this.newSystemMaterial.systemId = systemLength;
     this.saveSystemMaterial.emit(this.newSystemMaterial);
+    this.popupVisible = false;
+  }
+
+  onFormSubmitFocused() {
+    const systemLength = this.systems.length;//hack to bump the counter on systemid and sort cols
+    this.focusedSystemMaterial.sort = systemLength;
+    this.focusedSystemMaterial.systemId = systemLength;
+    this.saveSystemMaterial.emit(this.focusedSystemMaterial);
   }
 
   onColorChange(color: string) {
@@ -57,25 +64,41 @@ export class SeedsystemsComponent implements OnInit {
   }
 
   onSelectItem(id: string) {
+    this.selectedSystemMaterialId = id;
     this.showDetail = true;
     this.focusedSystemMaterial = this.systems.find(x => x.id === id);
+
   }
 
- //TODO: wire
+  addMaterial() {
+    this.focusedSystemMaterial.materialJointView.push({ materialId: 0, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null, used: false });
+  }
+
+
   onMaterialSelected(material: Material, i) {
-    // this.configuredSystem.materialJointList[i].materialId = material.materialId;
-    // this.configuredSystem.materialJointList[i].materialName = material.materialName;
-    // this.configuredSystem.materialJointList[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
+    this.focusedSystemMaterial.materialJointView[i].materialId = material.materialId;
+    this.focusedSystemMaterial.materialJointView[i].materialName = material.materialName;
+    this.focusedSystemMaterial.materialJointView[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
   }
 
-//TODO: wire
+
   onJointSelected(joint: Joint, i) {
-    // this.configuredSystem.materialJointList[i].jointId = joint.jointId;
-    // this.configuredSystem.materialJointList[i].jointName = joint.jointName;
+    this.focusedSystemMaterial.materialJointView[i].jointId = joint.jointId;
+    this.focusedSystemMaterial.materialJointView[i].jointName = joint.jointName;
   }
 
-//TODO: wire
+
   onRemoveMaterialJointSelected(index) {
-    //sthis.configuredSystem.materialJointList.splice(index, 1);
+    this.focusedSystemMaterial.materialJointView.splice(index, 1);
+  }
+
+  onCancel(e, i) {
+    e.event.stopPropagation();
+    const savedSystemMaterials$ = this.restSystemService.getSystemMaterials();
+    savedSystemMaterials$.subscribe(data => {
+      const viewData = data.find(rec => rec.id === this.selectedSystemMaterialId);
+      this.focusedSystemMaterial.materialJointView = viewData.materialJointView;
+    });
+
   }
 }
