@@ -41,5 +41,8 @@ export class DrawingListModel {
     set index(value:number) {
       this._index = value;
     }
+
+    isEditing: boolean = false;
+
     private _index: number;
   }
