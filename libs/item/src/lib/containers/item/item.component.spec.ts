@@ -1,14 +1,90 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { SeedsystemsComponent  } from '../../components/seedsystems/seedsystems.component';
+import { FittingDetailComponent } from '../../components/fitting-detail/fitting-detail.component'
+import { ItemsCatalogComponent } from '../../components/items-catalog/items-catalog.component'
+import { NextgenContentBrowserComponent } from '../../components/nextgen-content-browser/nextgen-content-browser.component'
+import { CompletesystemmaterialComponent, ColorselectorComponent } from '@hcworkspace/material'
 import { ItemComponent } from './item.component';
-
+import { MaterialJointView, SystemMaterialView, Material, Joint, RestSystemService } from '@hcworkspace/persist';
+import { of } from 'rxjs';
+import { DevExtremeModule } from 'devextreme-angular';
+import { RouterTestingModule } from '@angular/router/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Store } from 'node_modules/@ngrx/store';
+import { PersistConfigService } from '@hcworkspace/persist';
 describe('ItemComponent', () => {
   let component: ItemComponent;
   let fixture: ComponentFixture<ItemComponent>;
 
   beforeEach(async(() => {
+
+
+    const mj = new Array<MaterialJointView>();
+    const mji: MaterialJointView = {
+      id: '1',
+      materialId: 1,
+      materialName: 'copper',
+      base64ImageMaterial: 'string',
+      jointId: 1,
+      jointName: 'buttweld',
+      used: false
+    }
+    mj.push(mji);
+
+ 
+
+    const systems = new Array<SystemMaterialView>();
+
+    const item: SystemMaterialView = {
+      id: '1',
+      systemId: 1,
+      systemName: 'ron system',
+      systemColor: 'green',
+      sort: 0,
+      materialJointView: mj
+    }
+    systems.push(item);
+
+
+    const mockRestService = jasmine.createSpyObj('RestSystemService',
+      [
+        'getSystemMaterials',
+        'initSystemMaterials',
+        'getMaterials',
+        'initMaterials',
+        'getJoints',
+        'initJoints'
+      ]);
+   
+    const material = new Array<Material>();
+    const mat: Material = {
+      materialId: 3,
+      materialName: 'Carbon Steel',
+      base64ImageMaterial: 'string'
+    };
+    material.push(mat);
+
+    const joint = new Array<Joint>();
+    const jointOne: Joint = {
+      jointId: 3,
+      jointName: 'Threaded'
+    }
+    joint.push(jointOne);
+
+    mockRestService.getSystemMaterials.and.returnValue(of(systems));
+    mockRestService.getMaterials.and.returnValue(of(material));
+    mockRestService.getJoints.and.returnValue(of(joint))
+
+
     TestBed.configureTestingModule({
-      declarations: [ ItemComponent ]
+      imports: [
+        DevExtremeModule,
+        RouterTestingModule,
+        HttpClientTestingModule,
+      ],
+      declarations: [ ItemComponent, SeedsystemsComponent, FittingDetailComponent, ItemsCatalogComponent, NextgenContentBrowserComponent,
+        CompletesystemmaterialComponent, ColorselectorComponent ],
+      providers: [  { provide: RestSystemService, useValue: mockRestService },Store, { provide: PersistConfigService, useValue: {}}]
     })
     .compileComponents();
   }));
