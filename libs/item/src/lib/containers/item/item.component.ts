@@ -73,7 +73,8 @@ export class ItemComponent implements OnInit {
 
 
     this.restSystemService.addSystemMaterial(systemMaterialView).subscribe(
-      (data: any) => {
+      (data: SystemMaterialView) => {
+        this.systems.push(data);
         this.toastService.success("System Created");
       },
       (error) => {
@@ -82,6 +83,16 @@ export class ItemComponent implements OnInit {
       }
     );
   }
+  
+  // onCancelChanged(id: string, i) {
+  //   const savedSystemMaterials$ =  this.restSystemService.getSystemMaterials();
+  //   savedSystemMaterials$.subscribe(data => {
+  //     const viewData = data.find(rec => rec.id === this.systems[i].id);
+  //     this.systems[i].systemName = viewData.systemName;
+  //     this.systems[i].systemColor = viewData.systemColor
+  //     this.systems[i].materialJointView = viewData.materialJointView;
+  //   });
+ // }
 
   onScheduleSelected(scheduleId: string) {
     this.itemService.scheduleSelected(scheduleId);
