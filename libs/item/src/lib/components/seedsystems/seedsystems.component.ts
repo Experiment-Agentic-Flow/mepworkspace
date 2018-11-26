@@ -9,7 +9,10 @@ import { SystemMaterialView, Material, Joint } from '@hcworkspace/persist';
 })
 export class SeedsystemsComponent implements OnInit {
   @Input() systems: SystemMaterialView[];
+  @Input() material: Material[];
+  @Input() joint: Joint[];
   @Output() saveSystemMaterial: EventEmitter<SystemMaterialView> = new EventEmitter();
+  @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   showDetail = false;
   newSystemMaterial: SystemMaterialView = {
     id: null,
@@ -20,9 +23,7 @@ export class SeedsystemsComponent implements OnInit {
     materialJointView: null
   }
   focusedSystemMaterial: SystemMaterialView;
-  @Input() material: Material[];
-  @Input() joint: Joint[];
-  @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
+
   popupVisible = false;
   buttonOptions: any = {
     text: 'Save',

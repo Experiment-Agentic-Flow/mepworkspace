@@ -20,13 +20,10 @@ export const itemRoutes: Route[] = [
 @NgModule({
   imports: [CommonModule,
     RouterModule,
-    //StoreModule.forFeature('item', itemReducer,
-    //{ initialState: itemInitialState }),
-    //EffectsModule.forFeature([ItemEffects]),
     DevExtremeModule,
     NgSelectModule, FormsModule, MaterialModule
   ],
-  declarations: [ItemComponent, NextgenContentBrowserComponent, SeedsystemsComponent, ItemsCatalogComponent, FittingDetailComponent]
+  declarations: [ItemComponent, NextgenContentBrowserComponent, SeedsystemsComponent, ItemsCatalogComponent, FittingDetailComponent ]
 })
 
 export class ItemModule { }
