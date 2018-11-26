@@ -59,10 +59,11 @@ export class TakeoffEffects {
           for (const obj of data) {      //unpack array of results
             const takeoffData: CanvasObject[] = [];
             const takeoff: string[] = JSON.parse(atob(obj.primaryPayload)); //primarypayload is array of canvasObjects encoded as a base64 string. decode it with atob and json parse result to get array of strings
+            if(takeoff){
             for(const tk of takeoff) {
               const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
               takeoffData.push(tkvalue);
-            }
+            }}
             unpackedData.push({
               groupId: obj.groupId,
               itemId: obj.itemId,
