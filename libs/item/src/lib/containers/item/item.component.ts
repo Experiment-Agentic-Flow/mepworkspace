@@ -1,7 +1,5 @@
 import { flatMap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
-
-import { RestitemService } from './../../services/restitem.service';
 import { Component, OnInit } from '@angular/core';
 import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
@@ -23,13 +21,15 @@ export class ItemComponent implements OnInit {
   joint: Joint[];
   constructor(private toastService: ToastService,
     private itemService: ItemService,
-    private restSystemService: RestSystemService) {  }
+    private restSystemService: RestSystemService) { 
+      this.systems = new Array<SystemMaterialView>(); 
+    }
 
   ngOnInit() {
     this.loadSystemMaterials();
     this.loadMaterials();
     //TODO: this needs to be data driven by material selected
-    this.loadJoints();  // keep those joints loaded!
+    this.loadJoints();
     this.initScheduleFittings();
     this.initFittingDetail();
   }
@@ -37,11 +37,13 @@ export class ItemComponent implements OnInit {
   loadSystemMaterials() {
     this.restSystemService.getSystemMaterials().subscribe(data => {
       this.restSystemService.initSystemMaterials(data);
-      this.systems = new Array<SystemMaterialView>();
+
       const systemMaterials = this.restSystemService.SystemMaterialList;
-      systemMaterials.forEach(x => {
-        this.systems.push(x);
-      });
+      if (systemMaterials !== null) {
+        systemMaterials.forEach(x => {
+          this.systems.push(x);
+        });
+      }
     });
   }
 
@@ -59,7 +61,7 @@ export class ItemComponent implements OnInit {
       this.joint = data;
     });
   }
-  
+
   onSaveSystemMaterial(system: SystemMaterialView) {
     //const systemGuid = system.id === undefined ? null : system.id;
     const systemMaterialView: SystemMaterialView = {
@@ -83,7 +85,7 @@ export class ItemComponent implements OnInit {
       }
     );
   }
-  
+
   // onCancelChanged(id: string, i) {
   //   const savedSystemMaterials$ =  this.restSystemService.getSystemMaterials();
   //   savedSystemMaterials$.subscribe(data => {
@@ -92,7 +94,7 @@ export class ItemComponent implements OnInit {
   //     this.systems[i].systemColor = viewData.systemColor
   //     this.systems[i].materialJointView = viewData.materialJointView;
   //   });
- // }
+  // }
 
   onScheduleSelected(scheduleId: string) {
     this.itemService.scheduleSelected(scheduleId);
@@ -100,7 +102,7 @@ export class ItemComponent implements OnInit {
 
   initScheduleFittings() {
     this.scheduleFittings = this.itemService.onScheduleSelected.pipe(
-      flatMap( id => {
+      flatMap(id => {
         return this.itemService.getSchedule(id)
       })
     )
@@ -115,6 +117,6 @@ export class ItemComponent implements OnInit {
       flatMap(id => {
         return this.itemService.getFittingDetail(id)
       })
-    );    
+    );
   }
 }
