@@ -20,7 +20,6 @@ describe('Preview Image and', ()=>{
     });
 
     it('ensure that drawing is displayed when clicked on thumbnail', ()=> {
-        browser.sleep(1000); 
         drawingsPage.clickPreviewImage(1);
         expect(drawingsPage.getPreviewImageTitle()).toMatch('E4.05 Roof Level Power Plan');
         drawingsPage.closePreviewImage();
