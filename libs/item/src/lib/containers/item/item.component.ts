@@ -37,13 +37,6 @@ export class ItemComponent implements OnInit {
   loadSystemMaterials() {
     this.restSystemService.getSystemMaterials().subscribe(data => {
       this.restSystemService.initSystemMaterials(data);
-
-      const systemMaterials = this.restSystemService.SystemMaterialList;
-      if (systemMaterials !== null) {
-        systemMaterials.forEach(x => {
-          this.systems.push(x);
-        });
-      }
     });
   }
 
