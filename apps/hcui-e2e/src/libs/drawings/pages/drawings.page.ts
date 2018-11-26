@@ -29,7 +29,7 @@ export class DrawingsPage{
 
     getDrawingUploadTime(rowNumber): any {
         return this.drawingList.element(by.id('drawing-upload-date_'+rowNumber)).getText().then((uploadDateTime)=>{
-                return uploadDateTime.slice(11,16);
+                return parseFloat(uploadDateTime.slice(11,16));
         });
     }
 
@@ -71,6 +71,11 @@ export class DrawingsPage{
         fileNames.forEach((fileName)=>{
             this.uploadSingleFile(fileName);
         });
+        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
+        this.getNumberOfDrawingsInTheList().then((count)=>{
+            const rowNumber = count-1;
+            browserWaitHelperUtil.browserWaitUntilElementIsClickable(this.drawingList.element(by.id('drawing-thumbnail_'+rowNumber)),250000);
+        })         
     }
 
     uploadSingleFile(fileName) : any {
@@ -80,42 +85,29 @@ export class DrawingsPage{
         element(by.css('input[type="file"]')).sendKeys(absolutePath);
 
         const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.allDrawingsInTheDrawingList.last(),250000);     
+        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.allDrawingsInTheDrawingList.last(),250000);        
     }
 
     getCurrentDate(): any {
-        const nowDate = new Date();
-        const currentDate = dateFormat(nowDate, "yyyy/mm/dd"); 
+        const nowDateTime = new Date();
+        const currentDate = dateFormat(nowDateTime, "yyyy/mm/dd"); 
         return currentDate;
     }
 
     getCurrentTime() {
-        const nowDate = new Date();
-        const currentTime = dateFormat(nowDate, "HH:mm");
-        return currentTime;
+        const nowDateTime = new Date();
+        const currentTime = dateFormat(nowDateTime, "HH:mm");
+        return parseFloat(currentTime);
     }
 
-    /*verifyUploadTime(rowNumber): any {
-        return this.getDrawingUploadTime(rowNumber).then((uploadTime)=>{
-            const nowDateTime = new Date();
-            const nowDateTimeMinus5Mins = nowDateTime.setMinutes(nowDateTime.getMinutes()-5);
-            const nowTimeMinus5Mins = dateFormat(nowDateTimeMinus5Mins, "HH:mm");
-
-            if(this.getMinutesBetweenDates(nowDateTime.))
-
-            if((uploadTime-nowTimeMinus5Mins)>=0){
-                console.log("if " + uploadTime + " and " + nowTimeMinus5Mins);
+    verifyUploadTime(rowNumber): any {
+        return this.getDrawingUploadTime(rowNumber).then((uploadTime)=>{            
+            if((this.getCurrentTime()-uploadTime) <= 0.05){
                 return true;
             }else{
-                console.log("else " + uploadTime + " and " + nowTimeMinus5Mins);
                 return false;
             }
         })
-    }*/
-
-    getMinutesBetweenDates(startDate, endDate) {
-        const diff = endDate.getTime() - startDate.getTime();
-        return (diff / 60000);
     }
 }
 

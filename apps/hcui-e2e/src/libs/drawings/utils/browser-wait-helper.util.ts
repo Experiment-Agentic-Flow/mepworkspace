@@ -17,4 +17,9 @@ export class BrowserWaitHelperUtil {
         const until = protractor.ExpectedConditions;
         browser.wait(until.urlIs(url),timeout)
     }
+
+    browserWaitUntilElementIsClickable(elementName, timeout): any {
+        const until = protractor.ExpectedConditions;
+        browser.wait(until.elementToBeClickable(elementName),timeout);
+    }
 };
