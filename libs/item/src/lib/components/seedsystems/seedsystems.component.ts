@@ -8,7 +8,6 @@ import { SystemMaterialView, Material, Joint } from '@hcworkspace/persist';
   styleUrls: ['./seedsystems.component.scss']
 })
 export class SeedsystemsComponent implements OnInit {
-  @Input() systems: SystemMaterialView[];
   @Input() material: Material[];
   @Input() joint: Joint[];
   @Output() saveSystemMaterial: EventEmitter<SystemMaterialView> = new EventEmitter();
@@ -32,9 +31,11 @@ export class SeedsystemsComponent implements OnInit {
   };
   defaultColor: "#ffc0cb";
   selectedSystemMaterialId: string;
+  systems: SystemMaterialView[];
   constructor(private restSystemService: RestSystemService) { }
 
   ngOnInit() {
+    this.systems = this.restSystemService.SystemMaterialList;
   }
 
   onCreateSystem() {
