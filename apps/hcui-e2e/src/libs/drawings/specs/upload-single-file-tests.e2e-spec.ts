@@ -10,7 +10,7 @@ describe('Upload single file and', ()=>{
     beforeAll(()=>{              
         navigationHelperUtil.logInIfUserIsNotAlreadyLoggedInAndNavigateToEstimatesPage();
         createViewDeleteEstimatesHelperUtil.createEstimateFromEstimatesPage('Upload Single File');
-        drawingsPage.uploadSingleFile('E1.1-rev1 - Trimble WCO.pdf'); 
+        drawingsPage.uploadSingleFile('E4.05 Roof Level Power Plan.pdf'); 
     })
 
     afterAll(() => {
@@ -18,15 +18,13 @@ describe('Upload single file and', ()=>{
         createViewDeleteEstimatesHelperUtil.deleteEstimate('Upload Single File');
     });
 
-    it('ensure that uploaded file details are correct', async ()=> {
-        const fileDetails = await drawingsPage.getFileDetails(0);  
-        expect(fileDetails.replace(/\n/g,' ')).toMatch('E1.1-rev1 - Trimble WCO.pdf 400 kb Uploaded');  
-    });
-
-    it('ensure that drawing list is refreshed and uploaded file details and number of rows displayed are correct', async ()=> {
-        const gridText: string[][] = await drawingsPage.getCellValues();
-        expect(gridText.length).toBe(1);
-        expect(gridText[0][1]).toBe('E1.1-rev1 - Trimble WCO');               
-        expect(gridText[0][4]).toEqual(await drawingsPage.getCurrentDate()); 
+    it('ensure that uploaded file appears in the data list and file details are correct', ()=> {
+        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
+        expect(drawingsPage.getDrawingName(0)).toMatch('E4.05 Roof Level Power Plan');
+        /*drawingsPage.verifyUploadTime(0).then((result)=>{
+            expect(result).toBe(true);
+        })*/
+        expect(drawingsPage.getDrawingUploadDate(0)).toEqual(drawingsPage.getCurrentDate());        
+        expect(drawingsPage.getDrawingScale(0)).toMatch("Not set");
     });
 })

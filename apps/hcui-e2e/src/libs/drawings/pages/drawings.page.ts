@@ -1,25 +1,41 @@
 import{browser, by, element, ElementFinder, promise} from 'protractor';
 import { BrowserWaitHelperUtil } from '../utils/browser-wait-helper.util';
 const path = require('path');
+const dateFormat = require('dateformat');
 
 export class DrawingsPage{
-    dataTable = browser.element(by.xpath('//*[@id="gridContainer"]/div/div[5]/div/table/tbody'));
-    columns = this.dataTable.all(by.tagName("td"));
-    presentationDataTable : ElementFinder = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated dx-scrollable-customizable-scrollbars')).element(by.tagName('tbody'));
-    presentationDataTablePreviewImage = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated dx-scrollable-customizable-scrollbars')).element(by.tagName('tbody'));
-    rows = this.presentationDataTable.all(by.tagName('tr'));
-    uploadedFileDetailForAllFiles = browser.element(by.xpath('//div[@class="dx-fileuploader-files-container"]'));
-    uploadedFileDetails = this.uploadedFileDetailForAllFiles.all(by.xpath('//div[@class="dx-fileuploader-file-container"]'));
-    sortingDownArrow = browser.element(by.className('dx-sort dx-sort-down'));
-    sortingUpArrow = browser.element(by.className('dx-sort dx-sort-up'));
-    editIconLink = browser.element(by.className('dx-link dx-link-edit dx-icon-edit'));
-    saveButtonOnEditPopUp = browser.element(by.className('dx-button-text'));
     nextSelectSystemsButton = browser.element(by.id('btnSelectSystems'));
     previewPopup = browser.element(by.id('preview-popup'));
     previewLoading = browser.element(by.id('preview-loading'));
     previewImageThumbnail = browser.element(by.id('thumbnail-image'));
     previewImage = browser.element(by.id('preview-image'));
     previewImageCloseButton = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
+    drawingList = browser.element(by.id('drawing-list'));
+    allDrawingsInTheDrawingList = this.drawingList.all(by.className('dx-item dx-list-item'));
+      
+    getNumberOfDrawingsInTheList() : any {
+        return this.allDrawingsInTheDrawingList.count();
+    }
+
+    getDrawingName(rowNumber): any {
+        return this.drawingList.element(by.id('drawing-name_'+rowNumber)).getText();
+    }
+
+    getDrawingUploadDate(rowNumber): any {
+        return this.drawingList.element(by.id('drawing-upload-date_'+rowNumber)).getText().then((uploadDateTime)=>{
+                return uploadDateTime.slice(0,10);
+        });
+    }
+
+    getDrawingUploadTime(rowNumber): any {
+        return this.drawingList.element(by.id('drawing-upload-date_'+rowNumber)).getText().then((uploadDateTime)=>{
+                return uploadDateTime.slice(11,16);
+        });
+    }
+
+    getDrawingScale(rowNumber): any {
+        return this.drawingList.element(by.id('drawing-scale_'+rowNumber)).getText();
+    }
 
     getPreviewImageTitle(): any {
         return this.previewPopup.getAttribute('ng-reflect-title');
@@ -34,15 +50,11 @@ export class DrawingsPage{
         )
     }
 
-    clickPreviewImage(row): any {
-        this.presentationDataTable.all(by.tagName('tr')).then((allRows)=>{
-            const previewImageRow = allRows[row];
-            previewImageRow.all(by.tagName('td')).then((allColumns)=>{
-                allColumns[0].click();
-                const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-                browserWaitHelperUtil.browserWaitUntilInvisibilityOf(this.previewLoading,100000);
-            })                
-        });
+    clickPreviewImage(rowNumber): any {
+        browser.actions().mouseMove(this.drawingList);
+        this.drawingList.element(by.id('drawing-thumbnail_'+rowNumber)).click();
+        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
+        browserWaitHelperUtil.browserWaitUntilInvisibilityOf(this.previewLoading,100000);
     }
 
     closePreviewImage(): any {
@@ -68,61 +80,42 @@ export class DrawingsPage{
         element(by.css('input[type="file"]')).sendKeys(absolutePath);
 
         const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.presentationDataTable.all(by.tagName('tr')).filter(elementFinder => elementFinder.isDisplayed()).last(),250000);     
+        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.allDrawingsInTheDrawingList.last(),250000);     
     }
 
-    async getCurrentDate() {
-        const dateFormat = require('dateformat');
-        const now = new Date();
-        const currentDate = dateFormat(now, "yyyy/mm/dd HH:MM"); 
+    getCurrentDate(): any {
+        const nowDate = new Date();
+        const currentDate = dateFormat(nowDate, "yyyy/mm/dd"); 
         return currentDate;
     }
 
-    async getFileDetails(fileNumber) {        
-        return await this.uploadedFileDetails.get(fileNumber).getText();
+    getCurrentTime() {
+        const nowDate = new Date();
+        const currentTime = dateFormat(nowDate, "HH:mm");
+        return currentTime;
     }
 
-    async getVisibleRowsCount() {
-        return await this.presentationDataTable.all(by.tagName('tr')).filter(elementFinder => elementFinder.isDisplayed()).count();
-    }
+    /*verifyUploadTime(rowNumber): any {
+        return this.getDrawingUploadTime(rowNumber).then((uploadTime)=>{
+            const nowDateTime = new Date();
+            const nowDateTimeMinus5Mins = nowDateTime.setMinutes(nowDateTime.getMinutes()-5);
+            const nowTimeMinus5Mins = dateFormat(nowDateTimeMinus5Mins, "HH:mm");
 
-    async getCellValues(): Promise<string[][]> {
-        const rows: string[][] = [];
-        const rowFinders: ElementFinder[] = await this.presentationDataTable
-            .all(by.tagName('tr'))
-            .filter(elementFinder => elementFinder.isDisplayed());
+            if(this.getMinutesBetweenDates(nowDateTime.))
 
-        for(let i = 0; i < rowFinders.length; i++) {
-            const cellFinders: ElementFinder[] = await rowFinders[i].all(by.tagName('td'));
-            const cellTexts: string[] = [];
-            for(let j = 0; j < cellFinders.length; j++) {
-                cellTexts.push(await cellFinders[j].getText());
+            if((uploadTime-nowTimeMinus5Mins)>=0){
+                console.log("if " + uploadTime + " and " + nowTimeMinus5Mins);
+                return true;
+            }else{
+                console.log("else " + uploadTime + " and " + nowTimeMinus5Mins);
+                return false;
             }
-            rows.push(cellTexts);
-        }
+        })
+    }*/
 
-        return rows;
-    }
-
-    displayColumnsInAscendingOrder() : any {
-        this.columns.get(1).click();
-        this.columns.get(1).click();
-        this.columns.get(1).click();
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.sortingUpArrow,100000);
-    }
-
-    displayColumnsInDescendingOrder() : any {
-        this.columns.get(1).click();
-        this.columns.get(1).click();
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.sortingDownArrow,100000); 
-    }
-
-    clickEditIconLink() : any {
-        this.editIconLink.click();
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.saveButtonOnEditPopUp,1000000);
+    getMinutesBetweenDates(startDate, endDate) {
+        const diff = endDate.getTime() - startDate.getTime();
+        return (diff / 60000);
     }
 }
 

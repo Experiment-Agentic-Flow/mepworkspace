@@ -11,7 +11,7 @@ describe('Preview Image and', ()=>{
     beforeAll(()=>{              
         navigationHelperUtil.logInIfUserIsNotAlreadyLoggedInAndNavigateToEstimatesPage();
         createViewDeleteEstimatesHelperUtil.createEstimateFromEstimatesPage('Preview Image Tests');
-        drawingsPage.uploadMultipleFiles('E1.1-rev1 - Trimble WCO.pdf','E4.05 Roof Level Power Plan.pdf'); 
+        drawingsPage.uploadMultipleFiles('E1.1-rev1 - Trimble WCO.pdf','E4.05 Roof Level Power Plan.pdf');
     })
 
     afterAll(() => {
@@ -20,7 +20,7 @@ describe('Preview Image and', ()=>{
     });
 
     it('ensure that drawing is displayed when clicked on thumbnail', ()=> {
-        browser.sleep(1000);
+        browser.sleep(1000); 
         drawingsPage.clickPreviewImage(1);
         expect(drawingsPage.getPreviewImageTitle()).toMatch('E4.05 Roof Level Power Plan');
         drawingsPage.closePreviewImage();

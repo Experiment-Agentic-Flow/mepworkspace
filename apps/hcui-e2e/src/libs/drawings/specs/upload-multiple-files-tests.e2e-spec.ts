@@ -19,17 +19,22 @@ describe('Upload multiple files and', ()=>{
         createViewDeleteEstimatesHelperUtil.deleteEstimate('Upload Multiple Files');
     });
 
-    it('ensure that uploaded file details are correct', async ()=> {
-        const fileDetails = await drawingsPage.getFileDetails(0);
-        expect(fileDetails.replace(/\n/g,' ')).toMatch('E1.1 - Trimble WCO.pdf 410 kb Uploaded'); 
+    it('ensure that uploaded file appears in the data list and file details are correct', ()=> {
+        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
+        
+        expect(drawingsPage.getDrawingName(0)).toMatch('E1.1 - Trimble WCO');
+       /* drawingsPage.verifyUploadTime(0).then((result)=>{
+            expect(result).toBe(true);
+        })*/
+        expect(drawingsPage.getDrawingUploadDate(0)).toEqual(drawingsPage.getCurrentDate());        
+        expect(drawingsPage.getDrawingScale(0)).toMatch("Not set");
+
+        expect(drawingsPage.getDrawingName(1)).toMatch('E1.1-rev1 - Trimble WCO');
+        /*drawingsPage.verifyUploadTime(0).then((result)=>{
+            expect(result).toBe(true);
+        })*/
+        expect(drawingsPage.getDrawingUploadDate(1)).toEqual(drawingsPage.getCurrentDate());
+        expect(drawingsPage.getDrawingScale(1)).toMatch("Not set");
     })
 
-    it('ensure that drawing list is refreshed and number of rows displayed and uploaded files details are correct', async () => {
-        const gridText: string[][] = await drawingsPage.getCellValues();
-        expect(gridText.length).toBe(2);
-        expect(gridText[0][1]).toBe('E1.1 - Trimble WCO');                
-        expect(gridText[0][4]).toEqual(await drawingsPage.getCurrentDate());
-        expect(gridText[1][1]).toBe('E1.1-rev1 - Trimble WCO');
-        expect(gridText[1][4]).toEqual(await drawingsPage.getCurrentDate());
-    })
 })
