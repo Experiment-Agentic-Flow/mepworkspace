@@ -1,0 +1,45 @@
+<div [attr.id]="'drawing_' + drawing.index" class="row">
+  <div class="col-3 action image-container" (click)="itemSelected(drawing)">
+      <img [attr.id]="'drawing-thumbnail_' + drawing.index" src="{{drawing.thumbnailPath}}" />
+  </div>
+  <div class="col drawing-values">
+    <div class="row">
+      <div class="col-2 font-weight-bold">Name:</div>
+      <div class="col drawing-name" [attr.id]="'drawing-name_' + drawing.index">
+        <div *ngIf="!drawing.isEditing">
+          {{drawing.name}}
+        </div>
+        <div *ngIf="drawing.isEditing">
+          <dx-text-box [(value)]="drawing.name"></dx-text-box>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-2 font-weight-bold">Scale:</div>
+      <div class="col" [attr.id]="'drawing-scale_' + drawing.index">
+        {{drawing.scale}}
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-2 font-weight-bold">Uploaded:</div>
+      <div class="col" [attr.id]="'drawing-upload-date_' + drawing.index">
+        {{drawing.uploadedDate | date : 'yyyy/MM/dd HH:mm'}}
+      </div>
+    </div>
+  </div>
+  <div class="col-auto icons-tray">
+    <i class="fas fa-lg fa-pencil-alt fa-fw trimble-button"
+      *ngIf="!drawing.isEditing"
+      (click)="beginEdit(drawing)"></i>
+
+    <i class="fas fa-lg fa-check fa-fw trimble-button"
+      *ngIf="drawing.isEditing"
+      (click)="acceptEdit(drawing)"></i>
+
+    <i class="fas fa-lg fa-times fa-fw trimble-button"
+      *ngIf="drawing.isEditing"
+      (click)="cancelEdit(drawing)"></i>
+
+    <i class="fas fa-trash fa-lg fa-fw trimble-button"></i>
+  </div>
+</div>
