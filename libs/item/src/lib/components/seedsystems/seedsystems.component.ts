@@ -43,8 +43,8 @@ export class SeedsystemsComponent implements OnInit {
   }
 
   //not sure we'll wire this
-  removeSystemMaterial() {
-  }
+  // removeSystemMaterial() {
+  // }
 
   onFormSubmit() {
     const systemLength = this.systems.length;//hack to bump the counter on systemid and sort cols
