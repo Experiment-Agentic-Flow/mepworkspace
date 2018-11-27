@@ -20,7 +20,7 @@
   [hoverStateEnabled]="false"
   [allowItemReordering]="true"
   [searchEnabled]="true"
-  [searchExpr]="name">
+  searchExpr="name">
 
   <div *dxTemplate="let item of 'item'">
     <mep-drawings-list-item [drawing]="item" (previewDrawing)="onPreviewDrawing($event)"></mep-drawings-list-item>
