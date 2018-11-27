@@ -1,16 +1,16 @@
-<dx-popup 
-  id="preview-popup"
-  [showTitle]="true"
-  [closeOnOutsideClick]="true"
-  [(visible)]="currentDrawing"
-  (onHidden)="imagePopupHidden()"
-  [title]="currentDrawing ? currentDrawing.name : ''"
-  [dragEnabled]="false">
-  <div id="preview-container" class="image-container" *dxTemplate="let data of 'content'">
-      <dx-load-indicator id="preview-loading" [visible]="!hasImageLoaded"></dx-load-indicator>
-      <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
-  </div>
-</dx-popup>
+<dx-popup
+    id="preview-popup"
+    [showTitle]="true"
+    [closeOnOutsideClick]="true"
+    [(visible)]="currentDrawing"
+    (onHidden)="imagePopupHidden()"
+    [title]="currentDrawing ? currentDrawing.name : ''"
+    [dragEnabled]="false">
+    <div id="preview-container" class="image-container" *dxTemplate="let data of 'content'">
+        <dx-load-indicator id="preview-loading" [visible]="!hasImageLoaded"></dx-load-indicator>
+        <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
+    </div>
+  </dx-popup>
 
 <dx-list 
   id="drawing-list"

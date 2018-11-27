@@ -1,9 +1,9 @@
 
-::ng-deep .dx-overlay-content {
+::ng-deep #preview-popup .dx-overlay-content {
     min-height: 95vh; 
 }
 
-::ng-deep .dx-popup-content {
+::ng-deep #preview-popup .dx-popup-content {
     padding: 5px; 
 }
 
@@ -18,7 +18,7 @@
     height:auto; 
     max-height:100%;
 }
-::ng-deep dx-load-indicator {
+::ng-deep .dx-load-indicator {
     height:"80"; 
     width:"80";
 }
