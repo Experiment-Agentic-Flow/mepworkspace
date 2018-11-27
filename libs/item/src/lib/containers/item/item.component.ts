@@ -56,7 +56,6 @@ export class ItemComponent implements OnInit {
   }
 
   onSaveSystemMaterial(system: SystemMaterialView) {
-    //const systemGuid = system.id === undefined ? null : system.id;
     const systemMaterialView: SystemMaterialView = {
       id: system.id,
       systemId: system.systemId,
@@ -78,16 +77,6 @@ export class ItemComponent implements OnInit {
       }
     );
   }
-
-  // onCancelChanged(id: string, i) {
-  //   const savedSystemMaterials$ =  this.restSystemService.getSystemMaterials();
-  //   savedSystemMaterials$.subscribe(data => {
-  //     const viewData = data.find(rec => rec.id === this.systems[i].id);
-  //     this.systems[i].systemName = viewData.systemName;
-  //     this.systems[i].systemColor = viewData.systemColor
-  //     this.systems[i].materialJointView = viewData.materialJointView;
-  //   });
-  // }
 
   onScheduleSelected(scheduleId: string) {
     this.itemService.scheduleSelected(scheduleId);
