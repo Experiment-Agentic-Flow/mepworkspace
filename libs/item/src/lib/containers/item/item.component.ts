@@ -1,6 +1,8 @@
-import { flatMap } from 'rxjs/operators';
+import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
-import { Component, OnInit } from '@angular/core';
+
+import { RestitemService } from './../../services/restitem.service';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 
@@ -9,12 +11,15 @@ import { Observable } from 'rxjs';
   templateUrl: './item.component.html',
   styleUrls: ['./item.component.scss']
 })
-export class ItemComponent implements OnInit {
+export class ItemComponent implements OnInit, OnDestroy {
 
+  alive: boolean;
   catalog = this.itemService.getNextGenCatalog();
 
   scheduleFittings: Observable<ScheduleFittings>;
   fittingDetail: Observable<FittingDetail>;
+  selectedFitting: FittingDetail;
+  catalogFitting: Observable<FittingDetail> = this.itemService.onFittingAddedToCatalog;
 
   systems: SystemMaterialView[];
   material: Material[];
@@ -23,7 +28,11 @@ export class ItemComponent implements OnInit {
     private itemService: ItemService,
     private restSystemService: RestSystemService) { 
       this.systems = new Array<SystemMaterialView>(); 
+      this.alive = true;
     }
+      
+
+  }
 
   ngOnInit() {
     this.loadSystemMaterials();
@@ -32,6 +41,7 @@ export class ItemComponent implements OnInit {
     this.loadJoints();
     this.initScheduleFittings();
     this.initFittingDetail();
+    this.initCatalog();
   }
 
   loadSystemMaterials() {
@@ -105,11 +115,27 @@ export class ItemComponent implements OnInit {
     this.itemService.fittingSelected(fittingEntryId);
   }
 
+
+
   initFittingDetail() {
     this.fittingDetail = this.itemService.onFittingSelected.pipe(
       flatMap(id => {
         return this.itemService.getFittingDetail(id)
       })
     );
+  }
+
+  initCatalog() {
+    this.fittingDetail.pipe( takeWhile(() => this.alive ) ).subscribe( fitting => {
+      this.selectedFitting = fitting;
+    })
+  }
+
+  onAddItemToCatalog() {
+    this.itemService.fittingAdded(this.selectedFitting);
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
