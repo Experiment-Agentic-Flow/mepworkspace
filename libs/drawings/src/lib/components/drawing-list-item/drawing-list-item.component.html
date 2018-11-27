@@ -1,5 +1,5 @@
 <div [attr.id]="'drawing_' + drawing.index" class="row">
-  <div class="col-3 action image-container" (click)="thumbnailSelected()">
+  <div class="col-3 previewImage image-container" (click)="thumbnailSelected()">
       <img [attr.id]="'drawing-thumbnail_' + drawing.index" src="{{drawing.thumbnailPath}}" />
   </div>
   <div class="col drawing-values">

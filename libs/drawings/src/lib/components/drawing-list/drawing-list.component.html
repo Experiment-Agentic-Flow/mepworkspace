@@ -1,5 +1,6 @@
 <dx-popup
     id="preview-popup"
+    class= "preview-popup"
     [showTitle]="true"
     [closeOnOutsideClick]="true"
     [(visible)]="currentDrawing"
@@ -10,7 +11,7 @@
         <dx-load-indicator id="preview-loading" [visible]="!hasImageLoaded"></dx-load-indicator>
         <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
     </div>
-  </dx-popup>
+</dx-popup>
 
 <dx-list 
   id="drawing-list"
