@@ -12,7 +12,8 @@ export enum TakeoffActionTypes {
   UpdateTakeoff = "[Takeoff] Update Takeoff",
   DeleteAllTakeoff = "[Takeoff] Delete All Takeoff",
   AllTakeoffsDeleted = "[Takeoff] All Takeoffs Deleted",
-  UnloadTakeoff = "[Takeoff]  UnloadTakeoff"
+  UnloadTakeoff = "[Takeoff]  UnloadTakeoff",
+  CreateTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Created"
 }
 
 export class LoadTakeoff implements Action {
@@ -59,12 +60,18 @@ export class AllTakeoffsDeleted implements Action {
   constructor( public payload: any ) {}
 }
 
-export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff;
+export class CreateTakeoffCanvasCommand implements Action {
+  readonly type = TakeoffActionTypes.CreateTakeoffCanvasCommand;
+  constructor( public payload: any ) {}
+}
+
+export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | CreateTakeoffCanvasCommand;
 
 export const fromTakeoffActions = {
   LoadTakeoff,
   UnloadTakeoff,
   TakeoffLoaded,
   TakeoffLoadError,
-  SaveTakeoff
+  SaveTakeoff,
+  CreateTakeoffCanvasCommand
 };

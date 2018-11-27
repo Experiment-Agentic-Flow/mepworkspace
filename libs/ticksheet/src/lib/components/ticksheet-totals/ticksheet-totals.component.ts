@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
   selector: 'mep-ticksheet-totals',
@@ -6,6 +6,8 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./ticksheet-totals.component.css']
 })
 export class TicksheetTotalsComponent implements OnInit {
+
+  @Input() align;
 
   constructor() { }
 
