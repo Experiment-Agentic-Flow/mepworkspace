@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { DetachedTicksheetComponent } from './components/detached-ticksheet/detached-ticksheet.component';
 import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
 import { Route } from '@angular/router';
@@ -11,9 +10,10 @@ import { EffectsModule } from '@ngrx/effects';
 import {tickSheetInitialState as lineItemsInitialState, lineItemsReducer } from '@hcworkspace/persist';
 import { LineItemsEffects } from '@hcworkspace/persist';
 import { LineItemsFacade } from '@hcworkspace/persist';
+import { TicksheetComponent } from './containers/ticksheet/ticksheet.component';
 
 export const ticksheetRoutes: Route[] = [
-  {path: '', component: TakeoffTicksheetComponent, canActivate: [AuthguardService]}
+  {path: '', component: TicksheetComponent, canActivate: [AuthguardService]}
 ];
 
 @NgModule({
@@ -25,7 +25,7 @@ export const ticksheetRoutes: Route[] = [
     StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState }),
     EffectsModule.forFeature([LineItemsEffects])
   ],
-  declarations: [TakeoffTicksheetComponent, DetachedTicksheetComponent, TicksheetTotalsComponent],
+  declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
   providers: [LineItemsFacade]
 })
