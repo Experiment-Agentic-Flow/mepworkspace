@@ -10,14 +10,15 @@ describe('DrawingListComponent', () => {
 
   @Component({
     // tslint:disable-next-line:component-selector
-    selector: 'dx-data-grid',
+    selector: 'dx-list',
     template: ''
   })
-  class DxGridStubComponent {
+  class DxListStubComponent {
     @Input() dataSource: any;
-    @Input() showBorders: boolean;
-    @Input() hoverStateEnabled: boolean;
-    onCellClick(data: any) { }
+    @Input() allowItemReordering: boolean;
+    @Input() allowItemDeleting: boolean;
+    @Input() searchEnabled: boolean;
+    @Input() searchExpr: string;
   }
 
   @Component({
@@ -41,32 +42,7 @@ describe('DrawingListComponent', () => {
   class DxLoadIndicatorStubComponent {
     @Input() visible: any;
   }
-
-  @Component({
-    // tslint:disable-next-line:component-selector
-    selector: 'dxi-column',
-    template: ''
-  })
-  class DxGridColumnStubComponent {
-    @Input() dataField: any;
-    @Input() cellTemplate: any;
-    @Input() allowEditing: any;
-    @Input() allowSorting: any;
-    @Input() caption: any;
-  }
-
-  @Component({
-    // tslint:disable-next-line:component-selector
-    selector: 'dxo-editing',
-    template: ''
-  })
-  class DxGridEditStubComponent {
-    @Input() mode: any;
-    @Input() allowUpdating: any;
-    @Input() useIcons: any;
-    @Input() form: any;
-  }
-
+  
   @Directive({
     // tslint:disable-next-line:directive-selector
     selector: '[dxTemplate]',
@@ -83,9 +59,7 @@ describe('DrawingListComponent', () => {
       imports: [HttpClientTestingModule, CommonModule],
       declarations: [
         DrawingListComponent,
-        DxGridStubComponent,
-        DxGridColumnStubComponent,
-        DxGridEditStubComponent,
+        DxListStubComponent,
         DxTemplateStubDirective,
         DxPopupStubComponent,
         DxLoadIndicatorStubComponent
@@ -105,29 +79,26 @@ describe('DrawingListComponent', () => {
 
   it('should bind the grid data source to a list of drawing view models when the drawings input property is set', () => {
     // Arrange
-    const dxGridStub = fixture.debugElement
-      .queryAll(By.directive(DxGridStubComponent))
-      .map(e => e.injector.get(DxGridStubComponent))[0];
+    const dxListStub = fixture.debugElement
+      .queryAll(By.directive(DxListStubComponent))
+      .map(e => e.injector.get(DxListStubComponent))[0];
 
     // Act
     subject.drawings = <any>[{}]
     fixture.detectChanges();
 
     // Assert
-    expect(dxGridStub.dataSource).toBeDefined();
-    expect(dxGridStub.dataSource[0]).toEqual(jasmine.any(DrawingListModel));
+    expect(dxListStub.dataSource).toBeDefined();
+    expect(dxListStub.dataSource[0]).toEqual(jasmine.any(DrawingListModel));
   });
 
   it('should display a popup that shows the full image of a drawing when the drawing thumbnail has been clicked ', () => {
 
     // Arrange
-    const dxGridStub = fixture.debugElement
-      .queryAll(By.directive(DxGridStubComponent))
-      .map(e => e.injector.get(DxGridStubComponent))[0];
+    const itemClickEventData = <any>{ imagePath: 'drawing-img-path'};
 
     // Act
-    const cellClickEventData = { column: { name: 'thumbnailPreview'}, data: <any>{ imagePath: 'drawing-img-path'} };
-    subject.itemSelected(cellClickEventData);
+    subject.itemSelected(itemClickEventData);
     fixture.detectChanges();
 
     // Assert
@@ -142,13 +113,10 @@ describe('DrawingListComponent', () => {
   it('should display the title of the drawing on the drawing popup', () => {
 
     // Arrange
-    const dxGridStub = fixture.debugElement
-      .queryAll(By.directive(DxGridStubComponent))
-      .map(e => e.injector.get(DxGridStubComponent))[0];
+    const itemClickEventData = <any>{ imagePath: 'drawing-img-path', name: 'drawing-name' };
 
     // Act
-    const cellClickEventData = { column: { name: 'thumbnailPreview'}, data: <any>{ imagePath: 'drawing-img-path', name: 'drawing-name'} };
-    subject.itemSelected(cellClickEventData);
+    subject.itemSelected(itemClickEventData);
     fixture.detectChanges();
     
     // Assert
@@ -158,18 +126,14 @@ describe('DrawingListComponent', () => {
     
     expect(dxPopupStub.title).toEqual('drawing-name');
   });
-
-    
+ 
   it('should display a busy indicator while drawing image is loading', () => {
 
     // Arrange
-    const dxGridStub = fixture.debugElement
-      .queryAll(By.directive(DxGridStubComponent))
-      .map(e => e.injector.get(DxGridStubComponent))[0];
+    const itemClickEventData = <any>{ imagePath: 'drawing-img-path'} ;
 
     // Act
-    const cellClickEventData = { column: { name: 'thumbnailPreview'}, data: <any>{ imagePath: 'drawing-img-path'} };
-    subject.itemSelected(cellClickEventData);
+    subject.itemSelected(itemClickEventData);
     fixture.detectChanges();
 
     // Assert
@@ -179,13 +143,10 @@ describe('DrawingListComponent', () => {
   it('should hide the busy indicator when the drawing image has loaded', () => {
 
     // Arrange
-    const dxGridStub = fixture.debugElement
-      .queryAll(By.directive(DxGridStubComponent))
-      .map(e => e.injector.get(DxGridStubComponent))[0];
-
+    const itemClickEventData =  <any>{ imagePath: 'drawing-img-path'};
+    
     // Act
-    const cellClickEventData = { column: { name: 'thumbnailPreview'}, data: <any>{ imagePath: 'drawing-img-path'} };
-    subject.itemSelected(cellClickEventData);
+    subject.itemSelected(itemClickEventData);
     subject.imageLoad();
     fixture.detectChanges();
 
