@@ -1,43 +1,28 @@
-<dx-popup
+<dx-popup 
   id="preview-popup"
   [showTitle]="true"
   [closeOnOutsideClick]="true"
   [(visible)]="currentDrawing"
   (onHidden)="imagePopupHidden()"
   [title]="currentDrawing ? currentDrawing.name : ''"
-  dragEnabled="false">
+  [dragEnabled]="false">
   <div id="preview-container" class="image-container" *dxTemplate="let data of 'content'">
       <dx-load-indicator id="preview-loading" [visible]="!hasImageLoaded"></dx-load-indicator>
       <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
   </div>
 </dx-popup>
 
-<dx-list [dataSource]="drawingListModels"
-  allowItemReordering="true"
-  allowItemDeleting="true"
-  searchEnabled="true"
-  searchExpr="name"
+<dx-list 
   id="drawing-list"
->
+  [dataSource]="drawingListModels"
+  [focusStateEnabled]="false"
+  [activeStateEnabled]="false"
+  [hoverStateEnabled]="false"
+  [allowItemReordering]="true"
+  [searchEnabled]="true"
+  [searchExpr]="name">
+
   <div *dxTemplate="let item of 'item'">
-    <div [attr.id]="'drawing_' + item.index" class="row">
-      <div class="col-3 action" (click)="itemSelected(item)">
-          <img [attr.id]="'drawing-thumbnail_' + item.index" src="{{item.thumbnailPath}}" />
-      </div>
-      <div class="col">
-        <div class="row">
-          <div class="col-auto">
-            <div class="font-weight-bold">Name:</div>
-            <div class="font-weight-bold">Scale:</div>
-            <div class="font-weight-bold">Uploaded:</div>
-          </div>
-          <div class="col">
-            <div [attr.id]="'drawing-name_' + item.index">{{item.name}}</div>
-            <div [attr.id]="'drawing-scale_' + item.index">{{item.scale}}</div>
-            <div [attr.id]="'drawing-upload-date_' + item.index">{{item.uploadedDate | date : 'yyyy/MM/dd HH:mm'}}</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <mep-drawings-list-item [drawing]="item" (previewDrawing)="onPreviewDrawing($event)"></mep-drawings-list-item>
   </div>
 </dx-list>
