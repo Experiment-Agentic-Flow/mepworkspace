@@ -75,7 +75,12 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   this.takeoffFacade.saveTakeoff(objectToSave, null);
 }
 
-
+onDrawingSelected(event: any) {
+  this.takeoffFacade.drawingSelected();
+  this.activeAuditTrail = null;
+  this.takeoffFacade.loadAll(event.id);
+  this.activeDrawing = event;
+}
 
 onTicksheetEvent(event: any) {
   // need to do something different to set command, set something in localstorage

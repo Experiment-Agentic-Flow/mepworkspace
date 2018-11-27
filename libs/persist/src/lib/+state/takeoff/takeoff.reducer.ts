@@ -62,7 +62,8 @@ export function takeoffReducer(
 
         updatedTakeoff.primaryPayload = action.payload.primaryPayload ? action.payload.primaryPayload.slice(0) : updatedTakeoff.primaryPayload;
         updatedTakeoff.secondaryPayload = updatedTakeoff.secondaryPayload ? updatedTakeoff.secondaryPayload : {...action.payload.secondaryPayload};
-        updatedTakeoff.secondaryPayload.quantity = action.counts.countedLength ? action.counts.countedLength : action.counts.countedCount;
+        if(action.counts)
+          updatedTakeoff.secondaryPayload.quantity = action.counts.countedLength ? action.counts.countedLength : action.counts.countedCount;
         action.payload.primaryPayload = updatedTakeoff.primaryPayload;
         action.payload.secondaryPayload = updatedTakeoff.secondaryPayload;
         const list = [...state.list];
