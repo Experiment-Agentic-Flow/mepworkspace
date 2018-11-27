@@ -6,34 +6,38 @@
   </tr>
   <tr>
     <td>fittingEntryID</td>
-    <td>{{ (fittingDetail | async)?.fittingEntryID }}</td>
+    <td>{{ details?.fittingEntryID }}</td>
   </tr>
   <tr>
     <td>longDescription</td>
-    <td> {{ (fittingDetail | async)?.longDescription}}  </td>
+    <td> {{ details?.longDescription}}  </td>
   </tr>
   <tr>
     <td>shortDescription</td>
-    <td> {{ (fittingDetail | async)?.shortDescription }}  </td>
+    <td> {{ details?.shortDescription }}  </td>
   </tr>
   <tr>
     <td>manufacturerName</td>
-    <td> {{ (fittingDetail | async)?.manufacturerName}}  </td>
+    <td> {{ details?.manufacturerName}}  </td>
   </tr>
   <tr>
     <td>fittingUnitsName</td>
-    <td> {{ (fittingDetail | async)?.fittingUnitsName}}  </td>
+    <td> {{ details?.fittingUnitsName}}  </td>
   </tr>
   <tr>
     <td>installType</td>
-    <td> {{ (fittingDetail | async)?.installType  }}  </td>
+    <td> {{ details?.installType  }}  </td>
   </tr>
   <tr>
     <td>materialSchedule</td>
-    <td> {{ (fittingDetail | async)?.materialSchedule}} </td>
+    <td> {{ details?.materialSchedule}} </td>
   </tr>
   <tr>
     <td>materialName</td>
-    <td> {{ (fittingDetail | async)?.materialName }}  </td>
+    <td> {{ details?.materialName }}  </td>
   </tr>
 </table>
+
+<div style="padding: 5px">
+  <dx-button text="Add To Catalog" (onClick)="addItem()"></dx-button>
+</div>
