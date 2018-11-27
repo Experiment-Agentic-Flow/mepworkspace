@@ -72,6 +72,7 @@ export class EstimatesEffects {
       }
     }
   );
+  
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate, state: EstimatesState) => {
@@ -82,7 +83,7 @@ export class EstimatesEffects {
       switchMap(res => 
         [
           new EstimateEdited(),
-          new EstimateSelected(res.id)//,
+          new EstimateSelected(res.id),
           //new LoadEstimates()
       ]));
     },
@@ -91,8 +92,6 @@ export class EstimatesEffects {
       return new EditEstimateError(error);
     }
   });
-
-         
 
   @Effect()
   deleteEstimate$ = this.dataPersistence.fetch(
