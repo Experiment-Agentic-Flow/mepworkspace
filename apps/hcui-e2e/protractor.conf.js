@@ -8,7 +8,6 @@ exports.config = {
   allScriptsTimeout: 30000,
   specs: [
       './src/**/*.e2e-spec.ts'
-      //'./src/**/upload-single-file-tests.e2e-spec.ts'
   ],
   capabilities: {
     'browserName': 'chrome',

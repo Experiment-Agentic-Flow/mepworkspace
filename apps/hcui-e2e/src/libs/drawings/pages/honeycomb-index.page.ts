@@ -4,14 +4,16 @@ import { BrowserWaitHelperUtil} from '../utils/browser-wait-helper.util';
 export class HoneycombIndexPage{
     drawingsLink = browser.element(by.xpath('//a[@class="btn btn-link"][@href="/drawings"]')); 
     estimateLink = browser.element(by.css('a[href="/estimates"]'));
-    userAvatar = browser.element(by.css('#userAvatar'));
+    userAvatar = browser.element(by.id('userAvatar'));
 
     clickDrawingsLink(): any {
         this.drawingsLink.click();
-        browser.driver.wait(result=>{
+        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
+        browserWaitHelperUtil.browserWaitUntilUrlIs("http://localhost:4200/drawings",100000);
+        /*browser.driver.wait(result=>{
             const honeycombIndexPage = new HoneycombIndexPage();
             return honeycombIndexPage.estimateLink.isDisplayed();
-        },100000);
+        },100000);*/
     }
 
     clickEstimateLink() : any {
