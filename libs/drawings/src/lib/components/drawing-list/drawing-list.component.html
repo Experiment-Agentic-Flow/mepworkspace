@@ -1,4 +1,4 @@
-<dx-popup
+<dx-popup 
   id="preview-popup"
   [showTitle]="true"
   [closeOnOutsideClick]="true"
@@ -12,16 +12,17 @@
   </div>
 </dx-popup>
 
-<dx-list [dataSource]="drawingListModels"
+<dx-list 
+  id="drawing-list"
+  [dataSource]="drawingListModels"
   [focusStateEnabled]="false"
   [activeStateEnabled]="false"
   [hoverStateEnabled]="false"
   [allowItemReordering]="true"
   [searchEnabled]="true"
-  [searchExpr]="name"
-  id="drawing-list">
+  [searchExpr]="name">
 
   <div *dxTemplate="let item of 'item'">
-    <mep-drawings-list-item [drawing]="item"></mep-drawings-list-item>
+    <mep-drawings-list-item [drawing]="item" (previewDrawing)="onPreviewDrawing($event)"></mep-drawings-list-item>
   </div>
 </dx-list>

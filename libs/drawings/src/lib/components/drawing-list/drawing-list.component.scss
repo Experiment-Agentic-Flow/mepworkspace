@@ -1,4 +1,12 @@
 
+::ng-deep .dx-overlay-content {
+    min-height: 95vh; 
+}
+
+::ng-deep .dx-popup-content {
+    padding: 5px; 
+}
+
 ::ng-deep .image-container {
 	display: -webkit-flex;
   	display: flex;
@@ -8,7 +16,7 @@
 ::ng-deep .dx-template-wrapper img {
     width: auto; 
     height:auto; 
-    max-height:99%;
+    max-height:100%;
 }
 ::ng-deep dx-load-indicator {
     height:"80"; 

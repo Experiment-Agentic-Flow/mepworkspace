@@ -13,7 +13,14 @@ export class DrawingListItemComponent {
   @Output()
   drawingUpdated: EventEmitter<DrawingListModel>;
 
+  @Output()
+  previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
+
   beginEdit(drawing: DrawingListModel) {}
   acceptEdit(drawing: DrawingListModel) {}
   cancelEdit(drawing: DrawingListModel) {}
+
+  thumbnailSelected() {
+    this.previewDrawing.emit(this.drawing);
+  }
 }
