@@ -1,4 +1,4 @@
-import{browser, by, element, ElementFinder, promise} from 'protractor';
+import{browser, by, element, $, $$, protractor } from 'protractor';
 import { BrowserWaitHelperUtil } from '../utils/browser-wait-helper.util';
 const path = require('path');
 const dateFormat = require('dateformat');
@@ -12,6 +12,50 @@ export class DrawingsPage{
     previewImageCloseButton = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
     drawingList = browser.element(by.id('drawing-list'));
     allDrawingsInTheDrawingList = this.drawingList.all(by.className('dx-item dx-list-item'));
+    searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
+
+    enterTextInSearchBox(sendEnterKey,text): any {
+        this.searchBox.click();
+        this.searchBox.clear();
+        if(sendEnterKey==='YES'){
+            this.searchBox.sendKeys(text + protractor.Key.ENTER);
+        }else{
+            this.searchBox.sendKeys(text);
+        }
+    }
+
+    getDisplayedDrawingNames(): any {
+        let displayedDrawingNamesFinal : string [] = [];
+        displayedDrawingNamesFinal = this.getNumberOfDrawingsInTheList().then((noOfDrawings)=>{
+            const displayedDrawingNames : string [] = [];
+            for(let i=0; i<=noOfDrawings-1; i++){
+                this.checkIfRowIsDisplayed(i).then((result)=>{
+                    if(result===true){
+                        displayedDrawingNames.push(this.getDrawingName(i).then((drawingName)=>{
+                            return drawingName
+                        })
+                        );
+                    }
+                })
+            }
+            return displayedDrawingNames;
+        })  
+        return displayedDrawingNamesFinal;
+    }
+
+    getDisplayedDrawingsNumber(): any{
+        return this.getNumberOfDrawingsInTheList().then((noOfDrawings)=>{
+            let noOfDrawingsDisplayed = 0;
+            for(let i=0; i<=noOfDrawings-1; i++){
+                if(this.checkIfRowIsDisplayed(i)){
+                    noOfDrawingsDisplayed = noOfDrawingsDisplayed+1;
+                }else{
+                    noOfDrawings = noOfDrawings;
+                }
+            }
+            return noOfDrawingsDisplayed;
+        })
+    }
       
     getNumberOfDrawingsInTheList() : any {
         return this.allDrawingsInTheDrawingList.count();
@@ -48,6 +92,14 @@ export class DrawingsPage{
             return false;
         }
         )
+    }
+
+    checkIfRowIsDisplayed(rowNumber):any {
+        return this.drawingList.element(by.id('drawing-name_'+rowNumber)).isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
     }
 
     clickPreviewImage(rowNumber): any {
