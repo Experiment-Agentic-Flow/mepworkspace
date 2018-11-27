@@ -1,12 +1,13 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingListComponent } from './drawing-list.component';
-import { Input, Component, Directive } from '@angular/core';
+import { Input, Component, Directive, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { DrawingListModel } from './drawing-list.model';
 
 describe('DrawingListComponent', () => {
+
 
   @Component({
     // tslint:disable-next-line:component-selector
@@ -19,6 +20,9 @@ describe('DrawingListComponent', () => {
     @Input() allowItemDeleting: boolean;
     @Input() searchEnabled: boolean;
     @Input() searchExpr: string;
+    @Input() focusStateEnabled: boolean;
+    @Input() activeStateEnabled: boolean;
+    @Input() hoverStateEnabled: boolean;
   }
 
   @Component({
@@ -31,6 +35,7 @@ describe('DrawingListComponent', () => {
     @Input() showTitle: any;
     @Input() closeOnOutsideClick: any;
     @Input() title: any;
+    @Input() dragEnabled: any;
     onHidden() { }
   }
 
@@ -42,13 +47,22 @@ describe('DrawingListComponent', () => {
   class DxLoadIndicatorStubComponent {
     @Input() visible: any;
   }
-  
+
   @Directive({
     // tslint:disable-next-line:directive-selector
     selector: '[dxTemplate]',
   })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
+  }
+
+  @Directive({
+    // tslint:disable-next-line:directive-selector
+    selector: 'mep-drawings-list-item',
+  })
+  class DrawingListItemStubDirective {
+    @Input() drawing: DrawingListModel;
+    @Output() previewDrawing = new EventEmitter<DrawingListModel>();
   }
 
   let fixture: ComponentFixture<DrawingListComponent>;
@@ -59,6 +73,7 @@ describe('DrawingListComponent', () => {
       imports: [HttpClientTestingModule, CommonModule],
       declarations: [
         DrawingListComponent,
+        DrawingListItemStubDirective,
         DxListStubComponent,
         DxTemplateStubDirective,
         DxPopupStubComponent,
@@ -92,20 +107,20 @@ describe('DrawingListComponent', () => {
     expect(dxListStub.dataSource[0]).toEqual(jasmine.any(DrawingListModel));
   });
 
-  it('should display a popup that shows the full image of a drawing when the drawing thumbnail has been clicked ', () => {
+  it('should display a popup that shows the full image of a drawing when the drawing thumbnail is clicked ', () => {
 
     // Arrange
-    const itemClickEventData = <any>{ imagePath: 'drawing-img-path'};
+    const drawingModel = <any>{ imagePath: 'drawing-img-path'};
 
     // Act
-    subject.itemSelected(itemClickEventData);
+    subject.onPreviewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
     const dxPopupStub = fixture.debugElement
       .queryAll(By.directive(DxPopupStubComponent))
       .map(e => e.injector.get(DxPopupStubComponent))[0];
-  
+
     expect(dxPopupStub.visible).toBeTruthy();
     expect(subject.currentDrawing.imagePath).toEqual('drawing-img-path');
   });
@@ -113,27 +128,27 @@ describe('DrawingListComponent', () => {
   it('should display the title of the drawing on the drawing popup', () => {
 
     // Arrange
-    const itemClickEventData = <any>{ imagePath: 'drawing-img-path', name: 'drawing-name' };
+    const drawingModel = <any>{ imagePath: 'drawing-img-path', name: 'drawing-name' };
 
     // Act
-    subject.itemSelected(itemClickEventData);
+    subject.onPreviewDrawing(drawingModel);
     fixture.detectChanges();
-    
+
     // Assert
     const dxPopupStub: DxPopupStubComponent = fixture.debugElement
       .queryAll(By.directive(DxPopupStubComponent))
       .map(e => e.injector.get(DxPopupStubComponent))[0];
-    
+
     expect(dxPopupStub.title).toEqual('drawing-name');
   });
- 
+
   it('should display a busy indicator while drawing image is loading', () => {
 
     // Arrange
-    const itemClickEventData = <any>{ imagePath: 'drawing-img-path'} ;
+    const drawingModel = <any>{ imagePath: 'drawing-img-path'} ;
 
     // Act
-    subject.itemSelected(itemClickEventData);
+    subject.onPreviewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
@@ -144,13 +159,64 @@ describe('DrawingListComponent', () => {
 
     // Arrange
     const itemClickEventData =  <any>{ imagePath: 'drawing-img-path'};
-    
+
     // Act
-    subject.itemSelected(itemClickEventData);
+    //subject.itemSelected(itemClickEventData);
     subject.imageLoad();
     fixture.detectChanges();
 
     // Assert
     expect(subject.hasImageLoaded).toBeTruthy();
+  });
+
+  describe('editItem', () => {
+    // it('should set isEditing to true when edit button is clicked ', () => {
+    //   // Arrange
+    //   const model = { isEditing: false };
+
+    //   // Act
+    //   subject.editItem(model);
+
+    //   // Assert
+    //   expect(model.isEditing).toBe(true);
+    // });
+  });
+
+  describe('saveEditedItem', () => {
+    // it('should set isEdited to true when edit button is clicked ', () => {
+    //   // Arrange
+    //   subject.drawingListModels = <DrawingListModel[]>[{
+    //     isEditing: false
+    //   }];
+    //   subject.drawingListModels
+
+
+    //   // Act
+    //   subject.itemSelected(itemClickEventData);
+    //   subject.imageLoad();
+    //   fixture.detectChanges();
+
+    //   // Assert
+    //   expect(subject.hasImageLoaded).toBeTruthy();
+    // });
+  });
+
+  describe('cancelEditedItem', () => {
+    // it('should set isEdited to true when edit button is clicked ', () => {
+    //   // Arrange
+    //   subject.drawingListModels = <DrawingListModel[]>[{
+    //     isEditing: false
+    //   }];
+    //   subject.drawingListModels
+
+
+    //   // Act
+    //   subject.itemSelected(itemClickEventData);
+    //   subject.imageLoad();
+    //   fixture.detectChanges();
+
+    //   // Assert
+    //   expect(subject.hasImageLoaded).toBeTruthy();
+    // });
   });
 });

@@ -1,6 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Drawing } from '../../+state/drawings.reducer';
 import { DrawingListModel } from './drawing-list.model';
+import { DrawingsModule } from '../../drawings.module';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -21,10 +22,9 @@ export class DrawingListComponent implements OnInit {
 
   ngOnInit() { }
 
-  public itemSelected(item: DrawingListModel)
+  public onPreviewDrawing(drawingModel: DrawingListModel)
   {
-    console.log("id=" + item.id);
-    this.currentDrawing = item;
+    this.currentDrawing = drawingModel;
   }
 
   public imagePopupHidden()
