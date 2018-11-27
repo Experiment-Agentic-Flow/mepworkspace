@@ -21,7 +21,7 @@ export class FittingDetailComponent implements OnInit, OnDestroy {
    }
 
   ngOnInit() {
-    this.fittingDetail.pipe( takeWhile(() => this.alive)) .subscribe( data => {
+    this.fittingDetail.pipe( takeWhile(() => this.alive)).subscribe( data => {
       this.details = data;
     });
    }
