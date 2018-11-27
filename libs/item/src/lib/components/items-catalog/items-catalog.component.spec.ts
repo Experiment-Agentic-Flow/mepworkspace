@@ -1,10 +1,10 @@
-import { ScheduleFittings, Fitting } from './../../../../../persist/src/lib/item/models/scheduleFittings-model';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ItemsCatalogComponent } from './items-catalog.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Fitting, ScheduleFittings } from '@hcworkspace/persist';
 
 describe('ItemsCatalogComponent', () => {
   let component: ItemsCatalogComponent;

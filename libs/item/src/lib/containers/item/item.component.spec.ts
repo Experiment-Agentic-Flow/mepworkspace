@@ -12,6 +12,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from 'node_modules/@ngrx/store';
 import { PersistConfigService } from '@hcworkspace/persist';
+import { PicklistCatalogComponent } from '../../components/picklist-catalog/picklist-catalog.component';
+import { MockComponent } from 'ng-mocks';
 describe('ItemComponent', () => {
   let component: ItemComponent;
   let fixture: ComponentFixture<ItemComponent>;
@@ -82,8 +84,16 @@ describe('ItemComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-      declarations: [ ItemComponent, SeedsystemsComponent, FittingDetailComponent, ItemsCatalogComponent, NextgenContentBrowserComponent,
-        CompletesystemmaterialComponent, ColorselectorComponent ],
+      declarations: [ 
+        ItemComponent, 
+        SeedsystemsComponent, 
+        FittingDetailComponent, 
+        NextgenContentBrowserComponent,
+        CompletesystemmaterialComponent, 
+        ColorselectorComponent, 
+        MockComponent(ItemsCatalogComponent),
+        MockComponent(PicklistCatalogComponent)
+      ],
       providers: [  { provide: RestSystemService, useValue: mockRestService },Store, { provide: PersistConfigService, useValue: {}}]
     })
     .compileComponents();
