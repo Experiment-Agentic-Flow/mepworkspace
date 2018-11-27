@@ -1,7 +1,6 @@
 import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
-import { RestitemService } from './../../services/restitem.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
@@ -29,9 +28,6 @@ export class ItemComponent implements OnInit, OnDestroy {
     private restSystemService: RestSystemService) { 
       this.systems = new Array<SystemMaterialView>(); 
       this.alive = true;
-    }
-      
-
   }
 
   ngOnInit() {
