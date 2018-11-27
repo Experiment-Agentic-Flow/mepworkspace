@@ -1,6 +1,14 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DrawingListItemComponent } from './drawing-list-item.component';
+import { Component, Input } from '@angular/core';
+import { DrawingListModel } from '../drawing-list/drawing-list.model';
+
+@Component({ selector: 'dx-text-box', template: '' })
+class DxTextBoxStub {
+  @Input()
+  value;
+}
 
 describe('DrawingListItemComponent', () => {
   let component: DrawingListItemComponent;
@@ -8,7 +16,10 @@ describe('DrawingListItemComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ DrawingListItemComponent ]
+      declarations: [
+        DrawingListItemComponent,
+        DxTextBoxStub
+      ]
     })
     .compileComponents();
   }));
@@ -16,6 +27,7 @@ describe('DrawingListItemComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingListItemComponent);
     component = fixture.componentInstance;
+    component.drawing = <DrawingListModel>{};
     fixture.detectChanges();
   });
 
