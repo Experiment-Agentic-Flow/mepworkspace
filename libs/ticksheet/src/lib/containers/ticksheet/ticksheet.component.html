@@ -1,0 +1,9 @@
+<mep-takeoff-ticksheet
+  [activeDrawing]="activeDrawing"
+  [activeAuditTrail]="activeAuditTrail"
+  [enableOST]="false"
+  (takeoffTicksheetEvent)="onTicksheetEvent($event)"
+  (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)">
+</mep-takeoff-ticksheet>
+
+<mep-ticksheet-totals></mep-ticksheet-totals>
