@@ -1,5 +1,5 @@
 import { RestSystemService } from '@hcworkspace/persist';
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
 import { SystemMaterialView, Material, Joint } from '@hcworkspace/persist';
 
 @Component({
@@ -7,7 +7,8 @@ import { SystemMaterialView, Material, Joint } from '@hcworkspace/persist';
   templateUrl: './seedsystems.component.html',
   styleUrls: ['./seedsystems.component.scss']
 })
-export class SeedsystemsComponent implements OnInit {
+export class SeedsystemsComponent implements OnInit, AfterViewChecked {
+  @Input() systems: SystemMaterialView[];
   @Input() material: Material[];
   @Input() joint: Joint[];
   @Output() saveSystemMaterial: EventEmitter<SystemMaterialView> = new EventEmitter();
@@ -31,13 +32,18 @@ export class SeedsystemsComponent implements OnInit {
   };
   defaultColor: "#ffc0cb";
   selectedSystemMaterialId: string;
-  systems: SystemMaterialView[];
   constructor(private restSystemService: RestSystemService) { }
 
   ngOnInit() {
-    this.systems = this.restSystemService.SystemMaterialList;
+   
   }
 
+  ngAfterViewChecked(){
+    const selectedSystem = this.systems[0];
+    this.selectedSystemMaterialId = selectedSystem.id;
+    this.showDetail = true;
+    this.focusedSystemMaterial = this.systems.find(x => x.id === this.selectedSystemMaterialId);
+  }
   onCreateSystem() {
     this.popupVisible = true;
   }

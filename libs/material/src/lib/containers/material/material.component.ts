@@ -63,19 +63,19 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
   //load reference data
   loadSystemMaterials() {
-    this.restSystemService.getSystemMaterials().subscribe(data => {
+    this.restSystemService.getSystemMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initSystemMaterials(data);
     });
   }
 
   loadMaterials() {
-    this.restSystemService.getMaterials().subscribe(data => {
+    this.restSystemService.getMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initMaterials(data);
     });
   }
 
   loadJoints() {
-    this.restSystemService.getJoints().subscribe(data => {
+    this.restSystemService.getJoints().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initJoints(data);
     });
   }
