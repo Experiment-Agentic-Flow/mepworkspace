@@ -1,12 +1,13 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingListComponent } from './drawing-list.component';
-import { Input, Component, Directive } from '@angular/core';
+import { Input, Component, Directive, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { DrawingListModel } from './drawing-list.model';
 
 describe('DrawingListComponent', () => {
+
 
   @Component({
     // tslint:disable-next-line:component-selector
@@ -56,10 +57,12 @@ describe('DrawingListComponent', () => {
   }
 
   @Directive({
+    // tslint:disable-next-line:directive-selector
     selector: 'mep-drawings-list-item',
   })
-  class DrawingListItemStub {
+  class DrawingListItemStubDirective {
     @Input() drawing: DrawingListModel;
+    @Output() previewDrawing = new EventEmitter<DrawingListModel>();
   }
 
   let fixture: ComponentFixture<DrawingListComponent>;
@@ -70,7 +73,7 @@ describe('DrawingListComponent', () => {
       imports: [HttpClientTestingModule, CommonModule],
       declarations: [
         DrawingListComponent,
-        DrawingListItemStub,
+        DrawingListItemStubDirective,
         DxListStubComponent,
         DxTemplateStubDirective,
         DxPopupStubComponent,
@@ -104,13 +107,13 @@ describe('DrawingListComponent', () => {
     expect(dxListStub.dataSource[0]).toEqual(jasmine.any(DrawingListModel));
   });
 
-  it('should display a popup that shows the full image of a drawing when the drawing thumbnail has been clicked ', () => {
+  it('should display a popup that shows the full image of a drawing when the drawing thumbnail is clicked ', () => {
 
     // Arrange
-    const itemClickEventData = <any>{ imagePath: 'drawing-img-path'};
+    const drawingModel = <any>{ imagePath: 'drawing-img-path'};
 
     // Act
-    subject.itemSelected(itemClickEventData);
+    subject.onPreviewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
@@ -125,10 +128,10 @@ describe('DrawingListComponent', () => {
   it('should display the title of the drawing on the drawing popup', () => {
 
     // Arrange
-    const itemClickEventData = <any>{ imagePath: 'drawing-img-path', name: 'drawing-name' };
+    const drawingModel = <any>{ imagePath: 'drawing-img-path', name: 'drawing-name' };
 
     // Act
-    subject.itemSelected(itemClickEventData);
+    subject.onPreviewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
@@ -142,10 +145,10 @@ describe('DrawingListComponent', () => {
   it('should display a busy indicator while drawing image is loading', () => {
 
     // Arrange
-    const itemClickEventData = <any>{ imagePath: 'drawing-img-path'} ;
+    const drawingModel = <any>{ imagePath: 'drawing-img-path'} ;
 
     // Act
-    subject.itemSelected(itemClickEventData);
+    subject.onPreviewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
@@ -158,7 +161,7 @@ describe('DrawingListComponent', () => {
     const itemClickEventData =  <any>{ imagePath: 'drawing-img-path'};
 
     // Act
-    subject.itemSelected(itemClickEventData);
+    //subject.itemSelected(itemClickEventData);
     subject.imageLoad();
     fixture.detectChanges();
 
