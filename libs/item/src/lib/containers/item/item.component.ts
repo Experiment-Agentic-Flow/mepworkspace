@@ -13,7 +13,7 @@ import { Observable } from 'rxjs';
 export class ItemComponent implements OnInit, OnDestroy {
 
   alive: boolean;
-  catalog = this.itemService.getNextGenCatalog();
+  catalog$ = this.itemService.getNextGenCatalog();
 
   scheduleFittings: Observable<ScheduleFittings>;
   fittingDetail: Observable<FittingDetail>;
@@ -41,21 +41,22 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   loadSystemMaterials() {
-    this.restSystemService.getSystemMaterials().subscribe(data => {
+    this.restSystemService.getSystemMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initSystemMaterials(data);
+      this.systems = this.restSystemService.SystemMaterialList;
     });
   }
 
 
   loadMaterials() {
-    this.restSystemService.getMaterials().subscribe(data => {
+    this.restSystemService.getMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initMaterials(data);
       this.material = data;
     });
   }
 
   loadJoints() {
-    this.restSystemService.getJoints().subscribe(data => {
+    this.restSystemService.getJoints().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initJoints(data);
       this.joint = data;
     });
@@ -72,7 +73,7 @@ export class ItemComponent implements OnInit, OnDestroy {
     }
 
 
-    this.restSystemService.addSystemMaterial(systemMaterialView).subscribe(
+    this.restSystemService.addSystemMaterial(systemMaterialView).pipe(takeWhile(() => this.alive)).subscribe(
       (data: SystemMaterialView) => {
         this.systems.push(data);
         this.toastService.success("System Created");
@@ -100,8 +101,6 @@ export class ItemComponent implements OnInit, OnDestroy {
     this.itemService.fittingSelected(fittingEntryId);
   }
 
-
-
   initFittingDetail() {
     this.fittingDetail = this.itemService.onFittingSelected.pipe(
       flatMap(id => {
@@ -111,7 +110,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   initCatalog() {
-    this.fittingDetail.pipe( takeWhile(() => this.alive ) ).subscribe( fitting => {
+    this.fittingDetail.pipe(takeWhile(() => this.alive )).subscribe( fitting => {
       this.selectedFitting = fitting;
     })
   }
