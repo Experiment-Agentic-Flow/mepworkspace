@@ -16,6 +16,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   alive = true;
   drawingSub: any;
   takeoffSub: any;
+  takeoffSubTest: any;
 
   constructor(
     private takeoffFacade: TakeoffFacade,
@@ -45,6 +46,17 @@ export class TicksheetComponent implements OnInit, OnDestroy {
          this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
 
        }
+     });
+
+     this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(()=> this.alive ))
+     .subscribe((allTakeoff) =>{
+       if(allTakeoff && allTakeoff.length >0){
+       // this.activeAnnotations = null;
+        this.activeAuditTrail = null;
+       // this.activeAnnotations = this.combineTakeoff(allTakeoff);
+        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+       }
+        //console.log(allTakeoff);
      });
 
   }
@@ -90,6 +102,7 @@ onTicksheetEvent(event: any) {
 ngOnDestroy() {
   this.drawingSub.unsubscribe();
   this.takeoffSub.unsubscribe();
+  this.takeoffSubTest.unsubscribe();
   this.alive = false;
 }
 
