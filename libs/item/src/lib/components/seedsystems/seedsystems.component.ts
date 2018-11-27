@@ -1,5 +1,5 @@
 import { RestSystemService } from '@hcworkspace/persist';
-import { Component, OnInit, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { SystemMaterialView, Material, Joint } from '@hcworkspace/persist';
 
 @Component({
@@ -7,7 +7,7 @@ import { SystemMaterialView, Material, Joint } from '@hcworkspace/persist';
   templateUrl: './seedsystems.component.html',
   styleUrls: ['./seedsystems.component.scss']
 })
-export class SeedsystemsComponent implements OnInit, AfterViewChecked {
+export class SeedsystemsComponent implements OnInit {
   @Input() systems: SystemMaterialView[];
   @Input() material: Material[];
   @Input() joint: Joint[];
@@ -38,12 +38,14 @@ export class SeedsystemsComponent implements OnInit, AfterViewChecked {
    
   }
 
-  ngAfterViewChecked(){
-    const selectedSystem = this.systems[0];
-    this.selectedSystemMaterialId = selectedSystem.id;
-    this.showDetail = true;
-    this.focusedSystemMaterial = this.systems.find(x => x.id === this.selectedSystemMaterialId);
-  }
+  //devnote...come back to this notion of defauling the first item in the systems list to selected
+  //so the material/joint/material category div panel renders w/o having to click an item in the systems list
+  // ngAfterViewChecked(){
+  //   const selectedSystem = this.systems[0];
+  //   this.selectedSystemMaterialId = selectedSystem.id;
+  //   this.showDetail = true;
+  //   this.focusedSystemMaterial = this.systems.find(x => x.id === this.selectedSystemMaterialId);
+  // }
   onCreateSystem() {
     this.popupVisible = true;
   }
