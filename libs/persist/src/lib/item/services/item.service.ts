@@ -16,10 +16,13 @@ export class ItemService {
 
   private selectedSchedule = new Subject<string>();
   private selectedFitting = new Subject<string>();
+  private fittingAddedToCatalog = new Subject<FittingDetail>();
 
   onScheduleSelected = this.selectedSchedule.asObservable();
 
   onFittingSelected = this.selectedFitting.asObservable();
+
+  onFittingAddedToCatalog = this.fittingAddedToCatalog.asObservable();
 
   scheduleSelected(id: string) {
     this.selectedSchedule.next(id);
@@ -27,6 +30,10 @@ export class ItemService {
 
   fittingSelected(id: string) {
     this.selectedFitting.next(id);
+  }
+
+  fittingAdded(fitting: FittingDetail) {
+    this.fittingAddedToCatalog.next(fitting);
   }
 
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
