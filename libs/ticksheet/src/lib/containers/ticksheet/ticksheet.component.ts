@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel } from '@hcworkspace/persist';
+import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel, CanvasCommand } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 
@@ -94,8 +94,10 @@ onDrawingSelected(event: any) {
   this.activeDrawing = event;
 }
 
-onTicksheetEvent(event: any) {
+onTicksheetEvent(event: CanvasCommand) {
+  this.takeoffFacade.addCanvasCommand(event);
   // need to do something different to set command, set something in localstorage
+
   //this.setActiveCommand(event.command, event.message);
 }
 

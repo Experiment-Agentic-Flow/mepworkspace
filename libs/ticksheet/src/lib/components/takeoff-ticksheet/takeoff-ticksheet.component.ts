@@ -122,7 +122,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadTicksheet() {
-    console.log(this.activeAuditTrail);
+    //console.log(this.activeAuditTrail);
     // this.takeoffFacade.loadAll(drawing.id);
     // this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
     //   .subscribe(([isLoaded, allTakeoffData]) => {

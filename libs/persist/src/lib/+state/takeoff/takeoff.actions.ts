@@ -1,6 +1,7 @@
 import { TakeoffDataModel, TakeoffViewModel } from './../../takeoff/models/takeoff-model';
 import {Action} from '@ngrx/store';
 import { TakeoffDeleteAll } from '../../takeoff/models/takeoff-delete';
+import { CanvasCommand } from '../../takeoff/models/canvasCommand';
 
 export enum TakeoffActionTypes {
   LoadTakeoff = "[Takeoff] Load Takeoff",
@@ -14,7 +15,8 @@ export enum TakeoffActionTypes {
   DeleteAllTakeoff = "[Takeoff] Delete All Takeoff",
   AllTakeoffsDeleted = "[Takeoff] All Takeoffs Deleted",
   UnloadTakeoff = "[Takeoff]  UnloadTakeoff",
-  CreateTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Created"
+  AddTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Added",
+  ClearTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Cleared"
 }
 
 export class LoadTakeoff implements Action {
@@ -66,12 +68,17 @@ export class AllTakeoffsDeleted implements Action {
   constructor( public payload: any ) {}
 }
 
-export class CreateTakeoffCanvasCommand implements Action {
-  readonly type = TakeoffActionTypes.CreateTakeoffCanvasCommand;
-  constructor( public payload: any ) {}
+export class AddTakeoffCanvasCommand implements Action {
+  readonly type = TakeoffActionTypes.AddTakeoffCanvasCommand;
+  constructor( public payload: CanvasCommand ) {}
 }
 
-export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | CreateTakeoffCanvasCommand | TakeoffUpdated;
+export class ClearTakeoffCanvasCommand implements Action {
+  readonly type = TakeoffActionTypes.ClearTakeoffCanvasCommand;
+  constructor( public payload: string ) {}
+}
+
+export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | AddTakeoffCanvasCommand | ClearTakeoffCanvasCommand | TakeoffUpdated;
 
 export const fromTakeoffActions = {
   LoadTakeoff,
@@ -79,6 +86,7 @@ export const fromTakeoffActions = {
   TakeoffLoaded,
   TakeoffLoadError,
   SaveTakeoff,
-  CreateTakeoffCanvasCommand,
+  AddTakeoffCanvasCommand,
+  ClearTakeoffCanvasCommand,
   TakeoffUpdated
 };
