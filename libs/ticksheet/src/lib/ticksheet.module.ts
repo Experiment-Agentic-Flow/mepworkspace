@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
-import { Route } from '@angular/router';
+import { Route, RouterModule } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -11,6 +11,7 @@ import {tickSheetInitialState as lineItemsInitialState, lineItemsReducer } from 
 import { LineItemsEffects } from '@hcworkspace/persist';
 import { LineItemsFacade } from '@hcworkspace/persist';
 import { TicksheetComponent } from './containers/ticksheet/ticksheet.component';
+import { DrawingsModule } from '@hcworkspace/drawings';
 
 export const ticksheetRoutes: Route[] = [
   {path: '', component: TicksheetComponent, canActivate: [AuthguardService]}
@@ -19,9 +20,11 @@ export const ticksheetRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
+    DrawingsModule,
     DxDataGridModule,
     DxSelectBoxModule,
     DxTextBoxModule,
+    RouterModule,
     StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState }),
     EffectsModule.forFeature([LineItemsEffects])
   ],
