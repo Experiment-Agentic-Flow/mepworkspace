@@ -9,21 +9,17 @@ export class HoneycombIndexPage{
     clickDrawingsLink(): any {
         this.drawingsLink.click();
         const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilUrlIs("http://localhost:4200/drawings",100000);
-        /*browser.driver.wait(result=>{
-            const honeycombIndexPage = new HoneycombIndexPage();
-            return honeycombIndexPage.estimateLink.isDisplayed();
-        },100000);*/
+        browserWaitHelperUtil.browserWaitUntilUrlIs(browser.params.url+'/drawings',100000);
     }
 
     clickEstimateLink() : any {
         browser.getCurrentUrl().then((url)=>{
-            if( url === 'http://localhost:4200/estimates/view'){
+            if( url === browser.params.url+'/estimates/view'){
                 this.clickDrawingsLink();
             }
         })
         this.estimateLink.click(); 
         const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilUrlIs("http://localhost:4200/estimates",100000);
+        browserWaitHelperUtil.browserWaitUntilUrlIs(browser.params.url+'/estimates',100000);
     }
 }
