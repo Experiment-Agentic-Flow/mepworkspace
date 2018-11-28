@@ -1,5 +1,6 @@
 import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
 import { TakeoffViewModel } from '../../takeoff/models/takeoff-model';
+import { CanvasCommand } from '../../takeoff/models/canvasCommand';
 
 /**
  * Interface for the 'Takeoff' data used in
@@ -14,6 +15,7 @@ import { TakeoffViewModel } from '../../takeoff/models/takeoff-model';
 export interface TakeoffState {
   list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
   selectedId?: string | number; // which Takeoff record has been selected
+  canvasCommands?: CanvasCommand[]; // incoming canvas commands
   loaded: boolean; // has the Takeoff list been loaded
   error?: any; // last none error (if any)
 }
@@ -40,8 +42,22 @@ export function takeoffReducer(
       state = {
         ...state,
         list: [],
+        canvasCommands: [],
         loaded: false
       };
+      break;
+    }
+    case TakeoffActionTypes.AddTakeoffCanvasCommand: {
+      state = {
+        ...state,
+        canvasCommands: [...state.canvasCommands, action.payload]}
+      break;
+    }
+    case TakeoffActionTypes.ClearTakeoffCanvasCommand: {
+      //removes item from array by filtering by the command id and returning all items that dont match, filter returns a new array so no mutants
+      state = {
+        ...state,
+        canvasCommands: state.canvasCommands.filter(item => item.id !== action.payload)}
       break;
     }
     case TakeoffActionTypes.SaveTakeoff: {
