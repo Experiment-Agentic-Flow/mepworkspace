@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel } from '@hcworkspace/persist';
+import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel, CanvasCommand } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 
@@ -16,6 +16,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   alive = true;
   drawingSub: any;
   takeoffSub: any;
+  takeoffSubTest: any;
 
   constructor(
     private takeoffFacade: TakeoffFacade,
@@ -47,6 +48,17 @@ export class TicksheetComponent implements OnInit, OnDestroy {
        }
      });
 
+     this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(()=> this.alive ))
+     .subscribe((allTakeoff) =>{
+       if(allTakeoff && allTakeoff.length >0){
+       // this.activeAnnotations = null;
+        this.activeAuditTrail = null;
+       // this.activeAnnotations = this.combineTakeoff(allTakeoff);
+        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+       }
+        //console.log(allTakeoff);
+     });
+
   }
 
 
@@ -75,16 +87,24 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   this.takeoffFacade.saveTakeoff(objectToSave, null);
 }
 
+onDrawingSelected(event: any) {
+  this.takeoffFacade.drawingSelected();
+  this.activeAuditTrail = null;
+  this.takeoffFacade.loadAll(event.id);
+  this.activeDrawing = event;
+}
 
-
-onTicksheetEvent(event: any) {
+onTicksheetEvent(event: CanvasCommand) {
+  this.takeoffFacade.addCanvasCommand(event);
   // need to do something different to set command, set something in localstorage
+
   //this.setActiveCommand(event.command, event.message);
 }
 
 ngOnDestroy() {
   this.drawingSub.unsubscribe();
   this.takeoffSub.unsubscribe();
+  this.takeoffSubTest.unsubscribe();
   this.alive = false;
 }
 

@@ -33,9 +33,18 @@ const getSelectedTakeoff = createSelector(
   }
 );
 
+const getTakeoffCanvasCommands = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.canvasCommands : [];
+  }
+);
+
 export const takeoffQuery = {
   getLoaded,
   getError,
   getAllTakeoff,
-  getSelectedTakeoff
+  getSelectedTakeoff,
+  getTakeoffCanvasCommands
 };

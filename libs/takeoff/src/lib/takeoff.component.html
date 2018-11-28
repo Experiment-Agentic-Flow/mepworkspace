@@ -106,8 +106,14 @@
 
       <div style="position: fixed; bottom:0; right:0; width: 450px;z-index:10001;background-color:#fff;">
           <div class="col text-center">
-              <mep-ticksheet-totals></mep-ticksheet-totals>
+              <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
+              <div class="row py-2">
+                  <div class="col">
+                    <button class="btn btn-primary btn-lg btn-block">Next: Bid Closeout</button>
+                  </div>
+                </div>
           </div>
+
         </div>
 
       <mep-canvas
