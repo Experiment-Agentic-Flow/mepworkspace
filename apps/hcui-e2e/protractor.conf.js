@@ -17,12 +17,14 @@ exports.config = {
     },
   },
   directConnect: true,
-  baseUrl: 'http://localhost:4200',
+  //baseUrl: 'http://localhost:4200',
   framework: 'jasmine',
   jasmineNodeOpts: {
     showColors: true,
     defaultTimeoutInterval: 200000,
-    print: function() {}
+    print: function() {
+
+    }
   },
   onPrepare() {
     require('ts-node').register({
@@ -30,5 +32,8 @@ exports.config = {
     });
     jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
     jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: './apps/hcui-e2e/reports/',displayStacktrace: true }));
-  }
+  },
+  params: {
+    url: 'https://dev-hcui.trimbleplatform.ninja'       
+  },
 };
