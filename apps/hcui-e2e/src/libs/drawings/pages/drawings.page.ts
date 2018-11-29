@@ -1,7 +1,8 @@
-import{browser, by, element, $, $$, protractor } from 'protractor';
-import { BrowserWaitHelperUtil } from '../utils/browser-wait-helper.util';
+import{browser, by, element, protractor } from 'protractor';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../utils/browser-wait-helper.util';
+import { getCurrentTime } from '../utils/date-time-helper.util';
+import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
 const path = require('path');
-const dateFormat = require('dateformat');
 
 export class DrawingsPage{
     nextSelectSystemsButton = browser.element(by.id('btnSelectSystems'));
@@ -24,23 +25,8 @@ export class DrawingsPage{
         }
     }
 
-    getDisplayedDrawingNames(): any {
-        let displayedDrawingNamesFinal : string [] = [];
-        displayedDrawingNamesFinal = this.getNumberOfDrawingsInTheList().then((noOfDrawings)=>{
-            const displayedDrawingNames : string [] = [];
-            for(let i=0; i<=noOfDrawings-1; i++){
-                this.checkIfRowIsDisplayed(i).then((result)=>{
-                    if(result===true){
-                        displayedDrawingNames.push(this.getDrawingName(i).then((drawingName)=>{
-                            return drawingName
-                        })
-                        );
-                    }
-                })
-            }
-            return displayedDrawingNames;
-        })  
-        return displayedDrawingNamesFinal;
+    getNumberOfDrawingsInTheList() : any {
+        return this.allDrawingsInTheDrawingList.count();
     }
 
     getDisplayedDrawingsNumber(): any{
@@ -55,10 +41,6 @@ export class DrawingsPage{
             }
             return noOfDrawingsDisplayed;
         })
-    }
-      
-    getNumberOfDrawingsInTheList() : any {
-        return this.allDrawingsInTheDrawingList.count();
     }
 
     getDrawingName(rowNumber): any {
@@ -105,28 +87,22 @@ export class DrawingsPage{
     clickPreviewImage(rowNumber): any {
         browser.actions().mouseMove(this.drawingList);
         this.drawingList.element(by.id('drawing-thumbnail_'+rowNumber)).click();
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilInvisibilityOf(this.previewLoading,100000);
+        browserWaitUntilInvisibilityOf(this.previewLoading,20000);
     }
 
     closePreviewImage(): any {
         this.previewImageCloseButton.click();
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilInvisibilityOf(this.previewPopup,100000);
-    }
-
-    getDrawingPageUrl() : any {
-        return browser.getCurrentUrl();
+        browserWaitUntilInvisibilityOf(this.previewPopup,1000);
     }
 
     uploadMultipleFiles(...fileNames){
         fileNames.forEach((fileName)=>{
             this.uploadSingleFile(fileName);
         });
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
+
         this.getNumberOfDrawingsInTheList().then((count)=>{
             const rowNumber = count-1;
-            browserWaitHelperUtil.browserWaitUntilElementIsClickable(this.drawingList.element(by.id('drawing-thumbnail_'+rowNumber)),250000);
+            browserWaitUntilElementIsClickable(this.drawingList.element(by.id('drawing-thumbnail_'+rowNumber)),1000);
         })         
     }
 
@@ -136,29 +112,25 @@ export class DrawingsPage{
         const absolutePath = path.resolve(__dirname, fileToUpload);
         element(by.css('input[type="file"]')).sendKeys(absolutePath);
 
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.allDrawingsInTheDrawingList.last(),250000);        
-    }
-
-    getCurrentDate(): any {
-        const nowDateTime = new Date();
-        const currentDate = dateFormat(nowDateTime, "yyyy/mm/dd"); 
-        return currentDate;
-    }
-
-    getCurrentTime() {
-        const nowDateTime = new Date();
-        const currentTime = dateFormat(nowDateTime, "HH:mm");
-        return parseFloat(currentTime);
+        browserWaitUntilVisibilityOf(this.allDrawingsInTheDrawingList.last(),10000);        
     }
 
     verifyUploadTime(rowNumber): any {
         return this.getDrawingUploadTime(rowNumber).then((uploadTime)=>{            
-            if((this.getCurrentTime()-uploadTime) <= 0.05){
+            if((getCurrentTime()-uploadTime) <= 0.05){
                 return true;
             }else{
                 return false;
             }
+        })
+    }
+
+    checkIfEstimatesLinkIsDisplayed() : any {
+        const honeycombIndexPage = new HoneycombIndexPage();
+        honeycombIndexPage.estimateLink.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
         })
     }
 }

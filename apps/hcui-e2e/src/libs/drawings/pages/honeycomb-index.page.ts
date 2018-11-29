@@ -1,5 +1,6 @@
 import{browser, by} from 'protractor';
-import { BrowserWaitHelperUtil} from '../utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs } from '../utils/browser-wait-helper.util';
+import { navigateToEstimatesPage } from '../utils/navigation-helper.util';
 
 export class HoneycombIndexPage{
     drawingsLink = browser.element(by.xpath('//a[@class="btn btn-link"][@href="/drawings"]')); 
@@ -8,22 +9,12 @@ export class HoneycombIndexPage{
 
     clickDrawingsLink(): any {
         this.drawingsLink.click();
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilUrlIs("http://localhost:4200/drawings",100000);
-        /*browser.driver.wait(result=>{
-            const honeycombIndexPage = new HoneycombIndexPage();
-            return honeycombIndexPage.estimateLink.isDisplayed();
-        },100000);*/
+        browserWaitUntilUrlIs("http://localhost:4200/drawings",1000);
     }
 
     clickEstimateLink() : any {
-        browser.getCurrentUrl().then((url)=>{
-            if( url === 'http://localhost:4200/estimates/view'){
-                this.clickDrawingsLink();
-            }
-        })
+        navigateToEstimatesPage();
         this.estimateLink.click(); 
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilUrlIs("http://localhost:4200/estimates",100000);
+        browserWaitUntilUrlIs("http://localhost:4200/estimates",1000);
     }
 }
