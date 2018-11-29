@@ -1,46 +1,46 @@
 import { browser } from 'protractor';
 import { LoginPage } from '../pages/logIn.page';
 import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
-import { CreateViewDeleteEstimatesHelperUtil} from './create-view-delete-estimates-helper.util';
-import { ViewEstimatesPage } from '../pages/view-estimates.page';
+import { browserWaitUntilUrlIs } from './browser-wait-helper.util';
 
-export class NavigationHelperUtil { 
-    
-    logInIfUserIsNotAlreadyLoggedInAndNavigateToEstimatesPage() : any {
-        const honeycombIndexPage = new HoneycombIndexPage();
-        honeycombIndexPage.userAvatar.isDisplayed().then(()=>{
-            honeycombIndexPage.clickEstimateLink();
-        },()=>{
-            this.navigateToEstimatePageAfterLogIn();
-        })
-       
-    };
+export function checkIfUserIsLoggedIn() : any {
+    const honeycombIndexPage = new HoneycombIndexPage();
+    honeycombIndexPage.userAvatar.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+}
 
-    navigateToLogInPage() : any {
-        browser.driver.manage().window().maximize();
-        browser.driver.get(browser.params.url);
-        browser.driver.sleep(1000);
-    };
-
-    navigateToDrawingsPage() {    
-        this.navigateToLogInPage();
-        const loginPage = new LoginPage();
-        loginPage.logIn('trimbleQA@gmail.com','Golden81!');
-        const honeycombIndexPage = new HoneycombIndexPage();
-        honeycombIndexPage.clickDrawingsLink();        
-    };
-
-    navigateToEstimatePageAfterLogIn(){
-        this.navigateToLogInPage();    
-        const loginPage = new LoginPage();
-        loginPage.logIn('trimbleQA@gmail.com','Golden81!');  
-        const honeycombIndexPage = new HoneycombIndexPage();
-        honeycombIndexPage.clickEstimateLink();
-    };
-
-    navigateToEstimatePage(): any {
-        const honeycombIndexPage = new HoneycombIndexPage();
-        honeycombIndexPage.clickEstimateLink(); 
-    };
-    
+export function logInIfUserIsNotAlreadyLoggedIn() : any {
+    const honeycombIndexPage = new HoneycombIndexPage();
+    honeycombIndexPage.userAvatar.isDisplayed().then(() => {}, 
+    () => {
+        this.logIn();
+    })
 };
+
+export function navigateToLogInPage() : any {
+    browser.driver.manage().window().maximize();
+    browser.driver.get('http://localhost:4200/');
+    browser.driver.sleep(1000);
+};
+
+export function logIn(){
+    this.navigateToLogInPage();
+    const loginPage = new LoginPage();
+    loginPage.logIn('trimbleQA@gmail.com', 'Golden81!');
+}
+
+export function navigateToEstimatesPage() : any {
+    browser.get('http://localhost:4200/estimates');
+    browserWaitUntilUrlIs('http://localhost:4200/estimates', 1000);
+}
+
+export function navigateToViewEstimatesPage(): any {
+    browser.get('http://localhost:4200/estimates/view');
+    browserWaitUntilUrlIs('http://localhost:4200/estimates/view', 1000);
+}
+
+
+

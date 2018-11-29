@@ -1,5 +1,5 @@
 import { browser, by , $, $$, protractor } from 'protractor';
-import { BrowserWaitHelperUtil} from '../utils/browser-wait-helper.util';
+import { browserWaitUntilVisibilityOf, browserWaitUntilUrlIs, browserWaitUntilInvisibilityOf} from '../utils/browser-wait-helper.util';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
 
 export class ViewEstimatesPage{  
@@ -10,32 +10,31 @@ export class ViewEstimatesPage{
     createEstimateButton = browser.element(by.cssContainingText('span.dx-button-text','Create estimate'));
 
     clickCreateEstimateButton() : any {
-        this.createEstimateButton.click();
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
         const createEstimatePage = new CreateEstimatePage();
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup,10000);    
+
+        this.createEstimateButton.click();        
+        browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup,1000);    
     }
 
     enterEstimateNameInSearchBox(estimateName) : any {
         this.searchBox.click();        
-        this.searchBox.sendKeys(estimateName + protractor.Key.ENTER);        
+        this.searchBox.sendKeys(estimateName + protractor.Key.ENTER); 
+        browserWaitUntilVisibilityOf(browser.element(by.cssContainingText("h5", '' + estimateName)), 1000);       
     }
 
     clickOnSerachedEstimate(estimateName): any {
         browser.element(by.cssContainingText("h5",''+estimateName)).click();
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilUrlIs(browser.params.url+'/drawings',100000);
+        browserWaitUntilUrlIs('http://localhost:4200/drawings',1000);
     }
 
     deleteEstimate(estimateName): any {
         browser.actions().mouseMove(browser.element(by.cssContainingText("h5",''+estimateName))).perform();
-        const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.deleteEstimateButton,100000);
+        browserWaitUntilVisibilityOf(this.deleteEstimateButton,1000);
         this.deleteEstimateButton.click();      
-        browserWaitHelperUtil.browserWaitUntilVisibilityOf(this.deleteEstimatePopUp,100000);
+        browserWaitUntilVisibilityOf(this.deleteEstimatePopUp,1000);
         this.deleteEstimatePopUp.click();
         browser.actions().mouseMove(this.yesButtonOnDeleteEstimateDialogue).perform();
         this.yesButtonOnDeleteEstimateDialogue.click(); 
-        browserWaitHelperUtil.browserWaitUntilInvisibilityOf(this.deleteEstimatePopUp,100000);
+        browserWaitUntilInvisibilityOf(this.deleteEstimatePopUp,1000);
     }
 }
