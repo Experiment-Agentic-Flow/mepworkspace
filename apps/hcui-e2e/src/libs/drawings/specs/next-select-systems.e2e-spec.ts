@@ -1,21 +1,19 @@
 import { browser } from 'protractor';
 import { DrawingsPage } from '../pages/drawings.page';
-import { NavigationHelperUtil } from '../utils/navigation-helper.util';
-import { CreateViewDeleteEstimatesHelperUtil } from '../utils/create-view-delete-estimates-helper.util'
+import { logInIfUserIsNotAlreadyLoggedIn, navigateToEstimatesPage } from '../utils/navigation-helper.util';
+import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util'
 
 describe('Next Select System Button Tests', ()=>{
-    const navigationHelperUtil = new NavigationHelperUtil();
-    const createViewDeleteEstimatesHelperUtil = new CreateViewDeleteEstimatesHelperUtil();
     const drawingsPage = new DrawingsPage();
 
     beforeAll(()=>{
-        navigationHelperUtil.logInIfUserIsNotAlreadyLoggedInAndNavigateToEstimatesPage();
-        createViewDeleteEstimatesHelperUtil.createEstimateFromEstimatesPage('Next: Select Syetsm Tests');
+        logInIfUserIsNotAlreadyLoggedIn();
+        createNewEstimate('Next: Select Syetsm Tests');
     })
 
     afterAll(() => {
-        navigationHelperUtil.navigateToEstimatePage();        
-        createViewDeleteEstimatesHelperUtil.deleteEstimate('Next: Select Syetsm Tests');
+        navigateToEstimatesPage();        
+        deleteEstimates('Next: Select Syetsm Tests');
     });
 
     it('ensure that button is not clickable when no files are uploaded', ()=> {

@@ -1,4 +1,5 @@
 import{ browser, by } from 'protractor';
+import { browserWaitUntilUrlIs } from '../utils/browser-wait-helper.util';
 
 export class CreateEstimatePage {
     estimateName = browser.element(by.xpath('//input[@name="name"]')); 
@@ -13,6 +14,7 @@ export class CreateEstimatePage {
 
     saveEstimate(): any {
         this.saveEstimateButton.click();
+        browserWaitUntilUrlIs('http://localhost:4200/drawings', 1000);
     }
 }
 
