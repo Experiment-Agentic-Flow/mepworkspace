@@ -43,7 +43,8 @@ export class ToolsService {
       commandArgs: commandArgs,
       category: TOOL_CATEGORY.commands,
       name: options.displayName,
-      cssIcon: options.cssIcon
+      cssIcon: options.cssIcon,
+      enabled: true
     };
     return command;
   }
