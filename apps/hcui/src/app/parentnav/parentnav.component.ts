@@ -38,10 +38,11 @@ export class ParentnavComponent implements OnInit {
       //{ text: "Settings", link: "/settings"  },
       { text: 'Systems', link: '/material' },
       { text: 'Takeoff', link: '/takeoff' },
+      { text: 'Ticksheet', link: '/ticksheet' },
       { text: 'Closeout', link: '/closeout' },
       { text: 'Items', link: '/item' }//,
       //  { text: "Item", link: "/presentation" },
-     // { text: "Account", link: "/account"  } 
+     // { text: "Account", link: "/account"  }
     ];
   }
 
