@@ -4,7 +4,7 @@ import { estimatesRoutes } from '@hcworkspace/estimates';
 import { accountRoutes } from '@hcworkspace/account';
 import { presentationRoutes } from '@hcworkspace/presentation';
 import { LicenseGuard, CustomersComponent } from '@hcworkspace/license';
-import { LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
+import { LoginComponent, AuthguardService, TheronGuard } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { settingsRoutes } from '@hcworkspace/settings';
@@ -24,7 +24,7 @@ const appRoutes: Routes = [
     { path: 'drawings', children: drawingRoutes, canActivate: [AuthguardService] },
     { path: 'settings', children: settingsRoutes, canActivate: [AuthguardService] },
     { path: 'material', children: materialRoutes, canActivate: [AuthguardService] },
-    { path: 'item', children: itemRoutes, canActivate: [AuthguardService] },
+    { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
   ];
 
   @NgModule({
