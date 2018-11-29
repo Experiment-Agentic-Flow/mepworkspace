@@ -35,6 +35,6 @@ describe('Next Select System Button Tests', ()=>{
         drawingsPage.checkIfButtonIsClickable().then((result)=>{
             expect(result).toBe(true);
         })
-        expect(browser.getCurrentUrl()).toEqual(browser.params.url+'/material');
+        expect(browser.getCurrentUrl()).toEqual('http://localhost:4200/material');
     });
 })
