@@ -80,14 +80,14 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   drawingSub: any;
   takeoffSub: any;
+  takeoffSubTest: any;
 
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade
-  ) {}
+    private estimatesFacade: EstimatesFacade) {}
 
   ngOnInit() {
     // All data is MOCKS for now, these will integrate with the state service in the library and call the correct services to get the data they need
@@ -123,7 +123,16 @@ export class TakeoffComponent implements OnInit, OnDestroy {
        }
      });
 
-  //  this.loadTakeoffsForDrawing(this.drawings[0]);
+     this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(()=> this.alive ))
+     .subscribe((allTakeoff) =>{
+       if(allTakeoff && allTakeoff.length >0){
+       // this.activeAnnotations = null;
+        this.activeAuditTrail = null;
+       // this.activeAnnotations = this.combineTakeoff(allTakeoff);
+        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+       }
+        //console.log(allTakeoff);
+     });
 
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
@@ -131,13 +140,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.systems = this.settingsService.getDefaultSystems();
     this.scales = this.settingsService.getDefaultDrawingScales();
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
-  }
-
-  private loadTakeoffsForDrawing(drawing: any) {
-    if(drawing){
-
-
-    }
   }
 
   combineTakeoff(allTakeoffData: TakeoffViewModel[]) {
@@ -502,6 +504,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.drawingSub.unsubscribe();
     this.takeoffSub.unsubscribe();
+    this.takeoffSubTest.unsubscribe();
     this.alive = false;
   }
 }
