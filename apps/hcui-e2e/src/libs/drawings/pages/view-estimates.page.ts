@@ -24,7 +24,7 @@ export class ViewEstimatesPage{
     clickOnSerachedEstimate(estimateName): any {
         browser.element(by.cssContainingText("h5",''+estimateName)).click();
         const browserWaitHelperUtil = new BrowserWaitHelperUtil();
-        browserWaitHelperUtil.browserWaitUntilUrlIs('http://localhost:4200/drawings',100000);
+        browserWaitHelperUtil.browserWaitUntilUrlIs(browser.params.url+'/drawings',100000);
     }
 
     deleteEstimate(estimateName): any {

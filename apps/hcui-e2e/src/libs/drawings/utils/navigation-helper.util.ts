@@ -18,7 +18,7 @@ export class NavigationHelperUtil {
 
     navigateToLogInPage() : any {
         browser.driver.manage().window().maximize();
-        browser.driver.get('http://localhost:4200/');
+        browser.driver.get(browser.params.url);
         browser.driver.sleep(1000);
     };
 

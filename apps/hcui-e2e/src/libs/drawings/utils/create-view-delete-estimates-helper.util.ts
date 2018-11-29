@@ -14,27 +14,27 @@ export class CreateViewDeleteEstimatesHelperUtil {
 
     createNewEstimate(estimateName){
         browser.getCurrentUrl().then((url)=>{
-            if( url === 'http://localhost:4200/estimates'){
+            if( url === browser.params.url+'/estimates'){
                 this.estimatesPage.clickCreateYourFirstEstimateButton();                
-            }else if (url === 'http://localhost:4200/estimates/view'){
+            }else if (url === browser.params.url+'/estimates/view'){
                 this.viewEstimatesPage.clickCreateEstimateButton();                
             }
         })   
         this.createEstimatePage.enterEstimateName(estimateName);
         this.createEstimatePage.saveEstimate();  
-        this.browserWaitHelperUtil.browserWaitUntilUrlIs('http://localhost:4200/drawings',100000);
+        this.browserWaitHelperUtil.browserWaitUntilUrlIs(browser.params.url+'/drawings',100000);
     }
 
     viewEstimate(estimateName){
         this.estimatesPage.clickViewExistingEstimatesButton();
-        this.browserWaitHelperUtil.browserWaitUntilUrlIs('http://localhost:4200/estimates/view',100000);
+        this.browserWaitHelperUtil.browserWaitUntilUrlIs(browser.params.url+'/estimates/view',100000);
         this.viewEstimatesPage.enterEstimateNameInSearchBox(estimateName);
         this.browserWaitHelperUtil.browserWaitUntilVisibilityOf(browser.element(by.cssContainingText("h5",''+estimateName)),100000);
     }
 
     checkIfEstimateAlreadyExistsBeforeCreatingANewOne(estimateName): any {
-        browser.get('http://localhost:4200/estimates/view');
-        this.browserWaitHelperUtil.browserWaitUntilUrlIs('http://localhost:4200/estimates/view',100000);
+        browser.get(browser.params.url+'/estimates/view');
+        this.browserWaitHelperUtil.browserWaitUntilUrlIs(browser.params.url+'/estimates/view',100000);
         browser.element.all(by.cssContainingText("h5",''+estimateName)).count().then((count)=>{
             for(let i=1; i<=count; i++){
                 this.deleteEstimate(estimateName);
