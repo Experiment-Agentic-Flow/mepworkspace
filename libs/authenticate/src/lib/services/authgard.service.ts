@@ -26,13 +26,5 @@ export class AuthguardService implements CanActivate {
     });
   }
 
-  // isTrimbleAdmin() {
-  //   this.store.select('auth').subscribe(data => {
-  //     if (data !== undefined) {
-  //       const found = data.token.roles.find(x => x === 'lancer-config');
-  //       return (found === 'lancer-config');
-  //     }
-  //     return false;
-  //   })
-  // }
+
 }

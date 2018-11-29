@@ -1,10 +1,8 @@
-import { ConfigureFacade } from './../../material/configure/configure.facade';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { EstimatesState, Estimate } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, SaveEstimates, EditEstimate } from './estimates.actions';
-import { ConfigureState } from '@hcworkspace/persist';
  
 
 @Injectable({
