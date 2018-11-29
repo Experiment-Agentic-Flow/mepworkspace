@@ -108,7 +108,8 @@ export enum CANVAS_CALLBACK {
   linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
   linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced',
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
-  saveAnnotationsCallBack = 'saveAnnotationsCallBack'
+  saveAnnotationsCallBack = 'saveAnnotationsCallBack',
+  cancelRunCallBack = 'cancelRunCallBack'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

@@ -2,17 +2,14 @@
   <div class="row flex-x1-nowrap h-100">
     <div class="col">
 
-      <div class="card shadow" style="position: fixed;top: 50px;left: 10px;z-index: 10010; width:450px;">
-        <div class="card-body" style="padding: .25rem;">
+      <div style="position: fixed;top: 2px;left: 70px;z-index: 10010; width:250px;">
+        <div style="padding: .25rem;">
           <div class="row">
             <div class="col">
                 <mep-drawing-select
                   (drawingSelectedEvent)="onDrawingSelected($event)">
                 </mep-drawing-select>
-              <!-- <mep-drawing-list
-                [drawings]="drawings"
-                (drawingSelectedEvent)="onDrawingSelected($event)">
-              </mep-drawing-list> -->
+
             </div>
           </div>
           <!-- <div class="row my-2">
@@ -66,8 +63,7 @@
       <div class="card shadow" style="position: fixed;top: 50px;left:625px; z-index: 10001;">
         <div class="card-body" style="padding: .25rem;">
           <mep-toolbar
-            [tools]="tools"
-            [filter]="TOOL_CATEGORY.singleUseCommand"
+            [tools]="pendingCommands | async"
             (toolSelectedEvent)="onToolSelected($event)">
           </mep-toolbar>
         </div>

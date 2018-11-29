@@ -6,6 +6,7 @@ import notify from 'devextreme/ui/notify';
 import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, AUDIT_DATA_TYPE, TakeoffService, TakeoffFacade, TakeoffDataModel, TakeoffViewModel, CanvasObject, AuditTrailRecord, EstimatesFacade } from '@hcworkspace/persist';
 import { isUndefined } from 'util';
 import { DrawingsFacade } from '@hcworkspace/drawings';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-takeoff',
@@ -16,6 +17,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   alive = true;
   activeCommand: CanvasCommand = null;
+  activeCommandId: string = null;
+  pendingCommands: Observable<CanvasCommand[]> = null;
   activeToolId: string = null;
   activeModeId: string = null;
   activeUserSettings = null;
@@ -134,6 +137,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         //console.log(allTakeoff);
      });
 
+
+    this.pendingCommands = this.takeoffFacade.canvasCommands$;
+
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
     this.styles = this.settingsService.getDefaultStyles();
@@ -210,6 +216,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
             this.takeoffFacade.loadAll(this.activeDrawing.id);
           }
           this.clearNotificationMessage();
+
+          if(this.activeCommandId){
+            this.takeoffFacade.clearCanvasCommand(this.activeCommandId);
+            this.activeCommandId = null;
+          }
+
           break;
         case 'delete':
           notify('Object deleted event.', 'info', 1000);
@@ -311,6 +323,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.notifyActionPreventedCallBack:
         notify(event.data.message, 'error', 2000);
         break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+        this.clearNotificationMessage();
+        notify('Run cancelled', 'info', 2000)
+        break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
         break;
@@ -358,6 +374,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     if (message) {
       this.displayNotificationMessage(message);
     }
+    if(command.id)
+      this.activeCommandId = command.id;
   }
 
   private displayNotificationMessage(message) {

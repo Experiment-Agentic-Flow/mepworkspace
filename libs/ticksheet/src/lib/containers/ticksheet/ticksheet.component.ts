@@ -94,8 +94,8 @@ onDrawingSelected(event: any) {
   this.activeDrawing = event;
 }
 
-onTicksheetEvent(event: CanvasCommand) {
-  this.takeoffFacade.addCanvasCommand(event);
+onTicksheetEvent(event: any) {
+  this.takeoffFacade.addCanvasCommand(event.command);
   // need to do something different to set command, set something in localstorage
 
   //this.setActiveCommand(event.command, event.message);
