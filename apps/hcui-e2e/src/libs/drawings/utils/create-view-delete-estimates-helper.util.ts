@@ -17,8 +17,7 @@ export function createNewEstimate(estimateName){
 
 export function viewEstimate(estimateName){
     const viewEstimatesPage = new ViewEstimatesPage();
-    const estimatesPage = new EstimatesPage();
-
+    
     navigateToViewEstimatesPage();
     viewEstimatesPage.enterEstimateNameInSearchBox(estimateName);
 }

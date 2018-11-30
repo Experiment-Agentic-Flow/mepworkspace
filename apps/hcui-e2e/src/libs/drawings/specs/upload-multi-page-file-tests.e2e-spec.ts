@@ -1,0 +1,54 @@
+import { DrawingsPage } from '../pages/drawings.page';
+import { logInIfUserIsNotAlreadyLoggedIn } from '../utils/navigation-helper.util';
+import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util';
+import { getCurrentDate } from '../utils/date-time-helper.util';
+
+describe('Upload multi page file and', ()=>{
+    const drawingsPage = new DrawingsPage(); 
+
+    beforeAll(()=>{              
+        logInIfUserIsNotAlreadyLoggedIn();
+        createNewEstimate('Upload Multi Page File');
+        drawingsPage.uploadSingleFile('4PagePDF.pdf'); 
+    })
+
+    afterAll(() => {
+        deleteEstimates('Upload Multi Page File');
+    });
+
+    it('ensure that correct number of rows are displayed in the list', ()=> {
+        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
+    });    
+
+    it('ensure that auto created drawing names are correct', ()=> {
+        drawingsPage.getNumberOfDrawingsInTheList().then((noOfPages)=>{
+            for(let i=0; i<noOfPages; i++){
+                const pageNumber = i+1;
+                expect(drawingsPage.getDrawingName(i)).toMatch('4PagePDF_'+pageNumber);
+            }
+        })
+    })
+
+    it('ensure that scale and uploaded date and time are correct', ()=> {
+        drawingsPage.getNumberOfDrawingsInTheList().then((noOfPages)=>{
+            for(let i=0; i<noOfPages; i++){
+                drawingsPage.verifyUploadTime(i).then((result)=>{
+                    expect(result).toBe(true);
+                })
+                expect(drawingsPage.getDrawingUploadDate(i)).toEqual(getCurrentDate());        
+                expect(drawingsPage.getDrawingScale(i)).toMatch("Not set");
+            }
+        })
+    })
+
+    it('ensure that all drawings can be previewed', ()=> {
+        drawingsPage.getNumberOfDrawingsInTheList().then((noOfPages)=>{
+            for(let i=0; i<noOfPages; i++){
+                const pageNumber = i+1;
+                drawingsPage.clickPreviewImage(i);
+                expect(drawingsPage.getPreviewImageTitle()).toMatch('4PagePDF_'+pageNumber);
+                drawingsPage.closePreviewImage();
+            }
+        })
+    })
+})
