@@ -6,12 +6,11 @@
     <div class="row">
       <div class="col-2 font-weight-bold">Name:</div>
       <div class="col drawing-name" [attr.id]="'drawing-name_' + drawing.index">
-        <div *ngIf="!drawing.isEditing">
+        <span *ngIf="!drawing.isEditing">
           {{drawing.name}}
-        </div>
-        <div *ngIf="drawing.isEditing">
-          <dx-text-box [(value)]="drawing.name"></dx-text-box>
-        </div>
+        </span>
+        <input *ngIf="drawing.isEditing" [(ngModel)]="drawing.name">
+        <!-- <dx-text-box *ngIf="drawing.isEditing" [(value)]="drawing.name"></dx-text-box> -->
       </div>
     </div>
     <div class="row">
@@ -28,18 +27,18 @@
     </div>
   </div>
   <div class="col-auto icons-tray">
-    <i class="fas fa-lg fa-pencil-alt fa-fw trimble-button"
+    <i class="fas fa-lg fa-pencil-alt fa-fw trimble-button-gray"
       *ngIf="!drawing.isEditing"
-      (click)="beginEdit(drawing)"></i>
+      (click)="beginEdit()"></i>
 
-    <i class="fas fa-lg fa-check fa-fw trimble-button"
+    <i class="fas fa-lg fa-check fa-fw trimble-button-green"
       *ngIf="drawing.isEditing"
-      (click)="acceptEdit(drawing)"></i>
+      (click)="acceptEdit()"></i>
 
-    <i class="fas fa-lg fa-times fa-fw trimble-button"
+    <i class="fas fa-lg fa-times fa-fw trimble-button-red"
       *ngIf="drawing.isEditing"
-      (click)="cancelEdit(drawing)"></i>
+      (click)="cancelEdit()"></i>
 
-    <i class="fas fa-trash fa-lg fa-fw trimble-button"></i>
+    <i class="fas fa-trash fa-lg fa-fw trimble-button-gray"></i>
   </div>
 </div>

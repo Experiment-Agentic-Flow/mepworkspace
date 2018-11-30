@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect } from '@ngrx/effects';
+import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
@@ -9,9 +9,13 @@ import {
   DrawingsLoadError,
   DrawingsActionTypes,
   ConvertDrawing,
-  ConvertDrawingError
+  ConvertDrawingError,
+  EditDrawingName,
+  RevertDrawingName
 } from './drawings.actions';
-import { map } from 'rxjs/operators';
+import { map, mapTo, concatMap, skip, catchError, filter, tap } from 'rxjs/operators';
+import { empty, of } from 'rxjs';
+import { Action } from '@ngrx/store';
 
 @Injectable()
 export class DrawingsEffects {
@@ -40,5 +44,19 @@ export class DrawingsEffects {
     }
   });
 
-  constructor(private dataPersistence: DataPersistence<DrawingsState>, private drawingService: DrawingsService) {}
+  @Effect()
+  editDrawingName$ = this.actions$.pipe(
+    ofType(DrawingsActionTypes.EditDrawingName),
+    concatMap((action: EditDrawingName) => {
+      return this.drawingService.updateDrawingName(action.drawingId, action.newName).pipe(
+        skip(1),
+        catchError(err => of(new RevertDrawingName(action.drawingId, action.oldName))),
+      )
+    })
+  );
+
+  constructor(
+    private dataPersistence: DataPersistence<DrawingsState>,
+    private drawingService: DrawingsService,
+    private actions$: Actions) {}
 }

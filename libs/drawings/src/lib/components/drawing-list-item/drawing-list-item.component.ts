@@ -7,13 +7,30 @@ import { DrawingListModel } from '../drawing-list/drawing-list.model';
   styleUrls: ['./drawing-list-item.component.scss']
 })
 export class DrawingListItemComponent {
+  private originalDrawingName: string;
+
   @Input()
   drawing: DrawingListModel;
 
   @Output()
-  drawingUpdated: EventEmitter<DrawingListModel>;
+  nameEdited = new EventEmitter<NameEditedEvent>();
 
-  beginEdit(drawing: DrawingListModel) {}
-  acceptEdit(drawing: DrawingListModel) {}
-  cancelEdit(drawing: DrawingListModel) {}
+  beginEdit() {
+    this.drawing.isEditing = true;
+    this.originalDrawingName = this.drawing.name;
+  }
+
+  acceptEdit() {
+    this.drawing.isEditing = false;
+    this.nameEdited.emit(new NameEditedEvent(this.drawing.id, this.drawing.name, this.originalDrawingName));
+  }
+
+  cancelEdit() {
+    this.drawing.isEditing = false;
+    this.drawing.name = this.originalDrawingName;
+  }
+}
+
+export class NameEditedEvent {
+  constructor(public drawingId: string, public newName: string, public oldName: string) {}
 }
