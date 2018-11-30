@@ -7,7 +7,7 @@
                 </div>
             </div>
         </div>
-        <div *ngIf="systemSelected">
+        <div *ngIf="systemSelected" style="padding-top: 10px; padding-left: 20px">
             <div class="row" style="padding-bottom: 10px">
                 <div class="col-1" style="text-align: right">
                     <mep-colorselector [systemColor]="configuredSystem.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
@@ -17,7 +17,7 @@
                         <dx-validator>
                             <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
                             <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
-                                message="This System in use.  Select a unique System.">
+                                message="This System is in use.  Select a unique System.">
                             </dxi-validation-rule>
                         </dx-validator>
                     </dx-text-box>
