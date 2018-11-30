@@ -9,6 +9,8 @@ import { Joint } from '../models/joint.model';
 import { SystemMaterialView } from '../models/systemmaterial.model';
 import { PersistConfig } from '@hcworkspace/persist';
 import { PersistConfigService } from '../../config/services/persist-config.service';
+import { ConfigureItemView } from '../../material/models/configureitem.model'
+import { ConfigureItemTenantView } from '../models/configureitemtenant.model';
 @Injectable({
   providedIn: 'root'
 })
@@ -55,6 +57,32 @@ export class RestSystemService {
     return this.httpClient.post<SystemMaterialView>(this.config.estimateURI + '/material/savesystemmaterial', systemMaterialView).pipe(
       catchError(this.handleError('addSystemMaterial', systemMaterialView)
      ));  
+  }
+
+
+  addConfigureItemEstimate(configureItemView: ConfigureItemView): Observable<ConfigureItemView> {
+    return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/saveconfigureitemestimate', configureItemView).pipe(
+      catchError(this.handleError('addConfigureItem', configureItemView)
+     ));  
+  }
+
+  addConfigureItemTenant(configureItemTenantView: ConfigureItemTenantView): Observable<ConfigureItemTenantView> {
+    return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/saveconfigureitemtenant', configureItemTenantView).pipe(
+      catchError(this.handleError('addConfigureItemTenant', configureItemTenantView)
+     ));  
+  }
+
+
+  getConfigureItemsEstimate(): Observable<ConfigureItemView[]> {
+    return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemsestimate').pipe(
+      catchError(this.handleError('getConfigureItems', null)
+      ));
+  }
+
+  getConfigureItemsTenant(): Observable<ConfigureItemTenantView[]> {
+    return this.httpClient.get<ConfigureItemTenantView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemstenant').pipe(
+      catchError(this.handleError('getConfigureItemsTenant', null)
+      ));
   }
 
    /**

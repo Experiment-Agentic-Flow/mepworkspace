@@ -1,4 +1,3 @@
-
 <div class="row">
     <div class="col">
         <div style="border: 1px solid #e9e9e9; height:700px;">
@@ -29,54 +28,84 @@
             </div>
         </div>
     </div>
-    <form (submit)="onFormSubmitFocused($event)"> 
-    <div class="col">
-        <div style="border: 1px solid #e9e9e9; height: 700px;">
-            <div style="border: 8px solid #f5f5f5;; height: 100%;">
-                <div style="border: 1px solid #e9e9e9; padding: 20px 30px; height: 100%;" *ngIf="showDetail">
-                    <h5 class="mb-1">{{focusedSystemMaterial.systemName}}</h5>
-                    <div style="padding-top: 20px" *ngFor="let item of focusedSystemMaterial.materialJointView let i = index">
-                        <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId
-                            [jointsList]="joint" [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)"
-                            (jointSelected)="onJointSelected($event, i)" [used]=item.used (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)">
-                        </mep-completesystemmaterial>
+    <form (submit)="onFormSubmitFocused($event)">
+        <div class="col">
+            <div style="border: 1px solid #e9e9e9; height: 700px;">
+                <div style="border: 8px solid #f5f5f5; height: 100%;">
+                    <div style="border: 1px solid #e9e9e9; padding: 20px 30px; height: 100%;" *ngIf="showDetail">
+                        <h5 class="mb-1">{{focusedSystemMaterial.systemName}}</h5>
+                        <div class="row">
+                            <div class="col-1" style="padding: 5px">
+                                <mep-colorselector [systemColor]="focusedSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+                            </div>
+                            <div class="col-6">
+                                <dx-text-box [(value)]="focusedSystemMaterial.systemName">
+                                    <dx-validator>
+                                        <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+                                        <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTakenFocusedSystem" message="This System in use.  Enter a unique System.">
+                                      </dxi-validation-rule>
+                                    </dx-validator>
+                                </dx-text-box>
+                            </div>
+                        </div>
+
+                        <div style="padding-top: 20px" *ngFor="let item of focusedSystemMaterial.materialJointView let i = index">
+                            <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId
+                                [jointsList]="joint" [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)"
+                                (jointSelected)="onJointSelected($event, i)" [used]=item.used
+                                (removeMaterialJointSelected)="onRemoveMaterialJointSelected()">
+                            </mep-completesystemmaterial>
+                        </div>
+                        <div style="padding-top: 10px">
+                            <div>
+                                <dx-button id="btnAddMaterial" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
+                            </div>
+                            <mep-fitting [focusedConfigureItem]="focusedConfigureItem" (fittingChanged)="onFittingChanged($event)">
+                            </mep-fitting>
+                            <div>
+                                <dx-button id="btnAddFitting" text="+ Add Category" (onClick)="addFitting($event)"></dx-button>
+                            </div>
+
+
+                            <div style="text-align: right; padding-top: 20px">
+                                <span style="padding-right: 10px">
+                                    <dx-button text="Cancel" (onClick)="onCancel($event)"></dx-button>
+                                </span>
+                                <dx-button type="default" text="Save" [useSubmitBehavior]="true"></dx-button>
+                            </div>
+
+                            <dx-validation-summary id="summary"></dx-validation-summary>
+                        </div>
                     </div>
-                    <div style="padding-top: 10px">
-                        <div>
-                          <dx-button id="btnAddMateial" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
-                        </div> 
-                        <div style="text-align: right; padding-top: 20px">
-                            <span style="padding-right: 10px">
-                              <dx-button text="Cancel" (onClick)="onCancel($event)"></dx-button>
-                            </span>
-                            <dx-button type="default" text="Save" [useSubmitBehavior]="true"></dx-button>
-                          </div>
-                    
-                          <dx-validation-summary id="summary"></dx-validation-summary>  
                 </div>
             </div>
         </div>
-    </div>
-</div>
-</form>
+    </form>
 
-<dx-popup [width]="500" [height]="250" [showTitle]="true" title="New System" [dragEnabled]="false"
-    [closeOnOutsideClick]="true" [(visible)]="popupVisible">
-    <div *dxTemplate="let data of 'content'">
-        <form (submit)="onFormSubmit($event)">
-            <div class="row">
-                <div class="col-1" [ngStyle]="{'background-color': defaultColor, 'width':'24px', 'height':'24px', 'float': 'left'}">
-                    <mep-colorselector [systemColor]="newSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+    <dx-popup [width]="500" [height]="250" [showTitle]="true" title="New System" [dragEnabled]="false"
+        [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+        <div *dxTemplate="let data of 'content'">
+            <form (submit)="onFormSubmit($event)">
+                <div class="row">
+                    <div class="col-1">
+                        <mep-colorselector [systemColor]="newSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+                    </div>
+                    <div class="col-4">
+                        <dx-text-box [(value)]="newSystemMaterial.systemName">
+                            <dx-validator>
+                                <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+                                <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
+                                    message="This System in use.  Enter a unique System.">
+                                </dxi-validation-rule>
+                            </dx-validator>
+                        </dx-text-box>
+                    </div>
+                    <div class="col-7">
+                        <dx-button type="default" text="Save" [useSubmitBehavior]="true" alignment="right"></dx-button>
+                    </div>
                 </div>
-                <dx-text-box [(value)]="newSystemMaterial.systemName">
-                    <dx-validator>
-                        <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
-                        <!-- <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken" message="This System in use.  Enter a unique System.">
-                                  </dxi-validation-rule> -->
-                    </dx-validator>
-                </dx-text-box>
-                <dx-button type="default" text="Save" [useSubmitBehavior]="true" alignment="right"></dx-button>
-            </div>
-        </form>
-    </div>
-</dx-popup>
+
+                <dx-validation-summary id="summary"></dx-validation-summary>
+            </form>
+        </div>
+    </dx-popup>
