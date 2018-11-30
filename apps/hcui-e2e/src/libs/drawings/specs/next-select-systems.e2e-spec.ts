@@ -12,12 +12,11 @@ describe('Next Select System Button Tests', ()=>{
     })
 
     afterAll(() => {
-        navigateToEstimatesPage();        
         deleteEstimates('Next: Select Syetsm Tests');
     });
 
     it('ensure that button is not clickable when no files are uploaded', ()=> {
-        drawingsPage.checkIfButtonIsClickable().then((result)=>{
+        drawingsPage.checkIfNextSelectSystemButtonIsClickable().then((result)=>{
             expect(result).toBe(false);
         })
     });
@@ -32,9 +31,9 @@ describe('Next Select System Button Tests', ()=>{
     });
 
     it('ensure that button is clickable when a file is uploaded and correct url is displayed when button is clicked', ()=> {
-        drawingsPage.checkIfButtonIsClickable().then((result)=>{
+        drawingsPage.checkIfNextSelectSystemButtonIsClickable().then((result)=>{
             expect(result).toBe(true);
         })
-        expect(browser.getCurrentUrl()).toEqual('http://localhost:4200/material');
+        expect(browser.getCurrentUrl()).toEqual(browser.params.url+'/material');
     });
 })

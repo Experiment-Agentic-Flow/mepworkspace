@@ -67,7 +67,7 @@ export class DrawingsPage{
         return this.previewPopup.getAttribute('ng-reflect-title');
     }
     
-    checkIfButtonIsClickable(): any {
+    checkIfNextSelectSystemButtonIsClickable(): any {
         return this.nextSelectSystemsButton.click().then(()=>{
             return true;
         },()=>{
@@ -122,15 +122,6 @@ export class DrawingsPage{
             }else{
                 return false;
             }
-        })
-    }
-
-    checkIfEstimatesLinkIsDisplayed() : any {
-        const honeycombIndexPage = new HoneycombIndexPage();
-        honeycombIndexPage.estimateLink.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false;
         })
     }
 }

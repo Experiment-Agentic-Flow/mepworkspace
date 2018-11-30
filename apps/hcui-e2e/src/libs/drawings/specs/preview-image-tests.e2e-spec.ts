@@ -12,7 +12,6 @@ describe('Preview Image and', ()=>{
     })
 
     afterAll(() => {
-        navigateToEstimatesPage();        
         deleteEstimates('Preview Image Tests');
     });
 

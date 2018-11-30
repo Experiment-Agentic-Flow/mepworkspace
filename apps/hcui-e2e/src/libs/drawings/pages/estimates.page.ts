@@ -15,6 +15,6 @@ export class EstimatesPage{
 
     clickViewExistingEstimatesButton() : any {
         this.viewExistingEstimatesButton.click();
-        browserWaitUntilUrlIs('http://localhost:4200/estimates/view',1000);
+        browserWaitUntilUrlIs(browser.params.url+'/estimates/view',1000);
     }
 }

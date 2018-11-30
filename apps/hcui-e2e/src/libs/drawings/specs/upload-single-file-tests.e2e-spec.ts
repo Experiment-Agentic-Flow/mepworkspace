@@ -13,7 +13,6 @@ describe('Upload single file and', ()=>{
     })
 
     afterAll(() => {
-        navigateToEstimatesPage();        
         deleteEstimates('Upload Single File');
     });
 

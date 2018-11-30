@@ -14,7 +14,6 @@ describe('Upload multiple files and', ()=>{
     })
 
     afterAll(() => {
-        navigateToEstimatesPage();  
         deleteEstimates('Upload Multiple Files');
     });
 
