@@ -1,19 +1,29 @@
-<dx-data-grid id="gridContainer" [dataSource]="drawingModelList" [showBorders]="true" [hoverStateEnabled]="true">
-  
-  <dxi-column dataField="thumbnailPath" caption="Preview" [allowSorting]="false" cellTemplate="thumbnailTemplate" allowEditing="false"></dxi-column>
-  <dxi-column dataField="name"></dxi-column>
-  <dxi-column dataField="type"></dxi-column>
-  <dxi-column dataField="scale" ></dxi-column>
-  <dxi-column dataField="uploadedDate" cellTemplate="dateTemplate"></dxi-column>
-  
-  <dxo-editing mode="form" [allowUpdating]="true" [useIcons]="true" [form]="{items: ['name', 'scale']}"></dxo-editing>
+<dx-popup
+    id="preview-popup"
+    class= "preview-popup"
+    [showTitle]="true"
+    [closeOnOutsideClick]="true"
+    [(visible)]="currentDrawing"
+    (onHidden)="imagePopupHidden()"
+    [title]="currentDrawing ? currentDrawing.name : ''"
+    [dragEnabled]="false">
+    <div id="preview-container" class="image-container" *dxTemplate="let data of 'content'">
+        <dx-load-indicator id="preview-loading" [visible]="!hasImageLoaded"></dx-load-indicator>
+        <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
+    </div>
+</dx-popup>
 
-  <div class="img" *dxTemplate="let thumbnail of 'thumbnailTemplate'">
-    <img class="preview" [src]="thumbnail.value"/>
-  </div>
+<dx-list 
+  id="drawing-list"
+  [dataSource]="drawingListModels"
+  [focusStateEnabled]="false"
+  [activeStateEnabled]="false"
+  [hoverStateEnabled]="false"
+  [allowItemReordering]="true"
+  [searchEnabled]="true"
+  searchExpr="name">
 
-  <div *dxTemplate="let date of 'dateTemplate'">
-      {{date.value | date: 'yyyy/MM/dd'}}
+  <div *dxTemplate="let item of 'item'">
+    <mep-drawings-list-item [drawing]="item" (previewDrawing)="onPreviewDrawing($event)"></mep-drawings-list-item>
   </div>
- 
-</dx-data-grid>
+</dx-list>
