@@ -12,7 +12,6 @@ describe('Search drawings and', ()=>{
     })
 
     afterAll(() => {
-        navigateToEstimatesPage();        
         deleteEstimates('Search drawings tests');
     });
 

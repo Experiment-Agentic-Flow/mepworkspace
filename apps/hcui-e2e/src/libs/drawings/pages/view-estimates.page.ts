@@ -19,22 +19,12 @@ export class ViewEstimatesPage{
     enterEstimateNameInSearchBox(estimateName) : any {
         this.searchBox.click();        
         this.searchBox.sendKeys(estimateName + protractor.Key.ENTER); 
-        browserWaitUntilVisibilityOf(browser.element(by.cssContainingText("h5", '' + estimateName)), 1000);       
+        browserWaitUntilVisibilityOf(browser.element(by.cssContainingText("h5", '' + estimateName)), 250000);       
     }
 
     clickOnSerachedEstimate(estimateName): any {
         browser.element(by.cssContainingText("h5",''+estimateName)).click();
-        browserWaitUntilUrlIs('http://localhost:4200/drawings',1000);
+        browserWaitUntilUrlIs(browser.params.url+'/drawings',1000);
     }
 
-    deleteEstimate(estimateName): any {
-        browser.actions().mouseMove(browser.element(by.cssContainingText("h5",''+estimateName))).perform();
-        browserWaitUntilVisibilityOf(this.deleteEstimateButton,1000);
-        this.deleteEstimateButton.click();      
-        browserWaitUntilVisibilityOf(this.deleteEstimatePopUp,1000);
-        this.deleteEstimatePopUp.click();
-        browser.actions().mouseMove(this.yesButtonOnDeleteEstimateDialogue).perform();
-        this.yesButtonOnDeleteEstimateDialogue.click(); 
-        browserWaitUntilInvisibilityOf(this.deleteEstimatePopUp,1000);
-    }
 }

@@ -14,7 +14,7 @@ export class CreateEstimatePage {
 
     saveEstimate(): any {
         this.saveEstimateButton.click();
-        browserWaitUntilUrlIs('http://localhost:4200/drawings', 1000);
+        browserWaitUntilUrlIs(browser.params.url+'/drawings', 5000);
     }
 }
 

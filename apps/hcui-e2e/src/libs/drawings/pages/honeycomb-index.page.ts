@@ -9,12 +9,12 @@ export class HoneycombIndexPage{
 
     clickDrawingsLink(): any {
         this.drawingsLink.click();
-        browserWaitUntilUrlIs("http://localhost:4200/drawings",1000);
+        browserWaitUntilUrlIs(browser.params.url+'/drawings',1000);
     }
 
     clickEstimateLink() : any {
         navigateToEstimatesPage();
         this.estimateLink.click(); 
-        browserWaitUntilUrlIs("http://localhost:4200/estimates",1000);
+        browserWaitUntilUrlIs(browser.params.url+'/estimates',1000);
     }
 }

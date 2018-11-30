@@ -3,15 +3,6 @@ import { LoginPage } from '../pages/logIn.page';
 import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
 import { browserWaitUntilUrlIs } from './browser-wait-helper.util';
 
-export function checkIfUserIsLoggedIn() : any {
-    const honeycombIndexPage = new HoneycombIndexPage();
-    honeycombIndexPage.userAvatar.isDisplayed().then(() => {
-        return true;
-    }, () => {
-        return false;
-    })
-}
-
 export function logInIfUserIsNotAlreadyLoggedIn() : any {
     const honeycombIndexPage = new HoneycombIndexPage();
     honeycombIndexPage.userAvatar.isDisplayed().then(() => {}, 
@@ -20,26 +11,21 @@ export function logInIfUserIsNotAlreadyLoggedIn() : any {
     })
 };
 
-export function navigateToLogInPage() : any {
-    browser.driver.manage().window().maximize();
-    browser.driver.get('http://localhost:4200/');
-    browser.driver.sleep(1000);
-};
-
 export function logIn(){
-    this.navigateToLogInPage();
+    browser.driver.manage().window().maximize();
+    browser.driver.get(browser.params.url);
     const loginPage = new LoginPage();
     loginPage.logIn('trimbleQA@gmail.com', 'Golden81!');
 }
 
 export function navigateToEstimatesPage() : any {
-    browser.get('http://localhost:4200/estimates');
-    browserWaitUntilUrlIs('http://localhost:4200/estimates', 1000);
+    browser.get(browser.params.url+'/estimates');
+    browserWaitUntilUrlIs(browser.params.url+'/estimates', 1000);
 }
 
 export function navigateToViewEstimatesPage(): any {
-    browser.get('http://localhost:4200/estimates/view');
-    browserWaitUntilUrlIs('http://localhost:4200/estimates/view', 1000);
+    browser.get(browser.params.url+'/estimates/view');
+    browserWaitUntilUrlIs(browser.params.url+'/estimates/view', 1000);
 }
 
 
