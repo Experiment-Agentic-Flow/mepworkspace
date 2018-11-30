@@ -1,5 +1,5 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, DeleteDrawing } from './drawings.actions';
 import {
   DrawingsState,
   Drawing,
@@ -97,6 +97,21 @@ describe('DrawingsFacade', () => {
       expect(action).toEqual(jasmine.any(ConvertDrawing));
       expect((<ConvertDrawing>action).drawingId).toEqual('drawing-id-aaa');
       expect((<ConvertDrawing>action).filename).toEqual('filename.pdf');
+    });
+
+    describe('deleteDrawing', () => {
+      it('should dispatch a DeleteDrawing action', () => {
+
+        const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+        const subject = new DrawingsFacade(storeStub)
+      
+        subject.deleteDrawing('drawing-id-aaa');
+      
+        const action = dispatchSpy.calls.first().args[0];
+        expect(action).toEqual(jasmine.any(DeleteDrawing));
+        expect((<DeleteDrawing>action).drawingId).toEqual('drawing-id-aaa');
+        
+      });
     });
   });
 });

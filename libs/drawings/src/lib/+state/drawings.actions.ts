@@ -9,7 +9,10 @@ export enum DrawingsActionTypes {
   DrawingsLoaded = '[Drawings] Drawings Loaded',
   DrawingsLoadError = '[Drawings] Drawings Load Error',
   SelectDrawing = '[Drawings] Select Drawing',
-  ClearSelectedDrawing = '[Drawings] Clear Selected Drawing'
+  ClearSelectedDrawing = '[Drawings] Clear Selected Drawing',
+  DeleteDrawing = '[Drawings] Delete Drawing',
+  DrawingDeleted = '[Drawings] Drawing Deleted',
+  DeleteDrawingError = '[Drawings] Delete Drawing Error'
 }
 
 export class LoadDrawings implements Action {
@@ -47,7 +50,35 @@ export class ClearSelectedDrawing implements Action {
   constructor() {}
 }
 
-export type DrawingsAction = LoadDrawings | DrawingsLoaded | DrawingsLoadError | ConvertDrawing | ConvertDrawingError | SelectDrawing | ClearSelectedDrawing;
+export class DeleteDrawing implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawing;
+
+  constructor(public drawingId: string) {}
+}
+
+export class DrawingDeleted implements Action {
+  readonly type = DrawingsActionTypes.DrawingDeleted;
+
+  constructor(public drawingId: string) {}
+}
+
+export class DeleteDrawingError implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingError;
+
+  constructor(public drawingId: string) {}
+}
+
+export type DrawingsAction =
+  | LoadDrawings
+  | DrawingsLoaded
+  | DrawingsLoadError
+  | ConvertDrawing
+  | ConvertDrawingError
+  | SelectDrawing
+  | ClearSelectedDrawing
+  | DeleteDrawing
+  | DrawingDeleted
+  | DeleteDrawingError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -56,5 +87,8 @@ export const fromDrawingsActions = {
   DrawingsLoaded,
   DrawingsLoadError,
   SelectDrawing,
-  ClearSelectedDrawing
+  ClearSelectedDrawing,
+  DeleteDrawing,
+  DrawingDeleted,
+  DeleteDrawingError
 };
