@@ -1,5 +1,5 @@
-import { browser, by , $, $$, protractor } from 'protractor';
-import { browserWaitUntilVisibilityOf, browserWaitUntilUrlIs, browserWaitUntilInvisibilityOf} from '../utils/browser-wait-helper.util';
+import { browser, by , protractor } from 'protractor';
+import { browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from '../utils/browser-wait-helper.util';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
 
 export class ViewEstimatesPage{  
