@@ -1,7 +1,8 @@
 <div class="row">
     <div class="col-lg-6">
-            <mep-seedsystems [systems]="systems" (saveSystemMaterial)="onSaveSystemMaterial($event)" [material]="material"
-            [joint]="joint"></mep-seedsystems>
+            <mep-seedsystems [systems]="systems" [configureItemsTenant] = "configureItemsTenant" (saveSystemMaterial)="onSaveSystemMaterial($event)" 
+             [material]="material"
+            [joint]="joint" [onBeforeSavingSystem]="isValid" [onBeforeSavingSystemFocused]="isValid"></mep-seedsystems>
     </div>
     <div class="col-lg-6">
         <div class="row">

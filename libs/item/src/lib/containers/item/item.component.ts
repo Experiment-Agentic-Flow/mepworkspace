@@ -1,9 +1,13 @@
+import { FittingView, ConfigureItemView, ConfigureItemTenantView } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { SystemCategory } from '../../models/systemcategory.model';
+
 
 @Component({
   selector: 'mep-item',
@@ -20,24 +24,52 @@ export class ItemComponent implements OnInit, OnDestroy {
   selectedFitting: FittingDetail;
   catalogFitting: Observable<FittingDetail> = this.itemService.onFittingAddedToCatalog;
 
+  fittings: FittingView[];
+  configureItemsTenant: ConfigureItemTenantView[];
+  configureItemsEstimate: ConfigureItemView[];
   systems: SystemMaterialView[];
   material: Material[];
   joint: Joint[];
+  fitting: FittingView[];
+  selectedEstimates$ = this.estimateFacade.selectedEstimates$
+  selectedEstimateId: string;
   constructor(private toastService: ToastService,
     private itemService: ItemService,
-    private restSystemService: RestSystemService) { 
-      this.systems = new Array<SystemMaterialView>(); 
-      this.alive = true;
+    private restSystemService: RestSystemService,
+    private estimateFacade: EstimatesFacade) {
+    this.systems = new Array<SystemMaterialView>();
+    this.alive = true;
   }
 
   ngOnInit() {
+    this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
+      if (estimate) {
+        this.selectedEstimateId = estimate.id;
+      }
+    });
+
     this.loadSystemMaterials();
+    //theRon role would be absent of estimate
+    // this.selectedEstimateId !== null ? this.loadConfigureItemsForEstimate(this.selectedEstimateId) : this.loadConfigureItemsForTenant()
+    this.loadConfigureItemsForTenant();
+
     this.loadMaterials();
-    //TODO: this needs to be data driven by material selected
+    //TODO: joints needs to be data driven by material selected
     this.loadJoints();
     this.initScheduleFittings();
     this.initFittingDetail();
     this.initCatalog();
+  }
+  // loadConfigureItemsForEstimate(selectedEstimateId) {
+  //   this.restSystemService.getConfigureItemsEstimate().pipe(takeWhile(() => this.alive)).subscribe(data => {
+  //     this.configureItemsEstimate = data;
+  //   });
+  // }
+
+  loadConfigureItemsForTenant() {
+    this.restSystemService.getConfigureItemsTenant().pipe(takeWhile(() => this.alive)).subscribe(data => {
+      this.configureItemsTenant = data;
+    });
   }
 
   loadSystemMaterials() {
@@ -62,18 +94,17 @@ export class ItemComponent implements OnInit, OnDestroy {
     });
   }
 
-  onSaveSystemMaterial(system: SystemMaterialView) {
-    const systemMaterialView: SystemMaterialView = {
-      id: system.id,
-      systemId: system.systemId,
-      systemName: system.systemName,
-      systemColor: system.systemColor,
-      materialJointView: system.materialJointView,
-      sort: system.sort
-    }
-
-
-    this.restSystemService.addSystemMaterial(systemMaterialView).pipe(takeWhile(() => this.alive)).subscribe(
+  onSaveSystemMaterial(systemCategory: SystemCategory) {
+    // const systemMaterialView: SystemMaterialView = {
+    //   id: systemCategory.systemmaterialview.id,
+    //   systemId: systemCategory.systemmaterialview.systemId,
+    //   systemName: systemCategory.systemmaterialview.systemName,
+    //   systemColor: systemCategory.systemmaterialview.systemColor,
+    //   materialJointView: systemCategory.systemmaterialview.materialJointView,
+    //   sort: systemCategory.systemmaterialview.sort
+    // }
+    //const systemMaterialView: SystemMaterialView = systemCategory.systemmaterialview;
+    this.restSystemService.addSystemMaterial(systemCategory.systemmaterialview).pipe(takeWhile(() => this.alive)).subscribe(
       (data: SystemMaterialView) => {
         this.systems.push(data);
         this.toastService.success("System Created");
@@ -83,6 +114,20 @@ export class ItemComponent implements OnInit, OnDestroy {
         this.toastService.error("Error Creating Stystem");
       }
     );
+
+
+    if (systemCategory.configureitemview !== null) {
+      this.restSystemService.addConfigureItemTenant(systemCategory.configureitemview).pipe(takeWhile(() => this.alive)).subscribe(
+        (data: ConfigureItemTenantView) => {
+
+          this.toastService.success("Material Category(s) Created");
+        },
+        (error) => {
+          console.error(error.error);
+          this.toastService.error("Error Creating Material Category(s)");
+        }
+      );
+    }
   }
 
   onScheduleSelected(scheduleId: string) {
@@ -110,13 +155,25 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   initCatalog() {
-    this.fittingDetail.pipe(takeWhile(() => this.alive )).subscribe( fitting => {
+    this.fittingDetail.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
       this.selectedFitting = fitting;
     })
   }
 
   onAddItemToCatalog() {
     this.itemService.fittingAdded(this.selectedFitting);
+  }
+
+  isValid = (systemName: string, id: string) => {
+    return this.isSystemNameValid(systemName, id);
+  }
+
+  isSystemNameValid(systemName: string, id: string): boolean {
+    const selectedSystem = this.systems.find(p => p.systemName === systemName && p.id !== id);
+    if (selectedSystem !== undefined) {
+      return false;
+    }
+    return true;
   }
 
   ngOnDestroy() {
