@@ -139,10 +139,7 @@ describe('DrawingListItemComponent', () => {
 
     it('hitting escape when in edit mode should set isEditing = false', () => {
       component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
-      fixture.detectChanges();
-      
-      fixture.nativeElement.querySelector('input').dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }));
-      fixture.detectChanges();
+      component.handleKeyup('Escape');
 
       expect(component.drawing.isEditing).toBe(false);
     });
@@ -152,20 +149,14 @@ describe('DrawingListItemComponent', () => {
       
       component.beginEdit();
       component.drawing.name = 'new name';
-      fixture.detectChanges();
-
-      fixture.nativeElement.querySelector('input').dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }));
-      fixture.detectChanges();
+      component.handleKeyup('Escape');
 
       expect(component.drawing.name).toBe('drawing name');
     });
 
     it('hitting enter when in edit mode should set isEditing = false', () => {
       component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
-      fixture.detectChanges();
-      
-      fixture.nativeElement.querySelector('input').dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
-      fixture.detectChanges();
+      component.handleKeyup('Enter');
 
       expect(component.drawing.isEditing).toBe(false);
     });
@@ -175,11 +166,10 @@ describe('DrawingListItemComponent', () => {
       
       component.beginEdit();
       component.drawing.name = 'new name';
-      fixture.detectChanges();
 
       component.nameEdited.subscribe(event => expect(event).toEqual(new NameEditedEvent('drawing-1', 'new name', 'drawing name')));
 
-      fixture.nativeElement.querySelector('input').dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+      component.handleKeyup('Enter');
     });
 
     it('should NOT emit a nameEdit event if the value has not changed', () => {

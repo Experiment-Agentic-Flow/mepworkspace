@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
 
 @Component({
@@ -24,6 +24,8 @@ export class DrawingListItemComponent {
   }
 
   acceptEdit() {
+    if(!this.drawing.isEditing) { return }
+
     this.drawing.isEditing = false;
 
     if(this.originalDrawingName !== this.drawing.name) {
@@ -32,11 +34,14 @@ export class DrawingListItemComponent {
   }
 
   cancelEdit() {
+    if(!this.drawing.isEditing) { return }
+
     this.drawing.isEditing = false;
     this.drawing.name = this.originalDrawingName;
   }
 
-  nameEditHandleKeyup(key: string) {
+  @HostListener('document:keyup', ['$event.key'])
+  handleKeyup(key: string) {
     switch(key) {
       case 'Enter': 
         this.acceptEdit();

@@ -12,6 +12,7 @@ export class DrawingListComponent {
   drawingListModels: DrawingListModel[];
   currentDrawing: DrawingListModel;
   hasImageLoaded = false;
+  console = console;
 
   @Output()
   nameEdited = new EventEmitter<NameEditedEvent>();
