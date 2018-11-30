@@ -1,0 +1,17 @@
+export interface ConfigureItemView {
+    id: string;
+    estimateid: string;
+    systemMaterialId: string;
+    fittingView: FittingView[]; //our tabs with items in them
+    createdDate: Date | string | null;
+    modifiedDate: Date | string | null;
+
+
+}
+
+export interface FittingView {
+    id: string;
+    fittingName: string;
+    //dev note: this interface will have an items collection/list attribute eventually
+    //export list<Items>  { get; set; }
+}

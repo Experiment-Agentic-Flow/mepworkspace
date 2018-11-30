@@ -6,8 +6,8 @@
             </span>
         </label>
         <div id="name">
-            <dx-select-box id=materialList [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'
-                (selectedItemChange)="onMaterialChanged($event)" [disabled]=used>
+            <dx-select-box id=materialList [items]="materialsList" [value]=selectedMaterial displayExpr='materialName'
+                valueExpr='materialId' (selectedItemChange)="onMaterialChanged($event)" [disabled]=used>
 
 
                 <div *dxTemplate="let data of 'item' ">
@@ -24,7 +24,6 @@
 
 
 <td>
-
     <div class="dx-field">
         <label class="dx-field-item-label dx-field-item-label-location-top" for="name1">
             <span class="dx-field-item-label-content">
@@ -40,7 +39,6 @@
             </dx-select-box>
         </div>
     </div>
-
 </td>
 <td>
     <div class="dx-field">
@@ -49,11 +47,7 @@
                 <span class="dx-field-item-label-text">&nbsp;</span>
             </span>
         </label>
-        <dx-button id="btnRemoveSystem" icon="assets/images/delete_icon.png" 
-        (onClick)="removeSystemMaterial()" [disabled]="used"></dx-button>
-
-        <!-- <div (click)="removeSystemMaterial()" >
-            <img src="assets/images/delete_icon.png">
-        </div> -->
+        <dx-button id="btnRemoveSystem" icon="assets/images/delete_icon.png" (onClick)="removeSystemMaterial()"
+            [disabled]="used"></dx-button>
     </div>
 </td>

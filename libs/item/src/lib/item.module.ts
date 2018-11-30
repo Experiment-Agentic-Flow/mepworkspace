@@ -13,6 +13,7 @@ import { NextgenContentBrowserComponent } from './components/nextgen-content-bro
 import { ItemsCatalogComponent } from './components/items-catalog/items-catalog.component';
 import { FittingDetailComponent } from './components/fitting-detail/fitting-detail.component';
 import { PicklistCatalogComponent } from './components/picklist-catalog/picklist-catalog.component';
+import { FittingComponent } from './components/fitting/fitting.component';
 
 export const itemRoutes: Route[] = [
   { path: '', component: ItemComponent, canActivate: [AuthguardService] }
@@ -24,7 +25,7 @@ export const itemRoutes: Route[] = [
     DevExtremeModule,
     NgSelectModule, FormsModule, MaterialModule
   ],
-  declarations: [ItemComponent, NextgenContentBrowserComponent, SeedsystemsComponent, ItemsCatalogComponent, FittingDetailComponent, PicklistCatalogComponent]
+  declarations: [ItemComponent, NextgenContentBrowserComponent, SeedsystemsComponent, ItemsCatalogComponent, FittingDetailComponent, PicklistCatalogComponent, FittingComponent]
 })
 
 export class ItemModule { }
