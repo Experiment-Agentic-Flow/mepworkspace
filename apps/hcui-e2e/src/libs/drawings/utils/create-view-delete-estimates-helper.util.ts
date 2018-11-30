@@ -3,7 +3,7 @@ import { CreateEstimatePage } from '../pages/create-estimate.page';
 import { ViewEstimatesPage } from '../pages/view-estimates.page';
 import { EstimatesPage } from '../pages/estimates.page';
 import { navigateToEstimatesPage, navigateToViewEstimatesPage } from './navigation-helper.util';
-import { browserWaitUntilNot, browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from './browser-wait-helper.util';
+import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from './browser-wait-helper.util';
 
 export function createNewEstimate(estimateName){
     const createEstimatePage = new CreateEstimatePage();

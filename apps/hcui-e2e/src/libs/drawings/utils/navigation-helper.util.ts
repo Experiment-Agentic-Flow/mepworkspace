@@ -7,15 +7,11 @@ export function logInIfUserIsNotAlreadyLoggedIn() : any {
     const honeycombIndexPage = new HoneycombIndexPage();
     honeycombIndexPage.userAvatar.isDisplayed().then(() => {}, 
     () => {
-        this.logIn();
+        browser.driver.manage().window().maximize();
+        browser.driver.get(browser.params.url);
+        const loginPage = new LoginPage();
+        loginPage.logIn('trimbleQA@gmail.com', 'Golden81!');
     })
-};
-
-export function logIn(){
-    browser.driver.manage().window().maximize();
-    browser.driver.get(browser.params.url);
-    const loginPage = new LoginPage();
-    loginPage.logIn('trimbleQA@gmail.com', 'Golden81!');
 }
 
 export function navigateToEstimatesPage() : any {

@@ -1,7 +1,6 @@
 import{browser, by, element, protractor } from 'protractor';
 import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../utils/browser-wait-helper.util';
 import { getCurrentTime } from '../utils/date-time-helper.util';
-import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
 const path = require('path');
 
 export class DrawingsPage{
