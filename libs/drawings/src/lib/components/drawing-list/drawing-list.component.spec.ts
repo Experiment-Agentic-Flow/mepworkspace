@@ -153,7 +153,6 @@ describe('DrawingListComponent', () => {
   });
 
   it('should hide the busy indicator when the drawing image has loaded', () => {
-
     // Arrange
     const itemClickEventData =  <any>{ imagePath: 'drawing-img-path'};
 
@@ -164,56 +163,5 @@ describe('DrawingListComponent', () => {
 
     // Assert
     expect(subject.hasImageLoaded).toBeTruthy();
-  });
-
-  describe('editItem', () => {
-    // it('should set isEditing to true when edit button is clicked ', () => {
-    //   // Arrange
-    //   const model = { isEditing: false };
-
-    //   // Act
-    //   subject.editItem(model);
-
-    //   // Assert
-    //   expect(model.isEditing).toBe(true);
-    // });
-  });
-
-  describe('saveEditedItem', () => {
-    // it('should set isEdited to true when edit button is clicked ', () => {
-    //   // Arrange
-    //   subject.drawingListModels = <DrawingListModel[]>[{
-    //     isEditing: false
-    //   }];
-    //   subject.drawingListModels
-
-
-    //   // Act
-    //   subject.itemSelected(itemClickEventData);
-    //   subject.imageLoad();
-    //   fixture.detectChanges();
-
-    //   // Assert
-    //   expect(subject.hasImageLoaded).toBeTruthy();
-    // });
-  });
-
-  describe('cancelEditedItem', () => {
-    // it('should set isEdited to true when edit button is clicked ', () => {
-    //   // Arrange
-    //   subject.drawingListModels = <DrawingListModel[]>[{
-    //     isEditing: false
-    //   }];
-    //   subject.drawingListModels
-
-
-    //   // Act
-    //   subject.itemSelected(itemClickEventData);
-    //   subject.imageLoad();
-    //   fixture.detectChanges();
-
-    //   // Assert
-    //   expect(subject.hasImageLoaded).toBeTruthy();
-    // });
   });
 });

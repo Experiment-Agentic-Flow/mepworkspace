@@ -37,7 +37,6 @@ export function drawingsReducer(
   action: DrawingsAction
 ): DrawingsState {
   switch (action.type) {
-
     case DrawingsActionTypes.DrawingsLoaded: {
       state = {
         ...state,
@@ -46,7 +45,6 @@ export function drawingsReducer(
       };
       break;
     }
-
     case DrawingsActionTypes.SelectDrawing: {
       state = {
         ...state,
@@ -54,7 +52,6 @@ export function drawingsReducer(
       };
       break;
     }
-
     case DrawingsActionTypes.ClearSelectedDrawing: {
       state = {
         ...state,
@@ -62,6 +59,25 @@ export function drawingsReducer(
       };
       break;
     }
+    case DrawingsActionTypes.EditDrawingName: {
+      state = {
+        ...state,
+        list: setDrawingName(state.list, action.drawingId, action.newName)
+      }
+      break;
+    }
+    case DrawingsActionTypes.RevertDrawingName: {
+      state = {
+        ...state,
+        list: setDrawingName(state.list, action.drawingId, action.oldName)
+      }
+      break;
+    }
   }
   return state;
+}
+
+function setDrawingName(drawings: Drawing[], drawingId: string, name: string)  {
+  const targetDrawing = drawings.find(d => d.id === drawingId);
+  return [ ...drawings.filter(d => d.id !== drawingId), { ...targetDrawing, name }  ];
 }

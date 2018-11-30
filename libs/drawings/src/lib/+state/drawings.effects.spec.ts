@@ -5,9 +5,9 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot, cold } from '@nrwl/nx/testing';
+import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { DrawingsEffects } from './drawings.effects';
-import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError } from './drawings.actions';
+import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, RevertDrawingName } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 
 describe('DrawingsEffects', () => {
@@ -19,7 +19,8 @@ describe('DrawingsEffects', () => {
     
     drawingsServiceStub = <any>{ 
       getDrawingsForEstimate(id: string) { },
-      convertDrawing() { }
+      convertDrawing() { },
+      updateDrawingName() {}
     };
 
     TestBed.configureTestingModule({
@@ -84,6 +85,34 @@ describe('DrawingsEffects', () => {
       expect(subject.convertDrawing$).toBeObservable(
         hot('-a-|', { a: new ConvertDrawingError('There has been an error!') })
       );
+    });
+  });
+
+  describe('editDrawingName$', () => {
+    it('should work', () => {
+      spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('a|', {}));
+      actions = hot('-a-|', { a: new EditDrawingName('drawingId', 'new name', 'old name') });
+
+      expect(subject.convertDrawing$).toBeObservable(
+        hot('---|')
+      );
+    });
+
+    it('should call updateDrawing with correct params', () => {
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('a|', {}));
+      actions = hot('-a-|', { a: new EditDrawingName('drawingId', 'new name', 'old name') });
+
+      subject.editDrawingName$.subscribe();
+      getTestScheduler().flush();
+      
+      expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new name');
+    });
+
+    it('should return a RevertDrawingName action on error', () => {
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('#|', 'error'));
+      actions = hot('-a-|', { a: new EditDrawingName('drawingId', 'new name', 'old name') });
+      
+      expect(subject.editDrawingName$).toBeObservable(hot('-a-|', { a: new RevertDrawingName('drawingId', 'old name') }));
     });
   });
 });

@@ -124,7 +124,7 @@ describe('DrawingService', () => {
 
   describe('getDrawingForEstimate', () => {
     it('should make a request to the drawings endpoint with the specified id', inject([DrawingsService], (subject: DrawingsService) => {   
-      subject.getDrawingsForEstimate("A").subscribe(drawings => {});
+      subject.getDrawingsForEstimate('A').subscribe(drawings => {});
 
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/A')
       expect(req.request.method).toEqual('GET');
@@ -133,12 +133,24 @@ describe('DrawingService', () => {
     }));
 
     it('should return drawings', inject([DrawingsService], (subject: DrawingsService) => {
-      subject.getDrawingsForEstimate("A").subscribe((drawings: any) => {
+      subject.getDrawingsForEstimate('A').subscribe((drawings: any) => {
         expect(drawings).toEqual(['drawing'])
       });
 
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/A');
       req.flush({ data: ['drawing']});
+    }));
+  });
+
+  describe('updateDrawingName', () => {
+    it('should send a patch request to replace drawing name', inject([DrawingsService], (subject: DrawingsService) => {  
+      subject.updateDrawingName('drawing-1', 'new name').subscribe(drawings => {});
+
+      const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/drawing-1')
+      expect(req.request.method).toEqual('PATCH');
+      expect(req.request.body).toEqual([{ op: 'replace', path: '/name', value: 'new name' }]);
+  
+      req.flush([]);
     }));
   });
 });
