@@ -1,5 +1,6 @@
 import { MaterialJointView } from "./materialjoint.model";
 
+
 export interface SystemMaterialView
 {
     id: string;
