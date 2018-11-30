@@ -9,7 +9,7 @@
         <span *ngIf="!drawing.isEditing">
           {{drawing.name}}
         </span>
-        <input *ngIf="drawing.isEditing" [(ngModel)]="drawing.name">
+        <input *ngIf="drawing.isEditing" [(ngModel)]="drawing.name" (keyup)="nameEditHandleKeyup($event.key)">
         <!-- <dx-text-box *ngIf="drawing.isEditing" [(value)]="drawing.name"></dx-text-box> -->
       </div>
     </div>

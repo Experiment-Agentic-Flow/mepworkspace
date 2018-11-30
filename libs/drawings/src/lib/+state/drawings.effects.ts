@@ -11,11 +11,12 @@ import {
   ConvertDrawing,
   ConvertDrawingError,
   EditDrawingName,
-  RevertDrawingName
+  EditDrawingNameError
 } from './drawings.actions';
 import { map, mapTo, concatMap, skip, catchError, filter, tap } from 'rxjs/operators';
 import { empty, of } from 'rxjs';
 import { Action } from '@ngrx/store';
+import { ToastService } from '@hcworkspace/toast';
 
 @Injectable()
 export class DrawingsEffects {
@@ -50,7 +51,10 @@ export class DrawingsEffects {
     concatMap((action: EditDrawingName) => {
       return this.drawingService.updateDrawingName(action.drawingId, action.newName).pipe(
         skip(1),
-        catchError(err => of(new RevertDrawingName(action.drawingId, action.oldName))),
+        catchError(err => {
+          this.toastService.error('Failed to save drawing name change.')
+          return of(new EditDrawingNameError(action.drawingId, action.oldName));
+        }),
       )
     })
   );
@@ -58,5 +62,6 @@ export class DrawingsEffects {
   constructor(
     private dataPersistence: DataPersistence<DrawingsState>,
     private drawingService: DrawingsService,
-    private actions$: Actions) {}
+    private actions$: Actions,
+    private toastService: ToastService) {}
 }

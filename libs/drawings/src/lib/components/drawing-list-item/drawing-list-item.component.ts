@@ -25,12 +25,26 @@ export class DrawingListItemComponent {
 
   acceptEdit() {
     this.drawing.isEditing = false;
-    this.nameEdited.emit(new NameEditedEvent(this.drawing.id, this.drawing.name, this.originalDrawingName));
+
+    if(this.originalDrawingName !== this.drawing.name) {
+      this.nameEdited.emit(new NameEditedEvent(this.drawing.id, this.drawing.name, this.originalDrawingName));
+    }
   }
 
   cancelEdit() {
     this.drawing.isEditing = false;
     this.drawing.name = this.originalDrawingName;
+  }
+
+  nameEditHandleKeyup(key: string) {
+    switch(key) {
+      case 'Enter': 
+        this.acceptEdit();
+        return;
+      case 'Escape':
+        this.cancelEdit();
+        return;
+    }
   }
 
   thumbnailSelected() {

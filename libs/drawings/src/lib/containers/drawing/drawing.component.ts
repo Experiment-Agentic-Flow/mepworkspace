@@ -22,7 +22,7 @@ export class DrawingComponent implements OnInit {
   }
   
   get drawings$(): Observable<Drawing[]> { 
-    return this.drawingsFacade.allDrawings$; 
+    return this.drawingsFacade.allDrawings$;
   }
 
   get canSelectSystems$(): Observable<boolean> { 
