@@ -25,8 +25,7 @@ export class RestConfigureService {
   addConfigure(configure: Configure): Observable<Configure> {
     return this.httpClient.post<Configure>(this.config.estimateURI + '/configure', configure).pipe(
       catchError(this.handleError('addConfigure', configure)
-     ));
-    
+     ));  
   }
 
   deleteConfigure(id: string): Observable<boolean> {
