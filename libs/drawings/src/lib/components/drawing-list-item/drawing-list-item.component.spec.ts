@@ -136,5 +136,61 @@ describe('DrawingListItemComponent', () => {
 
       fixture.nativeElement.querySelector('.fa-check').dispatchEvent(new Event('click'));
     });
+
+    it('hitting escape when in edit mode should set isEditing = false', () => {
+      component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
+      fixture.detectChanges();
+      
+      fixture.nativeElement.querySelector('input').dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }));
+      fixture.detectChanges();
+
+      expect(component.drawing.isEditing).toBe(false);
+    });
+
+    it('hitting escape when in edit mode should revert drawing name changes', () => {
+      component.drawing = <DrawingListModel>{ name: 'drawing name' };
+      
+      component.beginEdit();
+      component.drawing.name = 'new name';
+      fixture.detectChanges();
+
+      fixture.nativeElement.querySelector('input').dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }));
+      fixture.detectChanges();
+
+      expect(component.drawing.name).toBe('drawing name');
+    });
+
+    it('hitting enter when in edit mode should set isEditing = false', () => {
+      component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
+      fixture.detectChanges();
+      
+      fixture.nativeElement.querySelector('input').dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(component.drawing.isEditing).toBe(false);
+    });
+
+    it('hitting enter when in edit mode should emit a nameEdit event', () => {
+      component.drawing = <DrawingListModel>{ id: 'drawing-1', name: 'drawing name' };
+      
+      component.beginEdit();
+      component.drawing.name = 'new name';
+      fixture.detectChanges();
+
+      component.nameEdited.subscribe(event => expect(event).toEqual(new NameEditedEvent('drawing-1', 'new name', 'drawing name')));
+
+      fixture.nativeElement.querySelector('input').dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }));
+    });
+
+    it('should NOT emit a nameEdit event if the value has not changed', () => {
+      component.drawing = <DrawingListModel>{ id: 'drawing-1', name: 'drawing name' };
+      
+      component.beginEdit();
+      component.drawing.name = 'drawing name';
+
+      component.nameEdited.subscribe(event => fail('A \'nameEdited\' event should not have been emitted.'));
+
+      component.acceptEdit();
+    });
   });
 });

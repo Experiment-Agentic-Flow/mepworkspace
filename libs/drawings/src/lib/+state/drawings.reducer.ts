@@ -66,7 +66,7 @@ export function drawingsReducer(
       }
       break;
     }
-    case DrawingsActionTypes.RevertDrawingName: {
+    case DrawingsActionTypes.EditDrawingNameError: {
       state = {
         ...state,
         list: setDrawingName(state.list, action.drawingId, action.oldName)
@@ -78,6 +78,9 @@ export function drawingsReducer(
 }
 
 function setDrawingName(drawings: Drawing[], drawingId: string, name: string)  {
-  const targetDrawing = drawings.find(d => d.id === drawingId);
-  return [ ...drawings.filter(d => d.id !== drawingId), { ...targetDrawing, name }  ];
+  const i = drawings.findIndex(d => d.id === drawingId);
+  const newDrawing = { ...drawings[i], name };
+  drawings[i] = newDrawing;
+
+  return [ ...drawings ];
 }

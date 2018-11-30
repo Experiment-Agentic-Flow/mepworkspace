@@ -42,13 +42,9 @@
 .drawing-values .row {
     min-height: 22px;
 
-    .col:last-child() {
-        padding: 2px;       
+    [class^='col']:not(.drawing-name) {
+        padding: 3px 0 0 17px  
     }
-
-    // &:first-child {
-    //     min-height: 40px;
-    // }
 
     .drawing-name {
         white-space: normal;
@@ -58,7 +54,9 @@
         }
 
         span {
-            padding: 2px;
+            display: inline-block;
+            margin-top: 3px;
+            margin-left: 2px;
         }
     }
 }

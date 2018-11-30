@@ -1,4 +1,4 @@
-import { DrawingsLoaded, EditDrawingName, RevertDrawingName } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -55,7 +55,7 @@ describe('Drawings Reducer', () => {
         { id: 'drawing-3', name: 'drawing three' }
       ];
 
-      const result = drawingsReducer(<DrawingsState>{ list: drawings }, new RevertDrawingName('drawing-2', 'drawing two'));
+      const result = drawingsReducer(<DrawingsState>{ list: drawings }, new EditDrawingNameError('drawing-2', 'drawing two'));
 
       expect(result.list).toEqual(jasmine.arrayContaining(<Drawing[]>[
         { id: 'drawing-1', name: 'drawing one' },
