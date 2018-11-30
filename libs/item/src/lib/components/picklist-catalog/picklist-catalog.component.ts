@@ -11,20 +11,12 @@ import { Observable } from 'rxjs';
 export class PicklistCatalogComponent implements OnInit, OnDestroy {
 
   @Input() partsBins: PartsBin[];
-  @Input() fitting: Observable<FittingDetail>;
   alive = true;
   selectedFitting: FittingDetail;
 
   constructor() {  }
 
   ngOnInit() {
-    this.initShoppingCart();
-  }
-
-  initShoppingCart() {
-    this.fitting.pipe( takeWhile( () => this.alive  )   ).subscribe( data => {
-      this.selectedFitting = data;
-    })
   }
 
   ngOnDestroy() {
