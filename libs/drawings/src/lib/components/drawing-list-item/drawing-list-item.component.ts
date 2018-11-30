@@ -15,6 +15,9 @@ export class DrawingListItemComponent {
   @Output()
   nameEdited = new EventEmitter<NameEditedEvent>();
 
+  @Output()
+  previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();  
+
   beginEdit() {
     this.drawing.isEditing = true;
     this.originalDrawingName = this.drawing.name;
@@ -28,6 +31,10 @@ export class DrawingListItemComponent {
   cancelEdit() {
     this.drawing.isEditing = false;
     this.drawing.name = this.originalDrawingName;
+  }
+
+  thumbnailSelected() {
+    this.previewDrawing.emit(this.drawing);
   }
 }
 

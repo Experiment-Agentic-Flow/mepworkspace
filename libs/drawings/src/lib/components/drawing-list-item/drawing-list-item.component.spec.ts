@@ -1,9 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DrawingListItemComponent, NameEditedEvent } from './drawing-list-item.component';
-import { Component, Input, Directive } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
-import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 
 describe('DrawingListItemComponent', () => {
@@ -29,6 +27,18 @@ describe('DrawingListItemComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit the drawing model on the preview event when the drawing thumbnail has been selected', () => {
+      
+    component.drawing = <any>{ name: 'drawing-name' };
+    
+    component.thumbnailSelected();
+    component.previewDrawing.subscribe((model: DrawingListModel) => {
+      expect(model.name).toEqual('drawing-name');
+    });
+
+    fixture.detectChanges();
   });
 
   describe("template edit functionality", () => {
