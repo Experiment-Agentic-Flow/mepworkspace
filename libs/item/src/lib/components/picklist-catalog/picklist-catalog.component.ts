@@ -1,5 +1,5 @@
 import { takeWhile } from 'rxjs/operators';
-import { FittingDetail } from '@hcworkspace/persist';
+import { FittingDetail, PartsBin } from '@hcworkspace/persist';
 import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -10,13 +10,12 @@ import { Observable } from 'rxjs';
 })
 export class PicklistCatalogComponent implements OnInit, OnDestroy {
 
+  @Input() partsBins: PartsBin[];
   @Input() fitting: Observable<FittingDetail>;
-  alive: boolean;
+  alive = true;
   selectedFitting: FittingDetail;
 
-  constructor() {
-    this.alive = true;
-   }
+  constructor() {  }
 
   ngOnInit() {
     this.initShoppingCart();
