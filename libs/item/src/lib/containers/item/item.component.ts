@@ -2,7 +2,7 @@ import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail } from '@hcworkspace/persist';
+import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail, PartsBin } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -14,6 +14,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   alive: boolean;
   catalog$ = this.itemService.getNextGenCatalog();
+  partsBin: PartsBin[];
 
   scheduleFittings: Observable<ScheduleFittings>;
   fittingDetail: Observable<FittingDetail>;
@@ -28,6 +29,14 @@ export class ItemComponent implements OnInit, OnDestroy {
     private restSystemService: RestSystemService) { 
       this.systems = new Array<SystemMaterialView>(); 
       this.alive = true;
+      this.partsBin = new Array<PartsBin>();
+
+      const bin : PartsBin = {
+        id: 'a',
+        binName: 'stuff',
+        parts: null
+      }
+      this.partsBin.push(bin);
   }
 
   ngOnInit() {

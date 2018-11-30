@@ -1,5 +1,14 @@
-<p>
-  picklist-catalog works!
-</p>
-
-<p>Adding item to catalog with id: {{selectedFitting?.fittingEntryID}}</p>
+<dx-tab-panel [dataSource]="partsBins">
+  <div *dxTemplate="let category of 'title'">
+    <span>{{category.binName}}</span>
+  </div>
+  <div *dxTemplate="let component of 'item'">
+    <dx-tile-view [items]="component.parts">
+      <div *dxTemplate="let data of 'item'">
+        <div style="text-align: center">
+          {{data.fittingMetaData.fittingEntryId}}
+        </div>
+      </div>
+    </dx-tile-view>
+  </div>
+</dx-tab-panel>
