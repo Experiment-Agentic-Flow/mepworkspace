@@ -9,6 +9,7 @@ exports.config = {
   specs: [
       './src/**/*.e2e-spec.ts'
       //'./src/**/upload-single-file-tests.e2e-spec.ts'
+      //'./src/**/preview-multi-page-file-tests.e2e-spec.ts'
   ],
   capabilities: {
     'browserName': 'chrome',

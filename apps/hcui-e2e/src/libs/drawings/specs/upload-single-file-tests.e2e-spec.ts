@@ -16,9 +16,15 @@ describe('Upload single file and', ()=>{
         deleteEstimates('Upload Single File');
     });
 
-    it('ensure that uploaded file appears in the data list and file details are correct', ()=> {
+    it('ensure that correct number of rows are displayed', ()=> {
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
+    })
+
+    it('ensure that uploaded file appears in the data list and file name is correct', ()=> {
         expect(drawingsPage.getDrawingName(0)).toMatch('E4.05 Roof Level Power Plan');
+    });
+
+    it('ensure that uploaded file appears in the data list and scale and upload date and time are correct', ()=> {
         drawingsPage.verifyUploadTime(0).then((result)=>{
             expect(result).toBe(true);
         })
