@@ -1,0 +1,46 @@
+@import '../../../../../../apps/hcui/src/styles/colors.scss';
+
+::ng-deep .dx-list-item {
+    display: flex;
+
+    .dx-list-item-content {
+        order: 2;
+        align-self: center;
+    }
+
+    .dx-list-reorder-handle-container {
+        order: 1;
+        align-self: center;
+    }
+}
+
+.icons-tray {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.trimble-button {
+    color: $col_gray;
+    cursor: pointer;
+
+    &:hover {
+        color: $col_gray_light;
+    }
+
+    &:active {
+        color: $col_gray_dark;
+    }
+}
+
+.drawing-values .row {
+    min-height: 22px;
+
+    .drawing-name {
+        white-space: normal;
+    }
+}
+
+.previewImage {
+    cursor: pointer;
+}

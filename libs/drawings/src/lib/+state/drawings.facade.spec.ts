@@ -6,17 +6,18 @@ import {
   initialState,
   drawingsReducer
 } from './drawings.reducer';
-import { of, interval } from 'rxjs';
+import { of, interval, empty } from 'rxjs';
 import { mapTo } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 import { fakeAsync, tick } from '@angular/core/testing';
+import { EstimatesState } from '@hcworkspace/persist';
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
   
   beforeEach(() => {
     storeStub= <any> {
-      select(selector: any) { }, 
+      select(selector: any) { return empty() }, 
       dispatch(action: any) { } 
     }
   });
@@ -24,7 +25,12 @@ describe('DrawingsFacade', () => {
   describe('loaded$', () => {
     it('should provide the loaded flag from state', () => {
       spyOn(storeStub, 'select').and.callFake((getLoadedSelector) => {
-        return of(getLoadedSelector({ drawings: { loaded: true, list:[] } }))
+        return of(getLoadedSelector({
+          drawings: { loaded: true, list:[] },
+          estimates: <EstimatesState>{ loaded: true, selectedId: 'estimate-1', estimateList: [
+            { estimateid: 'estimate-1' }
+          ]}
+        }))
       });
 
       const subject = new DrawingsFacade(storeStub);
@@ -37,16 +43,36 @@ describe('DrawingsFacade', () => {
 
   describe('allDrawings$', () => {
     it('should provide drawings list selected from state', () => {
-      
-      const stateDrawings = ['A', 'B'];
-      spyOn(storeStub, 'select').and.callFake((getAllDrawingsSelector) => {
-        return of(getAllDrawingsSelector({ drawings: { loaded: true, list: stateDrawings } }))
+      spyOn(storeStub, 'select').and.callFake((selectorFunction) => {
+        return of(selectorFunction({
+          drawings: { loaded: true, list: [{ jobId: 'estimate-1' }] },
+          estimates: <EstimatesState>{ loaded: true, selectedId: 'estimate-1', estimateList: [
+            { id: 'estimate-1' }
+          ]}
+        }))
       });
       
       const subject = new DrawingsFacade(storeStub);
 
       subject.allDrawings$.subscribe(drawings => {
-        expect(drawings).toBe(<any>stateDrawings, 'unexpected drawings list state selected');
+        expect(drawings).toEqual(<Drawing[]>[{ jobId: 'estimate-1' }]);
+      });
+    });
+
+    it('should filter drawings list based on the selected estimate', () => {
+      spyOn(storeStub, 'select').and.callFake((selectorFunction) => {
+        return of(selectorFunction({
+          drawings: { loaded: true, list: [{ jobId: 'estimate-1' }, { jobId: 'estimate-2' }] },
+          estimates: <EstimatesState>{ loaded: true, selectedId: 'estimate-1', estimateList: [
+            { id: 'estimate-1' }
+          ]}
+        }))
+      });
+      
+      const subject = new DrawingsFacade(storeStub);
+
+      subject.allDrawings$.subscribe(drawings => {
+        expect(drawings).toEqual(<Drawing[]>[{ jobId: 'estimate-1' }]);
       });
     });
   });
