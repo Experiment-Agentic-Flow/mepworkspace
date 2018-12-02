@@ -1,17 +1,56 @@
-<dx-select-box [dataSource]="scales" displayExpr="name" valueExpr="id" [value]="activeDrawing.scale.id" (onValueChanged)="onScaleChanged($event)"
-fieldTemplate="field">
-<div *dxTemplate="let data of 'field'">
-  <div class="custom-item">
-      <i class="fas fa-balance-scale fa-2x"></i>&nbsp;
-    <dx-text-box class="product-name-active" [value]="data.name" [readOnly]="true"></dx-text-box>
-  </div>
-</div>
-<div *dxTemplate="let data of 'item'">
-  <div class="custom-item">
-      <i class="fas fa-balance-scale"></i>&nbsp;
-    <div class="product-name">
-      {{data.name}}
+<div class="card-body h-100 p-0">
+  <div class="container h-100" style="max-width: 100%;">
+    <div class="row py-5">
+      <div class="col text-center">
+        <img src="../../assets/images/scale.png" />
+      </div>
     </div>
+    <div class="row">
+      <div class="col">
+          <h5>You must set your drawing scale before you can begin takeoff.</h5>
+          <p>You may anotate on the drawing anytime, without needing to set your scale.</p>
+      </div>
+    </div>
+    <div class="row align-items-start">
+      <div class="col">
+        <dx-select-box
+          [dataSource]="scales"
+          displayExpr="name"
+          valueExpr="id"
+          [value]="activeDrawing?.scale?.id"
+          fieldTemplate="field"
+        >
+          <div *dxTemplate="let data of 'field'">
+            <div class="custom-item">
+              <dx-text-box
+                class="product-name-active"
+                [value]="data?.name"
+                [readOnly]="true"
+              ></dx-text-box>
+            </div>
+          </div>
+          <div *dxTemplate="let data of 'item'">
+            <div class="custom-item">
+              <div class="product-name">{{ data?.name }}</div>
+            </div>
+          </div>
+        </dx-select-box>
+      </div>
+      <div class="col">
+        <button class="btn btn-default" (click)="onScaleChanged($event)">
+          Set Scale
+        </button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col text-center">
+        - OR -
+      </div>
+    </div>
+    <div class="row">
+        <div class="col">
+          <button class="btn btn-primary btn-block">Measure Scale</button>
+        </div>
+      </div>
   </div>
 </div>
-</dx-select-box>
