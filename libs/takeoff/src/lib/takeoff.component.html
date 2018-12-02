@@ -85,7 +85,16 @@
         </button>
       </div>
       <div *ngIf="showTicksheet" class="card shadow h-100" style="position: fixed;width:450px;top: 50px;right: 0;z-index: 10001;">
+
+          <mep-drawing-scale
+          *ngIf="!activeDrawing?.scale"
+          [activeDrawing]="activeDrawing"
+          [scales]="scales"
+          (scaleChangedEvent)="onScaleChangedEvent($event)">
+        </mep-drawing-scale>
+
           <mep-takeoff-ticksheet
+          *ngIf="activeDrawing?.scale"
             [activeDrawing]="activeDrawing"
             [activeAuditTrail]="activeAuditTrail"
             [enableOST]="true"
