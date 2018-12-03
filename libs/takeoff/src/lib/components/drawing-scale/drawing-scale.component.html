@@ -7,16 +7,18 @@
     </div>
     <div class="row">
       <div class="col">
-          <h5>You must set your drawing scale before you can begin takeoff.</h5>
-          <p>You may anotate on the drawing anytime, without needing to set your scale.</p>
+          <strong>You must set your drawing scale before you can begin takeoff.</strong>
+          <p>You may annotate on the drawing anytime, without needing to set your scale.</p>
       </div>
     </div>
     <div class="row align-items-start">
-      <div class="col">
+      <div class="col-8">
         <dx-select-box
+          #scaleSelectBox
           [dataSource]="scales"
           displayExpr="name"
           valueExpr="id"
+          placeholder="Select Scale"
           [value]="activeDrawing?.scale?.id"
           fieldTemplate="field"
         >
@@ -36,13 +38,13 @@
           </div>
         </dx-select-box>
       </div>
-      <div class="col">
-        <button class="btn btn-default" (click)="onScaleChanged($event)">
+      <div class="col-4">
+        <button class="btn btn-default btn-block" (click)="onScaleChanged(activeDrawing?.scale?.id)">
           Set Scale
         </button>
       </div>
     </div>
-    <div class="row">
+    <div class="row py-4">
       <div class="col text-center">
         - OR -
       </div>
