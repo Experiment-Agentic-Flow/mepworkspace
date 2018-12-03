@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
 
 @Component({
@@ -7,20 +7,57 @@ import { DrawingListModel } from '../drawing-list/drawing-list.model';
   styleUrls: ['./drawing-list-item.component.scss']
 })
 export class DrawingListItemComponent {
+  private originalDrawingName: string;
+
   @Input()
   drawing: DrawingListModel;
 
   @Output()
-  drawingUpdated: EventEmitter<DrawingListModel>;
+  nameEdited = new EventEmitter<NameEditedEvent>();
 
   @Output()
-  previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
+  previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();  
 
-  beginEdit(drawing: DrawingListModel) {}
-  acceptEdit(drawing: DrawingListModel) {}
-  cancelEdit(drawing: DrawingListModel) {}
+  beginEdit() {
+    this.drawing.isEditing = true;
+    this.originalDrawingName = this.drawing.name;
+  }
+
+  acceptEdit() {
+    if(!this.drawing.isEditing) { return }
+
+    this.drawing.isEditing = false;
+    this.drawing.name = this.drawing.name.trim();
+
+    if(this.originalDrawingName !== this.drawing.name) {
+      this.nameEdited.emit(new NameEditedEvent(this.drawing.id, this.drawing.name, this.originalDrawingName));
+    }
+  }
+
+  cancelEdit() {
+    if(!this.drawing.isEditing) { return }
+
+    this.drawing.isEditing = false;
+    this.drawing.name = this.originalDrawingName;
+  }
+
+  @HostListener('document:keyup', ['$event.key'])
+  handleKeyup(key: string) {
+    switch(key) {
+      case 'Enter': 
+        this.acceptEdit();
+        return;
+      case 'Escape':
+        this.cancelEdit();
+        return;
+    }
+  }
 
   thumbnailSelected() {
     this.previewDrawing.emit(this.drawing);
   }
+}
+
+export class NameEditedEvent {
+  constructor(public drawingId: string, public newName: string, public oldName: string) {}
 }

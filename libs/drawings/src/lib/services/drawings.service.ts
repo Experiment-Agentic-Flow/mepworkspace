@@ -58,4 +58,10 @@ export class DrawingsService {
         map(v => v.jobId)
       );
   }
+
+  updateDrawingName(drawingId: string, newName: string) {
+    return this.httpClient.patch(
+      `${this.config.drawingsURI}/takeoff/drawing/${drawingId}`,
+      [{ op: 'replace', path: '/name', value: newName }]);
+  }
 }
