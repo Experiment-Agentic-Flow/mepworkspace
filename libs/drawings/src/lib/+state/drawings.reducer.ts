@@ -21,14 +21,14 @@ export interface Drawing {
 }
 
 export interface DrawingsState {
-  list: Drawing[]; // list of Drawings; analogous to a sql normalized table
+  drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
   selectedId?: string; // which Drawings record has been selected
   loaded: boolean; // has the Drawings list been loaded
   error?: any; // last none error (if any)
 }
 
 export const initialState: DrawingsState = {
-  list: [],
+  drawingsList: [],
   loaded: false
 };
 
@@ -41,7 +41,7 @@ export function drawingsReducer(
     case DrawingsActionTypes.DrawingsLoaded: {
       state = {
         ...state,
-        list: action.payload,
+        drawingsList: action.payload,
         loaded: true
       };
       break;
@@ -62,6 +62,15 @@ export function drawingsReducer(
       };
       break;
     }
+      
+    case DrawingsActionTypes.DeleteDrawing: {
+
+      state = {
+        ...state,
+        drawingsList: state.drawingsList.filter(d => d.id !== action.drawingId)
+      };
+    }
+      
   }
   return state;
 }

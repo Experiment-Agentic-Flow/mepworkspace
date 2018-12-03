@@ -1,7 +1,9 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Drawing } from '../../+state/drawings.reducer';
 import { DrawingListModel } from './drawing-list.model';
+
 import { DrawingsModule } from '../../drawings.module';
+import { DrawingsFacade } from '../../+state/drawings.facade';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -18,7 +20,7 @@ export class DrawingListComponent implements OnInit {
     this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
   }
 
-  constructor() {}
+  constructor(private drawingsFacade: DrawingsFacade) {}
 
   ngOnInit() { }
 
@@ -26,6 +28,11 @@ export class DrawingListComponent implements OnInit {
   {
     this.currentDrawing = drawingModel;
   }
+
+  public onDeleteDrawing(drawingMode: DrawingListModel) {
+    this.drawingsFacade.deleteDrawing(drawingModel.id);
+  }
+    
 
   public imagePopupHidden()
   {

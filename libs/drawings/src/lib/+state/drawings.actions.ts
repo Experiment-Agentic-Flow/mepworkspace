@@ -61,11 +61,10 @@ export class DrawingDeleted implements Action {
 
   constructor(public drawingId: string) {}
 }
-
 export class DeleteDrawingError implements Action {
   readonly type = DrawingsActionTypes.DeleteDrawingError;
 
-  constructor(public drawingId: string) {}
+  constructor(public drawingId: string, public error) {}
 }
 
 export type DrawingsAction =

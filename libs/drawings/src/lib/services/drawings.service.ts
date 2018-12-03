@@ -58,4 +58,7 @@ export class DrawingsService {
         map(v => v.jobId)
       );
   }
+
+  deleteDrawing(drawingId: string) {
+  }
 }

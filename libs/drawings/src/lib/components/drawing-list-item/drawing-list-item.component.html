@@ -40,6 +40,9 @@
       *ngIf="drawing.isEditing"
       (click)="cancelEdit(drawing)"></i>
 
-    <i class="fas fa-trash fa-lg fa-fw trimble-button"></i>
+    <i class="fas fa-trash fa-lg fa-fw trimble-button"
+      *ngIf="!drawing.isEditing"
+      (click)="deleteDrawing(drawing)"></i>
+    ></i>
   </div>
 </div>

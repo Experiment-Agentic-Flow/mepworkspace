@@ -2,13 +2,8 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
-<<<<<<< HEAD
 import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, DeleteDrawing } from './drawings.actions';
 import { filter, take } from 'rxjs/operators';
-=======
-import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing } from './drawings.actions';
-import { filter, take, switchMap, map } from 'rxjs/operators';
->>>>>>> dev-solihull
 import { EstimatesState, estimatesQuery } from '@hcworkspace/persist';
 
 @Injectable()
@@ -36,7 +31,6 @@ export class DrawingsFacade {
   convertDrawing(drawingId: string, filename: string) {
     this.store.dispatch(new ConvertDrawing(drawingId, filename));
   }
-
 
   selectDrawing(drawingId: string) {
     this.store.dispatch(new SelectDrawing(drawingId));
