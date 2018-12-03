@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -8,6 +8,7 @@ import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../+state/drawings.reducer';
+import { NameEditedEvent } from '../../components/drawing-list-item/drawing-list-item.component';
 
 describe('DrawingComponent', () => {
   @Component({ selector: 'mep-file-upload', template: '' })
@@ -19,6 +20,7 @@ describe('DrawingComponent', () => {
   @Component({ selector: 'mep-drawings-list', template: '' })
   class DrawingListStubComponent {
     @Input() drawings: Drawing[];
+    @Output() nameEdited = new EventEmitter<NameEditedEvent>();
   }
  
   @Component({
@@ -44,7 +46,8 @@ describe('DrawingComponent', () => {
     drawingFacadeStub = <any> {
       get allDrawings$() { return of();},
       loadAll() { },
-      convertDrawing() {}
+      convertDrawing() {},
+      editDrawingName() {}
     };
 
     TestBed.configureTestingModule({
@@ -183,6 +186,24 @@ describe('DrawingComponent', () => {
       subject.fileUploadError(<any>{ httpStatus: 500 });
       
       expect(dispatchSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('nameEdited', () => {
+    it('should call nameEdited on facade with correct params when mep-drawings-list emits a nameEdited event', async () => {
+      const facadeStub = TestBed.get(DrawingsFacade)
+      const editDrawingNameSpy = spyOn(facadeStub, 'editDrawingName');
+
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      const mepDrawingsList = testfixture.debugElement
+        .queryAll(By.directive(DrawingListStubComponent))
+        .map(e => e.injector.get(DrawingListStubComponent))[0];
+      
+      mepDrawingsList.nameEdited.emit(new NameEditedEvent('drawing-id', 'new name', 'old name'));
+
+      await testfixture.whenStable();
+
+      expect(editDrawingNameSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'old name');
     });
   });
 });
