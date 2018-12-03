@@ -9,7 +9,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot } from '@nrwl/nx/testing';
+import { hot, getTestScheduler } from '@nrwl/nx/testing';
 
 import { EstimatesEffects } from './estimates.effects';
 import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EstimateSelected } from './estimates.actions';
@@ -66,6 +66,8 @@ describe('EstimatesEffects', () => {
           expect(actionsEmitted[0]).toEqual(new EstimateCreated(createdEstimateResponse));
           expect(actionsEmitted[1]).toEqual(new EstimateSelected(createdEstimateResponse.id));
       });
+
+      getTestScheduler().flush();
     });
   });
 

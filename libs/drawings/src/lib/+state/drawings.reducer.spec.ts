@@ -1,4 +1,4 @@
-import { DrawingsLoaded, DeleteDrawing } from './drawings.actions';
+import { DrawingsLoaded, DeleteDrawing, EditDrawingName, EditDrawingNameError } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -16,11 +16,11 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('valid Drawings actions ', () => {
-    it('should return set the list of known drawings when handling the LoadDrawings action', () => {
+  describe('valid drawings actions ', () => {
+    it('LoadDrawings - should return set the list of known drawings', () => {
       const drawings = [
-        createDrawings('DRAWING-AAA'),
-        createDrawings('DRAWING-zzz')
+        createDrawings('drawing-1'),
+        createDrawings('drawing-2')
       ];
       const action = new DrawingsLoaded(drawings);
       const result: DrawingsState = drawingsReducer(initialState, action);
@@ -28,10 +28,10 @@ describe('Drawings Reducer', () => {
 
       expect(result.loaded).toBe(true);
       expect(result.drawingsList.length).toBe(2);
-      expect(selId).toBe('DRAWING-zzz');
+      expect(selId).toBe('drawing-2');
     });
 
-    it('should delete the drawing from state when handling the DeleteDrawing action', () => {
+    it('DeleteDrawing - should delete the drawing from state', () => {
 
       const drawings = [
         createDrawings('drawing-1'),
@@ -43,7 +43,39 @@ describe('Drawings Reducer', () => {
       const action = new DeleteDrawing('drawing-2');
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.drawingsList.filter(d => d.id === 'drawing-2')).toBe([]);
+    });
 
+    it('EditDrawingName - should set correct drawing name', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'drawing one' },
+        { id: 'drawing-2', name: 'drawing two' },
+        { id: 'drawing-3', name: 'drawing three' }
+      ];
+
+      const result = drawingsReducer(<DrawingsState>{ drawingsList: drawings }, new EditDrawingName('drawing-2', 'new name', 'drawing two'));
+
+      expect(result.drawingsList.length).toBe(3);
+      expect(result.drawingsList).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-1', name: 'drawing one' },
+        { id: 'drawing-2', name: 'new name' },
+        { id: 'drawing-3', name: 'drawing three' }
+      ]));
+    });
+
+    it('RevertDrawingName - should set correct drawing name', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'drawing one' },
+        { id: 'drawing-2', name: 'new name' },
+        { id: 'drawing-3', name: 'drawing three' }
+      ];
+
+      const result = drawingsReducer(<DrawingsState>{ drawingsList: drawings }, new EditDrawingNameError('drawing-2', 'drawing two'));
+
+      expect(result.drawingsList).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-1', name: 'drawing one' },
+        { id: 'drawing-2', name: 'drawing two' },
+        { id: 'drawing-3', name: 'drawing three' }
+      ]));
     });
   });
 

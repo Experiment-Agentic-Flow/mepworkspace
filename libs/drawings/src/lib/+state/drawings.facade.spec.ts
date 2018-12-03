@@ -1,11 +1,6 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing, DeleteDrawing } from './drawings.actions';
-import {
-  DrawingsState,
-  Drawing,
-  initialState,
-  drawingsReducer
-} from './drawings.reducer';
+import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing } from './drawings.actions';
+import { Drawing } from './drawings.reducer';
 import { of, interval, empty } from 'rxjs';
 import { mapTo } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
@@ -138,6 +133,17 @@ describe('DrawingsFacade', () => {
         expect((<DeleteDrawing>action).drawingId).toEqual('drawing-id');
         
       });
+    });
+  });
+
+  describe('editDrawingName', () => {
+    it('should dispatch an EditDrawingName action', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub);
+    
+      subject.editDrawingName('drawing-id', 'new name', 'old name');
+    
+      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
     });
   });
 });

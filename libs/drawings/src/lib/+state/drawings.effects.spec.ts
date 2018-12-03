@@ -5,9 +5,9 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot, cold } from '@nrwl/nx/testing';
+import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { DrawingsEffects } from './drawings.effects';
-import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, DeleteDrawing, DrawingDeleted, DeleteDrawingError } from './drawings.actions';
+import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, DeleteDrawing, DrawingDeleted, DeleteDrawingError, EditDrawingName, EditDrawingNameError } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 
 describe('DrawingsEffects', () => {
@@ -20,8 +20,8 @@ describe('DrawingsEffects', () => {
     drawingsServiceStub = <any>{ 
       getDrawingsForEstimate(id: string) { },
       convertDrawing() { },
-      deleteDrawing(drawingId: string) { }
-
+      deleteDrawing(drawingId: string) { },
+      updateDrawingName() {}
     };
 
     TestBed.configureTestingModule({
@@ -57,7 +57,6 @@ describe('DrawingsEffects', () => {
     });
 
     it('should handle errors by returning a drawings load error action', () => {
-      const drawingResponse = ['A', 'B'];
       spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.returnValue(throwError('error loading drawings'));
       
       actions = hot('-a-|', { a: new LoadDrawings('A1') });
@@ -80,8 +79,7 @@ describe('DrawingsEffects', () => {
 
     it('should handle errors', () => {
       actions = hot('-a-|', { a: new ConvertDrawing('drawingId', 'filename.pdf') });
-      const drawingsService = TestBed.get(DrawingsService);
-      spyOn(drawingsService, 'convertDrawing').and.returnValue(cold('#', {}, 'There has been an error!'));
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'There has been an error!'));
 
       expect(subject.convertDrawing$).toBeObservable(
         hot('-a-|', { a: new ConvertDrawingError('There has been an error!') })
@@ -101,6 +99,31 @@ describe('DrawingsEffects', () => {
 
     });
 
+  describe('editDrawingName$', () => {
+    it('should work', () => {
+      spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('a|', {}));
+      actions = hot('-a-|', { a: new EditDrawingName('drawingId', 'new name', 'old name') });
 
+      expect(subject.convertDrawing$).toBeObservable(
+        hot('---|')
+      );
+    });
+
+    it('should call updateDrawing with correct params', () => {
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('a|', {}));
+      actions = hot('-a-|', { a: new EditDrawingName('drawingId', 'new name', 'old name') });
+
+      subject.editDrawingName$.subscribe();
+      getTestScheduler().flush();
+      
+      expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new name');
+    });
+
+    it('should return a RevertDrawingName action on error', () => {
+      spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('#|', 'error'));
+      actions = hot('-a-|', { a: new EditDrawingName('drawingId', 'new name', 'old name') });
+      
+      expect(subject.editDrawingName$).toBeObservable(hot('-a-|', { a: new EditDrawingNameError('drawingId', 'old name') }));
+    });
   });
 });
