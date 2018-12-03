@@ -9,7 +9,10 @@ import {
   DrawingsLoadError,
   DrawingsActionTypes,
   ConvertDrawing,
-  ConvertDrawingError
+  ConvertDrawingError,
+  DeleteDrawing,
+  DrawingDeleted,
+  DeleteDrawingError
 } from './drawings.actions';
 import { map } from 'rxjs/operators';
 
@@ -39,6 +42,23 @@ export class DrawingsEffects {
       return new ConvertDrawingError(error);      
     }
   });
+
+  @Effect()
+  deleteDrawing$ = this.dataPersistence.optimisticUpdate(DrawingsActionTypes.DeleteDrawing, {
+    run: (action: DeleteDrawing, state: DrawingsState) => {
+      return this.drawingService.deleteDrawing(action.drawingId);
+
+    },
+    undoAction: (action: DeleteDrawing, error) => {
+      return new DeleteDrawingError(action.drawingId,error);
+    }
+  });
+  
+  @Effect()
+  deleteDrawingError$ = this.dataPersistence.pessimisticUpdate(DrawingsActionTypes.DeleteDrawingError, {
+    
+  });
+
 
   constructor(private dataPersistence: DataPersistence<DrawingsState>, private drawingService: DrawingsService) {}
 }

@@ -7,7 +7,7 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
 import { DrawingsEffects } from './drawings.effects';
-import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError } from './drawings.actions';
+import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, DeleteDrawing, DrawingDeleted, DeleteDrawingError } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 
 describe('DrawingsEffects', () => {
@@ -19,7 +19,9 @@ describe('DrawingsEffects', () => {
     
     drawingsServiceStub = <any>{ 
       getDrawingsForEstimate(id: string) { },
-      convertDrawing() { }
+      convertDrawing() { },
+      deleteDrawing(drawingId: string) { }
+
     };
 
     TestBed.configureTestingModule({
@@ -85,5 +87,20 @@ describe('DrawingsEffects', () => {
         hot('-a-|', { a: new ConvertDrawingError('There has been an error!') })
       );
     });
+  });
+
+  describe('deleteDrawing', () => {
+
+    it('should call the service to delete the drawing', () => {
+      const drawingsService = TestBed.get(DrawingsService);
+      const drawingServiceSpy = spyOn(drawingsService, 'deleteDrawing').and.callThrough();
+
+      expect(subject.deleteDrawing$).toBeObservable(
+        
+      );
+
+    });
+
+
   });
 });

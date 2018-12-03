@@ -131,11 +131,11 @@ describe('DrawingsFacade', () => {
         const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
         const subject = new DrawingsFacade(storeStub)
       
-        subject.deleteDrawing('drawing-id-aaa');
+        subject.deleteDrawing('drawing-id');
       
         const action = dispatchSpy.calls.first().args[0];
         expect(action).toEqual(jasmine.any(DeleteDrawing));
-        expect((<DeleteDrawing>action).drawingId).toEqual('drawing-id-aaa');
+        expect((<DeleteDrawing>action).drawingId).toEqual('drawing-id');
         
       });
     });
