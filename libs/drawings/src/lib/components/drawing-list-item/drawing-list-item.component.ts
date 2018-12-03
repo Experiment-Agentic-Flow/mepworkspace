@@ -27,6 +27,7 @@ export class DrawingListItemComponent {
     if(!this.drawing.isEditing) { return }
 
     this.drawing.isEditing = false;
+    this.drawing.name = this.drawing.name.trim();
 
     if(this.originalDrawingName !== this.drawing.name) {
       this.nameEdited.emit(new NameEditedEvent(this.drawing.id, this.drawing.name, this.originalDrawingName));

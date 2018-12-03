@@ -42,14 +42,14 @@ describe('DrawingListItemComponent', () => {
   });
 
   describe("template edit functionality", () => {
-    it('should display drawing name in span if not editing', () => {
+    it('should display the drawing name in a span when not in edit mode', () => {
       component.drawing = <DrawingListModel>{ isEditing: false, index: 1, name: 'drawing name' };
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('#drawing-name_1 span').innerHTML.trim()).toBe('drawing name');
     });
 
-    it('should display drawing name in edit box if not editing', async () => {
+    it('should display drawing name in an edit box when in edit mode', async () => {
       component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
       fixture.detectChanges();
 
@@ -66,16 +66,7 @@ describe('DrawingListItemComponent', () => {
       expect(fixture.nativeElement.querySelector('.fa-trash')).not.toBeNull();
     });
 
-    it('should display ok, cancel and delete buttons when in edit mode', () => {
-      component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.fa-check')).not.toBeNull();
-      expect(fixture.nativeElement.querySelector('.fa-times')).not.toBeNull();
-      expect(fixture.nativeElement.querySelector('.fa-trash')).not.toBeNull();
-    });
-
-    it('should display ok, cancel and delete buttons when in edit mode', () => {
+    it('should display OK, cancel and delete buttons when in edit mode', () => {
       component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
       fixture.detectChanges();
 
@@ -177,6 +168,17 @@ describe('DrawingListItemComponent', () => {
       
       component.beginEdit();
       component.drawing.name = 'drawing name';
+
+      component.nameEdited.subscribe(event => fail('A \'nameEdited\' event should not have been emitted.'));
+
+      component.acceptEdit();
+    });
+
+    it('should NOT emit a nameEdit event if name changes are only white space', () => {
+      component.drawing = <DrawingListModel>{ id: 'drawing-1', name: 'drawing name' };
+      
+      component.beginEdit();
+      component.drawing.name = 'drawing name    ';
 
       component.nameEdited.subscribe(event => fail('A \'nameEdited\' event should not have been emitted.'));
 
