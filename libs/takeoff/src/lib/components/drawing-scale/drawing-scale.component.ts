@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 
 @Component({
   selector: 'mep-drawing-scale',
@@ -10,6 +10,7 @@ export class DrawingScaleComponent implements OnInit {
   @Input() scales: any;
   @Output() scaleChangedEvent = new EventEmitter<any>();
 
+  @ViewChild('scaleSelectBox') scaleSelectBox;
   constructor() { }
 
   ngOnInit() {
@@ -68,11 +69,11 @@ export class DrawingScaleComponent implements OnInit {
     }
   }
 
-  onScaleChanged(event) {
+  onScaleChanged() {
     // someoneDo add undo/redo to style change
     // let previousValue = event.previousValue;
     // let newValue = event.value;
-    this.setScaleById(event.value);
+    this.setScaleById(this.scaleSelectBox.value);
   }
 
   setScaleById(scaleId) {
