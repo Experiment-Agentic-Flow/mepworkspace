@@ -11,9 +11,9 @@ import {
   DxDataGridModule, 
   DxFileUploaderModule, 
   DxLoadIndicatorModule, 
-  DxButtonModule, 
   DxSelectBoxModule, 
-  DxListModule
+  DxListModule,
+  DxButtonModule,
 } from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
@@ -27,6 +27,7 @@ import { DrawingsConfig } from './config/drawings.config';
 import { DrawingsService } from './services/drawings.service';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
+import { BrowserModule } from '@angular/platform-browser';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] },
@@ -34,12 +35,12 @@ export const drawingRoutes: Route[] = [
 
 @NgModule({
   imports: [
+    BrowserModule,
     FormsModule,
     CommonModule,
     RouterModule,
     HttpClientModule,
     ToastModule,
-    DxButtonModule,
     DxLoadIndicatorModule,
     DxDataGridModule,
     DxTemplateModule,
@@ -47,6 +48,7 @@ export const drawingRoutes: Route[] = [
     DxFileUploaderModule,
     DxListModule,
     DxSelectBoxModule,
+    DxButtonModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ],

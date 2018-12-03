@@ -12,6 +12,8 @@ class DevExtremeFileUploaderStubComponent {
   @Input() maxFileSize: string;
   @Input() uploadUrl: string;
   @Input() uploadHeaders: { [name: string]: string };
+  @Input() allowedFileExtensions: string[];
+  
   // tslint:disable-next-line:no-output-on-prefix
   @Output() onUploaded = new EventEmitter<Event>();
   // tslint:disable-next-line:no-output-on-prefix
@@ -64,7 +66,14 @@ describe('UploadComponent', () => {
     
     fixture.detectChanges();
 
-    expect(dxUploadStub.maxFileSize).toEqual('1024 * 512000');
+    expect(dxUploadStub.maxFileSize).toEqual('524288000');
+  });
+
+  it('should restrict file uploads to pdf', () => {
+    
+    fixture.detectChanges();
+
+    expect(dxUploadStub.allowedFileExtensions).toEqual(['.pdf']);
   });
 
   describe('uploaded event', () => {
