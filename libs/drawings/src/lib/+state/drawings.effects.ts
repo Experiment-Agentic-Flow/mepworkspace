@@ -50,7 +50,7 @@ export class DrawingsEffects {
     ofType(DrawingsActionTypes.EditDrawingName),
     concatMap((action: EditDrawingName) => {
       return this.drawingService.updateDrawingName(action.drawingId, action.newName).pipe(
-        skip(1), // ignore the OK response but still return an error observable if neccessary.
+        skip(1), // ignore the OK response but still return an error observable if necessary.
         catchError(err => {
           this.toastService.error('Failed to update the drawing name to ' + action.newName);
           return of(new EditDrawingNameError(action.drawingId, action.oldName));
