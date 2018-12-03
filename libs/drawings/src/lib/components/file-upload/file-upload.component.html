@@ -6,6 +6,7 @@
   accept="*"
   uploadMode="instantly"
   [uploadHeaders]="httpHeaders"
+  maxFileSize="1024 * 512000"
   (onUploaded)="onUploaded($event)"
   (onUploadError)="onUploadError($event)">
 </dx-file-uploader>
