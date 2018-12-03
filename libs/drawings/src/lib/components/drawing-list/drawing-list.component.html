@@ -24,6 +24,10 @@
   searchExpr="name">
 
   <div *dxTemplate="let item of 'item'">
-    <mep-drawings-list-item [drawing]="item" (previewDrawing)="onPreviewDrawing($event)"></mep-drawings-list-item>
+    <mep-drawings-list-item
+        [drawing]="item"
+        (previewDrawing)="onPreviewDrawing($event)"
+        (nameEdited)="nameEdited.emit($event)">
+    </mep-drawings-list-item>
   </div>
 </dx-list>

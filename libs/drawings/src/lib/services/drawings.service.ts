@@ -61,4 +61,9 @@ export class DrawingsService {
 
   deleteDrawing(drawingId: string) {
   }
+  updateDrawingName(drawingId: string, newName: string) {
+    return this.httpClient.patch(
+      `${this.config.drawingsURI}/takeoff/drawing/${drawingId}`,
+      [{ op: 'replace', path: '/name', value: newName }]);
+  }
 }
