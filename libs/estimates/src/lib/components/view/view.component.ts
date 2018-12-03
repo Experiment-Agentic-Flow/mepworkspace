@@ -61,7 +61,6 @@ export class ViewComponent implements OnInit, OnDestroy {
   }
 
   selectEstimate(index) {
-
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
     this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(loaded => {
       if (loaded) {
@@ -96,7 +95,6 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   editEstimate(estimate) {
     // dispatch action via facade to set the estimate selectedId
-    this.estimateService.selectEstimate(estimate.id);
     this.estimtateEditFormValues.id = estimate.id;
     this.estimtateEditFormValues.name = estimate.name;
     this.estimtateEditFormValues.estimatorName = estimate.estimatorName;

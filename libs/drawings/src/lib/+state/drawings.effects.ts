@@ -1,17 +1,22 @@
 import { Injectable } from '@angular/core';
-import { Effect } from '@ngrx/effects';
+import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
+import { map, concatMap, skip, catchError } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { ToastService } from '@hcworkspace/toast';
 import {
   LoadDrawings,
   DrawingsLoaded,
   DrawingsLoadError,
   DrawingsActionTypes,
   ConvertDrawing,
-  ConvertDrawingError
+  ConvertDrawingError,
+  EditDrawingName,
+  EditDrawingNameError
 } from './drawings.actions';
-import { map } from 'rxjs/operators';
+
 
 @Injectable()
 export class DrawingsEffects {
@@ -19,7 +24,7 @@ export class DrawingsEffects {
   @Effect()
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
     run: (action: LoadDrawings, state: DrawingsState) => {
-        return this.drawingService.getDrawingForEstimate(action.estimateId)
+        return this.drawingService.getDrawingsForEstimate(action.estimateId)
                                   .map(data => new DrawingsLoaded(data));
     },
     onError: (action: LoadDrawings, error) => {
@@ -40,5 +45,23 @@ export class DrawingsEffects {
     }
   });
 
-  constructor(private dataPersistence: DataPersistence<DrawingsState>, private drawingService: DrawingsService) {}
+  @Effect()
+  editDrawingName$ = this.actions$.pipe(
+    ofType(DrawingsActionTypes.EditDrawingName),
+    concatMap((action: EditDrawingName) => {
+      return this.drawingService.updateDrawingName(action.drawingId, action.newName).pipe(
+        skip(1), // ignore the OK response but still return an error observable if necessary.
+        catchError(err => {
+          this.toastService.error('Failed to update the drawing name to ' + action.newName);
+          return of(new EditDrawingNameError(action.drawingId, action.oldName));
+        }),
+      );
+    })
+  );
+
+  constructor(
+    private dataPersistence: DataPersistence<DrawingsState>,
+    private drawingService: DrawingsService,
+    private actions$: Actions,
+    private toastService: ToastService) {}
 }
