@@ -22,10 +22,6 @@ export class DrawingListComponent {
     this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
   }
 
-  itemSelected(item: DrawingListModel) {
-    this.currentDrawing = item;
-  }
-  
   onPreviewDrawing(drawingModel: DrawingListModel)
   {
     this.currentDrawing = drawingModel;
