@@ -84,7 +84,7 @@ export class SeedsystemfocusComponent implements OnInit {
 
   addFitting() {
     if (this.selectedConfigureItem === undefined) {
-      const fitting: FittingView[] = [{ id: null, fittingName: null }];
+      const fitting: FittingView[] = [{ id: null, fittingName: null, parts: null }];
 
       const dummyConfigureItem = new Array<ConfigureItemTenantView>({
         id: null,
@@ -97,7 +97,7 @@ export class SeedsystemfocusComponent implements OnInit {
       this.selectedConfigureItem = dummyConfigureItem[0];
     }
     else {
-      const fittingInstance: FittingView = { id: null, fittingName: null };
+      const fittingInstance: FittingView = { id: null, fittingName: null, parts: null };
 
       this.selectedConfigureItem.fittingView.push(fittingInstance);
     }
