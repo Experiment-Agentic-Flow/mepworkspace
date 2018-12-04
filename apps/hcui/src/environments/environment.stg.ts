@@ -23,5 +23,6 @@ export const environment = {
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   drawingsURI: 'https://stg-portal.mepdevelopment.com',
+  drawingScalesURI: 'https://stg-portal.mepdevelopment.com'
 };
 

@@ -7,15 +7,24 @@
     </div>
     <div class="row">
       <div class="col">
+
+        <span *ngIf="!customScale">
           <strong>You must set your drawing scale before you can begin takeoff.</strong>
           <p>You may annotate on the drawing anytime, without needing to set your scale.</p>
+        </span>
+
+        <span *ngIf="customScale">
+            <p>Enter the dimension of the known distance. Click 'draw' to measure the distance on the drawing.</p>
+        </span>
+
       </div>
     </div>
-    <div class="row align-items-start">
+    <!-- preset scale select-->
+    <div *ngIf="!customScale"  class="row align-items-start">
       <div class="col-8">
         <dx-select-box
           #scaleSelectBox
-          [dataSource]="scales"
+          [dataSource]="scales$ | async"
           displayExpr="name"
           valueExpr="id"
           placeholder="Select Scale"
@@ -44,6 +53,26 @@
         </button>
       </div>
     </div>
+
+    <!-- custom scale entry-->
+    <div *ngIf="customScale" class="row align-items-start">
+      <div class="col-6">
+        Dimension
+        <input type="number" [ngModel]="knownLength.length" />
+      </div>
+      <div class="col-6">
+          <dx-select-box
+          [dataSource]="unitOfMeasure"
+          displayExpr="name"
+          valueExpr="id"
+          [value]="knownLength.uom"
+          >
+
+          </dx-select-box>
+        </div>
+    </div>
+
+
     <div class="row py-4">
       <div class="col text-center">
         - OR -
@@ -51,7 +80,8 @@
     </div>
     <div class="row">
         <div class="col">
-          <button class="btn btn-primary btn-block">Measure Scale</button>
+          <button *ngIf="customScale" class="btn btn-primary btn-block" (click)="customScale = false;">Select Preset Scale</button>
+          <button *ngIf="!customScale" class="btn btn-primary btn-block" (click)="customScale = true;">Measure Scale</button>
         </div>
       </div>
   </div>

@@ -1,4 +1,14 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild
+} from '@angular/core';
+import { DrawingsFacade } from '@hcworkspace/drawings';
+import { Observable } from 'rxjs';
+import { Scale } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-drawing-scale',
@@ -7,47 +17,74 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angu
 })
 export class DrawingScaleComponent implements OnInit {
   @Input() activeDrawing: any;
-  @Input() scales: any;
+  //@Input() scales: any;
+  scales$: Observable<Scale[]>;
   @Output() scaleChangedEvent = new EventEmitter<any>();
+  @Output() calibrateScaleEvent = new EventEmitter<any>();
 
+  customScale: false;
+  unitOfMeasure: any;
+
+  knownLength= {
+    length: 0,
+    uom: {
+      id: '5786b056abcf3357ba547080',
+      name: 'Inches',
+      abbreviation: 'In',
+      isMetric: false
+    }
+  };
   @ViewChild('scaleSelectBox') scaleSelectBox;
-  constructor() { }
+  constructor(private drawingsFacade: DrawingsFacade) {
+    this.scales$ = drawingsFacade.allDrawingScales$;
+  }
 
   ngOnInit() {
-    if (this.scales === undefined) {
-      this.scales = [
-        {
-          id: 'scale1',
-          name: '1\' = 10 feet',
-          screenLength: 1.0,
-          scaleType: 'Engineering',
-          screenUoM: {
-            id: '5786b056abcf3357ba547080',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false
-          },
-          drawingLength: 10.0,
-          drawingUoM: {
-            id: '57868145abcf3357ba547073',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false
-          },
-          order: 200
-        }
-      ];
-    }
+    this.drawingsFacade.loadAllScales();
+
+    this.unitOfMeasure = [
+      {
+        id : '5786b056abcf3357ba547080',
+        name : 'Inches',
+        abbreviation : 'In',
+        isMetric : false
+      },
+      {
+        id : '5786b056abcf3357ba547076',
+        name : 'Milimeters',
+        abbreviation : 'mm',
+        isMetric : true
+      },
+      {
+        id : '5786b03dabcf3357ba547075',
+        name : 'Centimeters',
+        abbreviation : 'cm',
+        isMetric : true
+      },
+      {
+        id : '5786afa0abcf3357ba547074',
+        name : 'Meters',
+        abbreviation : 'm',
+        isMetric : true
+      },
+      {
+        id : '57868145abcf3357ba547073',
+        name : 'Feet',
+        abbreviation : 'ft',
+        isMetric : false
+      }
+    ];
+
+
 
     if (this.activeDrawing === undefined || this.activeDrawing === null) {
       this.activeDrawing = {
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
         src: '../../assets/testDrawings/Topkapi_Palace_plan.svg',
-        scale:
-        {
+        scale: {
           id: 'scale1',
-          name: '1\' = 10 feet',
+          name: '1 = 10 feet',
           screenLength: 1.0,
           scaleType: 'Engineering',
           screenUoM: {
@@ -65,7 +102,7 @@ export class DrawingScaleComponent implements OnInit {
           },
           order: 200
         }
-      }
+      };
     }
   }
 
@@ -77,11 +114,15 @@ export class DrawingScaleComponent implements OnInit {
   }
 
   setScaleById(scaleId) {
-    for (const scale of this.scales) {
-      if (scale.id === scaleId) {
-        this.scaleChangedEvent.emit(scale);
-      }
-    }
+    // for (const scale of this.scales$) {
+    //   if (scale.id === scaleId) {
+    //     this.scaleChangedEvent.emit(scale);
+    //   }
+    // }
   }
 
+  calibrateScale() {
+    if (this.knownLength.length > 0)
+      this.calibrateScaleEvent.emit(this.knownLength);
+  }
 }

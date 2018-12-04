@@ -241,7 +241,7 @@ private handleError<T> (operation = 'operation', result?: T) {
         },
         cssIcon: 'fas fa-grip-horizontal',
         svgIcon: null,
-        enabled: true,
+        enabled: false,
         active: false,
         hotkey: KEY_BINDING_ACTION.count,
         order: 9,
@@ -262,7 +262,7 @@ private handleError<T> (operation = 'operation', result?: T) {
         },
         cssIcon: 'fas fa-share-alt',
         svgIcon: null,
-        enabled: true,
+        enabled: false,
         active: false,
         hotkey: KEY_BINDING_ACTION.length,
         order: 10,
@@ -278,7 +278,7 @@ private handleError<T> (operation = 'operation', result?: T) {
         tool: { name: 'connectedPolygon' },
         cssIcon: 'fas fa-draw-polygon', // "fa fa-map-o",
         svgIcon: null, // '/img/polygon.svg',
-        enabled: true,
+        enabled: false,
         active: false,
         hotkey: KEY_BINDING_ACTION.polygon,
         order: 13
@@ -382,7 +382,7 @@ private handleError<T> (operation = 'operation', result?: T) {
         name: 'SVG TEST',
         cssIcon: 'fas fa-user-ninja',
         svgIcon: null, // '/img/link.svg',
-        enabled: true,
+        enabled: false,
         active: false,
         hotkey: null,
         order: 99,
@@ -398,7 +398,7 @@ private handleError<T> (operation = 'operation', result?: T) {
         tool: { name: 'linkedView', isAddition: false, groupId: '' },
         cssIcon: 'fas fa-link',
         svgIcon: null, // '/img/link.svg',
-        enabled: true,
+        enabled: false,
         active: false,
         hotkey: null,
         order: 20,
@@ -441,7 +441,7 @@ private handleError<T> (operation = 'operation', result?: T) {
         state: false,
         active: false,
         hotkey: null,
-        enabled: true,
+        enabled: false,
         order: 22
       },
       {
@@ -462,7 +462,7 @@ private handleError<T> (operation = 'operation', result?: T) {
         state: false,
         active: false,
         hotkey: null,
-        enabled: true,
+        enabled: false,
         order: 23
       },
       {
@@ -483,7 +483,7 @@ private handleError<T> (operation = 'operation', result?: T) {
         state: false,
         active: false,
         hotkey: null,
-        enabled: true,
+        enabled: false,
         order: 24
       }
     ];
