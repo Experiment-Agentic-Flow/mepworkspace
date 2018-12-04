@@ -1,4 +1,5 @@
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
+import { Scale } from '../models/scale-model';
 
 /**
  * Interface for the 'Drawings' data used in
@@ -22,14 +23,18 @@ export interface Drawing {
 
 export interface DrawingsState {
   list: Drawing[]; // list of Drawings; analogous to a sql normalized table
+  scales: Scale[];
   selectedId?: string; // which Drawings record has been selected
   loaded: boolean; // has the Drawings list been loaded
+  scalesLoaded: boolean;
   error?: any; // last none error (if any)
 }
 
 export const initialState: DrawingsState = {
   list: [],
-  loaded: false
+  scales: [],
+  loaded: false,
+  scalesLoaded: false
 };
 
 export function drawingsReducer(
@@ -73,6 +78,28 @@ export function drawingsReducer(
       }
       break;
     }
+    case DrawingsActionTypes.EditDrawingScale: {
+      state = {
+        ...state,
+        list: setDrawingScale(state.list, action.drawingId, action.newScale)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingScaleError: {
+      state = {
+        ...state,
+        list: setDrawingScale(state.list, action.drawingId, action.oldScale)
+      }
+      break;
+    }
+    case DrawingsActionTypes.DrawingScalesLoaded: {
+      state = {
+        ...state,
+        scales: action.payload,
+        scalesLoaded: true
+      };
+      break;
+    }
   }
   return state;
 }
@@ -80,6 +107,15 @@ export function drawingsReducer(
 function setDrawingName(drawings: Drawing[], drawingId: string, name: string)  {
   const i = drawings.findIndex(d => d.id === drawingId);
   const newDrawing = { ...drawings[i], name: name };
+
+  drawings[i] = newDrawing;
+
+  return [ ...drawings ];
+}
+
+function setDrawingScale(drawings: Drawing[], drawingId: string, scale: any)  {
+  const i = drawings.findIndex(d => d.id === drawingId);
+  const newDrawing = { ...drawings[i], scale: scale };
 
   drawings[i] = newDrawing;
 

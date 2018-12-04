@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { Drawing } from './drawings.reducer';
+import { Scale } from '../models/scale-model';
 
 export enum DrawingsActionTypes {
   LoadDrawings = '[Drawings] Load Drawings',
@@ -11,7 +12,14 @@ export enum DrawingsActionTypes {
   SelectDrawing = '[Drawings] Select Drawing',
   ClearSelectedDrawing = '[Drawings] Clear Selected Drawing',
   EditDrawingName = '[Drawings] Edit Drawing Name',
-  EditDrawingNameError = '[Drawings] Revert Drawing Error'
+  EditDrawingNameError = '[Drawings] Revert Drawing Name Error',
+  EditDrawingScale = '[Drawings] Edit Drawing Scale',
+  EditDrawingScaleError = '[Drawings] Revert Drawing Scale Error',
+
+  // Drawing Scales TODO verify this goes here and not somewhere else
+  LoadDrawingScales = '[Drawing Scales] Load Scales',
+  DrawingScalesLoaded = '[Drawing Scales] Scales Loaded',
+  DrawingScalesLoadError = '[Drawing Scales] Scales Load Error'
 }
 
 export class LoadDrawings implements Action {
@@ -59,9 +67,37 @@ export class EditDrawingNameError implements Action {
   constructor(public drawingId: string, public oldName: string) {}
 }
 
+export class EditDrawingScale implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingScale;
+  constructor(public drawingId: string, public newScale: any, public oldScale: any) {}
+}
+
+export class EditDrawingScaleError implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingScaleError;
+  constructor(public drawingId: string, public oldScale: any) {}
+}
+
+
+//TODO verify that drawing scales should be included with drawings or placed somewhere else...
+export class LoadDrawingScales implements Action {
+  readonly type = DrawingsActionTypes.LoadDrawingScales;
+  constructor() {}
+}
+
+export class DrawingScalesLoaded implements Action {
+  readonly type = DrawingsActionTypes.DrawingScalesLoaded;
+  constructor(public payload: Scale[]) {}
+}
+
+export class DrawingScalesLoadError implements Action {
+  readonly type = DrawingsActionTypes.DrawingScalesLoadError;
+  constructor(public payload: any) {}
+}
+
+
 export type DrawingsAction = LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | SelectDrawing | ClearSelectedDrawing
-  | EditDrawingName | EditDrawingNameError;
+  | EditDrawingName | EditDrawingNameError | EditDrawingScale| EditDrawingScaleError | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -72,5 +108,10 @@ export const fromDrawingsActions = {
   SelectDrawing,
   ClearSelectedDrawing,
   EditDrawingName,
-  EditDrawingNameError
+  EditDrawingNameError,
+  EditDrawingScale,
+  EditDrawingScaleError,
+  LoadDrawingScales,
+  DrawingScalesLoaded,
+  DrawingScalesLoadError
 };

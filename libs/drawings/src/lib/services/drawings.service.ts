@@ -64,4 +64,10 @@ export class DrawingsService {
       `${this.config.drawingsURI}/takeoff/drawing/${drawingId}`,
       [{ op: 'replace', path: '/name', value: newName }]);
   }
+
+  updateDrawingScale(drawingId: string, newScale: any) {
+    return this.httpClient.patch(
+      `${this.config.drawingsURI}/takeoff/drawing/${drawingId}`,
+      [{ op: 'replace', path: '/scale', value: newScale }]);
+  }
 }

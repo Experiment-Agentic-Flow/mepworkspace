@@ -7,7 +7,6 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { EditObjectComponent } from './components/edit-object/edit-object.component';
 import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
-import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { SelectedObjectBarComponent } from './components/selected-object-bar/selected-object-bar.component';
 import { AutoCountComponent } from './components/auto-count/auto-count.component';
 import { FormsModule } from '@angular/forms';
@@ -59,7 +58,6 @@ export const takeoffRoutes: Route[] = [
     ToolbarComponent,
     ContextMenuComponent,
     EditObjectComponent,
-    DrawingListComponent,
     SelectedObjectBarComponent,
     AutoCountComponent,
     EditStyleComponent,

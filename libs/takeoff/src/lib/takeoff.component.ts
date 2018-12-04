@@ -35,6 +35,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   notificationMessage = null;
   svgObjects = null;
 
+
   styles = null;
   systems = null;
   scales = null;
@@ -144,7 +145,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.appSettings = this.settingsService.getDefaultAppSettings();
     this.styles = this.settingsService.getDefaultStyles();
     this.systems = this.settingsService.getDefaultSystems();
-    this.scales = this.settingsService.getDefaultDrawingScales();
+   // this.scales = this.settingsService.getDefaultDrawingScales();
+   //this.scales = this.drawingsFacade.allDrawingScales$;
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
   }
 
@@ -348,6 +350,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       event
     );
     this.activeCommand = command;
+    this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scale);
   }
 
   // replace this with a proper event dispatcher,

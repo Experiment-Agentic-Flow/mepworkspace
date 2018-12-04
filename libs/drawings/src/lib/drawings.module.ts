@@ -7,12 +7,12 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import {
   DxPopupModule,
-  DxTemplateModule, 
-  DxDataGridModule, 
-  DxFileUploaderModule, 
-  DxLoadIndicatorModule, 
-  DxButtonModule, 
-  DxSelectBoxModule, 
+  DxTemplateModule,
+  DxDataGridModule,
+  DxFileUploaderModule,
+  DxLoadIndicatorModule,
+  DxButtonModule,
+  DxSelectBoxModule,
   DxListModule
 } from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
@@ -27,6 +27,7 @@ import { DrawingsConfig } from './config/drawings.config';
 import { DrawingsService } from './services/drawings.service';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
+import { ScalesService } from './services/scales.service';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] },
@@ -52,7 +53,8 @@ export const drawingRoutes: Route[] = [
   ],
   providers : [
     DrawingsFacade,
-    DrawingsService
+    DrawingsService,
+    ScalesService
   ],
   declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent, DrawingListItemComponent],
   exports : [

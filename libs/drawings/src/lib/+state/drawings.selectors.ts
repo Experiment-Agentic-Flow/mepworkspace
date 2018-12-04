@@ -8,6 +8,12 @@ const getLoaded = createSelector(
   getDrawingsState,
   (state: DrawingsState) => state.loaded
 );
+
+const getLoadedScales = createSelector(
+  getDrawingsState,
+  (state: DrawingsState) => state.scalesLoaded
+);
+
 const getError = createSelector(
   getDrawingsState,
   (state: DrawingsState) => state.error
@@ -33,10 +39,19 @@ const getSelectedDrawings = createSelector(
   }
 );
 
+const getAllScales = createSelector(
+  getDrawingsState,
+  getLoadedScales,
+  (state: DrawingsState, isLoaded) => {
+    return isLoaded ? state.scales : [];
+  }
+);
+
 export const drawingsQuery = {
   getLoaded,
   getError,
   getAllDrawings,
   getSelectedId,
-  getSelectedDrawings
+  getSelectedDrawings,
+  getAllScales
 };
