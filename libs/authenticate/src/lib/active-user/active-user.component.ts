@@ -1,11 +1,10 @@
-import { takeWhile, tap } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { CustomerFacade } from '@hcworkspace/license';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { confirm } from 'devextreme/ui/dialog';
 import { Store } from '@ngrx/store';
-import { AuthState } from '../+ngstate/reducers/auth.reducer';
-import { Logout } from '../+ngstate/actions/actions';
+import { AuthState, Logout } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-active-user',
   templateUrl: './active-user.component.html',

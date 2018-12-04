@@ -1,12 +1,11 @@
 import { ToastService } from '@hcworkspace/toast';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
-import { AuthState } from '@hcworkspace/authenticate';
 
 
 @Component({

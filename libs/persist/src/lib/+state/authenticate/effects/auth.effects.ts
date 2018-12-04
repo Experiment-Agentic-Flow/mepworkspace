@@ -3,7 +3,7 @@ import { Injectable } from "@angular/core";
 import { Effect, Actions } from "@ngrx/effects";
 import { AuthActions } from "../actions";
 import { map, switchMap, mergeMap } from "rxjs/operators";
-import { CredentialService } from "../../services/credential.service";
+import { CredentialService } from '../../../authenticate/services/credential.service';
 
 @Injectable()
 export class AuthEffects {
