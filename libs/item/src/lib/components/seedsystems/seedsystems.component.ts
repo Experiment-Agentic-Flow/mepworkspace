@@ -101,7 +101,7 @@ export class SeedsystemsComponent implements OnInit, AfterViewChecked {
     }
     else {
 
-      if (this.focusedConfigureItem === undefined) {
+      if (!this.focusedConfigureItem) {
 
         const fitting: FittingView[] = [{ id: null, fittingName: null }];
         const dummyConfigureItem = new Array<ConfigureItemTenantView>({
