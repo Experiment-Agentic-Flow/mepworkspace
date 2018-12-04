@@ -3,8 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Drawing } from '../+state/drawings.reducer';
 import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile } from 'rxjs/operators';
-import { EstimatesFacade } from '@hcworkspace/persist';
-import { AuthFacade } from '@hcworkspace/authenticate';
+import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { Observable, interval } from 'rxjs';
 
 

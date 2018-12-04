@@ -3,10 +3,10 @@ import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
-import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../+state/drawings.reducer';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
+import { AuthState, ClearToken } from '@hcworkspace/persist';
 
 
 @Component({

@@ -45,3 +45,10 @@ export * from './lib/ticksheet/services/ticksheet.service';
 export * from './lib/ticksheet/models/flatConfig.model';
 export * from './lib/config/services/persist-config.service'
 
+export * from './lib/+state/authenticate/effects/auth.effects';
+export * from './lib/+state/authenticate/reducers/auth.reducer';
+export * from './lib/+state/authenticate/actions/actions';
+export * from './lib/+state/authenticate/auth.facade';
+export * from './lib/authenticate/model/sessionToken.model';
+export * from './lib/authenticate/services/credential.service';
+
