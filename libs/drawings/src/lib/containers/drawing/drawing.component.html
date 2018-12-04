@@ -21,18 +21,20 @@
             <div class="col">
               <mep-drawings-list
                 [drawings]="drawings$ | async"
+                (nameEdited)="nameEdited($event)"
               ></mep-drawings-list>
             </div>
           </div>
           <div class="row">
-            <div class="col text-right">
-              <a
+            <div class="col text-right" style="padding-top: 2px">
+              <dx-button 
+                text="Next: Select systems"  
+                type="default" 
+                class="btn btn-primary float-right" 
+                id="btnSelectSystems"
                 routerLink="/material"
-                routerLinkActive="active"
-                class="btn btn-primary"
-              >
-                Next: Select systems
-              </a>
+                [disabled]="(canSelectSystems$ | async) == false"
+              ></dx-button>
             </div>
           </div>
         </div>

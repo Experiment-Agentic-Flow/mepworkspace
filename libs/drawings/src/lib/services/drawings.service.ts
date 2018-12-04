@@ -17,7 +17,7 @@ export class DrawingsService {
     private estimates: EstimatesFacade,
     private auth: AuthFacade) { }
 
-  getDrawingForEstimate(estimateId: string) : Observable<Drawing[]> {
+  getDrawingsForEstimate(estimateId: string) : Observable<Drawing[]> {
     return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + "/takeoff/drawing/job/" + estimateId)
                           .pipe(map(response => response.data));
   }
@@ -57,5 +57,11 @@ export class DrawingsService {
         last(),
         map(v => v.jobId)
       );
+  }
+
+  updateDrawingName(drawingId: string, newName: string) {
+    return this.httpClient.patch(
+      `${this.config.drawingsURI}/takeoff/drawing/${drawingId}`,
+      [{ op: 'replace', path: '/name', value: newName }]);
   }
 }

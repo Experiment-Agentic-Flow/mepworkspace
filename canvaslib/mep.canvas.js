@@ -29490,7 +29490,7 @@ var MEPCanvas = (function(self) {
     }
     
     if (drawing) {
-      self.setBackgroundImage(drawing.src);
+      self.setBackgroundImage(drawing.activeRevisionPath);
       self.setActiveRevisionId(drawing.id);
       self.setActiveRevisionName(drawing.name);
       if (drawing.scale) self.setDrawingScale(drawing.scale);

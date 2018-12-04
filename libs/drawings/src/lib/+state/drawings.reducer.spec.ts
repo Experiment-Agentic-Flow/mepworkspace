@@ -1,4 +1,4 @@
-import { DrawingsLoaded } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -29,6 +29,39 @@ describe('Drawings Reducer', () => {
       expect(result.loaded).toBe(true);
       expect(result.list.length).toBe(2);
       expect(selId).toBe('DRAWING-zzz');
+    });
+
+    it('EditDrawingName - should set correct drawing name', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'drawing one' },
+        { id: 'drawing-2', name: 'drawing two' },
+        { id: 'drawing-3', name: 'drawing three' }
+      ];
+
+      const result = drawingsReducer(<DrawingsState>{ list: drawings }, new EditDrawingName('drawing-2', 'new name', 'drawing two'));
+
+      expect(result.list.length).toBe(3);
+      expect(result.list).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-1', name: 'drawing one' },
+        { id: 'drawing-2', name: 'new name' },
+        { id: 'drawing-3', name: 'drawing three' }
+      ]));
+    });
+
+    it('RevertDrawingName - should set correct drawing name', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'drawing one' },
+        { id: 'drawing-2', name: 'new name' },
+        { id: 'drawing-3', name: 'drawing three' }
+      ];
+
+      const result = drawingsReducer(<DrawingsState>{ list: drawings }, new EditDrawingNameError('drawing-2', 'drawing two'));
+
+      expect(result.list).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-1', name: 'drawing one' },
+        { id: 'drawing-2', name: 'drawing two' },
+        { id: 'drawing-3', name: 'drawing three' }
+      ]));
     });
   });
 

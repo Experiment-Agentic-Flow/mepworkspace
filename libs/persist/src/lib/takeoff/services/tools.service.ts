@@ -37,6 +37,7 @@ export class ToolsService {
 
   buildSimpleCommand(commandName: COMMAND, commandArgs, options = {displayName: commandName, cssIcon: 'far fa-meh'}) {
     const command: CanvasCommand = {
+      id: this.newGuid(), // simple commands need an id too
       type: TOOL_TYPE.simple,
       command: commandName,
       commandArgs: commandArgs,

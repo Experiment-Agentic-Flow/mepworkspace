@@ -6,6 +6,7 @@ export * from './lib/+state/material/configureservices/rest-configure.service'
 export * from './lib/+state/material/configure/configure.effects';
 
 export * from './lib/+state/estimates/estimates/estimates.facade';
+export * from './lib/+state/estimates/estimates/estimates.actions';
 export * from './lib/+state/estimates/estimates/estimates.reducer'
 export * from './lib/+state/estimates/estimates/estimates.selectors';
 export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
@@ -45,6 +46,8 @@ export * from './lib/+state/ticksheet/line-items.selectors';
 export * from './lib/+state/ticksheet/line-items.effects';
 export * from './lib/ticksheet/services/ticksheet.service';
 export * from './lib/ticksheet/models/flatConfig.model';
+export * from './lib/takeoff/interfaces/canvasObjects';
+export * from './lib/config/services/persist-config.service'
 export * from './lib/config/services/persist-config.service';
 
 export * from './lib/item/services/item.service';

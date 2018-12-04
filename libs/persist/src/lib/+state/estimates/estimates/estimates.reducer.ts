@@ -67,6 +67,7 @@ export function estimatesReducer(
         oldEstimates.splice(action.selectedIndex, 1);
         state = {
           ...state,
+        selectedId: null,
         estimateList: oldEstimates,
         loaded: true,
         };
@@ -79,7 +80,23 @@ export function estimatesReducer(
           loaded: true};
           break;
         }
-        
+        case EstimatesActionTypes.EditEstimate: {
+          const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
+          const estimate = state.estimateList[targetEstimateIndex];
+          const updatedEstimate = {
+          ...estimate,
+           ...action.payload
+           };     
+          const estimatelist = [...state.estimateList];   
+          estimatelist[targetEstimateIndex] = updatedEstimate;
+               
+          state  = {
+          ...state,
+          estimateList: estimatelist,
+          loaded: true
+          };
+          break;
+        }
     }
     return state;
   }

@@ -122,7 +122,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadTicksheet() {
-    console.log(this.activeAuditTrail);
+    //console.log(this.activeAuditTrail);
     // this.takeoffFacade.loadAll(drawing.id);
     // this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
     //   .subscribe(([isLoaded, allTakeoffData]) => {
@@ -174,6 +174,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onInitNewRow(event) {
     event.data.takeoffId = this.toolsService.newGuid();
     event.data.id = this.toolsService.newGuid();
+    event.data.quantity = 0;
     this.addRowInit = true;
   }
 
