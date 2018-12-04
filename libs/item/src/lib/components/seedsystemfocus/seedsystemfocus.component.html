@@ -1,5 +1,4 @@
-<form (submit)="onFormSubmitFocused($event)">
-         
+<form (submit)="onFormSubmitFocused($event)">      
     <div class="col" *ngIf="selectedSystemMaterial"  style="overflow-x: auto; height: 580px">
         <h5 class="mb-1">{{selectedSystemMaterial.systemName}}</h5>
         <div class="row" style="padding-right: 20px; padding-top: 20px">
@@ -28,8 +27,8 @@
             <div>
                 <dx-button id="btnAddMaterial" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
             </div>
-            <mep-fitting [focusedConfigureItem]="selectedConfigureItem" (fittingChanged)="onFittingChanged($event)">
-            </mep-fitting>
+            <mep-fitting [focusedConfigureItem]="selectedConfigureItem">
+                </mep-fitting>
             <div>
                 <dx-button id="btnAddFitting" text="+ Add Category" (onClick)="addFitting($event)"></dx-button>
             </div>

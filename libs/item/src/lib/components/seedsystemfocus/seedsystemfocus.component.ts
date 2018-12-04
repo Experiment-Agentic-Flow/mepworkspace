@@ -14,21 +14,18 @@ export class SeedsystemfocusComponent implements OnInit {
   @Input() selectedSystemMaterial: SystemMaterialView;
   @Input() selectedConfigureItem: ConfigureItemTenantView;
   @Input() onBeforeSavingSystemFocused: (systemName: string, id: string) => boolean;
- 
   @Output() saveSystemMaterial: EventEmitter<SystemCategory> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
 
-  fittingViewInstance: FittingView[] = new Array<FittingView>();
-  constructor(private restSystemService: RestSystemService) { 
-    
+
+  constructor(private restSystemService: RestSystemService) {
     this.validateCallBackSystemNotTakenFocusedSystem = this.validateCallBackSystemNotTakenFocusedSystem.bind(this);
+
   }
 
   ngOnInit() {
-    
   }
 
- 
   onFormSubmitFocused(e) {
     const systemLength = this.systems.length;//hack to bump the counter on systemid and sort cols
     this.selectedSystemMaterial.sort = systemLength;
@@ -37,22 +34,15 @@ export class SeedsystemfocusComponent implements OnInit {
     const configureItemTenant = this.selectedConfigureItem;
     configureItemTenant.systemMaterialId = this.selectedSystemMaterial.id;
     configureItemTenant.systemMaterialId = this.selectedConfigureItem.systemMaterialId;
-   
+
     const sysCat: SystemCategory = { systemmaterialview: null, configureitemview: null };
     sysCat.systemmaterialview = this.selectedSystemMaterial;
     sysCat.configureitemview = configureItemTenant;
     this.saveSystemMaterial.emit(sysCat);
-
   }
 
   addMaterial() {
     this.selectedSystemMaterial.materialJointView.push({ materialId: 0, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null, used: false });
-  }
-
-
-  onFittingChanged(e) {
-    e.event.stopPropagation();
-    this.fittingViewInstance.push({ id: null, fittingName: e });
   }
 
   onMaterialSelected(material: Material, i) {
@@ -61,36 +51,38 @@ export class SeedsystemfocusComponent implements OnInit {
     this.selectedSystemMaterial.materialJointView[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
   }
 
-
   onJointSelected(joint: Joint, i) {
     this.selectedSystemMaterial.materialJointView[i].jointId = joint.jointId;
     this.selectedSystemMaterial.materialJointView[i].jointName = joint.jointName;
   }
 
-
   onRemoveMaterialJointSelected(index) {
     this.selectedSystemMaterial.materialJointView.splice(index, 1);
   }
-
-
 
   onColorChange(color: string) {
     this.selectedSystemMaterial.systemColor = color;
   }
 
   onCancel(e, i) {
+    
+    //revert materialJointView
     e.event.stopPropagation();
     const savedSystemMaterials$ = this.restSystemService.getSystemMaterials();
     savedSystemMaterials$.subscribe(data => {
-     // const viewData = data.find(rec => rec.id === this.selectedSystemMaterialId);
-     const viewData = data.find(rec => rec.id ===  this.selectedConfigureItem.systemMaterialId);
+      const viewData = data.find(rec => rec.id === this.selectedConfigureItem.systemMaterialId);
       this.selectedSystemMaterial.materialJointView = viewData.materialJointView;
     });
 
+    //revert fittingView
+    const savedConfigureItem$ = this.restSystemService.getConfigureItemsTenant();
+    savedConfigureItem$.subscribe(data => {
+      const viewData = data.find(rec => rec.systemMaterialId === this.selectedConfigureItem.systemMaterialId);
+      this.selectedConfigureItem.fittingView = viewData.fittingView;
+    });
   }
 
   addFitting() {
-
     if (this.selectedConfigureItem === undefined) {
       const fitting: FittingView[] = [{ id: null, fittingName: null }];
 
@@ -109,7 +101,6 @@ export class SeedsystemfocusComponent implements OnInit {
 
       this.selectedConfigureItem.fittingView.push(fittingInstance);
     }
-
   }
 
   validateCallBackSystemNotTakenFocusedSystem(e) {
