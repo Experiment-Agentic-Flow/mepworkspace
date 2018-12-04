@@ -35,6 +35,6 @@
 </div>
 <div class="row">
     <div class="col-lg-12">
-        <mep-picklist-catalog [fitting]="catalogFitting"></mep-picklist-catalog>
+        <mep-picklist-catalog [fittings]="currentFittingView" (tabSelected)="onTabSelected($event)" ></mep-picklist-catalog>
     </div>
 </div>

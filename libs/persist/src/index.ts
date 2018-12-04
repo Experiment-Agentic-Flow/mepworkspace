@@ -51,4 +51,5 @@ export * from './lib/item/services/item.service';
 export * from './lib/item/models/folder-model';
 export * from './lib/item/models/scheduleFittings-model';
 export * from './lib/item/models/fittingDetail-model';
+export * from './lib/item/models/partsbin-model';
 

@@ -1,3 +1,5 @@
+import { FittingDetail, Fitting } from "@hcworkspace/persist";
+
 export interface ConfigureItemView {
     id: string;
     estimateid: string;
@@ -13,5 +15,10 @@ export interface FittingView {
     id: string;
     fittingName: string;
     //dev note: this interface will have an items collection/list attribute eventually
-    //export list<Items>  { get; set; }
+    parts: Part[];
+}
+
+export interface Part {
+    fittingMetaData: Fitting;
+    fittingDetail: FittingDetail;
 }
