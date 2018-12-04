@@ -30,6 +30,7 @@
           placeholder="Select Scale"
           [value]="activeDrawing?.scale?.id"
           fieldTemplate="field"
+          (onValueChanged)="onScaleChanged($event)"
         >
           <div *dxTemplate="let data of 'field'">
             <div class="custom-item">
@@ -48,7 +49,7 @@
         </dx-select-box>
       </div>
       <div class="col-4">
-        <button class="btn btn-default btn-block" (click)="onScaleChanged(activeDrawing?.scale?.id)">
+        <button class="btn btn-default btn-block" (click)="setScale()">
           Set Scale
         </button>
       </div>
@@ -67,7 +68,6 @@
           valueExpr="id"
           [value]="knownLength.uom"
           >
-
           </dx-select-box>
         </div>
     </div>

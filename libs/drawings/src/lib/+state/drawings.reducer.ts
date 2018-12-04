@@ -25,6 +25,7 @@ export interface DrawingsState {
   list: Drawing[]; // list of Drawings; analogous to a sql normalized table
   scales: Scale[];
   selectedId?: string; // which Drawings record has been selected
+  selectedDrawingScaleId?: string; // selected drawing scale
   loaded: boolean; // has the Drawings list been loaded
   scalesLoaded: boolean;
   error?: any; // last none error (if any)
@@ -33,6 +34,8 @@ export interface DrawingsState {
 export const initialState: DrawingsState = {
   list: [],
   scales: [],
+  // selectedId: null,
+  // selectedDrawingScaleId: null,
   loaded: false,
   scalesLoaded: false
 };
@@ -97,6 +100,13 @@ export function drawingsReducer(
         ...state,
         scales: action.payload,
         scalesLoaded: true
+      };
+      break;
+    }
+    case DrawingsActionTypes.SelectDrawingScale: {
+      state = {
+        ...state,
+        selectedDrawingScaleId: action.scaleId
       };
       break;
     }

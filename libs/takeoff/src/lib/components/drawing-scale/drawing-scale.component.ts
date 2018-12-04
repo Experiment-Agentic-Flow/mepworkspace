@@ -4,7 +4,8 @@ import {
   Input,
   Output,
   EventEmitter,
-  ViewChild
+  ViewChild,
+  OnDestroy
 } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { Observable } from 'rxjs';
@@ -15,7 +16,7 @@ import { Scale } from '@hcworkspace/drawings';
   templateUrl: './drawing-scale.component.html',
   styleUrls: ['./drawing-scale.component.css']
 })
-export class DrawingScaleComponent implements OnInit {
+export class DrawingScaleComponent implements OnInit, OnDestroy {
   @Input() activeDrawing: any;
   //@Input() scales: any;
   scales$: Observable<Scale[]>;
@@ -24,6 +25,8 @@ export class DrawingScaleComponent implements OnInit {
 
   customScale: false;
   unitOfMeasure: any;
+  scaleSub: any;
+  activeScale: Scale;
 
   knownLength= {
     length: 0,
@@ -34,13 +37,22 @@ export class DrawingScaleComponent implements OnInit {
       isMetric: false
     }
   };
-  @ViewChild('scaleSelectBox') scaleSelectBox;
+
+
   constructor(private drawingsFacade: DrawingsFacade) {
     this.scales$ = drawingsFacade.allDrawingScales$;
   }
 
   ngOnInit() {
     this.drawingsFacade.loadAllScales();
+
+    this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(
+      selectedScale => {
+        if(selectedScale){
+         this.activeScale = selectedScale;
+       }
+     }
+    );
 
     this.unitOfMeasure = [
       {
@@ -106,14 +118,19 @@ export class DrawingScaleComponent implements OnInit {
     }
   }
 
-  onScaleChanged() {
+
+  onScaleChanged(event) {
     // someoneDo add undo/redo to style change
     // let previousValue = event.previousValue;
     // let newValue = event.value;
-    this.setScaleById(this.scaleSelectBox.value);
+    // this.setScaleById(this.scaleSelectBox.value);
+    this.drawingsFacade.selectDrawingScale(event.value);
   }
 
-  setScaleById(scaleId) {
+  setScale() {
+    if(this.activeScale){
+      this.scaleChangedEvent.emit(this.activeScale);
+    }
     // for (const scale of this.scales$) {
     //   if (scale.id === scaleId) {
     //     this.scaleChangedEvent.emit(scale);
@@ -124,5 +141,9 @@ export class DrawingScaleComponent implements OnInit {
   calibrateScale() {
     if (this.knownLength.length > 0)
       this.calibrateScaleEvent.emit(this.knownLength);
+  }
+
+  ngOnDestroy() {
+    this.scaleSub.unsubscribe();
   }
 }

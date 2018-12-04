@@ -19,7 +19,8 @@ export enum DrawingsActionTypes {
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
   DrawingScalesLoaded = '[Drawing Scales] Scales Loaded',
-  DrawingScalesLoadError = '[Drawing Scales] Scales Load Error'
+  DrawingScalesLoadError = '[Drawing Scales] Scales Load Error',
+  SelectDrawingScale = '[Drawing Scales] Select Drawing Scale'
 }
 
 export class LoadDrawings implements Action {
@@ -94,10 +95,16 @@ export class DrawingScalesLoadError implements Action {
   constructor(public payload: any) {}
 }
 
+export class SelectDrawingScale implements Action {
+  readonly type = DrawingsActionTypes.SelectDrawingScale;
+  constructor(public scaleId: string) {}
+}
+
 
 export type DrawingsAction = LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | SelectDrawing | ClearSelectedDrawing
-  | EditDrawingName | EditDrawingNameError | EditDrawingScale| EditDrawingScaleError | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError;
+  | EditDrawingName | EditDrawingNameError | EditDrawingScale| EditDrawingScaleError
+  | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -113,5 +120,6 @@ export const fromDrawingsActions = {
   EditDrawingScaleError,
   LoadDrawingScales,
   DrawingScalesLoaded,
-  DrawingScalesLoadError
+  DrawingScalesLoadError,
+  SelectDrawingScale
 };
