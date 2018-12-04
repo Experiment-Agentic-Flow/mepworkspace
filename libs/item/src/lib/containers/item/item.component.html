@@ -3,6 +3,7 @@
         <div class="col-lg-6">
             <mep-seedsystems [systems]="systems" (saveSystemMaterial)="onSaveSystemMaterial($event)"
                 [onBeforeSavingSystem]="isValid" [configureItemsTenant]="configureItemsTenant" (deleteSystem)="onDeleteSystem($event)"
+                (systemSelected)="onSystemSelected($event)"
                 (focusedConfigureItemOut)="onConfigureItemTenantSelected($event)" (focusedSystemMaterialOut)="onSystemMaterialSelected($event)">
             </mep-seedsystems>
         </div>
