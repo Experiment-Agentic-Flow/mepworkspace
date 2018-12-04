@@ -1,25 +1,22 @@
-import { takeWhile } from 'rxjs/operators';
-import { FittingDetail, PartsBin } from '@hcworkspace/persist';
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
-import { Observable } from 'rxjs';
+import { FittingView } from '@hcworkspace/persist';
+import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-picklist-catalog',
   templateUrl: './picklist-catalog.component.html',
   styleUrls: ['./picklist-catalog.component.scss']
 })
-export class PicklistCatalogComponent implements OnInit, OnDestroy {
+export class PicklistCatalogComponent implements OnInit {
 
-  @Input() partsBins: PartsBin[];
-  alive = true;
-  selectedFitting: FittingDetail;
+  @Input() fittings: FittingView[];
+  @Output() tabSelected: EventEmitter<number> = new EventEmitter();
 
   constructor() {  }
 
   ngOnInit() {
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  titleClicked(e) {
+    this.tabSelected.emit(e.itemIndex);
   }
 }
