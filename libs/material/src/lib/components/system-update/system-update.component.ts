@@ -108,7 +108,7 @@ export class SystemUpdateComponent implements OnInit {
       if (dialogResult) {
         this.deleteSystem.emit(this.configuredSystem.id);
       }
-    })
+    });
   }
 
   validateCallBackSystemNotTaken(e) {
