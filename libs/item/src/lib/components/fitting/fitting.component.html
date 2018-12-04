@@ -12,9 +12,9 @@
                     <dx-text-box valueExpr='fittingName' [value]="item.fittingName" (valueChange)="fittingNameChanged($event, i)">
                         <dx-validator>
                             <dxi-validation-rule type="required" message="Fitting is required"></dxi-validation-rule>
-                            <!-- <dxi-validation-rule type="custom" [validationCallback]="validateCallBackFittingNotTaken"
-                    message="This Material Category is in use.  Enter a unique Material Category.">
-                </dxi-validation-rule> -->
+                            <dxi-validation-rule type="custom" [validationCallback]="validateCallBackFittingNotTaken"
+                             message="This Material Category is in use.  Enter a unique Material Category.">
+                </dxi-validation-rule>
                         </dx-validator>
                     </dx-text-box>
                 </div>

@@ -15,8 +15,8 @@ import { SystemCategory } from '../../models/systemcategory.model';
   styleUrls: ['./item.component.scss']
 })
 export class ItemComponent implements OnInit, OnDestroy {
-  @Output() configureItemTenantSelected:  EventEmitter<ConfigureItemTenantView> = new EventEmitter();
-  @Output() sytemMaterialSelected:  EventEmitter<SystemMaterialView> = new EventEmitter();
+  @Output() configureItemTenantSelected: EventEmitter<ConfigureItemTenantView> = new EventEmitter();
+  @Output() sytemMaterialSelected: EventEmitter<SystemMaterialView> = new EventEmitter();
   alive: boolean;
   catalog$ = this.itemService.getNextGenCatalog();
 
@@ -86,7 +86,6 @@ export class ItemComponent implements OnInit, OnDestroy {
     });
   }
 
-
   loadMaterials() {
     this.restSystemService.getMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initMaterials(data);
@@ -111,7 +110,6 @@ export class ItemComponent implements OnInit, OnDestroy {
     this.selectedConfigureItem = configureItemTenantView;
   }
 
-
   onSaveSystemMaterial(systemCategory: SystemCategory) {
     this.restSystemService.addSystemMaterial(systemCategory.systemmaterialview).pipe(takeWhile(() => this.alive)).subscribe(
       (data: SystemMaterialView) => {
@@ -123,7 +121,6 @@ export class ItemComponent implements OnInit, OnDestroy {
         this.toastService.error("Error Creating Stystem");
       }
     );
-
 
     if (systemCategory.configureitemview !== null) {
       this.restSystemService.addConfigureItemTenant(systemCategory.configureitemview).pipe(takeWhile(() => this.alive)).subscribe(
@@ -184,8 +181,6 @@ export class ItemComponent implements OnInit, OnDestroy {
     }
     return true;
   }
-
-
   onDeleteSystem(id: string) {
 
     //for the non-ron persona, we have to delete from 
