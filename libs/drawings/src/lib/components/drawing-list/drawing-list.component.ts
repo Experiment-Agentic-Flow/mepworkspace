@@ -1,7 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Drawing } from '../../+state/drawings.reducer';
 import { DrawingListModel } from './drawing-list.model';
-import { NameEditedEvent } from '../drawing-list-item/drawing-list-item.component';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -13,9 +12,6 @@ export class DrawingListComponent {
   currentDrawing: DrawingListModel;
   hasImageLoaded = false;
   console = console;
-
-  @Output()
-  nameEdited = new EventEmitter<NameEditedEvent>();
 
   @Input() 
   set drawings(drawings: Drawing[]) {
