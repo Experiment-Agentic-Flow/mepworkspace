@@ -1,0 +1,44 @@
+<form (submit)="onFormSubmitFocused($event)">
+    <div class="col" *ngIf="selectedSystemMaterial !== undefined">
+        <h5 class="mb-1">{{selectedSystemMaterial.systemName}}</h5>
+        <div class="row">
+            <div class="col-1" style="padding: 5px">
+                <mep-colorselector [systemColor]="selectedSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+            </div>
+            <div class="col-6">
+                <dx-text-box [(value)]="selectedSystemMaterial.systemName">
+                    <dx-validator>
+                        <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+                        <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTakenFocusedSystem"
+                            message="This System is in use.  Enter a unique System.">
+                        </dxi-validation-rule>
+                    </dx-validator>
+                </dx-text-box>
+            </div>
+        </div>
+
+        <div style="padding-top: 20px" *ngFor="let item of selectedSystemMaterial.materialJointView let i = index">
+            <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId [jointsList]="joint"
+                [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
+                [used]=item.used (removeMaterialJointSelected)="onRemoveMaterialJointSelected()">
+            </mep-completesystemmaterial>
+        </div>
+        <div style="padding-top: 10px">
+            <div>
+                <dx-button id="btnAddMaterial" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
+            </div>
+            <mep-fitting [focusedConfigureItem]="selectedConfigureItem" (fittingChanged)="onFittingChanged($event)">
+            </mep-fitting>
+            <div>
+                <dx-button id="btnAddFitting" text="+ Add Category" (onClick)="addFitting($event)"></dx-button>
+            </div>
+            <div style="text-align: right; padding-top: 20px">
+                <span style="padding-right: 10px">
+                    <dx-button text="Cancel" (onClick)="onCancel($event)"></dx-button>
+                </span>
+                <dx-button type="default" text="Save" [useSubmitBehavior]="true"></dx-button>
+            </div>
+            <dx-validation-summary id="summary"></dx-validation-summary>
+        </div>
+    </div>
+</form>
