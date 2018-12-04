@@ -3,7 +3,7 @@ import { EstimatesFacade } from '@hcworkspace/persist';
 import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
 import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { SystemCategory } from '../../models/systemcategory.model';
@@ -15,7 +15,8 @@ import { SystemCategory } from '../../models/systemcategory.model';
   styleUrls: ['./item.component.scss']
 })
 export class ItemComponent implements OnInit, OnDestroy {
-
+  @Output() configureItemTenantSelected:  EventEmitter<ConfigureItemTenantView> = new EventEmitter();
+  @Output() sytemMaterialSelected:  EventEmitter<SystemMaterialView> = new EventEmitter();
   alive: boolean;
   catalog$ = this.itemService.getNextGenCatalog();
 
@@ -33,6 +34,10 @@ export class ItemComponent implements OnInit, OnDestroy {
   fitting: FittingView[];
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
+  selectedSystemMaterial: SystemMaterialView;
+  selectedConfigureItem: ConfigureItemTenantView;
+  defaultSelected: SystemMaterialView;
+ 
   constructor(private toastService: ToastService,
     private itemService: ItemService,
     private restSystemService: RestSystemService,
@@ -48,8 +53,10 @@ export class ItemComponent implements OnInit, OnDestroy {
       }
     });
 
+    //TODO: these calls need to consider what role the end user is and use use the itemserivce.context lookup
+    //enumerator to fetch the data
     this.loadSystemMaterials();
-    //theRon role would be absent of estimate
+    // theRon role would be absent of estimate
     // this.selectedEstimateId !== null ? this.loadConfigureItemsForEstimate(this.selectedEstimateId) : this.loadConfigureItemsForTenant()
     this.loadConfigureItemsForTenant();
 
@@ -94,16 +101,18 @@ export class ItemComponent implements OnInit, OnDestroy {
     });
   }
 
+  //devnote: to chain along to mep-seedsystemfocus
+  onSystemMaterialSelected(systemMaterial: SystemMaterialView ){
+   this.selectedSystemMaterial = systemMaterial;
+  }
+
+  //devnote: to chain along to mep-seedsystemfocus
+  onConfigureItemTenantSelected(configureItemTenantView: ConfigureItemTenantView){
+    this.selectedConfigureItem = configureItemTenantView;
+  }
+
+
   onSaveSystemMaterial(systemCategory: SystemCategory) {
-    // const systemMaterialView: SystemMaterialView = {
-    //   id: systemCategory.systemmaterialview.id,
-    //   systemId: systemCategory.systemmaterialview.systemId,
-    //   systemName: systemCategory.systemmaterialview.systemName,
-    //   systemColor: systemCategory.systemmaterialview.systemColor,
-    //   materialJointView: systemCategory.systemmaterialview.materialJointView,
-    //   sort: systemCategory.systemmaterialview.sort
-    // }
-    //const systemMaterialView: SystemMaterialView = systemCategory.systemmaterialview;
     this.restSystemService.addSystemMaterial(systemCategory.systemmaterialview).pipe(takeWhile(() => this.alive)).subscribe(
       (data: SystemMaterialView) => {
         this.systems.push(data);
@@ -174,6 +183,22 @@ export class ItemComponent implements OnInit, OnDestroy {
       return false;
     }
     return true;
+  }
+
+
+  onDeleteSystem(id: string) {
+
+    //for the non-ron persona, we have to delete from 
+    //mongo and reduce on it in data persistence
+    //this.configureFacade.deleteConfigure(id);
+    //actually, the non-ron pesona can't delete systems from
+    //the items tab per role is limited there
+
+    //for the ron persona, we have to delete from SystemMaterial
+    //and ConfigureItem (not for Estimate; only Tenanat?)
+
+    //but what if the system is in use in the estimator's Configure table
+     
   }
 
   ngOnDestroy() {
