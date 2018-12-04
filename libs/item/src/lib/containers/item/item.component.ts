@@ -1,4 +1,4 @@
-import { FittingView, ConfigureItemView, ConfigureItemTenantView } from '@hcworkspace/persist';
+import { FittingView, ConfigureItemView, ConfigureItemTenantView, Fitting, Part } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
@@ -18,11 +18,16 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   alive: boolean;
   catalog$ = this.itemService.getNextGenCatalog();
+  selectedSystemBins: ConfigureItemTenantView;
+  selectedTabIndex: number;
+  currentFittingView: FittingView[];
   partsBin: PartsBin[];
 
   scheduleFittings: Observable<ScheduleFittings>;
   fittingDetail: Observable<FittingDetail>;
-  selectedFitting: FittingDetail;
+  selectedFitting: Fitting;
+  selectedFittingDetail: FittingDetail;
+
   catalogFitting: Observable<FittingDetail> = this.itemService.onFittingAddedToCatalog;
 
   fittings: FittingView[];
@@ -34,6 +39,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   fitting: FittingView[];
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
+
   constructor(private toastService: ToastService,
     private itemService: ItemService,
     private restSystemService: RestSystemService,
@@ -150,8 +156,9 @@ export class ItemComponent implements OnInit, OnDestroy {
     )
   }
 
-  onFittingSelected(fittingEntryId) {
-    this.itemService.fittingSelected(fittingEntryId);
+  onFittingSelected(fitting: Fitting) {
+    this.selectedFitting = fitting;
+    this.itemService.fittingSelected(fitting.fittingEntryId);
   }
 
   initFittingDetail() {
@@ -164,12 +171,21 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   initCatalog() {
     this.fittingDetail.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
-      this.selectedFitting = fitting;
+      this.selectedFittingDetail = fitting;
     })
   }
 
   onAddItemToCatalog() {
-    this.itemService.fittingAdded(this.selectedFitting);
+    const target = this.currentFittingView[this.selectedTabIndex];
+    if (!target.parts) {
+      target.parts = new Array<Part>();
+    }
+    const targetPart : Part = {
+      fittingMetaData: this.selectedFitting,
+      fittingDetail: this.selectedFittingDetail
+    }
+    target.parts.push(targetPart);
+    // this.itemService.fittingAdded(this.selectedFittingDetail);
   }
 
   isValid = (systemName: string, id: string) => {
@@ -182,6 +198,18 @@ export class ItemComponent implements OnInit, OnDestroy {
       return false;
     }
     return true;
+  }
+
+  onSystemSelected(systemId: string) {
+    const target = this.configureItemsTenant.find( x => x.systemMaterialId === systemId);
+    if (target !== undefined) {
+      this.currentFittingView = target.fittingView;
+    }
+    this.selectedTabIndex = 0;
+  }
+
+  onTabSelected(e) {
+    this.selectedTabIndex = e;
   }
 
   ngOnDestroy() {

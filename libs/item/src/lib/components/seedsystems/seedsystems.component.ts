@@ -17,6 +17,8 @@ export class SeedsystemsComponent implements OnInit {
   @Input() joint: Joint[];
   @Output() saveSystemMaterial: EventEmitter<SystemCategory> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
+  @Output() systemSelected: EventEmitter<string> = new EventEmitter();
+
   showDetail = false;
   newSystemMaterial: SystemMaterialView = {
     id: null,
@@ -110,7 +112,7 @@ export class SeedsystemsComponent implements OnInit {
 
       if (this.focusedConfigureItem === undefined) {
 
-        const fitting: FittingView[] = [{ id: null, fittingName: null }];
+        const fitting: FittingView[] = [{ id: null, fittingName: null, parts: null }];
         const dummyConfigureItem = new Array<ConfigureItemTenantView>({
           id: null,
           systemMaterialId: null,
@@ -122,6 +124,7 @@ export class SeedsystemsComponent implements OnInit {
         this.focusedConfigureItem = dummyConfigureItem[0];
       }
     }
+    this.systemSelected.emit(id);
   }
 
   addMaterial() {
@@ -131,7 +134,7 @@ export class SeedsystemsComponent implements OnInit {
 
   onFittingChanged(e) {
     e.event.stopPropagation();
-    this.fittingViewInstance.push({ id: null, fittingName: e });
+    this.fittingViewInstance.push({ id: null, fittingName: e, parts: null });
   }
 
   onMaterialSelected(material: Material, i) {
@@ -170,7 +173,7 @@ export class SeedsystemsComponent implements OnInit {
     //this.focusedSystemMaterial.fittingView.push({ id: null, fittingId: null, fittingName: null});
 
     if (this.focusedConfigureItem === undefined) {
-      const fitting: FittingView[] = [{ id: null, fittingName: null }];
+      const fitting: FittingView[] = [{ id: null, fittingName: null, parts: null }];
 
       const dummyConfigureItem = new Array<ConfigureItemTenantView>({
         id: null,
@@ -183,7 +186,7 @@ export class SeedsystemsComponent implements OnInit {
       this.focusedConfigureItem = dummyConfigureItem[0];
     }
     else {
-      const fittingInstance: FittingView = { id: null, fittingName: null };
+      const fittingInstance: FittingView = { id: null, fittingName: null, parts: null };
 
       this.focusedConfigureItem.fittingView.push(fittingInstance);
     }

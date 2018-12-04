@@ -1,10 +1,13 @@
-<dx-tab-panel [dataSource]="partsBins">
+<dx-tab-panel [dataSource]="fittings" (onTitleClick)="titleClicked($event)">
   <div *dxTemplate="let category of 'title'">
-    <span>{{category.binName}}</span>
+    <span>{{category.fittingName}}</span>
   </div>
   <div *dxTemplate="let component of 'item'">
     <dx-tile-view [items]="component.parts">
       <div *dxTemplate="let data of 'item'">
+        <div style="text-align: center">
+          <img [src]="data.fittingMetaData.imageBase64" class="img-thumbnail" width="50" height="50">
+        </div>
         <div style="text-align: center">
           {{data.fittingMetaData.fittingEntryId}}
         </div>
