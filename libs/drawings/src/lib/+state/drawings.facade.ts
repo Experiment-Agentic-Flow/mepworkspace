@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
-import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, EditDrawingScale } from './drawings.actions';
 import { filter, take, switchMap, map } from 'rxjs/operators';
 import { EstimatesState, estimatesQuery } from '@hcworkspace/persist';
 
@@ -12,6 +12,8 @@ export class DrawingsFacade {
   selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings);
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
   allDrawingScales$ = this.store.select(drawingsQuery.getAllScales);
+  selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
+  selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
 
   allDrawings$ = this.store.select(estimatesQuery.getSelectedEstimates).pipe(
     switchMap(estimate => this.store.select(drawingsQuery.getAllDrawings).pipe(
@@ -47,11 +49,15 @@ export class DrawingsFacade {
   }
 
   editDrawingScale(drawingId: string, newScale: any, oldScale: any) {
-    this.store.dispatch(new this.editDrawingScale(drawingId, newScale, oldScale));
+    this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScale));
   }
 
   loadAllScales() {
     this.store.dispatch(new LoadDrawingScales());
+  }
+
+  selectDrawingScale(scaleId: string) {
+    this.store.dispatch(new SelectDrawingScale(scaleId));
   }
 
 }
