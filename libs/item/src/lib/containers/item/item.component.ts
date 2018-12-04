@@ -1,10 +1,10 @@
-import { FittingView, ConfigureItemView, ConfigureItemTenantView } from '@hcworkspace/persist';
+import { FittingView, ConfigureItemView, ConfigureItemTenantView, Fitting, Part } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
 import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
-import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail } from '@hcworkspace/persist';
+import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail, PartsBin } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { SystemCategory } from '../../models/systemcategory.model';
 
@@ -19,10 +19,16 @@ export class ItemComponent implements OnInit, OnDestroy {
   @Output() sytemMaterialSelected: EventEmitter<SystemMaterialView> = new EventEmitter();
   alive: boolean;
   catalog$ = this.itemService.getNextGenCatalog();
+  selectedSystemBins: ConfigureItemTenantView;
+  selectedTabIndex: number;
+  currentFittingView: FittingView[];
+  partsBin: PartsBin[];
 
   scheduleFittings: Observable<ScheduleFittings>;
   fittingDetail: Observable<FittingDetail>;
-  selectedFitting: FittingDetail;
+  selectedFitting: Fitting;
+  selectedFittingDetail: FittingDetail;
+
   catalogFitting: Observable<FittingDetail> = this.itemService.onFittingAddedToCatalog;
 
   fittings: FittingView[];
@@ -44,6 +50,13 @@ export class ItemComponent implements OnInit, OnDestroy {
     private estimateFacade: EstimatesFacade) {
     this.systems = new Array<SystemMaterialView>();
     this.alive = true;
+      this.partsBin = new Array<PartsBin>();
+      const bin : PartsBin = {
+        id: 'a',
+        binName: 'stuff',
+        parts: null
+      }
+      this.partsBin.push(bin);
   }
 
   ngOnInit() {
@@ -148,8 +161,9 @@ export class ItemComponent implements OnInit, OnDestroy {
     )
   }
 
-  onFittingSelected(fittingEntryId) {
-    this.itemService.fittingSelected(fittingEntryId);
+  onFittingSelected(fitting: Fitting) {
+    this.selectedFitting = fitting;
+    this.itemService.fittingSelected(fitting.fittingEntryId);
   }
 
   initFittingDetail() {
@@ -162,12 +176,21 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   initCatalog() {
     this.fittingDetail.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
-      this.selectedFitting = fitting;
+      this.selectedFittingDetail = fitting;
     })
   }
 
   onAddItemToCatalog() {
-    this.itemService.fittingAdded(this.selectedFitting);
+    const target = this.currentFittingView[this.selectedTabIndex];
+    if (!target.parts) {
+      target.parts = new Array<Part>();
+    }
+    const targetPart : Part = {
+      fittingMetaData: this.selectedFitting,
+      fittingDetail: this.selectedFittingDetail
+    }
+    target.parts.push(targetPart);
+    // this.itemService.fittingAdded(this.selectedFittingDetail);
   }
 
   isValid = (systemName: string, id: string) => {
@@ -194,6 +217,18 @@ export class ItemComponent implements OnInit, OnDestroy {
 
     //but what if the system is in use in the estimator's Configure table
      
+  }
+
+  onSystemSelected(systemId: string) {
+    const target = this.configureItemsTenant.find( x => x.systemMaterialId === systemId);
+    if (target !== undefined) {
+      this.currentFittingView = target.fittingView;
+    }
+    this.selectedTabIndex = 0;
+  }
+
+  onTabSelected(e) {
+    this.selectedTabIndex = e;
   }
 
   ngOnDestroy() {

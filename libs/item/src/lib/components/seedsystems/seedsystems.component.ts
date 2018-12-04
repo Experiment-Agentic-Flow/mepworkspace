@@ -20,6 +20,7 @@ export class SeedsystemsComponent implements OnInit, AfterViewChecked {
   @Output() focusedConfigureItemOut:  EventEmitter<ConfigureItemTenantView> = new EventEmitter();
   @Output() focusedSystemMaterialOut:  EventEmitter<SystemMaterialView> = new EventEmitter();
   
+  @Output() systemSelected: EventEmitter<string> = new EventEmitter();
   showDetail = false;
   newSystemMaterial: SystemMaterialView = {
     id: null,
@@ -103,7 +104,7 @@ export class SeedsystemsComponent implements OnInit, AfterViewChecked {
 
       if (!this.focusedConfigureItem) {
 
-        const fitting: FittingView[] = [{ id: null, fittingName: null }];
+        const fitting: FittingView[] = [{ id: null, fittingName: null, parts: null }];
         const dummyConfigureItem = new Array<ConfigureItemTenantView>({
           id: null,
           systemMaterialId: null,
@@ -116,6 +117,7 @@ export class SeedsystemsComponent implements OnInit, AfterViewChecked {
         this.focusedConfigureItemOut.emit(this.focusedConfigureItem);
       }
     }
+    this.systemSelected.emit(id);
   }
 
   removeSystemMaterial() {

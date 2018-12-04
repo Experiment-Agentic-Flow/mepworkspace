@@ -17,7 +17,6 @@ export class ItemsCatalogComponent implements OnInit {
   ngOnInit() {  }
 
   itemSelected(e) {
-    const fitting: Fitting = e.itemData;
-    this.fittingSelected.emit(fitting.fittingEntryId);
+    this.fittingSelected.emit(e.itemData);
   }
 }
