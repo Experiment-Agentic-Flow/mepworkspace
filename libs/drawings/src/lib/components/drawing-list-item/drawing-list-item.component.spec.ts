@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DrawingListItemComponent, NameEditedEvent } from './drawing-list-item.component';
+import { DrawingListItemComponent } from './drawing-list-item.component';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
 import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -44,14 +44,14 @@ describe('DrawingListItemComponent', () => {
   });
 
   describe("template edit functionality", () => {
-    it('should display drawing name in span if not editing', () => {
+    it('should display the drawing name in a span when not in edit mode', () => {
       component.drawing = <DrawingListModel>{ isEditing: false, index: 1, name: 'drawing name' };
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector("[data-test='drawing-name']").innerHTML.trim()).toBe('drawing name');
     });
 
-    it('should display drawing name in edit box if editing', async () => {
+    it('should display drawing name in an edit box when in edit mode', async () => {
       component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
       fixture.detectChanges();
 
@@ -65,15 +65,6 @@ describe('DrawingListItemComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector("[data-test='drawing-begin-edit-button']")).not.toBeNull();
-      expect(fixture.nativeElement.querySelector("[data-test='drawing-delete-button']")).not.toBeNull();
-    });
-
-    it('should display ok, cancel and delete buttons when in edit mode', () => {
-      component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector("[data-test='drawing-accept-edit-button']")).not.toBeNull();
-      expect(fixture.nativeElement.querySelector("[data-test='drawing-cancel-edit-button']")).not.toBeNull();
       expect(fixture.nativeElement.querySelector("[data-test='drawing-delete-button']")).not.toBeNull();
     });
 
@@ -188,6 +179,20 @@ describe('DrawingListItemComponent', () => {
       
       component.beginEdit();
       component.drawing.name = 'drawing name';
+
+      component.acceptEdit();
+
+      expect(editDrawingSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT emit a nameEdit event if name changes are only white space', () => {
+      const facadeStub = TestBed.get(DrawingsFacade)
+      const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+
+      component.drawing = <DrawingListModel>{ id: 'drawing-1', name: 'drawing name' };
+      
+      component.beginEdit();
+      component.drawing.name = 'drawing name    ';
 
       component.acceptEdit();
 
