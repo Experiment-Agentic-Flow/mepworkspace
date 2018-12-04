@@ -79,7 +79,8 @@ export function drawingsReducer(
 
 function setDrawingName(drawings: Drawing[], drawingId: string, name: string)  {
   const i = drawings.findIndex(d => d.id === drawingId);
-  const newDrawing = { ...drawings[i], name };
+  const newDrawing = { ...drawings[i], name: name };
+
   drawings[i] = newDrawing;
 
   return [ ...drawings ];

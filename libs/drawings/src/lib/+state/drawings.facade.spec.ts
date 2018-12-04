@@ -1,11 +1,6 @@
 import { DrawingsFacade } from './drawings.facade';
 import { LoadDrawings, ConvertDrawing, EditDrawingName } from './drawings.actions';
-import {
-  DrawingsState,
-  Drawing,
-  initialState,
-  drawingsReducer
-} from './drawings.reducer';
+import { Drawing } from './drawings.reducer';
 import { of, interval, empty } from 'rxjs';
 import { mapTo } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
@@ -127,9 +122,9 @@ describe('DrawingsFacade', () => {
   });
 
   describe('editDrawingName', () => {
-    it('should dispatch a EditDrawingName action', () => {
+    it('should dispatch an EditDrawingName action', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub)
+      const subject = new DrawingsFacade(storeStub);
     
       subject.editDrawingName('drawing-id', 'new name', 'old name');
     

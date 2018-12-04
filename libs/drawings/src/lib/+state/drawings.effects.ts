@@ -3,6 +3,9 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
+import { map, concatMap, skip, catchError } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { ToastService } from '@hcworkspace/toast';
 import {
   LoadDrawings,
   DrawingsLoaded,
@@ -13,10 +16,7 @@ import {
   EditDrawingName,
   EditDrawingNameError
 } from './drawings.actions';
-import { map, mapTo, concatMap, skip, catchError, filter, tap } from 'rxjs/operators';
-import { empty, of } from 'rxjs';
-import { Action } from '@ngrx/store';
-import { ToastService } from '@hcworkspace/toast';
+
 
 @Injectable()
 export class DrawingsEffects {
@@ -50,12 +50,12 @@ export class DrawingsEffects {
     ofType(DrawingsActionTypes.EditDrawingName),
     concatMap((action: EditDrawingName) => {
       return this.drawingService.updateDrawingName(action.drawingId, action.newName).pipe(
-        skip(1),
+        skip(1), // ignore the OK response but still return an error observable if neccessary.
         catchError(err => {
-          this.toastService.error('Failed to save drawing name change.')
+          this.toastService.error('Failed to update the drawing name to ' + action.newName);
           return of(new EditDrawingNameError(action.drawingId, action.oldName));
         }),
-      )
+      );
     })
   );
 
