@@ -1,9 +1,9 @@
 import { AuthActionTypes } from '../actions/actions';
 import { Injectable } from "@angular/core";
 import { Effect, Actions } from "@ngrx/effects";
-import { AuthActions } from "../actions";
 import { map, switchMap, mergeMap } from "rxjs/operators";
 import { CredentialService } from '../../../authenticate/services/credential.service';
+import * as AuthActions from '../actions/actions';
 
 @Injectable()
 export class AuthEffects {

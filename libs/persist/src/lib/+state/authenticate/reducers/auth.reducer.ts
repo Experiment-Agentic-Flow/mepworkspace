@@ -1,5 +1,5 @@
-import { AuthActions } from "../actions";
 import { SessionToken } from "@hcworkspace/persist";
+import * as AuthActions from '../actions/actions';
 
 export interface AuthState {
     token: SessionToken | null;
