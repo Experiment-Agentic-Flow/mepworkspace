@@ -3,8 +3,9 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SettingsService } from './services/settings.service';
 import { DrawingService } from './services/drawings.service';
 import notify from 'devextreme/ui/notify';
-import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, AUDIT_DATA_TYPE, TakeoffService, TakeoffFacade, TakeoffDataModel, TakeoffViewModel, CanvasObject, AuditTrailRecord } from '@hcworkspace/persist';
+import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, AUDIT_DATA_TYPE, TakeoffService, TakeoffFacade, TakeoffDataModel, TakeoffViewModel, CanvasObject, AuditTrailRecord, EstimatesFacade } from '@hcworkspace/persist';
 import { isUndefined } from 'util';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-takeoff',
@@ -23,6 +24,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
   drawings = null;
   activeDrawing = null;
+  activeEstimate = null;
   saved = '';
   selectedObject = null;
   contextInfo = null;
@@ -69,29 +71,68 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   notificationPanelPosition = {
     position: 'absolute',
-    top: '40px',
+    top: '55px',
     left: '40%',
     width: '450px'
   };
 
   tools: Array<CanvasCommand>;
 
+  drawingSub: any;
+  takeoffSub: any;
+  takeoffSubTest: any;
+
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
-    private drawingService: DrawingService
-  ) {}
+    private drawingsFacade: DrawingsFacade,
+    private estimatesFacade: EstimatesFacade) {}
 
   ngOnInit() {
     // All data is MOCKS for now, these will integrate with the state service in the library and call the correct services to get the data they need
     this.activeUserSettings = this.settingsService.getDefaultUserSettings(
       'UserId'
     );
-    this.drawings = this.drawingService.getMockDrawings();
+    //this.drawings = this.drawingService.getMockDrawings();
+    this.activeEstimate = this.estimatesFacade.selectedEstimates$
+    this.drawingSub = this.drawingsFacade.selectedDrawings$.subscribe(
+       selectedDrawing => {
+         if(selectedDrawing){
+          this.activeDrawing = selectedDrawing;
+          this.takeoffFacade.drawingSelected();
+          this.takeoffFacade.loadAll(selectedDrawing.id);
+          //this.loadTakeoffsForDrawing(selectedDrawing);
+          this.clearNotificationMessage();
+        }
+        else {
+          this.takeoffFacade.drawingSelected();
+          this.displayNotificationMessage('Select a drawing from the list to the left.');
+        }
+      }
+     );
 
+     this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
+     .subscribe(([isLoaded, allTakeoffData]) => {
+       if (isLoaded) {
+         this.activeAnnotations = null;
+         this.activeAuditTrail = null;
+         this.activeAnnotations = this.combineTakeoff(allTakeoffData);
+         this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
 
-    this.loadTakeoffsForDrawing(this.drawings[0]);
+       }
+     });
+
+     this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(()=> this.alive ))
+     .subscribe((allTakeoff) =>{
+       if(allTakeoff && allTakeoff.length >0){
+       // this.activeAnnotations = null;
+        this.activeAuditTrail = null;
+       // this.activeAnnotations = this.combineTakeoff(allTakeoff);
+        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+       }
+        //console.log(allTakeoff);
+     });
 
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
@@ -99,22 +140,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.systems = this.settingsService.getDefaultSystems();
     this.scales = this.settingsService.getDefaultDrawingScales();
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
-  }
-
-  private loadTakeoffsForDrawing(drawing: any) {
-    this.activeDrawing = drawing;
-    this.takeoffFacade.loadAll(drawing.id);
-    this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
-      .subscribe(([isLoaded, allTakeoffData]) => {
-        if (isLoaded) {
-          this.activeAnnotations = null;
-          this.activeAuditTrail = null;
-          console.log('loadTakeoffsForDrawing event');
-          this.activeAnnotations = this.combineTakeoff(allTakeoffData);
-          this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
-
-        }
-      });
   }
 
   combineTakeoff(allTakeoffData: TakeoffViewModel[]) {
@@ -179,6 +204,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       switch (event.action) {
         case 'save':
           this.takeoffFacade.saveTakeoff(this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects), event.data.groupCount);
+          // fix for broken link to ticksheet if initial takeoff
+          if(this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0 ){
+            this.takeoffFacade.drawingSelected();
+            this.takeoffFacade.loadAll(this.activeDrawing.id);
+          }
+          this.clearNotificationMessage();
           break;
         case 'delete':
           notify('Object deleted event.', 'info', 1000);
@@ -471,6 +502,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.drawingSub.unsubscribe();
+    this.takeoffSub.unsubscribe();
+    this.takeoffSubTest.unsubscribe();
     this.alive = false;
   }
 }

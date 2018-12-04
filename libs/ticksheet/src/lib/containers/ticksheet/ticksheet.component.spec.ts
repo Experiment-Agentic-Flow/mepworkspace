@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DetachedTicksheetComponent } from './detached-ticksheet.component';
+import { TicksheetComponent } from './ticksheet.component';
 
-describe('DetachedTicksheetComponent', () => {
-  let component: DetachedTicksheetComponent;
-  let fixture: ComponentFixture<DetachedTicksheetComponent>;
+describe('TicksheetComponent', () => {
+  let component: TicksheetComponent;
+  let fixture: ComponentFixture<TicksheetComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ DetachedTicksheetComponent ]
+      declarations: [ TicksheetComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(DetachedTicksheetComponent);
+    fixture = TestBed.createComponent(TicksheetComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

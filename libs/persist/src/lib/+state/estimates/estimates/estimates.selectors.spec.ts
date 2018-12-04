@@ -1,4 +1,4 @@
-import { Estimate, EstimatesState } from './estimates.reducer';
+import { Estimate } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 
 describe('Estimates Selectors', () => {

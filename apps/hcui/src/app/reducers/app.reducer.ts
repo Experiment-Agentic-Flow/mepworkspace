@@ -1,10 +1,19 @@
-import { ActionReducerMap, ActionReducer, MetaReducer } from "@ngrx/store";
+import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from "@ngrx/store";
 import * as fromRouter from '@ngrx/router-store';
-import { localStorageSync } from "ngrx-store-localstorage";
+import { localStorageSync, rehydrateApplicationState } from "ngrx-store-localstorage";
+
 
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
+
+// actions.ts
+const STORAGE = '@ngrx/store/storage';
+
+export class Storage implements Action {
+  readonly type = STORAGE;
+  constructor(readonly payload: string) {}
+}
 
 // tslint:disable-next-line:no-empty-interface
 export interface AppState {
@@ -22,10 +31,28 @@ export const reducers: ActionReducerMap<AppState> = {
 // https://github.com/btroncone/ngrx-store-localstorage
 // usage npm install ngrx-store-localstorage --save
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
-  return localStorageSync(
-     {keys: ['auth', 'estimates'],
-      rehydrate: true}
-    )(reducer);
+
+  return (state: State<AppState>, action: any) => {
+    const keys = ['auth', 'estimates', 'drawings', 'takeoff'];
+
+    if  (action.type === STORAGE && keys.includes(action.payload)) {
+      const rehydratedState = rehydrateApplicationState([action.payload], localStorage, k => k, true);
+      return { ...state, ...rehydratedState };
+    }
+
+    return localStorageSync({
+      keys,
+      rehydrate: true,
+    })(reducer)(state, action);
+  }
+
+
+  // return localStorageSync(
+  //    {keys: ['auth', 'estimates', 'drawings'],
+  //     rehydrate: true}
+  //   )(reducer);
+
+
 }
 
 // export const metaReducers: MetaReducer<AppState>[] = [localStorageSyncReducer];
