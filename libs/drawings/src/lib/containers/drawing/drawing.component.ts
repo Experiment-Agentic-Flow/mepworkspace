@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { DxButtonComponent } from 'devextreme-angular';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
@@ -8,7 +7,6 @@ import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../+state/drawings.reducer';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
-import { NameEditedEvent } from '../../components/drawing-list-item/drawing-list-item.component';
 
 @Component({
   selector: 'mep-drawing',
@@ -47,9 +45,5 @@ export class DrawingComponent implements OnInit {
 
   ngOnInit() {
     this.drawingsFacade.loadAll();
-  }
-
-  nameEdited(event: NameEditedEvent) {
-    this.drawingsFacade.editDrawingName(event.drawingId, event.newName, event.oldName)
   }
 }
