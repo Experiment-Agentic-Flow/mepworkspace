@@ -1,7 +1,6 @@
-
-import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { takeWhile, withLatestFrom, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -13,15 +12,5 @@ export class EstimatesComponent {
   
   estimatesExist$: Observable<boolean> = this.estimatesFacade.allEstimates$.pipe(map(estimates => estimates.length > 0));
 
-  constructor(private estimatesFacade: EstimatesFacade) {
-
-    // //so we don't overwrite
-    // this.estimatesFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimatesFacade.allEstimates$))
-    // .subscribe(([isLoaded, allEstimates]) => {
-    //   if (!isLoaded) {
-    //     this.estimatesFacade.loadAll();
-    //   }
-    // });
-  }
-
+  constructor(private estimatesFacade: EstimatesFacade) { }
 }

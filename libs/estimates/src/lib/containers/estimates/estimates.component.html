@@ -1,6 +1,6 @@
 <div class="row">
   <div class="col">
-    <mep-create *ngIf="(estimatesExist$ | async) === false"></mep-create>
+    <mep-create *ngIf="!(estimatesExist$ | async)"></mep-create>
     <mep-view *ngIf="estimatesExist$ | async"></mep-view>
   </div>
 </div>

@@ -80,7 +80,7 @@ describe('EstimatesComponent', () => {
     expect(createEstimateStub).toBeUndefined();
   });
 
-  it('should display the estimates list view when there existing estimates', () => {
+  it('should display the estimates list view when there are existing estimates', () => {
 
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id'}]));
 
