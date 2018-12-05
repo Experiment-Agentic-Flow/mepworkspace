@@ -1,4 +1,17 @@
-@import '../../../../../../apps/hcui/src/styles/colors.scss';
+
+::ng-deep .preview-popup { 
+    .dx-overlay-content {
+        min-height: 95vh;
+        padding: 5px; 
+    }
+    .dx-template-wrapper {
+        img {
+            width: auto; 
+            height:auto; 
+            max-height:100%;
+        }
+    }
+}
 
 ::ng-deep .image-container {
 	display: -webkit-flex;
@@ -6,46 +19,7 @@
  	align-items: center;
     justify-content: center;
 }
-::ng-deep .dx-template-wrapper img {
-    width: auto; 
-    height:auto; 
-    max-height:99%;
-}
-::ng-deep dx-load-indicator {
-    height:"80"; 
-    width:"80";
-}
 
-::ng-deep .dx-list-static-delete-button {
-    background-color: transparent;
-    border: none;
-    border-radius: 18px;
-    width: 36px;
-    height: 36px;
-
-    :hover {
-        background-color: #F4D1D3;
-        border-radius: 18px;
-
-        .dx-icon {
-            background-color: #BC0911;
-        }
-    }
-
-    .dx-icon::before {
-        content: none;
-    }
-
-    .dx-icon {
-        background-color: #363545;
-        mask: url(trash-icon.svg) no-repeat 50% 50%;
-    }
-}
-
-::ng-deep .dx-item {
+::ng-deep #drawing-list .dx-item {
     cursor: context-menu;
-}
-
-::ng-deep .action {
-    cursor: pointer;
 }
