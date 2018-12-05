@@ -42,7 +42,7 @@ describe('Drawings Reducer', () => {
       const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
       const action = new DeleteDrawing('drawing-2');
       const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.drawingsList.filter(d => d.id === 'drawing-2')).toBe([]);
+      expect(result.drawingsList.filter(d => d.id === 'drawing-2')).toEqual([]);
     });
 
     it('EditDrawingName - should set correct drawing name', () => {

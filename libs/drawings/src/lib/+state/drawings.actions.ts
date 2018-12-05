@@ -13,13 +13,16 @@ export enum DrawingsActionTypes {
   DeleteDrawing = '[Drawings] Delete Drawing',
   DrawingDeleted = '[Drawings] Drawing Deleted',
   DeleteDrawingError = '[Drawings] Delete Drawing Error',
+  
+  DeleteDrawingSuccess = '[Drawings] Delete Drawing Success',
   EditDrawingName = '[Drawings] Edit Drawing Name',
-  EditDrawingNameError = '[Drawings] Revert Drawing Error'
+  EditDrawingNameSuccess= '[Drawings] Edit Drawing Name Success',
+  EditDrawingNameError = '[Drawings] Revert Drawing Error',
+  
 }
 
 export class LoadDrawings implements Action {
   readonly type = DrawingsActionTypes.LoadDrawings;
-  constructor(public estimateId: string) {}
 }
 
 export class ConvertDrawing implements Action {
@@ -54,34 +57,13 @@ export class ClearSelectedDrawing implements Action {
 
 export class DeleteDrawing implements Action {
   readonly type = DrawingsActionTypes.DeleteDrawing;
-
-  constructor(public drawingId: string) {}
+  constructor(public drawingId: string) {} 
 }
 
-export class DrawingDeleted implements Action {
-  readonly type = DrawingsActionTypes.DrawingDeleted;
+export class DeleteDrawingSuccess implements Action {
+  readonly type= DrawingsActionTypes.DeleteDrawingSuccess;
 
-  constructor(public drawingId: string) {}
 }
-export class DeleteDrawingError implements Action {
-  readonly type = DrawingsActionTypes.DeleteDrawingError;
-
-  constructor(public drawingId: string, public error) {}
-}
-
-export type DrawingsAction =
-  | LoadDrawings
-  | DrawingsLoaded
-  | DrawingsLoadError
-  | ConvertDrawing
-  | ConvertDrawingError
-  | SelectDrawing
-  | ClearSelectedDrawing
-  | DeleteDrawing
-  | DrawingDeleted
-  | DeleteDrawingError
-  | EditDrawingName 
-  | EditDrawingNameError;
 
 export class EditDrawingName implements Action {
   readonly type = DrawingsActionTypes.EditDrawingName;
@@ -93,6 +75,22 @@ export class EditDrawingNameError implements Action {
   constructor(public drawingId: string, public oldName: string) {}
 }
 
+export class EditDrawingNameSuccess implements Action {
+  readonly type= DrawingsActionTypes.EditDrawingNameSuccess;
+}
+export type DrawingsAction =
+  | LoadDrawings
+  | DrawingsLoaded
+  | DrawingsLoadError
+  | ConvertDrawing
+  | ConvertDrawingError
+  | SelectDrawing
+  | ClearSelectedDrawing
+  | DeleteDrawing
+  | DeleteDrawingSuccess // no DeleteDrawingError as we just reload the list of drawings on error
+  | EditDrawingName 
+  | EditDrawingNameError
+  | EditDrawingNameSuccess;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -103,8 +101,8 @@ export const fromDrawingsActions = {
   SelectDrawing,
   ClearSelectedDrawing,
   DeleteDrawing,
-  DrawingDeleted,
-  DeleteDrawingError,
+  DeleteDrawingSuccess,
   EditDrawingName,
-  EditDrawingNameError
+  EditDrawingNameError,
+  EditDrawingNameSuccess
 };

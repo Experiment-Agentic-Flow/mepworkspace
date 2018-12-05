@@ -4,4 +4,5 @@ import { Injectable } from "@angular/core";
 export class DrawingsConfig {
   production: boolean;
   drawingsURI: string;
+  getSelectedEstimateId: (state:any) => string;
 }

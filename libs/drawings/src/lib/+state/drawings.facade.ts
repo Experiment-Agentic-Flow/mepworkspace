@@ -23,9 +23,7 @@ export class DrawingsFacade {
   constructor(private store: Store<{ drawings: DrawingsState, estimates: EstimatesState }>) { }
 
   loadAll() {
-    this.store.select(estimatesQuery.getSelectedEstimates)
-      .pipe(take(1), filter(selected => !!selected))
-      .subscribe(estimate => this.store.dispatch(new LoadDrawings(estimate.id)));
+    this.store.dispatch(new LoadDrawings());
   }
 
   convertDrawing(drawingId: string, filename: string) {

@@ -64,7 +64,10 @@ describe('DrawingListItemComponent', () => {
 
   });
 
-  describe('Delete drawing', ()=>{
+  describe('Delete drawing', () => {
+    it('should call deleteDrawing method in the component when the trash icon is clicked', () => {
+
+    });
     it('should call the deleteDrawing method in the facade when the delete drawing button is clicked', () => {
 
       component.drawing = <any>{ id: 'drawing-id' };

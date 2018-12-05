@@ -78,7 +78,7 @@ describe('DrawingListComponent', () => {
         DxTemplateStubDirective,
         DxPopupStubComponent,
         DxLoadIndicatorStubComponent
-      ]
+      ],
     }).compileComponents();
   }));
 

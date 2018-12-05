@@ -21,7 +21,7 @@ describe('DrawingsFacade', () => {
     it('should provide the loaded flag from state', () => {
       spyOn(storeStub, 'select').and.callFake((getLoadedSelector) => {
         return of(getLoadedSelector({
-          drawings: { loaded: true, list:[] },
+          drawings: { loaded: true, drawingsList:[] },
           estimates: <EstimatesState>{ loaded: true, selectedId: 'estimate-1', estimateList: [
             { estimateid: 'estimate-1' }
           ]}
@@ -40,7 +40,7 @@ describe('DrawingsFacade', () => {
     it('should provide drawings list selected from state', () => {
       spyOn(storeStub, 'select').and.callFake((selectorFunction) => {
         return of(selectorFunction({
-          drawings: { loaded: true, list: [{ jobId: 'estimate-1' }] },
+          drawings: { loaded: true, drawingsList: [{ jobId: 'estimate-1' }] },
           estimates: <EstimatesState>{ loaded: true, selectedId: 'estimate-1', estimateList: [
             { id: 'estimate-1' }
           ]}
@@ -57,7 +57,7 @@ describe('DrawingsFacade', () => {
     it('should filter drawings list based on the selected estimate', () => {
       spyOn(storeStub, 'select').and.callFake((selectorFunction) => {
         return of(selectorFunction({
-          drawings: { loaded: true, list: [{ jobId: 'estimate-1' }, { jobId: 'estimate-2' }] },
+          drawings: { loaded: true, drawingsList: [{ jobId: 'estimate-1' }, { jobId: 'estimate-2' }] },
           estimates: <EstimatesState>{ loaded: true, selectedId: 'estimate-1', estimateList: [
             { id: 'estimate-1' }
           ]}
@@ -73,8 +73,8 @@ describe('DrawingsFacade', () => {
   });
 
   describe('LoadAll', () => {
-    it('should dispatch a load drawings action with the selected estimate id', ()=> {
-      spyOn(storeStub, 'select').and.returnValue(of({ id: 'estimate-id-1'}));
+    it('should dispatch a load drawings action', () => {
+      spyOn(storeStub, 'select').and.returnValue(of({ id: 'estimate-id-1' }));
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const subject = new DrawingsFacade(storeStub)
       
@@ -82,23 +82,12 @@ describe('DrawingsFacade', () => {
       const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(jasmine.any(LoadDrawings));
-      expect((<LoadDrawings>action).estimateId).toEqual('estimate-id-1');
-    });
-
-    it('should not dispatch a load drawings action when there is no selected estimate', ()=> {
-      spyOn(storeStub, 'select').and.returnValue(of());
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub)
-      
-      subject.loadAll();
-
-      expect(dispatchSpy).not.toHaveBeenCalled();
     });
 
     it('should only ever dispatch a single LoadDrawings action', fakeAsync(() => {
       spyOn(storeStub, 'select').and.returnValue(interval(10).pipe(mapTo({id: 1})));
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub)
+      const subject = new DrawingsFacade(storeStub);
 
       subject.loadAll();
       tick(30);
