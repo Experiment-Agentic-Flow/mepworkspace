@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -44,7 +44,8 @@ describe('DrawingComponent', () => {
     drawingFacadeStub = <any> {
       get allDrawings$() { return of();},
       loadAll() { },
-      convertDrawing() {}
+      convertDrawing() {},
+      editDrawingName() {}
     };
 
     TestBed.configureTestingModule({

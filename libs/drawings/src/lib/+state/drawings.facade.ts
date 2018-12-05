@@ -1,21 +1,25 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
-import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing } from './drawings.actions';
-import { filter, take } from 'rxjs/operators';
-import { EstimatesState, estimatesQuery } from '@hcworkspace/persist';
+import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName } from './drawings.actions';
+import { filter, take, switchMap, map } from 'rxjs/operators';
+import { estimatesQuery } from '@hcworkspace/persist';
 
 @Injectable()
 export class DrawingsFacade {
-
   loaded$ = this.store.select(drawingsQuery.getLoaded);
-  public get allDrawings$() { return this.store.select(drawingsQuery.getAllDrawings) }
-
   selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings);
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
-  constructor(private store: Store<{ drawings: DrawingsState, estimates: EstimatesState }>) { }
+  allDrawings$ = this.store.select(estimatesQuery.getSelectedEstimates).pipe(
+    switchMap(estimate => this.store.select(drawingsQuery.getAllDrawings).pipe(
+      map(drawings => {
+        return drawings.filter(d => d.jobId === estimate.id);
+      })
+    ))
+  );
+
+  constructor(private store: Store<any>) { }
 
   loadAll() {
     this.store.select(estimatesQuery.getSelectedEstimates)
@@ -27,7 +31,6 @@ export class DrawingsFacade {
     this.store.dispatch(new ConvertDrawing(drawingId, filename));
   }
 
-
   selectDrawing(drawingId: string) {
     this.store.dispatch(new SelectDrawing(drawingId));
   }
@@ -36,5 +39,8 @@ export class DrawingsFacade {
     this.store.dispatch(new ClearSelectedDrawing());
   }
 
+  editDrawingName(drawingId: string, newName: string, oldName: string) {
+    this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
+  }
 }
 

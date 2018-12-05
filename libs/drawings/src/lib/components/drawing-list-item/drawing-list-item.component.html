@@ -1,0 +1,47 @@
+<div [attr.id]="'drawing_' + drawing.index" class="row">
+  <div class="col-3 previewImage image-container" (click)="thumbnailSelected()">
+      <img data-test="thumbnail" src="{{drawing.thumbnailPath}}" />
+  </div>
+  <div class="col drawing-values">
+    <div class="row">
+      <div class="col-2 font-weight-bold">Name:</div>
+      <div class="col drawing-name">
+        <span data-test="drawing-name" *ngIf="!drawing.isEditing">
+          {{drawing.name}}
+        </span>
+        <input data-test="drawing-name-input" *ngIf="drawing.isEditing" [(ngModel)]="drawing.name">
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-2 font-weight-bold">Scale:</div>
+      <div class="col" data-test="drawing-scale">
+        {{drawing.scale}}
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-2 font-weight-bold">Uploaded:</div>
+      <div class="col" data-test="drawing-upload-date">
+        {{drawing.uploadedDate | date : 'yyyy/MM/dd HH:mm'}}
+      </div>
+    </div>
+  </div>
+  <div class="col-auto icons-tray">
+    <i class="fas fa-lg fa-pencil-alt fa-fw trimble-button-gray"
+      data-test="drawing-begin-edit-button"
+      *ngIf="!drawing.isEditing"
+      (click)="beginEdit()"></i>
+
+    <i class="fas fa-lg fa-check fa-fw trimble-button-green"
+      data-test="drawing-accept-edit-button"
+      *ngIf="drawing.isEditing"
+      (click)="acceptEdit()"></i>
+
+    <i class="fas fa-lg fa-times fa-fw trimble-button-red"
+      data-test="drawing-cancel-edit-button"
+      *ngIf="drawing.isEditing"
+      (click)="cancelEdit()"></i>
+
+    <i class="fas fa-trash fa-lg fa-fw trimble-button-gray"
+      data-test="drawing-delete-button"></i>
+  </div>
+</div>

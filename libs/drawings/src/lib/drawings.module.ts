@@ -5,7 +5,16 @@ import { AuthguardService } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { DxPopupModule, DxTemplateModule, DxDataGridModule, DxFileUploaderModule, DxLoadIndicatorModule, DxButtonModule, DxSelectBoxModule, DxListModule } from 'devextreme-angular';
+import {
+  DxPopupModule,
+  DxTemplateModule, 
+  DxDataGridModule, 
+  DxFileUploaderModule, 
+  DxLoadIndicatorModule, 
+  DxButtonModule, 
+  DxSelectBoxModule, 
+  DxListModule
+} from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
@@ -17,6 +26,7 @@ import { DrawingsFacade } from './+state/drawings.facade';
 import { DrawingsConfig } from './config/drawings.config';
 import { DrawingsService } from './services/drawings.service';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
+import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] },
@@ -44,7 +54,7 @@ export const drawingRoutes: Route[] = [
     DrawingsFacade,
     DrawingsService
   ],
-  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent],
+  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent, DrawingListItemComponent],
   exports : [
     DrawingSelectComponent
   ]

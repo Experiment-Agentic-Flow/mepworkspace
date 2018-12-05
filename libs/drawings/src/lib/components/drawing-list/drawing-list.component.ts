@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Drawing } from '../../+state/drawings.reducer';
 import { DrawingListModel } from './drawing-list.model';
 
@@ -7,34 +7,28 @@ import { DrawingListModel } from './drawing-list.model';
   templateUrl: './drawing-list.component.html',
   styleUrls: ['./drawing-list.component.scss']
 })
-export class DrawingListComponent implements OnInit {
+export class DrawingListComponent {
   drawingListModels: DrawingListModel[];
   currentDrawing: DrawingListModel;
   hasImageLoaded = false;
+  console = console;
 
   @Input() 
   set drawings(drawings: Drawing[]) {
-    this.drawingListModels = drawings.map(drawing => new DrawingListModel(drawing, drawings.indexOf(drawing)));
+    this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
   }
 
-  constructor() {}
-
-  ngOnInit() { }
-
-  public itemSelected(item: DrawingListModel)
+  onPreviewDrawing(drawingModel: DrawingListModel)
   {
-    console.log("id=" + item.id);
-    this.currentDrawing = item;
+    this.currentDrawing = drawingModel;
   }
 
-  public imagePopupHidden()
-  {
+  imagePopupHidden(){
     this.hasImageLoaded = false;
     this.currentDrawing = null;
   }
 
-  public imageLoad()
-  {
+  imageLoad() {
     this.hasImageLoaded = true;
   }
 }
