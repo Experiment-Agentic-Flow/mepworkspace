@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
 import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, DeleteDrawing, EditDrawingName } from './drawings.actions';
 import { filter, take, switchMap, map } from 'rxjs/operators';
-import { EstimatesState, estimatesQuery } from '@hcworkspace/persist';
+import { estimatesQuery } from '@hcworkspace/persist';
 
 @Injectable()
 export class DrawingsFacade {
@@ -20,7 +19,7 @@ export class DrawingsFacade {
     ))
   );
 
-  constructor(private store: Store<{ drawings: DrawingsState, estimates: EstimatesState }>) { }
+  constructor(private store: Store<any>) { }
 
   loadAll() {
     this.store.dispatch(new LoadDrawings());
