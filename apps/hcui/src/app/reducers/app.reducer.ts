@@ -44,13 +44,14 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
     return localStorageSync({
       keys,
       rehydrate: true,
+      removeOnUndefined: true
     })(reducer)(state, action);
   }
 }
 
 export function clearState(reducer) {
   return function (state, action) {
-    if (action.type === AuthActionTypes.LOG_OUT) {
+    if (action.type === AuthActionTypes.CLEAR_TOKEN) {
       state = undefined;
     }
     return reducer(state, action);
