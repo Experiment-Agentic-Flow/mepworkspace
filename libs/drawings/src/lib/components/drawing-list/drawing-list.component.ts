@@ -23,16 +23,11 @@ export class DrawingListComponent  {
     this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
   }
 
-  constructor(private drawingsFacade: DrawingsFacade) {}
-
+  constructor() {}
+  
   public onPreviewDrawing(drawingModel: DrawingListModel)
-  onPreviewDrawing(drawingModel: DrawingListModel)
   {
     this.currentDrawing = drawingModel;
-  }
-
-  public onDeleteDrawing(drawingModel: DrawingListModel) {
-    this.drawingsFacade.deleteDrawing(drawingModel.id);
   }
 
   public imagePopupHidden()
@@ -41,7 +36,7 @@ export class DrawingListComponent  {
     this.currentDrawing = null;
   }
 
-  imageLoad() {
+  public imageLoad() {
     this.hasImageLoaded = true;
   }
 }

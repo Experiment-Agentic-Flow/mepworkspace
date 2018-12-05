@@ -3,7 +3,15 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
-import { map, concatMap, skip, catchError } from 'rxjs/operators';
+import {
+  map,
+  concatMap,
+  skip,
+  catchError,
+  mapTo,
+  finalize,
+  tap
+} from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/toast';
 import {
@@ -13,22 +21,31 @@ import {
   DrawingsActionTypes,
   ConvertDrawing,
   ConvertDrawingError,
-  DeleteDrawing,
-  DrawingDeleted,
-  DeleteDrawingError,
+  DeleteDrawingSuccess,
   EditDrawingName,
-  EditDrawingNameError
+  EditDrawingNameError,  
+  EditDrawingNameSuccess
 } from './drawings.actions';
-
+import { DrawingsConfig } from '../config/drawings.config';
+import { Store } from '@ngrx/store';
 
 @Injectable()
 export class DrawingsEffects {
+  constructor(
+    private dataPersistence: DataPersistence<DrawingsState>,
+    private drawingService: DrawingsService,
+    private actions$: Actions,
+    private toastService: ToastService,
+    private drawingsConfig: DrawingsConfig,
+    private store: Store<any>
+  ) {}
 
   @Effect()
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
-    run: (action: LoadDrawings, state: DrawingsState) => {
-        return this.drawingService.getDrawingsForEstimate(action.estimateId)
-                                  .map(data => new DrawingsLoaded(data));
+      run: (action: LoadDrawings, state: DrawingsState) => {
+      return this.drawingService
+        .getDrawingsForEstimate()
+        .map(data => new DrawingsLoaded(data));
     },
     onError: (action: LoadDrawings, error) => {
       console.error('Error', error);
@@ -37,51 +54,48 @@ export class DrawingsEffects {
   });
 
   @Effect()
-  convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
-    run: (action: ConvertDrawing, state: DrawingsState) => {
-      return this.drawingService.convertDrawing(action.drawingId, action.filename)
-        .pipe(map(jobId => new LoadDrawings(jobId)))
-    },
-    onError: (action: ConvertDrawing, error) => {
-      console.error('Error', error);
-      return new ConvertDrawingError(error);      
+  convertDrawing$ = this.dataPersistence.fetch(
+    DrawingsActionTypes.ConvertDrawing,
+    {
+      run: (action: ConvertDrawing, state: DrawingsState) => {
+        return this.drawingService
+          .convertDrawing(action.drawingId, action.filename)
+          .pipe(mapTo(new LoadDrawings()));
+      },
+      onError: (action: ConvertDrawing, error) => {
+        console.error('Error', error);
+        return new ConvertDrawingError(error);
+      }
     }
-  });
+  );
 
   @Effect()
-  deleteDrawing$ = this.dataPersistence.optimisticUpdate(DrawingsActionTypes.DeleteDrawing, {
-    run: (action: DeleteDrawing, state: DrawingsState) => {
-      return this.drawingService.deleteDrawing(action.drawingId);
-
-    },
-    undoAction: (action: DeleteDrawing, error) => {
-      return new DeleteDrawingError(action.drawingId,error);
-    }
-  });
-  
-  @Effect()
-  deleteDrawingError$ = this.dataPersistence.pessimisticUpdate(DrawingsActionTypes.DeleteDrawingError, {
-    
-  });
-
-
-  
-  editDrawingName$ = this.actions$.pipe(
-    ofType(DrawingsActionTypes.EditDrawingName),
-    concatMap((action: EditDrawingName) => {
-      return this.drawingService.updateDrawingName(action.drawingId, action.newName).pipe(
-        skip(1), // ignore the OK response but still return an error observable if neccessary.
-        catchError(err => {
-          this.toastService.error('Failed to update the drawing name to ' + action.newName);
-          return of(new EditDrawingNameError(action.drawingId, action.oldName));
-        }),
-      );
+  deleteDrawing$ = this.actions$.pipe(
+    ofType(DrawingsActionTypes.DeleteDrawing),
+    concatMap((action: EditDrawingName) =>this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess()))),
+    catchError(err => {
+      this.toastService.error('Failed to delete drawing:');
+      return of(new LoadDrawings());
     })
   );
 
-  constructor(
-    private dataPersistence: DataPersistence<DrawingsState>,
-    private drawingService: DrawingsService,
-    private actions$: Actions,
-    private toastService: ToastService) {}
+  @Effect()
+  editDrawingName$ = this.actions$.pipe(
+    ofType(DrawingsActionTypes.EditDrawingName),
+    concatMap((action: EditDrawingName) => {
+      return this.drawingService
+        .updateDrawingName(action.drawingId, action.newName)
+        .pipe(
+          mapTo(new EditDrawingNameSuccess()),
+          catchError(err => {
+            this.toastService.error(
+              'Failed to update the drawing name to ' + action.newName
+            );
+            return of(
+              new EditDrawingNameError(action.drawingId, action.oldName)
+            );
+          })
+        );
+    })
+  );
 }
