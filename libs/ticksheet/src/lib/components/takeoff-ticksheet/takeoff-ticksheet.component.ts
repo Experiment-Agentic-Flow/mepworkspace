@@ -275,6 +275,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     return newData;
   }
 
+  // mike --- you are HERE
   getFilteredItems(options) {
     const x = {
       store: this.items,

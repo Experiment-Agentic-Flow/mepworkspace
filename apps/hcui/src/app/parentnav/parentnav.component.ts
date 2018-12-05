@@ -2,7 +2,7 @@ import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Location } from '@angular/common';
 import { filter } from 'node_modules/rxjs/operators';
-import { AuthFacade } from '@hcworkspace/authenticate';
+import { AuthFacade } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-parentnav',
   templateUrl: './parentnav.component.html',
