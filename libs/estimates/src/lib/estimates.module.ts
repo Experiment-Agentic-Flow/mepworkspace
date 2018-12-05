@@ -21,7 +21,7 @@ import { EffectsModule } from '@ngrx/effects';
 export const estimatesRoutes: Route[] = [
   
      {path: '', component: EstimatesComponent, canActivate: [AuthguardService]},
-     {path: 'view', component: ViewComponent, canActivate: [AuthguardService]},
+     // {path: 'view', component: ViewComponent, canActivate: [AuthguardService]},
      {path: 'edit', component: EditComponent, canActivate: [AuthguardService]}
 ];
 
