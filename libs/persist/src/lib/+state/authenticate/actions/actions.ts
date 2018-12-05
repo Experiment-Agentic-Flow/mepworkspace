@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { SessionToken } from '@hcworkspace/persist';
+import { SessionToken } from '../../../authenticate/model/sessionToken.model';
 
 export enum AuthActionTypes {
   LOG_OUT = '[Auth] Logout',

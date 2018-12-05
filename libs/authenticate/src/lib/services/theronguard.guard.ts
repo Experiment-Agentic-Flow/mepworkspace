@@ -1,7 +1,7 @@
-import { AuthFacade } from './../+ngstate/auth.facade';
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Observable } from 'rxjs';
+import { AuthFacade } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'

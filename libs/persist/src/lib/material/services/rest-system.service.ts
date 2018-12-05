@@ -7,10 +7,10 @@ import { catchError } from 'rxjs/operators';
 import { Material } from '../models/material.model';
 import { Joint } from '../models/joint.model';
 import { SystemMaterialView } from '../models/systemmaterial.model';
-import { PersistConfig } from '@hcworkspace/persist';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { ConfigureItemView } from '../../material/models/configureitem.model'
 import { ConfigureItemTenantView } from '../models/configureitemtenant.model';
+import { PersistConfig } from '../../config/models/PersistConfig';
 @Injectable({
   providedIn: 'root'
 })
