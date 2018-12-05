@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DrawingListItemComponent, NameEditedEvent } from './drawing-list-item.component';
+import { DrawingListItemComponent} from './drawing-list-item.component';
 import { Component, Input } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -21,7 +21,8 @@ describe('DrawingListItemComponent', () => {
   beforeEach(async(() => {
 
     drawingsFacadeStub = <any>{
-      deleteDrawing(drawingId: string) { }
+      deleteDrawing(drawingId: string) { },
+      editDrawingName: () => {}
     };
 
     TestBed.configureTestingModule({
@@ -86,7 +87,7 @@ describe('DrawingListItemComponent', () => {
       component.drawing = <DrawingListModel>{ isEditing: false, index: 1, name: 'drawing name' };
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelector('#drawing-name_1 span').innerHTML.trim()).toBe('drawing name');
+      expect(fixture.nativeElement.querySelector("[data-test='drawing-name']").innerHTML.trim()).toBe('drawing name');
     });
 
     it('should display drawing name in an edit box when in edit mode', async () => {
@@ -102,23 +103,23 @@ describe('DrawingListItemComponent', () => {
       component.drawing = <DrawingListModel>{ isEditing: false, index: 1, name: 'drawing name' };
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelector('.fa-pencil-alt')).not.toBeNull();
-      expect(fixture.nativeElement.querySelector('.fa-trash')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector("[data-test='drawing-begin-edit-button']")).not.toBeNull();
+      expect(fixture.nativeElement.querySelector("[data-test='drawing-delete-button']")).not.toBeNull();
     });
 
-    it('should display OK, cancel and delete buttons when in edit mode', () => {
+    it('should display ok, cancel and delete buttons when in edit mode', () => {
       component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelector('.fa-check')).not.toBeNull();
-      expect(fixture.nativeElement.querySelector('.fa-times')).not.toBeNull();
-      expect(fixture.nativeElement.querySelector('.fa-trash')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector("[data-test='drawing-accept-edit-button']")).not.toBeNull();
+      expect(fixture.nativeElement.querySelector("[data-test='drawing-cancel-edit-button']")).not.toBeNull();
+      expect(fixture.nativeElement.querySelector("[data-test='drawing-delete-button']")).not.toBeNull();
     });
 
     it('clicking edit icon should set isEditing = true', () => {
       component.drawing = <DrawingListModel>{ isEditing: false, index: 1, name: 'drawing name' };
       
-      fixture.nativeElement.querySelector('.fa-pencil-alt').dispatchEvent(new Event('click'));
+      fixture.nativeElement.querySelector("[data-test='drawing-begin-edit-button']").dispatchEvent(new Event('click'));
       fixture.detectChanges();
 
       expect(component.drawing.isEditing).toBe(true);
@@ -128,7 +129,7 @@ describe('DrawingListItemComponent', () => {
       component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
       fixture.detectChanges();
       
-      fixture.nativeElement.querySelector('.fa-check').dispatchEvent(new Event('click'));
+      fixture.nativeElement.querySelector("[data-test='drawing-cancel-edit-button']").dispatchEvent(new Event('click'));
       fixture.detectChanges();
 
       expect(component.drawing.isEditing).toBe(false);
@@ -138,7 +139,7 @@ describe('DrawingListItemComponent', () => {
       component.drawing = <DrawingListModel>{ isEditing: true, index: 1, name: 'drawing name' };
       fixture.detectChanges();
       
-      fixture.nativeElement.querySelector('.fa-times').dispatchEvent(new Event('click'));
+      fixture.nativeElement.querySelector("[data-test='drawing-cancel-edit-button']").dispatchEvent(new Event('click'));
       fixture.detectChanges();
 
       expect(component.drawing.isEditing).toBe(false);
@@ -151,21 +152,24 @@ describe('DrawingListItemComponent', () => {
       component.drawing.name = 'new name';
       fixture.detectChanges();
 
-      fixture.nativeElement.querySelector('.fa-times').dispatchEvent(new Event('click'));
+      fixture.nativeElement.querySelector("[data-test='drawing-cancel-edit-button']").dispatchEvent(new Event('click'));
 
       expect(component.drawing.name).toBe('drawing name');
     });
 
-    it('clicking tick icon should emit a NameEditedEvent event', () => {
+    it('clicking tick icon should call editDrawingName on the facade', async () => {
+      const facadeStub = TestBed.get(DrawingsFacade)
+      const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+
       component.drawing = <DrawingListModel>{ id: 'drawing-1', name: 'drawing name' };
       
       component.beginEdit();
       component.drawing.name = 'new name';
       fixture.detectChanges();
 
-      component.nameEdited.subscribe(event => expect(event).toEqual(new NameEditedEvent('drawing-1', 'new name', 'drawing name')));
+      fixture.nativeElement.querySelector("[data-test='drawing-accept-edit-button']").dispatchEvent(new Event('click'));
 
-      fixture.nativeElement.querySelector('.fa-check').dispatchEvent(new Event('click'));
+      expect(editDrawingSpy).toHaveBeenCalledWith('drawing-1', 'new name', 'drawing name')
     });
 
     it('hitting escape when in edit mode should set isEditing = false', () => {
@@ -192,37 +196,46 @@ describe('DrawingListItemComponent', () => {
       expect(component.drawing.isEditing).toBe(false);
     });
 
-    it('hitting enter when in edit mode should emit a nameEdit event', () => {
+    it('hitting enter when in edit mode should call editDrawingName on the facade', () => {
+      const facadeStub = TestBed.get(DrawingsFacade)
+      const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+
       component.drawing = <DrawingListModel>{ id: 'drawing-1', name: 'drawing name' };
       
       component.beginEdit();
       component.drawing.name = 'new name';
 
-      component.nameEdited.subscribe(event => expect(event).toEqual(new NameEditedEvent('drawing-1', 'new name', 'drawing name')));
-
       component.handleKeyup('Enter');
+
+      expect(editDrawingSpy).toHaveBeenCalledWith('drawing-1', 'new name', 'drawing name')
     });
 
-    it('should NOT emit a nameEdit event if the value has not changed', () => {
+    it('should NOT call editDrawingName on the facade if the value has not changed', () => {
+      const facadeStub = TestBed.get(DrawingsFacade)
+      const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+
       component.drawing = <DrawingListModel>{ id: 'drawing-1', name: 'drawing name' };
       
       component.beginEdit();
       component.drawing.name = 'drawing name';
 
-      component.nameEdited.subscribe(event => fail('A \'nameEdited\' event should not have been emitted.'));
-
       component.acceptEdit();
+
+      expect(editDrawingSpy).not.toHaveBeenCalled();
     });
 
     it('should NOT emit a nameEdit event if name changes are only white space', () => {
+      const facadeStub = TestBed.get(DrawingsFacade)
+      const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+
       component.drawing = <DrawingListModel>{ id: 'drawing-1', name: 'drawing name' };
       
       component.beginEdit();
       component.drawing.name = 'drawing name    ';
 
-      component.nameEdited.subscribe(event => fail('A \'nameEdited\' event should not have been emitted.'));
-
       component.acceptEdit();
+
+      expect(editDrawingSpy).not.toHaveBeenCalled();
     });
   });
 });

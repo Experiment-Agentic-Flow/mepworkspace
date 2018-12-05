@@ -2,7 +2,6 @@ import { Component, Input, Output, EventEmitter, HostListener } from '@angular/c
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 
-
 @Component({
   selector: 'mep-drawings-list-item',
   templateUrl: './drawing-list-item.component.html',
@@ -16,9 +15,6 @@ export class DrawingListItemComponent {
 
   @Input()
   drawing: DrawingListModel;
-
-  @Output()
-  nameEdited = new EventEmitter<NameEditedEvent>();
 
   @Output()
   previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();  
@@ -35,7 +31,7 @@ export class DrawingListItemComponent {
     this.drawing.name = this.drawing.name.trim();
 
     if(this.originalDrawingName !== this.drawing.name) {
-      this.nameEdited.emit(new NameEditedEvent(this.drawing.id, this.drawing.name, this.originalDrawingName));
+      this.drawingsFacade.editDrawingName(this.drawing.id, this.drawing.name, this.originalDrawingName);
     }
   }
 
@@ -65,8 +61,4 @@ export class DrawingListItemComponent {
   deleteDrawing() {
     this.drawingsFacade.deleteDrawing(this.drawing.id);
   } 
-}
-
-export class NameEditedEvent {
-  constructor(public drawingId: string, public newName: string, public oldName: string) {}
 }
