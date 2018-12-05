@@ -15,7 +15,7 @@ export class AuthEffects {
           map( (action: AuthActions.Logout) => action.payload ),
           switchMap(payload => this.credentialSerivce.logout(payload)),
           mergeMap( () => {
-            window.location.href = this.credentialSerivce.logoutUrl;
+              window.location.href = this.credentialSerivce.logoutUrl;
               return [
                   {
                       type: AuthActionTypes.CLEAR_TOKEN
