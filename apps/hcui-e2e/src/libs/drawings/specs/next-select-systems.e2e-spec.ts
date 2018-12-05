@@ -26,7 +26,7 @@ describe('Next Select System Button Tests', ()=>{
     });
 
     it('ensure correct background color is displayed for the button wehn a file is uploaded', ()=> {
-        drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
+        drawingsPage.uploadFilesOneByOne('E1.1 - Trimble WCO.pdf');
         expect(drawingsPage.nextSelectSystemsButton.getCssValue('background-color')).toBe('rgba(25, 124, 182, 1)');
     });
 

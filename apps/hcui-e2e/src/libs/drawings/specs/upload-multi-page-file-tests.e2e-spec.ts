@@ -9,7 +9,7 @@ describe('Upload multi page file and', ()=>{
     beforeAll(()=>{              
         logInIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Upload Multi Page File');
-        drawingsPage.uploadSingleFile('4PagePDF.pdf'); 
+        drawingsPage.uploadFilesOneByOne('4PagePDF.pdf'); 
     })
 
     afterAll(() => {
