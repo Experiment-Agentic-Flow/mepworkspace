@@ -56,3 +56,10 @@ export * from './lib/item/models/scheduleFittings-model';
 export * from './lib/item/models/fittingDetail-model';
 export * from './lib/item/models/partsbin-model';
 
+export * from './lib/+state/authenticate/effects/auth.effects';
+export * from './lib/+state/authenticate/reducers/auth.reducer';
+export * from './lib/+state/authenticate/actions/actions';
+export * from './lib/+state/authenticate/auth.facade';
+export * from './lib/authenticate/model/sessionToken.model';
+export * from './lib/authenticate/services/credential.service';
+
