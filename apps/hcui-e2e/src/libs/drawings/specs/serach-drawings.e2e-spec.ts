@@ -8,7 +8,7 @@ describe('Search drawings and', ()=>{
     beforeAll(()=>{              
         logInIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Search drawings tests');
-        drawingsPage.uploadMultipleFiles('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
+        drawingsPage.uploadMultipleFiles(4,'E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
     })
 
     afterAll(() => {

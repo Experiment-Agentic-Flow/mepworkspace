@@ -8,7 +8,7 @@ describe('Preview Image and', ()=>{
     beforeAll(()=>{              
         logInIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Preview Image Tests');
-        drawingsPage.uploadMultipleFiles('E1.1-rev1 - Trimble WCO.pdf','E4.05 Roof Level Power Plan.pdf');
+        drawingsPage.uploadFilesOneByOne('E1.1-rev1 - Trimble WCO.pdf','E4.05 Roof Level Power Plan.pdf');
     })
 
     afterAll(() => {

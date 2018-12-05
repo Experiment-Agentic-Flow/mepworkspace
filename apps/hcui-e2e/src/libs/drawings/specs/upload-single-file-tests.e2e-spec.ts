@@ -9,7 +9,7 @@ describe('Upload single file and', ()=>{
     beforeAll(()=>{              
         logInIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Upload Single File');
-        drawingsPage.uploadSingleFile('E4.05 Roof Level Power Plan.pdf'); 
+        drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf'); 
     })
 
     afterAll(() => {
