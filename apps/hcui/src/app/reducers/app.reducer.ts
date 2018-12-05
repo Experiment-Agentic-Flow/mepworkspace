@@ -1,6 +1,7 @@
 import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from "@ngrx/store";
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from "ngrx-store-localstorage";
+import { AuthActionTypes } from "@hcworkspace/persist";
 
 
 
@@ -43,17 +44,17 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
     return localStorageSync({
       keys,
       rehydrate: true,
+      removeOnUndefined: true
     })(reducer)(state, action);
   }
-
-
-  // return localStorageSync(
-  //    {keys: ['auth', 'estimates', 'drawings'],
-  //     rehydrate: true}
-  //   )(reducer);
-
-
 }
 
-// export const metaReducers: MetaReducer<AppState>[] = [localStorageSyncReducer];
-export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
+export function clearState(reducer) {
+  return function (state, action) {
+    if (action.type === AuthActionTypes.CLEAR_TOKEN) {
+      state = undefined;
+    }
+    return reducer(state, action);
+  }
+}
+export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState];

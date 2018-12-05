@@ -7,15 +7,14 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import 'rxjs/add/operator/switchMap';
 import 'rxjs/add/operator/take';
-import { Logout } from '../+ngstate/actions/actions';
-import { AuthState } from '../+ngstate/reducers/auth.reducer';
+import { AuthState } from '../../+state/authenticate/reducers/auth.reducer';
 @Injectable({
     providedIn: 'root'
 })
 export class HttpinterceptService implements HttpInterceptor {
     // private copiedRequest: HttpRequest<any>
 
-    constructor(private router: Router, private toasterService: ToastService, private store: Store<{auth: AuthState}>,
+    constructor(private router: Router, private store: Store<{auth: AuthState}>,
         private toastService: ToastService) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
