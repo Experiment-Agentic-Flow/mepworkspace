@@ -14,7 +14,6 @@ import { EditStyleComponent } from './components/edit-object/edit-style/edit-sty
 import { EditTextComponent } from './components/edit-object/edit-text/edit-text.component';
 import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit-takeoff.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
-import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
 import { HttpClientModule } from '@angular/common/http';
 import { Route } from '@angular/router';
@@ -64,7 +63,6 @@ export const takeoffRoutes: Route[] = [
     EditTextComponent,
     EditTakeoffComponent,
     HoverPanelComponent,
-    DrawingScaleComponent,
     FilterTakeoffComponent,
     NotificationPanelComponent,
     SvgObjectsComponent

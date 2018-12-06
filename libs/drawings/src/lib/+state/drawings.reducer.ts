@@ -1,5 +1,7 @@
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 import { Scale } from '../models/scale-model';
+import { Drawing } from '../models/drawing-model';
+import { UnitOfMeasure } from '../models/uom-model';
 
 /**
  * Interface for the 'Drawings' data used in
@@ -9,35 +11,28 @@ import { Scale } from '../models/scale-model';
  *  Note: replace if already defined in another module
  */
 
-/* tslint:disable:no-empty-interface */
-export interface Drawing {
-  id: string;
-  name: string;
-  drawingStatus: string;
-  drawingType: string;
-  uploaded: string;
-  scale: { name: string };
-  revisions: any[];
-  jobId: string;
-}
+
 
 export interface DrawingsState {
   list: Drawing[]; // list of Drawings; analogous to a sql normalized table
   scales: Scale[];
+  uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
   selectedDrawingScaleId?: string; // selected drawing scale
+  selectedUoMId?: string;
   loaded: boolean; // has the Drawings list been loaded
   scalesLoaded: boolean;
+  uomsLoaded: boolean;
   error?: any; // last none error (if any)
 }
 
 export const initialState: DrawingsState = {
   list: [],
   scales: [],
-  // selectedId: null,
-  // selectedDrawingScaleId: null,
+  uoms: [],
   loaded: false,
-  scalesLoaded: false
+  scalesLoaded: false,
+  uomsLoaded: false
 };
 
 export function drawingsReducer(
@@ -99,6 +94,21 @@ export function drawingsReducer(
       state = {
         ...state,
         scales: action.payload,
+        scalesLoaded: true
+      };
+      break;
+    }
+    case DrawingsActionTypes.SelectDrawingScale: {
+      state = {
+        ...state,
+        selectedDrawingScaleId: action.scaleId
+      };
+      break;
+    }
+    case DrawingsActionTypes.UnitsOfMeasurementLoaded: {
+      state = {
+        ...state,
+        uoms: action.payload,
         scalesLoaded: true
       };
       break;

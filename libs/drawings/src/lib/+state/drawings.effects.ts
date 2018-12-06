@@ -19,7 +19,10 @@ import {
   EditDrawingScaleError,
   LoadDrawingScales,
   DrawingScalesLoaded,
-  DrawingScalesLoadError
+  DrawingScalesLoadError,
+  LoadUnitsOfMeasurement,
+  UnitsOfMeasurementLoadError,
+  UnitsOfMeasurementLoaded
 } from './drawings.actions';
 import { ScalesService } from '../services/scales.service';
 
@@ -90,6 +93,19 @@ export class DrawingsEffects {
       return new DrawingScalesLoadError(error);
     }
   });
+
+
+  // @Effect()
+  // loadUnitsOfMeasurement$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadUnitsOfMeasurement, {
+  //   run: (action: LoadUnitsOfMeasurement, state: DrawingsState) => {
+  //       return this.scalesService.getScalesForTenant()
+  //                                 .map(data => new UnitsOfMeasurementLoaded(data));
+  //   },
+  //   onError: (action: LoadUnitsOfMeasurement, error) => {
+  //     console.error('Error', error);
+  //     return new UnitsOfMeasurementLoadError(error);
+  //   }
+  // });
 
   constructor(
     private dataPersistence: DataPersistence<DrawingsState>,

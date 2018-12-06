@@ -1,6 +1,7 @@
 import { Action } from '@ngrx/store';
-import { Drawing } from './drawings.reducer';
 import { Scale } from '../models/scale-model';
+import { Drawing } from '../models/drawing-model';
+import { UnitOfMeasure } from '../models/uom-model';
 
 export enum DrawingsActionTypes {
   LoadDrawings = '[Drawings] Load Drawings',
@@ -20,7 +21,13 @@ export enum DrawingsActionTypes {
   LoadDrawingScales = '[Drawing Scales] Load Scales',
   DrawingScalesLoaded = '[Drawing Scales] Scales Loaded',
   DrawingScalesLoadError = '[Drawing Scales] Scales Load Error',
-  SelectDrawingScale = '[Drawing Scales] Select Drawing Scale'
+  SelectDrawingScale = '[Drawing Scales] Select Drawing Scale',
+
+  // Drawing Scales TODO verify this goes here and not somewhere else
+  LoadUnitsOfMeasurement = '[Drawing UoM] Load UoM',
+  UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
+  UnitsOfMeasurementLoadError = '[Drawing UoM] UoM Load Error',
+  SelectUnitOfMeasurement = '[Drawing UoM] Select UoM'
 }
 
 export class LoadDrawings implements Action {
@@ -100,11 +107,33 @@ export class SelectDrawingScale implements Action {
   constructor(public scaleId: string) {}
 }
 
+//TODO verify that units of measurement should be included with drawings or placed somewhere else...
+export class LoadUnitsOfMeasurement implements Action {
+  readonly type = DrawingsActionTypes.LoadUnitsOfMeasurement;
+  constructor() {}
+}
+
+export class UnitsOfMeasurementLoaded implements Action {
+  readonly type = DrawingsActionTypes.UnitsOfMeasurementLoaded;
+  constructor(public payload: UnitOfMeasure[]) {}
+}
+
+export class UnitsOfMeasurementLoadError implements Action {
+  readonly type = DrawingsActionTypes.UnitsOfMeasurementLoadError;
+  constructor(public payload: any) {}
+}
+
+export class SelectUnitOfMeasurement implements Action {
+  readonly type = DrawingsActionTypes.SelectUnitOfMeasurement;
+  constructor(public scaleId: string) {}
+}
+
 
 export type DrawingsAction = LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | SelectDrawing | ClearSelectedDrawing
   | EditDrawingName | EditDrawingNameError | EditDrawingScale| EditDrawingScaleError
-  | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale;
+  | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
+  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -118,8 +147,14 @@ export const fromDrawingsActions = {
   EditDrawingNameError,
   EditDrawingScale,
   EditDrawingScaleError,
+
   LoadDrawingScales,
   DrawingScalesLoaded,
   DrawingScalesLoadError,
-  SelectDrawingScale
+  SelectDrawingScale,
+
+  LoadUnitsOfMeasurement,
+  UnitsOfMeasurementLoaded,
+  UnitsOfMeasurementLoadError,
+  SelectUnitOfMeasurement
 };
