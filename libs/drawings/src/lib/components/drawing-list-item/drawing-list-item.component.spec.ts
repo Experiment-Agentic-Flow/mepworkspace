@@ -4,6 +4,7 @@ import { Component, Input } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FormsModule } from '@angular/forms';
+import * as dialog from 'devextreme/ui/dialog';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-text-box', template: '' })
@@ -66,18 +67,66 @@ describe('DrawingListItemComponent', () => {
   });
 
   describe('Delete drawing', () => {
-    it('should call deleteDrawing method in the component when the trash icon is clicked', () => {
+
+    it('should emit the deleteDrawing event when the delete icon is clicked', () => {
+      component.drawing = <any>{ id: 'drawing-id' };
+      const deleteButton = fixture.nativeElement.querySelector("[data-test='drawing-delete-button']");          
+    });
+
+    it('should call deleteDrawing method in the component when the delete icon is clicked', () => {
+      
+      component.drawing = <any>{ id: 'drawing-id' };
+      const deleteButton = fixture.nativeElement.querySelector("[data-test='drawing-delete-button']");
+      const deleteDrawingSpy = spyOn(component, 'deleteDrawing').and.callFake(() => { });
+      deleteButton.dispatchEvent(new Event('click'));
+      fixture.detectChanges();
+
+      expect(deleteDrawingSpy).toHaveBeenCalled();
 
     });
+
+    it('should ask for confirmation before deleting a drawing',()=> {
+
+      component.drawing = <any>{ id: 'drawing-id' };
+      const confirmSpy = spyOn(dialog, 'confirm').and.callFake(() => { });
+      component.deleteDrawing();
+
+      expect(confirmSpy).toHaveBeenCalled();
+
+      
+    });
+
+    it('should call deleteDrawing in the facade on confirmation that a drawing should be deleted', () => {
+
+      component.drawing = <any>{ id: 'drawing-id' };
+      spyOn(dialog, 'confirm').and.callFake(() => true);
+      const drawingFacadeStub = TestBed.get(DrawingsFacade)
+      const deleteDrawingSpy = spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => { });
+      component.deleteDrawing();
+      expect(deleteDrawingSpy).toHaveBeenCalled();      
+
+    });
+
+    it('should not call deleteDrawing if the user decides not to delete a drawing', () => {
+
+      component.drawing = <any>{ id: 'drawing-id' };
+      spyOn(dialog, 'confirm').and.callFake(() => false);
+      const drawingFacadeStub = TestBed.get(DrawingsFacade)
+      const deleteDrawingSpy = spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => { });
+      component.deleteDrawing();
+      expect(deleteDrawingSpy).toHaveBeenCalledTimes(0);
+
+    });
+
     it('should call the deleteDrawing method in the facade when the delete drawing button is clicked', () => {
 
       component.drawing = <any>{ id: 'drawing-id' };
 
-      const facadeStub = TestBed.get(DrawingsFacade)
-      const convertDrawingSpy = spyOn(facadeStub, 'deleteDrawing');
+      const drawingFacadeStub = TestBed.get(DrawingsFacade)
+      const deleteDrawingSpy = spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => { });
 
       component.deleteDrawing();
-      expect(convertDrawingSpy).toHaveBeenCalledWith('drawing-id');
+      expect(deleteDrawingSpy).toHaveBeenCalledWith('drawing-id');
     });    
 
   });
