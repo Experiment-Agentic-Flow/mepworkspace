@@ -69,44 +69,19 @@ describe('DrawingListItemComponent', () => {
 
   describe('Delete drawing', () => {
 
-    it('should call deleteDrawing method in the component when the delete icon is clicked', () => {
-      
+    it('should emit deleteDrawing when the delete icon is clicked', () => {
+
       component.drawing = <any>{ id: 'drawing-id' };
       const deleteButton = fixture.nativeElement.querySelector("[data-test='drawing-delete-button']");
-      const deleteDrawingSpy = spyOn(component, 'deleteDrawing').and.callFake(() => { });
-      fixture.detectChanges();
-      deleteButton.dispatchEvent(new Event('click'));
-      expect(deleteDrawingSpy).toHaveBeenCalled();
+      component.deleteDrawing.subscribe(drawingId => {
+        expect(drawingId).toEqual(component.drawing.id);
 
+        fixture.detectChanges();
+        deleteButton.dispatchEvent(new Event('click'));
+
+      });
     });
-
-    it('should ask for confirmation before deleting a drawing',()=> {
-
-      component.drawing = <any>{ id: 'drawing-id' };
-      const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
-      component.deleteDrawing();
-      expect(confirmSpy).toHaveBeenCalled();
-  
-    });
-
-    it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', () => {
-      component.drawing = <any>{ id: 'drawing-id' };
-      spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
-      const drawingsFacade = TestBed.get(DrawingsFacade)
-      spyOn(drawingsFacade, 'deleteDrawing').and.callFake((drawingId) => expect(drawingId===component.drawing.id));
-      component.deleteDrawing();
-
-    });
-
-    it('should not call deleteDrawing if the user decides not to delete a drawing', () => {
-
-      component.drawing = <any>{ id: 'drawing-id' };
-      spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
-      const drawingFacadeStub = TestBed.get(DrawingsFacade)
-      spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => {expect(1).toEqual(2) }); // expect will only evaluated and test will fail if deleteDrawing is called
-      component.deleteDrawing();
-
-    });
+      
 
   });
 

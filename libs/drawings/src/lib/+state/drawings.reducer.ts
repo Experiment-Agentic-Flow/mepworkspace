@@ -18,6 +18,8 @@ export interface Drawing {
   scale: { name: string };
   revisions: any[];
   jobId: string;
+
+  deleted: boolean;
 }
 
 export interface DrawingsState {

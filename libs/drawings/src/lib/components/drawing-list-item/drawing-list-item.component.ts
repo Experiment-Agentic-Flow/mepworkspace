@@ -20,6 +20,8 @@ export class DrawingListItemComponent {
   @Output()
   previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();  
 
+  deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
+
   beginEdit() {
     this.drawing.isEditing = true;
     this.originalDrawingName = this.drawing.name;
@@ -55,12 +57,4 @@ export class DrawingListItemComponent {
     }
   }
 
-  deleteDrawing() {
-    const result = confirm('Are you sure want to delete the drawing', 'Delete Drawing');
-    result.then((dialogResult) => {
-      if (dialogResult) {
-        this.drawingsFacade.deleteDrawing(this.drawing.id);
-      }
-    })
-  } 
 }

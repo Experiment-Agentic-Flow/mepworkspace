@@ -20,7 +20,7 @@ export class DrawingListComponent  {
     this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
   }
 
-  constructor() {}
+  constructor(private drawingsFacade: DrawingsFacade) {}
   
   public onPreviewDrawing(drawingModel: DrawingListModel)
   {
@@ -35,6 +35,15 @@ export class DrawingListComponent  {
 
   public imageLoad() {
     this.hasImageLoaded = true;
+  }
+
+  deleteDrawing(drawingId) {
+    const result = confirm('Are you sure want to delete the drawing', 'Delete Drawing');
+    result.then((dialogResult) => {
+      if (dialogResult) {
+        this.drawingsFacade.deleteDrawing(drawingId);
+      }
+    })
   }
 
 }

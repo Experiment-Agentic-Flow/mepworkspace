@@ -24,7 +24,7 @@ export class DrawingsService {
       filter(estimateId=> estimateId !== undefined),
       take(1),
       concatMap(selectedEstimateId => this.httpClient.get<{ data: Drawing[] }>(this.drawingsConfig.drawingsURI + "/takeoff/drawing/job/" + selectedEstimateId)),
-      map(response => response.data));
+      map(response => response.data.filter(drawing=>!drawing.deleted)))
   }
 
   convertDrawing(drawingId: string, filename: string) {
