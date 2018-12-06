@@ -15,7 +15,7 @@ export class SeedsystemfocusComponent implements OnInit {
   @Input() selectedConfigureItem: ConfigureItemTenantView;
   @Input() onBeforeSavingSystemFocused: (systemName: string, id: string) => boolean;
   @Output() saveSystemMaterial: EventEmitter<SystemCategory> = new EventEmitter();
-  @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
+  @Output() cancelUpdate: EventEmitter<string> = new EventEmitter();
 
 
   constructor(private restSystemService: RestSystemService) {
@@ -24,6 +24,7 @@ export class SeedsystemfocusComponent implements OnInit {
   }
 
   ngOnInit() {
+   
   }
 
   onFormSubmitFocused(e) {
@@ -64,22 +65,11 @@ export class SeedsystemfocusComponent implements OnInit {
     this.selectedSystemMaterial.systemColor = color;
   }
 
-  onCancel(e, i) {
+  onCancel(e) {
     
-    //revert materialJointView
     e.event.stopPropagation();
-    const savedSystemMaterials$ = this.restSystemService.getSystemMaterials();
-    savedSystemMaterials$.subscribe(data => {
-      const viewData = data.find(rec => rec.id === this.selectedConfigureItem.systemMaterialId);
-      this.selectedSystemMaterial.materialJointView = viewData.materialJointView;
-    });
+    this.cancelUpdate.emit(this.selectedConfigureItem.systemMaterialId);
 
-    //revert fittingView
-    const savedConfigureItem$ = this.restSystemService.getConfigureItemsTenant();
-    savedConfigureItem$.subscribe(data => {
-      const viewData = data.find(rec => rec.systemMaterialId === this.selectedConfigureItem.systemMaterialId);
-      this.selectedConfigureItem.fittingView = viewData.fittingView;
-    });
   }
 
   addFitting() {

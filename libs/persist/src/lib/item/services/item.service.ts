@@ -8,7 +8,7 @@ import { CatalogFolder } from '../models/folder-model';
 import { catchError } from 'rxjs/operators';
 import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
-
+import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 @Injectable({
   providedIn: 'root'
 })
@@ -16,11 +16,13 @@ export class ItemService {
 
   private selectedSchedule = new Subject<string>();
   private selectedFitting = new Subject<string>();
+  private selectedFittingCustomer = new Subject<string>();
   private fittingAddedToCatalog = new Subject<FittingDetail>();
 
   onScheduleSelected = this.selectedSchedule.asObservable();
 
   onFittingSelected = this.selectedFitting.asObservable();
+  onFittingSelectedCustomer = this.selectedFittingCustomer.asObservable();
 
   onFittingAddedToCatalog = this.fittingAddedToCatalog.asObservable();
 
@@ -30,6 +32,10 @@ export class ItemService {
 
   fittingSelected(id: string) {
     this.selectedFitting.next(id);
+  }
+
+  fittingSelectedCustomer(id: string) {
+    this.selectedFittingCustomer.next(id);
   }
 
   fittingAdded(fitting: FittingDetail) {
@@ -52,7 +58,13 @@ export class ItemService {
 
   getFittingDetail(id: string): Observable<FittingDetail> {
     return this.httpClient.get<FittingDetail>(this.config.estimateURI + '/consumer/fittingentryid/' + id).pipe(
-      catchError(this.handleError('get schedule', null)
+      catchError(this.handleError('get fitting detail', null)
+    ));
+  }
+
+  getFittingDetailCustomer(id: string): Observable<FittingDetailCustomer> {
+    return this.httpClient.get<FittingDetailCustomer>(this.config.estimateURI + '/consumer/fittingentryid/' + id).pipe(
+      catchError(this.handleError('get fitting detail customer', null)
     ));
   }
 
