@@ -4,12 +4,13 @@ import {
   Input,
   Output,
   EventEmitter,
-  ViewChild,
   OnDestroy
 } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/drawings';
+
 import { Observable } from 'rxjs';
-import { Scale } from '@hcworkspace/drawings';
+import { Scale } from '../../models/scale-model';
+import { DrawingsFacade } from '../../+state/drawings.facade';
+
 
 @Component({
   selector: 'mep-drawing-scale',
@@ -18,23 +19,28 @@ import { Scale } from '@hcworkspace/drawings';
 })
 export class DrawingScaleComponent implements OnInit, OnDestroy {
   @Input() activeDrawing: any;
-  //@Input() scales: any;
+  @Input() showInstructions: boolean;
+  @Input() calculatedScale: Scale;
   scales$: Observable<Scale[]>;
-  @Output() scaleChangedEvent = new EventEmitter<any>();
+  @Output() scaleChangedEvent = new EventEmitter<Scale>();
   @Output() calibrateScaleEvent = new EventEmitter<any>();
+  @Output() cancelCalibrateScaleEvent = new EventEmitter<any>();
+  @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
+
 
   customScale: false;
   unitOfMeasure: any;
   scaleSub: any;
   activeScale: Scale;
+  calibrationStarted = false;
 
   knownLength= {
-    length: 0,
+    value: 0,
     uom: {
-      id: '5786b056abcf3357ba547080',
-      name: 'Inches',
-      abbreviation: 'In',
-      isMetric: false
+      id : '57868145abcf3357ba547073',
+      name : 'Feet',
+      abbreviation : 'ft',
+      isMetric : false
     }
   };
 
@@ -55,40 +61,41 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
     );
 
     this.unitOfMeasure = [
+      // {
+      //   id : '5786b056abcf3357ba547080',
+      //   name : 'Inches',
+      //   abbreviation : 'In',
+      //   isMetric : false
+      // },
+      // {
+      //   id : '5786b056abcf3357ba547076',
+      //   name : 'Milimeters',
+      //   abbreviation : 'mm',
+      //   isMetric : true
+      // },
+      // {
+      //   id : '5786b03dabcf3357ba547075',
+      //   name : 'Centimeters',
+      //   abbreviation : 'cm',
+      //   isMetric : true
+      // },
       {
-        id : '5786b056abcf3357ba547080',
-        name : 'Inches',
-        abbreviation : 'In',
+        id : '57868145abcf3357ba547073',
+        name : 'Feet',
+        abbreviation : 'ft',
         isMetric : false
-      },
-      {
-        id : '5786b056abcf3357ba547076',
-        name : 'Milimeters',
-        abbreviation : 'mm',
-        isMetric : true
-      },
-      {
-        id : '5786b03dabcf3357ba547075',
-        name : 'Centimeters',
-        abbreviation : 'cm',
-        isMetric : true
       },
       {
         id : '5786afa0abcf3357ba547074',
         name : 'Meters',
         abbreviation : 'm',
         isMetric : true
-      },
-      {
-        id : '57868145abcf3357ba547073',
-        name : 'Feet',
-        abbreviation : 'ft',
-        isMetric : false
       }
+
     ];
 
 
-
+    //hack to make a unit test work, not sure if still needed
     if (this.activeDrawing === undefined || this.activeDrawing === null) {
       this.activeDrawing = {
         id: 'mockDrawingId1',
@@ -120,27 +127,43 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
 
 
   onScaleChanged(event) {
-    // someoneDo add undo/redo to style change
-    // let previousValue = event.previousValue;
-    // let newValue = event.value;
-    // this.setScaleById(this.scaleSelectBox.value);
     this.drawingsFacade.selectDrawingScale(event.value);
   }
 
+  onUomChanged(event) {
+    this.knownLength.uom = event.selectedItem;
+  }
+
   setScale() {
+    //active scale is set by redux when scale drop down is changed, setScale just emits that value to the parent container (takeoff)
     if(this.activeScale){
       this.scaleChangedEvent.emit(this.activeScale);
     }
-    // for (const scale of this.scales$) {
-    //   if (scale.id === scaleId) {
-    //     this.scaleChangedEvent.emit(scale);
-    //   }
-    // }
   }
 
   calibrateScale() {
-    if (this.knownLength.length > 0)
+    if (this.knownLength.value > 0){
       this.calibrateScaleEvent.emit(this.knownLength);
+      this.calibrationStarted = true;
+    }
+  }
+
+  cancelCalibrate() {
+    this.cancelCalibrateScaleEvent.emit();
+    this.calibrationStarted = false;
+    this.calculatedScale = null;
+  }
+
+  calibrationValuesChanged(){
+    if(this.calibrationStarted && this.knownLength.value > 0)
+      this.calibrateKnownLengthChangedEvent.emit(this.knownLength);
+  }
+
+  setCalibratedScale() {
+    if(this.calculatedScale){
+      this.scaleChangedEvent.emit(this.calculatedScale);
+      this.cancelCalibrate();
+    }
   }
 
   ngOnDestroy() {

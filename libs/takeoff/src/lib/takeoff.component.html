@@ -1,42 +1,18 @@
 <div class="container-fluid h-100">
   <div class="row flex-x1-nowrap h-100">
     <div class="col">
-
       <div style="position: fixed;top: 2px;left: 70px;z-index: 10010; width:250px;">
         <div style="padding: .25rem;">
           <div class="row">
             <div class="col">
-                <mep-drawing-select
-                  (drawingSelectedEvent)="onDrawingSelected($event)">
-                </mep-drawing-select>
-
+              <mep-drawing-select
+                (drawingSelectedEvent)="onDrawingSelected($event)"
+              >
+              </mep-drawing-select>
             </div>
           </div>
-          <!-- <div class="row my-2">
-            <div class="col-sm-8">
-              <mep-drawing-scale
-                [activeDrawing]="activeDrawing"
-                [scales]="scales"
-                (scaleChangedEvent)="onScaleChangedEvent($event)">
-              </mep-drawing-scale>
-            </div>
-            <div class="col-sm-4">
-              <mep-filter-takeoff>
-
-              </mep-filter-takeoff>
-            </div>
-          </div> -->
         </div>
       </div>
-
-      <!-- <div class="card shadow" style="position: fixed;top: 180px;left: 60px;z-index: 10001;">
-        <div class="card-body" style="padding: .25rem;">
-          <mep-svg-objects
-            [svgObjects]="svgObjects"
-            (svgObjectsEvent)="svgObjectsEvent($event)">
-          </mep-svg-objects>
-        </div>
-      </div> -->
 
       <div class="card shadow" style="position: fixed;top: 190px;left: 10px;z-index: 10001;">
         <div class="card-body" style="padding: .25rem;">
@@ -86,39 +62,56 @@
       </div>
       <div *ngIf="showTicksheet" class="card shadow h-100" style="position: fixed;width:450px;top: 50px;right: 0;z-index: 10001;">
 
-          <mep-drawing-scale
-          *ngIf="!activeDrawing?.scale"
-          [activeDrawing]="activeDrawing"
-          (scaleChangedEvent)="onScaleChangedEvent($event)">
-        </mep-drawing-scale>
+        <div *ngIf="!activeDrawing?.scale" class="card-body h-100 p-0">
+          <div class="container h-100" style="max-width: 100%;">
+            <div class="row py-5">
+              <div class="col text-center">
+                <img src="../../assets/images/scale.png" />
+              </div>
+            </div>
+            <mep-drawing-scale
+              [showInstructions]="true"
+              [activeDrawing]="activeDrawing"
+              [calculatedScale]="calculatedScale"
+              (scaleChangedEvent)="onScaleChangedEvent($event)"
+              (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
+              (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
+              (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
+            </mep-drawing-scale>
+          </div>
+        </div>
 
-          <mep-takeoff-ticksheet
+        <mep-takeoff-ticksheet
           *ngIf="activeDrawing?.scale"
-            [activeDrawing]="activeDrawing"
-            [activeAuditTrail]="activeAuditTrail"
-            [enableOST]="true"
-            (takeoffTicksheetEvent)="onTicksheetEvent($event)"
-            (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)">
+          [activeDrawing]="activeDrawing"
+          [activeAuditTrail]="activeAuditTrail"
+          [enableOST]="true"
+          (takeoffTicksheetEvent)="onTicksheetEvent($event)"
+          (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)">
         </mep-takeoff-ticksheet>
       </div>
 
       <div *ngIf="!showTicksheet" style="position: fixed;top: 50px;right: 0;z-index: 10001;">
-        <button class="btn btn-default shadow" style="background-color:#fff;" (click)="toggleTicksheet()">
+        <button
+          class="btn btn-default shadow"
+          style="background-color:#fff;"
+          (click)="toggleTicksheet()">
           <i class="fas fa-caret-left"></i> Tick sheet
         </button>
       </div>
 
       <div style="position: fixed; bottom:0; right:0; width: 450px;z-index:10001;background-color:#fff;">
-          <div class="col text-center">
-              <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
-              <div class="row py-2">
-                  <div class="col">
-                    <button class="btn btn-primary btn-lg btn-block">Next: Bid Closeout</button>
-                  </div>
-                </div>
+        <div class="col text-center">
+          <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
+          <div class="row py-2">
+            <div class="col">
+              <button class="btn btn-primary btn-lg btn-block">
+                Next: Bid Closeout
+              </button>
+            </div>
           </div>
-
         </div>
+      </div>
 
       <mep-canvas
         [canvasCommand]="activeCommand"
@@ -130,7 +123,6 @@
         (inputRequiredEvent)="onInputRequired($event)"
         (notificationEvent)="onNotifyUser($event)">
       </mep-canvas>
-
     </div>
   </div>
 </div>
@@ -165,11 +157,11 @@
   [display]="displayNotificationPanel"
   [position]="notificationPanelPosition"
   [message]="notificationMessage"
-  (notificationPanelEvent)= "onNotificationPanelEvent($event)">
+  (notificationPanelEvent)="onNotificationPanelEvent($event)">
 </mep-notification-panel>
 
 <div style="position: fixed;top: 5px;right: 45%;z-index: 10001;color:#fff;">
-    <div *ngIf="(activeEstimate | async) || {}; let estimate">
-        <h2> {{estimate?.name}} </h2>
-    </div>
+  <div *ngIf="(activeEstimate | async) || {}; let estimate">
+    <h2>{{ estimate?.name }}</h2>
+  </div>
 </div>

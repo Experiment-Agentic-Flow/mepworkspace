@@ -1,10 +1,8 @@
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SettingsService } from './services/settings.service';
-import { DrawingService } from './services/drawings.service';
 import notify from 'devextreme/ui/notify';
-import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, AUDIT_DATA_TYPE, TakeoffService, TakeoffFacade, TakeoffDataModel, TakeoffViewModel, CanvasObject, AuditTrailRecord, EstimatesFacade } from '@hcworkspace/persist';
-import { isUndefined } from 'util';
+import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, TakeoffFacade, TakeoffViewModel, CanvasObject, AuditTrailRecord, EstimatesFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { Observable } from 'rxjs';
 
@@ -34,6 +32,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   hoverInfo = null;
   notificationMessage = null;
   svgObjects = null;
+  calculatedScale = null;
 
 
   styles = null;
@@ -329,6 +328,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.clearNotificationMessage();
         notify('Run cancelled', 'info', 2000)
         break;
+      case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
+        this.calculatedScale = event.data.calculatedScale;
+        break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
         break;
@@ -351,6 +353,22 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     );
     this.activeCommand = command;
     this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scale);
+  }
+
+  onCalibrateScaleEvent(event: any) {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event);
+    this.activeCommand = command;
+  }
+
+  onCancelCalibrateScaleEvent() {
+    this.calculatedScale = null;
+    const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
+    this.activeCommand = command;
+  }
+
+  onCalibrateKnownLengthChangedEvent(event: any) {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event);
+    this.activeCommand = command;
   }
 
   // replace this with a proper event dispatcher,

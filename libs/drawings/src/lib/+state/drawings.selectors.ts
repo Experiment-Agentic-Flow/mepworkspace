@@ -14,6 +14,11 @@ const getLoadedScales = createSelector(
   (state: DrawingsState) => state.scalesLoaded
 );
 
+const getLoadedUoMs = createSelector(
+  getDrawingsState,
+  (state: DrawingsState) => state.uomsLoaded
+);
+
 const getError = createSelector(
   getDrawingsState,
   (state: DrawingsState) => state.error
@@ -59,6 +64,26 @@ const getSelectedDrawingScale = createSelector(
   }
 );
 
+const getAllUoMs = createSelector(
+  getDrawingsState,
+  getLoadedUoMs,
+  (state: DrawingsState, isLoaded) => {
+    return isLoaded ? state.uoms : [];
+  }
+);
+const getSelectedUoMId = createSelector(
+  getDrawingsState,
+  (state: DrawingsState) => state.selectedUoMId
+);
+const getSelectedUoM = createSelector(
+  getAllScales,
+  getSelectedUoMId,
+  (uoms, id) => {
+    const result = uoms.find(it => it['id'] === id);
+    return result ? Object.assign({}, result) : undefined;
+  }
+);
+
 export const drawingsQuery = {
   getLoaded,
   getError,
@@ -67,5 +92,8 @@ export const drawingsQuery = {
   getSelectedDrawings,
   getAllScales,
   getSelectedScaleId,
-  getSelectedDrawingScale
+  getSelectedDrawingScale,
+  getAllUoMs,
+  getSelectedUoMId,
+  getSelectedUoM
 };

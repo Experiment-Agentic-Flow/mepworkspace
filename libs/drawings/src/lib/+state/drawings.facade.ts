@@ -11,10 +11,13 @@ export class DrawingsFacade {
   loaded$ = this.store.select(drawingsQuery.getLoaded);
   selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings);
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
+
   allDrawingScales$ = this.store.select(drawingsQuery.getAllScales);
   selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
   selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
 
+
+  // TODO Should we be filtering the drawing store in memory? shouldnt all the drawings coming back from the server already be for the estimate?
   allDrawings$ = this.store.select(estimatesQuery.getSelectedEstimates).pipe(
     switchMap(estimate => this.store.select(drawingsQuery.getAllDrawings).pipe(
       map(drawings => {

@@ -13,7 +13,8 @@ import {
   DxLoadIndicatorModule,
   DxButtonModule,
   DxSelectBoxModule,
-  DxListModule
+  DxListModule,
+  DxTextBoxModule
 } from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
@@ -28,6 +29,7 @@ import { DrawingsService } from './services/drawings.service';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 import { ScalesService } from './services/scales.service';
+import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] },
@@ -48,6 +50,7 @@ export const drawingRoutes: Route[] = [
     DxFileUploaderModule,
     DxListModule,
     DxSelectBoxModule,
+    DxTextBoxModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ],
@@ -56,9 +59,9 @@ export const drawingRoutes: Route[] = [
     DrawingsService,
     ScalesService
   ],
-  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent, DrawingListItemComponent],
+  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent, DrawingListItemComponent, DrawingScaleComponent],
   exports : [
-    DrawingSelectComponent
+    DrawingSelectComponent, DrawingScaleComponent
   ]
 
 })

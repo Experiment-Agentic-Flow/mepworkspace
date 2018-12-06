@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
-import { Drawing } from '../+state/drawings.reducer';
 import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { AuthFacade } from '@hcworkspace/authenticate';
 import { Observable, interval } from 'rxjs';
+import { Drawing } from '../models/drawing-model';
 
 
 @Injectable()

@@ -1,3 +1,5 @@
+import { UnitOfMeasure } from "./uom-model";
+
 export interface Scale {
   id:string,
   Name:string,
@@ -7,12 +9,6 @@ export interface Scale {
   DrawingUoM:UnitOfMeasure,
   Order: number,
   ScaleType:SCALE_TYPE
-}
-
-export interface UnitOfMeasure {
-  id: string;
-  name: string;
-  abbreviation: string;
 }
 
 export enum SCALE_TYPE {
