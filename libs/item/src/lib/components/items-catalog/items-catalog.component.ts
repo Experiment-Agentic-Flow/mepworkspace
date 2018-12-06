@@ -1,6 +1,7 @@
 import { Observable } from 'rxjs/internal/Observable';
-import { ScheduleFittings, Fitting } from '@hcworkspace/persist';
+import { ScheduleFittings } from '@hcworkspace/persist';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
+
 
 @Component({
   selector: 'mep-items-catalog',
@@ -8,15 +9,31 @@ import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
   styleUrls: ['./items-catalog.component.scss']
 })
 export class ItemsCatalogComponent implements OnInit {
-
+  alive = true;
   @Input() scheduleFittings: Observable<ScheduleFittings>;
   @Output() fittingSelected: EventEmitter<string> = new EventEmitter();
-
+  @Output() addItemToCatalog: EventEmitter<any> = new EventEmitter();
+  showButtonsId = null;
   constructor() { }
 
   ngOnInit() {  }
 
-  itemSelected(e) {
-    this.fittingSelected.emit(e.itemData);
+  itemSelected(data) {
+    this.fittingSelected.emit(data);
   }
+
+  addItem(data) {
+    this.fittingSelected.emit(data);
+    this.addItemToCatalog.emit();
+  }
+
+  showButtons(id) {
+    this.showButtonsId = id;
+  }
+
+  hideButtons(){
+    this.showButtonsId = null;
+  }
+
+ 
 }

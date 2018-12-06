@@ -5,7 +5,6 @@ import { RestSystemService } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import { DxButtonComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
-import { ToastService } from '@hcworkspace/toast';
 
 @Component({
   selector: 'mep-material',
@@ -27,7 +26,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   selectedEstimateId: string;
   configuredSystems = new Array<Configure>();
   constructor(private restSystemService: RestSystemService,
-    private configureFacade: ConfigureFacade, private estimateFacade: EstimatesFacade, private router: Router, private toastService: ToastService, ) {
+    private configureFacade: ConfigureFacade, private estimateFacade: EstimatesFacade, private router: Router ) {
   }
 
   ngOnInit() {
@@ -63,19 +62,19 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
   //load reference data
   loadSystemMaterials() {
-    this.restSystemService.getSystemMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.restSystemService.getSystemMaterials().subscribe(data => {
       this.restSystemService.initSystemMaterials(data);
     });
   }
 
   loadMaterials() {
-    this.restSystemService.getMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.restSystemService.getMaterials().subscribe(data => {
       this.restSystemService.initMaterials(data);
     });
   }
 
   loadJoints() {
-    this.restSystemService.getJoints().pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.restSystemService.getJoints().subscribe(data => {
       this.restSystemService.initJoints(data);
     });
   }
