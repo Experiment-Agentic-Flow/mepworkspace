@@ -1,6 +1,7 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, HostListener } from '@angular/core';
 import { Drawing } from '../../+state/drawings.reducer';
 import { DrawingListModel } from './drawing-list.model';
+import { DrawingsFacade } from '../../+state/drawings.facade';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -8,10 +9,14 @@ import { DrawingListModel } from './drawing-list.model';
   styleUrls: ['./drawing-list.component.scss']
 })
 export class DrawingListComponent {
+  constructor(private drawingsFacade: DrawingsFacade) {}
+
   drawingListModels: DrawingListModel[];
-  currentDrawing: DrawingListModel;
+  currentlyPreviewingDrawing: DrawingListModel;
+  private currentlyEditingDrawing: DrawingListModel;
+  private originalDrawingName: string;
+  
   hasImageLoaded = false;
-  console = console;
 
   @Input() 
   set drawings(drawings: Drawing[]) {
@@ -20,16 +25,52 @@ export class DrawingListComponent {
 
   onPreviewDrawing(drawingModel: DrawingListModel)
   {
-    this.currentDrawing = drawingModel;
+    this.currentlyPreviewingDrawing = drawingModel;
   }
 
   imagePopupHidden(){
     this.hasImageLoaded = false;
-    this.currentDrawing = null;
+    this.currentlyPreviewingDrawing = null;
   }
 
   imageLoad() {
     this.hasImageLoaded = true;
+  }
+
+  isEditing(drawing: DrawingListModel) {
+    return drawing === this.currentlyEditingDrawing;
+  }
+
+  beginEdit(drawing: DrawingListModel) {
+    if(!!this.currentlyEditingDrawing) { this.cancelEdit(this.currentlyEditingDrawing); }
+
+    this.currentlyEditingDrawing = drawing;
+    this.originalDrawingName = drawing.name;
+  }
+
+  cancelEdit(drawing: DrawingListModel) {
+    this.currentlyEditingDrawing = null;
+    drawing.name = this.originalDrawingName;
+  }
+
+  acceptEdit(drawing: DrawingListModel) {
+    this.currentlyEditingDrawing = null;
+
+    if(this.originalDrawingName.trim() !== drawing.name.trim()) {
+      this.drawingsFacade.editDrawingName(drawing.id, drawing.name, this.originalDrawingName);
+    }
+  }
+
+  @HostListener('document:keyup', ['$event.key'])
+  handleKeyup(key: string) {
+    switch(key) {
+      case 'Enter': 
+        this.acceptEdit(this.currentlyEditingDrawing);
+        return;
+      case 'Escape':
+        this.cancelEdit(this.currentlyEditingDrawing);
+        return;
+    }
   }
 }
 
