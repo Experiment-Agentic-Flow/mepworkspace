@@ -18,7 +18,7 @@ import { ToastService } from '@hcworkspace/toast';
 
 
 export class ViewComponent implements OnInit, OnDestroy {
-
+  
   showButtonsId = null;
   query = '';
   popupVisible: boolean;
