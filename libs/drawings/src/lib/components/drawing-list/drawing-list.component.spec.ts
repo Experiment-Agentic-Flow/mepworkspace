@@ -5,6 +5,8 @@ import { Input, Component, Directive, Output, EventEmitter } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { DrawingListModel } from './drawing-list.model';
+import * as dialog from 'devextreme/ui/dialog';
+import { DrawingsFacade } from '../../+state/drawings.facade';
 
 describe('DrawingListComponent', () => {
 
@@ -67,8 +69,14 @@ describe('DrawingListComponent', () => {
 
   let fixture: ComponentFixture<DrawingListComponent>;
   let subject: DrawingListComponent;
+  let drawingsFacadeStub: DrawingsFacade;
 
   beforeEach(async(() => {
+    
+    drawingsFacadeStub = <any>{
+      deleteDrawing(drawingId: string) { },
+      editDrawingName: () => {}
+    };
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, CommonModule],
       declarations: [
@@ -79,6 +87,9 @@ describe('DrawingListComponent', () => {
         DxPopupStubComponent,
         DxLoadIndicatorStubComponent
       ],
+      providers: [
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }
+      ]
     }).compileComponents();
   }));
 
@@ -166,5 +177,34 @@ describe('DrawingListComponent', () => {
 
     // Assert
     expect(subject.hasImageLoaded).toBeTruthy();
+  });
+
+  describe('delete drawing', () => {
+
+    it('should ask for confirmation before deleting a drawing',()=> {
+      const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
+      subject.deleteDrawing('drawing-id');
+      expect(confirmSpy).toHaveBeenCalled();
+  
+    });
+
+    it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', () => {
+      spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+      const drawingsFacade = TestBed.get(DrawingsFacade)
+
+      spyOn(drawingsFacade, 'deleteDrawing').and.callFake((drawingId) => expect(drawingId === 'drawing-id'));
+      
+      subject.deleteDrawing('drawing-id');
+
+    });
+
+    it('should not call deleteDrawing if the user decides not to delete a drawing', () => {
+
+      spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
+      const drawingFacadeStub = TestBed.get(DrawingsFacade)
+      spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => {expect(1).toEqual(2) }); // expect will only evaluated and test will fail if deleteDrawing is called
+      subject.deleteDrawing('drawing-id');
+
+    });
   });
 });
