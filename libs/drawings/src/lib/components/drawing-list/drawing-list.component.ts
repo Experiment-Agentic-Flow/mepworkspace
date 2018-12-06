@@ -1,6 +1,8 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { Drawing } from '../../+state/drawings.reducer';
 import { DrawingListModel } from './drawing-list.model';
+import { confirm } from 'devextreme/ui/dialog';
+import { DrawingsFacade } from '../../+state/drawings.facade';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -34,6 +36,7 @@ export class DrawingListComponent  {
   public imageLoad() {
     this.hasImageLoaded = true;
   }
+
 }
 
 

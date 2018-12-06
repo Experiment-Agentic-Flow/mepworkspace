@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
+import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-drawings-list-item',
@@ -19,6 +20,7 @@ export class DrawingListItemComponent {
   @Output()
   previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();  
 
+  
   beginEdit() {
     this.drawing.isEditing = true;
     this.originalDrawingName = this.drawing.name;
@@ -59,6 +61,8 @@ export class DrawingListItemComponent {
   }
 
   deleteDrawing() {
-    this.drawingsFacade.deleteDrawing(this.drawing.id);
+    if (confirm('Are you sure want to delete the drawing', 'Delete Drawing')){
+      this.drawingsFacade.deleteDrawing(this.drawing.id);
+    }
   } 
 }
