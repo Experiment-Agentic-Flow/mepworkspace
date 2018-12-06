@@ -38,8 +38,8 @@ export class SystemhostlistComponent implements OnInit {
   }
 
   onCancelChanged(id: string, i) {
-    const savedConfigs$ = this.restConfigureService.getConfigures(this.configuredSystems[i].estimateid);
-    savedConfigs$.subscribe(data => {
+  
+    this.restConfigureService.getConfigures(this.configuredSystems[i].estimateid).subscribe(data => {
       const viewData = data.find(rec => rec.id === this.configuredSystems[i].id);
       this.configuredSystems[i].systemName = viewData.systemName;
       this.configuredSystems[i].systemColor = viewData.systemColor

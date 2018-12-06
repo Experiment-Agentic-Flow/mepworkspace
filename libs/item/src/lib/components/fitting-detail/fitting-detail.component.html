@@ -1,43 +1,98 @@
-
 <table>
   <tr>
-    <th>Property</th>
-    <th>Value</th>
-  </tr>
-  <tr>
-    <td>fittingEntryID</td>
-    <td>{{ details?.fittingEntryID }}</td>
-  </tr>
-  <tr>
-    <td>longDescription</td>
-    <td> {{ details?.longDescription}}  </td>
-  </tr>
-  <tr>
-    <td>shortDescription</td>
-    <td> {{ details?.shortDescription }}  </td>
-  </tr>
-  <tr>
-    <td>manufacturerName</td>
-    <td> {{ details?.manufacturerName}}  </td>
-  </tr>
-  <tr>
-    <td>fittingUnitsName</td>
-    <td> {{ details?.fittingUnitsName}}  </td>
-  </tr>
-  <tr>
-    <td>installType</td>
-    <td> {{ details?.installType  }}  </td>
-  </tr>
-  <tr>
-    <td>materialSchedule</td>
-    <td> {{ details?.materialSchedule}} </td>
-  </tr>
-  <tr>
-    <td>materialName</td>
-    <td> {{ details?.materialName }}  </td>
+    <td>
+      <table>
+        <h5 style="display: inline-flex;">Nextgen Catalog</h5>
+        <hr>
+        <tr>
+          <th>Property</th>
+          <th>Value</th>
+        </tr>
+        <tr>
+          <td>fittingEntryID</td>
+          <td>{{ details?.fittingEntryID }}</td>
+        </tr>
+        <tr>
+          <td>longDescription</td>
+          <td> {{ details?.longDescription}} </td>
+        </tr>
+        <tr>
+          <td>shortDescription</td>
+          <td> {{ details?.shortDescription }} </td>
+        </tr>
+        <tr>
+          <td>manufacturerName</td>
+          <td> {{ details?.manufacturerName}} </td>
+        </tr>
+        <tr>
+          <td>fittingUnitsName</td>
+          <td> {{ details?.fittingUnitsName}} </td>
+        </tr>
+        <tr>
+          <td>installType</td>
+          <td> {{ details?.installType }} </td>
+        </tr>
+        <tr>
+          <td>materialSchedule</td>
+          <td> {{ details?.materialSchedule}} </td>
+        </tr>
+        <tr>
+          <td>materialName</td>
+          <td> {{ details?.materialName }} </td>
+        </tr>
+        <tr>
+          <td>sizes</td>
+          <td> {{ details?.sizesString }} </td>
+        </tr>
+      </table>
+    </td>
+    <td colspan=2></td>
+    <td>
+      <table>
+        <h5 style="display: inline-flex;">Customer Catalog</h5>
+        <hr>
+        <tr>
+          <th>Property</th>
+          <th>Value</th>
+        </tr>
+        <tr>
+          <td>fittingEntryID</td>
+          <td>{{ detailsPickList?.fittingEntryID }}</td>
+        </tr>
+        <tr>
+          <td>longDescription</td>
+          <td> {{ detailsPickList?.longDescription}} </td>
+        </tr>
+        <tr>
+          <td>shortDescription</td>
+          <td> {{ detailsPickList?.shortDescription }} </td>
+        </tr>
+        <tr>
+          <td>manufacturerName</td>
+          <td> {{ detailsPickList?.manufacturerName}} </td>
+        </tr>
+        <tr>
+          <td>fittingUnitsName</td>
+          <td> {{ detailsPickList?.fittingUnitsName}} </td>
+        </tr>
+        <tr>
+          <td>installType</td>
+          <td> {{ detailsPickList?.installType }} </td>
+        </tr>
+        <tr>
+          <td>materialSchedule</td>
+          <td> {{ detailsPickList?.materialSchedule}} </td>
+        </tr>
+        <tr>
+          <td>materialName</td>
+          <td> {{ detailsPickList?.materialName }} </td>
+        </tr>
+        <tr>
+          <td>sizes</td>
+          <td> {{ detailsPickList?.sizesString }} </td>
+        </tr>
+      </table>
+    </td>
   </tr>
 </table>
 
-<div style="padding: 5px">
-  <dx-button text="Add To Catalog" (onClick)="addItem()"></dx-button>
-</div>

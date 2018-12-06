@@ -8,6 +8,7 @@ export interface FittingDetail
     materialSchedule: string;
     shortDescription: string;
     materialName: string;
+    sizesString: string[];
     sizes: FittingSizeViewModel[];
 }
 

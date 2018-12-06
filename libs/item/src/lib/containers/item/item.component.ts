@@ -1,4 +1,4 @@
-import { FittingView, ConfigureItemView, ConfigureItemTenantView, Fitting, Part } from '@hcworkspace/persist';
+import { FittingView, ConfigureItemView, ConfigureItemTenantView, Fitting, Part, FittingDetailCustomer } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
@@ -7,7 +7,7 @@ import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angu
 import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail, PartsBin } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { SystemCategory } from '../../models/systemcategory.model';
-
+ 
 
 @Component({
   selector: 'mep-item',
@@ -24,11 +24,13 @@ export class ItemComponent implements OnInit, OnDestroy {
   currentFittingView: FittingView[];
   partsBin: PartsBin[];
 
-  scheduleFittings: Observable<ScheduleFittings>;
-  fittingDetail: Observable<FittingDetail>;
+  scheduleFittings$: Observable<ScheduleFittings>;
+  fittingDetail$: Observable<FittingDetail>;
+  picklistDetail$: Observable<FittingDetailCustomer>;
   selectedFitting: Fitting;
+  selectedFittingCustomer: Fitting;
   selectedFittingDetail: FittingDetail;
-
+  selectedFittingDetailCustomer: FittingDetailCustomer;
   catalogFitting: Observable<FittingDetail> = this.itemService.onFittingAddedToCatalog;
 
   fittings: FittingView[];
@@ -43,7 +45,8 @@ export class ItemComponent implements OnInit, OnDestroy {
   selectedSystemMaterial: SystemMaterialView;
   selectedConfigureItem: ConfigureItemTenantView;
   defaultSelected: SystemMaterialView;
- 
+  partDuplicateIndex: number;
+  partToRemoveIndex: number;
   constructor(private toastService: ToastService,
     private itemService: ItemService,
     private restSystemService: RestSystemService,
@@ -78,7 +81,9 @@ export class ItemComponent implements OnInit, OnDestroy {
     this.loadJoints();
     this.initScheduleFittings();
     this.initFittingDetail();
+    this.initFittingCustomerDetail();
     this.initCatalog();
+    this.initCustomerCatalog();
   }
   // loadConfigureItemsForEstimate(selectedEstimateId) {
   //   this.restSystemService.getConfigureItemsEstimate().pipe(takeWhile(() => this.alive)).subscribe(data => {
@@ -89,6 +94,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   loadConfigureItemsForTenant() {
     this.restSystemService.getConfigureItemsTenant().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.configureItemsTenant = data;
+      this.selectedConfigureItem = data.find(rec=>rec.systemMaterialId === this.selectedSystemMaterial.id);  //pick the zeroth to default to
     });
   }
 
@@ -96,6 +102,7 @@ export class ItemComponent implements OnInit, OnDestroy {
     this.restSystemService.getSystemMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initSystemMaterials(data);
       this.systems = this.restSystemService.SystemMaterialList;
+      this.selectedSystemMaterial = data[0];  //pick the zeroth to default to
     });
   }
 
@@ -124,7 +131,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   onSaveSystemMaterial(systemCategory: SystemCategory) {
-    this.restSystemService.addSystemMaterial(systemCategory.systemmaterialview).pipe(takeWhile(() => this.alive)).subscribe(
+    this.restSystemService.addSystemMaterial(systemCategory.systemmaterialview).subscribe(
       (data: SystemMaterialView) => {
         this.systems.push(data);
         this.toastService.success("System Created");
@@ -136,9 +143,9 @@ export class ItemComponent implements OnInit, OnDestroy {
     );
 
     if (systemCategory.configureitemview !== null) {
-      this.restSystemService.addConfigureItemTenant(systemCategory.configureitemview).pipe(takeWhile(() => this.alive)).subscribe(
-        (data: ConfigureItemTenantView) => {
-
+      this.restSystemService.addConfigureItemTenant(systemCategory.configureitemview).subscribe(
+        //'_' infers intentionally not doing anything with data returned on subscribe
+        _ => {
           this.toastService.success("Material Category(s) Created");
         },
         (error) => {
@@ -149,12 +156,30 @@ export class ItemComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  onCancelChanged(systemMaterialId: string) {
+
+     //revert systemmaterials  
+    this.restSystemService.getSystemMaterials().subscribe(data => {
+      const viewData = data.find(rec => rec.id === systemMaterialId);
+      this.selectedSystemMaterial.materialJointView = viewData.materialJointView;
+    });
+
+    //revert fittingView
+    this.restSystemService.getConfigureItemsTenant().subscribe(data => {
+      const viewData = data.find(rec => rec.systemMaterialId === systemMaterialId);
+      this.selectedConfigureItem.fittingView = viewData.fittingView;
+    });
+
+    //todo: revert customer catalog items
+  }
+
   onScheduleSelected(scheduleId: string) {
     this.itemService.scheduleSelected(scheduleId);
   }
 
   initScheduleFittings() {
-    this.scheduleFittings = this.itemService.onScheduleSelected.pipe(
+    this.scheduleFittings$ = this.itemService.onScheduleSelected.pipe(
       flatMap(id => {
         return this.itemService.getSchedule(id)
       })
@@ -163,20 +188,40 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   onFittingSelected(fitting: Fitting) {
     this.selectedFitting = fitting;
-    this.itemService.fittingSelected(fitting.fittingEntryId);
+    this.itemService.fittingSelected(fitting.fittingEntryId);  
+  }
+
+  onFittingSelectedCustomer(fitting: Fitting) {
+    this.selectedFittingCustomer = fitting;
+    this.itemService.fittingSelectedCustomer(fitting.fittingEntryId);  
   }
 
   initFittingDetail() {
-    this.fittingDetail = this.itemService.onFittingSelected.pipe(
+    this.fittingDetail$ = this.itemService.onFittingSelected.pipe(
       flatMap(id => {
         return this.itemService.getFittingDetail(id)
       })
     );
   }
 
+
+  initFittingCustomerDetail() {
+    this.picklistDetail$ = this.itemService.onFittingSelectedCustomer.pipe(
+      flatMap(id => {
+        return this.itemService.getFittingDetailCustomer(id) 
+      })
+    );
+  }
+
   initCatalog() {
-    this.fittingDetail.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
+    this.fittingDetail$.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
       this.selectedFittingDetail = fitting;
+    })
+  }
+
+  initCustomerCatalog() {
+    this.picklistDetail$.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
+      this.selectedFittingDetailCustomer = fitting;
     })
   }
 
@@ -185,12 +230,32 @@ export class ItemComponent implements OnInit, OnDestroy {
     if (!target.parts) {
       target.parts = new Array<Part>();
     }
+   
     const targetPart : Part = {
       fittingMetaData: this.selectedFitting,
       fittingDetail: this.selectedFittingDetail
     }
+
+    this.partDuplicateIndex = target.parts.findIndex(x=>x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId.toString());
+      if ( this.partDuplicateIndex !== -1){
+        this.toastService.warning("Item already exists in catalog.")
+        return;
+      }
     target.parts.push(targetPart);
-    // this.itemService.fittingAdded(this.selectedFittingDetail);
+  }
+
+
+  onRemoveItemFromCatalog() {
+    const target = this.currentFittingView[this.selectedTabIndex];
+    if (!target.parts) {
+      target.parts = new Array<Part>();
+    }
+    const targetPart : Part = {
+      fittingMetaData: this.selectedFittingCustomer,
+      fittingDetail: this.selectedFittingDetailCustomer
+    }
+    this.partToRemoveIndex = target.parts.findIndex(x=>x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId.toString());
+    target.parts.splice(this.partToRemoveIndex, 1);
   }
 
   isValid = (systemName: string, id: string) => {

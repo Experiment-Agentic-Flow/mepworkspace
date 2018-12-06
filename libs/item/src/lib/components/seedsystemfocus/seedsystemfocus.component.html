@@ -1,6 +1,7 @@
 <form (submit)="onFormSubmitFocused($event)">      
-    <div class="col" *ngIf="selectedSystemMaterial"  style="overflow-x: auto; height: 640px">
-        <h5 class="mb-1">{{selectedSystemMaterial.systemName}}</h5>
+    <div class="col" *ngIf="selectedSystemMaterial" style="overflow-x: auto; height: 840px">
+        <h5 class="mb-1" style="padding-bottom: 7px">Materials and Categories</h5> 
+        <hr>
         <div class="row" style="padding-right: 20px; padding-top: 20px">
             <div class="col-1"  style="padding-right: 30px">
                 <mep-colorselector [systemColor]="selectedSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>

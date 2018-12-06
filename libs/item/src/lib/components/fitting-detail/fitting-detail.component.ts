@@ -1,7 +1,8 @@
 import { Component, OnInit, Input, EventEmitter, Output, OnDestroy } from '@angular/core';
-import { FittingDetail } from '@hcworkspace/persist';
+import { FittingDetail, FittingDetailCustomer } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+ 
 
 @Component({
   selector: 'mep-fitting-detail',
@@ -9,11 +10,12 @@ import { takeWhile } from 'rxjs/operators';
   styleUrls: ['./fitting-detail.component.scss']
 })
 export class FittingDetailComponent implements OnInit, OnDestroy {
-
   @Input() fittingDetail: Observable<FittingDetail>;
-  @Output() addItemToCatalog: EventEmitter<any> = new EventEmitter();
+  @Input() picklistDetail: Observable<FittingDetailCustomer>;
+ 
 
   details: FittingDetail;
+  detailsPickList: FittingDetail;
   alive: boolean;
 
   constructor() {
@@ -24,11 +26,12 @@ export class FittingDetailComponent implements OnInit, OnDestroy {
     this.fittingDetail.pipe( takeWhile(() => this.alive)).subscribe( data => {
       this.details = data;
     });
+
+    this.picklistDetail.pipe( takeWhile(() => this.alive)).subscribe( data => {
+      this.detailsPickList = data;
+    });
    }
 
-  addItem() {
-    this.addItemToCatalog.emit();
-  }
 
   ngOnDestroy() {
     this.alive = false;
