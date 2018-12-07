@@ -25,3 +25,7 @@ export function browserWaitUntilNot(elementName, timeout): any {
     const until = protractor.ExpectedConditions;
     browser.wait(until.elementToBeClickable(elementName), timeout);
 }
+
+export function browserWaitUntilConditionIsTrue(elementName, timeout) : any {
+    browser.wait(()=>{},timeout)
+}

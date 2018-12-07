@@ -8,8 +8,9 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
       './src/**/*.e2e-spec.ts'
-      //'./src/**/upload-multiple-files-tests.e2e-spec.ts'
+      //'./src/**/upload-multi-page-file-tests.e2e-spec.ts'
       //'./src/**/preview-multi-page-file-tests.e2e-spec.ts'
+      //'./src/**/edit-drawing-tests.e2e-sepc.ts'
   ],
   capabilities: {
     'browserName': 'chrome',
@@ -36,6 +37,7 @@ exports.config = {
     jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: './apps/hcui-e2e/reports/',displayStacktrace: true }));
   },
   params: {
-    url: 'https://dev-hcui.trimbleplatform.ninja'       
+    //url: 'https://dev-hcui.trimbleplatform.ninja'  
+    url : 'http://localhost:4200'     
   },
 };

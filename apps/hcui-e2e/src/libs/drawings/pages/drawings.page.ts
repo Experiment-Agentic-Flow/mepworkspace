@@ -1,6 +1,6 @@
-import { browser, by, element, protractor, ElementFinder } from 'protractor';
+import { browser, by, element, protractor, ElementFinder, Key } from 'protractor';
 import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../utils/browser-wait-helper.util';
-import { getCurrentTime } from '../utils/date-time-helper.util';
+
 const path = require('path');
 
 export class DrawingsPage {
@@ -12,7 +12,68 @@ export class DrawingsPage {
     previewImageCloseButton = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
     drawingList = browser.element(by.id('drawing-list'));
     allDrawingsInTheDrawingList = this.drawingList.all(by.className('dx-item dx-list-item'));
-    searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
+    searchBox = this.drawingList.element(by.className('dx-texteditor-input'));  
+
+    getDrawingRow(rowNumber) : any { return this.drawingList.element(by.id('drawing_' +rowNumber)); };
+    getThumbnail(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('img[data-test="thumbnail"]')); };   
+    getDrawingName(rowNumber): any { return this.getDrawingRow(rowNumber).element(by.css('span[data-test="drawing-name"]')); };
+    getDrawingScale(rowNumber): any {return this.getDrawingRow(rowNumber).element(by.css('div[data-test="drawing-scale"]')) }
+    getDrawingUploadDateTime(rowNumber): any { return this.getDrawingRow(rowNumber).element(by.css('div[data-test="drawing-upload-date"]')); }
+    getEditDrawingButton(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-begin-edit-button"]')); };
+    getEditDrawingNameInputBox(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('input[data-test="drawing-name-input"]')); };
+    getAcceptEditButton(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-accept-edit-button"]')); };
+    getCancelEditButton(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-cancel-edit-button"]')); };
+    getDeleteButton(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };    
+
+    getPreviewImageTitle(): any { return this.previewPopup.getAttribute('ng-reflect-title'); };
+    
+    getDrawingNameText(rowNumber): any { 
+        return this.getDrawingName(rowNumber).getText(); 
+    };
+
+    getDrawingScaleText(rowNumber) : any {
+        return this.getDrawingScale(rowNumber).getText();
+    }
+
+    getDrawingUploadDate(rowNumber) : any {
+        return this.getDrawingUploadDateTime(rowNumber).getText().then((uploadDateTime) => {
+            return uploadDateTime.slice(0, 10);
+        });
+    }
+
+    getDrawingUploadTime(rowNumber): any {
+        return this.getDrawingUploadDateTime(rowNumber).getText().then((uploadDateTime) => {
+            return parseFloat(uploadDateTime.slice(11, 16));
+        });
+    } 
+    
+    enterNewDrawingName(rowNumber,newDrawingName) : any {
+        this.getEditDrawingButton(rowNumber).click();
+        browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBox(rowNumber),10000);
+        this.getEditDrawingNameInputBox(rowNumber).click();
+        this.getEditDrawingNameInputBox(rowNumber).clear();
+        this.getEditDrawingNameInputBox(rowNumber).sendKeys(newDrawingName);
+    }
+
+    commitEditUingAcceptEditButton(rowNumber) : any {
+        this.getAcceptEditButton(rowNumber).click();
+        browserWaitUntilInvisibilityOf(this.getEditDrawingNameInputBox(rowNumber),10000);
+    }
+
+    commitEditUsingEnterKey(rowNumber) : any {
+        this.getEditDrawingNameInputBox(rowNumber).sendKeys(protractor.Key.ENTER);
+        browserWaitUntilInvisibilityOf(this.getEditDrawingNameInputBox(rowNumber),10000);
+    }
+
+    cancelEditUsingEscapeKey(rowNumber) : any {
+        this.getEditDrawingNameInputBox(rowNumber).sendKeys(protractor.Key.ESCAPE);
+        browserWaitUntilInvisibilityOf(this.getEditDrawingNameInputBox(rowNumber),10000);
+    }
+
+    cancelEditUsingCancelEditButton(rowNumber) : any {
+        this.getCancelEditButton(rowNumber).click();
+        browserWaitUntilInvisibilityOf(this.getEditDrawingNameInputBox(rowNumber),10000);
+    }
 
     enterTextInSearchBox(sendEnterKey, text): any {
         this.searchBox.click();
@@ -40,33 +101,9 @@ export class DrawingsPage {
             }
             return noOfDrawingsDisplayed;
         })
-    }
+    }    
 
-    getDrawingName(rowNumber): any {
-        return this.drawingList.element(by.id('drawing-name_' + rowNumber)).getText();
-    }
-
-    getDrawingUploadDate(rowNumber): any {
-        return this.drawingList.element(by.id('drawing-upload-date_' + rowNumber)).getText().then((uploadDateTime) => {
-            return uploadDateTime.slice(0, 10);
-        });
-    }
-
-    getDrawingUploadTime(rowNumber): any {
-        return this.drawingList.element(by.id('drawing-upload-date_' + rowNumber)).getText().then((uploadDateTime) => {
-            return parseFloat(uploadDateTime.slice(11, 16));
-        });
-    }
-
-    getDrawingScale(rowNumber): any {
-        return this.drawingList.element(by.id('drawing-scale_' + rowNumber)).getText();
-    }
-
-    getPreviewImageTitle(): any {
-        return this.previewPopup.getAttribute('ng-reflect-title');
-    }
-
-    checkIfNextSelectSystemButtonIsClickable(): any {
+    clickNextSelectSystemButton(): any {
         return this.nextSelectSystemsButton.click().then(() => {
             return true;
         }, () => {
@@ -76,7 +113,7 @@ export class DrawingsPage {
     }
 
     checkIfRowIsDisplayed(rowNumber): any {
-        return this.drawingList.element(by.id('drawing-name_' + rowNumber)).isDisplayed().then(() => {
+        return this.getDrawingRow(rowNumber).isDisplayed().then(() => {
             return true;
         }, () => {
             return false;
@@ -85,7 +122,7 @@ export class DrawingsPage {
 
     clickPreviewImage(rowNumber): any {
         browser.actions().mouseMove(this.drawingList);
-        this.drawingList.element(by.id('drawing-thumbnail_' + rowNumber)).click();
+        this.getThumbnail(rowNumber).click();
         browserWaitUntilInvisibilityOf(this.previewLoading, 20000);
     }
 
@@ -111,7 +148,7 @@ export class DrawingsPage {
         element(by.css('input[type="file"]')).sendKeys(input);
 
         const rowNumber = noOfFiles - 1;
-        browserWaitUntilElementIsClickable(this.drawingList.element(by.id('drawing-thumbnail_' + rowNumber)), 2500000);
+        browserWaitUntilElementIsClickable(this.getThumbnail(rowNumber), 2500000);
     }
 
     uploadFilesOneByOne(...fileNames): any {
@@ -126,17 +163,7 @@ export class DrawingsPage {
 
         this.getNumberOfDrawingsInTheList().then((count) => {
             const rowNumber = count - 1;
-            browserWaitUntilElementIsClickable(this.drawingList.element(by.id('drawing-thumbnail_' + rowNumber)), 1000);
-        })
-    }
-
-    verifyUploadTime(rowNumber): any {
-        return this.getDrawingUploadTime(rowNumber).then((uploadTime) => {
-            if ((getCurrentTime() - uploadTime) <= 0.05) {
-                return true;
-            } else {
-                return false;
-            }
+            browserWaitUntilElementIsClickable(this.getThumbnail(rowNumber), 10000);
         })
     }
 }
