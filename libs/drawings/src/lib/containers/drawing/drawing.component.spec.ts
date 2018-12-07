@@ -7,8 +7,8 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
 import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { Drawing } from '../../+state/drawings.reducer';
 import { NameEditedEvent } from '../../components/drawing-list-item/drawing-list-item.component';
+import { Drawing } from '../../models/drawing-model';
 
 describe('DrawingComponent', () => {
   @Component({ selector: 'mep-file-upload', template: '' })

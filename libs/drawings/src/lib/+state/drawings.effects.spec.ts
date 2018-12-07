@@ -9,12 +9,15 @@ import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { DrawingsEffects } from './drawings.effects';
 import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
+import { ToastService } from '@hcworkspace/toast';
 
 describe('DrawingsEffects', () => {
+
   let actions: Observable<any>;
   let subject: DrawingsEffects;
   let drawingsServiceStub: DrawingsService;
-
+  let toastServiceStub : ToastService
+  
   beforeEach(() => {
     
     drawingsServiceStub = <any>{ 
@@ -22,6 +25,10 @@ describe('DrawingsEffects', () => {
       convertDrawing() { },
       updateDrawingName() {}
     };
+
+    toastServiceStub = <any>{
+      error() { }
+    }
 
     TestBed.configureTestingModule({
       imports: [
@@ -33,6 +40,7 @@ describe('DrawingsEffects', () => {
         DrawingsEffects,
         DataPersistence,
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
+        { provide: ToastService, useValue: toastServiceStub },
         provideMockActions(() => actions)
       ]
     });
