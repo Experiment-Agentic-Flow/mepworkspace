@@ -70,7 +70,7 @@
 
 
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
-              <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialId" valueExpr="materialId" [grouped]="true"
+              <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId" [grouped]="true"
                 displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field" (onValueChanged)="systemChanged($event, sys, sys.setValue)">
 
                 <!-- edit mode primary field -->
@@ -98,8 +98,10 @@
           </dxi-column>
           <dxi-column dataField="itemId" [setCellValue]="setItemValue" caption="Description">
               <dxi-validation-rule type="required"></dxi-validation-rule>
-            <dxo-lookup [dataSource]="getFilteredItems" valueExpr="id" displayExpr="name">
+            <dxo-lookup [dataSource]="systemMaterialParts$ | async" valueExpr="fittingEntryId" displayExpr="longDescription">
             </dxo-lookup>
+            <!-- <dxo-lookup [dataSource]="getFilteredItems" valueExpr="id" displayExpr="name">
+            </dxo-lookup> -->
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue">
               <dxi-validation-rule type="required"></dxi-validation-rule>

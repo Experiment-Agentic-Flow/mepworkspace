@@ -35,6 +35,19 @@ const getAllConfigureFlat = createSelector(
   }
 );
 
+const getLoadedSystemMaterialParts = createSelector(
+  getConfigureState,
+  (state: ConfigureState) => state.loadedSystemMaterialParts
+);
+
+const getAllSystemMaterialParts = createSelector(
+  getConfigureState,
+  getLoadedSystemMaterialParts,
+  (state: ConfigureState, isLoadedSystemMaterialParts) => {
+    return isLoadedSystemMaterialParts ? state.systemMaterialPartsList: []
+  }
+);
+
 const getSelectedId = createSelector(
   getConfigureState,
   (state: ConfigureState) => state.selectedId
@@ -54,6 +67,11 @@ const getConfigureCount = createSelector(
   (state: ConfigureState) => state.configurelist.length
 );
 
+const getSelectedSystemMaterial = createSelector(
+  getConfigureState,
+  (state: ConfigureState) => state.selectedMaterialJointId
+);
+
 export const configureQuery = {
   getLoaded,
   getLoadedFlat,
@@ -61,5 +79,8 @@ export const configureQuery = {
   getAllConfigure,
   getAllConfigureFlat,
   getSelectedConfigure,
-  getConfigureCount
+  getConfigureCount,
+  getSelectedSystemMaterial,
+  getAllSystemMaterialParts,
+  getLoadedSystemMaterialParts
 };

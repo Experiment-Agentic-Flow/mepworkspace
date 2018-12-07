@@ -1,4 +1,4 @@
-import { FittingView } from "@hcworkspace/persist";
+import { FittingView } from "./configureitem.model";
 
 export interface ConfigureItemTenantView {
     id: string;
