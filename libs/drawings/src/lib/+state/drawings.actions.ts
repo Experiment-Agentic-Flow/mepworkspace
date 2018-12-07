@@ -1,5 +1,7 @@
 import { Action } from '@ngrx/store';
-import { Drawing } from './drawings.reducer';
+import { Scale } from '../models/scale-model';
+import { Drawing } from '../models/drawing-model';
+import { UnitOfMeasure } from '../models/uom-model';
 
 export enum DrawingsActionTypes {
   LoadDrawings = '[Drawings] Load Drawings',
@@ -11,7 +13,21 @@ export enum DrawingsActionTypes {
   SelectDrawing = '[Drawings] Select Drawing',
   ClearSelectedDrawing = '[Drawings] Clear Selected Drawing',
   EditDrawingName = '[Drawings] Edit Drawing Name',
-  EditDrawingNameError = '[Drawings] Revert Drawing Error'
+  EditDrawingNameError = '[Drawings] Revert Drawing Name Error',
+  EditDrawingScale = '[Drawings] Edit Drawing Scale',
+  EditDrawingScaleError = '[Drawings] Revert Drawing Scale Error',
+
+  // Drawing Scales TODO verify this goes here and not somewhere else
+  LoadDrawingScales = '[Drawing Scales] Load Scales',
+  DrawingScalesLoaded = '[Drawing Scales] Scales Loaded',
+  DrawingScalesLoadError = '[Drawing Scales] Scales Load Error',
+  SelectDrawingScale = '[Drawing Scales] Select Drawing Scale',
+
+  // Drawing Scales TODO verify this goes here and not somewhere else
+  LoadUnitsOfMeasurement = '[Drawing UoM] Load UoM',
+  UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
+  UnitsOfMeasurementLoadError = '[Drawing UoM] UoM Load Error',
+  SelectUnitOfMeasurement = '[Drawing UoM] Select UoM'
 }
 
 export class LoadDrawings implements Action {
@@ -59,9 +75,65 @@ export class EditDrawingNameError implements Action {
   constructor(public drawingId: string, public oldName: string) {}
 }
 
+export class EditDrawingScale implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingScale;
+  constructor(public drawingId: string, public newScale: any, public oldScale: any) {}
+}
+
+export class EditDrawingScaleError implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingScaleError;
+  constructor(public drawingId: string, public oldScale: any) {}
+}
+
+
+//TODO verify that drawing scales should be included with drawings or placed somewhere else...
+export class LoadDrawingScales implements Action {
+  readonly type = DrawingsActionTypes.LoadDrawingScales;
+  constructor() {}
+}
+
+export class DrawingScalesLoaded implements Action {
+  readonly type = DrawingsActionTypes.DrawingScalesLoaded;
+  constructor(public payload: Scale[]) {}
+}
+
+export class DrawingScalesLoadError implements Action {
+  readonly type = DrawingsActionTypes.DrawingScalesLoadError;
+  constructor(public payload: any) {}
+}
+
+export class SelectDrawingScale implements Action {
+  readonly type = DrawingsActionTypes.SelectDrawingScale;
+  constructor(public scaleId: string) {}
+}
+
+//TODO verify that units of measurement should be included with drawings or placed somewhere else...
+export class LoadUnitsOfMeasurement implements Action {
+  readonly type = DrawingsActionTypes.LoadUnitsOfMeasurement;
+  constructor() {}
+}
+
+export class UnitsOfMeasurementLoaded implements Action {
+  readonly type = DrawingsActionTypes.UnitsOfMeasurementLoaded;
+  constructor(public payload: UnitOfMeasure[]) {}
+}
+
+export class UnitsOfMeasurementLoadError implements Action {
+  readonly type = DrawingsActionTypes.UnitsOfMeasurementLoadError;
+  constructor(public payload: any) {}
+}
+
+export class SelectUnitOfMeasurement implements Action {
+  readonly type = DrawingsActionTypes.SelectUnitOfMeasurement;
+  constructor(public scaleId: string) {}
+}
+
+
 export type DrawingsAction = LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | SelectDrawing | ClearSelectedDrawing
-  | EditDrawingName | EditDrawingNameError;
+  | EditDrawingName | EditDrawingNameError | EditDrawingScale| EditDrawingScaleError
+  | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
+  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -72,5 +144,17 @@ export const fromDrawingsActions = {
   SelectDrawing,
   ClearSelectedDrawing,
   EditDrawingName,
-  EditDrawingNameError
+  EditDrawingNameError,
+  EditDrawingScale,
+  EditDrawingScaleError,
+
+  LoadDrawingScales,
+  DrawingScalesLoaded,
+  DrawingScalesLoadError,
+  SelectDrawingScale,
+
+  LoadUnitsOfMeasurement,
+  UnitsOfMeasurementLoaded,
+  UnitsOfMeasurementLoadError,
+  SelectUnitOfMeasurement
 };

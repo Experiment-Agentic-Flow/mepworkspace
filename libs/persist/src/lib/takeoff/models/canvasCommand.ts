@@ -77,7 +77,10 @@ export enum COMMAND {
   deleteAnnotationById = 'deleteAnnotationById',
   deleteByTakeoffId = 'deleteByTakeoffId',
   convertSVGStringToObject = 'convertSVGStringToObject',
-  drawPaths = 'drawPaths'
+  drawPaths = 'drawPaths',
+  calibrateScaleMode = 'calibrateScaleMode',
+  setCalibrateKnownLength = 'setCalibrateKnownLength',
+  cleanupCalibration = 'cleanupCalibration'
 }
 
 export enum KEY_BINDING_ACTION {
@@ -108,7 +111,9 @@ export enum CANVAS_CALLBACK {
   linkedViewInitialPointPlaced = 'linkedViewInitialPointPlaced',
   linkedViewSecondaryPointPlaced = 'linkedViewSecondaryPointPlaced',
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
-  saveAnnotationsCallBack = 'saveAnnotationsCallBack'
+  saveAnnotationsCallBack = 'saveAnnotationsCallBack',
+  cancelRunCallBack = 'cancelRunCallBack',
+  presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack'
 }
 
 export enum CANVAS_CALLBACK_TYPE {
