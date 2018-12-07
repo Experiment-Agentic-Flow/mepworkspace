@@ -17,7 +17,6 @@ import { EstimatesModule } from '@hcworkspace/estimates';
 import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { licenseConfig } from './module-configs/licenseConfig';
-import { credentialConfig } from './module-configs/credentialConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { SettingsModule } from  '@hcworkspace/settings';
@@ -29,6 +28,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
+import { OrchestrationEffects } from './+state/orchestration.effects';
 
 
 @NgModule({
@@ -40,7 +40,7 @@ import { persistConfig } from './module-configs/persistConfig';
     DevExtremeModule,
     AppRoutingModule,
     NxModule.forRoot(),
-    AuthenticateModule.forRoot(credentialConfig),
+    AuthenticateModule,
     EstimatesModule,
     TakeoffModule,
     TicksheetModule,
@@ -54,7 +54,7 @@ import { persistConfig } from './module-configs/persistConfig';
     LicenseModule.forRoot(licenseConfig),
     PresentationModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
-    EffectsModule.forRoot([]),
+    EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
     !environment.production ? StoreDevtoolsModule.instrument() : []
   ],

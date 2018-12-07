@@ -12,7 +12,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, AUDIT_DATA_TYPE, ConfigureFacade, TicksheetService, TakeoffViewModel } from '@hcworkspace/persist';
+import { ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, AUDIT_DATA_TYPE, ConfigureFacade, TicksheetService, TakeoffViewModel, TakeoffPartView } from '@hcworkspace/persist';
 import { FlatConfigView } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 
@@ -31,7 +31,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
   // todo type these anys after basic logic working
   // might have been more practical to type them first but oh well...
-  items: any;
+  items: TakeoffPartView[];
   systems: FlatConfigView[];
   systems2: any;
   sizes: any;
@@ -51,6 +51,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   selectedEstimates$ = this.estimatesService.selectedEstimates$;
   loadedFlat$ = this.configureFacade.loadedFlat$;
   allConfigureFlat$ = this.configureFacade.allConfigureFlat$;
+  systemMaterialParts$ = this.configureFacade.allSystemMaterialParts$;
+
+
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   private alive = true;
   @ViewChild('tbQuantity') tbQuantity;
@@ -65,10 +68,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   ) {
 
-    this.items = tickSheetService.getMockItems();
     this.sizes = tickSheetService.getMockSizes();
 
-    this.getFilteredItems = this.getFilteredItems.bind(this);
     this.getFilteredSizes = this.getFilteredSizes.bind(this);
 
   }
@@ -89,6 +90,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.loadConfiguredSystems();
     this.onloadConfiguredSystems();
     this.loadTicksheet();
+    this.loadSystemMaterialParts();
+    this.onloadSystemMaterialParts();
   }
 
   ngOnChanges() {
@@ -104,8 +107,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  onloadConfiguredSystems(){
+  loadSystemMaterialParts() {
+    this.configureFacade.selectedSystemMaterial$.pipe( takeWhile( () => this.alive)  ).subscribe( id => {
+      if (id) {
+        this.configureFacade.loadSystemMaterialParts(id);
+      }
+    })
+  }
 
+  onloadConfiguredSystems(){
     //devnote: example of tuple, also used in license>customer.component
     this.configureFacade.loadedFlat$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureFacade.allConfigureFlat$))
     .subscribe(([isLoadedFlat, allConfigureFlat]) => {
@@ -121,8 +131,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  onloadSystemMaterialParts() {
+    this.configureFacade.loadedSystemMaterialParts$.pipe(takeWhile( () => this.alive), withLatestFrom(this.configureFacade.allSystemMaterialParts$))
+    .subscribe( ([isLoaded, parts]) => {
+      if (isLoaded) {
+        this.items = parts;
+      }
+    })
+  }
+
   loadTicksheet() {
-    console.log(this.activeAuditTrail);
+    //console.log(this.activeAuditTrail);
     // this.takeoffFacade.loadAll(drawing.id);
     // this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
     //   .subscribe(([isLoaded, allTakeoffData]) => {
@@ -174,6 +193,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onInitNewRow(event) {
     event.data.takeoffId = this.toolsService.newGuid();
     event.data.id = this.toolsService.newGuid();
+    event.data.quantity = 0;
     this.addRowInit = true;
   }
 
@@ -233,13 +253,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   updateRecord(record) {
-    const item = this.getItemById(record.itemId);
-    record.type = item.type;
-    record.itemName = item.name;
+    // const item = this.getItemById(record.itemId);
+    // record.type = item.type;
+    // record.itemName = item.name;
 
     //do more with the new record, send command to canvas to update properties
     //call out to db
-    this.saveRecord(record);
+    // this.saveRecord(record);
   }
 
   saveRecord(newRecord) {
@@ -274,13 +294,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     return newData;
   }
 
-  getFilteredItems(options) {
-    const x = {
-      store: this.items,
-      filter: options.data ? ['materialId', '=', options.data.materialId] : null
-    };
-    return x;
-  }
 
   getFilteredSizes(options) {
     const x = {
@@ -301,10 +314,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
       e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
 
-      if (e.row.data.itemId !== undefined && e.row.data.itemId !== null) {
-        e.row.data.type = this.getItemTypeById(e.row.data.itemId);
+      // if (e.row.data.itemId !== undefined && e.row.data.itemId !== null) {
+      //   e.row.data.type = this.getItemTypeById(e.row.data.itemId);
 
-      }
+      // }
     }
 
     // if(e.parentType === 'dataRow' && e.dataField === 'dirty') {
@@ -379,28 +392,30 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     setValueMethod(event.value);
     console.log(event);
+
+    this.configureFacade.selectSystemMaterial(event.value);
   }
 
   private getMaterialById(id) {
     for (const mat of this.systems) {
-      if (mat.materialId === id) {
+      if (mat.materialJointId === id) {
         return mat;
       }
     }
   }
 
-  private getItemTypeById(itemId) {
-    const item = this.getItemById(itemId);
-    return item.type;
-  }
+  // private getItemTypeById(itemId) {
+  //   const item = this.getItemById(itemId);
+  //   return item.type;
+  // }
 
-  private getItemById(id) {
-    for (const item of this.items) {
-      if (item.id === id) {
-        return item;
-      }
-    }
-  }
+  // private getItemById(id) {
+  //   for (const item of this.items) {
+  //     if (item.id === id) {
+  //       return item;
+  //     }
+  //   }
+  // }
 
   ngOnDestroy() {
     this.alive = false;

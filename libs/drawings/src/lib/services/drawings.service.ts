@@ -3,8 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Drawing } from '../+state/drawings.reducer';
 import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile } from 'rxjs/operators';
-import { EstimatesFacade } from '@hcworkspace/persist';
-import { AuthFacade } from '@hcworkspace/authenticate';
+import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { Observable, interval } from 'rxjs';
 
 
@@ -17,7 +16,7 @@ export class DrawingsService {
     private estimates: EstimatesFacade,
     private auth: AuthFacade) { }
 
-  getDrawingForEstimate(estimateId: string) : Observable<Drawing[]> {
+  getDrawingsForEstimate(estimateId: string) : Observable<Drawing[]> {
     return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + "/takeoff/drawing/job/" + estimateId)
                           .pipe(map(response => response.data));
   }
@@ -57,5 +56,11 @@ export class DrawingsService {
         last(),
         map(v => v.jobId)
       );
+  }
+
+  updateDrawingName(drawingId: string, newName: string) {
+    return this.httpClient.patch(
+      `${this.config.drawingsURI}/takeoff/drawing/${drawingId}`,
+      [{ op: 'replace', path: '/name', value: newName }]);
   }
 }

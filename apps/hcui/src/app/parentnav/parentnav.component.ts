@@ -2,7 +2,7 @@ import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Location } from '@angular/common';
 import { filter } from 'node_modules/rxjs/operators';
-import { AuthFacade } from '@hcworkspace/authenticate';
+import { AuthFacade } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-parentnav',
   templateUrl: './parentnav.component.html',
@@ -33,6 +33,7 @@ export class ParentnavComponent implements OnInit {
       { text: 'Drawings', link: '/drawings' },
       { text: 'Systems', link: '/material' },
       { text: 'Takeoff', link: '/takeoff' },
+      { text: 'Ticksheet', link: '/ticksheet' },
       { text: 'Closeout', link: '/closeout' },
       // { text: "Account", link: "/account"  } 
     ];

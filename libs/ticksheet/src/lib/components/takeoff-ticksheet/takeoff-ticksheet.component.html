@@ -1,5 +1,5 @@
 <div class="card-body h-100 p-0">
-  <div class="container h-100">
+  <div class="container h-100" style="max-width: 100%;">
     <!-- Edit Mode active-->
     <div class="row align-items-start" *ngIf="isEditing">
       <div class="col-2 text-left py-2">
@@ -25,7 +25,7 @@
           </button>
         </div>
         <div class="col text-center py-3">
-          <h4>Tick sheet <i class="fas fa-external-link-alt"></i></h4>
+          <a routerLink="/ticksheet" routerLinkActive="active"><h4>Tick sheet <i *ngIf="enableOST" class="fas fa-external-link-alt"></i></h4></a>
         </div>
         <div class="col-2 text-right py-3">
           <i class="cursor-pointer fas" [ngClass]="{'fa-search' : !showSearch, 'fa-times': showSearch}" (click)="showSearch = !showSearch"></i>
@@ -70,7 +70,7 @@
 
 
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
-              <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialId" valueExpr="materialId" [grouped]="true"
+              <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId" [grouped]="true"
                 displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field" (onValueChanged)="systemChanged($event, sys, sys.setValue)">
 
                 <!-- edit mode primary field -->
@@ -98,7 +98,7 @@
           </dxi-column>
           <dxi-column dataField="itemId" [setCellValue]="setItemValue" caption="Description">
               <dxi-validation-rule type="required"></dxi-validation-rule>
-            <dxo-lookup [dataSource]="getFilteredItems" valueExpr="id" displayExpr="name">
+            <dxo-lookup [dataSource]="systemMaterialParts$ | async" valueExpr="fittingEntryId" displayExpr="longDescription">
             </dxo-lookup>
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue">
@@ -135,6 +135,11 @@
             </div>
 
           </dxi-column>
+
+          <dxi-column dataField="unitPrice" [visible]=!enableOST></dxi-column>
+          <dxi-column dataField="unitLabor" [visible]=!enableOST></dxi-column>
+          <dxi-column dataField="priceTotal" [visible]=!enableOST></dxi-column>
+          <dxi-column dataField="laborTotal" [visible]=!enableOST></dxi-column>
 
           <!-- save/cancel buttons-->
           <dxi-column dataField="dirty" caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"

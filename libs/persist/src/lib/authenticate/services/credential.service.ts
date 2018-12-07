@@ -1,13 +1,16 @@
-import { CredentialConfig } from '@hcworkspace/authenticate';
 import { ToastService } from '@hcworkspace/toast'
 import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { map, catchError } from 'rxjs/operators';
-import { CredentialConfigService } from '../config/services/credential-config.service';
 import { SessionToken } from '../model/sessionToken.model';
+import { PersistConfigService } from '../../config/services/persist-config.service';
+import { PersistConfig } from '../../config/models/PersistConfig';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
+
 export class CredentialService {
   public tpassUrl: string;
   public redirectUrl: string;
@@ -17,7 +20,7 @@ export class CredentialService {
   public logoutUrl: string;
 
   constructor(
-    @Inject(CredentialConfigService) private env: CredentialConfig,
+    @Inject(PersistConfigService) private env: PersistConfig,
     private http: HttpClient,
     private toastService: ToastService ) {
 
