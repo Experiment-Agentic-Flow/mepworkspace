@@ -11,51 +11,17 @@ import { confirm}  from 'devextreme/ui/dialog';
 export class DrawingListItemComponent {
 
   constructor(private drawingsFacade: DrawingsFacade) { }
+  @Output() previewDrawing = new EventEmitter<DrawingListModel>(); 
+  @Output() beginEditClick = new EventEmitter<DrawingListModel>(); 
+  @Output() cancelEditClick = new EventEmitter<DrawingListModel>(); 
+  @Output() acceptEditClick = new EventEmitter<DrawingListModel>();
+
+  @Output() deleteDrawing = new EventEmitter<string>();
   
-  private originalDrawingName: string;
+  @Input() drawing: DrawingListModel;
 
-  @Input()
-  drawing: DrawingListModel;
+  @Input() isEditing: boolean;
 
-  @Output()
-  previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();  
 
-  @Output()
-  deleteDrawing: EventEmitter<string> = new EventEmitter<string>();
-
-  beginEdit() {
-    this.drawing.isEditing = true;
-    this.originalDrawingName = this.drawing.name;
-  }
-
-  acceptEdit() {
-    if(!this.drawing.isEditing) { return }
-
-    this.drawing.isEditing = false;
-    this.drawing.name = this.drawing.name.trim();
-
-    if(this.originalDrawingName !== this.drawing.name) {
-      this.drawingsFacade.editDrawingName(this.drawing.id, this.drawing.name, this.originalDrawingName);
-    }
-  }
-
-  cancelEdit() {
-    if(!this.drawing.isEditing) { return }
-
-    this.drawing.isEditing = false;
-    this.drawing.name = this.originalDrawingName;
-  }
-
-  @HostListener('document:keyup', ['$event.key'])
-  handleKeyup(key: string) {
-    switch(key) {
-      case 'Enter': 
-        this.acceptEdit();
-        return;
-      case 'Escape':
-        this.cancelEdit();
-        return;
-    }
-  }
 
 }

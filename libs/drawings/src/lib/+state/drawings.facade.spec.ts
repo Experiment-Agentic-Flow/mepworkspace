@@ -1,6 +1,6 @@
 import { DrawingsFacade } from './drawings.facade';
 import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing } from './drawings.actions';
-import { Drawing } from './drawings.reducer';
+import { Drawing } from '../models/drawing-model';
 import { of, interval, empty } from 'rxjs';
 import { mapTo } from 'rxjs/operators';
 import { Store } from '@ngrx/store';

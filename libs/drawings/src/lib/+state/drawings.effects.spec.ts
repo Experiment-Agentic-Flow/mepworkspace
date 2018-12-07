@@ -7,12 +7,24 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { DrawingsEffects } from './drawings.effects';
-import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, DeleteDrawing, EditDrawingName, EditDrawingNameError, DeleteDrawingSuccess, EditDrawingNameSuccess } from './drawings.actions';
+import {
+  LoadDrawings,
+  DrawingsLoaded,
+  ConvertDrawing,
+  ConvertDrawingError,
+  DrawingsLoadError,
+  DeleteDrawing,
+  EditDrawingName,
+  EditDrawingNameError,
+  DeleteDrawingSuccess,
+  EditDrawingNameSuccess
+} from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
 import { ToastService } from '@hcworkspace/toast';
 
 describe('DrawingsEffects', () => {
+
   let actions: Observable<any>;
   let subject: DrawingsEffects;
   let drawingsServiceStub: DrawingsService;
@@ -36,6 +48,7 @@ describe('DrawingsEffects', () => {
       estimateIdSelector() { return 'estimate-id'; }
     };
     
+
     TestBed.configureTestingModule({
       imports: [
         NxModule.forRoot(),
