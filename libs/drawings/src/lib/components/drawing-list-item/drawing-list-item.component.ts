@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
+import { DrawingsFacade } from '../../+state/drawings.facade';
 
 @Component({
   selector: 'mep-drawings-list-item',
@@ -9,55 +10,18 @@ import { DrawingListModel } from '../drawing-list/drawing-list.model';
 export class DrawingListItemComponent {
   private originalDrawingName: string;
 
-  @Input()
-  drawing: DrawingListModel;
+  @Input() drawing: DrawingListModel;
 
-  @Output()
-  nameEdited = new EventEmitter<NameEditedEvent>();
+  @Input() isEditing: boolean;
 
-  @Output()
-  previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();  
+  @Output() previewDrawing = new EventEmitter<DrawingListModel>(); 
+  @Output() beginEditClick = new EventEmitter<DrawingListModel>(); 
+  @Output() cancelEditClick = new EventEmitter<DrawingListModel>(); 
+  @Output() acceptEditClick = new EventEmitter<DrawingListModel>(); 
 
-  beginEdit() {
-    this.drawing.isEditing = true;
-    this.originalDrawingName = this.drawing.name;
-  }
-
-  acceptEdit() {
-    if(!this.drawing.isEditing) { return }
-
-    this.drawing.isEditing = false;
-    this.drawing.name = this.drawing.name.trim();
-
-    if(this.originalDrawingName !== this.drawing.name) {
-      this.nameEdited.emit(new NameEditedEvent(this.drawing.id, this.drawing.name, this.originalDrawingName));
-    }
-  }
-
-  cancelEdit() {
-    if(!this.drawing.isEditing) { return }
-
-    this.drawing.isEditing = false;
-    this.drawing.name = this.originalDrawingName;
-  }
-
-  @HostListener('document:keyup', ['$event.key'])
-  handleKeyup(key: string) {
-    switch(key) {
-      case 'Enter': 
-        this.acceptEdit();
-        return;
-      case 'Escape':
-        this.cancelEdit();
-        return;
-    }
-  }
+  constructor(private drawingsFacade: DrawingsFacade) {}
 
   thumbnailSelected() {
     this.previewDrawing.emit(this.drawing);
   }
-}
-
-export class NameEditedEvent {
-  constructor(public drawingId: string, public newName: string, public oldName: string) {}
 }
