@@ -3,13 +3,13 @@
     class= "preview-popup"
     [showTitle]="true"
     [closeOnOutsideClick]="true"
-    [(visible)]="currentDrawing"
+    [(visible)]="currentlyPreviewingDrawing"
     (onHidden)="imagePopupHidden()"
-    [title]="currentDrawing ? currentDrawing.name : ''"
+    [title]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.name : ''"
     [dragEnabled]="false">
     <div id="preview-container" class="image-container" *dxTemplate="let data of 'content'">
         <dx-load-indicator id="preview-loading" [visible]="!hasImageLoaded"></dx-load-indicator>
-        <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentDrawing ? currentDrawing.imagePath : ''" (load)="imageLoad()"/>
+        <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''" (load)="imageLoad()"/>
     </div>
 </dx-popup>
 
@@ -26,7 +26,11 @@
   <div *dxTemplate="let item of 'item'">
     <mep-drawings-list-item
         [drawing]="item"
-        (previewDrawing)="onPreviewDrawing($event)">
+        [isEditing]="isEditing(item)"
+        (previewDrawing)="onPreviewDrawing($event)"
+        (beginEditClick)="beginEdit($event)"
+        (cancelEditClick)="cancelEdit($event)"
+        (acceptEditClick)="acceptEdit($event)">
     </mep-drawings-list-item>
   </div>
 </dx-list>

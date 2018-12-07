@@ -42,7 +42,5 @@ export class DrawingListModel {
       this._index = value;
     }
 
-    isEditing = false;
-
     private _index: number;
   }
