@@ -11,9 +11,9 @@ import {
   DxDataGridModule, 
   DxFileUploaderModule, 
   DxLoadIndicatorModule, 
-  DxButtonModule, 
   DxSelectBoxModule, 
-  DxListModule
+  DxListModule,
+  DxButtonModule,
 } from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
@@ -40,7 +40,6 @@ export const drawingRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     ToastModule,
-    DxButtonModule,
     DxLoadIndicatorModule,
     DxDataGridModule,
     DxTemplateModule,
@@ -48,6 +47,7 @@ export const drawingRoutes: Route[] = [
     DxFileUploaderModule,
     DxListModule,
     DxSelectBoxModule,
+    DxButtonModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ],
