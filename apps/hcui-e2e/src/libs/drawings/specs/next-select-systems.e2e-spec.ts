@@ -1,6 +1,6 @@
 import { browser } from 'protractor';
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn, navigateToEstimatesPage } from '../utils/navigation-helper.util';
+import { logInIfUserIsNotAlreadyLoggedIn } from '../utils/navigation-helper.util';
 import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util'
 
 describe('Next Select System Button Tests', ()=>{
@@ -16,7 +16,7 @@ describe('Next Select System Button Tests', ()=>{
     });
 
     it('ensure that button is not clickable when no files are uploaded', ()=> {
-        drawingsPage.checkIfNextSelectSystemButtonIsClickable().then((result)=>{
+        drawingsPage.clickNextSelectSystemButton().then((result)=>{
             expect(result).toBe(false);
         })
     });
@@ -31,7 +31,7 @@ describe('Next Select System Button Tests', ()=>{
     });
 
     it('ensure that button is clickable when a file is uploaded and correct url is displayed when button is clicked', ()=> {
-        drawingsPage.checkIfNextSelectSystemButtonIsClickable().then((result)=>{
+        drawingsPage.clickNextSelectSystemButton().then((result)=>{
             expect(result).toBe(true);
         })
         expect(browser.getCurrentUrl()).toEqual(browser.params.url+'/material');

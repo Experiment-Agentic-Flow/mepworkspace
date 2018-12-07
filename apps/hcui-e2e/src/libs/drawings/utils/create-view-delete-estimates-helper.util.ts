@@ -34,7 +34,7 @@ export function checkIfEstimateAlreadyExists(estimateName): any {
 export function deleteEstimates(estimateName):any {    
     viewEstimate(estimateName);
     const viewEstimatesPage = new ViewEstimatesPage();
-    browser.element.all(by.cssContainingText("h5", '' + estimateName)).count().then((noOfEstimates) => {        
+    browser.element.all(by.cssContainingText("h5", '' + estimateName)).count().then((noOfEstimates) => { 
         for(let i=1; i<=noOfEstimates; i++){
             browser.actions().mouseMove(browser.element.all(by.cssContainingText("h5", '' + estimateName)).last()).perform();
             browserWaitUntilVisibilityOf(viewEstimatesPage.deleteEstimateButton,1000);
@@ -44,6 +44,7 @@ export function deleteEstimates(estimateName):any {
             browser.actions().mouseMove(viewEstimatesPage.yesButtonOnDeleteEstimateDialogue).perform();
             viewEstimatesPage.yesButtonOnDeleteEstimateDialogue.click(); 
             browserWaitUntilInvisibilityOf(viewEstimatesPage.deleteEstimatePopUp,1000);
+            browser.sleep(1000);
         }
     })
 }

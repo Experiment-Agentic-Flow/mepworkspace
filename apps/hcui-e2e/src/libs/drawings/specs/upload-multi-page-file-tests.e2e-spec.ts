@@ -1,7 +1,7 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { logInIfUserIsNotAlreadyLoggedIn } from '../utils/navigation-helper.util';
 import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util';
-import { getCurrentDate } from '../utils/date-time-helper.util';
+import { getCurrentDate, verifyUploadTime } from '../utils/date-time-helper.util';
 
 describe('Upload multi page file and', ()=>{
     const drawingsPage = new DrawingsPage(); 
@@ -24,7 +24,7 @@ describe('Upload multi page file and', ()=>{
         drawingsPage.getNumberOfDrawingsInTheList().then((noOfPages)=>{
             for(let i=0; i<noOfPages; i++){
                 const pageNumber = i+1;
-                expect(drawingsPage.getDrawingName(i)).toMatch('4PagePDF_'+pageNumber);
+                expect(drawingsPage.getDrawingNameText(i)).toMatch('4PagePDF_'+pageNumber);
             }
         })
     })
@@ -32,11 +32,11 @@ describe('Upload multi page file and', ()=>{
     it('ensure that scale and uploaded date and time are correct', ()=> {
         drawingsPage.getNumberOfDrawingsInTheList().then((noOfPages)=>{
             for(let i=0; i<noOfPages; i++){
-                drawingsPage.verifyUploadTime(i).then((result)=>{
+                verifyUploadTime(i).then((result)=>{
                     expect(result).toBe(true);
                 })
                 expect(drawingsPage.getDrawingUploadDate(i)).toEqual(getCurrentDate());        
-                expect(drawingsPage.getDrawingScale(i)).toMatch("Not set");
+                expect(drawingsPage.getDrawingScaleText(i)).toMatch("Not set");
             }
         })
     })
