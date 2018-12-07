@@ -7,6 +7,7 @@ import { EstimatesFacade } from '@hcworkspace/persist';
 import { of, Observable } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/authenticate';
 import { Store } from '@ngrx/store';
+import { Drawing } from '../+state/drawings.reducer';
 
 describe('DrawingService', () => {
   let httpTestingController: HttpTestingController;
@@ -130,47 +131,64 @@ describe('DrawingService', () => {
   });
 
   describe('getDrawingForEstimate', () => {
-    it('should make a request to the drawings endpoint with the specified id', inject([DrawingsService], (subject: DrawingsService) => {
+    
+   it('should make a request to the drawings endpoint with the specified id', () => {
 
+      const subject = TestBed.get(DrawingsService);
       spyOn(store, 'select').and.returnValue(of('estimate-id'));
       subject.getDrawingsForEstimate().subscribe(drawings => { });
-
       
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/estimate-id')
       expect(req.request.method).toEqual('GET');
 
-      req.flush([]);
-    }));
+     req.flush({ data: [] } );
+    });
 
-    it('should not make a request to the drawings endpoint when the estimate id is undefined', inject([DrawingsService], (subject: DrawingsService) => {
+    it('should not make a request to the drawings endpoint when the estimate id is undefined', () => {
+        
+        const subject = TestBed.get(DrawingsService);
 
-      spyOn(store, 'select').and.returnValue(of(undefined));
-      subject.getDrawingsForEstimate().subscribe(drawings => { });
+        spyOn(store, 'select').and.returnValue(of(undefined));
+        subject.getDrawingsForEstimate().subscribe(drawings => { });
+        
+        const calls = httpTestingController.match(request => true); // match fn should never be evaluated if there are no http requests
+        expect(calls.length).toEqual(0);
       
-      const calls = httpTestingController.match(request => true); // match fn should never be evaluated if there are no http requests
-      
-      expect(calls.length).toEqual(0);
+        httpTestingController.verify();
 
-      httpTestingController.verify();
-
-    }));
+    });
 
 
-    it('should return drawings', inject([DrawingsService], (subject: DrawingsService) => {
+    it('should return drawings', () => {
 
+      const subject = TestBed.get(DrawingsService);
       spyOn(store, 'select').and.returnValue(of('estimate-id'));
-      subject.getDrawingsForEstimate().subscribe((drawings: any) => {
-        expect(drawings).toEqual(['drawing'])
+      subject.getDrawingsForEstimate().subscribe((drawings: Drawing[]) => {
+        expect(drawings).toEqual(<any>[{ name: 'drawing' }])
       });
 
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/estimate-id');
-      req.flush({ data: ['drawing'] });
-    }));
+      req.flush({ data: [{name: 'drawing'}] });
+    });
+
+    it('should not return drawings where deleted is true', () => {
+
+      const subject = TestBed.get(DrawingsService);
+      spyOn(store, 'select').and.returnValue(of('estimate-id'));
+      subject.getDrawingsForEstimate().subscribe((drawings: Drawing[]) => {
+        expect(drawings.length).toEqual(0)
+      });
+
+      const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/estimate-id');
+      req.flush({ data: [{name: 'drawing', deleted: true}] });
+    });
+
   });
 
   describe('updateDrawingName', () => {
-    it('should send a patch request to replace drawing name', inject([DrawingsService], (subject: DrawingsService) => {
-
+    it('should send a patch request to replace drawing name', () => {
+      
+      const subject = TestBed.get(DrawingsService);
       spyOn(store, 'select').and.returnValue(of('estimate-id'));
 
       subject.updateDrawingName('drawing-1', 'new name').subscribe(drawings => { });
@@ -180,19 +198,20 @@ describe('DrawingService', () => {
       expect(req.request.body).toEqual([{ op: 'replace', path: '/name', value: 'new name' }]);
   
       req.flush([]);
-    }));
+    });
   });
 
   describe('deleteDrawing', () => {
 
-    it('should call the delete drawing endpoint using the DELETE request method', inject([DrawingsService], (subject: DrawingsService) => {
+    it('should call the delete drawing endpoint using the DELETE request method', () => {
 
+      const subject = TestBed.get(DrawingsService);
       subject.deleteDrawing('drawing-1').subscribe();
       
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/drawing-1');
       expect(req.request.method).toEqual('DELETE');
       expect(req.request.url).toEqual('http://drawings.com/takeoff/drawing/drawing-1');
 
-    }));
+    });
   });
 });

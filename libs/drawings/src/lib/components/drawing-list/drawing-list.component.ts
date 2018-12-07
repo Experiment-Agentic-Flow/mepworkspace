@@ -37,7 +37,7 @@ export class DrawingListComponent  {
     this.hasImageLoaded = true;
   }
 
-  deleteDrawing(drawingId) {
+  onDeleteDrawing(drawingId: string) {
     const result = confirm('Are you sure want to delete the drawing', 'Delete Drawing');
     result.then((dialogResult) => {
       if (dialogResult) {
