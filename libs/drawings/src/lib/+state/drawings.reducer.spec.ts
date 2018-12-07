@@ -3,8 +3,8 @@ import {
   DrawingsState,
   initialState,
   drawingsReducer,
-  Drawing
 } from './drawings.reducer';
+import { Drawing } from '../models/drawing-model';
 
 describe('Drawings Reducer', () => {
   let createDrawings;
