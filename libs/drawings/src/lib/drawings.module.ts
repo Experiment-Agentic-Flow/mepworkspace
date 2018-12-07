@@ -26,7 +26,6 @@ import { DrawingsEffects } from './+state/drawings.effects';
 import { DrawingsFacade } from './+state/drawings.facade';
 import { DrawingsConfig } from './config/drawings.config';
 import { DrawingsService } from './services/drawings.service';
-
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 import { ScalesService } from './services/scales.service';

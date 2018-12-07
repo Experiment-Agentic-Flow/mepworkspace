@@ -7,7 +7,7 @@ import { EstimatesFacade } from '@hcworkspace/persist';
 import { of, Observable } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/authenticate';
 import { Store } from '@ngrx/store';
-import { Drawing } from '../+state/drawings.reducer';
+import { Drawing } from '../models/drawing-model';
 
 describe('DrawingService', () => {
   let httpTestingController: HttpTestingController;
