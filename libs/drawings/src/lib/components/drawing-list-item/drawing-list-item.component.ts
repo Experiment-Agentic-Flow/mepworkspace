@@ -20,7 +20,8 @@ export class DrawingListItemComponent {
   @Output()
   previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();  
 
-  deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
+  @Output()
+  deleteDrawing: EventEmitter<string> = new EventEmitter<string>();
 
   beginEdit() {
     this.drawing.isEditing = true;

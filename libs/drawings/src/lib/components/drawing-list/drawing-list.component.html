@@ -26,7 +26,8 @@
   <div *dxTemplate="let item of 'item'">
     <mep-drawings-list-item
         [drawing]="item"
-        (previewDrawing)="onPreviewDrawing($event)">
+        (previewDrawing) = "onPreviewDrawing($event)"
+        (deleteDrawing) = "onDeleteDrawing($event)">
     </mep-drawings-list-item>
   </div>
 </dx-list>
