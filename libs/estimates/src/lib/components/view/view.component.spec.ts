@@ -115,8 +115,6 @@ describe('ViewComponent', () => {
     component.selectedEstimate = estimate;      
     component.selectedIndex = index;
     fixture.detectChanges();
-    //expect(selectEstimateSpy).toHaveBeenCalled();
-    //expect(configureLoadAllSpy).toHaveBeenCalled();
   });
 
   it('editEstimate should edit an Estimate when called', () => {
