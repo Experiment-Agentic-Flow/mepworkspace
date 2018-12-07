@@ -100,8 +100,6 @@
               <dxi-validation-rule type="required"></dxi-validation-rule>
             <dxo-lookup [dataSource]="systemMaterialParts$ | async" valueExpr="fittingEntryId" displayExpr="longDescription">
             </dxo-lookup>
-            <!-- <dxo-lookup [dataSource]="getFilteredItems" valueExpr="id" displayExpr="name">
-            </dxo-lookup> -->
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue">
               <dxi-validation-rule type="required"></dxi-validation-rule>
