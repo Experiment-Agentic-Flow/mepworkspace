@@ -176,17 +176,17 @@ describe('DrawingListComponent', () => {
 
   describe('isEditing', () => {
     it('should return true if the drawing argument matches the current drawing', () => {
-      const drawing = <any>{};
+      const drawing = <any>{name: 'drawing-1'};
       subject.beginEdit(drawing);
 
       expect(subject.isEditing(drawing)).toBe(true); 
     });
 
     it('should return false if the drawing argument does NOT match the current drawing', () => {
-      const drawing = <any>{};
+      const drawing = <any>{name: 'drawing-1'};
       subject.beginEdit(drawing);
 
-      expect(subject.isEditing(<any>{})).toBe(false); 
+      expect(subject.isEditing(<any>{name: 'drawing-2'})).toBe(false); 
     });
 
     it('should return false if the current drawing is null', () => {
@@ -205,14 +205,14 @@ describe('DrawingListComponent', () => {
       expect(subject.isEditing(drawing)).toBe(true);
     });
 
-    it('should revert any changes to the name of the current editingDrawing', () => {
+    it('should revert any changes to the name of the current editingDrawing when changing the currently edited drawing', () => {
       const drawing: DrawingListModel = <any>{ name: 'original drawing name' };
 
       subject.beginEdit(drawing);
 
       drawing.name = 'new drawing name';
 
-      subject.beginEdit(<any>{});
+      subject.beginEdit(<any>{name: 'other drawing'});
 
       expect(drawing.name).toBe('original drawing name');
     });
@@ -228,7 +228,7 @@ describe('DrawingListComponent', () => {
       expect(subject.isEditing(drawing)).toBe(false);
     });
 
-    it('should revert any changes to the drawing name', () => {
+    it('should revert any changes to the drawing name when cancelling editing the current drawing', () => {
       const drawing = <any>{ name: 'original drawing name' };
       
       subject.beginEdit(drawing);
@@ -240,7 +240,7 @@ describe('DrawingListComponent', () => {
   });
 
   describe('acceptEdit', () => {
-    it('should set cancel edit mode', () => {
+    it('should cancel edit mode when a accepting a change to the current drawing', () => {
       const drawing = <any>{ name: 'drawing name' };
 
       subject.beginEdit(drawing);
