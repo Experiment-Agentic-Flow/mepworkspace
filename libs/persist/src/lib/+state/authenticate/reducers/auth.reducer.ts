@@ -1,5 +1,5 @@
-import { SessionToken } from "../../model/sessionToken.model";
-import { AuthActions } from "../actions";
+import * as AuthActions from '../actions/actions';
+import { SessionToken } from '../../../authenticate/model/sessionToken.model';
 
 export interface AuthState {
     token: SessionToken | null;

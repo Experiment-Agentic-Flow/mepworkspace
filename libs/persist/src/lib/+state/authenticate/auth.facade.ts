@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
-import { SessionToken } from "../model/sessionToken.model";
 import { Store } from "@ngrx/store";
+import { SessionToken } from "../../authenticate/model/sessionToken.model";
 
 @Injectable({
     providedIn: 'root'

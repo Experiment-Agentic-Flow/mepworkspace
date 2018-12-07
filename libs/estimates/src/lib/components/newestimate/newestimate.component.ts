@@ -1,12 +1,11 @@
 import { ToastService } from '@hcworkspace/toast';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
-import { AuthState } from '@hcworkspace/authenticate';
 
 
 @Component({
@@ -86,19 +85,15 @@ export class NewestimateComponent implements OnInit {
     this.newEstimate.estimatorName = this.user;
     if (this.newEstimate.id === null) {
       this.estimateService.createEstimate(this.newEstimate);
-      this.saved.emit(true);
       this.toastService.success('Estimate created');
-      this.router.navigate(['estimates/view']);
       this.estimateForm.instance.resetValues();
-      this.router.navigate(['drawings']);
+      this.saved.emit(true);
     }
     else {
       this.estimateService.editEstimate(this.newEstimate, this.newEstimate.id);
       this.toastService.success('Estimate updated');
-      this.saved.emit(true);
       this.estimateForm.instance.resetValues();
-      this.router.navigate(['drawings']);
+      this.saved.emit(true);
     }
-
   }
 }

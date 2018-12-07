@@ -1,22 +1,26 @@
-import { RestSystemService } from './../../../material/services/rest-system.service';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureState, Configure } from './configure.reducer';
 import { configureQuery } from './configure.selectors';
-import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure, LoadConfigureFlat } from './configure.actions';
+import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure, LoadConfigureFlat, SystemMaterialSelected, LoadSystemMaterialParts } from './configure.actions';
  
 @Injectable({
   providedIn: 'root'
 })
 export class ConfigureFacade {
+  
   loaded$ = this.store.select(configureQuery.getLoaded);
   allConfigure$ = this.store.select(configureQuery.getAllConfigure);
   selectedConfigure$ = this.store.select(configureQuery.getSelectedConfigure);
   loadedFlat$ = this.store.select(configureQuery.getLoadedFlat);
   allConfigureFlat$ = this.store.select(configureQuery.getAllConfigureFlat);
   configureCount$ = this.store.select(configureQuery.getConfigureCount);
-  constructor(private store: Store<{ configure: ConfigureState }>, private restSystemService: RestSystemService) { }
+  selectedSystemMaterial$ = this.store.select(configureQuery.getSelectedSystemMaterial);
+  allSystemMaterialParts$ = this.store.select(configureQuery.getAllSystemMaterialParts);
+  loadedSystemMaterialParts$ = this.store.select(configureQuery.getLoadedSystemMaterialParts);
 
+
+  constructor(private store: Store<{ configure: ConfigureState }>) { }
 
   loadAll(estimateId: string) {
     this.store.dispatch(new LoadConfigure(estimateId));
@@ -36,5 +40,13 @@ export class ConfigureFacade {
 
   deleteConfigure(configureSelId: string) {
     this.store.dispatch(new ConfigureDelete( configureSelId))
+  }
+
+  selectSystemMaterial(id: string) {  // id is the materialjoinId
+    this.store.dispatch(new SystemMaterialSelected(id));
+  }
+
+  loadSystemMaterialParts(id: string) {
+    this.store.dispatch(new LoadSystemMaterialParts(id));
   }
 }

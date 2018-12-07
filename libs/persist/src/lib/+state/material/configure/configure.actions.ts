@@ -1,3 +1,4 @@
+import { TakeoffPartView } from './../../../ticksheet/models/takeoffPart.model';
 import { Action } from '@ngrx/store';
 import { Configure } from './configure.reducer';
 import { FlatConfigView } from '../../../ticksheet/models/flatConfig.model';
@@ -6,24 +7,23 @@ export enum ConfigureActionTypes {
   LoadConfigure = '[Configure] Load Configure',
   ConfigureLoaded = '[Configure] Configure Loaded',
   ConfigureLoadError = '[Configure] Configure Load Error',
-
   LoadConfigureFlat = '[Configure] Load Configure Flat',
   ConfigureLoadedFlat = '[Configure] Configure Loaded Flat',
   ConfigureLoadErrorFlat = '[Configure] Configure Load Error Flat',
-
   CreateConfigure = '[Configure] Create Configure',
-  ConfigureCreateError =  '[Configure] Configure Create Error',
+  ConfigureCreateError = '[Configure] Configure Create Error',
   ConfigureCreated = '[Configure] Configure Created',
-
   EditConfigure = '[Configure] Configure Edit',
   EditConfigureError = '[Configure] Configure Edit Error',
   ConfigureEdited = '[Configure] Configure Edited',
   ConfigureEditedError = '[Configure] Configure Edited Error',
-
   ConfigureDelete = '[Configure] Configure Delete',
   ConfigureDeleted = '[Configure] Configure Deleted',
-  ConfigureDeleteError = '[Configure] Configure Delete Error'
-
+  ConfigureDeleteError = '[Configure] Configure Delete Error',
+  SystemMaterialSelected = '[Configure] SystemMaterialSelected',
+  LoadSystemMaterialParts = '[Configure] LoadSystemMaterialParts',
+  SystemMaterialPartsLoaded = '[Configure] SystemMaterialPartsLoaded',
+  SystemMaterialPartsLoadError = '[Configure] SystemMaterialPartsLoadError'
 }
 
 export class LoadConfigure implements Action {
@@ -108,6 +108,26 @@ export class ConfigureEditedError implements Action {
   constructor(public payload: any) {}
 }
 
+export class SystemMaterialSelected implements Action {
+  readonly type = ConfigureActionTypes.SystemMaterialSelected;
+  constructor(public id: string) {} // materialJointId
+}
+
+export class LoadSystemMaterialParts implements Action {
+  readonly type = ConfigureActionTypes.LoadSystemMaterialParts;
+  constructor(public id: string) {} // materialJointId
+}
+
+export class SystemMaterialPartsLoaded implements Action {
+  readonly type = ConfigureActionTypes.SystemMaterialPartsLoaded;
+  constructor(public payload: TakeoffPartView[]) {}
+}
+
+export class SystemMaterialPartsLoadError implements Action {
+  readonly type = ConfigureActionTypes.SystemMaterialPartsLoadError;
+  constructor(public payload: any) {}
+}
+
 export type ConfigureAction =
   | LoadConfigure
   | ConfigureLoaded
@@ -124,7 +144,11 @@ export type ConfigureAction =
   | EditConfigure
   | EditConfigureError
   | ConfigureEdited
-  | ConfigureEditedError;
+  | ConfigureEditedError
+  | SystemMaterialSelected
+  | LoadSystemMaterialParts
+  | SystemMaterialPartsLoaded
+
 
 export const fromConfigureActions = {
   LoadConfigure,
@@ -142,5 +166,8 @@ export const fromConfigureActions = {
   EditConfigure,
   EditConfigureError,
   ConfigureEdited,
-  ConfigureEditedError
+  ConfigureEditedError,
+  SystemMaterialSelected,
+  LoadSystemMaterialParts,
+  SystemMaterialPartsLoaded
 };
