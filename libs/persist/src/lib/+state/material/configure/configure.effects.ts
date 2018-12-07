@@ -21,7 +21,10 @@ import {
   EditConfigure,
   EditConfigureError,
   LoadConfigureFlat,
-  ConfigureLoadedFlat
+  ConfigureLoadedFlat,
+  LoadSystemMaterialParts,
+  SystemMaterialPartsLoaded,
+  SystemMaterialPartsLoadError
 } from './configure.actions';
 import { map, switchMap } from 'rxjs/operators';
 
@@ -65,6 +68,23 @@ export class ConfigureEffects {
       }
     }
   );
+
+  @Effect()
+  loadSystemMaterialParts$ = this.dataPersistence.fetch(
+    ConfigureActionTypes.LoadSystemMaterialParts, 
+    {
+      run: (action: LoadSystemMaterialParts, state: ConfigureState) => {
+        return this.tickSheetService.getSystemMaterialParts(action.id).pipe(map (data => {
+          return new SystemMaterialPartsLoaded(data);
+        }));
+      },
+      onError: (action: LoadSystemMaterialParts, error) => {
+        console.error('Error', error);
+        return new SystemMaterialPartsLoadError(error);
+      }
+    }
+  )
+
   @Effect()
   createConfigure$ = this.dataPersistence.pessimisticUpdate(ConfigureActionTypes.CreateConfigure,  
     {

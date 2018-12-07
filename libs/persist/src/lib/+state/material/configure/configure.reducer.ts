@@ -1,5 +1,6 @@
 import { ConfigureAction, ConfigureActionTypes } from './configure.actions';
-import { FlatConfigView } from '@hcworkspace/persist';
+import { FlatConfigView } from '../../../ticksheet/models/flatConfig.model';
+import { TakeoffPartView } from '../../../ticksheet/models/takeoffPart.model';
 
 /**
  * Interface for the 'Configure' data used in
@@ -40,15 +41,20 @@ export interface ConfigureState {
 
   selectedFlatId?: string | number; // which Configure record has been selected
   loadedFlat: boolean; // has the Configure list been loaded
+  loadedSystemMaterialParts: boolean; // has the parts list been loaded
 
   error?: any; // last none error (if any)
+  selectedMaterialJointId?: string;
+  systemMaterialPartsList: TakeoffPartView[];
 }
 
 export const configureInitialState: ConfigureState = {
   configurelist: [],
   configureFlatlist: [],
   loaded: false,
-  loadedFlat: false
+  loadedFlat: false,
+  loadedSystemMaterialParts: false,
+  systemMaterialPartsList: []
 };
 
 export function configureReducer(
@@ -71,6 +77,14 @@ export function configureReducer(
         configureFlatlist: action.payload,
         loadedFlat: true
       };
+      break;
+    }
+    case ConfigureActionTypes.SystemMaterialPartsLoaded: {
+      state = {
+        ...state,
+        systemMaterialPartsList: action.payload,
+        loadedSystemMaterialParts: true
+      }
       break;
     }
     case ConfigureActionTypes.ConfigureCreated: { 
@@ -112,6 +126,13 @@ export function configureReducer(
         configurelist: oldConfigures,
         loaded: true, 
         loadedFlat: false
+      };
+      break;
+    }
+    case ConfigureActionTypes.SystemMaterialSelected: {
+      state = {
+        ...state,
+        selectedMaterialJointId: action.id
       };
       break;
     }
