@@ -68,10 +68,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   ) {
 
-    // this.items = tickSheetService.getMockItems();
     this.sizes = tickSheetService.getMockSizes();
 
-    this.getFilteredItems = this.getFilteredItems.bind(this);
     this.getFilteredSizes = this.getFilteredSizes.bind(this);
 
   }
@@ -141,15 +139,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       }
     })
   }
-
-  getFilteredItems(options) {
-    const x = {
-      store: this.items,
-      // filter: options.data ? ['materialId', '=', options.data.materialId] : null
-    };
-    return x;
-  }
-  
 
   loadTicksheet() {
     //console.log(this.activeAuditTrail);
