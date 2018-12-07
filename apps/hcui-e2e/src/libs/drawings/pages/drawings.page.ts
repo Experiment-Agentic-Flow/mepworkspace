@@ -16,7 +16,7 @@ export class DrawingsPage {
 
     getDrawingRow(rowNumber) : any { return this.drawingList.element(by.id('drawing_' +rowNumber)); };
     getThumbnail(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('img[data-test="thumbnail"]')); };   
-    getDrawingName(rowNumber): any { return this.getDrawingRow(rowNumber).element(by.css('span[data-test="drawing-name"]')); };
+    getDrawingName(rowNumber): any { return this.getDrawingRow(rowNumber).element(by.css('div[data-test="drawing-name"]')); };
     getDrawingScale(rowNumber): any {return this.getDrawingRow(rowNumber).element(by.css('div[data-test="drawing-scale"]')) }
     getDrawingUploadDateTime(rowNumber): any { return this.getDrawingRow(rowNumber).element(by.css('div[data-test="drawing-upload-date"]')); }
     getEditDrawingButton(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-begin-edit-button"]')); };
@@ -46,10 +46,42 @@ export class DrawingsPage {
             return parseFloat(uploadDateTime.slice(11, 16));
         });
     } 
-    
-    enterNewDrawingName(rowNumber,newDrawingName) : any {
+
+    clickDrawingName(rowNumber) : any {
+        this.getDrawingName(rowNumber).click();
+        browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBox(rowNumber),10000);
+    }
+
+    verifyAcceptEditButtonIsDisplayed(rowNumber): any {
+        return this.getAcceptEditButton(rowNumber).isDisplayed().then(()=>{
+            return true;
+        }, ()=>{
+            return false;
+        }) 
+    }
+
+    verifyCancelEditButtonIsDisplayed(rowNumber): any {
+        return this.getCancelEditButton(rowNumber).isDisplayed().then(()=>{
+            return true;
+        }, ()=>{
+            return false;
+        }) 
+    }
+
+    verifyEditDrawingInputBoxIsDisplayed(rowNumber) : any {
+        return this.getEditDrawingNameInputBox(rowNumber).isDisplayed().then(()=>{
+            return true;
+        }, ()=>{
+            return false;
+        }) 
+    }
+
+    clickEditDrawingButton(rowNumber) : any {
         this.getEditDrawingButton(rowNumber).click();
         browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBox(rowNumber),10000);
+    }
+    
+    enterNewDrawingName(rowNumber,newDrawingName) : any {
         this.getEditDrawingNameInputBox(rowNumber).click();
         this.getEditDrawingNameInputBox(rowNumber).clear();
         this.getEditDrawingNameInputBox(rowNumber).sendKeys(newDrawingName);
