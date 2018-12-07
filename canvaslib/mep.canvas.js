@@ -30890,7 +30890,7 @@ var MEPCanvas = (function (self) {
         },     
 
         scaleMultiplier: function (scale) {
-            if (scale.screenUoM.isMetric) {
+            if (scale.drawingUoM.isMetric) {
                 return parseFloat(scale.drawingLength / scale.screenLength / self.DRAWING_DPI * self.CMMULTIPLIER);
             } else {
 
@@ -34499,7 +34499,7 @@ var MEPCanvas = (function (self) {
 
 
                     }
-                    self.canvas.fire('custom:calculateCalibration');
+                   // self.canvas.fire('custom:calculateCalibration');
                     //if (self.knownLength.value > 0 && self.knownLength.uom !== null
                     //    && self.knownLength.uom !== '' && line.rawLength > 0 &&  line.rawLength != lastLength) {
 
@@ -34535,7 +34535,7 @@ var MEPCanvas = (function (self) {
                         ordinal: 0
                     };
                     self.calibratingScale = false;
-
+                    self.canvas.requestRenderAll();
 
                 }
             });
@@ -34572,8 +34572,10 @@ var MEPCanvas = (function (self) {
             var lineMetersX = linePixelsX;
             var lineMetersY = linePixelsY;
 
+            var displayUoM= null;
 
-            var displayUoM = self.uomList.filter(self.utils.getInUoM)[0];
+            if(self.uomList)
+                displayUoM = self.uomList.filter(self.utils.getInUoM)[0];
 
             var lineLength = (lineMetersX * lineMetersX + lineMetersY * lineMetersY);
             lineLength = Math.sqrt(lineLength).toFixed(2);
@@ -34582,7 +34584,8 @@ var MEPCanvas = (function (self) {
  
             if (self.knownLength.uom.isMetric) {
                 lineLength = lineLength * self.CMMULTIPLIER; //comverts to dpcm
-                displayUoM = self.uomList.filter(self.utils.getCMUoM)[0];
+                if(self.uomList)
+                    displayUoM = self.uomList.filter(self.utils.getCMUoM)[0];
             }
 
             var simplifiedScaleLength = (self.knownLength.value / lineLength);

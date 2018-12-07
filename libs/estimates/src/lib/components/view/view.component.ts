@@ -7,15 +7,11 @@ import { confirm } from 'devextreme/ui/dialog';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
  
- 
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
-
-
-
 
 export class ViewComponent implements OnInit, OnDestroy {
 
@@ -51,7 +47,6 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
 
-   
     this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$))
     .subscribe(([isLoaded, estimates]) => {
       if (isLoaded) {
@@ -86,7 +81,6 @@ export class ViewComponent implements OnInit, OnDestroy {
 
     const result = confirm('Are you sure you want to delete the estimate' + estimate.name + '?  This cannot be undone', 'Delete Estimate');
     result.then((dialogResult: any) => {
-      // alert(dialogResult ? 'Confirmed' : 'Canceled');
       if (dialogResult) {
         this.estimateService.deleteEstimate(index, estimate.id);
       }

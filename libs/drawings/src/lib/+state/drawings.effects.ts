@@ -23,11 +23,21 @@ import {
   ConvertDrawingError,
   DeleteDrawingSuccess,
   EditDrawingName,
-  EditDrawingNameError,  
-  EditDrawingNameSuccess
+  EditDrawingNameSuccess,
+  EditDrawingNameError,
+  EditDrawingScale,
+  EditDrawingScaleError,
+  LoadDrawingScales,
+  DrawingScalesLoaded,
+  DrawingScalesLoadError,
+  LoadUnitsOfMeasurement,
+  UnitsOfMeasurementLoadError,
+  UnitsOfMeasurementLoaded
 } from './drawings.actions';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Store } from '@ngrx/store';
+import { ScalesService } from '../services/scales.service';
+
 
 @Injectable()
 export class DrawingsEffects {
