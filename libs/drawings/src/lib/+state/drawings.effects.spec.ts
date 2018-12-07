@@ -10,16 +10,19 @@ import { DrawingsEffects } from './drawings.effects';
 import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ToastService } from '@hcworkspace/toast';
+import { ScalesService } from '../services/scales.service';
 
 describe('DrawingsEffects', () => {
-
   let actions: Observable<any>;
   let subject: DrawingsEffects;
   let drawingsServiceStub: DrawingsService;
   let toastServiceStub : ToastService
   
   beforeEach(() => {
-    
+    const scalesService = <any>{
+      getScalesForTenant() {}
+    };
+
     drawingsServiceStub = <any>{ 
       getDrawingsForEstimate(id: string) { },
       convertDrawing() { },
@@ -40,7 +43,8 @@ describe('DrawingsEffects', () => {
         DrawingsEffects,
         DataPersistence,
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
-        { provide: ToastService, useValue: toastServiceStub },
+        { provide: ScalesService, useFactory: () => scalesService },
+        { provide: ToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions)
       ]
     });
@@ -49,7 +53,6 @@ describe('DrawingsEffects', () => {
   });
 
   describe('loadDrawings$', () => {
-
     it('should return a drawing loaded action with a payload of drawings for the specified id', () => {
       const drawingResponse = ['A', 'B'];
       spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.callFake((estimateId)  => {
