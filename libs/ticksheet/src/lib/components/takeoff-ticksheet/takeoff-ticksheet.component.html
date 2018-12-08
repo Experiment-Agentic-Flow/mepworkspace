@@ -93,18 +93,30 @@
 
               </dx-select-box>
             </div>
-
-
           </dxi-column>
-          <dxi-column dataField="itemId" [setCellValue]="setItemValue" caption="Description">
-              <dxi-validation-rule type="required"></dxi-validation-rule>
-            <dxo-lookup [dataSource]="systemMaterialParts$ | async" valueExpr="fittingEntryId" displayExpr="longDescription">
-            </dxo-lookup>
+
+          <!-- <dxi-column dataField="itemId" caption="Description" editCellTemplate="itemsEditTemplate">
+            <div *dxTemplate="let item of 'itemsEditTemplate'">
+              <dx-select-box [width]="250" [dataSource]="systemMaterialParts$ | async" valueExpr="fittingEntryId" displayExpr="longDescription" (onValueChanged)="itemChanged($event)">
+              </dx-select-box>
+            </div>
+          </dxi-column> -->
+
+          <dxi-column dataField="itemId" caption="Description" editCellTemplate="itemsEditTemplate">
+            <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
+            <div *dxTemplate="let item of 'itemsEditTemplate'">
+                <dx-select-box [width]="250" [dataSource]="systemMaterialParts$ | async" valueExpr="fittingEntryId" displayExpr="longDescription" (onValueChanged)="itemChanged($event)">
+                  </dx-select-box>
+            </div>            
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue">
               <dxi-validation-rule type="required"></dxi-validation-rule>
-            <dxo-lookup [dataSource]="sizes" valueExpr="id" displayExpr="name" (onValueChanged)="onSizeValueChanged($event)" >
-            </dxo-lookup>
+              <dxo-lookup [dataSource]="itemsizes$ | async" (onValueChanged)="onSizeValueChanged($event)" >
+              </dxo-lookup>
+
+
+            <!-- <dxo-lookup [dataSource]="sizes" valueExpr="id" displayExpr="name" (onValueChanged)="onSizeValueChanged($event)" >
+            </dxo-lookup> -->
           </dxi-column>
           <dxi-column dataField="quantity" caption="Qty/Len" cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate">
 
