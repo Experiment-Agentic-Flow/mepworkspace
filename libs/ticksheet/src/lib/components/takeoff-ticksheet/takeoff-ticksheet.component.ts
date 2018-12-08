@@ -34,7 +34,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   items: TakeoffPartView[];
   systems: FlatConfigView[];
   systems2: any;
-  // sizes: any;
+  sizes: any;
   auditTrail: any;
   groupedSystems: any;
   filteredSizes: any;
@@ -52,7 +52,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   loadedFlat$ = this.configureFacade.loadedFlat$;
   allConfigureFlat$ = this.configureFacade.allConfigureFlat$;
   systemMaterialParts$ = this.configureFacade.allSystemMaterialParts$;
-  itemsizes$ = this.configureFacade.allItemSizes$;
 
 
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
@@ -68,9 +67,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private toastService: ToastService
 
   ) {
-    // this.sizes = tickSheetService.getMockSizes();
 
-    // this.getFilteredSizes = this.getFilteredSizes.bind(this);
+    this.sizes = tickSheetService.getMockSizes();
+
+    this.getFilteredSizes = this.getFilteredSizes.bind(this);
 
   }
 
@@ -139,7 +139,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       }
     })
   }
-
 
   loadTicksheet() {
     //console.log(this.activeAuditTrail);
@@ -296,21 +295,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
 
-  // getFilteredSizes(options) {
-  //   const x = {
-  //     store: this.sizes,
-  //     filter: options.data ? ['id', '=', options.data.sizeId] : null
-  //   };
-  //   return x;
-  // }
+  getFilteredSizes(options) {
+    const x = {
+      store: this.sizes,
+      filter: options.data ? ['id', '=', options.data.sizeId] : null
+    };
+    return x;
+  }
 
   onEditorPreparing(e) {
     // e.row.data.isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
 
-    // if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
-    //   e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
-    // }
+    if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
+      e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
 
+    }
 
     if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
       e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
@@ -370,11 +369,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   setSizeValue(rowData: any, value: any): void {
     (<any>this).defaultSetCellValue(rowData, value);
-  }
-
-  itemChanged(e) {
-    this.configureFacade.selectTakeoffItem(e.value);
-    // setValueMethod(e.value);
   }
 
   systemChanged(event, item, setValueMethod) {

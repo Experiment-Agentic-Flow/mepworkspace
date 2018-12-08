@@ -203,26 +203,26 @@ private handleError<T>(operation = 'operation', result?: T) {
   //   ];
   // }
 
-  // getMockSizes() {
-  //   return [
-  //     {
-  //       id: 'sizeid1',
-  //       name: '1/2'
-  //     },
-  //     {
-  //       id: 'sizeid2',
-  //       name: '1/4'
-  //     },
-  //     {
-  //       id: 'sizeid3',
-  //       name: '1/8'
-  //     },
-  //     {
-  //       id: 'sizeid4',
-  //       name: '1/16'
-  //     }
-  //   ];
-  // }
+  getMockSizes() {
+    return [
+      {
+        id: 'sizeid1',
+        name: '1/2'
+      },
+      {
+        id: 'sizeid2',
+        name: '1/4'
+      },
+      {
+        id: 'sizeid3',
+        name: '1/8'
+      },
+      {
+        id: 'sizeid4',
+        name: '1/16'
+      }
+    ];
+  }
 
   getMockAuditTrail (drawingId) {
     return [
