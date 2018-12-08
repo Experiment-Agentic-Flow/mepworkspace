@@ -46,6 +46,8 @@ export interface ConfigureState {
   error?: any; // last none error (if any)
   selectedMaterialJointId?: string;
   systemMaterialPartsList: TakeoffPartView[];
+  selectedTakeoffItemId?: number;
+  selectedItemSizes: string[];
 }
 
 export const configureInitialState: ConfigureState = {
@@ -54,7 +56,8 @@ export const configureInitialState: ConfigureState = {
   loaded: false,
   loadedFlat: false,
   loadedSystemMaterialParts: false,
-  systemMaterialPartsList: []
+  systemMaterialPartsList: [],
+  selectedItemSizes: []
 };
 
 export function configureReducer(
@@ -133,6 +136,15 @@ export function configureReducer(
       state = {
         ...state,
         selectedMaterialJointId: action.id
+      };
+      break;
+    }
+    case ConfigureActionTypes.TakeoffItemSelected: {
+      const target = state.systemMaterialPartsList.find( x => x.fittingEntryId === action.id);
+      state = {
+        ...state,
+        selectedTakeoffItemId: action.id,
+        selectedItemSizes: target.sizes
       };
       break;
     }

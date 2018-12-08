@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureState, Configure } from './configure.reducer';
 import { configureQuery } from './configure.selectors';
-import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure, LoadConfigureFlat, SystemMaterialSelected, LoadSystemMaterialParts } from './configure.actions';
+import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure, LoadConfigureFlat, SystemMaterialSelected, LoadSystemMaterialParts, TakeoffItemSelected } from './configure.actions';
  
 @Injectable({
   providedIn: 'root'
@@ -18,6 +18,8 @@ export class ConfigureFacade {
   selectedSystemMaterial$ = this.store.select(configureQuery.getSelectedSystemMaterial);
   allSystemMaterialParts$ = this.store.select(configureQuery.getAllSystemMaterialParts);
   loadedSystemMaterialParts$ = this.store.select(configureQuery.getLoadedSystemMaterialParts);
+  selectedTakeoffItem$ = this.store.select(configureQuery.getSelectedTakeoffItem);
+  allItemSizes$ = this.store.select(configureQuery.getAllItemSizes);
 
 
   constructor(private store: Store<{ configure: ConfigureState }>) { }
@@ -48,5 +50,9 @@ export class ConfigureFacade {
 
   loadSystemMaterialParts(id: string) {
     this.store.dispatch(new LoadSystemMaterialParts(id));
+  }
+
+  selectTakeoffItem(id: number) {  // id is the FittingEntryId
+    this.store.dispatch(new TakeoffItemSelected(id));
   }
 }
