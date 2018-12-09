@@ -44,7 +44,8 @@ export enum TOOL_TYPE {
 
 export enum CANVAS_INPUT {
   edit = 'edit',
-  search = 'search'
+  search = 'search',
+  notSelectable = 'notSelectable'
 }
 
 export enum TOOL_CATEGORY {
