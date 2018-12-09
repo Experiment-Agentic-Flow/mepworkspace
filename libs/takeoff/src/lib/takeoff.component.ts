@@ -197,16 +197,11 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.activeAuditTrail = null;
     this.takeoffFacade.loadAll(event.id);
     this.activeDrawing = event;
-    //this.loadTakeoffsForDrawing(event);
-
-    // this.svgObjects = this.takeoffService.getMockSVGObjects(
-    //   this.activeDrawing.id
-    // );
   }
 
   // canvas component Output() event handlers
   onDataChanged(event: any) {
-    // save to database here
+
     if (event && event.action !== null) {
       switch (event.action) {
         case 'save':
@@ -356,11 +351,13 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onCalibrateScaleEvent(event: any) {
+    this.displayNotificationMessage('Click to draw two points of a known distance.');
     const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event);
     this.activeCommand = command;
   }
 
   onCancelCalibrateScaleEvent() {
+    this.clearNotificationMessage();
     this.calculatedScale = null;
     const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
     this.activeCommand = command;
