@@ -7,13 +7,14 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import {
   DxPopupModule,
-  DxTemplateModule, 
-  DxDataGridModule, 
-  DxFileUploaderModule, 
-  DxLoadIndicatorModule, 
-  DxButtonModule, 
-  DxSelectBoxModule, 
-  DxListModule
+  DxTemplateModule,
+  DxDataGridModule,
+  DxFileUploaderModule,
+  DxLoadIndicatorModule,
+  DxButtonModule,
+  DxSelectBoxModule,
+  DxListModule,
+  DxTextBoxModule
 } from 'devextreme-angular';
 import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
@@ -27,6 +28,8 @@ import { DrawingsConfig } from './config/drawings.config';
 import { DrawingsService } from './services/drawings.service';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
+import { ScalesService } from './services/scales.service';
+import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] },
@@ -47,16 +50,18 @@ export const drawingRoutes: Route[] = [
     DxFileUploaderModule,
     DxListModule,
     DxSelectBoxModule,
+    DxTextBoxModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ],
   providers : [
     DrawingsFacade,
-    DrawingsService
+    DrawingsService,
+    ScalesService
   ],
-  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent, DrawingListItemComponent],
+  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent, DrawingListItemComponent, DrawingScaleComponent],
   exports : [
-    DrawingSelectComponent
+    DrawingSelectComponent, DrawingScaleComponent
   ]
 
 })

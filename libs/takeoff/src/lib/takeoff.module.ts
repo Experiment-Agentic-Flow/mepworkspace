@@ -7,7 +7,6 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { EditObjectComponent } from './components/edit-object/edit-object.component';
 import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
-import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { SelectedObjectBarComponent } from './components/selected-object-bar/selected-object-bar.component';
 import { AutoCountComponent } from './components/auto-count/auto-count.component';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +14,6 @@ import { EditStyleComponent } from './components/edit-object/edit-style/edit-sty
 import { EditTextComponent } from './components/edit-object/edit-text/edit-text.component';
 import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit-takeoff.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
-import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
 import { HttpClientModule } from '@angular/common/http';
 import { Route } from '@angular/router';
@@ -59,14 +57,12 @@ export const takeoffRoutes: Route[] = [
     ToolbarComponent,
     ContextMenuComponent,
     EditObjectComponent,
-    DrawingListComponent,
     SelectedObjectBarComponent,
     AutoCountComponent,
     EditStyleComponent,
     EditTextComponent,
     EditTakeoffComponent,
     HoverPanelComponent,
-    DrawingScaleComponent,
     FilterTakeoffComponent,
     NotificationPanelComponent,
     SvgObjectsComponent
