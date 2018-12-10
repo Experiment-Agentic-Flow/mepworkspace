@@ -1,7 +1,6 @@
 import { browser } from 'protractor';
 import { LoginPage } from '../pages/logIn.page';
-import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
-import { browserWaitUntilUrlIs } from './browser-wait-helper.util';
+import { HoneycombIndexPage } from '.././pages/honeycomb-index.page';
 
 export function logInIfUserIsNotAlreadyLoggedIn() : any {
     const honeycombIndexPage = new HoneycombIndexPage();
@@ -14,15 +13,7 @@ export function logInIfUserIsNotAlreadyLoggedIn() : any {
     })
 }
 
-export function navigateToEstimatesPage() : any {
-    browser.get(browser.params.url+'/estimates');
-    browserWaitUntilUrlIs(browser.params.url+'/estimates', 1000);
-}
 
-export function navigateToViewEstimatesPage(): any {
-    browser.get(browser.params.url+'/estimates/view');
-    browserWaitUntilUrlIs(browser.params.url+'/estimates/view', 1000);
-}
 
 
 

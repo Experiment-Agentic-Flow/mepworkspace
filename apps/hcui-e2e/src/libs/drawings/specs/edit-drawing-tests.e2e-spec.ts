@@ -1,6 +1,6 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn } from '../utils/navigation-helper.util';
-import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util';
+import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
+import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 
 describe('Edit drawing tests', ()=>{
     const drawingsPage = new DrawingsPage(); 
@@ -8,7 +8,7 @@ describe('Edit drawing tests', ()=>{
     beforeAll(()=>{              
         logInIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Edit Drawings');
-        drawingsPage.uploadMultipleFiles(2,'E4.05 Roof Level Power Plan.pdf','E3.04 Level 4 Lighting Plan.pdf'); 
+        drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf','E3.04 Level 4 Lighting Plan.pdf'); 
     })
 
     afterAll(() => {

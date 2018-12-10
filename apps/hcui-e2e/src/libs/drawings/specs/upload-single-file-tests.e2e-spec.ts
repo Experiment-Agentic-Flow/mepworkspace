@@ -1,7 +1,8 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn, navigateToEstimatesPage } from '../utils/navigation-helper.util';
-import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util';
-import { getCurrentDate, verifyUploadTime } from '../utils/date-time-helper.util';
+import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
+import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { verifyUploadTime } from '../utils/date-time-helper.util';
+import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 
 describe('Upload single file and', ()=>{
     const drawingsPage = new DrawingsPage(); 
