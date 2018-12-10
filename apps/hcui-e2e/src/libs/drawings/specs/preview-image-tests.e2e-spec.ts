@@ -1,6 +1,6 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn, navigateToEstimatesPage } from '../utils/navigation-helper.util';
-import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util';
+import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
+import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 
 describe('Preview Image and', ()=>{
     const drawingsPage = new DrawingsPage(); 

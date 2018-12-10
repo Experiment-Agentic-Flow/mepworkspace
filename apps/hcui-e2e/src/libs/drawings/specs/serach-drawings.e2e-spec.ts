@@ -1,6 +1,6 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn, navigateToEstimatesPage } from '../utils/navigation-helper.util';
-import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util';
+import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
+import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 
 describe('Search drawings and', ()=>{
     const drawingsPage = new DrawingsPage();    
@@ -8,7 +8,7 @@ describe('Search drawings and', ()=>{
     beforeAll(()=>{              
         logInIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Search drawings tests');
-        drawingsPage.uploadMultipleFiles(4,'E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
+        drawingsPage.uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
     })
 
     afterAll(() => {
