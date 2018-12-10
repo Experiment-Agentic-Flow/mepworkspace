@@ -5,7 +5,9 @@
   multiple="true"
   accept="*"
   uploadMode="instantly"
+  [allowedFileExtensions]="['.pdf']"
   [uploadHeaders]="httpHeaders"
+  maxFileSize="524288000"
   (onUploaded)="onUploaded($event)"
   (onUploadError)="onUploadError($event)">
 </dx-file-uploader>

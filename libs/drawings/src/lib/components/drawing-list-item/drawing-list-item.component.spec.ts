@@ -1,21 +1,41 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { DrawingListItemComponent } from './drawing-list-item.component';
+import { DrawingListItemComponent} from './drawing-list-item.component';
+import { Component, Input } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
-import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '../../+state/drawings.facade';
+import { FormsModule } from '@angular/forms';
+import * as dialog from 'devextreme/ui/dialog';
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dx-text-box', template: '' })
+class DxTextBoxStubComponent {
+  @Input() value;
+}
+
 
 describe('DrawingListItemComponent', () => {
   let component: DrawingListItemComponent;
   let fixture: ComponentFixture<DrawingListItemComponent>;
+  let drawingsFacadeStub: DrawingsFacade;
+
 
   beforeEach(async(() => {
+
+    drawingsFacadeStub = <any>{
+      deleteDrawing(drawingId: string) { },
+      editDrawingName: () => {}
+    };
+
     TestBed.configureTestingModule({
       imports: [FormsModule],
-      declarations: [DrawingListItemComponent],
-      providers: [{ provide: DrawingsFacade,  useValue: {
-        editDrawingName: () => {}
-      }}]
+      declarations: [
+        DrawingListItemComponent,
+        DxTextBoxStubComponent
+      ],
+      providers: [
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        DrawingListItemComponent
+      ]
     })
     .compileComponents();
   }));
@@ -31,16 +51,37 @@ describe('DrawingListItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit the drawing model on the preview event when the drawing thumbnail has been selected', () => {
+  describe('Preview drawing', () => { 
+    it('should emit the drawing model on the preview event when the drawing thumbnail has been selected', () => {
       
-    component.drawing = <any>{ name: 'drawing-name' };
+      component.drawing = <any>{ name: 'drawing-name' };
     
-    component.thumbnailSelected();
-    component.previewDrawing.subscribe((model: DrawingListModel) => {
-      expect(model.name).toEqual('drawing-name');
+      const thumbnail = fixture.nativeElement.querySelector("[data-test='preview-container']");
+      thumbnail.dispatchEvent(new Event('click'));
+      component.previewDrawing.subscribe((model: DrawingListModel) => {
+        expect(model.name).toEqual('drawing-name');
+      });
+
+      fixture.detectChanges();
     });
 
-    fixture.detectChanges();
+  });
+
+  describe('Delete drawing', () => {
+
+    it('should emit deleteDrawing when the delete icon is clicked', () => {
+
+      component.drawing = <any>{ id: 'drawing-id' };
+      const deleteButton = fixture.nativeElement.querySelector("[data-test='drawing-delete-button']");
+      component.deleteDrawing.subscribe(drawingId => {
+        expect(drawingId).toEqual(component.drawing.id);
+
+        fixture.detectChanges();
+        deleteButton.dispatchEvent(new Event('click'));
+
+      });
+    });
+
   });
 
   describe("template edit functionality", () => {

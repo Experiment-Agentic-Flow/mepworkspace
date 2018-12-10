@@ -7,10 +7,13 @@ import { take, tap } from 'rxjs/operators';
 import { HttpHeaders } from '@angular/common/http';
 
 // tslint:disable-next-line:component-selector
-@Component({selector: 'dx-file-uploader', template: ''})
+@Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
+  @Input() maxFileSize: string;
   @Input() uploadUrl: string;
   @Input() uploadHeaders: { [name: string]: string };
+  @Input() allowedFileExtensions: string[];
+  
   // tslint:disable-next-line:no-output-on-prefix
   @Output() onUploaded = new EventEmitter<Event>();
   // tslint:disable-next-line:no-output-on-prefix
@@ -24,15 +27,15 @@ describe('UploadComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ FileUploadComponent, DevExtremeFileUploaderStubComponent ]
+      declarations: [FileUploadComponent, DevExtremeFileUploaderStubComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FileUploadComponent);
     subject = fixture.componentInstance;
-    
+
     dxUploadStub = fixture.debugElement
       .queryAll(By.directive(DevExtremeFileUploaderStubComponent))
       .map(de => de.injector.get(DevExtremeFileUploaderStubComponent))[0];
@@ -59,36 +62,50 @@ describe('UploadComponent', () => {
     expect(dxUploadStub.uploadUrl).toBe("http://example.com/path");
   });
 
-    describe('uploaded event', () => {
-        
-        it('should emit an uploaded event with object containing response data', () => {
-            const response = '{ "drawingId":"some id" }';
-
-            subject.uploaded.pipe(take(1)).subscribe(
-                v => expect(v).toEqual(jasmine.objectContaining({ response: { drawingId: 'some id' } })),
-                e => fail(e));
-
-            dxUploadStub.onUploaded.emit(<any>{ request: { response } });
-        });
-
-        it('should emit an uploaded event with object containing file name', () => {
-            const file = { name: 'filename.pdf' };
-
-            subject.uploaded.pipe(take(1)).subscribe(
-                v => expect(v.file.name).toEqual('filename.pdf'),
-                e => fail(e));
-
-            dxUploadStub.onUploaded.emit(<any>{ file, request: { response: '{}' } });
-        });
+  it('should set the max upload file limit', () => {
     
-        it('should emit an uploaded error event with object containing response and http status', () => {
-            const response = '{"error"}';
+    fixture.detectChanges();
+
+    expect(dxUploadStub.maxFileSize).toEqual('524288000');
+  });
+
+  it('should restrict file uploads to pdf', () => {
     
-            subject.uploadError.pipe(take(1)).subscribe(
-                v => expect(v).toEqual(jasmine.objectContaining({ response:  "error", httpStatus: 500 })),
-                e => fail(e));
-    
-            dxUploadStub.onUploadError.emit(<any>{ request: { response: "error",  status: 500 } });
-        });
+    fixture.detectChanges();
+
+    expect(dxUploadStub.allowedFileExtensions).toEqual(['.pdf']);
+  });
+
+  describe('uploaded event', () => {
+
+    it('should emit an uploaded event with object containing response data', () => {
+      const response = '{ "drawingId":"some id" }';
+
+      subject.uploaded.pipe(take(1)).subscribe(
+        v => expect(v).toEqual(jasmine.objectContaining({ response: { drawingId: 'some id' } })),
+        e => fail(e));
+
+      dxUploadStub.onUploaded.emit(<any>{ request: { response } });
     });
+
+    it('should emit an uploaded event with object containing file name', () => {
+      const file = { name: 'filename.pdf' };
+
+      subject.uploaded.pipe(take(1)).subscribe(
+        v => expect(v.file.name).toEqual('filename.pdf'),
+        e => fail(e));
+
+      dxUploadStub.onUploaded.emit(<any>{ file, request: { response: '{}' } });
+    });
+
+    it('should emit an uploaded error event with object containing response and http status', () => {
+      const response = '{"error"}';
+
+      subject.uploadError.pipe(take(1)).subscribe(
+        v => expect(v).toEqual(jasmine.objectContaining({ response: "error", httpStatus: 500 })),
+        e => fail(e));
+
+      dxUploadStub.onUploadError.emit(<any>{ request: { response: "error", status: 500 } });
+    });
+  });
 });

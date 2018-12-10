@@ -1,7 +1,8 @@
-import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, HostListener } from '@angular/core';
 import { DrawingListModel } from './drawing-list.model';
+import { confirm } from 'devextreme/ui/dialog';
+import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
-import { DrawingsFacade } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -23,18 +24,28 @@ export class DrawingListComponent {
     this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
   }
 
-  onPreviewDrawing(drawingModel: DrawingListModel)
+  public onPreviewDrawing(drawingModel: DrawingListModel)
   {
     this.currentlyPreviewingDrawing = drawingModel;
   }
 
-  imagePopupHidden(){
+  public imagePopupHidden()
+  {
     this.hasImageLoaded = false;
     this.currentlyPreviewingDrawing = null;
   }
 
-  imageLoad() {
+  public imageLoad() {
     this.hasImageLoaded = true;
+  }
+
+  onDeleteDrawing(drawingId: string) {
+    const result = confirm('Are you sure want to delete the drawing', 'Delete Drawing');
+    result.then((dialogResult) => {
+      if (dialogResult) {
+        this.drawingsFacade.deleteDrawing(drawingId);
+      }
+    })
   }
 
   isEditing(drawing: DrawingListModel) {
