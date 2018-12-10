@@ -42,7 +42,6 @@ export const drawingRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     ToastModule,
-    DxButtonModule,
     DxLoadIndicatorModule,
     DxDataGridModule,
     DxTemplateModule,
@@ -50,6 +49,7 @@ export const drawingRoutes: Route[] = [
     DxFileUploaderModule,
     DxListModule,
     DxSelectBoxModule,
+    DxButtonModule,
     DxTextBoxModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
