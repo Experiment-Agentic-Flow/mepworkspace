@@ -1,5 +1,5 @@
 import { browser, by, element, protractor, ElementFinder, Key } from 'protractor';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../utils/browser-wait-helper.util';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 
 const path = require('path');
 

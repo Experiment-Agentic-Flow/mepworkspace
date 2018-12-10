@@ -1,6 +1,6 @@
 import{browser, by} from 'protractor';
-import { browserWaitUntilUrlIs } from '../utils/browser-wait-helper.util';
-import { navigateToEstimatesPage } from '../utils/navigation-helper.util';
+import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 
 export class HoneycombIndexPage{
     drawingsLink = browser.element(by.xpath('//a[@class="btn btn-link"][@href="/drawings"]')); 

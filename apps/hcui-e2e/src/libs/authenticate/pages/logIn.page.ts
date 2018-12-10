@@ -1,11 +1,12 @@
 import { browser, by } from 'protractor';
-import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
+import { HoneycombIndexPage } from './honeycomb-index.page'
 
 export class LoginPage {
     username = browser.driver.findElement(by.id('user'));
     password = browser.driver.findElement(by.id('password'));
     signInButton = browser.driver.findElement(by.id('signin'));
     loginForm = browser.element(by.id('loginForm'));
+    userAvatar = browser.element(by.id('userAvatar'));
 
     logIn(name: string, password: string) {
         const honeycombIndexPage = new HoneycombIndexPage();
