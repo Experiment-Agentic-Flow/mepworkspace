@@ -1,5 +1,5 @@
 import{ browser, by } from 'protractor';
-import { browserWaitUntilUrlIs } from '../utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 
 export class CreateEstimatePage {
     estimateName = browser.element(by.xpath('//input[@name="name"]')); 

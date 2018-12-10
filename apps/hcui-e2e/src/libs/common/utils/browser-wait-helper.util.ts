@@ -29,3 +29,8 @@ export function browserWaitUntilNot(elementName, timeout): any {
 export function browserWaitUntilConditionIsTrue(elementName, timeout) : any {
     browser.wait(()=>{},timeout)
 }
+
+export function browserWaitUntilVisibilityOfUsingOr(condition1, condition2, timeout):any {
+    const until = protractor.ExpectedConditions;
+    browser.wait(until.or(condition1,condition2), timeout);
+}

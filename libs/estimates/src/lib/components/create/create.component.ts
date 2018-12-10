@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Estimate } from  '@hcworkspace/persist'
 
-
 @Component({
   selector: 'mep-create',
   templateUrl: './create.component.html',
@@ -19,10 +18,6 @@ export class CreateComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-  }
-
-  viewEstimates() {
-    this.router.navigate(['/estimates/view']);
   }
 
   onEstimateCreated() {
