@@ -1,7 +1,7 @@
-import { Component, Input, HostListener } from '@angular/core';
-import { Drawing } from '../../+state/drawings.reducer';
+import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { DrawingListModel } from './drawing-list.model';
-import { DrawingsFacade } from '../../+state/drawings.facade';
+import { Drawing } from '../../models/drawing-model';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -18,7 +18,7 @@ export class DrawingListComponent {
   
   hasImageLoaded = false;
 
-  @Input() 
+  @Input()
   set drawings(drawings: Drawing[]) {
     this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
   }

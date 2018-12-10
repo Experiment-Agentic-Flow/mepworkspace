@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Drawing } from '../../+state/drawings.reducer';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Observable } from 'rxjs';
+import { Drawing } from '../../models/drawing-model';
 
 @Component({
   selector: 'mep-drawing-select',

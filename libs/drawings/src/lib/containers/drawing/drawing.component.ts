@@ -5,32 +5,32 @@ import { Observable } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import { Drawing } from '../../+state/drawings.reducer';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
+import { Drawing } from '../../models/drawing-model';
 
 @Component({
   selector: 'mep-drawing',
   templateUrl: './drawing.component.html'
 })
 export class DrawingComponent implements OnInit {
-  
-  get headers$(): Observable<{ Authorization: string }> { 
+
+  get headers$(): Observable<{ Authorization: string }> {
     return this.store.select(state => state.auth.accessToken)
                       .pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
-  
-  get drawings$(): Observable<Drawing[]> { 
+
+  get drawings$(): Observable<Drawing[]> {
     return this.drawingsFacade.allDrawings$;
   }
 
-  get canSelectSystems$(): Observable<boolean> { 
-    return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings && drawings.length > 0)); 
+  get canSelectSystems$(): Observable<boolean> {
+    return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings && drawings.length > 0));
   }
 
   get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload`}
 
   constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
-    
+
   }
 
   fileUploadComplete(event: FileUploadedEvent<{ drawingId: string }>) {
