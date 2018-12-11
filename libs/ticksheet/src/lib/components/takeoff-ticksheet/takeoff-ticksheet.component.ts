@@ -28,14 +28,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() activeDrawing: any;
   @Input() activeAuditTrail: any;
   @Output() takeoffTicksheetEvent = new EventEmitter();
-  @Output() takeoffTicksheetDataEvent = new EventEmitter();
+  // @Output() takeoffTicksheetDataEvent = new EventEmitter();
   // todo type these anys after basic logic working
   // might have been more practical to type them first but oh well...
   items: TakeoffPartView[];
   systems: FlatConfigView[];
   systems2: any;
   auditTrail: any;
-  // sizes: any;
+  sizes: any;
   groupedSystems: any;
   filteredSizes: any;
   isGridClicked = false;
@@ -273,7 +273,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       //   console.log(result);
       // });
 
-      this.takeoffTicksheetDataEvent.emit(newRecord);
+      // this.takeoffTicksheetDataEvent.emit(newRecord);
 
     }
   }
@@ -291,30 +291,32 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     return newData;
   }
 
-  onEditorPreparing(e) {
-    // e.row.data.isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+  // devnote: this won't / can't be called any more as the editor are no longer 'grid' editors like lookup. they're select boxes
+  // and those don't fire this event.  it's for native grid editors only
+  // onEditorPreparing(e) {
+  //   // e.row.data.isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
 
-    if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
-      e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
-    }
+  //   if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
+  //     e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
+  //   }
 
-    if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
-      e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
+  //   if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
+  //     e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
 
-      // if (!e.row.data.fittingEntryId)  {
-      //   e.row.data.type = this.getItemTypeById(e.row.data.fittingEntryId);
-      // }
+  //     // if (!e.row.data.fittingEntryId)  {
+  //     //   e.row.data.type = this.getItemTypeById(e.row.data.fittingEntryId);
+  //     // }
 
-      if (e.row.data.itemId !== undefined && e.row.data.itemId !== null) {
-        e.row.data.type = this.getItemTypeById(e.row.data.itemId);
-      }
-    }
+  //     if (e.row.data.itemId !== undefined && e.row.data.itemId !== null) {
+  //       e.row.data.type = this.getItemTypeById(e.row.data.itemId);
+  //     }
+  //   }
 
-    // if(e.parentType === 'dataRow' && e.dataField === 'dirty') {
-    //   let isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
-    // }
+  //   // if(e.parentType === 'dataRow' && e.dataField === 'dirty') {
+  //   //   let isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
+  //   // }
 
-  }
+  // }
 
   onCellPrepared(event) {
     if (event.data) {
@@ -387,8 +389,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   takeoffItemChanged(event, ekp, setValueMethod) {
-    // const itemType = this.getItemTypeById(event.value);
-    // this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
+    const itemType = this.getItemTypeById(event.value);
+    this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
     this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.value);
     setValueMethod(event.value);
     this.configureFacade.selectTakeoffItem(event.value);
