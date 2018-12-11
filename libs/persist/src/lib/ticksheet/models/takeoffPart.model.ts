@@ -5,6 +5,6 @@ export interface TakeoffPartView
         shortDescription: string;
         materialName: string;
         installType: string;
-        isPipe: boolean;
+        type: string;
         sizes: string[];
     }
