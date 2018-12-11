@@ -245,15 +245,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     return objectToSave;
   }
 
-  updateSecondaryPayload(groupId, counts) {
-    const auditTrailRecord = this.activeAuditTrail.find(x => x.itemId === groupId);
-    if (auditTrailRecord) {
-      auditTrailRecord.quantity = counts.countedLength ? counts.countedLength : counts.countedCount;
-      const newRecord = Object.assign({}, auditTrailRecord);
-      return newRecord;
-    };
-    return null;
-  }
+  // updateSecondaryPayload(groupId, counts) {
+  //   const auditTrailRecord = this.activeAuditTrail.find(x => x.itemId === groupId);
+  //   if (auditTrailRecord) {
+  //     auditTrailRecord.quantity = counts.countedLength ? counts.countedLength : counts.countedCount;
+  //     const newRecord = Object.assign({}, auditTrailRecord);
+  //     return newRecord;
+  //   };
+  //   return null;
+  // }
 
   onTicksheetDataEvent(event: any) {
 
@@ -349,6 +349,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     );
     this.activeCommand = command;
     this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scale);
+    this.editActiveScale = false;
   }
 
   onCalibrateScaleEvent(event: any) {
@@ -362,6 +363,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.calculatedScale = null;
     const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
     this.activeCommand = command;
+    this.editActiveScale = false;
   }
 
   onCalibrateKnownLengthChangedEvent(event: any) {
