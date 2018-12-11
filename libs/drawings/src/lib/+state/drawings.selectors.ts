@@ -28,7 +28,7 @@ const getAllDrawings = createSelector(
   getDrawingsState,
   getLoaded,
   (state: DrawingsState, isLoaded) => {
-    return isLoaded ? state.list : [];
+    return isLoaded ? state.drawingsList : [];
   }
 );
 const getSelectedId = createSelector(

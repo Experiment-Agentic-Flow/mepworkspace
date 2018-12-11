@@ -12,8 +12,13 @@ export enum DrawingsActionTypes {
   DrawingsLoadError = '[Drawings] Drawings Load Error',
   SelectDrawing = '[Drawings] Select Drawing',
   ClearSelectedDrawing = '[Drawings] Clear Selected Drawing',
+  DeleteDrawing = '[Drawings] Delete Drawing',
+  DrawingDeleted = '[Drawings] Drawing Deleted',
+  DeleteDrawingError = '[Drawings] Delete Drawing Error',
+  DeleteDrawingSuccess = '[Drawings] Delete Drawing Success',
   EditDrawingName = '[Drawings] Edit Drawing Name',
-  EditDrawingNameError = '[Drawings] Revert Drawing Name Error',
+  EditDrawingNameSuccess= '[Drawings] Edit Drawing Name Success',
+  EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
   EditDrawingScale = '[Drawings] Edit Drawing Scale',
   EditDrawingScaleError = '[Drawings] Revert Drawing Scale Error',
 
@@ -32,7 +37,6 @@ export enum DrawingsActionTypes {
 
 export class LoadDrawings implements Action {
   readonly type = DrawingsActionTypes.LoadDrawings;
-  constructor(public estimateId: string) {}
 }
 
 export class ConvertDrawing implements Action {
@@ -65,6 +69,16 @@ export class ClearSelectedDrawing implements Action {
   constructor() {}
 }
 
+export class DeleteDrawing implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawing;
+  constructor(public drawingId: string) {} 
+}
+
+export class DeleteDrawingSuccess implements Action {
+  readonly type= DrawingsActionTypes.DeleteDrawingSuccess;
+
+}
+
 export class EditDrawingName implements Action {
   readonly type = DrawingsActionTypes.EditDrawingName;
   constructor(public drawingId: string, public newName: string, public oldName: string) {}
@@ -73,6 +87,10 @@ export class EditDrawingName implements Action {
 export class EditDrawingNameError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingNameError;
   constructor(public drawingId: string, public oldName: string) {}
+}
+
+export class EditDrawingNameSuccess implements Action {
+  readonly type= DrawingsActionTypes.EditDrawingNameSuccess;
 }
 
 export class EditDrawingScale implements Action {
@@ -127,27 +145,37 @@ export class SelectUnitOfMeasurement implements Action {
   readonly type = DrawingsActionTypes.SelectUnitOfMeasurement;
   constructor(public scaleId: string) {}
 }
-
-
-export type DrawingsAction = LoadDrawings | DrawingsLoaded | DrawingsLoadError
-  | ConvertDrawing | ConvertDrawingError | SelectDrawing | ClearSelectedDrawing
-  | EditDrawingName | EditDrawingNameError | EditDrawingScale| EditDrawingScaleError
+export type DrawingsAction =
+    LoadDrawings | DrawingsLoaded | DrawingsLoadError
+  | ConvertDrawing | ConvertDrawingError
+  | SelectDrawing | ClearSelectedDrawing
+  | DeleteDrawing | DeleteDrawingSuccess // no DeleteDrawingError as we just reload the list of drawings on error
+  | EditDrawingName | EditDrawingNameError | EditDrawingNameSuccess
+  | EditDrawingScale | EditDrawingScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement;
 
 export const fromDrawingsActions = {
   LoadDrawings,
+  
   ConvertDrawing,
   ConvertDrawingError,
+  
   DrawingsLoaded,
   DrawingsLoadError,
+  
   SelectDrawing,
   ClearSelectedDrawing,
+  
+  DeleteDrawing,
+  DeleteDrawingSuccess,
+  
   EditDrawingName,
   EditDrawingNameError,
+  EditDrawingNameSuccess,
+  
   EditDrawingScale,
   EditDrawingScaleError,
-
   LoadDrawingScales,
   DrawingScalesLoaded,
   DrawingScalesLoadError,

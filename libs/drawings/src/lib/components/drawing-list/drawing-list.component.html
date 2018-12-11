@@ -27,10 +27,11 @@
     <mep-drawings-list-item
         [drawing]="item"
         [isEditing]="isEditing(item)"
-        (previewDrawing)="onPreviewDrawing($event)"
-        (beginEditClick)="beginEdit($event)"
-        (cancelEditClick)="cancelEdit($event)"
-        (acceptEditClick)="acceptEdit($event)">
+        (previewDrawing) = "previewDrawing($event)"
+        (deleteDrawing) = "deleteDrawing($event)"
+        (beginEdit)="beginEdit($event)"
+        (cancelEdit)="cancelEdit($event)"
+        (acceptEdit)="acceptEdit($event)">
     </mep-drawings-list-item>
   </div>
 </dx-list>
