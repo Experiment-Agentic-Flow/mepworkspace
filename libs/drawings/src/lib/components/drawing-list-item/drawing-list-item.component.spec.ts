@@ -43,7 +43,40 @@ describe('DrawingListItemComponent', () => {
     fixture.detectChanges();
   });
 
-  describe("template edit functionality", () => {
+  
+
+  describe("template: drawing placeholder item functionality", () => {
+    it('should disable the item view when the drawing has been marked as read only', () => {
+      component.drawing = <any>{ name: 'drawing-name', index: 1, isReadOnly: true,  };
+      fixture.detectChanges();
+  
+      const drawingItemElement: HTMLElement = fixture.nativeElement.querySelector("[id='drawing_1']");
+  
+      expect(drawingItemElement.classList.contains('item-disabled')).toBe(true);    
+    });
+  
+    it('should NOT disable the item view when the drawing is not marked as read only', () => {
+      component.drawing = <any>{ name: 'drawing-name', index: 1, isReadOnly: false,  };
+      fixture.detectChanges();
+  
+      const drawingItemElement: HTMLElement = fixture.nativeElement.querySelector("[id='drawing_1']");
+      
+      // ! This will still pass if the class is re-named.
+      expect(drawingItemElement.classList.contains('item-disabled')).toBe(false);    
+    });
+
+    it('should display a progress thumbnail when the drawing is marked as converting', () => {
+      component.drawing = <any> { name: 'drawing-name', index: 1, isConverting: true,  };
+      fixture.detectChanges();
+  
+      const drawingLoadingElement: HTMLElement = fixture.nativeElement.querySelector("[data-test='loading-thumbnail']");
+      
+      console.log(drawingLoadingElement);
+      //expect(drawingItemElement.src.contains('disabled')).toBe(false);
+    });
+  });
+
+  describe("template: edit functionality", () => {
     describe('when NOT in edit mode', () => {
       it('the begin edit button should be displayed', () => {
         const drawingModel: DrawingListModel = <any>{};

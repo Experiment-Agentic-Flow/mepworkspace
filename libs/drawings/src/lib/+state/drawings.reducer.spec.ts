@@ -1,10 +1,11 @@
-import { DrawingsLoaded, EditDrawingName, EditDrawingNameError } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
   drawingsReducer,
 } from './drawings.reducer';
 import { Drawing } from '../models/drawing-model';
+import { isJsObject } from '@angular/core/src/change_detection/change_detection_util';
 
 describe('Drawings Reducer', () => {
   let createDrawings;
@@ -17,7 +18,24 @@ describe('Drawings Reducer', () => {
   });
 
   describe('valid Drawings actions ', () => {
-    it('should return set the list of known Drawings', () => {
+    it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', ()=> {
+      const state = { conversions: [] }
+      const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id'));
+      expect(result.conversions).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: true }
+      ]));
+    });
+
+    it('DrawingConvertSuccess - should remove the drawing from the conversion list', ()=> {
+      const state = { conversions: [
+        <Drawing>{ id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: false }
+      ]};
+      
+      const result = drawingsReducer(<any>state, new ConvertDrawingSuccess('drawing-id'));
+      expect(result.conversions).toEqual([]);
+    });
+
+    it('DrawingsLoaded - should set the list of known Drawings', () => {
       const drawings = [
         createDrawings('DRAWING-AAA'),
         createDrawings('DRAWING-zzz')

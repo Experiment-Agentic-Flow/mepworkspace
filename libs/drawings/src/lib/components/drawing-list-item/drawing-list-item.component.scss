@@ -14,6 +14,11 @@
     }
 }
 
+.item-disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
 .icons-tray {
     display: flex;
     flex-direction: column;
@@ -63,4 +68,8 @@
 
 .previewImage {
     cursor: pointer;
+}
+
+.loadingImage {
+    opacity: 1.0 !important;
 }

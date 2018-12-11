@@ -43,6 +43,7 @@ describe('DrawingComponent', () => {
 
     drawingFacadeStub = <any> {
       get allDrawings$() { return of();},
+      get convertingDrawings$() { return of();},
       loadAll() { },
       convertDrawing() {},
       editDrawingName() {}
