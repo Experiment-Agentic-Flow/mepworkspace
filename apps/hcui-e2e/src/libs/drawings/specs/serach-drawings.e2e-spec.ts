@@ -2,7 +2,7 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 
-describe('Search drawings and', ()=>{
+describe('Search drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();    
 
     beforeAll(()=>{              

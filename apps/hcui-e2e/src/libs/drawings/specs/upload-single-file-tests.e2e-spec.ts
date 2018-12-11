@@ -4,7 +4,7 @@ import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create
 import { verifyUploadTime } from '../utils/date-time-helper.util';
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 
-describe('Upload single file and', ()=>{
+describe('Upload single file tests', ()=>{
     const drawingsPage = new DrawingsPage(); 
 
     beforeAll(()=>{              

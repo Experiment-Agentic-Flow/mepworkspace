@@ -4,7 +4,7 @@ import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { verifyUploadTime } from '../utils/date-time-helper.util';
 
-describe('Upload multi page file and', ()=>{
+describe('Upload multi page file tests', ()=>{
     const drawingsPage = new DrawingsPage(); 
 
     beforeAll(()=>{              
