@@ -24,7 +24,7 @@ export class DrawingListComponent {
     this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
   }
 
-  public onPreviewDrawing(drawingModel: DrawingListModel)
+  public previewDrawing(drawingModel: DrawingListModel)
   {
     this.currentlyPreviewingDrawing = drawingModel;
   }
@@ -39,8 +39,8 @@ export class DrawingListComponent {
     this.hasImageLoaded = true;
   }
 
-  onDeleteDrawing(drawingId: string) {
-    const result = confirm('Are you sure want to delete the drawing', 'Delete Drawing');
+  deleteDrawing(drawingId: string) {
+    const result = confirm('Are you sure want to delete the drawing?', 'Delete Drawing');
     result.then((dialogResult) => {
       if (dialogResult) {
         this.drawingsFacade.deleteDrawing(drawingId);

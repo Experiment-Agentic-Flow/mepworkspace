@@ -26,12 +26,12 @@
   <div *dxTemplate="let item of 'item'">
     <mep-drawings-list-item
         [drawing]="item"
-        (previewDrawing) = "onPreviewDrawing($event)"
-        (deleteDrawing) = "onDeleteDrawing($event)"
         [isEditing]="isEditing(item)"
-        (beginEditClick)="beginEdit($event)"
-        (cancelEditClick)="cancelEdit($event)"
-        (acceptEditClick)="acceptEdit($event)">
+        (previewDrawing) = "previewDrawing($event)"
+        (deleteDrawing) = "deleteDrawing($event)"
+        (beginEdit)="beginEdit($event)"
+        (cancelEdit)="cancelEdit($event)"
+        (acceptEdit)="acceptEdit($event)">
     </mep-drawings-list-item>
   </div>
 </dx-list>

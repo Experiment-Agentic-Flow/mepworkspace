@@ -128,7 +128,7 @@ describe('DrawingListComponent', () => {
     const drawingModel = <any>{ imagePath: 'drawing-img-path'};
 
     // Act
-    subject.onPreviewDrawing(drawingModel);
+    subject.previewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
@@ -146,7 +146,7 @@ describe('DrawingListComponent', () => {
     const drawingModel = <any>{ imagePath: 'drawing-img-path', name: 'drawing-name' };
 
     // Act
-    subject.onPreviewDrawing(drawingModel);
+    subject.previewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
@@ -163,7 +163,7 @@ describe('DrawingListComponent', () => {
     const drawingModel = <any>{ imagePath: 'drawing-img-path'} ;
 
     // Act
-    subject.onPreviewDrawing(drawingModel);
+    subject.previewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
@@ -187,7 +187,7 @@ describe('DrawingListComponent', () => {
 
     it('should ask for confirmation before deleting a drawing', () => {
       const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
-      subject.onDeleteDrawing('drawing-id');
+      subject.deleteDrawing('drawing-id');
       expect(confirmSpy).toHaveBeenCalled();
   
     });
@@ -198,7 +198,7 @@ describe('DrawingListComponent', () => {
 
       spyOn(drawingsFacade, 'deleteDrawing').and.callFake((drawingId) => expect(drawingId === 'drawing-id'));
       
-      subject.onDeleteDrawing('drawing-id');
+      subject.deleteDrawing('drawing-id');
 
     });
 
@@ -207,7 +207,7 @@ describe('DrawingListComponent', () => {
       spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
       const drawingFacadeStub = TestBed.get(DrawingsFacade)
       spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => { expect(1).toEqual(2) }); // expect will only evaluated and test will fail if deleteDrawing is called
-      subject.onDeleteDrawing('drawing-id');
+      subject.deleteDrawing('drawing-id');
     });
   });
 
