@@ -8,20 +8,14 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
   styleUrls: ['./drawing-list-item.component.scss']
 })
 export class DrawingListItemComponent {
-  private originalDrawingName: string;
 
-  @Input() drawing: DrawingListModel;
-
-  @Input() isEditing: boolean;
-
+  constructor(private drawingsFacade: DrawingsFacade) { }
   @Output() previewDrawing = new EventEmitter<DrawingListModel>(); 
-  @Output() beginEditClick = new EventEmitter<DrawingListModel>(); 
-  @Output() cancelEditClick = new EventEmitter<DrawingListModel>(); 
-  @Output() acceptEditClick = new EventEmitter<DrawingListModel>(); 
-
-  constructor(private drawingsFacade: DrawingsFacade) {}
-
-  thumbnailSelected() {
-    this.previewDrawing.emit(this.drawing);
-  }
+  @Output() beginEdit = new EventEmitter<DrawingListModel>(); 
+  @Output() cancelEdit = new EventEmitter<DrawingListModel>(); 
+  @Output() acceptEdit = new EventEmitter<DrawingListModel>();
+  @Output() deleteDrawing = new EventEmitter<string>();
+  
+  @Input() drawing: DrawingListModel;
+  @Input() isEditing: boolean;
 }
