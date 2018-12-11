@@ -1,43 +1,48 @@
 <div [attr.id]="'drawing_' + drawing.index" class="row">
-  <div class="col-3 previewImage image-container" (click)="thumbnailSelected()">
-      <img [attr.id]="'drawing-thumbnail_' + drawing.index" src="{{drawing.thumbnailPath}}" />
+  <div class="col-3 previewImage image-container" data-test="preview-container" (click)="previewDrawing.emit(drawing);">
+      <img data-test="thumbnail" src="{{drawing.thumbnailPath}}" />
   </div>
   <div class="col drawing-values">
     <div class="row">
       <div class="col-2 font-weight-bold">Name:</div>
-      <div class="col drawing-name" [attr.id]="'drawing-name_' + drawing.index">
-        <span *ngIf="!drawing.isEditing">
+      <div class="col drawing-name">
+        <div data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
           {{drawing.name}}
-        </span>
-        <input *ngIf="drawing.isEditing" [(ngModel)]="drawing.name">
+        </div>
+        <input data-test="drawing-name-input" *ngIf="isEditing" [(ngModel)]="drawing.name">
       </div>
     </div>
     <div class="row">
       <div class="col-2 font-weight-bold">Scale:</div>
-      <div class="col" [attr.id]="'drawing-scale_' + drawing.index">
+      <div class="col" data-test="drawing-scale">
         {{drawing.scale}}
       </div>
     </div>
     <div class="row">
       <div class="col-2 font-weight-bold">Uploaded:</div>
-      <div class="col" [attr.id]="'drawing-upload-date_' + drawing.index">
+      <div class="col" data-test="drawing-upload-date">
         {{drawing.uploadedDate | date : 'yyyy/MM/dd HH:mm'}}
       </div>
     </div>
   </div>
   <div class="col-auto icons-tray">
     <i class="fas fa-lg fa-pencil-alt fa-fw trimble-button-gray"
-      *ngIf="!drawing.isEditing"
-      (click)="beginEdit()"></i>
+      data-test="drawing-begin-edit-button"
+      *ngIf="!isEditing"
+      (click)="beginEdit.emit(drawing)"></i>
 
     <i class="fas fa-lg fa-check fa-fw trimble-button-green"
-      *ngIf="drawing.isEditing"
-      (click)="acceptEdit()"></i>
+      data-test="drawing-accept-edit-button"
+      *ngIf="isEditing"
+      (click)="acceptEdit.emit(drawing)"></i>
 
     <i class="fas fa-lg fa-times fa-fw trimble-button-red"
-      *ngIf="drawing.isEditing"
-      (click)="cancelEdit()"></i>
+      data-test="drawing-cancel-edit-button"
+      *ngIf="isEditing"
+      (click)="cancelEdit.emit(drawing)"></i>
 
-    <i class="fas fa-trash fa-lg fa-fw trimble-button-gray"></i>
+    <i class="fas fa-trash fa-lg fa-fw trimble-button"
+      (click)="deleteDrawing.emit(drawing.id)"
+      data-test="drawing-delete-button"></i>
   </div>
 </div>

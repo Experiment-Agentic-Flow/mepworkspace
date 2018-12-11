@@ -14,7 +14,7 @@ import { UnitOfMeasure } from '../models/uom-model';
 
 
 export interface DrawingsState {
-  list: Drawing[]; // list of Drawings; analogous to a sql normalized table
+  drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
   scales: Scale[];
   uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
@@ -27,10 +27,10 @@ export interface DrawingsState {
 }
 
 export const initialState: DrawingsState = {
-  list: [],
+  drawingsList: [],
+  loaded: false,
   scales: [],
   uoms: [],
-  loaded: false,
   scalesLoaded: false,
   uomsLoaded: false
 };
@@ -43,7 +43,7 @@ export function drawingsReducer(
     case DrawingsActionTypes.DrawingsLoaded: {
       state = {
         ...state,
-        list: action.payload,
+        drawingsList: action.payload,
         loaded: true
       };
       break;
@@ -62,31 +62,41 @@ export function drawingsReducer(
       };
       break;
     }
+      
+    case DrawingsActionTypes.DeleteDrawing: {
+
+      state = {
+        ...state,
+        drawingsList: state.drawingsList.filter(d => d.id !== action.drawingId)
+      };
+      break;
+    }
+      
     case DrawingsActionTypes.EditDrawingName: {
       state = {
         ...state,
-        list: setDrawingName(state.list, action.drawingId, action.newName)
+        drawingsList: setDrawingName(state.drawingsList, action.drawingId, action.newName)
       }
       break;
     }
     case DrawingsActionTypes.EditDrawingNameError: {
       state = {
         ...state,
-        list: setDrawingName(state.list, action.drawingId, action.oldName)
+        drawingsList: setDrawingName(state.drawingsList, action.drawingId, action.oldName)
       }
       break;
     }
     case DrawingsActionTypes.EditDrawingScale: {
       state = {
         ...state,
-        list: setDrawingScale(state.list, action.drawingId, action.newScale)
+        drawingsList: setDrawingScale(state.drawingsList, action.drawingId, action.newScale)
       }
       break;
     }
     case DrawingsActionTypes.EditDrawingScaleError: {
       state = {
         ...state,
-        list: setDrawingScale(state.list, action.drawingId, action.oldScale)
+        drawingsList: setDrawingScale(state.drawingsList, action.drawingId, action.oldScale)
       }
       break;
     }
