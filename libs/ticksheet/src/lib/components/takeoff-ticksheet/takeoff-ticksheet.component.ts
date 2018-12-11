@@ -294,21 +294,20 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onEditorPreparing(e) {
     // e.row.data.isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
 
-    // if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
-    //   e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
-    // }
+    if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
+      e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
+    }
 
     if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
-      // e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
+      e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
 
-      if (!e.row.data.fittingEntryId)  {
-        e.row.data.type = this.getItemTypeById(e.row.data.fittingEntryId);
-      }
-
-      // if (e.row.data.itemId !== undefined && e.row.data.itemId !== null) {
-      //   e.row.data.type = this.getItemTypeById(e.row.data.itemId);
-
+      // if (!e.row.data.fittingEntryId)  {
+      //   e.row.data.type = this.getItemTypeById(e.row.data.fittingEntryId);
       // }
+
+      if (e.row.data.itemId !== undefined && e.row.data.itemId !== null) {
+        e.row.data.type = this.getItemTypeById(e.row.data.itemId);
+      }
     }
 
     // if(e.parentType === 'dataRow' && e.dataField === 'dirty') {
@@ -388,8 +387,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   takeoffItemChanged(event, ekp, setValueMethod) {
-    const itemType = this.getItemTypeById(event.value);
-    this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
+    // const itemType = this.getItemTypeById(event.value);
+    // this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
     this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.value);
     setValueMethod(event.value);
     this.configureFacade.selectTakeoffItem(event.value);
@@ -397,6 +396,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   itemSizeChanged(event, ekp, setValueMethod) {
     setValueMethod(event.value);
+    event.data.isValid = this.isValidRecord(event.data);
   }
 
   private getMaterialById(id) {
@@ -408,15 +408,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private getItemTypeById(itemId) {
-    let result = 'count';
-    const item = this.getItemById(itemId);
-    if (item.shortDescription.toLowerCase() === 'pipe') {
-      result = 'length';
-    }
-    return result;
+    const item : TakeoffPartView = this.getItemById(itemId);
+    return item.type;
   }
 
-  private getItemById(id) {
+  private getItemById(id: string) : TakeoffPartView {
     const target = this.items.find(x => x.fittingEntryId === id);
     return target;
   }
