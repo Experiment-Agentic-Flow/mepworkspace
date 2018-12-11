@@ -52,7 +52,7 @@ export class ConfigureFacade {
     this.store.dispatch(new LoadSystemMaterialParts(id));
   }
 
-  selectTakeoffItem(id: number) {  // id is the FittingEntryId
+  selectTakeoffItem(id: string) {  // id is the FittingEntryId
     this.store.dispatch(new TakeoffItemSelected(id));
   }
 }

@@ -34,8 +34,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   items: TakeoffPartView[];
   systems: FlatConfigView[];
   systems2: any;
-  sizes: any;
   auditTrail: any;
+  // sizes: any;
   groupedSystems: any;
   filteredSizes: any;
   isGridClicked = false;
@@ -52,6 +52,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   loadedFlat$ = this.configureFacade.loadedFlat$;
   allConfigureFlat$ = this.configureFacade.allConfigureFlat$;
   systemMaterialParts$ = this.configureFacade.allSystemMaterialParts$;
+  sizes$ = this.configureFacade.allItemSizes$;
 
 
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
@@ -67,11 +68,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private toastService: ToastService
 
   ) {
-
-    this.sizes = tickSheetService.getMockSizes();
-
-    this.getFilteredSizes = this.getFilteredSizes.bind(this);
-
+    // this.sizes = tickSheetService.getMockSizes();
   }
 
   decodeAuditTrail(objects) {
@@ -253,9 +250,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   updateRecord(record) {
-    // const item = this.getItemById(record.itemId);
-    // record.type = item.type;
-    // record.itemName = item.name;
+    const item = this.getItemById(record.itemId);
+    record.type = this.getItemTypeById(record.itemId);
+    record.itemName = item.longDescription;
 
     //do more with the new record, send command to canvas to update properties
     //call out to db
@@ -294,25 +291,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     return newData;
   }
 
-
-  getFilteredSizes(options) {
-    const x = {
-      store: this.sizes,
-      filter: options.data ? ['id', '=', options.data.sizeId] : null
-    };
-    return x;
-  }
-
   onEditorPreparing(e) {
     // e.row.data.isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
 
-    if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
-      e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
-
-    }
+    // if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
+    //   e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
+    // }
 
     if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
-      e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
+      // e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
+
+      if (!e.row.data.fittingEntryId)  {
+        e.row.data.type = this.getItemTypeById(e.row.data.fittingEntryId);
+      }
 
       // if (e.row.data.itemId !== undefined && e.row.data.itemId !== null) {
       //   e.row.data.type = this.getItemTypeById(e.row.data.itemId);
@@ -338,8 +329,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   isValidRecord(record) {
     if (record) {
+      console.log('size id: ' + record.sizeId);
       let isValid = true;
-
       if (
         !record.systemId ||
         !record.materialId ||
@@ -396,6 +387,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.configureFacade.selectSystemMaterial(event.value);
   }
 
+  takeoffItemChanged(event, ekp, setValueMethod) {
+    const itemType = this.getItemTypeById(event.value);
+    this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
+    this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.value);
+    setValueMethod(event.value);
+    this.configureFacade.selectTakeoffItem(event.value);
+  }
+
+  itemSizeChanged(event, ekp, setValueMethod) {
+    setValueMethod(event.value);
+  }
+
   private getMaterialById(id) {
     for (const mat of this.systems) {
       if (mat.materialJointId === id) {
@@ -404,18 +407,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  // private getItemTypeById(itemId) {
-  //   const item = this.getItemById(itemId);
-  //   return item.type;
-  // }
+  private getItemTypeById(itemId) {
+    let result = 'count';
+    const item = this.getItemById(itemId);
+    if (item.shortDescription.toLowerCase() === 'pipe') {
+      result = 'length';
+    }
+    return result;
+  }
 
-  // private getItemById(id) {
-  //   for (const item of this.items) {
-  //     if (item.id === id) {
-  //       return item;
-  //     }
-  //   }
-  // }
+  private getItemById(id) {
+    const target = this.items.find(x => x.fittingEntryId === id);
+    return target;
+  }
 
   ngOnDestroy() {
     this.alive = false;

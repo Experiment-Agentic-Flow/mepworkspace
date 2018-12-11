@@ -131,7 +131,7 @@ export class SystemMaterialPartsLoadError implements Action {
 
 export class TakeoffItemSelected implements Action {
   readonly type = ConfigureActionTypes.TakeoffItemSelected;
-  constructor(public id: number) {}  // fittingentryid
+  constructor(public id: string) {}  // fittingentryid
 }
 
 export type ConfigureAction =

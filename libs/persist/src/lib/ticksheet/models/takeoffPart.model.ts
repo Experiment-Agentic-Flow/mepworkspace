@@ -1,6 +1,6 @@
 export interface TakeoffPartView
     {
-        fittingEntryId: number | null;
+        fittingEntryId: string;
         longDescription: string;
         shortDescription: string;
         materialName: string;
