@@ -3,6 +3,8 @@ import { Store, State } from '@ngrx/store';
 import { Storage, AppState } from './reducers/app.reducer';
 import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
+import { EstimatesFacade, Estimate } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-root',
@@ -14,11 +16,16 @@ export class AppComponent implements OnInit {
   showVerticalMenu = false;
   contentMargin = {'margin-top':'100px'};
   menuData= null;
+  selectedEstimate: Observable<Estimate>;
 
 
   constructor(private router: Router,
     private readonly renderer: Renderer2,
-    private readonly store: Store<AppState>) {
+    private readonly store: Store<AppState>,
+    estimatesFacade: EstimatesFacade) {
+
+    this.selectedEstimate = estimatesFacade.selectedEstimates$;  
+
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
