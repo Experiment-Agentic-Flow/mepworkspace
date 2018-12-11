@@ -6,7 +6,7 @@
     <div class="row">
       <div class="col-2 font-weight-bold">Name:</div>
       <div class="col drawing-name">
-        <div data-test="drawing-name" *ngIf="!isEditing" (click)="beginEditClick.emit(drawing)">
+        <div data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
           {{drawing.name}}
         </div>
         <input data-test="drawing-name-input" *ngIf="isEditing" [(ngModel)]="drawing.name">
@@ -29,17 +29,17 @@
     <i class="fas fa-lg fa-pencil-alt fa-fw trimble-button-gray"
       data-test="drawing-begin-edit-button"
       *ngIf="!isEditing"
-      (click)="beginEditClick.emit(drawing)"></i>
+      (click)="beginEdit.emit(drawing)"></i>
 
     <i class="fas fa-lg fa-check fa-fw trimble-button-green"
       data-test="drawing-accept-edit-button"
       *ngIf="isEditing"
-      (click)="acceptEditClick.emit(drawing)"></i>
+      (click)="acceptEdit.emit(drawing)"></i>
 
     <i class="fas fa-lg fa-times fa-fw trimble-button-red"
       data-test="drawing-cancel-edit-button"
       *ngIf="isEditing"
-      (click)="cancelEditClick.emit(drawing)"></i>
+      (click)="cancelEdit.emit(drawing)"></i>
 
     <i class="fas fa-trash fa-lg fa-fw trimble-button"
       (click)="deleteDrawing.emit(drawing.id)"

@@ -94,11 +94,11 @@ describe('DrawingListItemComponent', () => {
         expect(input).not.toBeNull();
       });
 
-      it('clicking the begin edit button should emit a beginEditClick event', (done) => {
+      it('clicking the begin edit button should emit a beginEdit event', (done) => {
         const drawingModel: DrawingListModel = <any>{};
         component.drawing = drawingModel;
   
-        component.beginEditClick.subscribe(event => {
+        component.beginEdit.subscribe(event => {
           expect(event).toBe(drawingModel);
           done();
         });
@@ -106,11 +106,11 @@ describe('DrawingListItemComponent', () => {
         fixture.nativeElement.querySelector("[data-test='drawing-begin-edit-button']").dispatchEvent(new Event('click'));
       });
 
-      it('clicking the drawing name should emit a beginEditClick event', (done) => {
+      it('clicking the drawing name should emit a beginEdit event', (done) => {
         const drawingModel: DrawingListModel = <any>{};
         component.drawing = drawingModel;
   
-        component.beginEditClick.subscribe(event => {
+        component.beginEdit.subscribe(event => {
           expect(event).toBe(drawingModel);
           done();
         });
@@ -164,13 +164,13 @@ describe('DrawingListItemComponent', () => {
         expect(input).toBeNull();
       });  
 
-      it('clicking the cancel edit button should emit a cancelEditClick event', (done) => {
+      it('clicking the cancel edit button should emit a cancelEdit event', (done) => {
         const drawingModel: DrawingListModel = <any>{ };
         component.drawing = drawingModel;
         component.isEditing = true;
         fixture.detectChanges();
   
-        component.cancelEditClick.subscribe(event => {
+        component.cancelEdit.subscribe(event => {
           expect(event).toBe(drawingModel);
           done();
         });
@@ -178,13 +178,13 @@ describe('DrawingListItemComponent', () => {
         fixture.nativeElement.querySelector("[data-test='drawing-cancel-edit-button']").dispatchEvent(new Event('click'));
       });
   
-      it('clicking the accept edit button should emit a acceptEditClick event', (done) => {
+      it('clicking the accept edit button should emit a acceptEdit event', (done) => {
         const drawingModel: DrawingListModel = <any>{ };
         component.drawing = drawingModel;
         component.isEditing = true;
         fixture.detectChanges();
   
-        component.acceptEditClick.subscribe(event => {
+        component.acceptEdit.subscribe(event => {
           expect(event).toBe(drawingModel);
           done();
         });
