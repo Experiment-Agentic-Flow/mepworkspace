@@ -108,4 +108,40 @@ export class DrawingsEffects {
         );
     })
   );
+<<<<<<< HEAD
+=======
+
+  @Effect()
+  loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
+    run: (action: LoadDrawingScales, state: DrawingsState) => {
+        return this.scalesService.getScalesForTenant()
+                                  .map(data => new DrawingScalesLoaded(data));
+    },
+    onError: (action: LoadDrawingScales, error) => {
+      console.error('Error', error);
+      return new DrawingScalesLoadError(error);
+    }
+  });
+
+
+
+  // @Effect()
+  // loadUnitsOfMeasurement$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadUnitsOfMeasurement, {
+  //   run: (action: LoadUnitsOfMeasurement, state: DrawingsState) => {
+  //       return this.scalesService.getScalesForTenant()
+  //                                 .map(data => new UnitsOfMeasurementLoaded(data));
+  //   },
+  //   onError: (action: LoadUnitsOfMeasurement, error) => {
+  //     console.error('Error', error);
+  //     return new UnitsOfMeasurementLoadError(error);
+  //   }
+  // });
+
+  constructor(
+    private dataPersistence: DataPersistence<DrawingsState>,
+    private drawingService: DrawingsService,
+    private scalesService: ScalesService,
+    private actions$: Actions,
+    private toastService: ToastService) {}
+>>>>>>> HON-566
 }
