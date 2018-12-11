@@ -69,7 +69,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
       // },
       // {
       //   id : '5786b056abcf3357ba547076',
-      //   name : 'Milimeters',
+      //   name : 'Millimeters',
       //   abbreviation : 'mm',
       //   isMetric : true
       // },

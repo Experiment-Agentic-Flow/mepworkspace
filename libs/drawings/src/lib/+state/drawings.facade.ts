@@ -1,10 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
-import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, EditDrawingScale } from './drawings.actions';
+import {
+  LoadDrawings,
+  ConvertDrawing,
+  SelectDrawing,
+  ClearSelectedDrawing,
+  EditDrawingName,
+  LoadDrawingScales,
+  SelectDrawingScale,
+  EditDrawingScale,
+  DeleteDrawing
+} from './drawings.actions';
 import { filter, take, switchMap, map } from 'rxjs/operators';
-import { EstimatesState, estimatesQuery } from '@hcworkspace/persist';
+import { estimatesQuery } from '@hcworkspace/persist';
 
 @Injectable()
 export class DrawingsFacade {
@@ -26,18 +35,15 @@ export class DrawingsFacade {
     ))
   );
 
-  constructor(private store: Store<{ drawings: DrawingsState, estimates: EstimatesState }>) { }
+  constructor(private store: Store<any>) { }
 
   loadAll() {
-    this.store.select(estimatesQuery.getSelectedEstimates)
-      .pipe(take(1), filter(selected => !!selected))
-      .subscribe(estimate => this.store.dispatch(new LoadDrawings(estimate.id)));
+    this.store.dispatch(new LoadDrawings());
   }
 
   convertDrawing(drawingId: string, filename: string) {
     this.store.dispatch(new ConvertDrawing(drawingId, filename));
   }
-
 
   selectDrawing(drawingId: string) {
     this.store.dispatch(new SelectDrawing(drawingId));
@@ -45,6 +51,10 @@ export class DrawingsFacade {
 
   clearSelectedDrawing() {
     this.store.dispatch(new ClearSelectedDrawing());
+  }
+
+  deleteDrawing(drawingId: string) {
+    this.store.dispatch(new DeleteDrawing(drawingId));
   }
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {
