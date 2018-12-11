@@ -46,7 +46,7 @@ export interface ConfigureState {
   error?: any; // last none error (if any)
   selectedMaterialJointId?: string;
   systemMaterialPartsList: TakeoffPartView[];
-  selectedTakeoffItemId?: number;
+  selectedTakeoffItemId?: string;
   selectedItemSizes: string[];
 }
 
