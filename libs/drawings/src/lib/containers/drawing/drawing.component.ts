@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { map, concat, mapTo } from 'rxjs/operators';
+import { Observable, zip, merge, combineLatest, of } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -20,11 +20,15 @@ export class DrawingComponent implements OnInit {
   }
 
   get drawings$(): Observable<Drawing[]> {
-    return this.drawingsFacade.allDrawings$;
+    return combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(map(combined => {
+      //return [].concat.apply([], combined);
+      return combined.reduce((flatten, arr) => [...flatten, ...arr])
+    }));
   }
 
-  get canSelectSystems$(): Observable<boolean> {
-    return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings && drawings.length > 0));
+  private _canSelectSystems = false;
+  get canSelectSystems(): boolean {
+    return this._canSelectSystems;
   }
 
   get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload`}
@@ -45,5 +49,10 @@ export class DrawingComponent implements OnInit {
 
   ngOnInit() {
     this.drawingsFacade.loadAll();
+    // Need to subscribe outside of the template due to issue with dx-button continuously evaluating it's input property 
+    // causing many subscriptions to kick off.
+    this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings && drawings.length > 0)).subscribe((value) => {
+      this._canSelectSystems = value;
+    });
   }
 }

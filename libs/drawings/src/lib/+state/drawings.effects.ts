@@ -3,7 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
-import { map, concatMap, skip, catchError } from 'rxjs/operators';
+import { map, concatMap, skip, catchError, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/toast';
 import {
@@ -22,7 +22,8 @@ import {
   DrawingScalesLoadError,
   LoadUnitsOfMeasurement,
   UnitsOfMeasurementLoadError,
-  UnitsOfMeasurementLoaded
+  UnitsOfMeasurementLoaded,
+  ConvertDrawingSuccess
 } from './drawings.actions';
 import { ScalesService } from '../services/scales.service';
 
@@ -46,7 +47,7 @@ export class DrawingsEffects {
   convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
       return this.drawingService.convertDrawing(action.drawingId, action.filename)
-        .pipe(map(jobId => new LoadDrawings(jobId)))
+        .pipe(mergeMap(estimateId => [new LoadDrawings(estimateId), new ConvertDrawingSuccess(action.drawingId)]))
     },
     onError: (action: ConvertDrawing, error) => {
       console.error('Error', error);

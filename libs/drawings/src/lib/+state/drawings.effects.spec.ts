@@ -7,9 +7,10 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { DrawingsEffects } from './drawings.effects';
-import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError } from './drawings.actions';
+import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError, ConvertDrawingSuccess } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { ToastService } from '@hcworkspace/toast';
+import { ScalesService } from '../services/scales.service';
 
 describe('DrawingsEffects', () => {
 
@@ -17,7 +18,8 @@ describe('DrawingsEffects', () => {
   let subject: DrawingsEffects;
   let drawingsServiceStub: DrawingsService;
   let toastServiceStub : ToastService
-  
+  let scalesServiceStub: any;
+
   beforeEach(() => {
     
     drawingsServiceStub = <any>{ 
@@ -25,6 +27,8 @@ describe('DrawingsEffects', () => {
       convertDrawing() { },
       updateDrawingName() {}
     };
+
+    scalesServiceStub = {}
 
     toastServiceStub = <any>{
       error() { }
@@ -40,6 +44,7 @@ describe('DrawingsEffects', () => {
         DrawingsEffects,
         DataPersistence,
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
+        { provide: ScalesService, useValue: scalesServiceStub },
         { provide: ToastService, useValue: toastServiceStub },
         provideMockActions(() => actions)
       ]
@@ -75,13 +80,23 @@ describe('DrawingsEffects', () => {
   });
 
   describe('convertDrawing$', () => {
-    it('should work', () => {
-      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('a|', { a: 'some-job-id' }));
-      actions = hot('-a-|', { a: new ConvertDrawing('drawingId', 'filename.pdf') });
 
-      expect(subject.convertDrawing$).toBeObservable(
-        hot('-a-|', { a: new LoadDrawings('some-job-id') })
-      );
+    it('should emit actions for LoadDrawings with the payload of the estimate Id and ConvertDrawingSuccess with the id of the drawing', () => {
+      
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(of('estimate-id'));
+     
+      //mock hot observable stream containing a single action (a) which is to be handled by the effect.
+      actions = hot('-a-|', { a: new ConvertDrawing('drawing-Id', 'filename', 'estimate-id') });
+      
+      const actionsEmitted = [];
+      subject.convertDrawing$.subscribe(action => actionsEmitted.push(action)
+        , null
+        , () => {
+          expect(actionsEmitted[0]).toEqual(new LoadDrawings('estimate-id'));
+          expect(actionsEmitted[1]).toEqual(new ConvertDrawingSuccess('drawing-Id'));
+      });
+
+      getTestScheduler().flush();
     });
 
     it('should handle errors', () => {

@@ -1,7 +1,14 @@
-<div [attr.id]="'drawing_' + drawing.index" class="row">
-  <div class="col-3 previewImage image-container" (click)="thumbnailSelected()">
+<div [attr.id]="'drawing_' + drawing.index" class="row" [class.item-disabled]="drawing.isReadOnly">
+  
+  <div class="col-3 previewImage image-container" *ngIf="!drawing.isConverting" (click)="thumbnailSelected()">
       <img data-test="thumbnail" src="{{drawing.thumbnailPath}}" />
   </div>
+
+  <div class="col-3 loadingImage image-container" *ngIf="drawing.isConverting">
+      <!-- <dx-load-indicator data-test="loading-indicator"></dx-load-indicator> -->
+    <img data-test="loading-thumbnail" src="assets/images/Rolling-0.8s-24px.gif" />
+  </div>
+  
   <div class="col drawing-values">
     <div class="row">
       <div class="col-2 font-weight-bold">Name:</div>
@@ -25,6 +32,7 @@
       </div>
     </div>
   </div>
+
   <div class="col-auto icons-tray">
     <i class="fas fa-lg fa-pencil-alt fa-fw trimble-button-gray"
       data-test="drawing-begin-edit-button"

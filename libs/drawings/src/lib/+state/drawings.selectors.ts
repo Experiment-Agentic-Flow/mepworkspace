@@ -31,6 +31,14 @@ const getAllDrawings = createSelector(
     return isLoaded ? state.list : [];
   }
 );
+const getConvertingDrawings = createSelector(
+  getDrawingsState,
+  getLoaded,
+  (state: DrawingsState, isLoaded) => {
+    return isLoaded ? state.conversions : [];
+  }
+);
+
 const getSelectedId = createSelector(
   getDrawingsState,
   (state: DrawingsState) => state.selectedId
@@ -88,6 +96,7 @@ export const drawingsQuery = {
   getLoaded,
   getError,
   getAllDrawings,
+  getConvertingDrawings,
   getSelectedId,
   getSelectedDrawings,
   getAllScales,

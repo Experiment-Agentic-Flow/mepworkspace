@@ -98,7 +98,7 @@ describe('DrawingListComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should bind the grid data source to a list of drawing view models when the drawings input property is set', () => {
+  it('should bind the data source to a list of drawing view models when the drawings input property is set', () => {
     // Arrange
     const dxListStub = fixture.debugElement
       .queryAll(By.directive(DxListStubComponent))

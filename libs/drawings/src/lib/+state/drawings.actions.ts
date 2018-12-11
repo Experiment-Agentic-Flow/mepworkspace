@@ -7,6 +7,7 @@ export enum DrawingsActionTypes {
   LoadDrawings = '[Drawings] Load Drawings',
   ConvertDrawing = '[Drawings] Convert Drawing',
   ConvertDrawingError = '[Drawings] Convert Drawing Error',
+  ConvertDrawingSuccess = '[Drawings] Convert Drawing Success',
   DrawingLoaded = '[Drawings] Drawing Loaded',
   DrawingsLoaded = '[Drawings] Drawings Loaded',
   DrawingsLoadError = '[Drawings] Drawings Load Error',
@@ -37,7 +38,12 @@ export class LoadDrawings implements Action {
 
 export class ConvertDrawing implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawing;
-  constructor(public drawingId: string, public filename: string) {}
+  constructor(public drawingId: string, public filename: string, public estimateId?: string) {}
+}
+
+export class ConvertDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.ConvertDrawingSuccess;
+  constructor(public drawingId) {}
 }
 
 export class ConvertDrawingError implements Action {
@@ -130,7 +136,7 @@ export class SelectUnitOfMeasurement implements Action {
 
 
 export type DrawingsAction = LoadDrawings | DrawingsLoaded | DrawingsLoadError
-  | ConvertDrawing | ConvertDrawingError | SelectDrawing | ClearSelectedDrawing
+  | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess | SelectDrawing | ClearSelectedDrawing
   | EditDrawingName | EditDrawingNameError | EditDrawingScale| EditDrawingScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement;

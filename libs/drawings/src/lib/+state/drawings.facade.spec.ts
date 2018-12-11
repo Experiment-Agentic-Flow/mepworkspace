@@ -36,6 +36,29 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('convertedDrawings$', () => {
+    it('should provide a list of drawings being converted for the selected estimate', () => {
+      const state = {
+        drawings: { loaded: true, list: [], conversions: [{ jobId: 'estimate-id-1' }, { jobId: 'estimate-id-2' }] },
+        estimates: <EstimatesState>{ 
+          loaded: true, 
+          selectedId: 'estimate-id-1', 
+          estimateList: [{ id: 'estimate-id-1' }]
+        }
+      }
+
+      spyOn(storeStub, 'select').and.callFake((selectorFunction) => {
+        return of(selectorFunction(state))
+      });
+
+      const subject = new DrawingsFacade(storeStub);
+
+      subject.convertingDrawings$.subscribe(drawings => {
+        expect(drawings).toEqual(<Drawing[]>[{ jobId: 'estimate-id-1' }]);
+      });
+  });
+});
+
   describe('allDrawings$', () => {
     it('should provide drawings list selected from state', () => {
       spyOn(storeStub, 'select').and.callFake((selectorFunction) => {
@@ -109,6 +132,7 @@ describe('DrawingsFacade', () => {
 
   describe('convertDrawing', () => {
     it('should dispatch a ConvertDrawing action', () => {
+      spyOn(storeStub, 'select').and.returnValue(of({ id: 'estimate-id-1'}));
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const subject = new DrawingsFacade(storeStub)
     
@@ -118,6 +142,7 @@ describe('DrawingsFacade', () => {
       expect(action).toEqual(jasmine.any(ConvertDrawing));
       expect((<ConvertDrawing>action).drawingId).toEqual('drawing-id-aaa');
       expect((<ConvertDrawing>action).filename).toEqual('filename.pdf');
+      expect((<ConvertDrawing>action).estimateId).toEqual('estimate-id-1');
     });
   });
 

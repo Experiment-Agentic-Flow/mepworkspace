@@ -3,7 +3,9 @@ import { Drawing } from "../../models/drawing-model";
 
 export class DrawingListModel {
 
-  constructor(private drawing: Drawing, index? : number) { this.index = index ? index: 0 ;}
+  constructor(private drawing: Drawing, index? : number) { 
+    this.index = index ? index: 0 ;
+  }
 
     get id(): string {
       return this.drawing.id;
@@ -41,6 +43,14 @@ export class DrawingListModel {
 
     set index(value:number) {
       this._index = value;
+    }
+
+    get isConverting() {
+      return this.drawing.isConverting;
+    }
+
+    get isReadOnly() {
+      return this.isConverting;
     }
 
     private _index: number;
