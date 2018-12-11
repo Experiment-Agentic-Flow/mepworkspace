@@ -47,7 +47,8 @@ export class DrawingsEffects {
     private actions$: Actions,
     private toastService: ToastService,
     private drawingsConfig: DrawingsConfig,
-    private store: Store<any>
+    private store: Store<any>,
+    private scalesService: ScalesService
   ) {}
 
   @Effect()
@@ -108,8 +109,6 @@ export class DrawingsEffects {
         );
     })
   );
-<<<<<<< HEAD
-=======
 
   @Effect()
   loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
@@ -137,11 +136,5 @@ export class DrawingsEffects {
   //   }
   // });
 
-  constructor(
-    private dataPersistence: DataPersistence<DrawingsState>,
-    private drawingService: DrawingsService,
-    private scalesService: ScalesService,
-    private actions$: Actions,
-    private toastService: ToastService) {}
->>>>>>> HON-566
+
 }
