@@ -13,6 +13,9 @@ export class DrawingsPage {
     drawingList = browser.element(by.id('drawing-list'));
     allDrawingsInTheDrawingList = this.drawingList.all(by.className('dx-item dx-list-item'));
     searchBox = this.drawingList.element(by.className('dx-texteditor-input'));  
+    deleteDrawingPopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
+    yesButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text','Yes'));    
+    noButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text','No'));    
 
     getDrawingRow(rowNumber) : any { return this.drawingList.element(by.id('drawing_' +rowNumber)); };
     getThumbnail(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('img[data-test="thumbnail"]')); };   
@@ -23,7 +26,7 @@ export class DrawingsPage {
     getEditDrawingNameInputBox(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('input[data-test="drawing-name-input"]')); };
     getAcceptEditButton(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-accept-edit-button"]')); };
     getCancelEditButton(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-cancel-edit-button"]')); };
-    getDeleteButton(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };    
+    getDeleteDrawingButton(rowNumber) : any { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };    
 
     getPreviewImageTitle(): any { return this.previewPopup.getAttribute('ng-reflect-title'); };
     
@@ -74,6 +77,27 @@ export class DrawingsPage {
         }, ()=>{
             return false;
         }) 
+    }
+
+    
+
+    clickDeleteDrawingButton(rowNumber) : any {    
+        this.getDeleteDrawingButton(rowNumber).click();
+        browserWaitUntilVisibilityOf(this.deleteDrawingPopUp,10000);
+    }
+
+    clickYesOnDeleteDrawingDialogue() : any {
+        this.deleteDrawingPopUp.click();
+        browser.actions().mouseMove(this.yesButtonOnDeleteDrawingDialogue).perform();
+        this.yesButtonOnDeleteDrawingDialogue.click(); 
+        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp,1000);
+    }
+
+    clickNoOnDeleteDrawingDialogue() : any {
+        this.deleteDrawingPopUp.click();
+        browser.actions().mouseMove(this.noButtonOnDeleteDrawingDialogue).perform();
+        this.noButtonOnDeleteDrawingDialogue.click(); 
+        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp,1000);
     }
 
     clickEditDrawingButton(rowNumber) : any {
@@ -190,12 +214,12 @@ export class DrawingsPage {
             const absolutePath = path.resolve(__dirname, fileToUpload);
             element(by.css('input[type="file"]')).sendKeys(absolutePath);
 
-            browserWaitUntilVisibilityOf(this.allDrawingsInTheDrawingList.last(), 10000);
+            browserWaitUntilVisibilityOf(this.allDrawingsInTheDrawingList.last(), 15000);
         });
 
         this.getNumberOfDrawingsInTheList().then((count) => {
             const rowNumber = count - 1;
-            browserWaitUntilElementIsClickable(this.getThumbnail(rowNumber), 10000);
+            browserWaitUntilElementIsClickable(this.getThumbnail(rowNumber), 15000);
         })
     }
 }
