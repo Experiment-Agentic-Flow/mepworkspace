@@ -28,7 +28,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() activeDrawing: any;
   @Input() activeAuditTrail: any;
   @Output() takeoffTicksheetEvent = new EventEmitter();
-  // @Output() takeoffTicksheetDataEvent = new EventEmitter();
+  @Output() takeoffTicksheetDataEvent = new EventEmitter();
   // todo type these anys after basic logic working
   // might have been more practical to type them first but oh well...
   items: TakeoffPartView[];
@@ -138,7 +138,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadTicksheet() {
-    //console.log(this.activeAuditTrail);
+    console.log(this.activeAuditTrail);
     // this.takeoffFacade.loadAll(drawing.id);
     // this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
     //   .subscribe(([isLoaded, allTakeoffData]) => {
@@ -252,11 +252,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   updateRecord(record) {
     const item = this.getItemById(record.itemId);
     record.type = this.getItemTypeById(record.itemId);
-    record.itemName = item.longDescription;
+    record.itemName = item.itemName;
 
     //do more with the new record, send command to canvas to update properties
     //call out to db
-    // this.saveRecord(record);
+    this.saveRecord(record);
   }
 
   saveRecord(newRecord) {
@@ -273,7 +273,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       //   console.log(result);
       // });
 
-      // this.takeoffTicksheetDataEvent.emit(newRecord);
+      this.takeoffTicksheetDataEvent.emit(newRecord);
 
     }
   }

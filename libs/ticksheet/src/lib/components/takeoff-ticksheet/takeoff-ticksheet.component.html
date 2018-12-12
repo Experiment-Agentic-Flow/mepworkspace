@@ -61,7 +61,7 @@
           <dxi-column dataField="styleId" [visible]=false></dxi-column>
           <dxi-column dataField="materialJointId" [visible]=false></dxi-column>
           <dxi-column dataField="fittingEntryId" [visible]=false></dxi-column>
-          <dxi-column dataField="longDescription" [visible]=false></dxi-column>
+          <dxi-column dataField="itemName" [visible]=false></dxi-column>
           <dxi-column dataField="type" [visible]=false></dxi-column>
 
           <dxi-column dataField="materialId" caption="Mat" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate">
@@ -93,19 +93,19 @@
           </dxi-column>
           <dxi-column dataField="itemId" caption="Description" [setCellValue]="setItemValue" cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate">
               <dxi-validation-rule type="required"></dxi-validation-rule>
-              <div style="padding-left: 8px"; *dxTemplate="let pkp of 'fooTemplate'">
-                <label>{{pkp.data.longDescription}}</label>
+              <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
+                <label>{{pkp.data.itemName}}</label>
               </div>
               <div *dxTemplate="let ekp of 'fooEditTemplate'">
                 <dx-select-box [width]="250" [dataSource]="systemMaterialParts$ | async" [value]="ekp.data.fittingEntryId"
-                  valueExpr="fittingEntryId" displayExpr="longDescription"  (onValueChanged)="takeoffItemChanged($event, ekp, ekp.setValue)" >
+                  valueExpr="fittingEntryId" displayExpr="itemName"  (onValueChanged)="takeoffItemChanged($event, ekp, ekp.setValue)" >
                 </dx-select-box>
               </div>
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate" editCellTemplate="barEditTemplate">
               <dxi-validation-rule type="required"></dxi-validation-rule>
-              <div style="padding-left: 8px"; *dxTemplate="let pkp of 'barTemplate'">
-                  <label>{{pkp.data}}</label>
+              <div style="padding-left: 8px" *dxTemplate="let pkp of 'barTemplate'">
+                  <label>{{pkp.data.sizeId}}</label>
                 </div>
   
               <div *dxTemplate="let ekp of 'barEditTemplate'">

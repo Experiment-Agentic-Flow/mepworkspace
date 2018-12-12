@@ -1,7 +1,7 @@
 export interface TakeoffPartView
     {
         fittingEntryId: string;
-        longDescription: string;
+        itemName: string;
         shortDescription: string;
         materialName: string;
         installType: string;

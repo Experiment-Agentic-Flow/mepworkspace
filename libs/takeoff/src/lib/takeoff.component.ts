@@ -130,6 +130,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.activeAuditTrail = null;
        // this.activeAnnotations = this.combineTakeoff(allTakeoff);
         this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+        console.log('yo');
        }
         //console.log(allTakeoff);
      });
