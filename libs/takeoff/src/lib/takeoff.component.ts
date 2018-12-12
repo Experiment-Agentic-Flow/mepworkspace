@@ -103,6 +103,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.drawingSub = this.drawingsFacade.selectedDrawings$.subscribe(
        selectedDrawing => {
          if(selectedDrawing){
+           if(this.calculatedScale){
+              this.calculatedScale = null;
+              this.onCancelCalibrateScaleEvent();
+           }
+           this.editActiveScale = false;
+
           this.activeDrawing = selectedDrawing;
           this.takeoffFacade.drawingSelected();
           this.takeoffFacade.loadAll(selectedDrawing.id);

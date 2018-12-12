@@ -2,18 +2,35 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DrawingScaleComponent } from './drawing-scale.component';
 import { DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import { FormsModule } from '@angular/forms';
+import { DrawingsFacade } from '../../+state/drawings.facade';
+import { of } from 'rxjs';
+import { DrawingsConfig } from '../../config/drawings.config';
 
-// describe('DrawingScaleComponent', () => {
-//   let component: DrawingScaleComponent;
-//   let fixture: ComponentFixture<DrawingScaleComponent>;
+describe('DrawingScaleComponent', () => {
+  let component: DrawingScaleComponent;
+  let fixture: ComponentFixture<DrawingScaleComponent>;
 
-//   beforeEach(async(() => {
-//     TestBed.configureTestingModule({
-//       declarations: [ DrawingScaleComponent ],
-//       imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule]
-//     })
-//     .compileComponents();
-//   }));
+  let drawingFacadeStub: DrawingsFacade;
+
+  drawingFacadeStub = <any> {
+    loaded$: of([]),
+    allDrawingScales$: of([]),
+    selectedScale$: of({}),
+    loadAllScales() {}
+  }
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ DrawingScaleComponent ],
+      imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule],
+      providers: [
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
+        {provide: DrawingsConfig, useValue: {}}
+      ]
+    })
+    .compileComponents();
+  }));
 
 //   beforeEach(() => {
 //     fixture = TestBed.createComponent(DrawingScaleComponent);
@@ -26,9 +43,8 @@ import { DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextr
 //     expect(component).toBeTruthy();
 //   });
 
-//   // TODO: re-enable this when setScaleById method exists
-//   // it('should emit a set scale event if set scale by id is successful', ()=>{
-//   //   component.setScaleById('scale1');
-//   //   expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
-//   // })
-// });
+  it('should emit a set scale event if set scale by id is successful', ()=>{
+    component.setScale();
+    expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
+  })
+});

@@ -1,19 +1,25 @@
 import { DrawingsFacade } from './drawings.facade';
+<<<<<<< HEAD
 import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
+=======
+import { LoadDrawings, ConvertDrawing, EditDrawingName } from './drawings.actions';
+
+>>>>>>> HON-546
 import { of, interval, empty } from 'rxjs';
 import { mapTo } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 import { fakeAsync, tick } from '@angular/core/testing';
 import { EstimatesState } from '@hcworkspace/persist';
+import { Drawing } from '../models/drawing-model';
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
-  
+
   beforeEach(() => {
     storeStub= <any> {
-      select(selector: any) { return empty() }, 
-      dispatch(action: any) { } 
+      select(selector: any) { return empty() },
+      dispatch(action: any) { }
     }
   });
 
@@ -46,7 +52,7 @@ describe('DrawingsFacade', () => {
           ]}
         }))
       });
-      
+
       const subject = new DrawingsFacade(storeStub);
 
       subject.allDrawings$.subscribe(drawings => {
@@ -63,7 +69,7 @@ describe('DrawingsFacade', () => {
           ]}
         }))
       });
-      
+
       const subject = new DrawingsFacade(storeStub);
 
       subject.allDrawings$.subscribe(drawings => {
@@ -77,11 +83,25 @@ describe('DrawingsFacade', () => {
       spyOn(storeStub, 'select').and.returnValue(of({ id: 'estimate-id-1' }));
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const subject = new DrawingsFacade(storeStub)
-      
+
       subject.loadAll();
       const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(jasmine.any(LoadDrawings));
+<<<<<<< HEAD
+=======
+      expect((<LoadDrawings>action).estimateId).toEqual('estimate-id-1');
+    });
+
+    it('should not dispatch a load drawings action when there is no selected estimate', ()=> {
+      spyOn(storeStub, 'select').and.returnValue(of());
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub)
+
+      subject.loadAll();
+
+      expect(dispatchSpy).not.toHaveBeenCalled();
+>>>>>>> HON-546
     });
 
     it('should only ever dispatch a single LoadDrawings action', fakeAsync(() => {
@@ -91,7 +111,7 @@ describe('DrawingsFacade', () => {
 
       subject.loadAll();
       tick(30);
-      
+
       expect(dispatchSpy.calls.count()).toEqual(1, 'unexpected number of calls');
     }));
   });
@@ -100,9 +120,9 @@ describe('DrawingsFacade', () => {
     it('should dispatch a ConvertDrawing action', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const subject = new DrawingsFacade(storeStub)
-    
+
       subject.convertDrawing('drawing-id-aaa', 'filename.pdf');
-    
+
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(ConvertDrawing));
       expect((<ConvertDrawing>action).drawingId).toEqual('drawing-id-aaa');
@@ -129,9 +149,9 @@ describe('DrawingsFacade', () => {
     it('should dispatch an EditDrawingName action', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const subject = new DrawingsFacade(storeStub);
-    
+
       subject.editDrawingName('drawing-id', 'new name', 'old name');
-    
+
       expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
     });
   });

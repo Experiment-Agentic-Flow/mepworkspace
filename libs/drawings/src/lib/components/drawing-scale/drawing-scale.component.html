@@ -63,10 +63,18 @@
     </div>
 
     <div *ngIf="customScale && calculatedScale" class="row align-items-start">
+      <div class="col p-2 m-2" style="background-color: #F3F3F7;">
+        <h2>Calibrated Scale</h2>
+        <p>
+        {{calculatedScale.drawingLength}} = {{knownLength.value}} <br />
         Drawing successfully calibrated, would you like to use this scale?
         <button class="btn btn-default btn-block" (click)="setCalibratedScale()">
             Set Scale
           </button>
+        </p>
+
+      </div>
+
     </div>
 
     <div class="row py-4"><div class="col text-center">- OR -</div></div>
