@@ -51,6 +51,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.drawingsFacade.loadAllScales();
+    this.activeScale = this.activeDrawing.scale;
 
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(
       selectedScale => {
