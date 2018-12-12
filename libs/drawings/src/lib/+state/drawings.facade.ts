@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, EditDrawingScale, DeleteDrawing } from './drawings.actions';
-import { filter, take, switchMap, map } from 'rxjs/operators';
+import { filter, take, switchMap, map, tap, mergeMap } from 'rxjs/operators';
 import { estimatesQuery } from '@hcworkspace/persist';
 
 @Injectable()
@@ -18,21 +18,21 @@ export class DrawingsFacade {
   allDrawings$ = this.store.select(estimatesQuery.getSelectedEstimates).pipe(
     switchMap(estimate => this.store.select(drawingsQuery.getAllDrawings).pipe(
       map(drawings => {
-         // Local state may contain drawings for a previously selected estimate and won't be replaced until 
-         // drawings for the current estimate are retruned from the server.
-         // Filter to the current estimate so we never see drawings for that previously selected estimate.
+        // Local state may contain drawings for a previously selected estimate and won't be replaced until 
+        // drawings for the current estimate are retruned from the server.
+        // Filtering to the current estimate so we never see drawings for that previously selected estimate.
         return drawings.filter(d => d.jobId === estimate.id);
       })
     ))
   );
 
   convertingDrawings$ = this.store.select(estimatesQuery.getSelectedEstimates).pipe(
-    switchMap(estimate => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
-      map(convertingDrawings => {
-        return convertingDrawings.filter(drawing => drawing.jobId === estimate.id);
-      })
-    ))
-  );
+      switchMap(estimate => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
+          map(conversions => {
+            return conversions.filter(drawing => drawing.jobId === estimate.id);
+          })
+      ))
+    );
 
   constructor(private store: Store<any>) { }
 

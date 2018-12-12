@@ -33,9 +33,8 @@ const getAllDrawings = createSelector(
 );
 const getConvertingDrawings = createSelector(
   getDrawingsState,
-  getLoaded,
-  (state: DrawingsState, isLoaded) => {
-    return isLoaded ? state.conversions : [];
+  (state: DrawingsState) => {
+    return state.conversions;
   }
 );
 
