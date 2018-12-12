@@ -24,7 +24,8 @@ export enum ConfigureActionTypes {
   LoadSystemMaterialParts = '[Configure] LoadSystemMaterialParts',
   SystemMaterialPartsLoaded = '[Configure] SystemMaterialPartsLoaded',
   SystemMaterialPartsLoadError = '[Configure] SystemMaterialPartsLoadError',
-  TakeoffItemSelected = '[Configure] TakeoffItemSelected'
+  TakeoffItemSelected = '[Configure] TakeoffItemSelected',
+  ResetSelectedMaterial = '[Configure] ResetSelectedMaterial'
 }
 
 export class LoadConfigure implements Action {
@@ -134,6 +135,10 @@ export class TakeoffItemSelected implements Action {
   constructor(public id: string) {}  // fittingentryid
 }
 
+export class ResetSelectedMaterial implements Action {
+  readonly type = ConfigureActionTypes.ResetSelectedMaterial;
+}
+
 export type ConfigureAction =
   | LoadConfigure
   | ConfigureLoaded
@@ -156,7 +161,7 @@ export type ConfigureAction =
   | SystemMaterialPartsLoaded
   | SystemMaterialPartsLoadError
   | TakeoffItemSelected
-
+  | ResetSelectedMaterial
 
 export const fromConfigureActions = {
   LoadConfigure,
@@ -179,5 +184,6 @@ export const fromConfigureActions = {
   LoadSystemMaterialParts,
   SystemMaterialPartsLoaded,
   SystemMaterialPartsLoadError,
-  TakeoffItemSelected
+  TakeoffItemSelected,
+  ResetSelectedMaterial
 };
