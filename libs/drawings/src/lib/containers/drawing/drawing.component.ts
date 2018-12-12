@@ -14,10 +14,9 @@ import { Drawing } from '../../models/drawing-model';
   changeDetection: ChangeDetectionStrategy.OnPush // Without on push we are getting continuous subscriptions kicking off.
 })
 export class DrawingComponent implements OnInit {
-
-  get headers$(): Observable<{ Authorization: string }> {
-    return this.store.select(state => state.auth.accessToken)
-                      .pipe(map(token => ({ Authorization: `Bearer ${token}` })));
+  
+  get headers$(): Observable<{ Authorization: string }> { 
+    return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
 
   get drawings$(): Observable<Drawing[]> {
