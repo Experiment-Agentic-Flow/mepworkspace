@@ -1,17 +1,11 @@
 import { DrawingsFacade } from './drawings.facade';
-<<<<<<< HEAD
 import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
-=======
-import { LoadDrawings, ConvertDrawing, EditDrawingName } from './drawings.actions';
-
->>>>>>> HON-546
 import { of, interval, empty } from 'rxjs';
 import { mapTo } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 import { fakeAsync, tick } from '@angular/core/testing';
 import { EstimatesState } from '@hcworkspace/persist';
-import { Drawing } from '../models/drawing-model';
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
@@ -88,20 +82,6 @@ describe('DrawingsFacade', () => {
       const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(jasmine.any(LoadDrawings));
-<<<<<<< HEAD
-=======
-      expect((<LoadDrawings>action).estimateId).toEqual('estimate-id-1');
-    });
-
-    it('should not dispatch a load drawings action when there is no selected estimate', ()=> {
-      spyOn(storeStub, 'select').and.returnValue(of());
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub)
-
-      subject.loadAll();
-
-      expect(dispatchSpy).not.toHaveBeenCalled();
->>>>>>> HON-546
     });
 
     it('should only ever dispatch a single LoadDrawings action', fakeAsync(() => {
@@ -134,13 +114,13 @@ describe('DrawingsFacade', () => {
 
         const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
         const subject = new DrawingsFacade(storeStub)
-      
+
         subject.deleteDrawing('drawing-id');
-      
+
         const action = dispatchSpy.calls.first().args[0];
         expect(action).toEqual(jasmine.any(DeleteDrawing));
         expect((<DeleteDrawing>action).drawingId).toEqual('drawing-id');
-        
+
       });
     });
   });

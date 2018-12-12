@@ -2,11 +2,7 @@ import { DrawingsLoaded, DeleteDrawing, EditDrawingName, EditDrawingNameError } 
 import {
   DrawingsState,
   initialState,
-<<<<<<< HEAD
   drawingsReducer,
-=======
-  drawingsReducer
->>>>>>> HON-546
 } from './drawings.reducer';
 import { Drawing } from '../models/drawing-model';
 
@@ -42,7 +38,7 @@ describe('Drawings Reducer', () => {
         createDrawings('drawing-2'),
         createDrawings('drawing-3')
       ];
-     
+
       const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
       const action = new DeleteDrawing('drawing-2');
       const result: DrawingsState = drawingsReducer(state, action);
