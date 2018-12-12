@@ -1,5 +1,6 @@
 import { drawingsQuery } from './drawings.selectors';
-import { Drawing } from './drawings.reducer';
+import { Drawing } from '../models/drawing-model';
+
 
 describe('Drawings Selectors', () => {
   const ERROR_MSG = 'No Error Available';

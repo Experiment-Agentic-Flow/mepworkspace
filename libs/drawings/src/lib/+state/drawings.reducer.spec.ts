@@ -2,9 +2,9 @@ import { DrawingsLoaded, EditDrawingName, EditDrawingNameError } from './drawing
 import {
   DrawingsState,
   initialState,
-  drawingsReducer,
-  Drawing
+  drawingsReducer
 } from './drawings.reducer';
+import { Drawing } from '../models/drawing-model';
 
 describe('Drawings Reducer', () => {
   let createDrawings;
