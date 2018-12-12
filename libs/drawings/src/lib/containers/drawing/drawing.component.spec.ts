@@ -7,10 +7,6 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
 import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-<<<<<<< HEAD
-=======
-import { NameEditedEvent } from '../../components/drawing-list-item/drawing-list-item.component';
->>>>>>> HON-546
 import { Drawing } from '../../models/drawing-model';
 
 describe('DrawingComponent', () => {
@@ -190,25 +186,4 @@ describe('DrawingComponent', () => {
       expect(dispatchSpy).not.toHaveBeenCalled();
     });
   });
-<<<<<<< HEAD
-=======
-
-  describe('nameEdited', () => {
-    it('should call nameEdited on facade with correct params when mep-drawings-list emits a nameEdited event', async () => {
-      const facadeStub = TestBed.get(DrawingsFacade)
-      const editDrawingNameSpy = spyOn(facadeStub, 'editDrawingName');
-
-      const testfixture = TestBed.createComponent(DrawingComponent);
-      const mepDrawingsList = testfixture.debugElement
-        .queryAll(By.directive(DrawingListStubComponent))
-        .map(e => e.injector.get(DrawingListStubComponent))[0];
-
-      mepDrawingsList.nameEdited.emit(new NameEditedEvent('drawing-id', 'new name', 'old name'));
-
-      await testfixture.whenStable();
-
-      expect(editDrawingNameSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'old name');
-    });
-  });
->>>>>>> HON-546
 });

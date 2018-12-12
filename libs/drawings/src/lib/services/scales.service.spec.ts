@@ -4,14 +4,6 @@ import { ScalesService } from './scales.service';
 import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
-<<<<<<< HEAD
-// describe('ScalesService', () => {
-//   beforeEach(() => {
-//     TestBed.configureTestingModule({
-//       providers: [ScalesService]
-//     });
-//   });
-=======
 describe('ScalesService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -20,9 +12,8 @@ describe('ScalesService', () => {
         {provide: DrawingsConfig, useValue: {}}]
     });
   });
->>>>>>> HON-546
 
-//   it('should be created', inject([ScalesService], (service: ScalesService) => {
-//     expect(service).toBeTruthy();
-//   }));
-// });
+  it('should be created', inject([ScalesService], (service: ScalesService) => {
+    expect(service).toBeTruthy();
+  }));
+});

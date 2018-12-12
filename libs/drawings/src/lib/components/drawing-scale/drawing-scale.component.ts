@@ -62,27 +62,6 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
     );
 
     this.unitOfMeasure = [
-<<<<<<< HEAD
-      // {
-      //   id : '5786b056abcf3357ba547080',
-      //   name : 'Inches',
-      //   abbreviation : 'In',
-      //   isMetric : false
-      // },
-      // {
-      //   id : '5786b056abcf3357ba547076',
-      //   name : 'Millimeters',
-      //   abbreviation : 'mm',
-      //   isMetric : true
-      // },
-      // {
-      //   id : '5786b03dabcf3357ba547075',
-      //   name : 'Centimeters',
-      //   abbreviation : 'cm',
-      //   isMetric : true
-      // },
-=======
->>>>>>> HON-546
       {
         id : '57868145abcf3357ba547073',
         name : 'Feet',

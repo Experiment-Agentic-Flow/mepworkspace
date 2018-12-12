@@ -1,9 +1,5 @@
 import { drawingsQuery } from './drawings.selectors';
 import { Drawing } from '../models/drawing-model';
-<<<<<<< HEAD
-=======
-
->>>>>>> HON-546
 
 describe('Drawings Selectors', () => {
   const ERROR_MSG = 'No Error Available';
