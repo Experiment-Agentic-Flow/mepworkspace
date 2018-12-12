@@ -22,7 +22,7 @@ export class DrawingComponent implements OnInit {
   get drawings$(): Observable<Drawing[]> {
     console.log("get drawings accessed");
     return combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(map(combined => {
-      return combined.reduce((flattened, arr) => [...flattened, ...arr])
+      return combined.reduce((flatten, arr) => [...flatten, ...arr])
     }));
   }
 
