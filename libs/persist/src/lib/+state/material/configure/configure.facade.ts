@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureState, Configure } from './configure.reducer';
 import { configureQuery } from './configure.selectors';
-import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure, LoadConfigureFlat, SystemMaterialSelected, LoadSystemMaterialParts, TakeoffItemSelected } from './configure.actions';
+import { LoadConfigure, CreateConfigure, ConfigureDelete, EditConfigure, LoadConfigureFlat, SystemMaterialSelected, LoadSystemMaterialParts, TakeoffItemSelected, ResetSelectedMaterial } from './configure.actions';
  
 @Injectable({
   providedIn: 'root'
@@ -55,4 +55,10 @@ export class ConfigureFacade {
   selectTakeoffItem(id: string) {  // id is the FittingEntryId
     this.store.dispatch(new TakeoffItemSelected(id));
   }
+
+  resetSelectedMaterial() {
+    this.store.dispatch(new ResetSelectedMaterial());
+  }
+
+
 }

@@ -148,6 +148,15 @@ export function configureReducer(
       };
       break;
     }
+    case ConfigureActionTypes.ResetSelectedMaterial: {
+      state = {
+        ...state, 
+        selectedItemSizes: [],
+        systemMaterialPartsList: [],
+        loadedSystemMaterialParts: false,
+        selectedMaterialJointId: null
+      }
+    }
   }
   return state;
 }
