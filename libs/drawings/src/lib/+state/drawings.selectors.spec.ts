@@ -13,7 +13,7 @@ describe('Drawings Selectors', () => {
     });
     storeState = {
       drawings: {
-        list: [
+        drawingsList: [
           createDrawings('DRAWING-AAA'),
           createDrawings('DRAWING-BBB'),
           createDrawings('DRAWING-CCC')
