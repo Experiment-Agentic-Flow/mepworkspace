@@ -13,7 +13,6 @@ import { Drawing } from '../../models/drawing-model';
 })
 export class DrawingListComponent {
   store: ArrayStore;
-  drawingConvertingModels: DrawingListModel[];
   drawingListModels: DrawingListModel[];
   drawingsDataSource: DataSource;
   currentlyPreviewingDrawing: DrawingListModel;
@@ -41,7 +40,6 @@ export class DrawingListComponent {
       ]
     });
   }
-
 
   public previewDrawing(drawingModel: DrawingListModel)
   {
