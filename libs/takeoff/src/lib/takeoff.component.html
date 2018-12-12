@@ -9,7 +9,7 @@
               </mep-drawing-select>
             </div>
             <div class="col pb-2">
-              <button *ngIf="activeDrawing?.scale && !editActiveScale" class="btn btn-link btn-link-white" (click)="editActiveScale = true;">Edit scale</button>
+              <button *ngIf="activeDrawing?.scale && !editActiveScale" class="btn btn-link btn-link-white" (click)="editActiveScale = true;">Scale {{activeDrawing?.scale?.name}}</button>
               <button *ngIf="activeDrawing?.scale && editActiveScale" class="btn btn-link btn-link-white" (click)="editActiveScale = false;">Cancel</button>
             </div>
           </div>
