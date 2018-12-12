@@ -19,12 +19,11 @@ export class DrawingListComponent {
   currentlyPreviewingDrawing: DrawingListModel;
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
-  
   hasImageLoaded = false;
 
   @Input()
   set drawings(drawings: Drawing[]) {
-    //this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
+    this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
 
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
@@ -64,13 +63,16 @@ export class DrawingListComponent {
 
   isEditing(drawing: DrawingListModel) {
     return drawing === this.currentlyEditingDrawing;
+    //return this.currentlyEditingDrawing && (drawing.id === this.currentlyEditingDrawing.id);
   }
 
   beginEdit(drawing: DrawingListModel) {
-    console.log("begin edit");
-    if(!!this.currentlyEditingDrawing) { this.cancelEdit(this.currentlyEditingDrawing); }
+    if(!!this.currentlyEditingDrawing) { 
+      this.cancelEdit(this.currentlyEditingDrawing);
+    }
 
     this.currentlyEditingDrawing = drawing;
+    console.log("original name", drawing.name);
     this.originalDrawingName = drawing.name;
   }
 
