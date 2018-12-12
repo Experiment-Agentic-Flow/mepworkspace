@@ -21,17 +21,14 @@ export class DrawingComponent implements OnInit {
 
   private _drawings$: Observable<Drawing[]>;
   get drawings$(): Observable<Drawing[]> {
-    return this.drawingsFacade.allDrawings$;
+    return this._drawings$;
+    // return this.drawingsFacade.allDrawings$;
     //  return combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
     //     map(combined => {
     //       Array.prototype.push(combined[0], combined[1]);
     //       return combined[0];
     //     })
     //   );
-  }
-
-  get convertingDrawings$(): Observable<Drawing[]> {
-    return this.drawingsFacade.convertingDrawings$;
   }
 
   get canSelectSystems$(): Observable<boolean> {
@@ -57,8 +54,7 @@ export class DrawingComponent implements OnInit {
   ngOnInit() {
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
           map(combined => {
-            Array.prototype.push(combined[0], combined[1]);
-            return combined[0];
+            return combined.reduce((flatten, arr) => [...flatten, ...arr])
           })
         );
     this.drawingsFacade.loadAll();
