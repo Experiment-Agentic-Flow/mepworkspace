@@ -21,7 +21,11 @@ import {
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
+<<<<<<< HEAD
 import { ToastService } from '@hcworkspace/toast';
+=======
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+>>>>>>> HON-546
 
 describe('DrawingsEffects', () => {
 
@@ -32,9 +36,15 @@ describe('DrawingsEffects', () => {
   let toastServiceStub: ToastService
 
   beforeEach(() => {
+<<<<<<< HEAD
     
     drawingsServiceStub = <any>{ 
       getDrawingsForEstimate() { },
+=======
+
+    drawingsServiceStub = <any>{
+      getDrawingsForEstimate(id: string) { },
+>>>>>>> HON-546
       convertDrawing() { },
       deleteDrawing(drawingId: string) { },
       updateDrawingName() {}
@@ -51,11 +61,13 @@ describe('DrawingsEffects', () => {
 
     TestBed.configureTestingModule({
       imports: [
+        HttpClientTestingModule,
         NxModule.forRoot(),
         StoreModule.forRoot({}),
         EffectsModule.forRoot([])
       ],
       providers: [
+        {provide: DrawingsConfig, useValue: {}},
         DrawingsEffects,
         DataPersistence,
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
@@ -72,10 +84,19 @@ describe('DrawingsEffects', () => {
 
     it('should return a drawing loaded action with a payload of drawings for the specified id', () => {
       const drawingResponse = ['A', 'B'];
+<<<<<<< HEAD
       spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.callFake(() => of(drawingResponse) );
       
       actions = hot('-a-|', { a: new LoadDrawings() });
       
+=======
+      spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.callFake((estimateId)  => {
+        if(estimateId === 'estimate-id') return of(drawingResponse)
+      });
+
+      actions = hot('-a-|', { a: new LoadDrawings('estimate-id') });
+
+>>>>>>> HON-546
       expect(subject.loadDrawings$).toBeObservable(
         hot('-a-|', { a: new DrawingsLoaded(<any>drawingResponse) })
       );
@@ -83,8 +104,13 @@ describe('DrawingsEffects', () => {
 
     it('should handle errors by returning a drawings load error action', () => {
       spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.returnValue(throwError('error loading drawings'));
+<<<<<<< HEAD
       
       actions = hot('-a-|', { a: new LoadDrawings() });
+=======
+
+      actions = hot('-a-|', { a: new LoadDrawings('A1') });
+>>>>>>> HON-546
 
       expect(subject.loadDrawings$).toBeObservable(
         hot('-a-|', { a: new DrawingsLoadError('error loading drawings') })
@@ -177,14 +203,14 @@ describe('DrawingsEffects', () => {
 
       subject.editDrawingName$.subscribe();
       getTestScheduler().flush();
-      
+
       expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new name');
     });
 
     it('should return a RevertDrawingName action on error', () => {
       spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('#|', 'error'));
       actions = hot('-a-|', { a: new EditDrawingName('drawingId', 'new name', 'old name') });
-      
+
       expect(subject.editDrawingName$).toBeObservable(hot('-a-|', { a: new EditDrawingNameError('drawingId', 'old name') }));
     });
 

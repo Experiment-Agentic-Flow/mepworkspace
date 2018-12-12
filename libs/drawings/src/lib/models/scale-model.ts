@@ -2,13 +2,13 @@ import { UnitOfMeasure } from "./uom-model";
 
 export interface Scale {
   id:string,
-  Name:string,
-  ScreenLength:string,
-  ScreenUoM: UnitOfMeasure,
-  DrawingLength:string,
-  DrawingUoM:UnitOfMeasure,
-  Order: number,
-  ScaleType:SCALE_TYPE
+  name:string,
+  screenLength:string,
+  screenUoM: UnitOfMeasure,
+  drawingLength:string,
+  drawingUoM:UnitOfMeasure,
+  order: number,
+  scaleType:SCALE_TYPE
 }
 
 export enum SCALE_TYPE {

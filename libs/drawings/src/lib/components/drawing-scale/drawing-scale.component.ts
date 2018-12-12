@@ -51,6 +51,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.drawingsFacade.loadAllScales();
+    this.activeScale = this.activeDrawing.scale;
 
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(
       selectedScale => {
@@ -61,6 +62,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
     );
 
     this.unitOfMeasure = [
+<<<<<<< HEAD
       // {
       //   id : '5786b056abcf3357ba547080',
       //   name : 'Inches',
@@ -79,6 +81,8 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
       //   abbreviation : 'cm',
       //   isMetric : true
       // },
+=======
+>>>>>>> HON-546
       {
         id : '57868145abcf3357ba547073',
         name : 'Feet',

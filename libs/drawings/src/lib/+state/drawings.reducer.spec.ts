@@ -2,7 +2,11 @@ import { DrawingsLoaded, DeleteDrawing, EditDrawingName, EditDrawingNameError } 
 import {
   DrawingsState,
   initialState,
+<<<<<<< HEAD
   drawingsReducer,
+=======
+  drawingsReducer
+>>>>>>> HON-546
 } from './drawings.reducer';
 import { Drawing } from '../models/drawing-model';
 
