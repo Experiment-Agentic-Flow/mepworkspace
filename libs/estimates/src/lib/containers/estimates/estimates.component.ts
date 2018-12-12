@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { map } from 'rxjs/operators';
+import { map, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -8,9 +8,27 @@ import { Observable } from 'rxjs';
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.scss']
 })
-export class EstimatesComponent {
+export class EstimatesComponent implements OnDestroy {
+  alive = true;
   
-  estimatesExist$: Observable<boolean> = this.estimatesFacade.allEstimates$.pipe(map(estimates => estimates.length > 0));
+  estimatesExist$: Observable<boolean> = this.estimatesFacade.loaded$.pipe(
+    withLatestFrom(this.estimatesFacade.allEstimates$)).pipe(
+      map(([loaded, estimates]) => {
+        return loaded && estimates.length > 0;
+      })
+    )
 
-  constructor(private estimatesFacade: EstimatesFacade) { }
+  constructor(private estimatesFacade: EstimatesFacade) {
+    //so we don't overwrite
+    this.estimatesFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimatesFacade.allEstimates$))
+    .subscribe(([isLoaded, allEstimates]) => {
+      if (!isLoaded) {
+        this.estimatesFacade.loadAll();
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }
