@@ -83,9 +83,10 @@ describe('DrawingComponent', () => {
   });
 
   describe('template', () => {
-    it('should bind the drawings list drawings property with the collection of drawings', () => {
+    it('should bind the drawings list drawings property with a collection of drawings and currently coverting drawings', () => {
 
-      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of(<any>['A']));
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of(<any>['drawing-id-1']));
+      spyOnProperty(drawingFacadeStub, 'convertingDrawings$').and.returnValue(of(<any>['drawing-id-2']));
 
       const testfixture = TestBed.createComponent(DrawingComponent);
       const listComponentStub = testfixture.debugElement
@@ -94,7 +95,7 @@ describe('DrawingComponent', () => {
 
       testfixture.detectChanges();
 
-      expect(listComponentStub.drawings).toEqual(<any>['A']);
+      expect(listComponentStub.drawings).toEqual(jasmine.arrayContaining(<any[]>['drawing-id-1', 'drawing-id-2']));
     });
 
     it('should bind the upload component httpHeaders property', () => {

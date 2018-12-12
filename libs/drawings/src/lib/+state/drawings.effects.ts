@@ -3,7 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
-import { map, concatMap, skip, catchError, mergeMap } from 'rxjs/operators';
+import { concatMap, skip, catchError, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/toast';
 import {
@@ -20,13 +20,9 @@ import {
   LoadDrawingScales,
   DrawingScalesLoaded,
   DrawingScalesLoadError,
-  LoadUnitsOfMeasurement,
-  UnitsOfMeasurementLoadError,
-  UnitsOfMeasurementLoaded,
   ConvertDrawingSuccess
 } from './drawings.actions';
 import { ScalesService } from '../services/scales.service';
-
 
 @Injectable()
 export class DrawingsEffects {
@@ -50,8 +46,8 @@ export class DrawingsEffects {
         .pipe(mergeMap(estimateId => [new LoadDrawings(estimateId), new ConvertDrawingSuccess(action.drawingId)]))
     },
     onError: (action: ConvertDrawing, error) => {
-      console.error('Error', error);
-      return new ConvertDrawingError(error);
+      this.toastService.error('Failed to process drawing' + action.filename);
+      return new ConvertDrawingError(error, action.drawingId);
     }
   });
 
@@ -94,19 +90,6 @@ export class DrawingsEffects {
       return new DrawingScalesLoadError(error);
     }
   });
-
-
-  // @Effect()
-  // loadUnitsOfMeasurement$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadUnitsOfMeasurement, {
-  //   run: (action: LoadUnitsOfMeasurement, state: DrawingsState) => {
-  //       return this.scalesService.getScalesForTenant()
-  //                                 .map(data => new UnitsOfMeasurementLoaded(data));
-  //   },
-  //   onError: (action: LoadUnitsOfMeasurement, error) => {
-  //     console.error('Error', error);
-  //     return new UnitsOfMeasurementLoadError(error);
-  //   }
-  // });
 
   constructor(
     private dataPersistence: DataPersistence<DrawingsState>,

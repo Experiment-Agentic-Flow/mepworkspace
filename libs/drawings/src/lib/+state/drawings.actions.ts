@@ -48,7 +48,7 @@ export class ConvertDrawingSuccess implements Action {
 
 export class ConvertDrawingError implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawingError;
-  constructor(public error) {}
+  constructor(public error, public drawingId) {}
 }
 
 export class DrawingsLoadError implements Action {
