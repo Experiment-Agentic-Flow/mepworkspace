@@ -7,6 +7,10 @@ export class DrawingListModel {
     this.index = index ? index: 0 ;
   }
 
+    // get showChevron() { 
+    //   console.log("eval show chevron");
+    //   return false; }
+
     get id(): string {
       return this.drawing.id;
     }

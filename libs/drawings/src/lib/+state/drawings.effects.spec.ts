@@ -45,7 +45,7 @@ describe('DrawingsEffects', () => {
         DataPersistence,
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
         { provide: ScalesService, useValue: scalesServiceStub },
-        { provide: ToastService, useValue: toastServiceStub },
+        { provide: ToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions)
       ]
     });
@@ -99,12 +99,24 @@ describe('DrawingsEffects', () => {
       getTestScheduler().flush();
     });
 
-    it('should handle errors', () => {
-      actions = hot('-a-|', { a: new ConvertDrawing('drawingId', 'filename.pdf') });
-      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'There has been an error!'));
+    it('should provide a message to the user when an error occurs', () => {
+      actions = hot('-a-|', { a: new ConvertDrawing('drawing-id', 'filename.pdf') });
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
 
       expect(subject.convertDrawing$).toBeObservable(
-        hot('-a-|', { a: new ConvertDrawingError('There has been an error!') })
+        hot('-a-|', { a: new ConvertDrawingError('error!', 'drawing-id') })
+      );
+      
+      expect(toastSpy).toHaveBeenCalled();
+    });
+
+    it('should emit a ConvertDrawingError when an error occurs', () => {
+      actions = hot('-a-|', { a: new ConvertDrawing('drawing-id', 'filename.pdf') });
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
+
+      expect(subject.convertDrawing$).toBeObservable(
+        hot('-a-|', { a: new ConvertDrawingError('error!', 'drawing-id') })
       );
     });
   });

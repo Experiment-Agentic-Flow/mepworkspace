@@ -22,6 +22,7 @@ export class DrawingListItemComponent {
   constructor(private drawingsFacade: DrawingsFacade) {}
 
   thumbnailSelected() {
+    console.log("preview clicked");
     this.previewDrawing.emit(this.drawing);
   }
 }

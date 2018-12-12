@@ -15,21 +15,21 @@ export class DrawingsFacade {
   selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
   selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
 
-  // TODO Should we be filtering the drawing store in memory? shouldnt all the drawings coming back from the server already be for the estimate?
   allDrawings$ = this.store.select(estimatesQuery.getSelectedEstimates).pipe(
-    distinct((estimate) => estimate.id),
     switchMap(estimate => this.store.select(drawingsQuery.getAllDrawings).pipe(
       map(drawings => {
-        return drawings ? drawings.filter(d => d.jobId === estimate.id) : [];
+         // Local state may contain drawings for a previously selected estimate and won't be replaced until 
+         // drawings for the current estimate are retruned from the server.
+         // Filter to the current estimate so we never see drawings for that previously selected estimate.
+        return drawings.filter(d => d.jobId === estimate.id);
       })
     ))
   );
 
   convertingDrawings$ = this.store.select(estimatesQuery.getSelectedEstimates).pipe(
-    distinct((estimate) => estimate.id),
     switchMap(estimate => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
       map(convertingDrawings => {
-        return convertingDrawings ? convertingDrawings.filter(drawing => drawing.jobId === estimate.id) : [];
+        return convertingDrawings.filter(drawing => drawing.jobId === estimate.id);
       })
     ))
   );

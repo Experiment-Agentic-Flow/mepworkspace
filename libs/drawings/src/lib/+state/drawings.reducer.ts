@@ -29,7 +29,7 @@ export interface DrawingsState {
 
 export const initialState: DrawingsState = {
   list: [],
-  conversions: [] = [],
+  conversions: [],
   scales: [],
   uoms: [],
   loaded: false,
@@ -39,13 +39,6 @@ export const initialState: DrawingsState = {
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
-    case DrawingsActionTypes.ConvertDrawingSuccess: {
-      state = {
-        ...state,
-        conversions: state.conversions.filter((drawing) => drawing.id !== action.drawingId)
-      };
-      break;
-    }
     case DrawingsActionTypes.ConvertDrawing: {
       state = {
         ...state,
@@ -53,6 +46,20 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       const drawingForConversion = <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true };
       state.conversions.push(drawingForConversion);
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawingSuccess: {
+      state = {
+        ...state,
+        conversions: state.conversions.filter((drawing) => drawing.id !== action.drawingId)
+      };
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawingError: {
+      state = {
+        ...state,
+        conversions: state.conversions.filter((drawing) => drawing.id !== action.drawingId)
+      };
       break;
     }
     case DrawingsActionTypes.DrawingsLoaded: {

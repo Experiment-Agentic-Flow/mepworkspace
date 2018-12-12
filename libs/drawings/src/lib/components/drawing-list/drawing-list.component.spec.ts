@@ -6,6 +6,8 @@ import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { DrawingListModel } from './drawing-list.model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
 
 describe('DrawingListComponent', () => {
 
@@ -16,7 +18,7 @@ describe('DrawingListComponent', () => {
     template: ''
   })
   class DxListStubComponent {
-    @Input() dataSource: any;
+    @Input() dataSource: DataSource;
     @Input() allowItemReordering: boolean;
     @Input() allowItemDeleting: boolean;
     @Input() searchEnabled: boolean;
@@ -98,20 +100,7 @@ describe('DrawingListComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should bind the data source to a list of drawing view models when the drawings input property is set', () => {
-    // Arrange
-    const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
-
-    // Act
-    subject.drawings = <any>[{}]
-    fixture.detectChanges();
-
-    // Assert
-    expect(dxListStub.dataSource).toBeDefined();
-    expect(dxListStub.dataSource[0]).toEqual(jasmine.any(DrawingListModel));
-  });
+  
 
   it('should display a popup that shows the full image of a drawing when the drawing thumbnail is clicked ', () => {
 
@@ -172,6 +161,24 @@ describe('DrawingListComponent', () => {
 
     // Assert
     expect(subject.hasImageLoaded).toBeTruthy();
+  });
+
+  describe('drawings input', () => {
+    it('should setup the drawigs data source that is sorted to display converting drawings first', () => {
+      // Arrange
+      const dxListStub = fixture.debugElement
+        .queryAll(By.directive(DxListStubComponent))
+        .map(e => e.injector.get(DxListStubComponent))[0];
+  
+      // Act
+      subject.drawings = <any>[{ id: 'drawing-id', uploadedDate: '2018-01-01'}, { id: 'converting-drawing-id', uploadedDate: ''} ]
+      fixture.detectChanges();
+  
+      // Assert
+      expect(dxListStub.dataSource).toBeDefined();
+      expect(dxListStub.dataSource.loadOptions().sort).toEqual(jasmine.arrayContaining(<any[]>
+        [{  getter: "isConverting", desc: false }]));
+    });
   });
 
   describe('isEditing', () => {
