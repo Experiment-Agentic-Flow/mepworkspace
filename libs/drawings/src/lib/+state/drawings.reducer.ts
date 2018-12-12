@@ -29,13 +29,13 @@ export const initialState: DrawingsState = {
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
+    
     case DrawingsActionTypes.ConvertDrawing: {
+      const updated = [...state.conversions, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
       state = {
         ...state,
-        loaded: true
+        conversions: updated
       };
-      const drawingForConversion = <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true };
-      state.conversions.push(drawingForConversion);
       break;
     }
     case DrawingsActionTypes.ConvertDrawingSuccess: {
