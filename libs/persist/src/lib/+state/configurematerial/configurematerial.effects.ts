@@ -1,10 +1,9 @@
-import { TicksheetService } from '../../../ticksheet/services/ticksheet.service';
-//import { ConfigureView } from './../models/configure.model';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { RestConfigureService } from '../configureservices/rest-configure.service'
 import { ConfigureMaterialState, ConfigureMaterial } from './configurematerial.reducer';
+import { map, switchMap } from 'rxjs/operators';
+import { RestConfigureService } from '../../config/services/rest-configure.service';
  
 import {
   LoadConfigureMaterial,
@@ -26,7 +25,7 @@ import {
   SystemMaterialPartsLoaded,
   SystemMaterialPartsLoadError
 } from './configurematerial.actions';
-import { map, switchMap } from 'rxjs/operators';
+import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi

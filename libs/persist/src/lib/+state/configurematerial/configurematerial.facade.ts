@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureMaterialState, ConfigureMaterial } from './configurematerial.reducer';
 import { configureMaterialQuery } from './configurematerial.selectors';
-import { LoadConfigureMaterial, CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, SystemMaterialSelected, LoadSystemMaterialParts } from './configurematerial.actions';
+import { LoadConfigureMaterial, CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, SystemMaterialSelected, LoadSystemMaterialParts, TakeoffItemSelected, ResetSelectedMaterial } from './configurematerial.actions';
  
 @Injectable({
   providedIn: 'root'
@@ -18,6 +18,7 @@ export class ConfigureMaterialFacade {
   selectedSystemMaterial$ = this.store.select(configureMaterialQuery.getSelectedSystemMaterial);
   allSystemMaterialParts$ = this.store.select(configureMaterialQuery.getAllSystemMaterialParts);
   loadedSystemMaterialParts$ = this.store.select(configureMaterialQuery.getLoadedSystemMaterialParts);
+  allItemSizes$ = this.store.select(configureMaterialQuery.getAllItemSizes);
 
 
   constructor(private store: Store<{ configure: ConfigureMaterialState }>) { }
@@ -49,4 +50,13 @@ export class ConfigureMaterialFacade {
   loadSystemMaterialParts(id: string) {
     this.store.dispatch(new LoadSystemMaterialParts(id));
   }
+
+  selectTakeoffItem(id: string) {  // id is the FittingEntryId
+    this.store.dispatch(new TakeoffItemSelected(id));
+  }
+
+  resetSelectedMaterial() {
+    this.store.dispatch(new ResetSelectedMaterial());
+  }
+
 }

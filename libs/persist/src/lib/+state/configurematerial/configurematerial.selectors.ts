@@ -72,6 +72,16 @@ const getSelectedSystemMaterial = createSelector(
   (state: ConfigureMaterialState) => state.selectedMaterialJointId
 );
 
+const getSelectedTakeoffItem = createSelector(
+  getConfigureMaterialState,
+  (state: ConfigureMaterialState) => state.selectedTakeoffItemId
+);
+
+const getAllItemSizes = createSelector(
+  getConfigureMaterialState,
+  (state: ConfigureMaterialState) => state.selectedItemSizes
+);
+
 export const configureMaterialQuery = {
   getLoaded,
   getLoadedFlat,
@@ -82,5 +92,7 @@ export const configureMaterialQuery = {
   getConfigureMaterialCount,
   getSelectedSystemMaterial,
   getAllSystemMaterialParts,
-  getLoadedSystemMaterialParts
+  getLoadedSystemMaterialParts,
+  getSelectedTakeoffItem,
+  getAllItemSizes
 };

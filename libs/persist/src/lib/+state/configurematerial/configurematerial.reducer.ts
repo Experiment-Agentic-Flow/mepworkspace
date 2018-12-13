@@ -1,6 +1,6 @@
 import { ConfigureMaterialAction, ConfigureMaterialActionTypes } from './configurematerial.actions';
-import { FlatConfigMaterialView } from '../../../ticksheet/models/flatConfigMaterial.model';
-import { TakeoffPartView } from '../../../ticksheet/models/takeoffPart.model';
+import { FlatConfigMaterialView } from '../../ticksheet/models/flatConfigMaterial.model';
+import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 
 /**
  * Interface for the 'Configure' data used in
@@ -140,7 +140,7 @@ export function configureReducer(
       };
       break;
     }
-    case ConfigureActionTypes.TakeoffItemSelected: {
+    case ConfigureMaterialActionTypes.TakeoffItemSelected: {
       const target = state.systemMaterialPartsList.find( x => x.fittingEntryId === action.id);
       state = {
         ...state,
@@ -149,7 +149,7 @@ export function configureReducer(
       };
       break;
     }
-    case ConfigureActionTypes.ResetSelectedMaterial: {
+    case ConfigureMaterialActionTypes.ResetSelectedMaterial: {
       state = {
         ...state, 
         selectedItemSizes: [],

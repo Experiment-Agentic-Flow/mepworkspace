@@ -1,7 +1,7 @@
-import { TakeoffPartView } from '../../../ticksheet/models/takeoffPart.model';
 import { Action } from '@ngrx/store';
 import { ConfigureMaterial } from './configurematerial.reducer';
-import { FlatConfigMaterialView } from '../../../ticksheet/models/flatConfigMaterial.model';
+import { FlatConfigMaterialView } from '../../ticksheet/models/flatConfigMaterial.model';
+import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 
 export enum ConfigureMaterialActionTypes {
   LoadConfigureMaterial = '[ConfigureMaterial] Load Configure Material',
@@ -23,7 +23,9 @@ export enum ConfigureMaterialActionTypes {
   SystemMaterialSelected = '[ConfigureMaterial] SystemMaterialSelected',
   LoadSystemMaterialParts = '[ConfigureMaterial] LoadSystemMaterialParts',
   SystemMaterialPartsLoaded = '[ConfigureMaterial] SystemMaterialPartsLoaded',
-  SystemMaterialPartsLoadError = '[ConfigureMaterial] SystemMaterialPartsLoadError'
+  SystemMaterialPartsLoadError = '[ConfigureMaterial] SystemMaterialPartsLoadError',
+  TakeoffItemSelected = '[ConfigureMaterial] TakeoffItemSelected',
+  ResetSelectedMaterial = '[ConfigureMaterial] ResetSelectedMaterial'
 }
 
 export class LoadConfigureMaterial implements Action {
@@ -126,6 +128,15 @@ export class SystemMaterialPartsLoadError implements Action {
   constructor(public payload: any) {}
 }
 
+export class TakeoffItemSelected implements Action {
+  readonly type = ConfigureMaterialActionTypes.TakeoffItemSelected;
+  constructor(public id: string) {}  // fittingentryid
+}
+
+export class ResetSelectedMaterial implements Action {
+  readonly type = ConfigureMaterialActionTypes.ResetSelectedMaterial;
+}
+
 export type ConfigureMaterialAction =
   | LoadConfigureMaterial 
   | ConfigureMaterialLoaded
@@ -146,6 +157,9 @@ export type ConfigureMaterialAction =
   | SystemMaterialSelected
   | LoadSystemMaterialParts
   | SystemMaterialPartsLoaded
+  | TakeoffItemSelected
+  | ResetSelectedMaterial
+
 
 
 export const fromConfigureActions = {
@@ -167,5 +181,7 @@ export const fromConfigureActions = {
   ConfigureMaterialEditedError,
   SystemMaterialSelected,
   LoadSystemMaterialParts,
-  SystemMaterialPartsLoaded
+  SystemMaterialPartsLoaded,
+  TakeoffItemSelected,
+  ResetSelectedMaterial
 };
