@@ -12,8 +12,6 @@ import { Drawing } from '../../models/drawing-model';
   styleUrls: ['./drawing-list.component.scss'],
 })
 export class DrawingListComponent {
-  store: ArrayStore;
-  drawingListModels: DrawingListModel[];
   drawingsDataSource: DataSource;
   currentlyPreviewingDrawing: DrawingListModel;
   private currentlyEditingDrawing: DrawingListModel;
@@ -26,12 +24,12 @@ export class DrawingListComponent {
 
   @Input()
   set drawings(drawings: Drawing[]) {
-    console.log("setting drawings due to stream emission");
-    this.drawingListModels = drawings.map((drawing, index) => new DrawingListModel(drawing, index));
+    
+    const drawingModels = drawings.map((drawing, index) => new DrawingListModel(drawing, index));
     
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
-        data: this.drawingListModels,
+        data: drawingModels,
       }),
       sort: [
         { getter: "isConverting", desc: false },
@@ -76,7 +74,6 @@ export class DrawingListComponent {
     }
 
     this.currentlyEditingDrawing = drawing;
-    console.log("original name", drawing.name);
     this.originalDrawingName = drawing.name;
   }
 

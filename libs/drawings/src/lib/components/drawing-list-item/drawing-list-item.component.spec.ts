@@ -12,12 +12,10 @@ class DxTextBoxStubComponent {
   @Input() value;
 }
 
-
 describe('DrawingListItemComponent', () => {
   let component: DrawingListItemComponent;
   let fixture: ComponentFixture<DrawingListItemComponent>;
   let drawingsFacadeStub: DrawingsFacade;
-
 
   beforeEach(async(() => {
 
@@ -75,45 +73,22 @@ describe('DrawingListItemComponent', () => {
       const deleteButton = fixture.nativeElement.querySelector("[data-test='drawing-delete-button']");
       component.deleteDrawing.subscribe(drawingId => {
         expect(drawingId).toEqual(component.drawing.id);
-
         fixture.detectChanges();
         deleteButton.dispatchEvent(new Event('click'));
 
       });
     });
-
   });
 
-  
-
   describe("template: drawing placeholder item functionality", () => {
-    it('should disable the item view when the drawing has been marked as read only', () => {
-      component.drawing = <any>{ name: 'drawing-name', index: 1, isReadOnly: true,  };
-      fixture.detectChanges();
-  
-      const drawingItemElement: HTMLElement = fixture.nativeElement.querySelector("[id='drawing_1']");
-  
-      expect(drawingItemElement.classList.contains('item-disabled')).toBe(true);    
-    });
-  
-    it('should NOT disable the item view when the drawing is not marked as read only', () => {
-      component.drawing = <any>{ name: 'drawing-name', index: 1, isReadOnly: false,  };
-      fixture.detectChanges();
-  
-      const drawingItemElement: HTMLElement = fixture.nativeElement.querySelector("[id='drawing_1']");
-      
-      // ! This will still pass if the class is re-named.
-      expect(drawingItemElement.classList.contains('item-disabled')).toBe(false);    
-    });
-
-    it('should display a progress thumbnail when the drawing is marked as converting', () => {
+    
+    it('should display a loading spinner when the drawing is marked as converting', () => {
       component.drawing = <any> { name: 'drawing-name', index: 1, isConverting: true,  };
       fixture.detectChanges();
   
-      const drawingLoadingElement: HTMLElement = fixture.nativeElement.querySelector("[data-test='loading-thumbnail']");
+      const loadingElement: HTMLElement = fixture.nativeElement.querySelector("[data-test='loading-spinner']");
       
-      console.log(drawingLoadingElement);
-      //expect(drawingItemElement.src.contains('disabled')).toBe(false);
+      expect(loadingElement).not.toBeNull();
     });
   });
 

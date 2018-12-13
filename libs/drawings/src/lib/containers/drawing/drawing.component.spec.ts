@@ -69,6 +69,25 @@ describe('DrawingComponent', () => {
     expect(subject).toBeTruthy();
   });
 
+  describe('drawings$', () => {
+    it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([{ id: 'drawing-id-1', isConverting: false}]));
+      spyOnProperty(drawingFacadeStub, 'convertingDrawings$').and.returnValue(of([{ id: 'drawing-id-2', isConverting: true}]));
+
+      subject.drawings$.subscribe((drawings) => {
+        expect(drawings[0].id).toEqual('drawing-id-1');
+        expect(drawings[1].id).toEqual('drawing-id-2');
+      });
+    })
+
+    it('should always provide the same drawings observable', () => {
+      const drawingsA = subject.drawings$;
+      const drawingsB = subject.drawings$;
+
+      expect(drawingsA === drawingsB).toBeTruthy();
+    });
+  });
+
   describe('onInit', () => {
     it('should request drawings to be loaded when initialised.', () => {
        // Need to setup the spy and then construct the component locally otherwise we would miss the call.

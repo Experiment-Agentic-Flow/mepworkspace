@@ -109,8 +109,6 @@ describe('DrawingListComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-
-
   it('should display a popup that shows the full image of a drawing when the drawing thumbnail is clicked ', () => {
 
     // Arrange
@@ -172,7 +170,7 @@ describe('DrawingListComponent', () => {
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
-  describe('drawings input', () => {
+  describe('drawings input property', () => {
     it('should setup the drawigs data source that is sorted to display converting drawings first', () => {
       // Arrange
       const dxListStub = fixture.debugElement
