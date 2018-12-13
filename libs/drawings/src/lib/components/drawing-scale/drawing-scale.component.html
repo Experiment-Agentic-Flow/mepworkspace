@@ -27,23 +27,7 @@
           valueExpr="id"
           placeholder="Select Scale"
           [value]="activeDrawing?.scale?.id"
-          fieldTemplate="field"
-          (onValueChanged)="onScaleChanged($event)"
-        >
-          <div *dxTemplate="let data of 'field'">
-            <div class="custom-item">
-              <dx-text-box
-                class="product-name-active"
-                [value]="data?.name"
-                [readOnly]="true"
-              ></dx-text-box>
-            </div>
-          </div>
-          <div *dxTemplate="let data of 'item'">
-            <div class="custom-item">
-              <div class="product-name">{{ data?.name }}</div>
-            </div>
-          </div>
+          (onValueChanged)="onScaleChanged($event)">
         </dx-select-box>
       </div>
       <div class="col-4">
@@ -55,10 +39,10 @@
 
     <!-- custom scale entry -->
     <div *ngIf="customScale" class="row align-items-start">
-      <div class="col-4">
+      <div class="col-3">
         Dimension <input type="number" class="form-control" [(ngModel)]="knownLength.value" (ngModelChange)="calibrationValuesChanged()" />
       </div>
-      <div class="col-4">
+      <div class="col-6">
         Unit of Measurement
         <dx-select-box
           [dataSource]="unitOfMeasure"
@@ -68,7 +52,8 @@
           (onSelectionChanged)="onUomChanged($event)">
         </dx-select-box>
       </div>
-      <div class="col-4">
+      <div class="col-3">
+        <br />
           <button
           class="btn btn-primary btn-block"
           (click)="calibrateScale()">
