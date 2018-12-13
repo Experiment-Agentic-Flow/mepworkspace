@@ -1,4 +1,5 @@
 import { DrawingListModel } from "./drawing-list.model";
+import { shouldCallLifecycleInitHook } from "@angular/core/src/view";
 
 describe('DrawingListModel', () => {
 
@@ -94,6 +95,22 @@ describe('DrawingListModel', () => {
         const drawing = { };
         const subject = new DrawingListModel(<any>drawing,1);
         expect(subject.index).toEqual(1);
+    });
+
+    it('should provide the drawing converting status', () => {
+        const drawing = { isConverting: true }
+        const subject = new DrawingListModel(<any>drawing);
+
+        expect(subject.isConverting).toBe(true);
+    });
+
+    describe('Property: disabled', () => {
+        it('should be flagged as disabled when the drawing is converting', () => {
+            const drawing = { isConverting: true }
+            const subject = new DrawingListModel(<any>drawing);
+
+            expect(subject.disabled).toBe(true);
+        });
     });
 });
 

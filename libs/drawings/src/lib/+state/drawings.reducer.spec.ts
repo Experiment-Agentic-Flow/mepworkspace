@@ -5,7 +5,6 @@ import {
   drawingsReducer,
 } from './drawings.reducer';
 import { Drawing } from '../models/drawing-model';
-import { isJsObject } from '@angular/core/src/change_detection/change_detection_util';
 
 describe('Drawings Reducer', () => {
   let createDrawings;
@@ -21,6 +20,7 @@ describe('Drawings Reducer', () => {
     it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', ()=> {
       const state = { conversions: [] }
       const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id'));
+      
       expect(result.conversions).toEqual(jasmine.arrayContaining(<Drawing[]>[
         { id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: true }
       ]));
@@ -35,8 +35,7 @@ describe('Drawings Reducer', () => {
       expect(result.conversions).toEqual([]);
     });
 
-
-    it('LoadDrawings - should return set the list of known drawings', () => {
+    it('LoadDrawings - should replace the list of known drawings', () => {
       const drawings = [
         createDrawings('drawing-1'),
         createDrawings('drawing-2')
