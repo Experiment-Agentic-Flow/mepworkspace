@@ -4,6 +4,7 @@ import { verifyUploadTime } from '../utils/upload-helper.util';
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
+import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 
 describe('Upload multi page file tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -55,8 +56,7 @@ describe('Upload multi page file tests', () => {
     })
 
     it('ensure that uploaded files are saved in estimate', ()=> {
-   
-        estimatesPage.enterEstimateNameInSearchBox('Upload Multi Page File');
+        navigateToEstimatesPage(); 
         estimatesPage.clickOnEstimate('Upload Multi Page File');
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
         drawingsPage.getAllDrawingNames().then((drawingNames : string[])=>{
