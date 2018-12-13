@@ -20,9 +20,8 @@
           </div>
           <div class="row">
             <div class="col" style="text-align: center">
-              <dx-button text="Create your first estimate" type="default" (onClick)="popupVisible = true" [elementAttr]="{ id: 'btnCreateEstimate' }"></dx-button>
-
-              <dx-button [elementAttr]="{ id: 'btnViewEstimates' }" text="View Existing Estimates" (onClick)=viewEstimates() ></dx-button>
+              <dx-button text="Create your first estimate" type="default" (onClick)="popupVisible = true" id="btnCreateEstimate"></dx-button>
+              <dx-button text="View Existing Estimates" (onClick)=viewEstimates() id="btnViewEstimates" ></dx-button>
             </div>
           </div>
         </div>
