@@ -18,7 +18,7 @@ describe('Search drawings tests', ()=>{
 
     it('ensure that real time filter is applied', ()=> {
         drawingsPage.enterTextInSearchBox('E3');
-        drawingsPage.getDisplayedDrawingsCount().then((numberOfDrawingsDisplayed)=>{
+        drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(4);
         });        
         expect(drawingsPage.IsDrawingRowDisplayed(0)).toBe(true);
@@ -29,7 +29,7 @@ describe('Search drawings tests', ()=>{
 
     it('ensure that correct drawings are displayed in the list', ()=> {
         drawingsPage.enterTextInSearchBox('E3.0', true);
-        drawingsPage.getDisplayedDrawingsCount().then((numberOfDrawingsDisplayed)=>{
+        drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(3);
         });       
         expect(drawingsPage.IsDrawingRowDisplayed(0)).toBe(true);
