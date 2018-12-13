@@ -39,7 +39,7 @@ import { StoreModule } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { of } from 'rxjs';
-import { DrawingScaleComponent } from '@hcworkspace/drawings';
+import { DrawingScaleComponent, DrawingsFacade } from '@hcworkspace/drawings';
 import { DrawingSelectComponent} from '@hcworkspace/drawings';
 
 
@@ -51,6 +51,7 @@ describe('TakeoffComponent', () => {
   let mockDrawings;
   let toolsService: ToolsService;
   let takeoffFacadeStub: TakeoffFacade;
+  let drawingFacadeStub: DrawingsFacade;
 
   takeoffFacadeStub = <any> {
     loaded$: of([]),
@@ -58,6 +59,13 @@ describe('TakeoffComponent', () => {
     loadAll() {},
     deleteAllTakeoffByIds(id: any, ids: any) {},
     saveTakeoff(id: any, model: TakeoffDataModel) {}
+  }
+
+  drawingFacadeStub = <any> {
+    loaded$: of([]),
+    allDrawingScales$: of([]),
+    selectedScale$: of({}),
+    loadAllScales() {}
   }
 
   MEPCanvasStub = {
@@ -177,7 +185,8 @@ describe('TakeoffComponent', () => {
       providers: [
         { provide: MEPCanvas, useValue: MEPCanvasStub },
         { provide: PersistConfigService, useValue: {}},
-        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub}
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub}
       ]
     }).compileComponents();
   }));
