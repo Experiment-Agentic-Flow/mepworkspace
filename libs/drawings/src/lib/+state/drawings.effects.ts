@@ -19,9 +19,6 @@ import {
   EditDrawingNameError,
   ConvertDrawingSuccess
 } from './drawings.actions';
-import { DrawingsConfig } from '../config/drawings.config';
-import { Store } from '@ngrx/store';
-import { ScalesService } from '../services/scales.service';
 
 @Injectable()
 export class DrawingsEffects {

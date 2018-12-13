@@ -4,7 +4,7 @@ import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 
 export interface DrawingsState {
-  conversions: Drawing[];
+  convertingList: Drawing[];
   drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
   scales: Scale[];
   uoms: UnitOfMeasure[];
@@ -18,7 +18,7 @@ export interface DrawingsState {
 }
 
 export const initialState: DrawingsState = {
-  conversions: [],
+  convertingList: [],
   drawingsList: [],
   loaded: false,
   scales: [],
@@ -31,24 +31,24 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
   switch (action.type) {
     
     case DrawingsActionTypes.ConvertDrawing: {
-      const updated = [...state.conversions, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
+      const updated = [...state.convertingList, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
       state = {
         ...state,
-        conversions: updated
+        convertingList: updated
       };
       break;
     }
     case DrawingsActionTypes.ConvertDrawingSuccess: {
       state = {
         ...state,
-        conversions: state.conversions.filter((drawing) => drawing.id !== action.drawingId)
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
       };
       break;
     }
     case DrawingsActionTypes.ConvertDrawingError: {
       state = {
         ...state,
-        conversions: state.conversions.filter((drawing) => drawing.id !== action.drawingId)
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
       };
       break;
     }

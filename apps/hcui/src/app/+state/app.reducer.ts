@@ -56,4 +56,4 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 }
 
 // export const metaReducers: MetaReducer<AppState>[] = [localStorageSyncReducer];
-export const metaReducers: Array<MetaReducer<any, any>> = [];
+export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer];
