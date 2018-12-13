@@ -7,29 +7,29 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/nx';
 
-import { ConfigureEffects } from './configure.effects';
-import { ConfigureFacade } from './configure.facade';
+import { ConfigureEffects } from './configurematerial.effects';
+import { ConfigureMaterialFacade } from './configurematerial.facade';
 
-import { configureQuery } from './configure.selectors';
-import { LoadConfigure, ConfigureLoaded } from './configure.actions';
+import { configureMaterialQuery } from './configurematerial.selectors';
+import { LoadConfigureMaterial, ConfigureMaterialLoaded } from './configurematerial.actions';
 import {
-  ConfigureState,
-  Configure,
-  configureInitialState,
+  ConfigureMaterialState,
+  ConfigureMaterial,
+  configureMaterialInitialState,
   configureReducer
-} from './configure.reducer';
+} from './configurematerial.reducer';
 
 interface TestSchema {
-  configure: ConfigureState;
+  configure: ConfigureMaterialState;
 }
 
-describe('ConfigureFacade', () => {
-  let facade: ConfigureFacade;
+describe('ConfigureMaterialFacade', () => {
+  let facade: ConfigureMaterialFacade;
   let store: Store<TestSchema>;
   let createConfigure;
 
   beforeEach(() => {
-    createConfigure = (id: string, systemName = ''): Configure => ({
+    createConfigure = (id: string, systemName = ''): ConfigureMaterial => ({
       id: '123',
       systemName: 'cookies',
       systemColor: 'black',
@@ -37,6 +37,7 @@ describe('ConfigureFacade', () => {
       createdDate: null,
       modifiedDate: null,
       estimateid: '123',
+      context: 'SEED',
       update: false
     });
   });
@@ -45,10 +46,10 @@ describe('ConfigureFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('configure', configureReducer, { initialState: configureInitialState }),
+          StoreModule.forFeature('configurematerial', configureReducer, { initialState: configureMaterialInitialState }),
           EffectsModule.forFeature([ConfigureEffects])
         ],
-        providers: [ConfigureFacade]
+        providers: [ConfigureMaterialFacade]
       })
       class CustomFeatureModule {}
 
@@ -64,7 +65,7 @@ describe('ConfigureFacade', () => {
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
-      facade = TestBed.get(ConfigureFacade);
+      facade = TestBed.get(ConfigureMaterialFacade);
     });
 
     /**
@@ -72,7 +73,7 @@ describe('ConfigureFacade', () => {
      */
     it('loadAll() should return empty list with loaded == true', async done => {
       try {
-        let list = await readFirst(facade.allConfigure$);
+        let list = await readFirst(facade.allConfigureMaterial$);
         let isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
@@ -80,7 +81,7 @@ describe('ConfigureFacade', () => {
 
         facade.loadAll('123');
 
-        list = await readFirst(facade.allConfigure$);
+        list = await readFirst(facade.allConfigureMaterial$);
         isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
@@ -97,17 +98,17 @@ describe('ConfigureFacade', () => {
      */
     it('allConfigure$ should return the loaded list; and loaded flag == true', async done => {
       try {
-        let list = await readFirst(facade.allConfigure$);
+        let list = await readFirst(facade.allConfigureMaterial$);
         let isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
         store.dispatch(
-          new ConfigureLoaded([createConfigure('AAA'), createConfigure('BBB')])
+          new ConfigureMaterialLoaded([createConfigure('AAA'), createConfigure('BBB')])
         );
 
-        list = await readFirst(facade.allConfigure$);
+        list = await readFirst(facade.allConfigureMaterial$);
         isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(2);

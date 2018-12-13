@@ -1,17 +1,17 @@
-import { ConfigureLoaded } from './configure.actions';
+import { ConfigureMaterialLoaded } from './configurematerial.actions';
 import {
-  ConfigureState,
-  Configure,
-  configureInitialState,
+  ConfigureMaterialState,
+  ConfigureMaterial,
+  configureMaterialInitialState,
   configureReducer
-} from './configure.reducer';
+} from './configurematerial.reducer';
 
 describe('Configure Reducer', () => {
   const getConfigureId = it => it['id'];
   let createConfigure;
 
   beforeEach(() => {
-    createConfigure = (id: string, systemName = ''): Configure => ({
+    createConfigure = (id: string, systemName = ''): ConfigureMaterial => ({
       id,
       systemColor: '',
       materialJointList: null,
@@ -29,12 +29,12 @@ describe('Configure Reducer', () => {
         createConfigure('PRODUCT-AAA'),
         createConfigure('PRODUCT-zzz')
       ];
-      const action = new ConfigureLoaded(configures);
-      const result: ConfigureState = configureReducer(configureInitialState, action);
-      const selId: string = getConfigureId(result.configurelist[1]);
+      const action = new ConfigureMaterialLoaded(configures);
+      const result: ConfigureMaterialState = configureReducer(configureMaterialInitialState, action);
+      const selId: string = getConfigureId(result.configuremateriallist[1]);
 
       expect(result.loaded).toBe(true);
-      expect(result.configurelist.length).toBe(2);
+      expect(result.configuremateriallist.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
   });
@@ -42,9 +42,9 @@ describe('Configure Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = configureReducer(configureInitialState, action);
+      const result = configureReducer(configureMaterialInitialState, action);
 
-      expect(result).toBe(configureInitialState);
+      expect(result).toBe(configureMaterialInitialState);
     });
   });
 });

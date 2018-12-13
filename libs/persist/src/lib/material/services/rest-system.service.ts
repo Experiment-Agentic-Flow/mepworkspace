@@ -9,7 +9,7 @@ import { Joint } from '../models/joint.model';
 import { SystemMaterialView } from '../models/systemmaterial.model';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { ConfigureItemView } from '../../material/models/configureitem.model'
-import { ConfigureItemTenantView } from '../models/configureitemtenant.model';
+//import { ConfigureItemTenantView } from '../models/configureitemtenant.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
 @Injectable({
   providedIn: 'root'
@@ -60,30 +60,30 @@ export class RestSystemService {
   }
 
 
-  addConfigureItemEstimate(configureItemView: ConfigureItemView): Observable<ConfigureItemView> {
-    return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/saveconfigureitemestimate', configureItemView).pipe(
+  addConfigureItem(configureItemView: ConfigureItemView): Observable<ConfigureItemView> {
+    return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/saveconfigureitem', configureItemView).pipe(
       catchError(this.handleError('addConfigureItem', configureItemView)
      ));  
   }
 
-  addConfigureItemTenant(configureItemTenantView: ConfigureItemTenantView): Observable<ConfigureItemTenantView> {
-    return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/saveconfigureitemtenant', configureItemTenantView).pipe(
-      catchError(this.handleError('addConfigureItemTenant', configureItemTenantView)
-     ));  
-  }
+  // addConfigureItemTenant(configureItemTenantView: ConfigureItemTenantView): Observable<ConfigureItemTenantView> {
+  //   return this.httpClient.post<ConfigureItemTenantView>(this.config.estimateURI + '/configureitem/saveconfigureitemtenant', configureItemTenantView).pipe(
+  //     catchError(this.handleError('addConfigureItemTenant', configureItemTenantView)
+  //    ));  
+  // }
 
 
-  getConfigureItemsEstimate(): Observable<ConfigureItemView[]> {
-    return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemsestimate').pipe(
+  getConfigureItems(): Observable<ConfigureItemView[]> {
+    return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitems').pipe(
       catchError(this.handleError('getConfigureItems', null)
       ));
   }
 
-  getConfigureItemsTenant(): Observable<ConfigureItemTenantView[]> {
-    return this.httpClient.get<ConfigureItemTenantView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemstenant').pipe(
-      catchError(this.handleError('getConfigureItemsTenant', null)
-      ));
-  }
+  // getConfigureItemsTenant(): Observable<ConfigureItemTenantView[]> {
+  //   return this.httpClient.get<ConfigureItemTenantView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemstenant').pipe(
+  //     catchError(this.handleError('getConfigureItemsTenant', null)
+  //     ));
+  // }
 
    /**
 * Handle Http operation that failed.

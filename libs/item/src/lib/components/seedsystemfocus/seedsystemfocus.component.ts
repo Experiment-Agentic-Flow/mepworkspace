@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { Material, Joint, ConfigureItemTenantView, SystemMaterialView, RestSystemService, FittingView } from '@hcworkspace/persist';
+import { Material, Joint, ConfigureItemView, SystemMaterialView, RestSystemService, FittingView } from '@hcworkspace/persist';
 
 import { SystemCategory } from '../../models/systemcategory.model';
 @Component({
@@ -12,7 +12,7 @@ export class SeedsystemfocusComponent implements OnInit {
   @Input() joint: Joint[];
   @Input() systems: SystemMaterialView[];
   @Input() selectedSystemMaterial: SystemMaterialView;
-  @Input() selectedConfigureItem: ConfigureItemTenantView;
+  @Input() selectedConfigureItem: ConfigureItemView;
   @Input() onBeforeSavingSystemFocused: (systemName: string, id: string) => boolean;
   @Output() saveSystemMaterial: EventEmitter<SystemCategory> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<string> = new EventEmitter();
@@ -32,13 +32,13 @@ export class SeedsystemfocusComponent implements OnInit {
     this.selectedSystemMaterial.sort = systemLength;
     this.selectedSystemMaterial.systemId = systemLength;
 
-    const configureItemTenant = this.selectedConfigureItem;
-    configureItemTenant.systemMaterialId = this.selectedSystemMaterial.id;
-    configureItemTenant.systemMaterialId = this.selectedConfigureItem.systemMaterialId;
+    const configureItem = this.selectedConfigureItem;
+    configureItem.systemMaterialId = this.selectedSystemMaterial.id;
+    configureItem.systemMaterialId = this.selectedConfigureItem.systemMaterialId;
 
     const sysCat: SystemCategory = { systemmaterialview: null, configureitemview: null };
     sysCat.systemmaterialview = this.selectedSystemMaterial;
-    sysCat.configureitemview = configureItemTenant;
+    sysCat.configureitemview = configureItem;
     this.saveSystemMaterial.emit(sysCat);
   }
 
@@ -76,10 +76,12 @@ export class SeedsystemfocusComponent implements OnInit {
     if (this.selectedConfigureItem === undefined) {
       const fitting: FittingView[] = [{ id: null, fittingName: null, parts: null }];
 
-      const dummyConfigureItem = new Array<ConfigureItemTenantView>({
+      const dummyConfigureItem = new Array<ConfigureItemView>({
         id: null,
+        estimateid: null,
         systemMaterialId: null,
-        fittingView: fitting,//our tabs with items in them
+        fittingView: fitting,//our tabs with items in them,
+        context: null,
         createdDate: null,
         modifiedDate: null
       });

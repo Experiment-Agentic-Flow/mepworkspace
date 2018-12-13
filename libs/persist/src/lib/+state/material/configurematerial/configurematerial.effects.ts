@@ -1,0 +1,157 @@
+import { TicksheetService } from '../../../ticksheet/services/ticksheet.service';
+//import { ConfigureView } from './../models/configure.model';
+import { Injectable } from '@angular/core';
+import { Effect, Actions } from '@ngrx/effects';
+import { DataPersistence } from '@nrwl/nx';
+import { RestConfigureService } from '../configureservices/rest-configure.service'
+import { ConfigureMaterialState, ConfigureMaterial } from './configurematerial.reducer';
+ 
+import {
+  LoadConfigureMaterial,
+  ConfigureMaterialLoaded,
+  ConfigureMaterialLoadError,
+  ConfigureMaterialActionTypes,
+  CreateConfigureMaterial,
+  ConfigureMaterialCreated,
+  ConfigureMaterialCreateError,
+  ConfigureMaterialDelete,
+  ConfigureMaterialDeleted,
+  ConfigureMaterialDeleteError,
+  ConfigureMaterialEdited,
+  EditConfigureMaterial,
+  EditConfigureMaterialError,
+  LoadConfigureMaterialFlat,
+  ConfigureMaterialLoadedFlat,
+  LoadSystemMaterialParts,
+  SystemMaterialPartsLoaded,
+  SystemMaterialPartsLoadError
+} from './configurematerial.actions';
+import { map, switchMap } from 'rxjs/operators';
+
+
+//TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
+//and mongo where the ConfigureView does not have the update bool attribute on it
+@Injectable()
+export class ConfigureEffects {
+  configureList = new Array<ConfigureMaterial>();
+  @Effect()
+  loadConfigure$ = this.dataPersistence.fetch(
+    ConfigureMaterialActionTypes.LoadConfigureMaterial,
+    {
+      run: (action: LoadConfigureMaterial, state: ConfigureMaterialState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.restConfigureServicve.getConfigureMaterials(action.estimateId).pipe(map (data => {
+          return new ConfigureMaterialLoaded(data.filter(x=>x.context === action.context));
+        }));
+      },
+
+      onError: (action: LoadConfigureMaterial, error) => {
+        console.error('Error', error);
+        return new ConfigureMaterialLoadError(error);
+      }
+    }
+  );
+  @Effect()
+  loadConfigureFlat$ = this.dataPersistence.fetch(
+    ConfigureMaterialActionTypes.LoadConfigureMaterialFlat,
+    {
+      run: (action: LoadConfigureMaterialFlat, state: ConfigureMaterialState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.tickSheetService.getConfiguredSystems(action.estimateId).pipe(map (data => {
+          return new ConfigureMaterialLoadedFlat(data);
+        }));
+      },
+
+      onError: (action: LoadConfigureMaterialFlat, error) => {
+        console.error('Error', error);
+        return new ConfigureMaterialLoadError(error);
+      }
+    }
+  );
+
+  @Effect()
+  loadSystemMaterialParts$ = this.dataPersistence.fetch(
+    ConfigureMaterialActionTypes.LoadSystemMaterialParts, 
+    {
+      run: (action: LoadSystemMaterialParts, state: ConfigureMaterialState) => {
+        return this.tickSheetService.getSystemMaterialParts(action.id).pipe(map (data => {
+          return new SystemMaterialPartsLoaded(data);
+        }));
+      },
+      onError: (action: LoadSystemMaterialParts, error) => {
+        console.error('Error', error);
+        return new SystemMaterialPartsLoadError(error);
+      }
+    }
+  )
+
+  @Effect()
+  createConfigure$ = this.dataPersistence.pessimisticUpdate(ConfigureMaterialActionTypes.CreateConfigureMaterial,  
+    {
+      run: (action: CreateConfigureMaterial, state: ConfigureMaterialState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.restConfigureServicve.addConfigureMaterial(action.payload).pipe( 
+          switchMap(data => 
+            [
+              new ConfigureMaterialCreated(data),
+              //devnote: ticksheet needs the newly created system
+              new LoadConfigureMaterialFlat(action.payload.estimateid)
+          ]));
+      },
+
+      onError: (action: CreateConfigureMaterial, error) => {
+        console.error('Error', error);
+        return new ConfigureMaterialCreateError(error);
+      }
+    }
+  );
+
+  @Effect()
+  editConfigure$ = this.dataPersistence.pessimisticUpdate(ConfigureMaterialActionTypes.EditConfigureMaterial, {
+    run: (action: EditConfigureMaterial, state: ConfigureMaterialState) => {
+      // Your custom REST 'load' logic goes here. For now just return an empty list...
+      // devote: addConfigure handles save and update
+      return this.restConfigureServicve.addConfigureMaterial(action.payload).pipe( 
+        map(data => 
+          {
+            return new ConfigureMaterialEdited();
+          }
+          
+          
+      ));
+    },
+    onError: (action: EditConfigureMaterial, error) => {
+      console.error('Error', error);
+      return new EditConfigureMaterialError(error);
+    }
+  });
+
+  @Effect()
+  deleteEstimate$ = this.dataPersistence.fetch(
+    ConfigureMaterialActionTypes.ConfigureMaterialDelete,
+    {
+      run: (action: ConfigureMaterialDelete, state: ConfigureMaterialState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.restConfigureServicve.deleteConfigureMaterial(action.configureId).pipe(
+          map( data => {
+            return new ConfigureMaterialDeleted();
+          }
+          ))
+      },
+      onError: (action: ConfigureMaterialDelete, error) => {
+        console.error('Error', error);
+        return new ConfigureMaterialDeleteError(error);
+      }
+    }
+  );
+  constructor(
+    private actions$: Actions,
+    private dataPersistence: DataPersistence<ConfigureMaterialState>,
+    private restConfigureServicve: RestConfigureService,
+    private tickSheetService: TicksheetService
+  ) {
+     
+
+
+  }
+}

@@ -1,5 +1,5 @@
 import { Store, StoreModule } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate, ConfigureFacade } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate, ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { NewestimateComponent } from './../newestimate/newestimate.component';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -17,7 +17,7 @@ describe('ViewComponent', () => {
   let fixture: ComponentFixture<ViewComponent>;
   
   let estimateFacadeStub: EstimatesFacade;
-  let configureFacadeStub: ConfigureFacade;
+  let configureMaterialFacadeStub: ConfigureMaterialFacade;
   beforeEach(async(() => {
      
     estimateFacadeStub = <any>{
@@ -31,7 +31,7 @@ describe('ViewComponent', () => {
       deleteEstimate() { },
       saveEstimates() { },
     };
-    configureFacadeStub = <any> {
+    configureMaterialFacadeStub = <any> {
       allConfigure$: of([]),
       configureCount$: of([]),
       loaded$: of([]),
@@ -109,7 +109,7 @@ describe('ViewComponent', () => {
     };
     const index = 1;
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
-    spyOn(configureFacadeStub, 'loadAll').and.callThrough();
+    spyOn(configureMaterialFacadeStub, 'loadAll').and.callThrough();
     component.selectEstimate(index);
     expect(component.estimates$).toBeTruthy();
     component.selectedEstimate = estimate;      

@@ -1,6 +1,6 @@
 import { RestSystemService } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter, AfterViewInit} from '@angular/core';
-import { SystemMaterialView, Material, Joint, ConfigureItemView, FittingView, ConfigureItemTenantView } from '@hcworkspace/persist';
+import { SystemMaterialView, Material, Joint, ConfigureItemView, FittingView } from '@hcworkspace/persist';
 import { SystemCategory } from '../../models/systemcategory.model';
 import { confirm } from 'devextreme/ui/dialog';
 @Component({
@@ -13,11 +13,11 @@ export class SeedsystemsComponent implements OnInit {
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
   @Input() material: Material[];
   @Input() joint: Joint[];
-  @Input() configureItemsTenant: ConfigureItemTenantView[];
+  @Input() configureItems: ConfigureItemView[];
 
   @Output() saveSystemMaterial: EventEmitter<SystemCategory> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
-  @Output() focusedConfigureItemOut:  EventEmitter<ConfigureItemTenantView> = new EventEmitter();
+  @Output() focusedConfigureItemOut:  EventEmitter<ConfigureItemView> = new EventEmitter();
   @Output() focusedSystemMaterialOut:  EventEmitter<SystemMaterialView> = new EventEmitter();
   
   @Output() systemSelected: EventEmitter<string> = new EventEmitter();
@@ -31,7 +31,7 @@ export class SeedsystemsComponent implements OnInit {
     materialJointView: null
   }
   focusedSystemMaterial: SystemMaterialView;
-  focusedConfigureItem: ConfigureItemTenantView;
+  focusedConfigureItem: ConfigureItemView;
   
   popupVisible = false;
   buttonOptions: any = {
@@ -82,10 +82,10 @@ export class SeedsystemsComponent implements OnInit {
     this.focusedSystemMaterial = this.systems.find(x => x.id === id);
     this.focusedSystemMaterialOut.emit(this.focusedSystemMaterial);
     //stub out an empty one if none exist for the system
-    if (this.configureItemsTenant !== undefined) {
+    if (this.configureItems !== undefined) {
 
       //TODO: extract to function per DRY        
-      this.focusedConfigureItem = this.configureItemsTenant.find(y => y.systemMaterialId === id);
+      this.focusedConfigureItem = this.configureItems.find(y => y.systemMaterialId === id);
       this.focusedConfigureItemOut.emit(this.focusedConfigureItem);
     }
     else {
@@ -93,10 +93,12 @@ export class SeedsystemsComponent implements OnInit {
       if (!this.focusedConfigureItem) {
 
         const fitting: FittingView[] = [{ id: null, fittingName: null, parts: null }];
-        const dummyConfigureItem = new Array<ConfigureItemTenantView>({
+        const dummyConfigureItem = new Array<ConfigureItemView>({
           id: null,
+          estimateid: null,
           systemMaterialId: null,
           fittingView: fitting,//our tabs with items in them
+          context: null,
           createdDate: null,
           modifiedDate: null
         });
