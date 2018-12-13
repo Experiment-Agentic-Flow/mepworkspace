@@ -10,9 +10,9 @@
                 (selectedItemChange)="onMaterialChanged($event)" [disabled]=used>
 
 
-                <div *dxTemplate="let data of 'item' ">
+                <div *dxTemplate="let data of 'item'">
                     <img [src]="sanitizer.bypassSecurityTrustUrl(data.base64ImageMaterial)">
-                    <div style="display:inline-block">{{data.materialName}}</div>
+                    <div  id={{data.materialName}} style="display:inline-block">{{data.materialName}}</div>
                 </div>
                 <dx-validator>
                     <dxi-validation-rule type="required" message="Material is required"></dxi-validation-rule>
