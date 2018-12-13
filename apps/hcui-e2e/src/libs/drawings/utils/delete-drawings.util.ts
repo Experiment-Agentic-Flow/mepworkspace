@@ -8,7 +8,7 @@ export function deleteAndVerifyMultipleDrawingsOneByOne() : any {
         const numberOfRows = numbeOfDrawings - 1;
         for (let i = numberOfRows; i >= 0; i--) {
             browser.executeScript('window.scrollTo(0,100000);').then(() => {
-                drawingsPage.getDeleteDrawingButton(i).click();
+                drawingsPage.getDeleteDrawingButtonElement(i).click();
                 browserWaitUntilVisibilityOf(drawingsPage.deleteDrawingPopUp,10000);
                 expect(drawingsPage.deleteDrawingPopUp.isDisplayed());
                 drawingsPage.clickYesOnDeleteDrawingDialogue();
