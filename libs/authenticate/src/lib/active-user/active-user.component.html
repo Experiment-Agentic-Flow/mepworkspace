@@ -5,12 +5,12 @@
   <dx-popover target="#userAvatar" position="top" [(visible)]="popupVisible" [closeOnOutsideClick]="true" width="225px">
     <div *dxTemplate="let data = model of 'content'">
       <ul class="fa-ul">
-        <li><i title="User" class="fa-li fa fa-address-book"></i>{{(authState | async).token?.name}}</li>
-        <li><i title="Licensed To" class="fa-li fa fa-id-card"></i>{{(selectedCustomer$ | async)?.name}}</li>
+        <li id="user"><i title="User" class="fa-li fa fa-address-book"></i>{{(authState | async).token?.name}}</li>
+        <li id="customer"><i title="Licensed To" class="fa-li fa fa-id-card"></i>{{(selectedCustomer$ | async)?.name}}</li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-          <a role="button" class="btn btn-outline-primary btn-sm" (click)="logout()">Sign out</a>
+          <a id="signOut" role="button" class="btn btn-outline-primary btn-sm" (click)="logout()">Sign out</a>
         </li>
       </ul>
     </div>
