@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
 import { of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { Configure } from '../configure/configure.reducer'
+import { ConfigureMaterial } from '../configurematerial/configurematerial.reducer'
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '@hcworkspace/persist';
 @Injectable({
@@ -15,22 +15,22 @@ export class RestConfigureService {
 
   constructor(@Inject(PersistConfigService) private config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) {}
   
-  getConfigures(estimateId: string): Observable<Configure[]> {
-    return this.httpClient.get<Configure[]>(this.config.estimateURI + '/configure/listallconfigure/'+ estimateId).pipe(
-      catchError(this.handleError('getConfigures', []))
+  getConfigureMaterials(estimateId: string): Observable<ConfigureMaterial[]> {
+    return this.httpClient.get<ConfigureMaterial[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerials/'+ estimateId).pipe(
+      catchError(this.handleError('getConfigureMaterials', []))
     );
 
   }
 
-  addConfigure(configure: Configure): Observable<Configure> {
-    return this.httpClient.post<Configure>(this.config.estimateURI + '/configure', configure).pipe(
-      catchError(this.handleError('addConfigure', configure)
+  addConfigureMaterial(configure: ConfigureMaterial): Observable<ConfigureMaterial> {
+    return this.httpClient.post<ConfigureMaterial>(this.config.estimateURI + '/configurematerial', configure).pipe(
+      catchError(this.handleError('addConfigureMaterial', configure)
      ));  
   }
 
-  deleteConfigure(id: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(this.config.estimateURI + '/configure/' + id).pipe(
-      catchError(this.handleError('deleteConfigure', false))
+  deleteConfigureMaterial(id: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(this.config.estimateURI + '/configurematerial/' + id).pipe(
+      catchError(this.handleError('deleteConfigureMaterial', false))
     );
   }
 

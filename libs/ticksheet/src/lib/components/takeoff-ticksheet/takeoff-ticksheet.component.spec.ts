@@ -14,7 +14,7 @@ import {
   HttpClientTestingModule
 } from '@angular/common/http/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
-import { PersistConfigService, ToolsService, ConfigureFacade } from '@hcworkspace/persist';
+import { PersistConfigService, ToolsService, ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 
 class TickSheetStub {
@@ -36,7 +36,7 @@ class SanitizerStub {
 
 class ToolsStub {}
 
-class ConfigureStub {}
+class ConfigureMaterialStub {}
 
 describe('TakeoffTicksheetComponent', () => {
 
@@ -66,7 +66,7 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesStub},
         { provide: DomSanitizer, useClass: SanitizerStub},
         { provide: ToolsService, useClass: ToolsStub },
-        { provide: ConfigureFacade, useClass: ConfigureStub}
+        { provide: ConfigureMaterialFacade, useClass: ConfigureMaterialStub}
       ]
     }).compileComponents();
   }));
@@ -169,7 +169,7 @@ describe('TakeoffTicksheetComponent', () => {
     spyOn(component.tickSheetDataGrid.instance, 'deleteRow');
     spyOn(component.takeoffTicksheetEvent, 'emit');
     const row={data:{takeoffId: 'takeoffId'}};
-    component.deleteRow(null, row);
+    component.deleteRow(row);
 
     expect(component.tickSheetDataGrid.instance.deleteRow).toHaveBeenCalled();
     expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();

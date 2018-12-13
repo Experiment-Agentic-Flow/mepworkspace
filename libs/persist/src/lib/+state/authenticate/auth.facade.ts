@@ -15,7 +15,7 @@ export class AuthFacade {
             return true;
         }
         return false;
-    })
+    });
 
     constructor(private store: Store<{ auth: { token: SessionToken } }>) { }
 }

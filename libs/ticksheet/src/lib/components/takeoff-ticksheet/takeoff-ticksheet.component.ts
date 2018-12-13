@@ -12,8 +12,8 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, AUDIT_DATA_TYPE, ConfigureFacade, TicksheetService, TakeoffViewModel, TakeoffPartView } from '@hcworkspace/persist';
-import { FlatConfigView } from '@hcworkspace/persist';
+import { ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, AUDIT_DATA_TYPE, ConfigureMaterialFacade, TicksheetService, TakeoffViewModel, TakeoffPartView } from '@hcworkspace/persist';
+import { FlatConfigMaterialView } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 
 
@@ -32,7 +32,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   // todo type these anys after basic logic working
   // might have been more practical to type them first but oh well...
   items: TakeoffPartView[];
-  systems: FlatConfigView[];
+  systems: FlatConfigMaterialView[];
   systems2: any;
   sizes: any;
   auditTrail: any;
@@ -50,7 +50,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   drawMode = true;  //default to draw takeoff mode
   selectedEstimates$ = this.estimatesService.selectedEstimates$;
   loadedFlat$ = this.configureFacade.loadedFlat$;
-  allConfigureFlat$ = this.configureFacade.allConfigureFlat$;
+  allConfigureFlat$ = this.configureFacade.allConfigureMaterialFlat$;
   systemMaterialParts$ = this.configureFacade.allSystemMaterialParts$;
 
 
@@ -63,7 +63,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
     private toolsService: ToolsService,
-    private configureFacade: ConfigureFacade,
+    private configureFacade: ConfigureMaterialFacade,
     private toastService: ToastService
 
   ) {
@@ -117,7 +117,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onloadConfiguredSystems(){
     //devnote: example of tuple, also used in license>customer.component
-    this.configureFacade.loadedFlat$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureFacade.allConfigureFlat$))
+    this.configureFacade.loadedFlat$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureFacade.allConfigureMaterialFlat$))
     .subscribe(([isLoadedFlat, allConfigureFlat]) => {
         if (isLoadedFlat) {
 

@@ -1,7 +1,3 @@
-import { RestSystemService } from './../../../material/services/rest-system.service';
-import { ConfigureFacade } from './../../material/configure/configure.facade';
-import { RestConfigureService } from '../../material/configureservices/rest-configure.service';
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -27,9 +23,7 @@ import {
   EstimatesSaved,
   EditEstimate,
   EditEstimateError,
-  EstimateEdited,
-  EstimateSelectedError
-} from './estimates.actions';
+  EstimateEdited} from './estimates.actions';
  
 
 
@@ -39,7 +33,7 @@ export class EstimatesEffects {
   loadEstimates$ = this.dataPersistence.fetch(
     EstimatesActionTypes.LoadEstimates,
     {
-      run: (action: LoadEstimates, state: EstimatesState) => {
+      run: () => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restestimateService.getEstimates().pipe(map (data => {
           return new EstimatesLoaded(data);
@@ -56,7 +50,7 @@ export class EstimatesEffects {
   @Effect()
   createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate,
     {
-      run: (action: CreateEstimate, state: EstimatesState) => {
+      run: (action: CreateEstimate) => {
         
         return this.restestimateService.createEstimate(action.payload).pipe( 
           mergeMap(data =>
@@ -75,7 +69,7 @@ export class EstimatesEffects {
   
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
-    run: (action: EditEstimate, state: EstimatesState) => {
+    run: (action: EditEstimate) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       // devnote: https://medium.com/@amcdnl/dispatching-multiple-actions-from-ngrx-effects-c1447ceb6b22
       // devote: createEstimate handles save and update
@@ -97,10 +91,10 @@ export class EstimatesEffects {
   deleteEstimate$ = this.dataPersistence.fetch(
     EstimatesActionTypes.EstimateDelete,
     {
-      run: (action: EstimateDelete, state: EstimatesState) => {
+      run: (action: EstimateDelete) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restestimateService.deleteEstimate(action.id).pipe(
-          map( data => {
+          map( () => {
             return new EstimateDeleted();
           })
         );
@@ -114,12 +108,12 @@ export class EstimatesEffects {
 
   @Effect()
   saveEstimates$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.SaveEstimates, {
-    run: (action: SaveEstimates, state: EstimatesState) => {
+    run: (action: SaveEstimates) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list..
       return this.restestimateService.saveEstimates(action.payload).pipe( 
-      map(res =>  {
-        return new EstimatesSaved();
-      }
+      map(() => {
+          return new EstimatesSaved();
+        }
       ));
     },
     onError: (action: SaveEstimates, error) => {
@@ -129,12 +123,6 @@ export class EstimatesEffects {
   });
   
   constructor(
-    private actions$: Actions,
     private dataPersistence: DataPersistence<EstimatesState>,
-    private http: HttpClient,
-    private restestimateService: RestEstimateService,
-    private restConfigureService: RestConfigureService,
-    private configureFacade: ConfigureFacade,
-    private restSystemService: RestSystemService
-  ) {}
+    private restestimateService: RestEstimateService  ) {}
 }

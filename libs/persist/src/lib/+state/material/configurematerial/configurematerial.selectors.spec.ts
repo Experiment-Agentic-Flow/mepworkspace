@@ -1,5 +1,5 @@
-import { Configure, ConfigureState } from './configure.reducer';
-import { configureQuery } from './configure.selectors';
+import { ConfigureMaterial, ConfigureMaterialState } from './configurematerial.reducer';
+import { configureMaterialQuery } from './configurematerial.selectors';
 
 describe('Configure Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -8,7 +8,7 @@ describe('Configure Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createConfigure = (id: string, name = ''): Configure => ({
+    const createConfigure = (id: string, name = ''): ConfigureMaterial => ({
       id: '123',
       systemName: 'cookies',
       systemColor: 'black',
@@ -34,7 +34,7 @@ describe('Configure Selectors', () => {
 
   describe('Configure Selectors', () => {
     it('getAllConfigure() should return the list of Configure', () => {
-      const results = configureQuery.getAllConfigure(storeState);
+      const results = configureMaterialQuery.getAllConfigureMaterial(storeState);
       const selId = getConfigureId(results[1]);
 
       expect(results.length).toBe(3);
@@ -42,20 +42,20 @@ describe('Configure Selectors', () => {
     });
 
     it('getSelectedConfigure() should return the selected Entity', () => {
-      const result = configureQuery.getSelectedConfigure(storeState);
+      const result = configureMaterialQuery.getSelectedConfigureMaterial(storeState);
       const selId = getConfigureId(result);
 
       expect(selId).toBe('PRODUCT-BBB');
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
-      const result = configureQuery.getLoaded(storeState);
+      const result = configureMaterialQuery.getLoaded(storeState);
 
       expect(result).toBe(true);
     });
 
     it("getError() should return the current 'error' storeState", () => {
-      const result = configureQuery.getError(storeState);
+      const result = configureMaterialQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });

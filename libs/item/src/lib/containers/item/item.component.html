@@ -2,8 +2,8 @@
     <div class="row">
         <div class="col-lg-6">
             <mep-seedsystems [systems]="systems" (saveSystemMaterial)="onSaveSystemMaterial($event)"
-                [onBeforeSavingSystem]="isValid" [configureItemsTenant]="configureItemsTenant" (deleteSystem)="onDeleteSystem($event)"
-                (systemSelected)="onSystemSelected($event)" (focusedConfigureItemOut)="onConfigureItemTenantSelected($event)"
+                [onBeforeSavingSystem]="isValid" [configureItems]="configureItems" (deleteSystem)="onDeleteSystem($event)"
+                (systemSelected)="onSystemSelected($event)" (focusedConfigureItemOut)="onConfigureItemSelected($event)"
                 (focusedSystemMaterialOut)="onSystemMaterialSelected($event)">
             </mep-seedsystems>
         </div>

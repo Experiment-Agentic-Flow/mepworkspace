@@ -89,3 +89,8 @@ export class ItemService {
   }
 }
 
+export enum EnvironmentEnum {
+ seed = "SEED",
+ tenant = "TENANT",
+ estimate = "ESTIMATE"
+}

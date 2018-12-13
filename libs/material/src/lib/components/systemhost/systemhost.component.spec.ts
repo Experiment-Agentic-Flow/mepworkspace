@@ -1,4 +1,4 @@
-import { Configure } from '@hcworkspace/persist';
+import { ConfigureMaterial } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
 import { Material } from '@hcworkspace/persist';
@@ -143,7 +143,7 @@ describe('SystemhostComponent', () => {
       materialName: 'copper',
       base64ImageMaterial: ''
     }
-    let configured: Configure;
+    let configured: ConfigureMaterial;
 
     configured = {
       id: null,
@@ -153,14 +153,15 @@ describe('SystemhostComponent', () => {
       createdDate: null,
       modifiedDate: null,
       estimateid: null,
+      context: null,
       update: false // used in app to indicate if this object is in update mode
     }
     configured.materialJointList =  mockRestService.SystemMaterialList[0].materialJointView;
-    component.configuredSystem = configured;
+    component.configuredMaterialSystem = configured;
 
     component.onMaterialSelected(newMaterial, 0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList[0].materialName).toEqual('copper');
+    expect(component.configuredMaterialSystem.materialJointList[0].materialName).toEqual('copper');
   });
 
   it('should select joint', () => {
@@ -169,7 +170,7 @@ describe('SystemhostComponent', () => {
       jointName: 'glue'
     };
 
-    let configured: Configure;
+    let configured: ConfigureMaterial;
 
     configured = {
       id: null,
@@ -179,26 +180,27 @@ describe('SystemhostComponent', () => {
       createdDate: null,
       modifiedDate: null,
       estimateid: null,
+      context: null,
       update: false // used in app to indicate if this object is in update mode
     }
     configured.materialJointList =  mockRestService.SystemMaterialList[0].materialJointView;
-    component.configuredSystem = configured;
+    component.configuredMaterialSystem = configured;
 
     component.onJointSelected(newJoint, 0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList[0].jointName).toEqual('glue');
+    expect(component.configuredMaterialSystem.materialJointList[0].jointName).toEqual('glue');
   });
 
   it('should change color', () => {
     component.onColorChange('yellow');
     fixture.detectChanges();
-    expect(component.configuredSystem.systemColor).toEqual('yellow');
+    expect(component.configuredMaterialSystem.systemColor).toEqual('yellow');
   });
 
   it('should remove the material', () => {
-    let configured: Configure;
+    let configuredMaterial: ConfigureMaterial;
 
-    configured = {
+    configuredMaterial = {
       id: null,
       systemName: null,
       systemColor: null,
@@ -206,15 +208,17 @@ describe('SystemhostComponent', () => {
       createdDate: null,
       modifiedDate: null,
       estimateid: null,
+      context: null,
       update: false // used in app to indicate if this object is in update mode
     }
-    configured.materialJointList =  mockRestService.SystemMaterialList[0].materialJointView;
-    component.configuredSystem = configured;
+    configuredMaterial.materialJointList =  mockRestService.SystemMaterialList[0].materialJointView;
+    component.configuredMaterialSystem = configuredMaterial;
 
     const expected = 0;
     component.onRemoveMaterialJointSelected(0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList.length).toEqual(expected);
+    component.configuredMaterialSystem = configuredMaterial;
+    expect(component.configuredMaterialSystem.materialJointList.length).toEqual(expected);
   });
 
   it('should emit on save', () => {

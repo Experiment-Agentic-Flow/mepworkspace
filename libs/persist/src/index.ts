@@ -1,9 +1,9 @@
 export * from './lib/persist.module';
-export * from './lib/+state/material/configure/configure.facade';
-export * from './lib/+state/material/configure/configure.reducer'
-export * from './lib/+state/material/configure/configure.selectors';
+export * from './lib/+state/material/configurematerial/configurematerial.facade';
+export * from './lib/+state/material/configurematerial/configurematerial.reducer'
+export * from './lib/+state/material/configurematerial/configurematerial.selectors';
 export * from './lib/+state/material/configureservices/rest-configure.service'
-export * from './lib/+state/material/configure/configure.effects';
+export * from './lib/+state/material/configurematerial/configurematerial.effects';
 
 export * from './lib/+state/estimates/estimates/estimates.facade';
 export * from './lib/+state/estimates/estimates/estimates.actions';
@@ -38,14 +38,14 @@ export * from './lib/material/models/materialjoint.model';
 export * from './lib/material/models/system.model';
 export * from './lib/material/models/systemmaterial.model';
 export * from './lib/material/models/configureitem.model';
-export * from './lib/material/models/configureitemtenant.model';
+//export * from './lib/material/models/configureitemtenant.model';
 
 export * from './lib/+state/ticksheet/line-items.facade';
 export * from './lib/+state/ticksheet/line-items.reducer';
 export * from './lib/+state/ticksheet/line-items.selectors';
 export * from './lib/+state/ticksheet/line-items.effects';
 export * from './lib/ticksheet/services/ticksheet.service';
-export * from './lib/ticksheet/models/flatConfig.model';
+export * from './lib/ticksheet/models/flatConfigMaterial.model';
 export * from './lib/takeoff/interfaces/canvasObjects';
 export * from './lib/config/services/persist-config.service'
 export * from './lib/config/services/persist-config.service';
