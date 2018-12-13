@@ -29,7 +29,7 @@ import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit
 import { EditTextComponent } from './components/edit-object/edit-text/edit-text.component';
 import { FormsModule } from '@angular/forms';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
-import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
+
 import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
 
 import { HttpClientModule } from '@angular/common/http';
@@ -39,6 +39,7 @@ import { StoreModule } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { of } from 'rxjs';
+import { DrawingScaleComponent } from '@hcworkspace/drawings';
 
 
 describe('TakeoffComponent', () => {

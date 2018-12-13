@@ -46,6 +46,7 @@ export class DrawingsEffects {
     private drawingService: DrawingsService,
     private actions$: Actions,
     private toastService: ToastService,
+    private scalesService: ScalesService,
     private drawingsConfig: DrawingsConfig,
     private store: Store<any>
   ) {}
@@ -108,4 +109,30 @@ export class DrawingsEffects {
         );
     })
   );
+
+  @Effect()
+  loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
+    run: (action: LoadDrawingScales, state: DrawingsState) => {
+        return this.scalesService.getScalesForTenant()
+                                  .map(data => new DrawingScalesLoaded(data));
+    },
+    onError: (action: LoadDrawingScales, error) => {
+      console.error('Error', error);
+      return new DrawingScalesLoadError(error);
+    }
+  });
+
+
+
+  // @Effect()
+  // loadUnitsOfMeasurement$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadUnitsOfMeasurement, {
+  //   run: (action: LoadUnitsOfMeasurement, state: DrawingsState) => {
+  //       return this.scalesService.getScalesForTenant()
+  //                                 .map(data => new UnitsOfMeasurementLoaded(data));
+  //   },
+  //   onError: (action: LoadUnitsOfMeasurement, error) => {
+  //     console.error('Error', error);
+  //     return new UnitsOfMeasurementLoadError(error);
+  //   }
+  // });
 }

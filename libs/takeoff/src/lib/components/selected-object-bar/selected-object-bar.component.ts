@@ -56,6 +56,10 @@ export class SelectedObjectBarComponent implements OnInit, OnChanges {
       case CANVAS_OBJECT_GROUP_TYPE.arrowLine:
         this.inputType = CANVAS_INPUT.edit;
         break;
+      case CANVAS_OBJECT_GROUP_TYPE.calibrationLine:
+        this.inputType = CANVAS_INPUT.notSelectable;
+        this.display = false;
+        break;
       default:
         this.error = 'selected object handler not found';
     }
