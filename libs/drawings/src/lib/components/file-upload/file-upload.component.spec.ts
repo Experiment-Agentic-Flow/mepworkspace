@@ -15,6 +15,8 @@ class DevExtremeFileUploaderStubComponent {
   @Input() allowedFileExtensions: string[];
   
   // tslint:disable-next-line:no-output-on-prefix
+  @Output() onUploadStarted = new EventEmitter<Event>();
+  // tslint:disable-next-line:no-output-on-prefix
   @Output() onUploaded = new EventEmitter<Event>();
   // tslint:disable-next-line:no-output-on-prefix
   @Output() onUploadError = new EventEmitter<Event>();
@@ -64,16 +66,48 @@ describe('UploadComponent', () => {
 
   it('should set the max upload file limit', () => {
     
-    fixture.detectChanges();
-
     expect(dxUploadStub.maxFileSize).toEqual('524288000');
   });
 
   it('should restrict file uploads to pdf', () => {
-    
-    fixture.detectChanges();
 
     expect(dxUploadStub.allowedFileExtensions).toEqual(['.pdf']);
+  });
+
+  it('should hide the correct uploaded file from the succesfully uploaded files list after 1 second', (done) => {
+    const uploadStartedEventArgs =  { file: { id: undefined} };
+    
+    // Upload started should set an id on the file object so we can uniquely identify the upload once it finishes.
+    subject.uploadStarted(uploadStartedEventArgs);
+    expect(uploadStartedEventArgs.file.id).toBeTruthy();
+
+    // Create two upload file args, one that is in progress and one that is completed
+    const uploadInProgressFile = { 
+        value: { id: 'file-id-to-keep' },
+        $file: [{ parentNode: { hidden: false } }] 
+    };
+
+    const uploadCompletedFile = { 
+      value: { id: uploadStartedEventArgs.file.id }, 
+      $file: [{ parentNode: { hidden: false } }] 
+    };
+
+    const uploadedEventArgs = { 
+      file: { id:uploadStartedEventArgs.file.id },
+      component: {  
+        _files: [uploadCompletedFile, uploadInProgressFile] 
+      }
+    };
+
+    // Call the upload completed event with the upload file args which contains both completed and in progress files
+    subject.onUploaded(<any>uploadedEventArgs);
+
+    // Check the correct file was identified and marked as hidden after the set duration (1 second) has elapsed
+    setTimeout(() => {
+      expect(uploadCompletedFile.$file[0].parentNode.hidden).toBeTruthy();
+      expect(uploadInProgressFile.$file[0].parentNode.hidden).toBeFalsy();
+      done();
+    }, 1000);
   });
 
   describe('uploaded event', () => {

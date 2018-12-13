@@ -31,9 +31,9 @@
     </div>
     <div style="text-align: right; padding-top: 20px">
       <span style="padding-right: 10px">
-        <dx-button text="Cancel" (onClick)="onCancel($event)"></dx-button>
+        <dx-button text="Cancel" (onClick)="onCancel($event)" id="btnCancel"></dx-button>
       </span>
-      <dx-button type="default" text="Save" [useSubmitBehavior]="true"></dx-button>
+      <dx-button type="default" text="Save" [useSubmitBehavior]="true" id="btnSave"></dx-button>
     </div>
 
     <dx-validation-summary id="summary"></dx-validation-summary>
@@ -44,7 +44,7 @@
   <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
     <div [ngStyle]="{'background-color': configuredSystem.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
     <div style="float: left; padding-left: 20px; font-weight: bold"> {{configuredSystem.systemName}} </div>
-   <p [hidden]="!isHovering" style="float: right; padding-right: 20px;"><img src="assets/images/pencil_icon.svg">&nbsp;&nbsp;Edit
+   <p [hidden]="!isHovering" style="float: right; padding-right: 20px;"><img id="imgPencil" src="assets/images/pencil_icon.svg">&nbsp;&nbsp;Edit
    </p>
     <div style="clear: both"></div>
     <div style="padding-top: 20px; padding-left: 50px" class="text-left">

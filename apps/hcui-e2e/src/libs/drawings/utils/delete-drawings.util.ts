@@ -1,8 +1,8 @@
-import { browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
 import { browser } from "protractor";
 import { DrawingsPage } from "../pages/drawings.page";
+import { browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
 
-export function deleteAndVerifyMultipleDrawingsOneByOne() : any {
+export function deleteAndVerifyMultipleDrawingsOneByOne(): any {
     const drawingsPage = new DrawingsPage();
     drawingsPage.getNumberOfDrawingsInTheList().then((numbeOfDrawings) => {
         const numberOfRows = numbeOfDrawings - 1;
@@ -18,7 +18,7 @@ export function deleteAndVerifyMultipleDrawingsOneByOne() : any {
     })
 }
 
-export function deleteDrawing(rowNumber) : any {
+export function deleteDrawing(rowNumber): any {
     const drawingsPage = new DrawingsPage();
     drawingsPage.clickDeleteDrawingButton(rowNumber);
     drawingsPage.clickYesOnDeleteDrawingDialogue();

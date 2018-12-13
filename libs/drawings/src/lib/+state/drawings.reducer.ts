@@ -3,17 +3,8 @@ import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 
-/**
- * Interface for the 'Drawings' data used in
- *  - DrawingsState, and
- *  - drawingsReducer
- *
- *  Note: replace if already defined in another module
- */
-
-
-
 export interface DrawingsState {
+  convertingList: Drawing[];
   drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
   scales: Scale[];
   uoms: UnitOfMeasure[];
@@ -27,6 +18,7 @@ export interface DrawingsState {
 }
 
 export const initialState: DrawingsState = {
+  convertingList: [],
   drawingsList: [],
   loaded: false,
   scales: [],
@@ -35,11 +27,31 @@ export const initialState: DrawingsState = {
   uomsLoaded: false
 };
 
-export function drawingsReducer(
-  state: DrawingsState = initialState,
-  action: DrawingsAction
-): DrawingsState {
+export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
+    
+    case DrawingsActionTypes.ConvertDrawing: {
+      const updated = [...state.convertingList, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
+      state = {
+        ...state,
+        convertingList: updated
+      };
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawingSuccess: {
+      state = {
+        ...state,
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
+      };
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawingError: {
+      state = {
+        ...state,
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
+      };
+      break;
+    }
     case DrawingsActionTypes.DrawingsLoaded: {
       state = {
         ...state,
@@ -120,13 +132,6 @@ export function drawingsReducer(
         ...state,
         uoms: action.payload,
         scalesLoaded: true
-      };
-      break;
-    }
-    case DrawingsActionTypes.SelectDrawingScale: {
-      state = {
-        ...state,
-        selectedDrawingScaleId: action.scaleId
       };
       break;
     }

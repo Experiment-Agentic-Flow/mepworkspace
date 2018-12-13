@@ -22,13 +22,15 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
   scales$: Observable<Scale[]>;
+  allDrawingScales$: Observable<any[]>;
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
   @Output() calibrateScaleEvent = new EventEmitter<any>();
-  @Output() cancelCalibrateScaleEvent = new EventEmitter<any>();
+  @Output() cancelCalibrateScaleEvent = new EventEmitter();
   @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
 
 
-  customScale: false;
+  customScale = false;
+  ignorePrevious = false;
   unitOfMeasure: any;
   scaleSub: any;
   activeScale: Scale;
@@ -46,11 +48,13 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
 
 
   constructor(private drawingsFacade: DrawingsFacade) {
-    this.scales$ = drawingsFacade.allDrawingScales$;
+    this.scales$ = drawingsFacade.allScales$;
+    this.allDrawingScales$ = drawingsFacade.allDrawingScales$;
   }
 
   ngOnInit() {
     this.drawingsFacade.loadAllScales();
+    this.activeScale = this.activeDrawing && this.activeDrawing.scale ? this.activeDrawing.scale : null;
 
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(
       selectedScale => {
@@ -61,24 +65,6 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
     );
 
     this.unitOfMeasure = [
-      // {
-      //   id : '5786b056abcf3357ba547080',
-      //   name : 'Inches',
-      //   abbreviation : 'In',
-      //   isMetric : false
-      // },
-      // {
-      //   id : '5786b056abcf3357ba547076',
-      //   name : 'Millimeters',
-      //   abbreviation : 'mm',
-      //   isMetric : true
-      // },
-      // {
-      //   id : '5786b03dabcf3357ba547075',
-      //   name : 'Centimeters',
-      //   abbreviation : 'cm',
-      //   isMetric : true
-      // },
       {
         id : '57868145abcf3357ba547073',
         name : 'Feet',
@@ -93,38 +79,12 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
       }
 
     ];
-
-
-    //hack to make a unit test work, not sure if still needed
-    if (this.activeDrawing === undefined || this.activeDrawing === null) {
-      this.activeDrawing = {
-        id: 'mockDrawingId1',
-        name: 'MockSVGDrawing',
-        src: '../../assets/testDrawings/Topkapi_Palace_plan.svg',
-        scale: {
-          id: 'scale1',
-          name: '1 = 10 feet',
-          screenLength: 1.0,
-          scaleType: 'Engineering',
-          screenUoM: {
-            id: '5786b056abcf3357ba547080',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false
-          },
-          drawingLength: 10.0,
-          drawingUoM: {
-            id: '57868145abcf3357ba547073',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false
-          },
-          order: 200
-        }
-      };
-    }
   }
 
+  onPreviousDrawingScaleChanged(event) {
+    if(event.value.id)
+      this.drawingsFacade.selectDrawingScale(event.value.id);
+  }
 
   onScaleChanged(event) {
     this.drawingsFacade.selectDrawingScale(event.value);
@@ -161,12 +121,13 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
 
   setCalibratedScale() {
     if(this.calculatedScale){
+      this.calculatedScale.name = 'Custom';
       this.scaleChangedEvent.emit(this.calculatedScale);
       this.cancelCalibrate();
     }
   }
 
   ngOnDestroy() {
-    this.scaleSub.unsubscribe();
+    if(this.scaleSub) { this.scaleSub.unsubscribe(); }
   }
 }

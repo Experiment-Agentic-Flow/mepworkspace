@@ -1,86 +1,87 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
+import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 
-describe('Edit drawing tests', ()=>{
-    const drawingsPage = new DrawingsPage(); 
+describe('Edit drawing tests', () => {
+    const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-
-    beforeAll(()=>{              
-        logInIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate('Edit Drawings');
-        drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf','E3.04 Level 4 Lighting Plan.pdf'); 
+    const estimateName = 'Edit Drawings' + '-' + Date.now().toString();
+    
+    beforeAll(() => {
+        loginIfUserIsNotAlreadyLoggedIn();
+        createNewEstimate(estimateName);
+        drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
     })
 
     afterAll(() => {
-        deleteEstimates('Edit Drawings');
+        deleteEstimates(estimateName);
     });
 
-    it('ensure that only one row can be edited at a time', ()=> {
+    it('ensure that only one row can be edited at a time', () => {
         drawingsPage.clickDrawingName(0);
-        expect(drawingsPage.verifyEditDrawingInputBoxIsDisplayed(0)).toBe(true);  
-        expect(drawingsPage.verifyEditDrawingInputBoxIsDisplayed(1)).toBe(false);
+        expect(drawingsPage.IsEditDrawingInputBoxDisplayed(0)).toBe(true);
+        expect(drawingsPage.IsEditDrawingInputBoxDisplayed(1)).toBe(false);
         drawingsPage.clickDrawingName(1);
-        expect(drawingsPage.verifyEditDrawingInputBoxIsDisplayed(0)).toBe(false);  
-        expect(drawingsPage.verifyEditDrawingInputBoxIsDisplayed(1)).toBe(true);  
+        expect(drawingsPage.IsEditDrawingInputBoxDisplayed(0)).toBe(false);
+        expect(drawingsPage.IsEditDrawingInputBoxDisplayed(1)).toBe(true);
         drawingsPage.cancelEditUsingCancelEditButton(1);
     })
 
-    it('ensure that edit can be done by clicking on drawing name', ()=> {
+    it('ensure that edit can be done by clicking on drawing name', () => {
         drawingsPage.clickDrawingName(0);
-        expect(drawingsPage.verifyAcceptEditButtonIsDisplayed(0)).toBe(true);  
-        expect(drawingsPage.verifyCancelEditButtonIsDisplayed(0)).toBe(true); 
+        expect(drawingsPage.IsAcceptEditButtonDisplayed(0)).toBe(true);
+        expect(drawingsPage.IsCancelEditButtonDisplayed(0)).toBe(true);
         drawingsPage.cancelEditUsingCancelEditButton(0);
     })
 
-    it('ensure that when clicked on edit button, accept drawing and cancel drawing buttons are displayed', ()=> {
+    it('ensure that when clicked on edit button, accept drawing and cancel drawing buttons are displayed', () => {
         drawingsPage.clickEditDrawingButton(0);
-        expect(drawingsPage.verifyAcceptEditButtonIsDisplayed(0)).toBe(true);  
-        expect(drawingsPage.verifyCancelEditButtonIsDisplayed(0)).toBe(true); 
+        expect(drawingsPage.IsAcceptEditButtonDisplayed(0)).toBe(true);
+        expect(drawingsPage.IsCancelEditButtonDisplayed(0)).toBe(true);
         drawingsPage.cancelEditUsingCancelEditButton(0);
     })
-    
-    it('ensure that drawing edit can be canceled using ESCAPE', ()=> {
+
+    it('ensure that drawing edit can be canceled using ESCAPE', () => {
         drawingsPage.clickEditDrawingButton(0);
-        drawingsPage.enterNewDrawingName(0,'TEST');
+        drawingsPage.enterNewDrawingName(0, 'TEST');
         drawingsPage.cancelEditUsingEscapeKey(0);
         expect(drawingsPage.getDrawingName(0)).toEqual('E4.05 Roof Level Power Plan');
     })
 
-    it('ensure that drawing edit can be commited using accept button', ()=> {
+    it('ensure that drawing edit can be committed using accept button', () => {
         drawingsPage.clickEditDrawingButton(0);
-        drawingsPage.enterNewDrawingName(0,'TEST');
+        drawingsPage.enterNewDrawingName(0, 'TEST');
         drawingsPage.cancelEditUsingCancelEditButton(0);
         expect(drawingsPage.getDrawingName(0)).toEqual('E4.05 Roof Level Power Plan');
     })
 
-    it('ensure that drawing edit can be commited using ENTER', ()=> {
+    it('ensure that drawing edit can be committed using ENTER', () => {
         drawingsPage.clickEditDrawingButton(0);
-        drawingsPage.enterNewDrawingName(0,'TEST-ENTER');
+        drawingsPage.enterNewDrawingName(0, 'TEST-ENTER');
         drawingsPage.commitEditUsingEnterKey(0);
         expect(drawingsPage.getDrawingName(0)).toEqual('TEST-ENTER');
     })
 
-    it('ensure that drawing edit can be commited using accept button', ()=> {
+    it('ensure that drawing edit can be committed using accept button', () => {
         drawingsPage.clickEditDrawingButton(0);
-        drawingsPage.enterNewDrawingName(0,'TEST');
+        drawingsPage.enterNewDrawingName(0, 'TEST');
         drawingsPage.commitEditUingAcceptEditButton(0);
         expect(drawingsPage.getDrawingName(0)).toEqual('TEST');
     })
 
-    it('ensure that long drawing name can be entered', ()=> {
+    it('ensure that long drawing name can be entered', () => {
         drawingsPage.clickEditDrawingButton(0);
-        drawingsPage.enterNewDrawingName(0,"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.");
+        drawingsPage.enterNewDrawingName(0, "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.");
         drawingsPage.commitEditUingAcceptEditButton(0);
         expect(drawingsPage.getDrawingName(0)).toEqual("Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.");
     })
 
-    it('ensure that changes are saved in estimate after drawing is edited', ()=> {
+    it('ensure that changes are saved in estimate after drawing is edited', () => {
         navigateToEstimatesPage();
-        estimatesPage.enterEstimateNameInSearchBox('Edit Drawings');
-        estimatesPage.clickOnSerachedEstimate('Edit Drawings');
+        
+        estimatesPage.clickOnEstimate(estimateName);
         expect(drawingsPage.getDrawingName(0)).toEqual("Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.");
-    }) 
+    })
 })

@@ -1,41 +1,63 @@
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NewestimateComponent } from './newestimate.component';
-import { Store, StoreModule} from 'node_modules/@ngrx/store';
-import { Router, RouterOutlet } from "@angular/router";
+import { Component, Input } from '@angular/core';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 
-class MockRouter { public navigate() {}; }
-let estimateFacadeStub: EstimatesFacade;
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dx-form', template: '' })
+class DxFormStubComponent {
+  @Input() formData;
+  @Input() showValidationSummary;
+  @Input() showColonAfterLabel;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dxi-item', template: '' })
+class DxItemStubComponent {
+  @Input() visible;
+  @Input() label;
+  @Input() editorOptions;
+  @Input() buttonOptions;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dxo-label', template: '' })
+class DxLabelStubComponent {
+  @Input() visible;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dxi-validation-rule', template: '' })
+class DxValidationRuleStubComponent {
+  @Input() validationCallback;
+}
+
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
   let fixture: ComponentFixture<NewestimateComponent>;
 
   beforeEach(async(() => {
-
-
-    estimateFacadeStub = <any>{
-      selectedEstimates$: of([]),
-      loaded$: of([]),
-      allEstimates$: of([]),
-      loadAll() { },
-      createEstimate() { },
-      editEstimate() { },
-      selectEstimate() { },
-      deleteEstimate() { },
-      saveEstimates() { },
+    const storeStub = { 
+      select() { return of(); } 
     }
+    const estimateFacadeStub = {
+      allEstimates$: of([]),
+      createEstimate: () => {},
+      editEstimate: () => {}
+    };
 
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule,  StoreModule.forRoot({}),
-      ],
-      declarations: [ NewestimateComponent ],
-      providers: [EstimatesFacade, Store,  {provide: Router,  useClass: MockRouter },
-        RouterOutlet]
-    })
-    .compileComponents();
+      imports: [RouterTestingModule],
+      declarations: [ NewestimateComponent, DxFormStubComponent, DxItemStubComponent, DxLabelStubComponent, DxValidationRuleStubComponent ],
+      providers: [
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: Store, useFactory: () => storeStub }
+      ]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -48,18 +70,12 @@ describe('NewestimateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
-
   it('should validate CallBack EstimateId Not Taken', () => {
-  const e = {isValid: true}
-  expect(component.estimates$).toBeTruthy();
-  expect(e.isValid).toBeDefined();
-  
+    const e = {isValid: true};
+    expect(component.estimates$).toBeTruthy();
+    expect(e.isValid).toBeDefined();
   });
 
- 
-
-  
   it('should assign values to buttonOptionsCreate', () => {
 
     expect(component.buttonOptionsCreate).toBeTruthy();
@@ -78,6 +94,9 @@ describe('NewestimateComponent', () => {
       estimatorName: "test",
       dueDate: null
     };
+    component.estimateForm = <any>{ instance: { resetValues() {} } };
+
+    const estimateFacadeStub = TestBed.get(EstimatesFacade);
     const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
   
     component.onFormSubmit();
@@ -104,6 +123,4 @@ describe('NewestimateComponent', () => {
     //expect(component.saved.emit(true)).toHaveBeenCalled();
     //expect(component.estimateForm.instance.resetValues()).toHaveBeenCalled();
     });
- 
-
  });
