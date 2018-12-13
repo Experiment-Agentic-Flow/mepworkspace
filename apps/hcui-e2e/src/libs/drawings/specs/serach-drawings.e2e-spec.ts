@@ -8,7 +8,7 @@ describe('Search drawings tests', ()=>{
     beforeAll(()=>{              
         logInIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Search drawings tests');
-        drawingsPage.uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
+        drawingsPage.uploadMultipleFiles(5,'E3.05 Roof Level Lighting Plan.pdf','E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
     })
 
     afterAll(() => {
@@ -17,23 +17,19 @@ describe('Search drawings tests', ()=>{
 
     it('ensure that real time filter is applied', ()=> {
         drawingsPage.enterTextInSearchBox('NO','E3');
-        drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
-            expect(numberOfDrawingsDisplayed).toEqual(4);
-        })        
-        expect(drawingsPage.checkIfRowIsDisplayed(0)).toBe(true);
-        expect(drawingsPage.checkIfRowIsDisplayed(1)).toBe(true);
-        expect(drawingsPage.checkIfRowIsDisplayed(2)).toBe(true);
-        expect(drawingsPage.checkIfRowIsDisplayed(3)).toBe(true);
+        expect(drawingsPage.getDisplayedDrawingsNumber()).toEqual(5);    
+        expect(drawingsPage.getAllDrawingNames()).toContain('E3.1 - Trimble WCO');   
+        expect(drawingsPage.getAllDrawingNames()).toContain('E3.01 Level 1 Lighting Plan');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E3.02 Level 2 Lighting Plan');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E3.03 Level 3 Lighting Plan');        
     });
 
     it('ensure that correct drawings are displayed in the list', ()=> {
         drawingsPage.enterTextInSearchBox('YES','E3.0');
-        drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
-            expect(numberOfDrawingsDisplayed).toEqual(3);
-        })        
-        expect(drawingsPage.checkIfRowIsDisplayed(0)).toBe(true);
-        expect(drawingsPage.checkIfRowIsDisplayed(1)).toBe(false);
-        expect(drawingsPage.checkIfRowIsDisplayed(2)).toBe(true);
-        expect(drawingsPage.checkIfRowIsDisplayed(3)).toBe(true);
+        expect(drawingsPage.getDisplayedDrawingsNumber()).toEqual(4); 
+        expect(drawingsPage.getDisplayedDrawingNames()).toContain('E3.01 Level 1 Lighting Plan');
+        expect(drawingsPage.getDisplayedDrawingNames()).toContain('E3.02 Level 2 Lighting Plan');
+        expect(drawingsPage.getDisplayedDrawingNames()).toContain('E3.03 Level 3 Lighting Plan');
+        expect(drawingsPage.getDisplayedDrawingNames()).toContain('E3.05 Roof Level Lighting Plan');  
     });
 })

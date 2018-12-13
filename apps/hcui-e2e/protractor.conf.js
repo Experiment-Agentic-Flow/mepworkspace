@@ -9,7 +9,10 @@ exports.config = {
   specs: [
       './src/**/*.e2e-spec.ts'
       //'./src/**/delete-multiple-drawings-tests.e2e-spec.ts'
-      //'./src/**/upload-single-file-tests.e2e-spec.ts'
+      //'./src/**/upload-single-file-tests.e2e-spec.ts',
+      //'./src/**/upload-multiple-files-tests.e2e-spec.ts',
+      //'./src/**/upload-multi-page-file-tests.e2e-spec.ts',
+      //'./src/**/serach-drawings.e2e-spec.ts'
       //'./src/**/preview-multi-page-file-tests.e2e-spec.ts'
       //'./src/**/edit-drawing-tests.e2e-spec.ts'
   ],
