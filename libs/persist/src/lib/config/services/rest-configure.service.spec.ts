@@ -2,8 +2,8 @@ import { TestBed, inject } from '@angular/core/testing';
 import { RestConfigureService } from './rest-configure.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';;
 import { ToastService } from '@hcworkspace/toast';
-import { ConfigureMaterial } from '../configurematerial/configurematerial.reducer';
-import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { PersistConfigService } from './persist-config.service';
+import { ConfigureMaterial } from '../../+state/configurematerial/configurematerial.reducer';
 
 
 describe('RestConfigureService', () => {

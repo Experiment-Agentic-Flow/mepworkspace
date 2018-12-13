@@ -5,9 +5,9 @@ import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
 import { of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { ConfigureMaterial } from '../configurematerial/configurematerial.reducer'
-import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { PersistConfig } from '@hcworkspace/persist';
+import { PersistConfigService } from './persist-config.service';
+import { PersistConfig } from '../models/PersistConfig';
+import { ConfigureMaterial } from '../../+state/configurematerial/configurematerial.reducer';
 @Injectable({
   providedIn: 'root'
 })
