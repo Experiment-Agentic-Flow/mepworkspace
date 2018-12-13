@@ -1,9 +1,10 @@
 export interface TakeoffPartView
-{
-    fittingEntryId: number | null;
-    longDescription: string;
-    shortDescription: string;
-    materialName: string;
-    installType: string;
-    isPipe: boolean;
-}
+    {
+        fittingEntryId: string;
+        itemName: string;
+        shortDescription: string;
+        materialName: string;
+        installType: string;
+        type: string;
+        sizes: string[];
+    }

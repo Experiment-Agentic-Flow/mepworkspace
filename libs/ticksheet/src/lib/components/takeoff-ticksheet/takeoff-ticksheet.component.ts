@@ -6,7 +6,6 @@ import {
   ViewChild,
   HostListener,
   Input,
-  OnChanges,
   OnDestroy
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
@@ -23,7 +22,7 @@ import { ToastService } from '@hcworkspace/toast';
   templateUrl: './takeoff-ticksheet.component.html',
   styleUrls: ['./takeoff-ticksheet.component.css']
 })
-export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
+export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   @Input() enableOST = false;
   @Input() activeDrawing: any;
   @Input() activeAuditTrail: any;
@@ -34,7 +33,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   items: TakeoffPartView[];
   systems: FlatConfigMaterialView[];
   systems2: any;
-  sizes: any;
   auditTrail: any;
   groupedSystems: any;
   filteredSizes: any;
@@ -52,50 +50,27 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   loadedFlat$ = this.configureFacade.loadedFlat$;
   allConfigureFlat$ = this.configureFacade.allConfigureMaterialFlat$;
   systemMaterialParts$ = this.configureFacade.allSystemMaterialParts$;
-
+  sizes$ = this.configureFacade.allItemSizes$;
+  private alive = true;
 
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
-  private alive = true;
   @ViewChild('tbQuantity') tbQuantity;
 
   constructor(
-    private tickSheetService: TicksheetService,
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
     private toolsService: ToolsService,
     private configureFacade: ConfigureMaterialFacade,
     private toastService: ToastService
 
-  ) {
-
-    this.sizes = tickSheetService.getMockSizes();
-
-    this.getFilteredSizes = this.getFilteredSizes.bind(this);
-
-  }
-
-  decodeAuditTrail(objects) {
-    const auditTrail = [];
-    for (const obj of objects) {
-      if (obj.auditType === AUDIT_DATA_TYPE.auditTrail) {
-        const row = JSON.parse(atob(obj.primaryPayload));
-        auditTrail.push(row);
-      }
-    }
-    return auditTrail;
-  }
+  ) {  }
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
     this.loadConfiguredSystems();
     this.onloadConfiguredSystems();
-    this.loadTicksheet();
     this.loadSystemMaterialParts();
     this.onloadSystemMaterialParts();
-  }
-
-  ngOnChanges() {
-    this.loadTicksheet();
   }
 
   //TODO work in progress
@@ -140,25 +115,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     })
   }
 
-  loadTicksheet() {
-    //console.log(this.activeAuditTrail);
-    // this.takeoffFacade.loadAll(drawing.id);
-    // this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
-    //   .subscribe(([isLoaded, allTakeoffData]) => {
-    //     if (isLoaded) {
-    //       this.activeAnnotations = this.decodeTakeoffData(allTakeoffData);
-    //       this.activeDrawing = drawing;
-    //     }
-    //   });
-
-    // if (this.activeDrawing && this.activeDrawing.id) {
-    //   this.tickSheetService.getAuditTrailByDrawingId(this.activeDrawing.id)
-    //     .subscribe(result => {
-    //       this.auditTrail = this.decodeAuditTrail(result);
-    //     });
-    // }
-  }
-
   @HostListener('document:click', ['$event'])
   onCLick() {
     if (!this.isGridClicked) {
@@ -195,6 +151,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.data.id = this.toolsService.newGuid();
     event.data.quantity = 0;
     this.addRowInit = true;
+    // items and sizes need to be cleared
+    this.configureFacade.resetSelectedMaterial();
   }
 
   addItem(event) {
@@ -253,13 +211,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   updateRecord(record) {
-    // const item = this.getItemById(record.itemId);
-    // record.type = item.type;
-    // record.itemName = item.name;
-
-    //do more with the new record, send command to canvas to update properties
-    //call out to db
-    // this.saveRecord(record);
+    const item = this.getItemById(record.itemId);
+    record.type = this.getItemTypeById(record.itemId);
+    record.itemName = item.itemName;
+    this.saveRecord(record);
   }
 
   saveRecord(newRecord) {
@@ -271,10 +226,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
-
-      // this.tickSheetService.saveAuditTrail(this.createAuditSaveObject(this.activeDrawing.id, newRecord)).subscribe(result => {
-      //   console.log(result);
-      // });
 
       this.takeoffTicksheetDataEvent.emit(newRecord);
 
@@ -294,38 +245,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     return newData;
   }
 
-
-  getFilteredSizes(options) {
-    const x = {
-      store: this.sizes,
-      filter: options.data ? ['id', '=', options.data.sizeId] : null
-    };
-    return x;
-  }
-
-  onEditorPreparing(e) {
-    // e.row.data.isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
-
-    if (e.parentType === 'dataRow' && e.dataField === 'itemId') {
-      e.editorOptions.disabled = e.row.data && e.row.data.materialId === undefined;
-
-    }
-
-    if (e.parentType === 'dataRow' && e.dataField === 'sizeId') {
-      e.editorOptions.disabled = (e.row.data && e.row.data.itemId === undefined) || e.row.data.itemId === null;
-
-      // if (e.row.data.itemId !== undefined && e.row.data.itemId !== null) {
-      //   e.row.data.type = this.getItemTypeById(e.row.data.itemId);
-
-      // }
-    }
-
-    // if(e.parentType === 'dataRow' && e.dataField === 'dirty') {
-    //   let isValid  = this.tickSheetDataGrid.instance.getController("validating").validate(true);
-    // }
-
-  }
-
   onCellPrepared(event) {
     if (event.data) {
       event.data.isValid = this.isValidRecord(event.data);
@@ -338,8 +257,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   isValidRecord(record) {
     if (record) {
+      console.log('size id: ' + record.sizeId);
       let isValid = true;
-
       if (
         !record.systemId ||
         !record.materialId ||
@@ -374,26 +293,30 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   systemChanged(event, item, setValueMethod) {
     const material = this.getMaterialById(event.value);
 
-    //item.data.materialId = event.value;
-    // this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialId', event.value);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemColor', material.color);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialIcon', material.icon);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemName', material.systemName);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'styleId', material.styleId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialJointId', material.materialJointId);
-    // item.data.systemColor = material.color;
-    //  item.data.materialIcon = material.icon;
-    // item.data.systemId = material.systemId;
-    // item.data.systemName = material.systemName;
-    // item.data.styleId = material.styleId;
-
-    //item.itemId = null;
 
     setValueMethod(event.value);
     console.log(event);
 
     this.configureFacade.selectSystemMaterial(event.value);
+  }
+
+  takeoffItemChanged(event, ekp, setValueMethod) {
+    const itemType = this.getItemTypeById(event.value);
+    this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
+    this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.value);
+    setValueMethod(event.value);
+    this.configureFacade.selectTakeoffItem(event.value);
+  }
+
+  itemSizeChanged(event, ekp, setValueMethod) {
+    setValueMethod(event.value);
+    event.data.isValid = this.isValidRecord(event.data);
   }
 
   private getMaterialById(id) {
@@ -404,18 +327,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  // private getItemTypeById(itemId) {
-  //   const item = this.getItemById(itemId);
-  //   return item.type;
-  // }
+  private getItemTypeById(itemId) {
+    const item : TakeoffPartView = this.getItemById(itemId);
+    return item.type;
+  }
 
-  // private getItemById(id) {
-  //   for (const item of this.items) {
-  //     if (item.id === id) {
-  //       return item;
-  //     }
-  //   }
-  // }
+  private getItemById(id: string) : TakeoffPartView {
+    const target = this.items.find(x => x.fittingEntryId === id);
+    return target;
+  }
 
   ngOnDestroy() {
     this.alive = false;
