@@ -1,5 +1,5 @@
-import { FittingView, ConfigureItemView, ConfigureItemTenantView, Fitting, Part, FittingDetailCustomer } from '@hcworkspace/persist';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { FittingView, ConfigureItemView, Fitting, Part, FittingDetailCustomer, RestConfigureService } from '@hcworkspace/persist';
+import { EstimatesFacade, EnvironmentEnum, AuthFacade } from '@hcworkspace/persist';
 import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
@@ -7,7 +7,7 @@ import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angu
 import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail, PartsBin } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { SystemCategory } from '../../models/systemcategory.model';
- 
+
 
 @Component({
   selector: 'mep-item',
@@ -15,11 +15,11 @@ import { SystemCategory } from '../../models/systemcategory.model';
   styleUrls: ['./item.component.scss']
 })
 export class ItemComponent implements OnInit, OnDestroy {
-  @Output() configureItemTenantSelected: EventEmitter<ConfigureItemTenantView> = new EventEmitter();
+  @Output() configureItemSelected: EventEmitter<ConfigureItemView> = new EventEmitter();
   @Output() sytemMaterialSelected: EventEmitter<SystemMaterialView> = new EventEmitter();
   alive: boolean;
   catalog$ = this.itemService.getNextGenCatalog();
-  selectedSystemBins: ConfigureItemTenantView;
+  selectedSystemBins: ConfigureItemView;
   selectedTabIndex: number;
   currentFittingView: FittingView[];
   partsBin: PartsBin[];
@@ -34,8 +34,8 @@ export class ItemComponent implements OnInit, OnDestroy {
   catalogFitting: Observable<FittingDetail> = this.itemService.onFittingAddedToCatalog;
 
   fittings: FittingView[];
-  configureItemsTenant: ConfigureItemTenantView[];
-  configureItemsEstimate: ConfigureItemView[];
+  //configureItemsTenant: ConfigureItemTenantView[];
+  configureItems: ConfigureItemView[];
   systems: SystemMaterialView[];
   material: Material[];
   joint: Joint[];
@@ -43,39 +43,58 @@ export class ItemComponent implements OnInit, OnDestroy {
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
   selectedSystemMaterial: SystemMaterialView;
-  selectedConfigureItem: ConfigureItemTenantView;
+  selectedConfigureItem: ConfigureItemView;
+  dummyConfigureItem: ConfigureItemView = {
+    id: null,
+    estimateid: null,
+    systemMaterialId: null,
+    fittingView: null,//our tabs with items in them
+    context: null,
+    createdDate: null,
+    modifiedDate: null
+  };
   defaultSelected: SystemMaterialView;
   partDuplicateIndex: number;
   partToRemoveIndex: number;
+  context: string;
+    
+
   constructor(private toastService: ToastService,
     private itemService: ItemService,
     private restSystemService: RestSystemService,
-    private estimateFacade: EstimatesFacade) {
+    private restConfigureService: RestConfigureService,
+    private estimateFacade: EstimatesFacade,
+    private authFacade: AuthFacade) {
+
     this.systems = new Array<SystemMaterialView>();
     this.alive = true;
-      this.partsBin = new Array<PartsBin>();
-      const bin : PartsBin = {
-        id: 'a',
-        binName: 'stuff',
-        parts: null
-      }
-      this.partsBin.push(bin);
+    this.partsBin = new Array<PartsBin>();
+    const bin: PartsBin = {
+      id: 'a',
+      binName: 'stuff',
+      parts: null
+    }
+    this.partsBin.push(bin);
+
   }
 
   ngOnInit() {
+
+    //refer to enduser's role to determine if we're saving under Context seed, tenant or estimate
+    //if we're in items menu, it's either seed or tenant; cannot be estimate
+    this.context = this.getContext();
+
     this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       if (estimate) {
         this.selectedEstimateId = estimate.id;
       }
-    });
+    }
+    );
 
     //TODO: these calls need to consider what role the end user is and use use the itemserivce.context lookup
     //enumerator to fetch the data
     this.loadSystemMaterials();
-    // theRon role would be absent of estimate
-    // this.selectedEstimateId !== null ? this.loadConfigureItemsForEstimate(this.selectedEstimateId) : this.loadConfigureItemsForTenant()
-    this.loadConfigureItemsForTenant();
-
+    this.loadConfigureItems();
     this.loadMaterials();
     //TODO: joints needs to be data driven by material selected
     this.loadJoints();
@@ -91,13 +110,17 @@ export class ItemComponent implements OnInit, OnDestroy {
   //   });
   // }
 
-  loadConfigureItemsForTenant() {
-    this.restSystemService.getConfigureItemsTenant().pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.configureItemsTenant = data;
-      this.selectedConfigureItem = data.find(rec=>rec.systemMaterialId === this.selectedSystemMaterial.id);  //pick the zeroth to default to
+  loadConfigureItems() {
+    this.restSystemService.getConfigureItems().pipe(takeWhile(() => this.alive)).subscribe(data => {
+      //todo: filter it by context and if context is ESTIMATE, also filter by estimateid
+      this.configureItems = data;
+
+      this.selectedConfigureItem = data.find(rec => rec.systemMaterialId === this.selectedSystemMaterial.id &&
+        rec.context === this.context);  //pick the zeroth to default to and has to be in the current end user's context
     });
   }
 
+  //TODO: this will be refactored to read from ConfigureMaterial table where context === this.context
   loadSystemMaterials() {
     this.restSystemService.getSystemMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initSystemMaterials(data);
@@ -121,15 +144,23 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   //devnote: to chain along to mep-seedsystemfocus
-  onSystemMaterialSelected(systemMaterial: SystemMaterialView ){
-   this.selectedSystemMaterial = systemMaterial;
+  onSystemMaterialSelected(systemMaterial: SystemMaterialView) {
+    this.selectedSystemMaterial = systemMaterial;
   }
 
-  //devnote: to chain along to mep-seedsystemfocus
-  onConfigureItemTenantSelected(configureItemTenantView: ConfigureItemTenantView){
-    this.selectedConfigureItem = configureItemTenantView;
+  //devnote: configureItemView to chain along to mep-seedsystemfocus
+  onConfigureItemSelected(configureItemView: ConfigureItemView) {
+    
+    if (!configureItemView.context ||
+        configureItemView.context !== this.context){
+      this.selectedConfigureItem = this.dummyConfigureItem;
+    }
+    else if (configureItemView.context === this.context) {
+      this.selectedConfigureItem = configureItemView;
+    } 
   }
 
+   //TODO: this will be refactored to write to ConfigureMaterial table where context === this.context
   onSaveSystemMaterial(systemCategory: SystemCategory) {
     this.restSystemService.addSystemMaterial(systemCategory.systemmaterialview).subscribe(
       (data: SystemMaterialView) => {
@@ -143,7 +174,8 @@ export class ItemComponent implements OnInit, OnDestroy {
     );
 
     if (systemCategory.configureitemview !== null) {
-      this.restSystemService.addConfigureItemTenant(systemCategory.configureitemview).subscribe(
+      systemCategory.configureitemview.context = this.context;
+      this.restSystemService.addConfigureItem(systemCategory.configureitemview).subscribe(
         //'_' infers intentionally not doing anything with data returned on subscribe
         _ => {
           this.toastService.success("Material Category(s) Created");
@@ -156,17 +188,29 @@ export class ItemComponent implements OnInit, OnDestroy {
     }
   }
 
+  private getContext() {
+    this.authFacade.isTrimbleAdmin$.subscribe(data => {
+      if (data) {
+        this.context = EnvironmentEnum.seed;
+      } //todo..we may look to the else if/else conditions more explicitly
+      //via referencing authFacade variable akin to isTrimbleAdmin$
+      else {
+        this.context = EnvironmentEnum.tenant;
+      }
+    });
+    return this.context;
+  }
 
   onCancelChanged(systemMaterialId: string) {
 
-     //revert systemmaterials  
+    //revert systemmaterials  
     this.restSystemService.getSystemMaterials().subscribe(data => {
       const viewData = data.find(rec => rec.id === systemMaterialId);
       this.selectedSystemMaterial.materialJointView = viewData.materialJointView;
     });
 
     //revert fittingView
-    this.restSystemService.getConfigureItemsTenant().subscribe(data => {
+    this.restSystemService.getConfigureItems().subscribe(data => {
       const viewData = data.find(rec => rec.systemMaterialId === systemMaterialId);
       this.selectedConfigureItem.fittingView = viewData.fittingView;
     });
@@ -188,12 +232,12 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   onFittingSelected(fitting: Fitting) {
     this.selectedFitting = fitting;
-    this.itemService.fittingSelected(fitting.fittingEntryId);  
+    this.itemService.fittingSelected(fitting.fittingEntryId);
   }
 
   onFittingSelectedCustomer(fitting: Fitting) {
     this.selectedFittingCustomer = fitting;
-    this.itemService.fittingSelectedCustomer(fitting.fittingEntryId);  
+    this.itemService.fittingSelectedCustomer(fitting.fittingEntryId);
   }
 
   initFittingDetail() {
@@ -208,7 +252,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   initFittingCustomerDetail() {
     this.picklistDetail$ = this.itemService.onFittingSelectedCustomer.pipe(
       flatMap(id => {
-        return this.itemService.getFittingDetailCustomer(id) 
+        return this.itemService.getFittingDetailCustomer(id)
       })
     );
   }
@@ -230,17 +274,17 @@ export class ItemComponent implements OnInit, OnDestroy {
     if (!target.parts) {
       target.parts = new Array<Part>();
     }
-   
-    const targetPart : Part = {
+
+    const targetPart: Part = {
       fittingMetaData: this.selectedFitting,
       fittingDetail: this.selectedFittingDetail
     }
 
-    this.partDuplicateIndex = target.parts.findIndex(x=>x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId.toString());
-      if ( this.partDuplicateIndex !== -1){
-        this.toastService.warning("Item already exists in catalog.")
-        return;
-      }
+    this.partDuplicateIndex = target.parts.findIndex(x => x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId.toString());
+    if (this.partDuplicateIndex !== -1) {
+      this.toastService.warning("Item already exists in catalog.")
+      return;
+    }
     target.parts.push(targetPart);
   }
 
@@ -250,11 +294,11 @@ export class ItemComponent implements OnInit, OnDestroy {
     if (!target.parts) {
       target.parts = new Array<Part>();
     }
-    const targetPart : Part = {
+    const targetPart: Part = {
       fittingMetaData: this.selectedFittingCustomer,
       fittingDetail: this.selectedFittingDetailCustomer
     }
-    this.partToRemoveIndex = target.parts.findIndex(x=>x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId.toString());
+    this.partToRemoveIndex = target.parts.findIndex(x => x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId.toString());
     target.parts.splice(this.partToRemoveIndex, 1);
   }
 
@@ -281,11 +325,11 @@ export class ItemComponent implements OnInit, OnDestroy {
     //and ConfigureItem (not for Estimate; only Tenanat?)
 
     //but what if the system is in use in the estimator's Configure table
-     
+
   }
 
   onSystemSelected(systemId: string) {
-    const target = this.configureItemsTenant.find( x => x.systemMaterialId === systemId);
+    const target = this.configureItems.find(x => x.systemMaterialId === systemId && x.context === this.context);
     if (target !== undefined) {
       this.currentFittingView = target.fittingView;
     }

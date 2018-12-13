@@ -5,6 +5,7 @@ export interface ConfigureItemView {
     estimateid: string;
     systemMaterialId: string;
     fittingView: FittingView[]; //our tabs with items in them
+    context: string;
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
 
