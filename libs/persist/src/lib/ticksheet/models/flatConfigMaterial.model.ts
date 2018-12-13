@@ -1,4 +1,4 @@
-export interface FlatConfigView
+export interface FlatConfigMaterialView
 {
     systemId: string;
     materialId: number;

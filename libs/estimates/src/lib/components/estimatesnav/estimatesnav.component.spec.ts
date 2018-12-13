@@ -5,7 +5,7 @@ import { Router, RouterOutlet } from "@angular/router";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimatesnavComponent } from './estimatesnav.component';
-import { EstimatesFacade, estimatesReducer, configureInitialState } from '@hcworkspace/persist';
+import { EstimatesFacade, estimatesReducer, configureMaterialInitialState } from '@hcworkspace/persist';
 class MockRouter { public navigate() {}; }
 
 describe('EstimatesnavComponent', () => {

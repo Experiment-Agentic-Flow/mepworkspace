@@ -10,8 +10,8 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
-import { ConfigureEffects } from './configure.effects';
-import { LoadConfigure, ConfigureLoaded } from './configure.actions';
+import { ConfigureEffects } from './configurematerial.effects';
+import { LoadConfigureMaterial, ConfigureMaterialLoaded } from './configurematerial.actions';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
@@ -40,9 +40,9 @@ describe('ConfigureEffects', () => {
 
   describe('loadConfigure$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadConfigure('123') });
+      actions = hot('-a-|', { a: new LoadConfigureMaterial('123') });
       expect(effects.loadConfigure$).toBeObservable(
-        hot('-a-|', { a: new ConfigureLoaded([]) })
+        hot('-a-|', { a: new ConfigureMaterialLoaded([]) })
       );
     });
   });

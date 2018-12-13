@@ -1,4 +1,4 @@
-import { FittingView, ConfigureItemTenantView } from '@hcworkspace/persist';
+import { FittingView, ConfigureItemView } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
@@ -8,7 +8,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 })
 export class FittingComponent implements OnInit {
 
-  @Input() focusedConfigureItem: ConfigureItemTenantView;
+  @Input() focusedConfigureItem: ConfigureItemView;
   fittingViewInstance: FittingView[];
   fittingCounter:0;
   constructor() {

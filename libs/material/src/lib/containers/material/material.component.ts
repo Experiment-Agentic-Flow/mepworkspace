@@ -1,5 +1,5 @@
-import { EstimatesFacade, Configure } from '@hcworkspace/persist';
-import { ConfigureFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, ConfigureMaterial, AuthFacade, EnvironmentEnum } from '@hcworkspace/persist';
+import { ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { RestSystemService } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./material.component.scss']
 })
 export class MaterialComponent implements OnInit, OnDestroy {
-  configuredSystems$ = this.configureFacade.allConfigure$;
+  configuredSystems$ = this.configureMaterialFacade.allConfigureMaterial$;
   @ViewChild("btnAddSystem") btnAddSystem: DxButtonComponent;
   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
@@ -21,12 +21,14 @@ export class MaterialComponent implements OnInit, OnDestroy {
   nextTakeOffBtnDisabled = true;
   newSystemAddVisible = false;
   private alive = true;
-  allConfigures$ = this.configureFacade.allConfigure$;
+  allConfigureMaterials$ = this.configureMaterialFacade.allConfigureMaterial$;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
-  configuredSystems = new Array<Configure>();
+  configuredSystems = new Array<ConfigureMaterial>();
+  context: string = EnvironmentEnum.estimate;
   constructor(private restSystemService: RestSystemService,
-    private configureFacade: ConfigureFacade, private estimateFacade: EstimatesFacade, private router: Router ) {
+    private configureMaterialFacade: ConfigureMaterialFacade, private estimateFacade: EstimatesFacade, private router: Router,
+    private authFacade: AuthFacade ) {
   }
 
   ngOnInit() {
@@ -54,9 +56,9 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
     //devnote: estimate view component dispatches action for this.configureFacade.loadAll(this.selectedEstimateId)
     //thus we have this.configuredSystems when we get here
-    this.configureFacade.allConfigure$.pipe(takeWhile(() => this.alive))
+    this.configureMaterialFacade.allConfigureMaterial$.pipe(takeWhile(() => this.alive))
     .subscribe(data => {
-      this.configuredSystems = data;
+      this.configuredSystems = data.filter(x=>x.context === this.context);
     });
   }
 
@@ -81,7 +83,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
 
   private decsionNextTakeoffBtn() {
-   this.allConfigures$.pipe(takeWhile(() => this.alive))
+   this.allConfigureMaterials$.pipe(takeWhile(() => this.alive))
    .subscribe(data => {
      if(data.length === 0){
       this.btnBeginTakeoff.disabled = true;
@@ -92,8 +94,8 @@ export class MaterialComponent implements OnInit, OnDestroy {
    });
   }
 
-  onSaveSystemMaterial(system: Configure) {
-    const configure: Configure = {
+  onSaveSystemMaterial(system: ConfigureMaterial) {
+    const configureMaterial: ConfigureMaterial = {
       id: system.id,
       estimateid: this.selectedEstimateId,
       systemName: system.systemName,
@@ -101,9 +103,10 @@ export class MaterialComponent implements OnInit, OnDestroy {
       materialJointList: system.materialJointList,
       createdDate: null,
       modifiedDate: null,
+      context: this.context,
       update: false
     }
-    configure.id === null ? this.configureFacade.createConfigure(configure) : this.configureFacade.editConfigure(configure); 
+    configureMaterial.id === null ? this.configureMaterialFacade.createConfigureMaterial(configureMaterial) : this.configureMaterialFacade.editConfigureMaterial(configureMaterial); 
     this.decsionNextTakeoffBtn();
   }
 
@@ -120,7 +123,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
 
-  onSaveNewSystem(configuredSystem: Configure) {
+  onSaveNewSystem(configuredSystem: ConfigureMaterial) {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
     this.btnGoBack.disabled = false;
@@ -139,7 +142,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   onDeleteSystemMaterial(id: string) {
 
     this.btnGoBack.disabled = false;
-    this.configureFacade.deleteConfigure(id);
+    this.configureMaterialFacade.deleteConfigureMaterial(id);
     //TODO: consider toast message for 
     //this.toastService.success("System Configuration Deleted");
     //this.toastService.error("Unable to delete System Configuration");

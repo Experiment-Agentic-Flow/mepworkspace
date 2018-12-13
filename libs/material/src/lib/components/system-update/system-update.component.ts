@@ -1,11 +1,11 @@
 import { takeWhile } from 'rxjs/operators';
 
-import { Material, ConfigureFacade } from '@hcworkspace/persist';
+import { Material, ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { Configure } from '@hcworkspace/persist'
+import { ConfigureMaterial } from '@hcworkspace/persist'
 import { confirm } from 'devextreme/ui/dialog';
 
 
@@ -17,9 +17,9 @@ import { confirm } from 'devextreme/ui/dialog';
 export class SystemUpdateComponent implements OnInit {
 
   @Input() isUpdate: boolean;
-  @Input() configuredSystem: Configure;
+  @Input() configuredSystem: ConfigureMaterial;
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
-  @Output() saveChanges: EventEmitter<Configure> = new EventEmitter();
+  @Output() saveChanges: EventEmitter<ConfigureMaterial> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
   isHovering: boolean;
@@ -27,8 +27,8 @@ export class SystemUpdateComponent implements OnInit {
   joint: Joint[];
   systemUsed = false;
   alive = true;
-  //configuredSystemCopy: Configure;
-  constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer, private configureFacade: ConfigureFacade) {
+
+  constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isHovering = false;
