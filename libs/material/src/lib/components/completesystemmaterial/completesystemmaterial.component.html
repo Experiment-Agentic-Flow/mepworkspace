@@ -2,7 +2,7 @@
     <div class="dx-field">
         <label class="dx-field-item-label dx-field-item-label-location-top" for="name">
             <span class="dx-field-item-label-content">
-                <span class="dx-field-item-label-text">Material</span>
+                <span id="lblMaterial" class="dx-field-item-label-text">Material</span>
             </span>
         </label>
         <div id="name">
@@ -28,7 +28,7 @@
     <div class="dx-field">
         <label class="dx-field-item-label dx-field-item-label-location-top" for="name1">
             <span class="dx-field-item-label-content">
-                <span class="dx-field-item-label-text">Joining Method</span>
+                <span id="lblJoining" class="dx-field-item-label-text">Joining Method</span>
             </span>
         </label>
         <div id="name1">
@@ -51,9 +51,5 @@
         </label>
         <dx-button id="btnRemoveSystem" icon="assets/images/delete_icon.png" 
         (onClick)="removeSystemMaterial()" [disabled]="used"></dx-button>
-
-        <!-- <div (click)="removeSystemMaterial()" >
-            <img src="assets/images/delete_icon.png">
-        </div> -->
     </div>
 </td>
