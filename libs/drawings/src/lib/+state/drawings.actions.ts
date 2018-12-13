@@ -7,6 +7,7 @@ export enum DrawingsActionTypes {
   LoadDrawings = '[Drawings] Load Drawings',
   ConvertDrawing = '[Drawings] Convert Drawing',
   ConvertDrawingError = '[Drawings] Convert Drawing Error',
+  ConvertDrawingSuccess = '[Drawings] Convert Drawing Success',
   DrawingLoaded = '[Drawings] Drawing Loaded',
   DrawingsLoaded = '[Drawings] Drawings Loaded',
   DrawingsLoadError = '[Drawings] Drawings Load Error',
@@ -41,12 +42,17 @@ export class LoadDrawings implements Action {
 
 export class ConvertDrawing implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawing;
-  constructor(public drawingId: string, public filename: string) {}
+  constructor(public drawingId: string, public filename: string, public estimateId?: string) {}
+}
+
+export class ConvertDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.ConvertDrawingSuccess;
+  constructor(public drawingId) {}
 }
 
 export class ConvertDrawingError implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawingError;
-  constructor(public error) {}
+  constructor(public error, public drawingId) {}
 }
 
 export class DrawingsLoadError implements Action {
@@ -145,9 +151,10 @@ export class SelectUnitOfMeasurement implements Action {
   readonly type = DrawingsActionTypes.SelectUnitOfMeasurement;
   constructor(public scaleId: string) {}
 }
+
 export type DrawingsAction =
     LoadDrawings | DrawingsLoaded | DrawingsLoadError
-  | ConvertDrawing | ConvertDrawingError
+  | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing
   | DeleteDrawing | DeleteDrawingSuccess // no DeleteDrawingError as we just reload the list of drawings on error
   | EditDrawingName | EditDrawingNameError | EditDrawingNameSuccess
@@ -160,6 +167,7 @@ export const fromDrawingsActions = {
   
   ConvertDrawing,
   ConvertDrawingError,
+  ConvertDrawingSuccess,
   
   DrawingsLoaded,
   DrawingsLoadError,

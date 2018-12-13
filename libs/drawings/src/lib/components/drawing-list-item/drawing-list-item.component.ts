@@ -1,7 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
-import { DrawingsFacade } from '../../+state/drawings.facade';
-import { confirm}  from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-drawings-list-item',
@@ -10,18 +8,13 @@ import { confirm}  from 'devextreme/ui/dialog';
 })
 export class DrawingListItemComponent {
 
-  constructor(private drawingsFacade: DrawingsFacade) { }
+  constructor() { }
   @Output() previewDrawing = new EventEmitter<DrawingListModel>(); 
-  @Output() beginEditClick = new EventEmitter<DrawingListModel>(); 
-  @Output() cancelEditClick = new EventEmitter<DrawingListModel>(); 
-  @Output() acceptEditClick = new EventEmitter<DrawingListModel>();
-
+  @Output() beginEdit = new EventEmitter<DrawingListModel>(); 
+  @Output() cancelEdit = new EventEmitter<DrawingListModel>(); 
+  @Output() acceptEdit = new EventEmitter<DrawingListModel>();
   @Output() deleteDrawing = new EventEmitter<string>();
   
   @Input() drawing: DrawingListModel;
-
   @Input() isEditing: boolean;
-
-
-
 }

@@ -1,0 +1,40 @@
+import { DrawingsPage } from '../pages/drawings.page';
+import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+
+describe('Search drawings tests', ()=>{
+    const drawingsPage = new DrawingsPage();    
+    const estimateName = 'Search drawings tests';
+
+    beforeAll(()=>{              
+        loginIfUserIsNotAlreadyLoggedIn();
+        createNewEstimate(estimateName);
+        drawingsPage.uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
+    })
+
+    afterAll(() => {
+        deleteEstimates(estimateName);
+    });
+
+    it('ensure that real time filter is applied', ()=> {
+        drawingsPage.enterTextInSearchBox('E3');
+        drawingsPage.getDisplayedDrawingsCount().then((numberOfDrawingsDisplayed)=>{
+            expect(numberOfDrawingsDisplayed).toEqual(4);
+        });        
+        expect(drawingsPage.IsDrawingRowDisplayed(0)).toBe(true);
+        expect(drawingsPage.IsDrawingRowDisplayed(1)).toBe(true);
+        expect(drawingsPage.IsDrawingRowDisplayed(2)).toBe(true);
+        expect(drawingsPage.IsDrawingRowDisplayed(3)).toBe(true);
+    });
+
+    it('ensure that correct drawings are displayed in the list', ()=> {
+        drawingsPage.enterTextInSearchBox('E3.0', true);
+        drawingsPage.getDisplayedDrawingsCount().then((numberOfDrawingsDisplayed)=>{
+            expect(numberOfDrawingsDisplayed).toEqual(3);
+        });       
+        expect(drawingsPage.IsDrawingRowDisplayed(0)).toBe(true);
+        expect(drawingsPage.IsDrawingRowDisplayed(1)).toBe(false);
+        expect(drawingsPage.IsDrawingRowDisplayed(2)).toBe(true);
+        expect(drawingsPage.IsDrawingRowDisplayed(3)).toBe(true);
+    });
+})

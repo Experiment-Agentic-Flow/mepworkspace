@@ -1,46 +1,69 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { verifyUploadTime } from '../utils/date-time-helper.util';
+import { verifyUploadTime } from '../utils/upload-helper.util';
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
-import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
-import { EstimatesPage } from '../../estimates/pages/estimates.page';
+import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+import { browser, ExpectedConditions } from 'protractor';
+import path = require('path');
+import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
-describe('Upload single file tests', ()=>{
+describe('Upload single file tests', () => {
     const drawingsPage = new DrawingsPage();
-    const estimatesPage = new EstimatesPage(); 
+    const estimateName = 'Upload Single File';
+    const pathToDrawings = '../../../../test-data/pdf-drawings/';
+    const drawingName = 'E4.05 Roof Level Power Plan';
+    const drawingFilePath = path.resolve(__dirname, pathToDrawings + drawingName + '.pdf');
 
-    beforeAll(()=>{              
-        logInIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate('Upload Single File');
-        drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf'); 
-    })
+    beforeAll(() => {
+        loginIfUserIsNotAlreadyLoggedIn();
+        createNewEstimate(estimateName);
+    });
 
     afterAll(() => {
-        deleteEstimates('Upload Single File');
+        deleteEstimates(estimateName);
     });
 
-    it('ensure that correct number of rows are displayed', ()=> {
+    it('Should display a placeholder drawing in the list while the conversion is in progress, with the correct name', (done) => {
+
+        // The placeholder drawing is added to the drawings list immediately after the upload has completed. At that point the conversion process
+        // also starts resulting in many http requests polling for updates. If we wait for those requests to finish (protractors default behaviour) before 
+        // checking for the placeholder the test will fail as the placeholder will correctly, have been removed.
+        // We can use the following flag to specify that we do not want protractor to wait for http requests to complete before continuing with it's evaluations.
+        // We can only re-enable the flag after assertion completes.
+        browser.waitForAngularEnabled(false);
+
+        drawingsPage.uploadSingleFile(drawingFilePath);
+        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(
+            () => {
+                expect(drawingsPage.getDrawingName(0)).toMatch(drawingName);
+                browser.waitForAngularEnabled(true);
+                done();
+            },
+            () => {
+                expect(false).toEqual(true, 'drawing placeholder not found');
+                browser.waitForAngularEnabled(true);
+                done();
+            });
+    });
+
+    it('Should no longer display the placeholder drawing in the list after the conversion has completed', (done) => {
+        
+        const isPresentPromise = ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0))();
+        isPresentPromise.then((isLoadingIndicatorPresent) => {
+            expect(isLoadingIndicatorPresent).toBeFalsy();
+            done();
+        });
+    });
+
+    it('ensure that correct number of rows are displayed', () => {
+        browser.waitForAngularEnabled(true);
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
-    })
+    });
 
-    it('ensure that uploaded file appears in the data list and file name is correct', ()=> {
+    it('ensure that uploaded file appears in the data list and that the details are correct', () => {
         expect(drawingsPage.getDrawingName(0)).toMatch('E4.05 Roof Level Power Plan');
+        expect(drawingsPage.getDrawingUploadDate(0)).toEqual(getCurrentDate());
+        expect(verifyUploadTime(0)).toBeTruthy();
+        expect(drawingsPage.getDrawingScale(0)).toMatch('Not set');
     });
-
-    it('ensure that uploaded file appears in the data list and scale and upload date and time are correct', ()=> {
-        verifyUploadTime(0).then((result)=>{
-            expect(result).toBe(true);
-        })
-        expect(drawingsPage.getDrawingUploadDate(0)).toEqual(getCurrentDate());        
-        expect(drawingsPage.getDrawingScale(0)).toMatch("Not set");
-    });
-
-    it('ensure that uploaded file is saved in estimate', ()=> {
-        navigateToEstimatesPage();
-        estimatesPage.enterEstimateNameInSearchBox('Upload Single File');
-        estimatesPage.clickOnSerachedEstimate('Upload Single File');
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
-        expect(drawingsPage.getDrawingName(0)).toMatch('E4.05 Roof Level Power Plan');
-    });
-})
+});

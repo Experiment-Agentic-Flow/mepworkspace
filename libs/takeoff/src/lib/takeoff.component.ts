@@ -103,6 +103,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.drawingSub = this.drawingsFacade.selectedDrawings$.subscribe(
        selectedDrawing => {
          if(selectedDrawing){
+           if(this.calculatedScale){
+              this.calculatedScale = null;
+              this.onCancelCalibrateScaleEvent();
+           }
+           this.editActiveScale = false;
+
           this.activeDrawing = selectedDrawing;
           this.takeoffFacade.drawingSelected();
           this.takeoffFacade.loadAll(selectedDrawing.id);
@@ -408,29 +414,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.displayNotificationPanel = false;
     this.notificationMessage = null;
   }
-
-  // private createNewTakeoffArgs(event, style) {
-  //   const args = {
-  //     takeoffId: event.takeoffId
-  //       ? event.takeoffId
-  //       : this.toolsService.newGuid(),
-  //     name: event.type === 'count' ? 'pointGroup' : 'connectedLine',
-  //     isAddition: event.annotationGroupId ? true : false,
-  //     takeoffItem: { itemId: event.itemId, itemName: event.itemName },
-  //     hoverCursor: 'default',
-  //     style: style
-  //   };
-  //   return args;
-  // }
-
-  // private createToolStyleArgs(event) {
-  //   const args = {
-  //     fill: event.systemColor,
-  //     stroke: event.systemColor,
-  //     vertexStroke: event.systemColor
-  //   };
-  //   return args;
-  // }
 
   private handleToolChanged(event) {
     this.activeToolId = event.data.activeToolId;

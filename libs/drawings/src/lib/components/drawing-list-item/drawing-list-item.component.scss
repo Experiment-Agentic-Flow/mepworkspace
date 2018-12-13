@@ -1,5 +1,6 @@
 @import '../../../../../../apps/hcui/src/styles/colors.scss';
 
+
 ::ng-deep .dx-list-item {
     display: flex;
 
@@ -61,6 +62,10 @@
     }
 }
 
-.previewImage {
+.drawing-preview-thumbnail {
     cursor: pointer;
+}
+
+.drawing-converting-indicator {
+    opacity: 1.0 !important;
 }

@@ -9,7 +9,7 @@
               </mep-drawing-select>
             </div>
             <div class="col pb-2">
-              <button *ngIf="activeDrawing?.scale && !editActiveScale" class="btn btn-link btn-link-white" (click)="editActiveScale = true;">Edit scale</button>
+              <button *ngIf="activeDrawing?.scale && !editActiveScale" class="btn btn-link btn-link-white" (click)="editActiveScale = true;">Scale: {{activeDrawing?.scale?.name}}</button>
               <button *ngIf="activeDrawing?.scale && editActiveScale" class="btn btn-link btn-link-white" (click)="editActiveScale = false;">Cancel</button>
             </div>
           </div>
@@ -57,12 +57,12 @@
         </div>
       </div>
 
-      <div *ngIf="showTicksheet" style="position: fixed; top: 50px;right: 450px;z-index: 10001;">
+      <div *ngIf="showTicksheet && activeDrawing" style="position: fixed; top: 50px;right: 450px;z-index: 10001;">
         <button class="btn btn-default shadow" style="background-color:#fff; width:15px; padding:0; height:50px;" (click)="toggleTicksheet()">
           <i class="fas fa-caret-right"></i>
         </button>
       </div>
-      <div *ngIf="showTicksheet" class="card shadow h-100" style="position: fixed;width:450px;top: 50px;right: 0;z-index: 10001;">
+      <div *ngIf="showTicksheet && activeDrawing" class="card shadow h-100" style="position: fixed;width:450px;top: 50px;right: 0;z-index: 10001;">
 
         <div *ngIf="!activeDrawing?.scale" class="card-body h-100 p-0">
           <div class="container h-100" style="max-width: 100%;">
@@ -161,12 +161,6 @@
   [message]="notificationMessage"
   (notificationPanelEvent)="onNotificationPanelEvent($event)">
 </mep-notification-panel>
-
-<div style="position: fixed;top: 5px;right: 45%;z-index: 10001;color:#fff;">
-  <div *ngIf="(activeEstimate | async) || {}; let estimate">
-    <h2>{{ estimate?.name }}</h2>
-  </div>
-</div>
 
 <div class="card shadow" *ngIf="activeDrawing?.scale && editActiveScale" style="position: fixed;bottom:5px;right:475px;z-index: 10001;">
   <div class="card-body">

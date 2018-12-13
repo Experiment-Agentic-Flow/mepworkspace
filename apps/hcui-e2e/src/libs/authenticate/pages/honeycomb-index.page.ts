@@ -1,20 +1,36 @@
-import{browser, by} from 'protractor';
+import { browser, by } from 'protractor';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
-import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 
-export class HoneycombIndexPage{
-    drawingsLink = browser.element(by.xpath('//a[@class="btn btn-link"][@href="/drawings"]')); 
+export class HoneycombIndexPage {
+    drawingsLink = browser.element(by.css('a[href="/drawings"]'));
     estimateLink = browser.element(by.css('a[href="/estimates"]'));
+    systemsLink = browser.element(by.css('a[href="/material"]'));
+    ticksheetLink = browser.element(by.css('a[href="/ticksheet"]'));
+    takeoffLink = browser.element(by.css('a[href="/takeoff"]'));
     userAvatar = browser.element(by.id('userAvatar'));
 
     clickDrawingsLink(): any {
         this.drawingsLink.click();
-        browserWaitUntilUrlIs(browser.params.url+'/drawings',1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 1000);
     }
 
-    clickEstimateLink() : any {
-        navigateToEstimatesPage();
-        this.estimateLink.click(); 
-        browserWaitUntilUrlIs(browser.params.url+'/estimates',1000);
+    clickSystemsLink(): any {
+        this.systemsLink.click();
+        browserWaitUntilUrlIs(browser.baseUrl + '/material', 1000);
+    }
+
+    clickTicksheetLink(): any {
+        this.ticksheetLink.click();
+        browserWaitUntilUrlIs(browser.baseUrl + '/ticksheet', 1000);
+    }
+
+    clickTakeoffLink(): any {
+        this.takeoffLink.click();
+        browserWaitUntilUrlIs(browser.baseUrl + '/takeoff', 1000);
+    }
+
+    clickEstimateLink(): any {
+        this.estimateLink.click();
+        browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 1000);
     }
 }

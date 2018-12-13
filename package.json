@@ -9,6 +9,8 @@
     "test": "ng test",
     "lint": "./node_modules/.bin/nx lint && ng lint",
     "e2e": "ng e2e",
+    "e2e-watch": "concurrently --kill-others \"npm start\" \"npm run e2e-watch-no-serve\"",
+    "e2e-watch-no-serve": "watch \"npm run e2e -- --dev-server-target= apps/hcui/src\"  --wait=1",
     "affected:apps": "./node_modules/.bin/nx affected:apps",
     "affected:libs": "./node_modules/.bin/nx affected:libs",
     "affected:build": "./node_modules/.bin/nx affected:build",
@@ -49,8 +51,8 @@
     "core-js": "^2.5.4",
     "dateformat": "^3.0.3",
     "elementor": "^2.1.0",
-    "devextreme": "18.2",
-    "devextreme-angular": "18.2",
+    "devextreme": "^18.2.3",
+    "devextreme-angular": "^18.2.3",
     "font-awesome": "^4.7.0",
     "guid-typescript": "^1.0.9",
     "jquery": "^3.3.1",
@@ -75,6 +77,8 @@
     "@types/jasminewd2": "~2.0.3",
     "@types/node": "~8.9.4",
     "codelyzer": "~4.2.1",
+    "concurrently": "^4.1.0",
+    "dotenv": "6.2.0",
     "jasmine-core": "~2.99.1",
     "jasmine-marbles": "0.3.1",
     "jasmine-spec-reporter": "~4.2.1",
@@ -92,6 +96,7 @@
     "tsickle": ">=0.29.0",
     "tslib": "^1.9.0",
     "tslint": "~5.9.1",
-    "typescript": "2.7.2"
+    "typescript": "2.7.2",
+    "watch": "^1.0.2"
   }
 }

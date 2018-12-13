@@ -1,23 +1,23 @@
 <div class="row my-4">
   <div class="col-sm-4">
-    <dx-text-box [(ngModel)]="query" placeholder="Filter estimates" [showClearButton]="true"></dx-text-box>
+    <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" [showClearButton]="true"></dx-text-box>
   </div>
   <div class="col-sm-8 text-right">
-    <dx-button text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
+    <dx-button id="estimate-create-button" text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
   </div>
 </div>
 <div class="row card-group">
   <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query; let i=index">
 
     <div class="card my-2" id="estimate{{estimate.id}}">
-      <div class="card-body p-0" (mouseenter) ="showButtons(estimate.id) "  (mouseleave) ="hideButtons()">
+      <div class="card-body p-0" (mouseenter)="showButtons(estimate.id)" (mouseleave)="hideButtons()">
 
         <div (click)="selectEstimate(i)" style="cursor: pointer;">
 
           <img class="img-fluid mx-auto d-block w-100" src="assets/images/jobImage.png">
 
           <div *ngIf="showButtonsId==estimate.id" class="hoverButtons">
-            <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteEstimate(estimate, i);">
+            <dx-button data-test="estimate-delete-button" icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteEstimate(estimate, i);">
             </dx-button>
             <dx-button icon="fas fa-pencil-alt" hint="Edit" (click)="$event.stopPropagation(); editEstimate(estimate, i);">
             </dx-button>
@@ -25,10 +25,10 @@
             </dx-button>
           </div>
 
-            <div class="p-3">
-              <h5>{{estimate.name}}</h5>
-              <div class="small">Due Date: {{estimate.dueDate | date :'short'}}</div>
-            </div>
+          <div class="p-3">
+            <h5 data-test="estimate-name">{{estimate.name}}</h5>
+            <div class="small">Due Date: {{estimate.dueDate | date :'short'}}</div>
+          </div>
 
           <dx-popover target="#estimate{{estimate.id}}" showEvent="mouseenter" hideEvent="mouseleave" contentTemplate="popoverContent"
             [width]="260">
