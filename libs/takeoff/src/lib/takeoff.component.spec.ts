@@ -1,4 +1,4 @@
-import { PersistConfigService, TakeoffDataModel } from '@hcworkspace/persist';
+import { PersistConfigService, TakeoffDataModel, EstimatesFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -52,20 +52,30 @@ describe('TakeoffComponent', () => {
   let toolsService: ToolsService;
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
+  let estimatesFacadeStub: EstimatesFacade;
 
   takeoffFacadeStub = <any> {
     loaded$: of([]),
     allTakeoff$: of([]),
-    loadAll() {},
+    loadAll(id: any) {},
     deleteAllTakeoffByIds(id: any, ids: any) {},
-    saveTakeoff(id: any, model: TakeoffDataModel) {}
+    saveTakeoff(id: any, model: TakeoffDataModel) {},
+    drawingSelected() {},
+
   }
 
   drawingFacadeStub = <any> {
     loaded$: of([]),
+    loadAll() {},
     allDrawingScales$: of([]),
+    selectedDrawings$: of([]),
     selectedScale$: of({}),
-    loadAllScales() {}
+    loadAllScales() {},
+    editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
+  }
+
+  estimatesFacadeStub = <any> {
+    selectedEstimates$: of({})
   }
 
   MEPCanvasStub = {
@@ -186,7 +196,8 @@ describe('TakeoffComponent', () => {
         { provide: MEPCanvas, useValue: MEPCanvasStub },
         { provide: PersistConfigService, useValue: {}},
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub}
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -259,11 +270,6 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.deleteAllTakeoffByIds).toHaveBeenCalled();
   });
 
-  it('should call drawingSelected if selectDrawingByID is called with a valid id', () => {
-    spyOn(component, 'onDrawingSelected');
-    component.selectDrawingById('mockDrawingId1');
-    expect(component.onDrawingSelected).toHaveBeenCalled();
-  });
 
   describe('onNotifyUser event handler', () => {
     it('should display context menu when openContextMenuCallBack event is received', () => {
