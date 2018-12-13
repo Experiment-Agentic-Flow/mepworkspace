@@ -158,7 +158,7 @@ export class DrawingsPage {
         return this.getNumberOfDrawingsInTheList().then((noOfDrawings) => {
             const drawingNames: string[] = [];
             for (let i = 0; i <= noOfDrawings - 1; i++) {
-                this.getDrawingNameText(i).then((drawingName) => {
+                this.getDrawingName(i).then((drawingName) => {
                     drawingNames.push(drawingName);
                 });
             }
@@ -172,7 +172,7 @@ export class DrawingsPage {
             for (let i = 0; i <= noOfDrawings; i++) {                
                 this.IsDrawingRowDisplayed(i).then((rowIsDisplayed)=>{                                       
                     if(rowIsDisplayed === true){
-                        this.getDrawingNameText(i).then((drawingName)=>{
+                        this.getDrawingName(i).then((drawingName)=>{
                             drawingNames.push(drawingName);
                         })    
                     }                 
