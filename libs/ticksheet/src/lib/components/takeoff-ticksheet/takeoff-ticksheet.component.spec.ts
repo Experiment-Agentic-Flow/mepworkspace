@@ -36,7 +36,8 @@ class SanitizerStub {
 
 class ToolsStub {}
 
-class ConfigureStub {}
+
+
 
 describe('TakeoffTicksheetComponent', () => {
 
@@ -45,12 +46,17 @@ describe('TakeoffTicksheetComponent', () => {
   let inputEl: HTMLElement;
 
   let estimatesStub: EstimatesFacade;
-
+  let ConfigureStub: ConfigureFacade;
   estimatesStub = <any> {
     selectedEstimates$: of(['123']),
-  
+
   }
-  
+
+
+ConfigureStub = <any> {
+  loadedFlat$: of([]),
+  allConfigureFlat$: of([])
+}
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -61,12 +67,12 @@ describe('TakeoffTicksheetComponent', () => {
       ],
       declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
       providers: [
-        { provide: PersistConfigService, useValue: {} }, 
+        { provide: PersistConfigService, useValue: {} },
         { provide: TicksheetService, useClass: TickSheetStub},
         { provide: EstimatesFacade, useFactory: () => estimatesStub},
         { provide: DomSanitizer, useClass: SanitizerStub},
         { provide: ToolsService, useClass: ToolsStub },
-        { provide: ConfigureFacade, useClass: ConfigureStub}
+        { provide: ConfigureFacade, useFactory: () => ConfigureStub}
       ]
     }).compileComponents();
   }));
@@ -169,7 +175,7 @@ describe('TakeoffTicksheetComponent', () => {
     spyOn(component.tickSheetDataGrid.instance, 'deleteRow');
     spyOn(component.takeoffTicksheetEvent, 'emit');
     const row={data:{takeoffId: 'takeoffId'}};
-    component.deleteRow(null, row);
+    component.deleteRow(row);
 
     expect(component.tickSheetDataGrid.instance.deleteRow).toHaveBeenCalled();
     expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();
