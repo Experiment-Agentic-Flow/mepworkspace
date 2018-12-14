@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
 import { accountRoutes } from '@hcworkspace/account';
 import { presentationRoutes } from '@hcworkspace/presentation';
@@ -12,6 +12,8 @@ import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { materialRoutes } from '@hcworkspace/material';
 import { itemRoutes} from '@hcworkspace/item';
 
+const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent }; 
+
 const appRoutes: Routes = [
     { path: '', component: CustomersComponent, canActivate: [AuthguardService] },
     { path: 'login', component: LoginComponent},
@@ -19,18 +21,12 @@ const appRoutes: Routes = [
     { path: 'estimates', children: estimatesRoutes, canActivate: [AuthguardService] },
     { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
     { path: 'presentation', children: presentationRoutes, canActivate: [AuthguardService] },
-    { path: 'takeoff', children: [
-      ...takeoffRoutes,
-      { path: '', outlet: 'nav-center', component: EstimateNameComponent }
-    ], canActivate: [AuthguardService] },
-    { path: 'ticksheet', children: ticksheetRoutes, canActivate: [AuthguardService] },
-    { path: 'drawings', children: [
-      ...drawingRoutes,
-      { path: '', outlet: 'nav-center', component: EstimateNameComponent }
-    ], canActivate: [AuthguardService] },
+    { path: 'takeoff', children: [ ...takeoffRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
+    { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
+    { path: 'drawings', children: [ ...drawingRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'settings', children: settingsRoutes, canActivate: [AuthguardService] },
-    { path: 'material', children: materialRoutes, canActivate: [AuthguardService] },
-    { path: 'item', children: itemRoutes, canActivate: [AuthguardService] },
+    { path: 'material', children: [ ...materialRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
+    { path: 'item', children: [ ...itemRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
   ];
 
   @NgModule({
