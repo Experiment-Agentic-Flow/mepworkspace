@@ -86,7 +86,7 @@ describe('DrawingsEffects', () => {
 
   describe('convertDrawing$', () => {
 
-    it('should emit actions for LoadDrawings with the payload of the estimate Id and ConvertDrawingSuccess with the id of the drawing', () => {
+    it('should emit actions for LoadDrawings with the payload of the estimate Id and ConvertDrawingSuccess with the id of the drawing', (done) => {
       
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(of('estimate-id'));
      
@@ -99,6 +99,7 @@ describe('DrawingsEffects', () => {
         , () => {
           expect(actionsEmitted[0]).toEqual(new LoadDrawings());
           expect(actionsEmitted[1]).toEqual(new ConvertDrawingSuccess('drawing-Id'));
+          done();
       });
 
       getTestScheduler().flush();

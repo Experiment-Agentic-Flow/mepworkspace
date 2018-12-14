@@ -171,7 +171,7 @@ describe('DrawingListComponent', () => {
   });
 
   describe('drawings input property', () => {
-    it('should setup the drawigs data source that is sorted to display converting drawings first', () => {
+    it('should setup the drawings data source that is sorted to display converting drawings first', () => {
       // Arrange
       const dxListStub = fixture.debugElement
         .queryAll(By.directive(DxListStubComponent))

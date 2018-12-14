@@ -154,19 +154,20 @@ export class SelectUnitOfMeasurement implements Action {
 
 export type DrawingsAction =
     LoadDrawings | DrawingsLoaded | DrawingsLoadError
-  | ConvertDrawing | ConvertDrawingError
+  | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing
   | DeleteDrawing | DeleteDrawingSuccess // no DeleteDrawingError as we just reload the list of drawings on error
   | EditDrawingName | EditDrawingNameError | EditDrawingNameSuccess
   | EditDrawingScale | EditDrawingScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
-  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement | ConvertDrawingSuccess;
+  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement;
 
 export const fromDrawingsActions = {
   LoadDrawings,
   
   ConvertDrawing,
   ConvertDrawingError,
+  ConvertDrawingSuccess,
   
   DrawingsLoaded,
   DrawingsLoadError,

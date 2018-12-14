@@ -1,5 +1,4 @@
 import { DrawingListModel } from "./drawing-list.model";
-import { shouldCallLifecycleInitHook } from "@angular/core/src/view";
 
 describe('DrawingListModel', () => {
 

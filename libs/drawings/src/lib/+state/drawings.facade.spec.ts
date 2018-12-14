@@ -36,7 +36,7 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('convertedDrawings$', () => {
+  describe('convertingDrawings$', () => {
     it('should provide a list of drawings being converted for the selected estimate', () => {
       const state = {
         drawings: { loaded: true, drawingsList: [], convertingList: [{ jobId: 'estimate-id-1' }, { jobId: 'estimate-id-2' }] },
