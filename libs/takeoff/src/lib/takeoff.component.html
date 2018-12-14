@@ -159,9 +159,3 @@
   [message]="notificationMessage"
   (notificationPanelEvent)="onNotificationPanelEvent($event)">
 </mep-notification-panel>
-
-<div style="position: fixed;top: 5px;right: 45%;z-index: 10001;color:#fff;">
-  <div *ngIf="(activeEstimate | async) || {}; let estimate">
-    <h2>{{ estimate?.name }}</h2>
-  </div>
-</div>

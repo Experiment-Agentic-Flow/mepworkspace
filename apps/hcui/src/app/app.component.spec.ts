@@ -43,25 +43,4 @@ describe('AppComponent', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
   }));
-
-  it('should display the current estimate name in the header if set', () => {
-    const estimatesFacade = TestBed.get(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(of({ name: 'My selected estimate.' }));
-
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-
-    const selectedEstimate: HTMLSpanElement = fixture.nativeElement.querySelector("[data-test='selected-estimate']");
-    expect(selectedEstimate.innerText.trim()).toBe('My selected estimate.');
-  });
-
-  it('should not display anything if current estimate is null', () => {
-    const estimatesFacade = TestBed.get(EstimatesFacade);
-
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-
-    const selectedEstimate: HTMLSpanElement = fixture.nativeElement.querySelector("[data-test='selected-estimate']");
-    expect(selectedEstimate.innerText.trim()).toBe('');
-  });
 });
