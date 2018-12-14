@@ -1,5 +1,5 @@
 import { RestSystemService } from '@hcworkspace/persist';
-import { Component, OnInit, Input, Output, EventEmitter, AfterViewInit} from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, AfterViewInit } from '@angular/core';
 import { SystemMaterialView, Material, Joint, ConfigureItemView, FittingView } from '@hcworkspace/persist';
 import { SystemCategory } from '../../models/systemcategory.model';
 import { confirm } from 'devextreme/ui/dialog';
@@ -13,15 +13,10 @@ export class SeedsystemsComponent implements OnInit {
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
   @Input() material: Material[];
   @Input() joint: Joint[];
-  @Input() configureItems: ConfigureItemView[];
-
   @Output() saveSystemMaterial: EventEmitter<SystemCategory> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
-  @Output() focusedConfigureItemOut:  EventEmitter<ConfigureItemView> = new EventEmitter();
-  @Output() focusedSystemMaterialOut:  EventEmitter<SystemMaterialView> = new EventEmitter();
-  
   @Output() systemSelected: EventEmitter<string> = new EventEmitter();
-  showDetail = false;
+
   newSystemMaterial: SystemMaterialView = {
     id: null,
     systemId: 20,
@@ -32,7 +27,7 @@ export class SeedsystemsComponent implements OnInit {
   }
   focusedSystemMaterial: SystemMaterialView;
   focusedConfigureItem: ConfigureItemView;
-  
+
   popupVisible = false;
   buttonOptions: any = {
     text: 'Save',
@@ -42,9 +37,9 @@ export class SeedsystemsComponent implements OnInit {
   defaultColor: "#ffc0cb";
   selectedSystemMaterialId: string = null;
   alive: boolean;
-   
+
   constructor() {
-      this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
+    this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
   }
 
   ngOnInit() {
@@ -77,53 +72,23 @@ export class SeedsystemsComponent implements OnInit {
   }
 
   onSelectItem(id: string) {
-    this.selectedSystemMaterialId = id;
-    this.showDetail = true;
-    this.focusedSystemMaterial = this.systems.find(x => x.id === id);
-    this.focusedSystemMaterialOut.emit(this.focusedSystemMaterial);
-    //stub out an empty one if none exist for the system
-    if (this.configureItems !== undefined) {
-
-      //TODO: extract to function per DRY        
-      this.focusedConfigureItem = this.configureItems.find(y => y.systemMaterialId === id);
-      this.focusedConfigureItemOut.emit(this.focusedConfigureItem);
+      this.systemSelected.emit(id);
     }
-    else {
 
-      if (!this.focusedConfigureItem) {
-
-        const fitting: FittingView[] = [{ id: null, fittingName: null, parts: null }];
-        const dummyConfigureItem = new Array<ConfigureItemView>({
-          id: null,
-          estimateid: null,
-          systemMaterialId: null,
-          fittingView: fitting,//our tabs with items in them
-          context: null,
-          createdDate: null,
-          modifiedDate: null
-        });
-
-        this.focusedConfigureItem = dummyConfigureItem[0];
-        this.focusedConfigureItemOut.emit(this.focusedConfigureItem);
-      }
+    removeSystemMaterial() {
+      const result = confirm('Are you sure you want to delete this System and Categories?', 'Delete System');
+      result.then((dialogResult: any) => {
+        if (dialogResult) {
+          this.deleteSystem.emit(this.newSystemMaterial.id);
+        }
+      });
     }
-    this.systemSelected.emit(id);
-  }
 
-  removeSystemMaterial() {
-    const result = confirm('Are you sure you want to delete this System and Categories?', 'Delete System');
-    result.then((dialogResult: any) => {
-      if (dialogResult) {
-        this.deleteSystem.emit(this.newSystemMaterial.id);
-      }
-    });
-  }
-  
-  validateCallBackSystemNotTaken(e) {
-    const result = this.onBeforeSavingSystem(e.value, this.newSystemMaterial.id);
-    e.isValid = result;
-    return e.isValid;
-  }
+    validateCallBackSystemNotTaken(e) {
+      const result = this.onBeforeSavingSystem(e.value, this.newSystemMaterial.id);
+      e.isValid = result;
+      return e.isValid;
+    }
 
 
-}
+  }
