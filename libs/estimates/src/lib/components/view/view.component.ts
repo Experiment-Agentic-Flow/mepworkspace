@@ -12,7 +12,6 @@ import { ToastService } from '@hcworkspace/toast';
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
-
 export class ViewComponent implements OnInit, OnDestroy {
 
   showButtonsId = null;
@@ -46,7 +45,6 @@ export class ViewComponent implements OnInit, OnDestroy {
   };
 
   ngOnInit() {
-
     this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$))
     .subscribe(([isLoaded, estimates]) => {
       if (isLoaded) {
@@ -58,7 +56,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   selectEstimate(index) {
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
     this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(loaded => {
-      if (loaded) {
+      if (loaded && loaded.length > 0) {
 
         this.selectedEstimate = loaded[index];      
         this.selectedIndex = index;

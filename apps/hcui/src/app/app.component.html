@@ -6,8 +6,6 @@
       <i class="fas fa-chevron-down"></i>
     </a>
 
-    <span data-test="selected-estimate">{{(selectedEstimate | async)?.name}}</span>
-
     <dx-popover target="#verticalMenu" position="top" [(visible)]="showVerticalMenu" [closeOnOutsideClick]="true" width="225px">
       <div *dxTemplate="let data = model of 'content'">
           <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" class="btn btn-link">
@@ -15,8 +13,9 @@
           </a>
       </div>
     </dx-popover>
-
-    <router-outlet name="title-bar"></router-outlet>
+  </div>
+  <div class="col-auto">
+    <router-outlet name="nav-center"></router-outlet>
   </div>
   <div class="col text-right">
     <mep-active-user></mep-active-user>

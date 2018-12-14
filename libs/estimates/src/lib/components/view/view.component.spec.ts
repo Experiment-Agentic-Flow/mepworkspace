@@ -1,25 +1,28 @@
 import { Store, StoreModule } from 'node_modules/@ngrx/store';
 import { PersistConfigService, Estimate, ConfigureFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { NewestimateComponent } from './../newestimate/newestimate.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
 import { StartsWithPipe } from './customstart.pipes'
-import { Router, RouterOutlet } from "@angular/router";
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Component, Input } from '@angular/core';
 
-class MockRouter { public navigate() { }; }
+@Component({ selector: 'mep-newestimate', template: '' })
+class NewEstimateStub {
+  @Input() estimtateEditValues;
+}
+
 describe('ViewComponent', () => {
   let component: ViewComponent;
   let fixture: ComponentFixture<ViewComponent>;
   
   let estimateFacadeStub: EstimatesFacade;
   let configureFacadeStub: ConfigureFacade;
-  beforeEach(async(() => {
-     
+  beforeEach(async(() => { 
     estimateFacadeStub = <any>{
       selectedEstimates$: of([]),
       loaded$: of([]),
@@ -31,6 +34,7 @@ describe('ViewComponent', () => {
       deleteEstimate() { },
       saveEstimates() { },
     };
+
     configureFacadeStub = <any> {
       allConfigure$: of([]),
       configureCount$: of([]),
@@ -42,14 +46,13 @@ describe('ViewComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, StoreModule.forRoot({}), HttpClientModule
-      ],
-      declarations: [ViewComponent, StartsWithPipe, NewestimateComponent],
-      providers: [Store, { provide: Router, useClass: MockRouter },
-        RouterOutlet, { provide: PersistConfigService, useValue: {} },
+      imports: [DevExtremeModule, FormsModule, StoreModule.forRoot({}), HttpClientModule, RouterTestingModule],
+      declarations: [ViewComponent, StartsWithPipe, NewEstimateStub],
+      providers: [
+        { provide: Store, useFactory: () => ({ select() {} }) },
+        { provide: PersistConfigService, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }]
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -129,8 +132,8 @@ describe('ViewComponent', () => {
       estimatorName: "test",
       dueDate: null
     };
- 
-   spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
+
+    spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
 
     component.editEstimate(estimate);
     //expect(selectEstimateSpy).toHaveBeenCalled();
