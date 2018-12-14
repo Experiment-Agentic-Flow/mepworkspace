@@ -26,7 +26,8 @@ describe('EstimatesComponent', () => {
 
   beforeEach(async(() => {
     estimateFacadeStub = <any>{ 
-      get allEstimates$() { return of(); } 
+      get allEstimates$() { return of(); },
+      get loaded$() { return of(); } 
     };
 
     TestBed.configureTestingModule({
@@ -52,7 +53,6 @@ describe('EstimatesComponent', () => {
   });
 
   it('should display the create estimate view when there are no existing estimates', () => {
-
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
@@ -66,8 +66,8 @@ describe('EstimatesComponent', () => {
   });
 
   it('should NOT display the create estimate view when there are existing estimates', () => {
-
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id'}]));
+    spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     
@@ -81,8 +81,8 @@ describe('EstimatesComponent', () => {
   });
 
   it('should display the estimates list view when there are existing estimates', () => {
-
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id'}]));
+    spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
@@ -95,7 +95,6 @@ describe('EstimatesComponent', () => {
   });
 
   it('should NOT display the estimates list view when there are no exisiting estimates', () => {
-
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);

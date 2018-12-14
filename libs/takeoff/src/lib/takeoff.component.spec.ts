@@ -4,7 +4,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffComponent } from './takeoff.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
-import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
+
 import { CanvasComponent } from './components/canvas/canvas.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { EditObjectComponent } from './components/edit-object/edit-object.component';
@@ -29,7 +29,7 @@ import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit
 import { EditTextComponent } from './components/edit-object/edit-text/edit-text.component';
 import { FormsModule } from '@angular/forms';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
-import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
+
 import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
 
 import { HttpClientModule } from '@angular/common/http';
@@ -39,6 +39,8 @@ import { StoreModule } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { of } from 'rxjs';
+import { DrawingScaleComponent } from '@hcworkspace/drawings';
+import { DrawingSelectComponent} from '@hcworkspace/drawings';
 
 
 describe('TakeoffComponent', () => {
@@ -141,7 +143,7 @@ describe('TakeoffComponent', () => {
       declarations: [
         TakeoffComponent,
         ToolbarComponent,
-        DrawingListComponent,
+        DrawingSelectComponent,
         CanvasComponent,
         ContextMenuComponent,
         EditObjectComponent,

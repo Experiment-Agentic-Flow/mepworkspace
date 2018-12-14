@@ -47,6 +47,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   TOOL_CATEGORY = TOOL_CATEGORY;
   showProperties = false;
   showTicksheet = true;
+  editActiveScale = false;
 
   contextPosition = {
     position: 'absolute',
@@ -102,6 +103,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.drawingSub = this.drawingsFacade.selectedDrawings$.subscribe(
        selectedDrawing => {
          if(selectedDrawing){
+           if(this.calculatedScale){
+              this.calculatedScale = null;
+              this.onCancelCalibrateScaleEvent();
+           }
+           this.editActiveScale = false;
+
           this.activeDrawing = selectedDrawing;
           this.takeoffFacade.drawingSelected();
           this.takeoffFacade.loadAll(selectedDrawing.id);
@@ -197,16 +204,11 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.activeAuditTrail = null;
     this.takeoffFacade.loadAll(event.id);
     this.activeDrawing = event;
-    //this.loadTakeoffsForDrawing(event);
-
-    // this.svgObjects = this.takeoffService.getMockSVGObjects(
-    //   this.activeDrawing.id
-    // );
   }
 
   // canvas component Output() event handlers
   onDataChanged(event: any) {
-    // save to database here
+
     if (event && event.action !== null) {
       switch (event.action) {
         case 'save':
@@ -249,15 +251,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     return objectToSave;
   }
 
-  updateSecondaryPayload(groupId, counts) {
-    const auditTrailRecord = this.activeAuditTrail.find(x => x.itemId === groupId);
-    if (auditTrailRecord) {
-      auditTrailRecord.quantity = counts.countedLength ? counts.countedLength : counts.countedCount;
-      const newRecord = Object.assign({}, auditTrailRecord);
-      return newRecord;
-    };
-    return null;
-  }
+  // updateSecondaryPayload(groupId, counts) {
+  //   const auditTrailRecord = this.activeAuditTrail.find(x => x.itemId === groupId);
+  //   if (auditTrailRecord) {
+  //     auditTrailRecord.quantity = counts.countedLength ? counts.countedLength : counts.countedCount;
+  //     const newRecord = Object.assign({}, auditTrailRecord);
+  //     return newRecord;
+  //   };
+  //   return null;
+  // }
 
   onTicksheetDataEvent(event: any) {
 
@@ -353,17 +355,21 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     );
     this.activeCommand = command;
     this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scale);
+    this.editActiveScale = false;
   }
 
   onCalibrateScaleEvent(event: any) {
+    this.displayNotificationMessage('Click to draw two points of a known distance.');
     const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event);
     this.activeCommand = command;
   }
 
   onCancelCalibrateScaleEvent() {
+    this.clearNotificationMessage();
     this.calculatedScale = null;
     const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
     this.activeCommand = command;
+    this.editActiveScale = false;
   }
 
   onCalibrateKnownLengthChangedEvent(event: any) {

@@ -41,6 +41,8 @@
   opacity: 0.5;
 }
 
+
+
 .btn-link {
   font-family: $primary-font;
   font-size: $font-size-regular;
@@ -48,6 +50,10 @@
   height: 44px;
   width: 112px;
   padding-top: 12px;
+}
+
+.btn-link-white{
+  color: $white;
 }
 
 .btn-link-wide {
@@ -60,6 +66,10 @@
   font-weight: $font-weight-bold;
   border-radius: 0;
   text-decoration: none;
+}
+
+.btn-link-white:hover{
+  color: $white;
 }
 
 .btn-link.focus, .btn-link:focus {
