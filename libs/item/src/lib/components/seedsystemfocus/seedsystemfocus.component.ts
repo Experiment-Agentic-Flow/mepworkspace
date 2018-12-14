@@ -34,8 +34,7 @@ export class SeedsystemfocusComponent implements OnInit {
 
     const configureItem = this.selectedConfigureItem;
     configureItem.systemMaterialId = this.selectedSystemMaterial.id;
-    configureItem.systemMaterialId = this.selectedConfigureItem.systemMaterialId;
-
+ 
     const sysCat: SystemCategory = { systemmaterialview: null, configureitemview: null };
     sysCat.systemmaterialview = this.selectedSystemMaterial;
     sysCat.configureitemview = configureItem;
