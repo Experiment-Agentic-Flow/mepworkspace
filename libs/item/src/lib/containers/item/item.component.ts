@@ -15,7 +15,7 @@ import { SystemCategory } from '../../models/systemcategory.model';
   styleUrls: ['./item.component.scss']
 })
 export class ItemComponent implements OnInit, OnDestroy {
-  
+
   alive: boolean;
   catalog$ = this.itemService.getNextGenCatalog();
   selectedSystemBins: ConfigureItemView;
@@ -27,7 +27,6 @@ export class ItemComponent implements OnInit, OnDestroy {
   fittingDetail$: Observable<FittingDetail>;
   picklistDetail$: Observable<FittingDetailCustomer>;
   selectedFitting: Fitting;
-  //selectedFittingCustomer: FittingDetail;
   selectedFittingDetail: FittingDetail;
   selectedFittingDetailCustomer: FittingDetailCustomer;
   catalogFitting: Observable<FittingDetail> = this.itemService.onFittingAddedToCatalog;
@@ -116,7 +115,9 @@ export class ItemComponent implements OnInit, OnDestroy {
       this.selectedConfigureItem = data.find(rec => rec.systemMaterialId === this.selectedSystemMaterial.id &&
         rec.context === this.context);  //pick the zeroth to default to and has to be in the current end user's context
 
-      this.currentFittingView = this.selectedConfigureItem.fittingView;
+    //  if (this.selectedConfigureItem) {
+        this.currentFittingView = this.selectedConfigureItem.fittingView;
+    //  }
       this.selectedTabIndex = 0;
     });
   }
@@ -150,6 +151,7 @@ export class ItemComponent implements OnInit, OnDestroy {
     this.restSystemService.addSystemMaterial(systemCategory.systemmaterialview).subscribe(
       (data: SystemMaterialView) => {
         this.systems.push(data);
+        this.onSystemSelected(data.id);
         this.toastService.success("System Created");
       },
       (error) => {
@@ -196,8 +198,11 @@ export class ItemComponent implements OnInit, OnDestroy {
     //revert fittingView
     this.restSystemService.getConfigureItems().subscribe(data => {
       const viewData = data.find(rec => rec.systemMaterialId === systemMaterialId);
+     // if(viewData){ 
       this.selectedConfigureItem.fittingView = viewData.fittingView;
       this.currentFittingView = this.selectedConfigureItem.fittingView;
+     // }
+     
     });
 
     //todo: revert customer catalog items
@@ -278,7 +283,7 @@ export class ItemComponent implements OnInit, OnDestroy {
     if (!target.parts) {
       target.parts = new Array<Part>();
     }
-   
+
     this.partToRemoveIndex = target.parts.findIndex(x => x.fittingMetaData.fittingEntryId === this.selectedFittingDetailCustomer.fittingEntryID.toString());
     target.parts.splice(this.partToRemoveIndex, 1);
   }
@@ -310,24 +315,24 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   onSystemSelected(systemId: string) {
-    this.selectedSystemMaterial = this.systems.find(y=>y.id === systemId);
+    this.selectedSystemMaterial = this.systems.find(y => y.id === systemId);
     const target = this.configureItems.find(x => x.systemMaterialId === systemId);
     if (target !== undefined) {
       this.currentFittingView = target.fittingView;
       this.selectedConfigureItem = target;
     }
-    else{
-      const dummyConfigureItem : ConfigureItemView = {
-                id: null,
-                estimateid: null,
-                systemMaterialId: systemId,
-                fittingView: new Array<FittingView>(),//our tabs with items in them
-                context: null,
-                createdDate: null,
-                modifiedDate: null
-              };
+    else {
+      const dummyConfigureItem: ConfigureItemView = {
+        id: null,
+        estimateid: null,
+        systemMaterialId: systemId,
+        fittingView: new Array<FittingView>(),//our tabs with items in them
+        context: null,
+        createdDate: null,
+        modifiedDate: null
+      };
 
-      this.selectedConfigureItem =  dummyConfigureItem;
+      this.selectedConfigureItem = dummyConfigureItem;
       this.configureItems.push(this.selectedConfigureItem);
     }
     this.selectedTabIndex = 0;
