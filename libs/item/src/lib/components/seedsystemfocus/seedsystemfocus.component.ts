@@ -67,15 +67,19 @@ export class SeedsystemfocusComponent implements OnInit {
   onCancel(e) {
     
     e.event.stopPropagation();
-    this.cancelUpdate.emit(this.selectedConfigureItem.systemMaterialId);
+    this.selectedConfigureItem.fittingView = this.selectedConfigureItem.fittingView.filter(function( obj ) {
+      return obj.id !== null;
+  });
+    this.cancelUpdate.emit(this.selectedSystemMaterial.id);
 
   }
 
   addFitting() {
+    const fitting: FittingView[] = [{ id: null, fittingName: null, parts: null }];
     if (this.selectedConfigureItem === undefined) {
-      const fitting: FittingView[] = [{ id: null, fittingName: null, parts: null }];
+     
 
-      const dummyConfigureItem = new Array<ConfigureItemView>({
+      const dummyConfigureItem:ConfigureItemView = {
         id: null,
         estimateid: null,
         systemMaterialId: null,
@@ -83,13 +87,11 @@ export class SeedsystemfocusComponent implements OnInit {
         context: null,
         createdDate: null,
         modifiedDate: null
-      });
-
-      this.selectedConfigureItem = dummyConfigureItem[0];
+      };
+      this.selectedConfigureItem = dummyConfigureItem;
     }
     else {
       const fittingInstance: FittingView = { id: null, fittingName: null, parts: null };
-
       this.selectedConfigureItem.fittingView.push(fittingInstance);
     }
   }
