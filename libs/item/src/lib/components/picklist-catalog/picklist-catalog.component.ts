@@ -1,4 +1,4 @@
-import { FittingView, Part, FittingDetail } from '@hcworkspace/persist';
+import { FittingView, Part, Fitting } from '@hcworkspace/persist';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
@@ -9,7 +9,7 @@ import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 export class PicklistCatalogComponent implements OnInit {
   @Input() fittings: FittingView[];
   @Output() tabSelected: EventEmitter<number> = new EventEmitter();
-  @Output() fittingSelectedCustomer: EventEmitter<FittingDetail> = new EventEmitter();
+  @Output() fittingSelectedCustomer: EventEmitter<Fitting> = new EventEmitter();
   @Output() removeItemFromCatalog: EventEmitter<any> = new EventEmitter();
   showButtonsId = null;
   constructor() {  }
@@ -35,6 +35,6 @@ export class PicklistCatalogComponent implements OnInit {
   }
 
   itemSelected(data:Part) {
-    this.fittingSelectedCustomer.emit(data.fittingDetail);
+    this.fittingSelectedCustomer.emit(data.fittingMetaData);
   }
 }

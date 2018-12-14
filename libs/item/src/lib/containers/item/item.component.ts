@@ -3,7 +3,7 @@ import { EstimatesFacade, EnvironmentEnum, AuthFacade } from '@hcworkspace/persi
 import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail, PartsBin } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { SystemCategory } from '../../models/systemcategory.model';
@@ -220,8 +220,8 @@ export class ItemComponent implements OnInit, OnDestroy {
     this.itemService.fittingSelected(fitting.fittingEntryId);
   }
 
-  onFittingSelectedCustomer(fitting: FittingDetail) {
-    this.itemService.fittingSelectedCustomer(fitting.fittingEntryID.toString());
+  onFittingSelectedCustomer(fitting: Fitting) {
+    this.itemService.fittingSelectedCustomer(fitting.fittingEntryId.toString());
   }
 
   initFittingDetail() {
