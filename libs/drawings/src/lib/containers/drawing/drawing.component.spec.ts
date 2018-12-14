@@ -7,7 +7,6 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
 import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { NameEditedEvent } from '../../components/drawing-list-item/drawing-list-item.component';
 import { Drawing } from '../../models/drawing-model';
 
 describe('DrawingComponent', () => {
@@ -20,9 +19,8 @@ describe('DrawingComponent', () => {
   @Component({ selector: 'mep-drawings-list', template: '' })
   class DrawingListStubComponent {
     @Input() drawings: Drawing[];
-    @Output() nameEdited = new EventEmitter<NameEditedEvent>();
   }
- 
+
   @Component({
     // tslint:disable-next-line:component-selector
     selector: 'dx-button',
@@ -74,11 +72,11 @@ describe('DrawingComponent', () => {
     it('should request drawings to be loaded when initialised.', () => {
        // Need to setup the spy and then construct the component locally otherwise we would miss the call.
       const loadAllSpy = spyOn(drawingFacadeStub, 'loadAll');
-      
+
       const testfixture = TestBed.createComponent(DrawingComponent);
       subject = testfixture.componentInstance;
       testfixture.detectChanges();
-      
+
       expect(loadAllSpy).toHaveBeenCalled();
     });
   });
@@ -117,7 +115,7 @@ describe('DrawingComponent', () => {
     it('should bind the file upload components upload url property with an upload url based on the drawings URI', () => {
 
       spyOnProperty(configStub, 'drawingsURI').and.returnValue('www.upload.com')
-      
+
       const testfixture = TestBed.createComponent(DrawingComponent);
       const uploadComponentStub = testfixture.debugElement
         .queryAll(By.directive(FileUploadStubComponent))
@@ -130,29 +128,29 @@ describe('DrawingComponent', () => {
 
     it('should disable the select systems buttons when there are no uploaded drawings', () => {
       spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([]));
-      
+
       const testfixture = TestBed.createComponent(DrawingComponent);
       const dxButtonStub: DxButtonStubComponent = testfixture.debugElement
         .queryAll(By.directive(DxButtonStubComponent))
         .map(e => e.injector.get(DxButtonStubComponent))[0];
-      
+
       testfixture.detectChanges();
-    
+
       expect(dxButtonStub.disabled).toBe(true);
     });
 
     it('should enable the select systems buttons when drawings have been uploaded', () => {
 
-      // Need to create component locally so we can control the value emitted by the observable 
+      // Need to create component locally so we can control the value emitted by the observable
       // being subscribed to in the template.
       spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([{}]));
       const testfixture = TestBed.createComponent(DrawingComponent);
       const dxButtonStub: DxButtonStubComponent = testfixture.debugElement
         .queryAll(By.directive(DxButtonStubComponent))
         .map(e => e.injector.get(DxButtonStubComponent))[0];
-      
-      
-      testfixture.detectChanges(); // Activates subscriptions. 
+
+
+      testfixture.detectChanges(); // Activates subscriptions.
 
       expect(dxButtonStub.disabled).toBe(false);
     });
@@ -164,7 +162,7 @@ describe('DrawingComponent', () => {
       const convertDrawingSpy = spyOn(facadeStub, 'convertDrawing');
 
       subject.fileUploadComplete({ response: { drawingId: 'drawing-id-ajr' }, file: <any>{ name: 'filename.pdf' }});
-      
+
       expect(convertDrawingSpy).toHaveBeenCalledWith('drawing-id-ajr', 'filename.pdf');
     });
   });
@@ -173,37 +171,19 @@ describe('DrawingComponent', () => {
     it('should dispatch ClearToken to store if event status is 401', () => {
       storeStub = TestBed.get(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
-      
+
       subject.fileUploadError(<any>{ httpStatus: 401 });
-      
+
       expect(dispatchSpy).toHaveBeenCalledWith(jasmine.any(ClearToken));
     });
 
     it('should NOT dispatch ClearToken to store if event status is NOT 401', () => {
       storeStub = TestBed.get(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
-      
+
       subject.fileUploadError(<any>{ httpStatus: 500 });
-      
+
       expect(dispatchSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('nameEdited', () => {
-    it('should call nameEdited on facade with correct params when mep-drawings-list emits a nameEdited event', async () => {
-      const facadeStub = TestBed.get(DrawingsFacade)
-      const editDrawingNameSpy = spyOn(facadeStub, 'editDrawingName');
-
-      const testfixture = TestBed.createComponent(DrawingComponent);
-      const mepDrawingsList = testfixture.debugElement
-        .queryAll(By.directive(DrawingListStubComponent))
-        .map(e => e.injector.get(DrawingListStubComponent))[0];
-      
-      mepDrawingsList.nameEdited.emit(new NameEditedEvent('drawing-id', 'new name', 'old name'));
-
-      await testfixture.whenStable();
-
-      expect(editDrawingNameSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'old name');
     });
   });
 });

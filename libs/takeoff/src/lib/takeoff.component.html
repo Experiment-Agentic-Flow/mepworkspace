@@ -1,14 +1,16 @@
 <div class="container-fluid h-100">
   <div class="row flex-x1-nowrap h-100">
     <div class="col">
-      <div style="position: fixed;top: 2px;left: 70px;z-index: 10010; width:250px;">
+      <div style="position: fixed;top: 2px;left: 70px;z-index: 10010; width:400px;">
         <div style="padding: .25rem;">
           <div class="row">
             <div class="col">
-              <mep-drawing-select
-                (drawingSelectedEvent)="onDrawingSelected($event)"
-              >
+              <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)">
               </mep-drawing-select>
+            </div>
+            <div class="col pb-2">
+              <button *ngIf="activeDrawing?.scale && !editActiveScale" class="btn btn-link btn-link-white" (click)="editActiveScale = true;">Scale {{activeDrawing?.scale?.name}}</button>
+              <button *ngIf="activeDrawing?.scale && editActiveScale" class="btn btn-link btn-link-white" (click)="editActiveScale = false;">Cancel</button>
             </div>
           </div>
         </div>
@@ -159,3 +161,17 @@
   [message]="notificationMessage"
   (notificationPanelEvent)="onNotificationPanelEvent($event)">
 </mep-notification-panel>
+
+<div class="card shadow" *ngIf="activeDrawing?.scale && editActiveScale" style="position: fixed;bottom:5px;right:475px;z-index: 10001;">
+  <div class="card-body">
+    <mep-drawing-scale
+    [showInstructions]="false"
+    [activeDrawing]="activeDrawing"
+    [calculatedScale]="calculatedScale"
+    (scaleChangedEvent)="onScaleChangedEvent($event)"
+    (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
+    (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
+    (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
+    </mep-drawing-scale>
+  </div>
+</div>
