@@ -1,49 +1,51 @@
+<!-- Instructions Block -->
 <div class="row" *ngIf="showInstructions">
   <div class="col">
     <span *ngIf="!customScale">
       <strong>You must set your drawing scale before you can begin takeoff.</strong>
-      <p>
-        You may annotate on the drawing anytime, without needing to set your
-        scale.
-      </p>
+      <p>You may annotate on the drawing anytime, without needing to set your scale.</p>
     </span>
 
     <span *ngIf="customScale">
-      <p>
-        Enter the dimension of the known distance. Click 'draw' to measure the
-        distance on the drawing.
-      </p>
+      <p>Enter the dimension of the known distance. Click 'draw' to measure the distance on the drawing.</p>
     </span>
   </div>
 </div>
 
-<div *ngIf="(allDrawingScales$ | async)?.length > 0">
+<!-- Select from a previously selected scale block -->
+<div *ngIf="(allDrawingScales$ | async)?.length > 0 && !ignorePrevious" style="background-color: #F3F3F7;">
   <div class="row">
-    <h2>Use previous scale?</h2>
-    <p>You have a scale set on a previous drawing in this project. Would you like to use the same scale?</p>
+    <div class="col">
+      <h3>Use previous scale?</h3>
+      <p>You have a scale set on a previous drawing in this project. Would you like to use the same scale?</p>
+    </div>
   </div>
   <div class="row">
-  <div class="col-8">
-    Drawing
-    <dx-select-box
-      #selectedScaleSelectBox
-      [dataSource]="allDrawingScales$ | async"
-      displayExpr="drawingName"
-      valueExpr="scale"
-      placeholder="Select Scale"
-      (onValueChanged)="onSelectedScaleChanged($event)">
-    </dx-select-box>
+    <div class="col">
+      Drawing
+      <dx-select-box
+        #selectedScaleSelectBox
+        [dataSource]="allDrawingScales$ | async"
+        displayExpr="drawingName"
+        valueExpr="scale"
+        placeholder="Select Scale"
+        (onValueChanged)="onPreviousDrawingScaleChanged($event)">
+      </dx-select-box>
+    </div>
   </div>
-  <div class="col-4">
-    <button class="btn btn-default btn-block" (click)="setScale()">
-      Set Scale
-    </button>
+  <div class="row">
+    <div class="col-6 p-2 text-center">
+      <button class="btn btn-default" (click)="ignorePrevious = true">Set new scale</button>
+    </div>
+    <div class="col-6 p-2 text-center">
+      <button class="btn btn-primary" (click)="setScale()">Use Scale</button>
+    </div>
   </div>
-  </div>
-
 </div>
-<div *ngIf="(allDrawingScales$ | async)?.length == 0">
-  <!-- preset scale select -->
+
+<!-- Select or create a new scale -->
+<div *ngIf="(allDrawingScales$ | async)?.length == 0 || ignorePrevious">
+  <!-- presets -->
   <div *ngIf="!customScale" class="row align-items-start">
     <div class="col-8">
       <dx-select-box
@@ -57,11 +59,7 @@
       >
       </dx-select-box>
     </div>
-    <div class="col-4">
-      <button class="btn btn-default btn-block" (click)="setScale()">
-        Set Scale
-      </button>
-    </div>
+    <div class="col-4"><button class="btn btn-default btn-block" (click)="setScale()">Set Scale</button></div>
   </div>
 
   <!-- custom scale entry -->
@@ -88,24 +86,17 @@
     </div>
     <div class="col-3">
       <br />
-      <button class="btn btn-primary btn-block" (click)="calibrateScale()">
-        Draw
-      </button>
+      <button class="btn btn-primary btn-block" (click)="calibrateScale()">Draw</button>
     </div>
   </div>
 
   <div *ngIf="customScale && calculatedScale" class="row align-items-start">
     <div class="col p-2 m-2" style="background-color: #F3F3F7;">
-      <h2>Calibrated Scale</h2>
+      <h3>Calibrated Scale</h3>
       <p>
         {{ calculatedScale.drawingLength }} = {{ knownLength.value }} <br />
         Drawing successfully calibrated, would you like to use this scale?
-        <button
-          class="btn btn-default btn-block"
-          (click)="setCalibratedScale()"
-        >
-          Set Scale
-        </button>
+        <button class="btn btn-default btn-block" (click)="setCalibratedScale()">Set Scale</button>
       </p>
     </div>
   </div>
@@ -113,20 +104,10 @@
   <div class="row py-4"><div class="col text-center">- OR -</div></div>
   <div class="row">
     <div class="col">
-      <button
-        *ngIf="customScale"
-        class="btn btn-primary btn-block"
-        (click)="customScale = false; cancelCalibrate()"
-      >
+      <button *ngIf="customScale" class="btn btn-primary btn-block" (click)="customScale = false; cancelCalibrate()">
         Select Preset Scale
       </button>
-      <button
-        *ngIf="!customScale"
-        class="btn btn-primary btn-block"
-        (click)="customScale = true"
-      >
-        Measure Scale
-      </button>
+      <button *ngIf="!customScale" class="btn btn-primary btn-block" (click)="customScale = true">Measure Scale</button>
     </div>
   </div>
 </div>

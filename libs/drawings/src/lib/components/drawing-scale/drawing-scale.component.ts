@@ -29,7 +29,8 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
   @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
 
 
-  customScale: false;
+  customScale = false;
+  ignorePrevious = false;
   unitOfMeasure: any;
   scaleSub: any;
   activeScale: Scale;
@@ -80,13 +81,13 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
     ];
   }
 
+  onPreviousDrawingScaleChanged(event) {
+    if(event.value.id)
+      this.drawingsFacade.selectDrawingScale(event.value.id);
+  }
 
   onScaleChanged(event) {
     this.drawingsFacade.selectDrawingScale(event.value);
-  }
-
-  onSelectedScaleChanged(event) {
-    console.log(event);
   }
 
   onUomChanged(event) {

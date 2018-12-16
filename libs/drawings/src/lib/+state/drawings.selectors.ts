@@ -37,10 +37,9 @@ const getAllDrawingScales = createSelector(
   getLoaded,
   (state: DrawingsState, isLoaded) => {
     if(isLoaded){
-      let list = state.drawingsList.map(drawing => ({ scale: drawing.scale, drawingName: drawing.name }));
-      return list.filter(function(element){
-        return element.scale != null;
-      })
+      const drawingsWithScale = state.drawingsList.filter(drawing => drawing.scale && drawing.scale.name !== 'Custom');
+      return drawingsWithScale.map(drawing => ({ scale: drawing.scale, drawingName: drawing.name + ': '+ drawing.scale.name }));
+
     }
     return [];
   }
