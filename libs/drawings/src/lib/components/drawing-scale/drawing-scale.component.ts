@@ -22,6 +22,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
   scales$: Observable<Scale[]>;
+  allDrawingScales$: Observable<any[]>;
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
   @Output() calibrateScaleEvent = new EventEmitter<any>();
   @Output() cancelCalibrateScaleEvent = new EventEmitter();
@@ -46,12 +47,13 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
 
 
   constructor(private drawingsFacade: DrawingsFacade) {
-    this.scales$ = drawingsFacade.allDrawingScales$;
+    this.scales$ = drawingsFacade.allScales$;
+    this.allDrawingScales$ = drawingsFacade.allDrawingScales$;
   }
 
   ngOnInit() {
     this.drawingsFacade.loadAllScales();
-    this.activeScale = this.activeDrawing.scale;
+    this.activeScale = this.activeDrawing && this.activeDrawing.scale ? this.activeDrawing.scale : null;
 
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(
       selectedScale => {
@@ -81,6 +83,10 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
 
   onScaleChanged(event) {
     this.drawingsFacade.selectDrawingScale(event.value);
+  }
+
+  onSelectedScaleChanged(event) {
+    console.log(event);
   }
 
   onUomChanged(event) {
@@ -114,6 +120,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
 
   setCalibratedScale() {
     if(this.calculatedScale){
+      this.calculatedScale.name = 'Custom';
       this.scaleChangedEvent.emit(this.calculatedScale);
       this.cancelCalibrate();
     }
