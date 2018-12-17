@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
-import { DrawingsFacade } from '../../+state/drawings.facade';
 
 @Component({
   selector: 'mep-drawings-list-item',
@@ -9,7 +8,7 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
 })
 export class DrawingListItemComponent {
 
-  constructor(private drawingsFacade: DrawingsFacade) { }
+  constructor() { }
   @Output() previewDrawing = new EventEmitter<DrawingListModel>(); 
   @Output() beginEdit = new EventEmitter<DrawingListModel>(); 
   @Output() cancelEdit = new EventEmitter<DrawingListModel>(); 

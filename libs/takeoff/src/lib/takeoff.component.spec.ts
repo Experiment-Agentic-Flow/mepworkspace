@@ -1,4 +1,4 @@
-import { PersistConfigService, TakeoffDataModel } from '@hcworkspace/persist';
+import { PersistConfigService, TakeoffDataModel, EstimatesFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -39,7 +39,7 @@ import { StoreModule } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { of } from 'rxjs';
-import { DrawingScaleComponent } from '@hcworkspace/drawings';
+import { DrawingScaleComponent, DrawingsFacade } from '@hcworkspace/drawings';
 import { DrawingSelectComponent} from '@hcworkspace/drawings';
 
 
@@ -51,13 +51,31 @@ describe('TakeoffComponent', () => {
   let mockDrawings;
   let toolsService: ToolsService;
   let takeoffFacadeStub: TakeoffFacade;
+  let drawingFacadeStub: DrawingsFacade;
+  let estimatesFacadeStub: EstimatesFacade;
 
   takeoffFacadeStub = <any> {
     loaded$: of([]),
     allTakeoff$: of([]),
-    loadAll() {},
+    loadAll(id: any) {},
     deleteAllTakeoffByIds(id: any, ids: any) {},
-    saveTakeoff(id: any, model: TakeoffDataModel) {}
+    saveTakeoff(id: any, model: TakeoffDataModel) {},
+    drawingSelected() {},
+
+  }
+
+  drawingFacadeStub = <any> {
+    loaded$: of([]),
+    loadAll() {},
+    allDrawingScales$: of([]),
+    selectedDrawings$: of([]),
+    selectedScale$: of({}),
+    loadAllScales() {},
+    editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
+  }
+
+  estimatesFacadeStub = <any> {
+    selectedEstimates$: of({})
   }
 
   MEPCanvasStub = {
@@ -177,7 +195,9 @@ describe('TakeoffComponent', () => {
       providers: [
         { provide: MEPCanvas, useValue: MEPCanvasStub },
         { provide: PersistConfigService, useValue: {}},
-        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub}
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -250,11 +270,6 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.deleteAllTakeoffByIds).toHaveBeenCalled();
   });
 
-  it('should call drawingSelected if selectDrawingByID is called with a valid id', () => {
-    spyOn(component, 'onDrawingSelected');
-    component.selectDrawingById('mockDrawingId1');
-    expect(component.onDrawingSelected).toHaveBeenCalled();
-  });
 
   describe('onNotifyUser event handler', () => {
     it('should display context menu when openContextMenuCallBack event is received', () => {
