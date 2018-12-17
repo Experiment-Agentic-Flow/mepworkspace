@@ -2,48 +2,52 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateNameComponent } from './estimate-name.component';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, empty } from 'rxjs';
 
 describe('EstimateNameComponent', () => {
-  let component: EstimateNameComponent;
-  let fixture: ComponentFixture<EstimateNameComponent>;
 
   beforeEach(async(() => {
+    const estimateFacadeStub = { 
+      get selectedEstimates$() { return; } 
+    };
+
     TestBed.configureTestingModule({
       declarations: [ EstimateNameComponent ],
-      providers: [{ provide: EstimatesFacade, useFactory: () => ({ get selectedEstimates$() { return of(); } }) }]
+      providers: [{ provide: EstimatesFacade, useFactory: () => estimateFacadeStub }]
     })
     .compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(EstimateNameComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const estimatesFacade = TestBed.get(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(empty()); 
+
+    const testfixture = TestBed.createComponent(EstimateNameComponent);
+    const subject = testfixture.componentInstance;
+    
+    expect(subject).toBeTruthy();
   });
 
   it('should display the current estimate name in the header if set', () => {
     const estimatesFacade = TestBed.get(EstimatesFacade);
     spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(of({ name: 'My selected estimate.' }));
 
-    const fixture = TestBed.createComponent(EstimateNameComponent);
-    fixture.detectChanges();
+    const testfixture = TestBed.createComponent(EstimateNameComponent);
+    testfixture.detectChanges();
     
-    const selectedEstimate: HTMLSpanElement = fixture.nativeElement.querySelector("[data-test='selected-estimate']");
+    const selectedEstimate: HTMLSpanElement = testfixture.nativeElement.querySelector("[data-test='selected-estimate']");
     expect(selectedEstimate.innerText.trim()).toBe('My selected estimate.');
   });
   
   it('should not display anything if current estimate is null', () => {
+  
     const estimatesFacade = TestBed.get(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(empty());
+
+    const testfixture = TestBed.createComponent(EstimateNameComponent);
+    testfixture.detectChanges();
   
-    const fixture = TestBed.createComponent(EstimateNameComponent);
-    fixture.detectChanges();
-  
-    const selectedEstimate: HTMLSpanElement = fixture.nativeElement.querySelector("[data-test='selected-estimate']");
+    const selectedEstimate: HTMLSpanElement = testfixture.nativeElement.querySelector("[data-test='selected-estimate']");
     expect(selectedEstimate.innerText.trim()).toBe('');
   });
 });

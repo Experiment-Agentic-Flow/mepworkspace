@@ -1,10 +1,8 @@
 import { Component, Renderer2, OnInit } from '@angular/core';
-import { Store, State } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { Storage, AppState } from './reducers/app.reducer';
 import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
-import { EstimatesFacade, Estimate } from '@hcworkspace/persist';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-root',
@@ -16,15 +14,10 @@ export class AppComponent implements OnInit {
   showVerticalMenu = false;
   contentMargin = {'margin-top':'100px'};
   menuData= null;
-  selectedEstimate: Observable<Estimate>;
-
 
   constructor(private router: Router,
     private readonly renderer: Renderer2,
-    private readonly store: Store<AppState>,
-    estimatesFacade: EstimatesFacade) {
-
-    this.selectedEstimate = estimatesFacade.selectedEstimates$;  
+    private readonly store: Store<AppState>) {
 
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
@@ -39,18 +32,13 @@ export class AppComponent implements OnInit {
     });
 
     this.menuData = [
-      //  { text: "Estimate", link: "/estimates" },
       { text: 'Drawings', link: '/drawings' },
-      //{ text: "Settings", link: "/settings"  },
       { text: 'Systems', link: '/material' },
       { text: 'Takeoff', link: '/takeoff' },
       { text: 'Ticksheet', link: '/ticksheet' },
       { text: 'Closeout', link: '/closeout' },
-      { text: 'Items', link: '/item' }//,
-      //  { text: "Item", link: "/presentation" },
-     // { text: "Account", link: "/account"  }
+      { text: 'Items', link: '/item' },
     ];
-
   }
 
   onCurrentRouteChanged(route){
@@ -60,5 +48,4 @@ export class AppComponent implements OnInit {
     else
       this.contentMargin = {'margin-top':'100px'};
   }
-
 }

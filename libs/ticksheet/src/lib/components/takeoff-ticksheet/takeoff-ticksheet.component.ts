@@ -111,13 +111,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     .subscribe(([isLoadedFlat, allConfigureFlat]) => {
         if (isLoadedFlat) {
 
+          if(allConfigureFlat){
           this.systems = allConfigureFlat;
                 this.groupedSystems = new DataSource({
                   store: this.systems,
                   group: 'systemName'
                 });
                 this.toastService.success('Ticksheet systems loaded');
-        }
+        }}
     });
   }
 

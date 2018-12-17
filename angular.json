@@ -492,7 +492,8 @@
           "options": {
             "main": "libs/drawings/src/test.ts",
             "tsConfig": "libs/drawings/tsconfig.spec.json",
-            "karmaConfig": "libs/drawings/karma.conf.js"
+            "karmaConfig": "libs/drawings/karma.conf.js",
+            "sourceMap": true
           }
         },
         "lint": {

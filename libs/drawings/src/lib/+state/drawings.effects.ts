@@ -111,6 +111,20 @@ export class DrawingsEffects {
   );
 
   @Effect()
+  editDrawingScale$ = this.actions$.pipe(
+    ofType(DrawingsActionTypes.EditDrawingScale),
+    concatMap((action: EditDrawingScale) => {
+      return this.drawingService.updateDrawingScale(action.drawingId, action.newScale).pipe(
+        skip(1), // ignore the OK response but still return an error observable if necessary.
+        catchError(err => {
+          this.toastService.error('Failed to update the drawing scale to ' + action.newScale);
+          return of(new EditDrawingScaleError(action.drawingId, action.oldScale));
+        }),
+      );
+    })
+  );
+
+  @Effect()
   loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
     run: (action: LoadDrawingScales, state: DrawingsState) => {
         return this.scalesService.getScalesForTenant()

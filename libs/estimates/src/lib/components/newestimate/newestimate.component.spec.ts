@@ -7,28 +7,32 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 
+// tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-form', template: '' })
-class DxFormStub {
+class DxFormStubComponent {
   @Input() formData;
   @Input() showValidationSummary;
   @Input() showColonAfterLabel;
 }
 
+// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxi-item', template: '' })
-class DxItemStub {
+class DxItemStubComponent {
   @Input() visible;
   @Input() label;
   @Input() editorOptions;
   @Input() buttonOptions;
 }
 
+// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-label', template: '' })
-class DxLabelStub {
+class DxLabelStubComponent {
   @Input() visible;
 }
 
+// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxi-validation-rule', template: '' })
-class DxValidationRuleStub {
+class DxValidationRuleStubComponent {
   @Input() validationCallback;
 }
 
@@ -37,16 +41,21 @@ describe('NewestimateComponent', () => {
   let fixture: ComponentFixture<NewestimateComponent>;
 
   beforeEach(async(() => {
+    const storeStub = { 
+      select() { return of(); } 
+    }
+    const estimateFacadeStub = {
+      allEstimates$: of([]),
+      createEstimate: () => {},
+      editEstimate: () => {}
+    };
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [ NewestimateComponent, DxFormStub, DxItemStub, DxLabelStub, DxValidationRuleStub ],
+      declarations: [ NewestimateComponent, DxFormStubComponent, DxItemStubComponent, DxLabelStubComponent, DxValidationRuleStubComponent ],
       providers: [
-        { provide: EstimatesFacade, useFactory: () => ({
-          allEstimates$: of([]),
-          createEstimate: () => {},
-          editEstimate: () => {}
-        }) },
-        { provide: Store, useFactory: () => ({ select() { return of(); } }) }
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: Store, useFactory: () => storeStub }
       ]
     }).compileComponents();
   }));
