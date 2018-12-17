@@ -1,4 +1,4 @@
-import { DrawingsLoaded, DeleteDrawing, EditDrawingName, EditDrawingNameError } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -16,8 +16,26 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('valid drawings actions ', () => {
-    it('LoadDrawings - should return set the list of known drawings', () => {
+  describe('valid Drawings actions ', () => {
+    it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', ()=> {
+      const state = { convertingList: [] }
+      const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id'));
+      
+      expect(result.convertingList).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: true }
+      ]));
+    });
+
+    it('DrawingConvertSuccess - should remove the drawing from the conversion list', ()=> {
+      const state = { convertingList: [
+        <Drawing>{ id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: false }
+      ]};
+      
+      const result = drawingsReducer(<any>state, new ConvertDrawingSuccess('drawing-id'));
+      expect(result.convertingList).toEqual([]);
+    });
+
+    it('LoadDrawings - should replace the list of known drawings', () => {
       const drawings = [
         createDrawings('drawing-1'),
         createDrawings('drawing-2')

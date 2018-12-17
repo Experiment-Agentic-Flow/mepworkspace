@@ -1,4 +1,6 @@
-import { Component, Input, Output, EventEmitter, OnInit, HostListener } from '@angular/core';
+import { Component, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
 import { confirm } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -7,21 +9,34 @@ import { Drawing } from '../../models/drawing-model';
 @Component({
   selector: 'mep-drawings-list',
   templateUrl: './drawing-list.component.html',
-  styleUrls: ['./drawing-list.component.scss']
+  styleUrls: ['./drawing-list.component.scss'],
 })
 export class DrawingListComponent {
-  constructor(private drawingsFacade: DrawingsFacade) {}
-
-  drawingListModels: DrawingListModel[];
+  drawingsDataSource: DataSource;
   currentlyPreviewingDrawing: DrawingListModel;
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
-  
   hasImageLoaded = false;
+
+  constructor(private drawingsFacade: DrawingsFacade) {
+  
+  }
 
   @Input()
   set drawings(drawings: Drawing[]) {
-    this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
+    
+    const drawingModels = drawings.map((drawing, index) => new DrawingListModel(drawing, index));
+    
+    this.drawingsDataSource = new DataSource({
+      store: new ArrayStore({
+        data: drawingModels,
+      }),
+      sort: [
+        { getter: "isConverting", desc: false },
+        { getter: "uploadedDate", desc: true },
+        { getter: "name", desc: true },
+      ]
+    });
   }
 
   public previewDrawing(drawingModel: DrawingListModel)
@@ -53,7 +68,9 @@ export class DrawingListComponent {
   }
 
   beginEdit(drawing: DrawingListModel) {
-    if(!!this.currentlyEditingDrawing) { this.cancelEdit(this.currentlyEditingDrawing); }
+    if(!!this.currentlyEditingDrawing) { 
+      this.cancelEdit(this.currentlyEditingDrawing);
+    }
 
     this.currentlyEditingDrawing = drawing;
     this.originalDrawingName = drawing.name;

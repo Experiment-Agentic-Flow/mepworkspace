@@ -12,12 +12,10 @@ class DxTextBoxStubComponent {
   @Input() value;
 }
 
-
 describe('DrawingListItemComponent', () => {
   let component: DrawingListItemComponent;
   let fixture: ComponentFixture<DrawingListItemComponent>;
   let drawingsFacadeStub: DrawingsFacade;
-
 
   beforeEach(async(() => {
 
@@ -75,16 +73,26 @@ describe('DrawingListItemComponent', () => {
       const deleteButton = fixture.nativeElement.querySelector("[data-test='drawing-delete-button']");
       component.deleteDrawing.subscribe(drawingId => {
         expect(drawingId).toEqual(component.drawing.id);
-
         fixture.detectChanges();
         deleteButton.dispatchEvent(new Event('click'));
 
       });
     });
-
   });
 
-  describe("template edit functionality", () => {
+  describe("template: drawing placeholder item functionality", () => {
+    
+    it('should display a loading spinner when the drawing is marked as converting', () => {
+      component.drawing = <any> { name: 'drawing-name', index: 1, isConverting: true,  };
+      fixture.detectChanges();
+  
+      const loadingElement: HTMLElement = fixture.nativeElement.querySelector("[data-test='loading-spinner']");
+      
+      expect(loadingElement).not.toBeNull();
+    });
+  });
+
+  describe("template: edit functionality", () => {
     describe('when NOT in edit mode', () => {
       it('the begin edit button should be displayed', () => {
         const drawingModel: DrawingListModel = <any>{};
