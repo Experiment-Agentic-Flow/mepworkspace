@@ -38,6 +38,19 @@ const getConvertingDrawings = createSelector(
   }
 );
 
+const getAllDrawingScales = createSelector(
+  getDrawingsState,
+  getLoaded,
+  (state: DrawingsState, isLoaded) => {
+    if(isLoaded){
+      const drawingsWithScale = state.drawingsList.filter(drawing => drawing.scale && drawing.scale.name !== 'Custom');
+      return drawingsWithScale.map(drawing => ({ scale: drawing.scale, drawingName: drawing.name + ': '+ drawing.scale.name }));
+
+    }
+    return [];
+  }
+);
+
 const getSelectedId = createSelector(
   getDrawingsState,
   (state: DrawingsState) => state.selectedId
@@ -58,10 +71,12 @@ const getAllScales = createSelector(
     return isLoaded ? state.scales : [];
   }
 );
+
 const getSelectedScaleId = createSelector(
   getDrawingsState,
   (state: DrawingsState) => state.selectedDrawingScaleId
 );
+
 const getSelectedDrawingScale = createSelector(
   getAllScales,
   getSelectedScaleId,
@@ -99,6 +114,7 @@ export const drawingsQuery = {
   getSelectedId,
   getSelectedDrawings,
   getAllScales,
+  getAllDrawingScales,
   getSelectedScaleId,
   getSelectedDrawingScale,
   getAllUoMs,

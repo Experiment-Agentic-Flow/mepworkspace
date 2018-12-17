@@ -2,9 +2,8 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, EditDrawingScale, DeleteDrawing } from './drawings.actions';
-import { take, switchMap, map, tap } from 'rxjs/operators';
+import { take, switchMap, map } from 'rxjs/operators';
 import { DrawingsConfig } from '../config/drawings.config';
-import { of } from 'rxjs';
 
 @Injectable()
 export class DrawingsFacade {
@@ -17,8 +16,10 @@ export class DrawingsFacade {
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId)
 
-  allDrawingScales$ = this.store.select(drawingsQuery.getAllScales)
+  allScales$ = this.store.select(drawingsQuery.getAllScales);
 
+  allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
+  
   selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
 
   selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);

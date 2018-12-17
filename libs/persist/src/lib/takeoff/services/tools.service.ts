@@ -225,64 +225,64 @@ private handleError<T> (operation = 'operation', result?: T) {
         order: 8,
         takeoff: true
       },
-      {
-        // SVG Count Annotation Tool
-        id: '8',
-        type: TOOL_TYPE.annotationList,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        name: 'Count',
-        tool: {
-          name: 'pointGroup',
-          isAddition: false,
-          groupId: '',
-          activeSymbolPath: ''
-          // symbols: symbolsService.getCustomSymbols()
-        },
-        cssIcon: 'fas fa-grip-horizontal',
-        svgIcon: null,
-        enabled: false,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.count,
-        order: 9,
-        takeoff: true
-      },
-      {
-        // Length Annotation Tool
-        id: '9',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        name: 'Length',
-        tool: {
-          name: 'connectedLine',
-          isAddition: false,
-          groupId: '',
-          hoverCursor: 'default'
-        },
-        cssIcon: 'fas fa-share-alt',
-        svgIcon: null,
-        enabled: false,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.length,
-        order: 10,
-        takeoff: true
-      },
-      {
-        // Polygon Annotation Tool
-        id: '10',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        name: 'Polygon',
-        tool: { name: 'connectedPolygon' },
-        cssIcon: 'fas fa-draw-polygon', // "fa fa-map-o",
-        svgIcon: null, // '/img/polygon.svg',
-        enabled: false,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.polygon,
-        order: 13
-      },
+      // {
+      //   // SVG Count Annotation Tool
+      //   id: '8',
+      //   type: TOOL_TYPE.annotationList,
+      //   command: COMMAND.drawAnnotation,
+      //   category: TOOL_CATEGORY.annotations,
+      //   name: 'Count',
+      //   tool: {
+      //     name: 'pointGroup',
+      //     isAddition: false,
+      //     groupId: '',
+      //     activeSymbolPath: ''
+      //     // symbols: symbolsService.getCustomSymbols()
+      //   },
+      //   cssIcon: 'fas fa-grip-horizontal',
+      //   svgIcon: null,
+      //   enabled: false,
+      //   active: false,
+      //   hotkey: KEY_BINDING_ACTION.count,
+      //   order: 9,
+      //   takeoff: true
+      // },
+      // {
+      //   // Length Annotation Tool
+      //   id: '9',
+      //   type: TOOL_TYPE.annotation,
+      //   command: COMMAND.drawAnnotation,
+      //   category: TOOL_CATEGORY.annotations,
+      //   name: 'Length',
+      //   tool: {
+      //     name: 'connectedLine',
+      //     isAddition: false,
+      //     groupId: '',
+      //     hoverCursor: 'default'
+      //   },
+      //   cssIcon: 'fas fa-share-alt',
+      //   svgIcon: null,
+      //   enabled: false,
+      //   active: false,
+      //   hotkey: KEY_BINDING_ACTION.length,
+      //   order: 10,
+      //   takeoff: true
+      // },
+      // {
+      //   // Polygon Annotation Tool
+      //   id: '10',
+      //   type: TOOL_TYPE.annotation,
+      //   command: COMMAND.drawAnnotation,
+      //   category: TOOL_CATEGORY.annotations,
+      //   name: 'Polygon',
+      //   tool: { name: 'connectedPolygon' },
+      //   cssIcon: 'fas fa-draw-polygon', // "fa fa-map-o",
+      //   svgIcon: null, // '/img/polygon.svg',
+      //   enabled: false,
+      //   active: false,
+      //   hotkey: KEY_BINDING_ACTION.polygon,
+      //   order: 13
+      // },
       {
         // Rectangle Annotation Tool
         id: '11',
@@ -373,37 +373,37 @@ private handleError<T> (operation = 'operation', result?: T) {
         hotkey: null,
         order: 19
       },
-      {
-        id:'99',
-        type: TOOL_TYPE.simple,
-        category: TOOL_CATEGORY.annotations,
-        command: COMMAND.convertSVGStringToObject,
-        commandArgs: '<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><polygon fill="#f45c42" stroke="#231F20" points="25.38379,478.72852 20.88379,478.72852 22.21729,444.89551 56.05029,445.89551 54.88379,479.89551 33.38379,479.06152 33.55029,476.89551 52.88379,477.56152 53.71729,447.89551 23.88379,446.89551 22.71729,476.22852 25.71729,476.72852 "/></svg>',
-        name: 'SVG TEST',
-        cssIcon: 'fas fa-user-ninja',
-        svgIcon: null, // '/img/link.svg',
-        enabled: false,
-        active: false,
-        hotkey: null,
-        order: 99,
-        takeoff: true
-      },
-      {
-        // Linked View Annotation Tool
-        id: '17',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        name: 'Linked View',
-        tool: { name: 'linkedView', isAddition: false, groupId: '' },
-        cssIcon: 'fas fa-link',
-        svgIcon: null, // '/img/link.svg',
-        enabled: false,
-        active: false,
-        hotkey: null,
-        order: 20,
-        takeoff: true
-      },
+      // {
+      //   id:'99',
+      //   type: TOOL_TYPE.simple,
+      //   category: TOOL_CATEGORY.annotations,
+      //   command: COMMAND.convertSVGStringToObject,
+      //   commandArgs: '<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><polygon fill="#f45c42" stroke="#231F20" points="25.38379,478.72852 20.88379,478.72852 22.21729,444.89551 56.05029,445.89551 54.88379,479.89551 33.38379,479.06152 33.55029,476.89551 52.88379,477.56152 53.71729,447.89551 23.88379,446.89551 22.71729,476.22852 25.71729,476.72852 "/></svg>',
+      //   name: 'SVG TEST',
+      //   cssIcon: 'fas fa-user-ninja',
+      //   svgIcon: null, // '/img/link.svg',
+      //   enabled: false,
+      //   active: false,
+      //   hotkey: null,
+      //   order: 99,
+      //   takeoff: true
+      // },
+      // {
+      //   // Linked View Annotation Tool
+      //   id: '17',
+      //   type: TOOL_TYPE.annotation,
+      //   command: COMMAND.drawAnnotation,
+      //   category: TOOL_CATEGORY.annotations,
+      //   name: 'Linked View',
+      //   tool: { name: 'linkedView', isAddition: false, groupId: '' },
+      //   cssIcon: 'fas fa-link',
+      //   svgIcon: null, // '/img/link.svg',
+      //   enabled: false,
+      //   active: false,
+      //   hotkey: null,
+      //   order: 20,
+      //   takeoff: true
+      // },
       {
         // Show/Hide Annotations
         id: '18',
@@ -424,68 +424,68 @@ private handleError<T> (operation = 'operation', result?: T) {
         enabled: true,
         order: 21
       },
-      {
-        // Show/Hide Shadows
-        id: '19',
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleShadows,
-        category: TOOL_CATEGORY.modes,
-        name: 'Show Shadows',
-        cssIcon: 'fas fa-adjust',
-        offName: 'Show Shadows',
-        offCssIcon: 'fas fa-adjust',
-        offEnableTools: true,
-        onName: 'Hide Shadows',
-        onCssIcon: 'fa fa-circle',
-        onEnableTools: false,
-        state: false,
-        active: false,
-        hotkey: null,
-        enabled: false,
-        order: 22
-      },
-      {
-        // Show/Hide Crosshair
-        id: '20',
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleMode,
-        category: TOOL_CATEGORY.modes,
-        tool: { name: 'crosshair' },
-        name: 'Show Crosshairs',
-        cssIcon: 'fas fa-crosshairs',
-        offName: 'Show Crosshairs',
-        offCssIcon: 'fas fa-crosshairs',
-        offEnableTools: true,
-        onName: 'Hide Crosshairs',
-        onCssIcon: 'fas fa-crosshairs',
-        onEnableTools: false,
-        state: false,
-        active: false,
-        hotkey: null,
-        enabled: false,
-        order: 23
-      },
-      {
-        // Activate/Deactivate Polar Mode
-        id: '21',
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.togglePolar,
-        category: TOOL_CATEGORY.modes,
-        name: 'Activate Polar Mode',
-        cssIcon: 'fas fa-drafting-compass',
-        offName: 'Activate Polar Mode',
-        offCssIcon: 'fas fa-drafting-compass',
-        offEnableTools: true,
-        onName: 'Deactivate Polar Mode',
-        onCssIcon: 'fas fa-drafting-compass',
-        svgIcon: null, // '/img/polar-mode.svg',
-        onEnableTools: false,
-        state: false,
-        active: false,
-        hotkey: null,
-        enabled: false,
-        order: 24
-      }
+      // {
+      //   // Show/Hide Shadows
+      //   id: '19',
+      //   type: TOOL_TYPE.toggle,
+      //   command: COMMAND.toggleShadows,
+      //   category: TOOL_CATEGORY.modes,
+      //   name: 'Show Shadows',
+      //   cssIcon: 'fas fa-adjust',
+      //   offName: 'Show Shadows',
+      //   offCssIcon: 'fas fa-adjust',
+      //   offEnableTools: true,
+      //   onName: 'Hide Shadows',
+      //   onCssIcon: 'fa fa-circle',
+      //   onEnableTools: false,
+      //   state: false,
+      //   active: false,
+      //   hotkey: null,
+      //   enabled: false,
+      //   order: 22
+      // },
+      // {
+      //   // Show/Hide Crosshair
+      //   id: '20',
+      //   type: TOOL_TYPE.toggle,
+      //   command: COMMAND.toggleMode,
+      //   category: TOOL_CATEGORY.modes,
+      //   tool: { name: 'crosshair' },
+      //   name: 'Show Crosshairs',
+      //   cssIcon: 'fas fa-crosshairs',
+      //   offName: 'Show Crosshairs',
+      //   offCssIcon: 'fas fa-crosshairs',
+      //   offEnableTools: true,
+      //   onName: 'Hide Crosshairs',
+      //   onCssIcon: 'fas fa-crosshairs',
+      //   onEnableTools: false,
+      //   state: false,
+      //   active: false,
+      //   hotkey: null,
+      //   enabled: false,
+      //   order: 23
+      // },
+      // {
+      //   // Activate/Deactivate Polar Mode
+      //   id: '21',
+      //   type: TOOL_TYPE.toggle,
+      //   command: COMMAND.togglePolar,
+      //   category: TOOL_CATEGORY.modes,
+      //   name: 'Activate Polar Mode',
+      //   cssIcon: 'fas fa-drafting-compass',
+      //   offName: 'Activate Polar Mode',
+      //   offCssIcon: 'fas fa-drafting-compass',
+      //   offEnableTools: true,
+      //   onName: 'Deactivate Polar Mode',
+      //   onCssIcon: 'fas fa-drafting-compass',
+      //   svgIcon: null, // '/img/polar-mode.svg',
+      //   onEnableTools: false,
+      //   state: false,
+      //   active: false,
+      //   hotkey: null,
+      //   enabled: false,
+      //   order: 24
+      // }
     ];
     // if this is a 'pro' license, add Auto Count
 

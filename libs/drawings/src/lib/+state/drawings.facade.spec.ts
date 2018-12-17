@@ -1,11 +1,8 @@
 import { DrawingsFacade } from './drawings.facade';
 import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
-import { of, interval, empty } from 'rxjs';
-import { mapTo } from 'rxjs/operators';
+import { of, empty } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { fakeAsync, tick } from '@angular/core/testing';
-import { EstimatesState } from '@hcworkspace/persist';
 import { drawingsQuery } from './drawings.selectors';
 import { DrawingsConfig } from '../config/drawings.config';
 
@@ -100,7 +97,7 @@ describe('DrawingsFacade', () => {
       const subject = new DrawingsFacade(storeStub, drawingsConfigStub)
     
       subject.convertDrawing('drawing-id-aaa', 'filename.pdf');
-    
+
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(ConvertDrawing));
       expect((<ConvertDrawing>action).drawingId).toEqual('drawing-id-aaa');
@@ -115,7 +112,7 @@ describe('DrawingsFacade', () => {
         const subject = new DrawingsFacade(storeStub, drawingsConfigStub)
       
         subject.deleteDrawing('drawing-id');
-      
+
         const action = dispatchSpy.calls.first().args[0];
         expect(action).toEqual(jasmine.any(DeleteDrawing));
         expect((<DeleteDrawing>action).drawingId).toEqual('drawing-id');
@@ -129,7 +126,7 @@ describe('DrawingsFacade', () => {
       const subject = new DrawingsFacade(storeStub, drawingsConfigStub);
     
       subject.editDrawingName('drawing-id', 'new name', 'old name');
-    
+
       expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
     });
   });

@@ -31,5 +31,4 @@ export class EstimatesComponent implements OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-  
 }
