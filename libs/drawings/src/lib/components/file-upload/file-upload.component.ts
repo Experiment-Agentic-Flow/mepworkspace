@@ -1,4 +1,6 @@
 import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { interval } from 'rxjs';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-file-upload',
@@ -28,13 +30,15 @@ export class FileUploadComponent {
       file: event.file
     });
 
-    setTimeout(() => {
-      const fileNode = event.component._files.find(file => file.value.id === event.file['id']);
+    interval(1000).pipe(take(1)).subscribe(() => {
+      if(event.component) {
+        const fileNode = event.component._files.find(file => file.value.id === event.file['id']);
 
-      if(fileNode && fileNode.$file.length === 1){
-        fileNode.$file[0].parentNode.hidden = true;
+        if(fileNode && fileNode.$file.length === 1){
+          fileNode.$file[0].parentNode.hidden = true;
+        }
       }
-    }, 1000);
+    });
   }
 
   onUploadError(event: { request: XMLHttpRequest, file: File }) {
