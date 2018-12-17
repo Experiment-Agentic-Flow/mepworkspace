@@ -183,8 +183,7 @@ describe('DrawingListComponent', () => {
 
       // Assert
       expect(dxListStub.dataSource).toBeDefined();
-      expect(dxListStub.dataSource.loadOptions().sort).toEqual(jasmine.arrayContaining(<any[]>
-        [{ getter: "isConverting", desc: false }]));
+      expect(dxListStub.dataSource.loadOptions().sort[0]).toEqual({ getter: "isConverting", desc: false });
     })
   });
 
