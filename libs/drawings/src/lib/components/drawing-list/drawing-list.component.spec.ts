@@ -7,6 +7,8 @@ import { By } from '@angular/platform-browser';
 import { DrawingListModel } from './drawing-list.model';
 import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
 
 describe('DrawingListComponent', () => {
 
@@ -17,7 +19,7 @@ describe('DrawingListComponent', () => {
     template: ''
   })
   class DxListStubComponent {
-    @Input() dataSource: any;
+    @Input() dataSource: DataSource;
     @Input() allowItemReordering: boolean;
     @Input() allowItemDeleting: boolean;
     @Input() searchEnabled: boolean;
@@ -76,10 +78,10 @@ describe('DrawingListComponent', () => {
   let drawingsFacadeStub: DrawingsFacade;
 
   beforeEach(async(() => {
-    
+
     drawingsFacadeStub = <any>{
       deleteDrawing(drawingId: string) { },
-      editDrawingName: () => {}
+      editDrawingName: () => { }
     };
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, CommonModule],
@@ -107,28 +109,13 @@ describe('DrawingListComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should bind the grid data source to a list of drawing view models when the drawings input property is set', () => {
-    // Arrange
-    const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
-
-    // Act
-    subject.drawings = <any>[{}]
-    fixture.detectChanges();
-
-    // Assert
-    expect(dxListStub.dataSource).toBeDefined();
-    expect(dxListStub.dataSource[0]).toEqual(jasmine.any(DrawingListModel));
-  });
-
   it('should display a popup that shows the full image of a drawing when the drawing thumbnail is clicked ', () => {
 
     // Arrange
-    const drawingModel = <any>{ imagePath: 'drawing-img-path'};
+    const drawingModel = <any>{ imagePath: 'drawing-img-path' };
 
     // Act
-    subject.onPreviewDrawing(drawingModel);
+    subject.previewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
@@ -146,7 +133,7 @@ describe('DrawingListComponent', () => {
     const drawingModel = <any>{ imagePath: 'drawing-img-path', name: 'drawing-name' };
 
     // Act
-    subject.onPreviewDrawing(drawingModel);
+    subject.previewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
@@ -160,10 +147,10 @@ describe('DrawingListComponent', () => {
   it('should display a busy indicator while drawing image is loading', () => {
 
     // Arrange
-    const drawingModel = <any>{ imagePath: 'drawing-img-path'} ;
+    const drawingModel = <any>{ imagePath: 'drawing-img-path' };
 
     // Act
-    subject.onPreviewDrawing(drawingModel);
+    subject.previewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
@@ -172,7 +159,7 @@ describe('DrawingListComponent', () => {
 
   it('should hide the busy indicator when the drawing image has loaded', () => {
     // Arrange
-    const itemClickEventData =  <any>{ imagePath: 'drawing-img-path'};
+    const itemClickEventData = <any>{ imagePath: 'drawing-img-path' };
 
     // Act
     //subject.itemSelected(itemClickEventData);
@@ -183,13 +170,30 @@ describe('DrawingListComponent', () => {
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
+  describe('drawings input property', () => {
+    it('should setup the drawings data source that is sorted to display converting drawings first', () => {
+      // Arrange
+      const dxListStub = fixture.debugElement
+        .queryAll(By.directive(DxListStubComponent))
+        .map(e => e.injector.get(DxListStubComponent))[0];
+
+      // Act
+      subject.drawings = <any>[{ id: 'drawing-id', uploadedDate: '2018-01-01' }, { id: 'converting-drawing-id', uploadedDate: '' }]
+      fixture.detectChanges();
+
+      // Assert
+      expect(dxListStub.dataSource).toBeDefined();
+      expect(dxListStub.dataSource.loadOptions().sort[0]).toEqual({ getter: "isConverting", desc: false });
+    })
+  });
+
   describe('delete drawing', () => {
 
     it('should ask for confirmation before deleting a drawing', () => {
       const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
-      subject.onDeleteDrawing('drawing-id');
+      subject.deleteDrawing('drawing-id');
       expect(confirmSpy).toHaveBeenCalled();
-  
+
     });
 
     it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', () => {
@@ -197,8 +201,8 @@ describe('DrawingListComponent', () => {
       const drawingsFacade = TestBed.get(DrawingsFacade)
 
       spyOn(drawingsFacade, 'deleteDrawing').and.callFake((drawingId) => expect(drawingId === 'drawing-id'));
-      
-      subject.onDeleteDrawing('drawing-id');
+
+      subject.deleteDrawing('drawing-id');
 
     });
 
@@ -207,29 +211,29 @@ describe('DrawingListComponent', () => {
       spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
       const drawingFacadeStub = TestBed.get(DrawingsFacade)
       spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => { expect(1).toEqual(2) }); // expect will only evaluated and test will fail if deleteDrawing is called
-      subject.onDeleteDrawing('drawing-id');
+      subject.deleteDrawing('drawing-id');
     });
   });
 
   describe('isEditing', () => {
     it('should return true if the drawing argument matches the current drawing', () => {
-      const drawing = <any>{name: 'drawing-1'};
+      const drawing = <any>{ name: 'drawing-1' };
       subject.beginEdit(drawing);
 
-      expect(subject.isEditing(drawing)).toBe(true); 
+      expect(subject.isEditing(drawing)).toBe(true);
     });
 
     it('should return false if the drawing argument does NOT match the current drawing', () => {
-      const drawing = <any>{name: 'drawing-1'};
+      const drawing = <any>{ name: 'drawing-1' };
       subject.beginEdit(drawing);
 
-      expect(subject.isEditing(<any>{name: 'drawing-2'})).toBe(false); 
+      expect(subject.isEditing(<any>{ name: 'drawing-2' })).toBe(false);
     });
 
     it('should return false if the current drawing is null', () => {
       subject.currentlyPreviewingDrawing = null;
 
-      expect(subject.isEditing(<any>{})).toBe(false);     
+      expect(subject.isEditing(<any>{})).toBe(false);
     });
   });
 
@@ -249,7 +253,7 @@ describe('DrawingListComponent', () => {
 
       drawing.name = 'new drawing name';
 
-      subject.beginEdit(<any>{name: 'other drawing'});
+      subject.beginEdit(<any>{ name: 'other drawing' });
 
       expect(drawing.name).toBe('original drawing name');
     });
@@ -267,7 +271,7 @@ describe('DrawingListComponent', () => {
 
     it('should revert any changes to the drawing name when cancelling editing the current drawing', () => {
       const drawing = <any>{ name: 'original drawing name' };
-      
+
       subject.beginEdit(drawing);
       drawing.name = 'drawing name';
       subject.cancelEdit(drawing);
@@ -326,7 +330,7 @@ describe('DrawingListComponent', () => {
   describe('handleKeyup', () => {
     it('hitting escape when in edit mode should cancel edit mode', () => {
       const drawing = <DrawingListModel>{};
-      subject.beginEdit(<any>{ });
+      subject.beginEdit(<any>{});
       subject.handleKeyup('Escape');
 
       expect(subject.isEditing(drawing)).toBe(false)
@@ -334,7 +338,7 @@ describe('DrawingListComponent', () => {
 
     it('hitting escape when in edit mode should revert drawing name changes', () => {
       const drawing = <DrawingListModel>{ name: 'drawing name' };
-      
+
       subject.beginEdit(drawing);
       drawing.name = 'new name';
       subject.handleKeyup('Escape');
@@ -344,7 +348,7 @@ describe('DrawingListComponent', () => {
 
     it('hitting enter when in edit mode should cancel edit mode', () => {
       const drawing = <DrawingListModel>{ name: 'drawing name' };
-      
+
       subject.beginEdit(drawing);
       subject.handleKeyup('Enter');
 
