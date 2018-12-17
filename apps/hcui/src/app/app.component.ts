@@ -1,6 +1,6 @@
 import { Component, Renderer2, OnInit } from '@angular/core';
 import { Store, State } from '@ngrx/store';
-import { Storage, AppState } from './reducers/app.reducer';
+import { Storage, AppState } from './+state/app.reducer';
 import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 
