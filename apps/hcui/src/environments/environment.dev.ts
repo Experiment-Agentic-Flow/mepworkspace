@@ -21,7 +21,8 @@ logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type
   ticksheetURI: 'https://dev-services.trimbleplatform.ninja/audits',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
-  drawingsURI: 'https://dev-portal.mepdevelopment.com',
+  drawingsURI: 'drawingsuri-goes-here',
+  drawingsConvertURI: 'drawings-converturi-goes-here',
   drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp
   // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D',

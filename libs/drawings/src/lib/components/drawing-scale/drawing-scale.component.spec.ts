@@ -76,9 +76,9 @@ describe('DrawingScaleComponent', () => {
     expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
   })
 
-  it('should set UoM when onUomChanged is called', ()=>{
-    component.onUomChanged({selectedItem:'NEWUOM'});
-    expect(component.knownLength.uom).toBe('NEWUOM');
-  })
+  // it('should set UoM when onUomChanged is called', ()=>{
+  //   component.onUomChanged({selectedItem:'NEWUOM'});
+  //   expect(component.knownLength.uom).toBe('NEWUOM');
+  // })
 
 });
