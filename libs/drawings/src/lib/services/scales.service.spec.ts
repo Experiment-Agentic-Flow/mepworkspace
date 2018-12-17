@@ -13,8 +13,7 @@ describe('ScalesService', () => {
     });
   });
 
-  // it('should be created', inject([ScalesService], (service: ScalesService) => {
-  //   expect(service).toBeTruthy();
-  // }));
-//});
+  it('should be created', inject([ScalesService], (service: ScalesService) => {
+    expect(service).toBeTruthy();
+  }));
 });
