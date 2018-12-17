@@ -14,6 +14,7 @@ export class FileUploadComponent {
     let responseObj;
     try {
       responseObj = JSON.parse(event.request.response);
+      console.log('response : ' + responseObj);
     }
     catch(e) {
       responseObj = e;

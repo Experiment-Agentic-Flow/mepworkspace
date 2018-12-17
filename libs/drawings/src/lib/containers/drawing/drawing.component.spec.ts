@@ -39,7 +39,7 @@ describe('DrawingComponent', () => {
 
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {} };
-    configStub = <any>{ get drawingsURI() { return 'www.test.com';} };
+    configStub = <any>{ get drawingsURI() { return 'www.test.com'; }, get drawingsConvertURI() { return 'www.test.com' }};
 
     drawingFacadeStub = <any> {
       get allDrawings$() { return of();},
@@ -114,7 +114,7 @@ describe('DrawingComponent', () => {
 
     it('should bind the file upload components upload url property with an upload url based on the drawings URI', () => {
 
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('www.upload.com')
+      spyOnProperty(configStub, 'drawingsConvertURI').and.returnValue('www.convert.com')
 
       const testfixture = TestBed.createComponent(DrawingComponent);
       const uploadComponentStub = testfixture.debugElement
@@ -123,7 +123,7 @@ describe('DrawingComponent', () => {
 
       testfixture.detectChanges();
 
-      expect(uploadComponentStub.uploadUrl).toEqual('www.upload.com/conversion/convert/upload');
+      expect(uploadComponentStub.uploadUrl).toEqual('www.convert.com/convert');
     });
 
     it('should disable the select systems buttons when there are no uploaded drawings', () => {
@@ -161,9 +161,9 @@ describe('DrawingComponent', () => {
       const facadeStub = TestBed.get(DrawingsFacade)
       const convertDrawingSpy = spyOn(facadeStub, 'convertDrawing');
 
-      subject.fileUploadComplete({ response: { drawingId: 'drawing-id-ajr' }, file: <any>{ name: 'filename.pdf' }});
+      subject.fileUploadComplete({ response: { convertId: 'convert Id' }, file: <any>{ name: 'filename.pdf' }});
 
-      expect(convertDrawingSpy).toHaveBeenCalledWith('drawing-id-ajr', 'filename.pdf');
+      expect(convertDrawingSpy).toHaveBeenCalledWith('convert Id', 'filename.pdf');
     });
   });
 

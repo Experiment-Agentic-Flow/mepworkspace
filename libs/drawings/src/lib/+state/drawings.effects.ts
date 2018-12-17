@@ -70,7 +70,7 @@ export class DrawingsEffects {
     {
       run: (action: ConvertDrawing, state: DrawingsState) => {
         return this.drawingService
-          .convertDrawing(action.drawingId, action.filename)
+          .convertDrawing(action.convertId, action.filename)
           .pipe(mapTo(new LoadDrawings()));
       },
       onError: (action: ConvertDrawing, error) => {

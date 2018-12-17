@@ -42,8 +42,8 @@ export class DrawingsFacade {
     this.store.dispatch(new LoadDrawings());
   }
 
-  convertDrawing(drawingId: string, filename: string) {
-    this.store.dispatch(new ConvertDrawing(drawingId, filename));
+  convertDrawing(convertId: string, filename: string) {
+    this.store.dispatch(new ConvertDrawing(convertId, filename));
   }
 
   selectDrawing(drawingId: string) {

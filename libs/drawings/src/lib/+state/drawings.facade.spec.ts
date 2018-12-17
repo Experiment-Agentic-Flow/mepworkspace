@@ -101,11 +101,11 @@ describe('DrawingsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const subject = new DrawingsFacade(storeStub)
 
-      subject.convertDrawing('drawing-id-aaa', 'filename.pdf');
+      subject.convertDrawing('convert-id', 'filename.pdf');
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(ConvertDrawing));
-      expect((<ConvertDrawing>action).drawingId).toEqual('drawing-id-aaa');
+      expect((<ConvertDrawing>action).convertId).toEqual('convert-id');
       expect((<ConvertDrawing>action).filename).toEqual('filename.pdf');
     });
 

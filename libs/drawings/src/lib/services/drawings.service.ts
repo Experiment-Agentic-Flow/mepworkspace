@@ -6,6 +6,7 @@ import { AuthFacade } from '@hcworkspace/authenticate';
 import { Observable, interval } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
+import { Conversion } from '../models/conversion-model';
 
 @Injectable()
 export class DrawingsService {
@@ -25,41 +26,42 @@ export class DrawingsService {
     )
   };
 
-  convertDrawing(drawingId: string, filename: string) {
-    return this.httpClient
-      .post(this.drawingsConfig.drawingsURI + '/takeoff/convert', { drawingId, drawingType: 0 })
-      .pipe(
-        switchMapTo(this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(withLatestFrom(this.auth.userId$))),
-        switchMap(([selectedEstimateId, userId]) => this.httpClient
-          .post(
-            this.drawingsConfig.drawingsURI + '/conversion/convert/begin',
-            {
-              drawingId,
-              jobId: selectedEstimateId,
-              userId,
-              fileName: filename,
-              colorize: true,
-              dpi: 150,
-              incomingFormat: "pdf",
-              outputFormat: "png",
-              pageToConvert: null
-            }
-          )
-          .pipe(mapTo(selectedEstimateId))
-        ),
-        switchMap(jobId => interval(1000).pipe(
-          switchMapTo(this.httpClient
-            .post<{ id: string }[]>(
-              this.drawingsConfig.drawingsURI + '/conversion/convert/query/job',
-              { includeOnlyPending: true, jobId }
-            )
-          ),
-          map(queryResponse => ({ jobId, finished: !queryResponse.some(v => v.id === drawingId) }))
-        )),
-        takeWhile(v => !v.finished),
-        last(),
-        map(v => v.jobId)
-      );
+  convertDrawing(convertId: string, fileName: string) {
+    return this.auth.userId$.pipe(
+      switchMap(userId => this.httpClient
+        .post(this.drawingsConfig.drawingsConvertURI + '/convert', <Conversion>{ convertId, fileName, userId })));
+    
+      // .pipe(
+      //   switchMap((convertId) => this.httpClient
+      //     .post(
+      //       this.drawingsConfig.drawingsURI + '/conversion/convert/begin',
+      //       {
+      //         drawingId,
+      //         jobId: selectedEstimateId,
+      //         userId,
+      //         fileName: filename,
+      //         colorize: true,
+      //         dpi: 150,
+      //         incomingFormat: "pdf",
+      //         outputFormat: "png",
+      //         pageToConvert: null
+      //       }
+      //     )
+      //     .pipe(mapTo(selectedEstimateId))
+      //   ),
+      //   switchMap(jobId => interval(1000).pipe(
+      //     switchMapTo(this.httpClient
+      //       .post<{ id: string }[]>(
+      //         this.drawingsConfig.drawingsURI + '/conversion/convert/query/job',
+      //         { includeOnlyPending: true, jobId }
+      //       )
+      //     ),
+      //     map(queryResponse => ({ jobId, finished: !queryResponse.some(v => v.id === drawingId) }))
+      //   )),
+      //   takeWhile(v => !v.finished),
+      //   last(),
+      //   map(v => v.jobId)
+      // );
   }
 
   deleteDrawing(drawingId: string) {

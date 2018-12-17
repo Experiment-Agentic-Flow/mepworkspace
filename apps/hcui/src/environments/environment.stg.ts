@@ -22,7 +22,8 @@ export const environment = {
   ticksheetURI: 'https://stg-services.trimbleplatform.ninja/audits',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
-  drawingsURI: 'https://stg-portal.mepdevelopment.com',
+  drawingsURI: 'drawingsuri-goes-here',
+  drawingsConvertURI: 'drawings-converturi-goes-here',
   drawingScalesURI: 'https://stg-portal.mepdevelopment.com'
 };
 
