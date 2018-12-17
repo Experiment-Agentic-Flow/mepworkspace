@@ -5,12 +5,13 @@
         <div style="padding: .25rem;">
           <div class="row">
             <div class="col">
-              <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)">
+              <mep-drawing-select [selectId]="'drawingSelectHeader'" (drawingSelectedEvent)="onDrawingSelected($event)">
               </mep-drawing-select>
             </div>
-            <div class="col pb-2">
-              <button *ngIf="activeDrawing?.scale && !editActiveScale" class="btn btn-link btn-link-white" (click)="editActiveScale = true;">Scale: {{activeDrawing?.scale?.name}}</button>
-              <button *ngIf="activeDrawing?.scale && editActiveScale" class="btn btn-link btn-link-white" (click)="editActiveScale = false;">Cancel</button>
+            <div class="col pb-2 text-white">
+                <strong>{{activeDrawing?.scale?.name}}</strong>
+              <button *ngIf="activeDrawing?.scale && !editActiveScale" class="btn btn-link btn-link-header" (click)="editActiveScale = true;">Edit scale</button>
+              <button *ngIf="activeDrawing?.scale && editActiveScale" class="btn btn-link btn-link-header" (click)="editActiveScale = false;">Cancel</button>
             </div>
           </div>
         </div>
