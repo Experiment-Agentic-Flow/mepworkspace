@@ -1,6 +1,6 @@
 import { Component, Renderer2, OnInit } from '@angular/core';
-import { Store, State } from '@ngrx/store';
-import { Storage, AppState } from './reducers/app.reducer';
+import { Store } from '@ngrx/store';
+import { Storage, AppState } from './+state/app.reducer';
 import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 
@@ -15,10 +15,10 @@ export class AppComponent implements OnInit {
   contentMargin = {'margin-top':'100px'};
   menuData= null;
 
-
   constructor(private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>) {
+
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
@@ -32,18 +32,13 @@ export class AppComponent implements OnInit {
     });
 
     this.menuData = [
-      //  { text: "Estimate", link: "/estimates" },
       { text: 'Drawings', link: '/drawings' },
-      //{ text: "Settings", link: "/settings"  },
       { text: 'Systems', link: '/material' },
       { text: 'Takeoff', link: '/takeoff' },
       { text: 'Ticksheet', link: '/ticksheet' },
       { text: 'Closeout', link: '/closeout' },
-      { text: 'Items', link: '/item' }//,
-      //  { text: "Item", link: "/presentation" },
-     // { text: "Account", link: "/account"  }
+      { text: 'Items', link: '/item' },
     ];
-
   }
 
   onCurrentRouteChanged(route){
@@ -53,5 +48,4 @@ export class AppComponent implements OnInit {
     else
       this.contentMargin = {'margin-top':'100px'};
   }
-
 }

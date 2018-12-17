@@ -128,6 +128,6 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.scaleSub.unsubscribe();
+    if(this.scaleSub) { this.scaleSub.unsubscribe(); }
   }
 }

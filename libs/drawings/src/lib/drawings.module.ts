@@ -32,7 +32,7 @@ import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 
 export const drawingRoutes: Route[] = [
-  { path: '', component: DrawingComponent, canActivate: [AuthguardService] },
+  { path: '', component: DrawingComponent, canActivate: [AuthguardService] }
 ];
 
 @NgModule({
