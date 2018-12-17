@@ -8,8 +8,8 @@ import { of } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 
 describe('DrawingScaleComponent', () => {
-  let component: DrawingScaleComponent;
-  let fixture: ComponentFixture<DrawingScaleComponent>;
+  // let component: DrawingScaleComponent;
+  // let fixture: ComponentFixture<DrawingScaleComponent>;
 
   let drawingFacadeStub: DrawingsFacade;
 
@@ -43,8 +43,8 @@ describe('DrawingScaleComponent', () => {
 //     expect(component).toBeTruthy();
 //   });
 
-  it('should emit a set scale event if set scale by id is successful', ()=>{
-    component.setScale();
-    expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
-  })
+  // it('should emit a set scale event if set scale by id is successful', ()=>{
+  //   component.setScale();
+  //   expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
+  // })
 });

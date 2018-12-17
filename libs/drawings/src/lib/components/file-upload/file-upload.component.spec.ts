@@ -78,11 +78,11 @@ describe('UploadComponent', () => {
     expect(dxUploadStub.allowedFileExtensions).toEqual(['.pdf']);
   });
 
-  fit('should hide the correct uploaded file from the succesfully uploaded files list after 1 second', (done) => {
+  it('should hide the correct uploaded file from the succesfully uploaded files list after 1 second', (done) => {
     const uploadStartedEventArgs =  { file: { id: undefined} };
     
     // Upload started should set an id on the file object so we can uniquely identify the upload once it finishes.
-    subject.onUploadStarted(uploadStartedEventArgs);
+    subject.uploadStarted(uploadStartedEventArgs);
     expect(uploadStartedEventArgs.file.id).toBeTruthy();
 
     // Create two upload file args, one that is in progress and one that is completed
