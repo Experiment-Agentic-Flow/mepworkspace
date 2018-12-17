@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { DrawingScaleComponent } from './drawing-scale.component';
 import { DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
@@ -53,7 +52,7 @@ describe('DrawingScaleComponent', () => {
       imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
-        {provide: DrawingsConfig, useValue: {}}
+        { provide: DrawingsConfig, useValue: {}}
       ]
     })
     .compileComponents();

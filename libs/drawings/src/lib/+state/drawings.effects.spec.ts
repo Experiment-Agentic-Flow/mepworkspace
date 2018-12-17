@@ -15,7 +15,6 @@ import { ScalesService } from '../services/scales.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('DrawingsEffects', () => {
-
   let actions: Observable<any>;
   let subject: DrawingsEffects;
   let drawingsServiceStub: DrawingsService;
@@ -24,9 +23,12 @@ describe('DrawingsEffects', () => {
   let toastServiceStub: ToastService
 
   beforeEach(() => {
+    const scalesService = <any>{
+      getScalesForTenant() {}
+    };
 
-    drawingsServiceStub = <any>{
-      getDrawingsForEstimate() { },
+    drawingsServiceStub = <any>{ 
+      getDrawingsForEstimate(id: string) { },
       convertDrawing() { },
       deleteDrawing(drawingId: string) { },
       updateDrawingName() {}
@@ -54,7 +56,8 @@ describe('DrawingsEffects', () => {
         DrawingsEffects,
         DataPersistence,
         { provide: DrawingsService, useFactory: () => drawingsServiceStub },
-        { provide: ScalesService, useValue: scalesServiceStub },
+        { provide: ScalesService, useFactory: () => scalesService },
+        { provide: DrawingsConfig, useFactory: () => drawingsConfig },
         { provide: ToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions)
       ]
@@ -64,7 +67,6 @@ describe('DrawingsEffects', () => {
   });
 
   describe('loadDrawings$', () => {
-
     it('should return a drawing loaded action with a payload of drawings for the specified id', () => {
       const drawingResponse = ['A', 'B'];
       spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.callFake(() => of(drawingResponse) );
