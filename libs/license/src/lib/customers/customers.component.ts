@@ -6,7 +6,7 @@ import { CustomerFacade } from '../+state/customer.facade';
 import { EntitlementFacade } from '../+state/entitlement.facade';
 import { Router } from '@angular/router';
 import { Customer } from '../+state/customer.reducer';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-customers',
@@ -70,9 +70,10 @@ export class CustomersComponent implements OnInit, OnDestroy {
   }
 
   private selectSingleCustomer() {
-    this.customerService.singleCustomer$.pipe( 
-      takeWhile( () =>  this.alive )
-     ).subscribe( customer => {
+    this.customerService.singleCustomer$.pipe(
+      filter(Boolean), // call Boolean constructor function on customer - makes customer false if undefined
+      takeWhile(() =>  this.alive )
+     ).subscribe(customer => {
       this.customerService.selectCustomer(customer.id);
     })
   }
