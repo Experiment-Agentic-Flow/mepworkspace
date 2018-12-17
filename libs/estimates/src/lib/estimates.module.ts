@@ -18,6 +18,7 @@ import {StartsWithPipe} from './components/view/customstart.pipes';
 import { StoreModule } from '@ngrx/store';
 import { estimatesReducer, initialStateEst, EstimatesEffects } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
+import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
 export const estimatesRoutes: Route[] = [
   
      {path: '', component: EstimatesComponent, canActivate: [AuthguardService]},
@@ -39,6 +40,6 @@ export const estimatesRoutes: Route[] = [
     DevExtremeModule,
     ToastModule
   ],
-  declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent, NewestimateComponent, EditComponent, StartsWithPipe]
+  declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent, NewestimateComponent, EditComponent, StartsWithPipe, EstimateNameComponent]
 })
 export class EstimatesModule {  }

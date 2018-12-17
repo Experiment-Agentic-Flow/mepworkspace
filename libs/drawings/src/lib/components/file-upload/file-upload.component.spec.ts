@@ -64,14 +64,10 @@ describe('UploadComponent', () => {
 
   it('should set the max upload file limit', () => {
     
-    fixture.detectChanges();
-
     expect(dxUploadStub.maxFileSize).toEqual('524288000');
   });
 
   it('should restrict file uploads to pdf', () => {
-    
-    fixture.detectChanges();
 
     expect(dxUploadStub.allowedFileExtensions).toEqual(['.pdf']);
   });
