@@ -52,9 +52,10 @@
   padding-top: 12px;
 }
 
-.btn-link-white{
+.text-white{
   color: $white;
 }
+
 
 .btn-link-wide {
   width:250px;
@@ -68,9 +69,6 @@
   text-decoration: none;
 }
 
-.btn-link-white:hover{
-  color: $white;
-}
 
 .btn-link.focus, .btn-link:focus {
   border-bottom: 2px solid $blue_light;
@@ -78,6 +76,33 @@
   font-weight: $font-weight-bold;
   border-radius: 0;
   text-decoration: none;
+}
+
+.btn-link-header{
+  border-bottom: none;
+  color: $white;
+  padding: 0;
+  text-decoration: underline;
+  width: 75px;
+}
+
+.btn-link-header:hover {
+  border-bottom: none;
+  padding: 0;
+  color:$white;
+  font-weight: $font-weight-regular;
+  border-radius: 0;
+  text-decoration: underline;
+  width: 75px;
+}
+
+
+.btn-link-header.focus, .btn-link-header:focus {
+  border-bottom: none;
+  color:$white;
+  font-weight: $font-weight-regular;
+  border-radius: 0;
+  text-decoration: underline;
 }
 
 .h4, h4{

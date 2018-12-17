@@ -3,11 +3,11 @@ import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffComponent } from './takeoff.component';
-import { ToolbarComponent } from './components/toolbar/toolbar.component';
+import { ToolbarComponent } from '../../components/toolbar/toolbar.component';
 
-import { CanvasComponent } from './components/canvas/canvas.component';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
-import { EditObjectComponent } from './components/edit-object/edit-object.component';
+import { CanvasComponent } from '../../components/canvas/canvas.component';
+import { ContextMenuComponent } from '../../components/context-menu/context-menu.component';
+import { EditObjectComponent } from '../../components/edit-object/edit-object.component';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -21,19 +21,19 @@ import {
   MEPCanvasProvider,
   IMEPCanvas,
   MEPCanvas
-} from './interfaces/IMEPCanvas';
-import { SelectedObjectBarComponent } from './components/selected-object-bar/selected-object-bar.component';
-import { AutoCountComponent } from './components/auto-count/auto-count.component';
-import { EditStyleComponent } from './components/edit-object/edit-style/edit-style.component';
-import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit-takeoff.component';
-import { EditTextComponent } from './components/edit-object/edit-text/edit-text.component';
+} from '../../interfaces/IMEPCanvas';
+import { SelectedObjectBarComponent } from '../../components/selected-object-bar/selected-object-bar.component';
+import { AutoCountComponent } from '../../components/auto-count/auto-count.component';
+import { EditStyleComponent } from '../../components/edit-object/edit-style/edit-style.component';
+import { EditTakeoffComponent } from '../../components/edit-object/edit-takeoff/edit-takeoff.component';
+import { EditTextComponent } from '../../components/edit-object/edit-text/edit-text.component';
 import { FormsModule } from '@angular/forms';
-import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
+import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
 
-import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
+import { FilterTakeoffComponent } from '../../components/filter-takeoff/filter-takeoff.component';
 
 import { HttpClientModule } from '@angular/common/http';
-import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
+import { NotificationPanelComponent } from '../../components/notification-panel/notification-panel.component';
 import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CANVAS_CALLBACK, TakeoffFacade } from '@hcworkspace/persist';
 import { StoreModule } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
