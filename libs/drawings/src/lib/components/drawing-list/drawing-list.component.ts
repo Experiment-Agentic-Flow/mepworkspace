@@ -25,7 +25,7 @@ export class DrawingListComponent {
   @Input()
   set drawings(drawings: Drawing[]) {
     
-    const drawingModels = drawings.map((drawing, index) => new DrawingListModel(drawing, index));
+    const drawingModels = drawings ? drawings.map((drawing, index) => new DrawingListModel(drawing, index)) : [];
     
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
