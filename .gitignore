@@ -2,6 +2,7 @@
 
 # compiled output
 /dist
+/dest
 /tmp
 /out-tsc
 

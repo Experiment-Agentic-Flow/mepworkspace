@@ -162,12 +162,6 @@
   (notificationPanelEvent)="onNotificationPanelEvent($event)">
 </mep-notification-panel>
 
-<div style="position: fixed;top: 5px;right: 45%;z-index: 10001;color:#fff;">
-  <div *ngIf="(activeEstimate | async) || {}; let estimate">
-    <h2>{{ estimate?.name }}</h2>
-  </div>
-</div>
-
 <div class="card shadow" *ngIf="activeDrawing?.scale && editActiveScale" style="position: fixed;bottom:5px;right:475px;z-index: 10001;">
   <div class="card-body">
     <mep-drawing-scale

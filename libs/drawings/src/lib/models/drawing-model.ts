@@ -7,5 +7,6 @@ export interface Drawing {
   scale: { name: string };
   revisions: any[];
   jobId: string;
+  isConverting: boolean;
   deleted: boolean
 }

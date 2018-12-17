@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { DrawingScaleComponent } from './drawing-scale.component';
 import { DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
@@ -53,7 +52,7 @@ describe('DrawingScaleComponent', () => {
       imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
-        {provide: DrawingsConfig, useValue: {}}
+        { provide: DrawingsConfig, useValue: {}}
       ]
     })
     .compileComponents();
@@ -76,9 +75,9 @@ describe('DrawingScaleComponent', () => {
     expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
   })
 
-  // it('should set UoM when onUomChanged is called', ()=>{
-  //   component.onUomChanged({selectedItem:'NEWUOM'});
-  //   expect(component.knownLength.uom).toBe('NEWUOM');
-  // })
+  it('should set UoM when onUomChanged is called', ()=>{
+    component.onUomChanged({ selectedItem: { name: 'NEWUOM'}});
+    expect(component.knownLength.uom.name).toBe('NEWUOM');
+  })
 
 });
