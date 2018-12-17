@@ -21,7 +21,8 @@ export class DrawingsFacade {
   selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings);
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
-  allDrawingScales$ = this.store.select(drawingsQuery.getAllScales);
+  allScales$ = this.store.select(drawingsQuery.getAllScales);
+  allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
   selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
   selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
 

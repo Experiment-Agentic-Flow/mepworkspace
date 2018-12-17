@@ -22,10 +22,9 @@ class MockRouter { public navigate() {}; }
 describe('EstimatesComponent', () => {
   let subject: EstimatesComponent;
   let fixture: ComponentFixture<EstimatesComponent>;
-  let estimateFacadeStub: EstimatesFacade;
-
+  
   beforeEach(async(() => {
-    estimateFacadeStub = <any>{ 
+    const estimateFacadeStub = <any>{ 
       get allEstimates$() { return of(); },
       get loaded$() { return of(); } 
     };
@@ -53,6 +52,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should display the create estimate view when there are no existing estimates', () => {
+    const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
@@ -66,6 +66,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should NOT display the create estimate view when there are existing estimates', () => {
+    const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id'}]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
@@ -81,6 +82,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should display the estimates list view when there are existing estimates', () => {
+    const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id'}]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
@@ -95,6 +97,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should NOT display the estimates list view when there are no exisiting estimates', () => {
+    const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
