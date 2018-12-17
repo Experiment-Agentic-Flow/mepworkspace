@@ -7,20 +7,22 @@
     </a>
 
     <dx-popover target="#verticalMenu" position="top" [(visible)]="showVerticalMenu" [closeOnOutsideClick]="true" width="225px">
-        <div *dxTemplate="let data = model of 'content'">
-            <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" class="btn btn-link" id={{item.text}}>
-              {{item.text}}
-            </a>
-        </div>
-      </dx-popover>
-
+      <div *dxTemplate="let data = model of 'content'">
+          <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" class="btn btn-link">
+            {{item.text}}
+          </a>
+      </div>
+    </dx-popover>
+  </div>
+  <div class="col-auto">
+    <router-outlet name="nav-center"></router-outlet>
   </div>
   <div class="col text-right">
     <mep-active-user></mep-active-user>
   </div>
 </div>
 
-    <mep-parentnav [menuData]="menuData" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
+<mep-parentnav [menuData]="menuData" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
 
 <div class="h-100" [ngStyle]="contentMargin" >
   <router-outlet></router-outlet>

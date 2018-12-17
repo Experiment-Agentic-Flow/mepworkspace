@@ -12,7 +12,6 @@ import { ToastService } from '@hcworkspace/toast';
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
-
 export class ViewComponent implements OnInit, OnDestroy {
 
   showButtonsId = null;
@@ -46,7 +45,6 @@ export class ViewComponent implements OnInit, OnDestroy {
   };
 
   ngOnInit() {
-
     this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$))
     .subscribe(([isLoaded, estimates]) => {
       if (isLoaded) {
@@ -57,17 +55,14 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   selectEstimate(index) {
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
-    this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(loaded => {
-      if (loaded) {
+    this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(estimates => {
+      if (estimates && estimates.length > 0) {
 
-        this.selectedEstimate = loaded[index];      
+        this.selectedEstimate = estimates[index];      
         this.selectedIndex = index;
         this.estimateService.selectEstimate(this.selectedEstimate.id);
-        //TODO: consider dispatching this action from an EstimateSelected Effect
+        
         this.configureService.loadAll(this.selectedEstimate.id);
-        //TOOO: this is where drawings should be loaded, 
-        //then they can skip the drawings page and go straight
-        //to takeoff/ticksheet
         this.router.navigate(['drawings']);
       }
     });
