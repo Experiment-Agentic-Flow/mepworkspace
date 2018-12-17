@@ -1,4 +1,6 @@
 import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { interval } from 'rxjs';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-file-upload',
@@ -10,7 +12,11 @@ export class FileUploadComponent {
   @Output() uploaded = new EventEmitter<FileUploadedEvent<any>>();
   @Output() uploadError = new EventEmitter<FileUploadErrorEvent>();
 
-  onUploaded(event: { request: XMLHttpRequest, file: File }) {
+  uploadStarted(event: any) {
+    event.file['id'] = Math.random();
+  }
+
+  onUploaded(event: { component: { _files: any[], _options: any }, request: XMLHttpRequest, file: File }) {
     let responseObj;
     try {
       responseObj = JSON.parse(event.request.response);
@@ -22,6 +28,16 @@ export class FileUploadComponent {
     this.uploaded.emit({
       response: responseObj,
       file: event.file
+    });
+
+    interval(1000).pipe(take(1)).subscribe(() => {
+      if(event.component) {
+        const fileNode = event.component._files.find(file => file.value.id === event.file['id']);
+
+        if(fileNode && fileNode.$file.length === 1){
+          fileNode.$file[0].parentNode.hidden = true;
+        }
+      }
     });
   }
 
