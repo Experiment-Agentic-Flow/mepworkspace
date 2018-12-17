@@ -4,7 +4,8 @@ import { estimatesQuery } from '@hcworkspace/persist';
 import { AppState } from "../+state/app.reducer";
 
 export function getSelectedEstimateId(appState: AppState) {
-  return estimatesQuery.getSelectedEstimates(appState).id;
+  const estimate = estimatesQuery.getSelectedEstimates(appState);
+  return estimate ? estimate.id : undefined;
 }
 
 export const drawingsConfig: DrawingsConfig = {
