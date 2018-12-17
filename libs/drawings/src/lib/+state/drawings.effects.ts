@@ -3,15 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
-import {
-  map,
-  concatMap,
-  skip,
-  catchError,
-  mapTo,
-  finalize,
-  tap
-} from 'rxjs/operators';
+import { concatMap, skip, catchError, mergeMap, mapTo } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/toast';
 import {
@@ -25,19 +17,14 @@ import {
   EditDrawingName,
   EditDrawingNameSuccess,
   EditDrawingNameError,
+  ConvertDrawingSuccess,
   EditDrawingScale,
   EditDrawingScaleError,
-  LoadDrawingScales,
   DrawingScalesLoaded,
-  DrawingScalesLoadError,
-  LoadUnitsOfMeasurement,
-  UnitsOfMeasurementLoadError,
-  UnitsOfMeasurementLoaded
+  LoadDrawingScales,
+  DrawingScalesLoadError
 } from './drawings.actions';
-import { DrawingsConfig } from '../config/drawings.config';
-import { Store } from '@ngrx/store';
 import { ScalesService } from '../services/scales.service';
-
 
 @Injectable()
 export class DrawingsEffects {
@@ -46,8 +33,6 @@ export class DrawingsEffects {
     private drawingService: DrawingsService,
     private actions$: Actions,
     private toastService: ToastService,
-    private drawingsConfig: DrawingsConfig,
-    private store: Store<any>,
     private scalesService: ScalesService
   ) {}
 
@@ -65,20 +50,16 @@ export class DrawingsEffects {
   });
 
   @Effect()
-  convertDrawing$ = this.dataPersistence.fetch(
-    DrawingsActionTypes.ConvertDrawing,
-    {
-      run: (action: ConvertDrawing, state: DrawingsState) => {
-        return this.drawingService
-          .convertDrawing(action.drawingId, action.filename)
-          .pipe(mapTo(new LoadDrawings()));
-      },
-      onError: (action: ConvertDrawing, error) => {
-        console.error('Error', error);
-        return new ConvertDrawingError(error);
-      }
+  convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
+    run: (action: ConvertDrawing, state: DrawingsState) => {
+      return this.drawingService.convertDrawing(action.drawingId, action.filename)
+        .pipe(mergeMap(estimateId => [new LoadDrawings(), new ConvertDrawingSuccess(action.drawingId)]))
+    },
+    onError: (action: ConvertDrawing, error) => {
+      this.toastService.error('Failed to process drawing' + action.filename);
+      return new ConvertDrawingError(error, action.drawingId);
     }
-  );
+  });
 
   @Effect()
   deleteDrawing$ = this.actions$.pipe(

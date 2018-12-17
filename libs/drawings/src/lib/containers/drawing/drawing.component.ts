@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { map, concat, mapTo } from 'rxjs/operators';
+import { Observable, zip, merge, combineLatest, of } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -10,7 +10,8 @@ import { Drawing } from '../../models/drawing-model';
 
 @Component({
   selector: 'mep-drawing',
-  templateUrl: './drawing.component.html'
+  templateUrl: './drawing.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush // Without on push we are getting continuous subscriptions kicking off.
 })
 export class DrawingComponent implements OnInit {
   
@@ -18,12 +19,13 @@ export class DrawingComponent implements OnInit {
     return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
 
+  private _drawings$: Observable<Drawing[]>;
   get drawings$(): Observable<Drawing[]> {
-    return this.drawingsFacade.allDrawings$;
+    return this._drawings$;
   }
 
   get canSelectSystems$(): Observable<boolean> {
-    return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings && drawings.length > 0));
+    return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings.length > 0));
   }
 
   get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload`}
@@ -43,6 +45,12 @@ export class DrawingComponent implements OnInit {
   }
 
   ngOnInit() {
+    this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
+          map(combined => {
+            return combined.reduce((flatten, arr) => [...flatten, ...arr])
+          })
+        );
+        
     this.drawingsFacade.loadAll();
   }
 }
