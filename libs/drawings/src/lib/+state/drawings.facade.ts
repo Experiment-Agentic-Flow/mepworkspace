@@ -2,48 +2,55 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, EditDrawingScale, DeleteDrawing } from './drawings.actions';
-import { filter, take, switchMap, map, tap, mergeMap } from 'rxjs/operators';
-import { estimatesQuery } from '@hcworkspace/persist';
+import { take, switchMap, map, tap } from 'rxjs/operators';
+import { DrawingsConfig } from '../config/drawings.config';
+import { of } from 'rxjs';
 
 @Injectable()
 export class DrawingsFacade {
-  loaded$ = this.store.select(drawingsQuery.getLoaded);
-  selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings);
-  selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
-  allDrawingScales$ = this.store.select(drawingsQuery.getAllScales);
+  constructor(private store: Store<any>, private drawingsConfig: DrawingsConfig) { }
+
+  loaded$ = this.store.select(drawingsQuery.getLoaded)
+
+  selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings)
+
+  selectedId$ = this.store.select(drawingsQuery.getSelectedId)
+
+  allDrawingScales$ = this.store.select(drawingsQuery.getAllScales)
+
   selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
+
   selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
 
-  allDrawings$ = this.store.select(estimatesQuery.getSelectedEstimates).pipe(
-    switchMap(estimate => this.store.select(drawingsQuery.getAllDrawings).pipe(
+  allDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
+    switchMap(estimateId => this.store.select(drawingsQuery.getAllDrawings).pipe(
       map(drawings => {
         // Local state may contain drawings for a previously selected estimate and won't be replaced until 
         // drawings for the current estimate are retruned from the server.
         // Filtering to the current estimate so we never see drawings for that previously selected estimate.
-        return drawings.filter(d => d.jobId === estimate.id);
+        return drawings.filter(d => d.jobId === estimateId);
       })
     ))
   );
 
-  convertingDrawings$ = this.store.select(estimatesQuery.getSelectedEstimates).pipe(
-      switchMap(estimate => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
-          map(conversions => {
-            return conversions.filter(drawing => drawing.jobId === estimate.id);
-          })
-      ))
-    );
+  convertingDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
+    switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
+      map(conversions => {
+        return conversions.filter(drawing => drawing.jobId === estimateId);
+      })
+    ))
+  );
 
-  constructor(private store: Store<any>) { }
 
   loadAll() {
     this.store.dispatch(new LoadDrawings());
   }
 
   convertDrawing(drawingId: string, filename: string) {
-    this.store.select(estimatesQuery.getSelectedEstimates)
+    this.store.select(this.drawingsConfig.getSelectedEstimateId)
       .pipe((take(1)))
-      .subscribe(estimate => this.store.dispatch(new ConvertDrawing(drawingId, filename, estimate.id)));
+      .subscribe(estimateId => this.store.dispatch(new ConvertDrawing(drawingId, filename, estimateId)));
   }
 
   selectDrawing(drawingId: string) {

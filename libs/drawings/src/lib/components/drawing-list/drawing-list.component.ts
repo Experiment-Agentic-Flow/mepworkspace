@@ -65,7 +65,6 @@ export class DrawingListComponent {
 
   isEditing(drawing: DrawingListModel) {
     return drawing === this.currentlyEditingDrawing;
-    //return this.currentlyEditingDrawing && (drawing.id === this.currentlyEditingDrawing.id);
   }
 
   beginEdit(drawing: DrawingListModel) {
