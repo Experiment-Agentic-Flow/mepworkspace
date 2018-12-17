@@ -7,18 +7,7 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { DrawingsEffects } from './drawings.effects';
-import {
-  LoadDrawings,
-  DrawingsLoaded,
-  ConvertDrawing,
-  ConvertDrawingError,
-  DrawingsLoadError,
-  DeleteDrawing,
-  EditDrawingName,
-  EditDrawingNameError,
-  DeleteDrawingSuccess,
-  EditDrawingNameSuccess
-} from './drawings.actions';
+import { LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError, ConvertDrawingSuccess, DeleteDrawing, DeleteDrawingSuccess, EditDrawingNameSuccess } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
 import { ToastService } from '@hcworkspace/toast';
@@ -29,6 +18,7 @@ describe('DrawingsEffects', () => {
   let actions: Observable<any>;
   let subject: DrawingsEffects;
   let drawingsServiceStub: DrawingsService;
+  let scalesServiceStub: any;
   let drawingsConfig: DrawingsConfig;
   let toastServiceStub: ToastService
 
@@ -44,6 +34,8 @@ describe('DrawingsEffects', () => {
       updateDrawingName() {}
     };
 
+    scalesServiceStub = {}
+
     toastServiceStub = <any>{
       error(message:string) { }
     }
@@ -51,8 +43,7 @@ describe('DrawingsEffects', () => {
     drawingsConfig = <any>{
       estimateIdSelector() { return 'estimate-id'; }
     };
-
-
+    
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -99,21 +90,44 @@ describe('DrawingsEffects', () => {
   });
 
   describe('convertDrawing$', () => {
-    it('should work', () => {
-      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('a|', { a: 'some-job-id' }));
-      actions = hot('-a-|', { a: new ConvertDrawing('drawingId', 'filename.pdf') });
 
-      expect(subject.convertDrawing$).toBeObservable(
-        hot('-a-|', { a: new LoadDrawings() })
-      );
+    it('should emit actions for LoadDrawings with the payload of the estimate Id and ConvertDrawingSuccess with the id of the drawing', (done) => {
+      
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(of('estimate-id'));
+     
+      //mock hot observable stream containing a single action (a) which is to be handled by the effect.
+      actions = hot('-a-|', { a: new ConvertDrawing('drawing-Id', 'filename', 'estimate-id') });
+      
+      const actionsEmitted = [];
+      subject.convertDrawing$.subscribe(action => actionsEmitted.push(action)
+        , null
+        , () => {
+          expect(actionsEmitted[0]).toEqual(new LoadDrawings());
+          expect(actionsEmitted[1]).toEqual(new ConvertDrawingSuccess('drawing-Id'));
+          done();
+      });
+
+      getTestScheduler().flush();
     });
 
-    it('should handle errors', () => {
-      actions = hot('-a-|', { a: new ConvertDrawing('drawingId', 'filename.pdf') });
-      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'There has been an error!'));
+    it('should provide a message to the user when an error occurs', () => {
+      actions = hot('-a-|', { a: new ConvertDrawing('drawing-id', 'filename.pdf') });
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
 
       expect(subject.convertDrawing$).toBeObservable(
-        hot('-a-|', { a: new ConvertDrawingError('There has been an error!') })
+        hot('-a-|', { a: new ConvertDrawingError('error!', 'drawing-id') })
+      );
+      
+      expect(toastSpy).toHaveBeenCalled();
+    });
+
+    it('should emit a ConvertDrawingError when an error occurs', () => {
+      actions = hot('-a-|', { a: new ConvertDrawing('drawing-id', 'filename.pdf') });
+      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
+
+      expect(subject.convertDrawing$).toBeObservable(
+        hot('-a-|', { a: new ConvertDrawingError('error!', 'drawing-id') })
       );
     });
   });

@@ -43,6 +43,7 @@ describe('DrawingComponent', () => {
 
     drawingFacadeStub = <any> {
       get allDrawings$() { return of();},
+      get convertingDrawings$() { return of();},
       loadAll() { },
       convertDrawing() {},
       editDrawingName() {}
@@ -68,6 +69,25 @@ describe('DrawingComponent', () => {
     expect(subject).toBeTruthy();
   });
 
+  describe('drawings$', () => {
+    it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([{ id: 'drawing-id-1', isConverting: false}]));
+      spyOnProperty(drawingFacadeStub, 'convertingDrawings$').and.returnValue(of([{ id: 'drawing-id-2', isConverting: true}]));
+
+      subject.drawings$.subscribe((drawings) => {
+        expect(drawings[0].id).toEqual('drawing-id-1');
+        expect(drawings[1].id).toEqual('drawing-id-2');
+      });
+    })
+
+    it('should always provide the same drawings observable', () => {
+      const drawingsA = subject.drawings$;
+      const drawingsB = subject.drawings$;
+
+      expect(drawingsA === drawingsB).toBeTruthy();
+    });
+  });
+
   describe('onInit', () => {
     it('should request drawings to be loaded when initialised.', () => {
        // Need to setup the spy and then construct the component locally otherwise we would miss the call.
@@ -82,9 +102,10 @@ describe('DrawingComponent', () => {
   });
 
   describe('template', () => {
-    it('should bind the drawings list drawings property with the collection of drawings', () => {
+    it('should bind the drawings list drawings property with a collection of drawings and currently coverting drawings', () => {
 
-      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of(<any>['A']));
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of(<any>['drawing-id-1']));
+      spyOnProperty(drawingFacadeStub, 'convertingDrawings$').and.returnValue(of(<any>['drawing-id-2']));
 
       const testfixture = TestBed.createComponent(DrawingComponent);
       const listComponentStub = testfixture.debugElement
@@ -93,7 +114,7 @@ describe('DrawingComponent', () => {
 
       testfixture.detectChanges();
 
-      expect(listComponentStub.drawings).toEqual(<any>['A']);
+      expect(listComponentStub.drawings).toEqual(jasmine.arrayContaining(<any[]>['drawing-id-1', 'drawing-id-2']));
     });
 
     it('should bind the upload component httpHeaders property', () => {
