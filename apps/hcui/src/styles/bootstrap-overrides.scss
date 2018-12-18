@@ -41,7 +41,11 @@
   opacity: 0.5;
 }
 
-
+.btn-light{
+  background-color: $white;
+  border-color: $white;
+  color: $trimble_gray;
+}
 
 .btn-link {
   font-family: $primary-font;
