@@ -110,6 +110,11 @@
   font-weight: $font-weight-bold;
 }
 
+.h5, h5{
+  color: $gray_6;
+  font-size: $font-size-small;
+}
+
 .card {
   max-width: 672px;
 }
