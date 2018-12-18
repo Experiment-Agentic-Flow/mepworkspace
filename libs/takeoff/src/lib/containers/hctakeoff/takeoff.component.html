@@ -17,19 +17,41 @@
         </div>
       </div>
 
-      <div class="card shadow" style="position: fixed;top: 190px;left: 10px;z-index: 10001;">
-        <div class="card-body" style="padding: .25rem;">
-          <mep-toolbar
-            [tools]="tools"
-            [filter]="TOOL_CATEGORY.annotations"
-            [orientation]="'vertical'"
-            [activeToolId]="activeToolId"
-            (toolSelectedEvent)="onToolSelected($event)">
-          </mep-toolbar>
+      <div class="card shadow" style="position: fixed;bottom: 0;left: 0;z-index: 10005;width:100%;max-width: 100%;">
+        <div class="card-body p-4" >
+          <div class="row justify-content-end">
+
+            <div class="col-2 px-2">
+              <h5>ANNOTATE</h5>
+              <mep-toolbar
+                [tools]="tools"
+                [filter]="TOOL_CATEGORY.annotations"
+                [activeToolId]="activeToolId"
+                (toolSelectedEvent)="onToolSelected($event)">
+              </mep-toolbar>
+            </div>
+            <div class="col-2 px-2">
+              <h5>NAVIGATE</h5>
+              <mep-toolbar
+              [tools]="tools"
+              [filter]="TOOL_CATEGORY.views"
+              (toolSelectedEvent)="onToolSelected($event)">
+              </mep-toolbar>
+            </div>
+            <div class="col-2">
+             <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
+            </div>
+            <div class="col-2">
+              <button class="btn btn-primary btn-lg btn-block">
+                Next: Bid Closeout
+              </button>
+            </div>
+
+          </div>
         </div>
       </div>
 
-      <div class="card shadow" style="position: fixed;top: 50px;left:480px; z-index: 10001;">
+      <!-- <div class="card shadow" style="position: fixed;top: 50px;left:480px; z-index: 10001;">
         <div class="card-body" style="padding: .25rem;">
           <mep-toolbar
             [tools]="tools"
@@ -37,9 +59,9 @@
             (toolSelectedEvent)="onToolSelected($event)">
           </mep-toolbar>
         </div>
-      </div>
+      </div> -->
 
-      <div class="card shadow" style="position: fixed;top: 50px;left:625px; z-index: 10001;">
+      <div *ngIf="(pendingCommands | async)?.length >0" class="card shadow" style="position: fixed;top: 50px;left:625px; z-index: 10001;">
         <div class="card-body" style="padding: .25rem;">
           <mep-toolbar
             [tools]="pendingCommands | async"
@@ -48,7 +70,7 @@
         </div>
       </div>
 
-      <div class="card shadow" style="position: fixed;bottom: 10px;left: 10px;z-index: 10001;">
+      <!-- <div class="card shadow" style="position: fixed;bottom: 10px;left: 10px;z-index: 10001;">
         <div class="card-body" style="padding: .25rem;">
           <mep-toolbar
             [tools]="tools"
@@ -56,14 +78,14 @@
             (toolSelectedEvent)="onToolSelected($event)">
           </mep-toolbar>
         </div>
-      </div>
+      </div> -->
 
-      <div *ngIf="showTicksheet && activeDrawing" style="position: fixed; top: 50px;right: 450px;z-index: 10001;">
+      <div *ngIf="showTicksheet && activeDrawing" style="position: fixed; top: 50px;left: 450px;z-index: 10001;">
         <button class="btn btn-default shadow" style="background-color:#fff; width:15px; padding:0; height:50px;" (click)="toggleTicksheet()">
-          <i class="fas fa-caret-right"></i>
+          <i class="fas fa-caret-left"></i>
         </button>
       </div>
-      <div *ngIf="showTicksheet && activeDrawing" class="card shadow h-100" style="position: fixed;width:450px;top: 50px;right: 0;z-index: 10001;">
+      <div *ngIf="showTicksheet && activeDrawing" class="card shadow h-100" style="position: fixed;width:450px;top: 50px;left: 0;z-index: 10001;">
 
         <div *ngIf="!activeDrawing?.scale" class="card-body h-100 p-0">
           <div class="container h-100" style="max-width: 100%;">
@@ -94,16 +116,16 @@
         </mep-takeoff-ticksheet>
       </div>
 
-      <div *ngIf="!showTicksheet" style="position: fixed;top: 50px;right: 0;z-index: 10001;">
+      <div *ngIf="!showTicksheet" style="position: fixed;top: 50px;left: 0;z-index: 10001;">
         <button
           class="btn btn-default shadow"
           style="background-color:#fff;"
           (click)="toggleTicksheet()">
-          <i class="fas fa-caret-left"></i> Tick sheet
+          <i class="fas fa-caret-right"></i> Tick sheet
         </button>
       </div>
 
-      <div style="position: fixed; bottom:0; right:0; width: 450px;z-index:10001;background-color:#fff;">
+      <!-- <div style="position: fixed; bottom:0; right:0; width: 450px;z-index:10001;background-color:#fff;">
         <div class="col text-center">
           <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
           <div class="row py-2">
@@ -114,7 +136,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </div> -->
 
       <mep-canvas
         [canvasCommand]="activeCommand"
@@ -169,7 +191,7 @@
   </div>
 </div>
 
-<div class="card shadow" *ngIf="activeDrawing?.scale && editActiveScale" style="position: fixed;bottom:5px;right:475px;z-index: 10001;">
+<div class="card shadow" *ngIf="activeDrawing?.scale && editActiveScale" style="position: fixed;bottom:125px;left:450px;z-index: 10001;">
   <div class="card-body">
     <mep-drawing-scale
     [showInstructions]="false"
