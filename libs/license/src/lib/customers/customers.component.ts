@@ -27,8 +27,8 @@ export class CustomersComponent implements OnInit, OnDestroy {
   selectedLicense$ = this.licenseService.selectedLicense$;
   configureMaterialListSeed: ConfigureMaterialView[];
   configureMaterialListTenant: ConfigureMaterialView[];
-  configureMaterialItemSeed: ConfigureItemView[];
-  configureMaterialItemTenant: ConfigureItemView[];
+  configureItemListSeed: ConfigureItemView[];
+  configureItemListTenant: ConfigureItemView[];
 
   constructor(private customerService: CustomerFacade,
     private entitlementService: EntitlementFacade,
@@ -57,12 +57,14 @@ export class CustomersComponent implements OnInit, OnDestroy {
 
     // 'if' there is only 1 customer the UI will not display because it auto-selects the zeroth
     // -- license selection needs to be made based on the sole customer
+    this.configureItemListTenant = new Array<ConfigureItemView>();
     this.checkForSingleCustomer();
     this.onCustomerSelected();
     this.onEntitlementsLoaded();
     this.onEntitlementSelected();
     this.onLicenseLoaded();
-    this.loadConfigureMaterialsSeedAnTenant();
+    this.loadConfigureMaterialsSeedAndTenant();
+    this.loadConfigureItemsSeed();
   }
 
   private checkForSingleCustomer() {
@@ -118,13 +120,20 @@ export class CustomersComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadConfigureMaterialsSeedAnTenant() {
+  loadConfigureMaterialsSeedAndTenant() {
     this.restSystemService.getConfigureMaterials(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
       const seedData = data.filter(x => x.context === EnvironmentEnum.seed);
       this.configureMaterialListSeed = seedData;
 
       const tenantData = data.filter(x => x.context === EnvironmentEnum.tenant);
       this.configureMaterialListTenant = tenantData;
+    });
+  }
+
+  loadConfigureItemsSeed() {
+    this.restSystemService.getConfigureItems(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
+      const seedItemData = data.filter(x => x.context === EnvironmentEnum.seed);
+      this.configureItemListSeed = seedItemData;
     });
   }
 
@@ -178,12 +187,13 @@ export class CustomersComponent implements OnInit, OnDestroy {
  
     //we have to trunc and load these at the service layer
     //since the fittingview.fittingname can be edited
-    this.configureMaterialItemSeed.forEach(x => {    
+    if(this.configureItemListSeed){
+    this.configureItemListSeed.forEach(x => {    
       x.id = null;
       x.context = EnvironmentEnum.tenant;
-      this.configureMaterialItemTenant.push(x);
+      this.configureItemListTenant.push(x);
     });
-    this.restConfigureService.saveConfigureItems(this.configureMaterialItemTenant).subscribe(
+    this.restConfigureService.saveConfigureItems(this.configureItemListTenant).subscribe(
       (data: ConfigureItemView[]) => {
         this.toastService.success("Configure Items Created");
       },
@@ -192,6 +202,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
         this.toastService.error("Error Creating Configure Items");
       }
     );
+    }
 
     this.router.navigate([this.defaultLandingPage]);
   }
