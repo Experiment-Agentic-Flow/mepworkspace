@@ -30,15 +30,13 @@ export * from './lib/config/services/persist-config.service';
 
 
 export * from './lib/material/services/rest-system.service';
-
 export * from './lib/material/models/completematerial.model';
 export * from './lib/material/models/joint.model';
 export * from './lib/material/models/material.model';
 export * from './lib/material/models/materialjoint.model';
 export * from './lib/material/models/system.model';
-export * from './lib/material/models/systemmaterial.model';
 export * from './lib/material/models/configureitem.model';
-//export * from './lib/material/models/configureitemtenant.model';
+
 
 export * from './lib/+state/ticksheet/line-items.facade';
 export * from './lib/+state/ticksheet/line-items.reducer';

@@ -7,7 +7,9 @@ import { of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { PersistConfigService } from './persist-config.service';
 import { PersistConfig } from '../models/PersistConfig';
-import { ConfigureMaterial } from '../../+state/configurematerial/configurematerial.reducer';
+import { ConfigureMaterialView } from '../../+state/configurematerial/configurematerial.reducer';
+import { ConfigureItemView } from '../../material/models/configureitem.model';
+ 
 @Injectable({
   providedIn: 'root'
 })
@@ -15,17 +17,28 @@ export class RestConfigureService {
 
   constructor(@Inject(PersistConfigService) private config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) {}
   
-  getConfigureMaterials(estimateId: string): Observable<ConfigureMaterial[]> {
-    return this.httpClient.get<ConfigureMaterial[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerials/'+ estimateId).pipe(
+  getConfigureMaterials(estimateId: string): Observable<ConfigureMaterialView[]> {
+    return this.httpClient.get<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerials/'+ estimateId).pipe(
       catchError(this.handleError('getConfigureMaterials', []))
     );
-
   }
 
-  addConfigureMaterial(configure: ConfigureMaterial): Observable<ConfigureMaterial> {
-    return this.httpClient.post<ConfigureMaterial>(this.config.estimateURI + '/configurematerial', configure).pipe(
+  addConfigureMaterial(configure: ConfigureMaterialView): Observable<ConfigureMaterialView> {
+    return this.httpClient.post<ConfigureMaterialView>(this.config.estimateURI + '/configurematerial', configure).pipe(
       catchError(this.handleError('addConfigureMaterial', configure)
      ));  
+  }
+
+  saveConfigureMaterials(configurematerialviews: ConfigureMaterialView[]): Observable<ConfigureMaterialView[]> {
+    return this.httpClient.put<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial', configurematerialviews).pipe(
+      catchError(this.handleError('saveConfigureMaterials', configurematerialviews)
+      ));
+  }
+
+  saveConfigureItems(configureitemviews: ConfigureItemView[]): Observable<ConfigureItemView[]> {
+    return this.httpClient.put<ConfigureItemView[]>(this.config.estimateURI + '/configureitem', configureitemviews).pipe(
+      catchError(this.handleError('saveConfigureItems', configureitemviews)
+      ));
   }
 
   deleteConfigureMaterial(id: string): Observable<boolean> {

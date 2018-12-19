@@ -24,15 +24,15 @@
         </div>
     
     <dx-popup [width]="500" [height]="250" [showTitle]="true" title="New System" [dragEnabled]="false"
-        [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+        [closeOnOutsideClick]="true" [(visible)]="popupVisible" (onShown)="onShown($event)">
         <div *dxTemplate="let data of 'content'">
-            <form (submit)="onFormSubmit($event)">
+            <form (submit)="onFormSubmit()">
                 <div class="row">
                     <div class="col-1">
                         <mep-colorselector [systemColor]="newSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
                     </div>
                     <div class="col-4">
-                        <dx-text-box [(value)]="newSystemMaterial.systemName">
+                        <dx-text-box #tbSystemName id="tbSystemName" [(value)]="newSystemMaterial.systemName">
                             <dx-validator>
                                 <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
                                 <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"

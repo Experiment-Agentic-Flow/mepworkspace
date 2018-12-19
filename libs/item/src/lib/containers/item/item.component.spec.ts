@@ -5,7 +5,7 @@ import { ItemsCatalogComponent } from '../../components/items-catalog/items-cata
 import { NextgenContentBrowserComponent } from '../../components/nextgen-content-browser/nextgen-content-browser.component'
 import { CompletesystemmaterialComponent, ColorselectorComponent } from '@hcworkspace/material'
 import { ItemComponent } from './item.component';
-import { MaterialJointView, SystemMaterialView, Material, Joint, RestSystemService } from '@hcworkspace/persist';
+import { MaterialJointView, ConfigureMaterialView, Material, Joint, RestSystemService } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -35,15 +35,18 @@ describe('ItemComponent', () => {
 
  
 
-    const systems = new Array<SystemMaterialView>();
+    const systems = new Array<ConfigureMaterialView>();
 
-    const item: SystemMaterialView = {
+    const item: ConfigureMaterialView = {
       id: '1',
-      systemId: 1,
+      estimateid: '1',
       systemName: 'ron system',
       systemColor: 'green',
-      sort: 0,
-      materialJointView: mj
+      createdDate: '1/4/2020',
+      modifiedDate: '1/5/2020',
+      context: 'SEED',
+      materialJointList: mj,
+      update: false
     }
     systems.push(item);
 
