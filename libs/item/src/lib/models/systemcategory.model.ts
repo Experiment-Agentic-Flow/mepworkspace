@@ -1,11 +1,11 @@
 
 
-import { SystemMaterialView, ConfigureItemView } from '@hcworkspace/persist';
+import { ConfigureItemView, ConfigureMaterialView } from '@hcworkspace/persist';
  
 
 export class  SystemCategory
 {
-   systemmaterialview:  SystemMaterialView;
+   configurematerialview: ConfigureMaterialView;
    configureitemview: ConfigureItemView;
 }
 

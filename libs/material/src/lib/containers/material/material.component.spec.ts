@@ -1,11 +1,10 @@
-import { ConfigureMaterial, ConfigureMaterialFacade, EstimatesFacade, PersistConfigService, } from '@hcworkspace/persist';
+import { ConfigureMaterialView, ConfigureMaterialFacade, EstimatesFacade, PersistConfigService, } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
 import { Material } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MaterialComponent } from './material.component';
 import { of } from 'rxjs';
-import { SystemMaterialView } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { SystemhostlistComponent } from '../../components/systemhostlist/systemhostlist.component';
@@ -33,7 +32,7 @@ describe('MaterialComponent', () => {
   let fixture: ComponentFixture<MaterialComponent>;
   //const mockConfigService = jasmine.createSpyObj('ConfigureMaterialFacade', ['loadAll', 'createConfigure', 'deleteConfigure', 'editConfigure']);
  // const mockEstimatesFacade = new MockEstimateFacadeStub();
-   const configuredSystems = new Array<ConfigureMaterial>();
+   const configuredSystems = new Array<ConfigureMaterialView>();
   let configureMaterialFacadeStub: ConfigureMaterialFacade;
   let estimateFacadeStub: EstimatesFacade;
   beforeEach(async(() => {
@@ -64,17 +63,20 @@ describe('MaterialComponent', () => {
     }
     mj.push(mji);
 
-    const systemMaterialList = new Array<SystemMaterialView>();
+    const configureMaterialList = new Array<ConfigureMaterialView>();
 
-    const item: SystemMaterialView = {
-      id: '1',
-      systemId: 1,
-      systemName: 'beer supply',
+    const item: ConfigureMaterialView = {
+      id: null,
+      systemName: 'b',
       systemColor: 'red',
-      sort: 0,
-      materialJointView: mj
-    }
-    systemMaterialList.push(item);
+      materialJointList: mj,
+      createdDate: '',
+      modifiedDate: '',
+      estimateid: '',
+      context: '',
+      update: false
+    };
+    configureMaterialList.push(item);
 
 
     const mockRestService = jasmine.createSpyObj('RestSystemService',
@@ -102,7 +104,7 @@ describe('MaterialComponent', () => {
     }
     joints.push(joint);
 
-    mockRestService.getSystemMaterials.and.returnValue(of(systemMaterialList));
+    mockRestService.getSystemMaterials.and.returnValue(of(configureMaterialList));
     mockRestService.getMaterials.and.returnValue(of(materials));
     mockRestService.getJoints.and.returnValue(of(joints))
 
@@ -164,7 +166,7 @@ describe('MaterialComponent', () => {
 
 
   it('should save system material', () => {
-    const item: ConfigureMaterial = {
+    const item: ConfigureMaterialView = {
       id: null,
       systemName: 'b',
       systemColor: 'red',
@@ -192,7 +194,7 @@ describe('MaterialComponent', () => {
 
 
   it('it should save a new system', () => {
-    const item: ConfigureMaterial = {
+    const item: ConfigureMaterialView = {
       id: null,
       systemName: 'b',
       systemColor: 'red',

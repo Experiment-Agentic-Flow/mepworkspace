@@ -14,3 +14,14 @@ export interface Fitting
     longDescription: string;
     imageBase64: string;
 }
+
+
+export interface FittingCatalog
+{
+    fittingEntryId: string;
+    fittingIDNumber: string;
+    longDescription: string;
+    imageBase64: string;
+    addToCatalog: boolean;
+    removeFromCatalog: boolean;
+}

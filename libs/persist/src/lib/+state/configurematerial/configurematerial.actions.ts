@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { ConfigureMaterial } from './configurematerial.reducer';
+import { ConfigureMaterialView } from './configurematerial.reducer';
 import { FlatConfigMaterialView } from '../../ticksheet/models/flatConfigMaterial.model';
 import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 
@@ -40,7 +40,7 @@ export class ConfigureMaterialLoadError implements Action {
 
 export class ConfigureMaterialLoaded implements Action {
   readonly type = ConfigureMaterialActionTypes.ConfigureMaterialLoaded;
-  constructor(public payload: ConfigureMaterial []) {}
+  constructor(public payload: ConfigureMaterialView []) {}
 }
 
 export class LoadConfigureMaterialFlat implements Action {
@@ -60,7 +60,7 @@ export class ConfigureMaterialLoadedFlat implements Action {
 
 export class CreateConfigureMaterial implements Action {
   readonly type = ConfigureMaterialActionTypes.CreateConfigureMaterial ;
-  constructor(public payload: ConfigureMaterial ) {}
+  constructor(public payload: ConfigureMaterialView ) {}
 }
 
 export class ConfigureMaterialCreateError implements Action {
@@ -71,7 +71,7 @@ export class ConfigureMaterialCreateError implements Action {
 
 export class ConfigureMaterialCreated implements Action {
   readonly type = ConfigureMaterialActionTypes.ConfigureMaterialCreated;
-  constructor(public payload: ConfigureMaterial ) {}
+  constructor(public payload: ConfigureMaterialView ) {}
 }
 
 export class ConfigureMaterialDelete implements Action {
@@ -91,7 +91,7 @@ export class ConfigureMaterialDeleteError implements Action {
 
 export class EditConfigureMaterial implements Action {
   readonly type = ConfigureMaterialActionTypes.EditConfigureMaterial;
-  constructor(public payload: ConfigureMaterial ) {}
+  constructor(public payload: ConfigureMaterialView ) {}
 }
 
 export class EditConfigureMaterialError implements Action {

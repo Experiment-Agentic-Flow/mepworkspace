@@ -1,10 +1,10 @@
-import { FittingView, ConfigureItemView, Fitting, Part, FittingDetailCustomer, RestConfigureService } from '@hcworkspace/persist';
+import { FittingView, ConfigureItemView, Fitting, Part, FittingDetailCustomer, RestConfigureService, FittingCatalog, ConfigureMaterialView, MaterialJointView } from '@hcworkspace/persist';
 import { EstimatesFacade, EnvironmentEnum, AuthFacade } from '@hcworkspace/persist';
 import { flatMap, takeWhile } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { RestSystemService, SystemMaterialView, Material, Joint, ItemService, ScheduleFittings, FittingDetail, PartsBin } from '@hcworkspace/persist';
+import { RestSystemService, Material, Joint, ItemService, ScheduleFittings, FittingDetail, PartsBin } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { SystemCategory } from '../../models/systemcategory.model';
 
@@ -22,7 +22,6 @@ export class ItemComponent implements OnInit, OnDestroy {
   selectedTabIndex: number;
   currentFittingView: FittingView[];
   partsBin: PartsBin[];
-
   scheduleFittings$: Observable<ScheduleFittings>;
   fittingDetail$: Observable<FittingDetail>;
   picklistDetail$: Observable<FittingDetailCustomer>;
@@ -32,15 +31,13 @@ export class ItemComponent implements OnInit, OnDestroy {
   catalogFitting: Observable<FittingDetail> = this.itemService.onFittingAddedToCatalog;
 
   fittings: FittingView[];
-  //configureItemsTenant: ConfigureItemTenantView[];
   configureItems: ConfigureItemView[];
-  systems: SystemMaterialView[];
+   
+  configureMaterialList: ConfigureMaterialView[];
   material: Material[];
   joint: Joint[];
   fitting: FittingView[];
-  selectedEstimates$ = this.estimateFacade.selectedEstimates$
-  selectedEstimateId: string;
-  selectedSystemMaterial: SystemMaterialView;
+  selectedConfigureMaterial: ConfigureMaterialView;
   selectedConfigureItem: ConfigureItemView;
   dummyConfigureItem: ConfigureItemView = {
     id: null,
@@ -51,23 +48,21 @@ export class ItemComponent implements OnInit, OnDestroy {
     createdDate: null,
     modifiedDate: null
   };
-  defaultSelected: SystemMaterialView;
+
   partDuplicateIndex: number;
   partToRemoveIndex: number;
   context: string;
-
+  addToCatalog: boolean;
+  removeFromCatalog: boolean;
+ 
 
   constructor(private toastService: ToastService,
     private itemService: ItemService,
     private restSystemService: RestSystemService,
     private restConfigureService: RestConfigureService,
-    private estimateFacade: EstimatesFacade,
     private authFacade: AuthFacade) {
-    //refer to enduser's role to determine if we're saving under Context seed, tenant or estimate
-    //if we're in items menu, it's either seed or tenant; cannot be estimate
-    //this.onConfigureItemSelected = this.onConfigureItemSelected.bind(this);
-
-    this.systems = new Array<SystemMaterialView>();
+    this.onFittingSelected = this.onFittingSelected.bind(this);
+    this.initCatalog = this.initCatalog.bind(this);
     this.alive = true;
     this.partsBin = new Array<PartsBin>();
     const bin: PartsBin = {
@@ -81,17 +76,10 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.getContext();
-    this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
-      if (estimate) {
-        this.selectedEstimateId = estimate.id;
-      }
-    }
-    );
 
     //TODO: these calls need to consider what role the end user is and use use the itemserivce.context lookup
     //enumerator to fetch the data
-    this.loadSystemMaterials();
-    this.loadConfigureItems();
+    this.loadConfigureMaterials();
     this.loadMaterials();
     //TODO: joints needs to be data driven by material selected
     this.loadJoints();
@@ -100,63 +88,62 @@ export class ItemComponent implements OnInit, OnDestroy {
     this.initFittingCustomerDetail();
     this.initCatalog();
     this.initCustomerCatalog();
+    this.loadConfigureItems();
   }
-  // loadConfigureItemsForEstimate(selectedEstimateId) {
-  //   this.restSystemService.getConfigureItemsEstimate().pipe(takeWhile(() => this.alive)).subscribe(data => {
-  //     this.configureItemsEstimate = data;
-  //   });
-  // }
+
 
   loadConfigureItems() {
-    this.restSystemService.getConfigureItems().pipe(takeWhile(() => this.alive)).subscribe(data => {
-      //todo: filter it by context and if context is ESTIMATE, also filter by estimateid
-      this.configureItems = data;
+    this.restSystemService.getConfigureItems(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
 
-      this.selectedConfigureItem = data.find(rec => rec.systemMaterialId === this.selectedSystemMaterial.id &&
+      this.configureItems = data;
+      this.selectedConfigureItem = data.find(rec => rec.systemMaterialId === this.selectedConfigureMaterial.id &&
         rec.context === this.context);  //pick the zeroth to default to and has to be in the current end user's context
 
-    //  if (this.selectedConfigureItem) {
-        this.currentFittingView = this.selectedConfigureItem.fittingView;
-    //  }
+      //  if (this.selectedConfigureItem) {
+      this.currentFittingView = this.selectedConfigureItem.fittingView;
+      //  }
       this.selectedTabIndex = 0;
     });
   }
 
-  //TODO: this will be refactored to read from ConfigureMaterial table where context === this.context
-  loadSystemMaterials() {
-    this.restSystemService.getSystemMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.restSystemService.initSystemMaterials(data);
-      this.systems = this.restSystemService.SystemMaterialList;
-      this.selectedSystemMaterial = data[0];  //pick the zeroth to default to
+  loadConfigureMaterials() {
+    this.restSystemService.getConfigureMaterials(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
+      this.restSystemService.initSystemMaterials(data.filter(x => x.context === this.context));
+      this.configureMaterialList = data;
+      this.selectedConfigureMaterial = this.restSystemService.ConfigureMaterialList[0];  //pick the zeroth to default to
     });
   }
 
   loadMaterials() {
     this.restSystemService.getMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initMaterials(data);
-      this.material = data;
+      this.material = this.restSystemService.Materials;
     });
   }
 
   loadJoints() {
     this.restSystemService.getJoints().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initJoints(data);
-      this.joint = data;
+      this.joint = this.restSystemService.Joints;
     });
   }
 
 
   //TODO: this will be refactored to write to ConfigureMaterial table where context === this.context
   onSaveSystemMaterial(systemCategory: SystemCategory) {
-    this.restSystemService.addSystemMaterial(systemCategory.systemmaterialview).subscribe(
-      (data: SystemMaterialView) => {
-        this.systems.push(data);
+    systemCategory.configurematerialview.context = this.context; //will be SEED or TENANT only
+    this.restConfigureService.addConfigureMaterial(systemCategory.configurematerialview).subscribe(
+      (data: ConfigureMaterialView) => {
+        //only push new systems on to the list
+        if (systemCategory.configurematerialview.id === null) {
+          this.configureMaterialList.push(data);
+        }
         this.onSystemSelected(data.id);
         this.toastService.success("System Created");
       },
       (error) => {
         console.error(error.error);
-        this.toastService.error("Error Creating Stystem");
+        this.toastService.error("Error Creating System");
       }
     );
 
@@ -164,7 +151,9 @@ export class ItemComponent implements OnInit, OnDestroy {
       systemCategory.configureitemview.context = this.context;
       this.restSystemService.addConfigureItem(systemCategory.configureitemview).subscribe(
         data => {
+          this.selectedConfigureItem.id = data.id;
           this.configureItems.push(data);
+          this.onSystemSelected(systemCategory.configurematerialview.id);
           this.toastService.success("Material Category(s) Created");
         },
         (error) => {
@@ -190,19 +179,19 @@ export class ItemComponent implements OnInit, OnDestroy {
   onCancelChanged(systemMaterialId: string) {
 
     //revert systemmaterials  
-    this.restSystemService.getSystemMaterials().subscribe(data => {
+    this.restSystemService.getConfigureMaterials(null).subscribe(data => {
       const viewData = data.find(rec => rec.id === systemMaterialId);
-      this.selectedSystemMaterial.materialJointView = viewData.materialJointView;
+      this.selectedConfigureMaterial.materialJointList = viewData.materialJointList;
     });
 
     //revert fittingView
-    this.restSystemService.getConfigureItems().subscribe(data => {
+    this.restSystemService.getConfigureItems(null).subscribe(data => {
       const viewData = data.find(rec => rec.systemMaterialId === systemMaterialId);
-     // if(viewData){ 
+      // if(viewData){ 
       this.selectedConfigureItem.fittingView = viewData.fittingView;
       this.currentFittingView = this.selectedConfigureItem.fittingView;
-     // }
-     
+      // }
+
     });
 
     //todo: revert customer catalog items
@@ -220,23 +209,26 @@ export class ItemComponent implements OnInit, OnDestroy {
     )
   }
 
-  onFittingSelected(fitting: Fitting) {
+  onFittingSelected(fitting: FittingCatalog) {
     this.selectedFitting = fitting;
+    this.addToCatalog = fitting.addToCatalog;
+    this.removeFromCatalog = fitting.removeFromCatalog;
     this.itemService.fittingSelected(fitting.fittingEntryId);
   }
 
-  onFittingSelectedCustomer(fitting: Fitting) {
-    this.itemService.fittingSelectedCustomer(fitting.fittingEntryId.toString());
+  onFittingSelectedCustomer(fitting: FittingCatalog) {
+    this.itemService.fittingSelectedCustomer(fitting.fittingEntryId);
+    this.addToCatalog = fitting.addToCatalog;
+    this.removeFromCatalog = fitting.removeFromCatalog;
   }
 
   initFittingDetail() {
     this.fittingDetail$ = this.itemService.onFittingSelected.pipe(
       flatMap(id => {
-        return this.itemService.getFittingDetail(id)
+        return this.itemService.getFittingDetail(id);
       })
     );
   }
-
 
   initFittingCustomerDetail() {
     this.picklistDetail$ = this.itemService.onFittingSelectedCustomer.pipe(
@@ -249,12 +241,18 @@ export class ItemComponent implements OnInit, OnDestroy {
   initCatalog() {
     this.fittingDetail$.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
       this.selectedFittingDetail = fitting;
-    })
+      if (this.addToCatalog) {
+        this.onAddItemToCatalog();
+      }
+    });
   }
 
   initCustomerCatalog() {
     this.picklistDetail$.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
       this.selectedFittingDetailCustomer = fitting;
+      if (this.removeFromCatalog) {
+        this.onRemoveItemFromCatalog();
+      }
     })
   }
 
@@ -269,7 +267,7 @@ export class ItemComponent implements OnInit, OnDestroy {
       fittingDetail: this.selectedFittingDetail
     }
 
-    this.partDuplicateIndex = target.parts.findIndex(x => x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId.toString());
+    this.partDuplicateIndex = target.parts.findIndex(x => x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId);
     if (this.partDuplicateIndex !== -1) {
       this.toastService.warning("Item already exists in catalog.")
       return;
@@ -284,7 +282,7 @@ export class ItemComponent implements OnInit, OnDestroy {
       target.parts = new Array<Part>();
     }
 
-    this.partToRemoveIndex = target.parts.findIndex(x => x.fittingMetaData.fittingEntryId === this.selectedFittingDetailCustomer.fittingEntryID.toString());
+    this.partToRemoveIndex = target.parts.findIndex(x => x.fittingMetaData.fittingEntryId === this.selectedFittingDetailCustomer.fittingEntryID);
     target.parts.splice(this.partToRemoveIndex, 1);
   }
 
@@ -293,7 +291,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.systems.find(p => p.systemName === systemName && p.id !== id);
+    const selectedSystem = this.configureMaterialList.find(p => p.systemName === systemName && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }
@@ -307,7 +305,7 @@ export class ItemComponent implements OnInit, OnDestroy {
     //actually, the non-ron pesona can't delete systems from
     //the items tab per role is limited there
 
-    //for the ron persona, we have to delete from SystemMaterial
+    //for the ron persona, we have to delete from ConfigureMaterial
     //and ConfigureItem (not for Estimate; only Tenanat?)
 
     //but what if the system is in use in the estimator's Configure table
@@ -315,7 +313,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   onSystemSelected(systemId: string) {
-    this.selectedSystemMaterial = this.systems.find(y => y.id === systemId);
+    this.selectedConfigureMaterial = this.configureMaterialList.find(y => y.id === systemId);
     const target = this.configureItems.find(x => x.systemMaterialId === systemId);
     if (target !== undefined) {
       this.currentFittingView = target.fittingView;
@@ -340,6 +338,30 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   onTabSelected(e) {
     this.selectedTabIndex = e;
+  }
+
+  onAddMaterial(materialJointView: MaterialJointView[]) {
+    materialJointView.push({ materialId: 0, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null, used: false });
+  }
+
+  onAddFitting(selectedConfigureItem: ConfigureItemView) {
+    const fitting: FittingView[] = [{ id: null, fittingName: null, parts: null }];
+    if (selectedConfigureItem === undefined) {
+      const dummyConfigureItem: ConfigureItemView = {
+        id: null,
+        estimateid: null,
+        systemMaterialId: null,
+        fittingView: fitting,//our tabs with items in them,
+        context: null,
+        createdDate: null,
+        modifiedDate: null
+      };
+      this.selectedConfigureItem = dummyConfigureItem;
+    }
+    else {
+      const fittingInstance: FittingView = { id: null, fittingName: null, parts: null };
+      this.selectedConfigureItem.fittingView.push(fittingInstance);
+    }
   }
 
   ngOnDestroy() {

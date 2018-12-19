@@ -1,4 +1,4 @@
-import { FittingView, Part, Fitting } from '@hcworkspace/persist';
+import { FittingView, Part, Fitting, FittingCatalog } from '@hcworkspace/persist';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
@@ -9,8 +9,8 @@ import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 export class PicklistCatalogComponent implements OnInit {
   @Input() fittings: FittingView[];
   @Output() tabSelected: EventEmitter<number> = new EventEmitter();
-  @Output() fittingSelectedCustomer: EventEmitter<Fitting> = new EventEmitter();
-  @Output() removeItemFromCatalog: EventEmitter<any> = new EventEmitter();
+  @Output() fittingSelectedCustomer: EventEmitter<FittingCatalog> = new EventEmitter();
+
   showButtonsId = null;
   constructor() {  }
 
@@ -26,15 +26,32 @@ export class PicklistCatalogComponent implements OnInit {
   }
 
   deleteItem(data) {
-    this.fittingSelectedCustomer.emit(data.fittingMetaData);
-    this.removeItemFromCatalog.emit();
+
+    const fittingCatalog: FittingCatalog  = { fittingEntryId: data.fittingMetaData.fittingEntryId,
+      fittingIDNumber: data.fittingMetaData.fittingIDNumber,
+      longDescription:  data.fittingMetaData.longDescription,
+      imageBase64: data.fittingMetaData.imageBase64,
+      addToCatalog: false,
+      removeFromCatalog:  true };
+
+      this.fittingSelectedCustomer.emit(fittingCatalog);
   }
 
   hideButtons(){
     this.showButtonsId = null;
   }
 
-  itemSelected(data:Part) {
-    this.fittingSelectedCustomer.emit(data.fittingMetaData);
+  itemSelected(data) {
+
+    const fittingCatalog: FittingCatalog  = { 
+      fittingEntryId: data.fittingMetaData.fittingEntryId,
+      fittingIDNumber: data.fittingMetaData.fittingIDNumber,
+      longDescription:  data.fittingMetaData.longDescription,
+      imageBase64: data.fittingMetaData.imageBase64,
+      addToCatalog: false,
+      removeFromCatalog:  false};
+
+      this.fittingSelectedCustomer.emit(fittingCatalog);
+    
   }
 }

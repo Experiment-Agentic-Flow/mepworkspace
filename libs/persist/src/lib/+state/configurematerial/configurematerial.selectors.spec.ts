@@ -1,4 +1,4 @@
-import { ConfigureMaterial, ConfigureMaterialState } from './configurematerial.reducer';
+import { ConfigureMaterialView, ConfigureMaterialState } from './configurematerial.reducer';
 import { configureMaterialQuery } from './configurematerial.selectors';
 
 describe('Configure Selectors', () => {
@@ -8,8 +8,9 @@ describe('Configure Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createConfigure = (id: string, name = ''): ConfigureMaterial => ({
+    const createConfigure = (id: string, name = ''): ConfigureMaterialView => ({
       id: '123',
+      context: 'SEED',
       systemName: 'cookies',
       systemColor: 'black',
       materialJointList: null,

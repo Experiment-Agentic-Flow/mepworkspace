@@ -1,7 +1,7 @@
 export interface FittingDetail
 {
     manufacturerName: string;
-    fittingEntryID: number | null;
+    fittingEntryID: string;
     fittingUnitsName: string;
     installType: string;
     longDescription: string;

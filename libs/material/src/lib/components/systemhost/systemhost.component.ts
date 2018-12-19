@@ -1,4 +1,4 @@
-import { ConfigureMaterial, EnvironmentEnum } from '@hcworkspace/persist';
+import { ConfigureMaterialView, EnvironmentEnum } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { RestSystemService } from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
@@ -17,9 +17,9 @@ export class SystemhostComponent implements OnInit {
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
 
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
-  @Output() saveConfiguredSystem: EventEmitter<ConfigureMaterial> = new EventEmitter();
+  @Output() saveConfiguredSystem: EventEmitter<ConfigureMaterialView> = new EventEmitter();
 
-  configuredMaterialSystem: ConfigureMaterial;
+  configuredMaterialSystem: ConfigureMaterialView;
   systemSelected = false;
 
   material: Material[];
@@ -64,10 +64,10 @@ export class SystemhostComponent implements OnInit {
     this.configuredMaterialSystem.systemName = system.name;
     this.configuredMaterialSystem.systemColor = "red";
     this.configuredMaterialSystem.context = this.context;
-    const target = this.restSystemService.SystemMaterialList.find(x => x.systemId === system.id);
+    const target = this.restSystemService.ConfigureMaterialList.find(x => x.id === this.configuredMaterialSystem.id);
     if (target !== undefined) {
       this.configuredMaterialSystem.systemColor = system.color;
-      this.configuredMaterialSystem.materialJointList = target.materialJointView;
+      this.configuredMaterialSystem.materialJointList = target.materialJointList;
       this.configuredMaterialSystem.materialJointList.forEach(x => {
         x.base64ImageMaterial = this.restSystemService.Materials[x.materialId].base64ImageMaterial;
       })
