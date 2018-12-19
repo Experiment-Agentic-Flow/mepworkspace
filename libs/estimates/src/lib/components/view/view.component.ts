@@ -43,13 +43,6 @@ export class ViewComponent implements OnInit, OnDestroy {
     private toastService: ToastService, private authFacade: AuthFacade) {
   }
 
-  buttonOptionsManageEstimate: any = {
-    text: 'Submit',
-    useSubmitBehavior: true,
-    width: '50%',
-    type: 'success'
-  };
-
   ngOnInit() {
 
     this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$))
@@ -61,9 +54,7 @@ export class ViewComponent implements OnInit, OnDestroy {
 
  
   }
-
-   
-
+  
   selectEstimate(index) {
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
     this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(loaded => {

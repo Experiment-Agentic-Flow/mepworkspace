@@ -7,6 +7,7 @@ import { EntitlementFacade } from '../+state/entitlement.facade';
 import { Router } from '@angular/router';
 import { Customer } from '../+state/customer.reducer';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { ConfigureMaterialView, EnvironmentEnum, RestConfigureService, RestSystemService, ConfigureItemView } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-customers',
@@ -16,7 +17,7 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 export class CustomersComponent implements OnInit, OnDestroy {
 
   private alive = true;
-  private selectedCustomerId : string;
+  private selectedCustomerId: string;
   private honeycombProductSKU = this.restLicenseService.honeycombsku;
   private defaultLandingPage = this.restLicenseService.defaultLandingPage;
 
@@ -24,13 +25,19 @@ export class CustomersComponent implements OnInit, OnDestroy {
   selectedCustomer$ = this.customerService.selectedCustomer$;
   selectedEntitlement$ = this.entitlementService.selectedEntitlement$;
   selectedLicense$ = this.licenseService.selectedLicense$;
+  configureMaterialListSeed: ConfigureMaterialView[];
+  configureMaterialListTenant: ConfigureMaterialView[];
+  configureMaterialItemSeed: ConfigureItemView[];
+  configureMaterialItemTenant: ConfigureItemView[];
 
-  constructor(private customerService: CustomerFacade, 
+  constructor(private customerService: CustomerFacade,
     private entitlementService: EntitlementFacade,
     private toastService: ToastService,
-    private licenseService: LicenseFacade, 
-    private router: Router, 
-    private restLicenseService: RestLicenseService) {
+    private licenseService: LicenseFacade,
+    private router: Router,
+    private restLicenseService: RestLicenseService,
+    private restConfigureService: RestConfigureService,
+    private restSystemService: RestSystemService) {
 
     this.onValueChanged = this.onValueChanged.bind(this);
 
@@ -44,17 +51,18 @@ export class CustomersComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-
     // TODO: set a boolean to true when we find an entitlement else
     // we have to log them out with a message telling them no license
     // per honeycomb product isn't in their list of entitlements    
 
-    // if there is only 1 customer the UI will not display -- license selection needs to be made based on the sole customer
+    // 'if' there is only 1 customer the UI will not display because it auto-selects the zeroth
+    // -- license selection needs to be made based on the sole customer
     this.checkForSingleCustomer();
     this.onCustomerSelected();
     this.onEntitlementsLoaded();
     this.onEntitlementSelected();
     this.onLicenseLoaded();
+    this.loadConfigureMaterialsSeedAnTenant();
   }
 
   private checkForSingleCustomer() {
@@ -70,9 +78,9 @@ export class CustomersComponent implements OnInit, OnDestroy {
   }
 
   private selectSingleCustomer() {
-    this.customerService.singleCustomer$.pipe( 
-      takeWhile( () =>  this.alive )
-     ).subscribe( customer => {
+    this.customerService.singleCustomer$.pipe(
+      takeWhile(() => this.alive)
+    ).subscribe(customer => {
       this.customerService.selectCustomer(customer.id);
     })
   }
@@ -110,14 +118,82 @@ export class CustomersComponent implements OnInit, OnDestroy {
     });
   }
 
+  loadConfigureMaterialsSeedAnTenant() {
+    this.restSystemService.getConfigureMaterials(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
+      const seedData = data.filter(x => x.context === EnvironmentEnum.seed);
+      this.configureMaterialListSeed = seedData;
+
+      const tenantData = data.filter(x => x.context === EnvironmentEnum.tenant);
+      this.configureMaterialListTenant = tenantData;
+    });
+  }
+
   private onLicenseLoaded() {
     this.licenseService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.licenseService.allLicense$))
       .subscribe(([isLoaded, license]) => {
         if (isLoaded && license !== undefined) {
           this.licenseService.selectLicense(license.licenseId);
-          this.router.navigate([this.defaultLandingPage]);
+          this.copyConfigureMaterialSeedDataToTenant();
+          this.copyConfigureItemSeedDataToTenant();
         }
       });
+
+  }
+
+  //make a copy of the Seed ConfigureMaterial for the Tenant, this is 
+  //sometimes called the NUD/new users database
+  copyConfigureMaterialSeedDataToTenant() {
+    //for each existing tenant seed data, if the systemName matches the name in seed data, it's an update  
+    //else we're inserting the tenant record and the ConfigureMaterialView.id is null so data routine
+    //sees the record as an insert versus update
+    this.configureMaterialListSeed.forEach(x => {
+      const tenantMaterialrec = this.configureMaterialListTenant.find(z => z.systemName === x.systemName)
+      if (tenantMaterialrec) {//ensure all the Tenant fields are updated with the Seed data values //TODO: we may have to determine if system is used already and if so not make changes
+        tenantMaterialrec.materialJointList = x.materialJointList;
+        tenantMaterialrec.systemColor = x.systemColor;
+        tenantMaterialrec.update = x.update;
+        tenantMaterialrec.context = EnvironmentEnum.tenant;
+      }
+      else { //must be a new system since it was not found as an existing tenant record by systemName match
+        x.id = null;
+        x.context = EnvironmentEnum.tenant;
+        this.configureMaterialListTenant.push(x);
+      }
+    });
+
+    this.restConfigureService.saveConfigureMaterials(this.configureMaterialListTenant).subscribe(
+      (data: ConfigureMaterialView[]) => {
+
+        this.toastService.success("Configure Materials Created");
+      },
+      (error) => {
+        console.error(error.error);
+        this.toastService.error("Error Creating Configure Materials");
+      }
+    );
+  }
+
+
+  copyConfigureItemSeedDataToTenant() {
+ 
+    //we have to trunc and load these at the service layer
+    //since the fittingview.fittingname can be edited
+    this.configureMaterialItemSeed.forEach(x => {    
+      x.id = null;
+      x.context = EnvironmentEnum.tenant;
+      this.configureMaterialItemTenant.push(x);
+    });
+    this.restConfigureService.saveConfigureItems(this.configureMaterialItemTenant).subscribe(
+      (data: ConfigureItemView[]) => {
+        this.toastService.success("Configure Items Created");
+      },
+      (error) => {
+        console.error(error.error);
+        this.toastService.error("Error Creating Configure Items");
+      }
+    );
+
+    this.router.navigate([this.defaultLandingPage]);
   }
 
   ngOnDestroy() {

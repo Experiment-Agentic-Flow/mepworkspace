@@ -1,7 +1,7 @@
 import { ConfigureMaterialLoaded } from './configurematerial.actions';
 import {
   ConfigureMaterialState,
-  ConfigureMaterial,
+  ConfigureMaterialView,
   configureMaterialInitialState,
   configureReducer
 } from './configurematerial.reducer';
@@ -11,7 +11,7 @@ describe('Configure Reducer', () => {
   let createConfigure;
 
   beforeEach(() => {
-    createConfigure = (id: string, systemName = ''): ConfigureMaterial => ({
+    createConfigure = (id: string, systemName = ''): ConfigureMaterialView => ({
       id,
       systemColor: '',
       materialJointList: null,
@@ -19,6 +19,7 @@ describe('Configure Reducer', () => {
       modifiedDate: null,
       estimateid: 'abc',
       update: true,
+      context: null,
       systemName: name || `name-${id}`
     });
   });
