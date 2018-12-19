@@ -11,8 +11,8 @@ export function navigateToEstimatesPage(): any {
 
     // Use the estimate link if available as it is quicker than reloading 
     // the app which is what happens when we navigate to the url directly.
-    indexPage.estimateLink.isDisplayed().then((linkDisplayed) => {
-        if (linkDisplayed) {
+    indexPage.estimateLink.isPresent().then((linkExists) => {
+        if (linkExists) {
             indexPage.clickEstimateLink();
         }
         else {
