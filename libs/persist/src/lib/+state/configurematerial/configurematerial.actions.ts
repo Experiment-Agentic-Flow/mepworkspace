@@ -20,10 +20,10 @@ export enum ConfigureMaterialActionTypes {
   ConfigureMaterialDelete = '[ConfigureMaterial] Configure  Material Delete',
   ConfigureMaterialDeleted = '[ConfigureMaterial] Configure Material Deleted',
   ConfigureMaterialDeleteError = '[ConfigureMaterial] Configure  Material Delete Error',
-  SystemMaterialSelected = '[ConfigureMaterial] SystemMaterialSelected',
-  LoadSystemMaterialParts = '[ConfigureMaterial] LoadSystemMaterialParts',
-  SystemMaterialPartsLoaded = '[ConfigureMaterial] SystemMaterialPartsLoaded',
-  SystemMaterialPartsLoadError = '[ConfigureMaterial] SystemMaterialPartsLoadError',
+  ConfigureMaterialSelected = '[ConfigureMaterial] ConfigureMaterialSelected',
+  LoadConfigureMaterialParts = '[ConfigureMaterial] LoadConfigureMaterialParts',
+  ConfigureMaterialPartsLoaded = '[ConfigureMaterial] ConfigureMaterialPartsLoaded',
+  ConfigureMaterialPartsLoadError = '[ConfigureMaterial] ConfigureMaterialPartsLoadError',
   TakeoffItemSelected = '[ConfigureMaterial] TakeoffItemSelected',
   ResetSelectedMaterial = '[ConfigureMaterial] ResetSelectedMaterial'
 }
@@ -108,23 +108,23 @@ export class ConfigureMaterialEditedError implements Action {
   constructor(public payload: any) {}
 }
 
-export class SystemMaterialSelected implements Action {
-  readonly type = ConfigureMaterialActionTypes.SystemMaterialSelected;
+export class ConfigureMaterialSelected implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialSelected;
   constructor(public id: string) {} // materialJointId
 }
 
-export class LoadSystemMaterialParts implements Action {
-  readonly type = ConfigureMaterialActionTypes.LoadSystemMaterialParts;
+export class LoadConfigureMaterialParts implements Action {
+  readonly type = ConfigureMaterialActionTypes.LoadConfigureMaterialParts;
   constructor(public id: string) {} // materialJointId
 }
 
-export class SystemMaterialPartsLoaded implements Action {
-  readonly type = ConfigureMaterialActionTypes.SystemMaterialPartsLoaded;
+export class ConfigureMaterialPartsLoaded implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialPartsLoaded;
   constructor(public payload: TakeoffPartView[]) {}
 }
 
-export class SystemMaterialPartsLoadError implements Action {
-  readonly type = ConfigureMaterialActionTypes.SystemMaterialPartsLoadError;
+export class ConfigureMaterialPartsLoadError implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialPartsLoadError;
   constructor(public payload: any) {}
 }
 
@@ -154,9 +154,9 @@ export type ConfigureMaterialAction =
   | EditConfigureMaterialError
   | ConfigureMaterialEdited
   | ConfigureMaterialEditedError
-  | SystemMaterialSelected
-  | LoadSystemMaterialParts
-  | SystemMaterialPartsLoaded
+  | ConfigureMaterialSelected
+  | LoadConfigureMaterialParts
+  | ConfigureMaterialPartsLoaded
   | TakeoffItemSelected
   | ResetSelectedMaterial
 
@@ -179,9 +179,9 @@ export const fromConfigureActions = {
   EditConfigureMaterialError,
   ConfigureMaterialEdited,
   ConfigureMaterialEditedError,
-  SystemMaterialSelected,
-  LoadSystemMaterialParts,
-  SystemMaterialPartsLoaded,
+  ConfigureMaterialSelected,
+  LoadConfigureMaterialParts,
+  ConfigureMaterialPartsLoaded,
   TakeoffItemSelected,
   ResetSelectedMaterial
 };
