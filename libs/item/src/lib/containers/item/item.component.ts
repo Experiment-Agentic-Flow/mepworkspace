@@ -291,11 +291,28 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.configureMaterialList.find(p => p.systemName === systemName && p.id !== id);
-    if (selectedSystem !== undefined) {
-      return false;
+    let isValid: boolean;
+    // find any system that uses this name already
+    const target = this.configureMaterialList.find(p => p.systemName === systemName);
+    if (!target) {
+      isValid = true;
     }
-    return true;
+    else {
+      if (id === target.id) {
+        isValid = true;
+      }
+      else {
+        isValid = false;
+      }
+    }
+    return isValid;
+
+
+    // const selectedSystem = this.configureMaterialList.find(p => p.systemName === systemName && p.id !== id);
+    // if (selectedSystem !== undefined) {
+    //   return false;
+    // }
+    // return true;
   }
   onDeleteSystem(id: string) {
 
