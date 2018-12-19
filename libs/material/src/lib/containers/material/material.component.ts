@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./material.component.scss']
 })
 export class MaterialComponent implements OnInit, OnDestroy {
-  configuredSystems$ = this.configureMaterialFacade.allConfigureMaterial$;
+  configuredMaterials$ = this.configureMaterialFacade.allConfigureMaterial$;
   @ViewChild("btnAddSystem") btnAddSystem: DxButtonComponent;
   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
@@ -22,10 +22,9 @@ export class MaterialComponent implements OnInit, OnDestroy {
   nextTakeOffBtnDisabled = true;
   newSystemAddVisible = false;
   private alive = true;
-  allConfigureMaterials$ = this.configureMaterialFacade.allConfigureMaterial$;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
-  configuredSystems = new Array<ConfigureMaterialView>();
+  configuredMaterials = new Array<ConfigureMaterialView>();
   configureMaterialItemTenant: ConfigureItemView[];
   configureMaterialItemEstimate: ConfigureItemView[];
   //context: string = EnvironmentEnum.estimate;
@@ -63,7 +62,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
     //thus we have this.configuredSystems when we get here
     this.configureMaterialFacade.allConfigureMaterial$.pipe(takeWhile(() => this.alive))
     .subscribe(data => {
-      this.configuredSystems = data;
+      this.configuredMaterials = data;
     });
   }
 
@@ -88,7 +87,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
 
   private decsionNextTakeoffBtn() {
-   this.allConfigureMaterials$.pipe(takeWhile(() => this.alive))
+    this.configureMaterialFacade.allConfigureMaterial$.pipe(takeWhile(() => this.alive))
    .subscribe(data => {
      if(data.length === 0){
       this.btnBeginTakeoff.disabled = true;
@@ -136,12 +135,12 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
 
-  onSaveNewSystem(configuredSystem: ConfigureMaterialView) {
+  onSaveNewSystem(configuredMaterial: ConfigureMaterialView) {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
     this.btnGoBack.disabled = false;
     this.nextTakeOffBtnDisabled = false;
-    this.onSaveSystemMaterial(configuredSystem);
+    this.onSaveSystemMaterial(configuredMaterial);
     // too far upstream to do this at addSystem()..correct?, we want to wait until
     // they are saving the system to copy configureitem so that 
     // when they remove a system, we remove/delete configure items for the context ESTIMATE
@@ -202,7 +201,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.configuredSystems.find(p => p.systemName === systemName && p.id !== id);
+    const selectedSystem = this.configuredMaterials.find(p => p.systemName === systemName && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }

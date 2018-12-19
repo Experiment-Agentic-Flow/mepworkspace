@@ -35,16 +35,16 @@ const getAllConfigureMaterialFlat = createSelector(
   }
 );
 
-const getLoadedSystemMaterialParts = createSelector(
+const getLoadedConfigureMaterialParts = createSelector(
   getConfigureMaterialState,
-  (state: ConfigureMaterialState) => state.loadedSystemMaterialParts
+  (state: ConfigureMaterialState) => state.loadedConfigureMaterialParts
 );
 
-const getAllSystemMaterialParts = createSelector(
+const getAllConfigureMaterialParts = createSelector(
   getConfigureMaterialState,
-  getLoadedSystemMaterialParts,
-  (state: ConfigureMaterialState, isLoadedSystemMaterialParts) => {
-    return isLoadedSystemMaterialParts ? state.systemMaterialPartsList: []
+  getLoadedConfigureMaterialParts,
+  (state: ConfigureMaterialState, isLoadedConfigureMaterialParts) => {
+    return isLoadedConfigureMaterialParts ? state.configureMaterialPartsList: []
   }
 );
 
@@ -67,7 +67,7 @@ const getConfigureMaterialCount = createSelector(
   (state: ConfigureMaterialState) => state.configuremateriallist.length
 );
 
-const getSelectedSystemMaterial = createSelector(
+const getSelectedTakeoffConfigureMaterial = createSelector(
   getConfigureMaterialState,
   (state: ConfigureMaterialState) => state.selectedMaterialJointId
 );
@@ -90,9 +90,9 @@ export const configureMaterialQuery = {
   getAllConfigureMaterialFlat,
   getSelectedConfigureMaterial,
   getConfigureMaterialCount,
-  getSelectedSystemMaterial,
-  getAllSystemMaterialParts,
-  getLoadedSystemMaterialParts,
+  getSelectedTakeoffConfigureMaterial,
+  getAllConfigureMaterialParts,
+  getLoadedConfigureMaterialParts,
   getSelectedTakeoffItem,
   getAllItemSizes
 };

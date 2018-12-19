@@ -21,9 +21,9 @@ import {
   EditConfigureMaterialError,
   LoadConfigureMaterialFlat,
   ConfigureMaterialLoadedFlat,
-  LoadSystemMaterialParts,
-  SystemMaterialPartsLoaded,
-  SystemMaterialPartsLoadError
+  LoadConfigureMaterialParts,
+  ConfigureMaterialPartsLoaded,
+  ConfigureMaterialPartsLoadError
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 
@@ -56,7 +56,7 @@ export class ConfigureEffects {
     {
       run: (action: LoadConfigureMaterialFlat, state: ConfigureMaterialState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.tickSheetService.getConfiguredSystems(action.estimateId).pipe(map (data => {
+        return this.tickSheetService.getConfiguredMaterials(action.estimateId).pipe(map (data => {
           return new ConfigureMaterialLoadedFlat(data);
         }));
       },
@@ -70,16 +70,16 @@ export class ConfigureEffects {
 
   @Effect()
   loadSystemMaterialParts$ = this.dataPersistence.fetch(
-    ConfigureMaterialActionTypes.LoadSystemMaterialParts, 
+    ConfigureMaterialActionTypes.LoadConfigureMaterialParts, 
     {
-      run: (action: LoadSystemMaterialParts, state: ConfigureMaterialState) => {
-        return this.tickSheetService.getSystemMaterialParts(action.id).pipe(map (data => {
-          return new SystemMaterialPartsLoaded(data);
+      run: (action: LoadConfigureMaterialParts, state: ConfigureMaterialState) => {
+        return this.tickSheetService.getConfigureMaterialParts(action.id).pipe(map (data => {
+          return new ConfigureMaterialPartsLoaded(data);
         }));
       },
-      onError: (action: LoadSystemMaterialParts, error) => {
+      onError: (action: LoadConfigureMaterialParts, error) => {
         console.error('Error', error);
-        return new SystemMaterialPartsLoadError(error);
+        return new ConfigureMaterialPartsLoadError(error);
       }
     }
   )

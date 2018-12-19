@@ -15,15 +15,15 @@ export class TicksheetService {
 
   constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
-  getConfiguredSystems(estimateId : string) : Observable<FlatConfigMaterialView[]> {
+  getConfiguredMaterials(estimateId : string) : Observable<FlatConfigMaterialView[]> {
     return this.httpClient.get<FlatConfigMaterialView[]>(this.env.estimateURI + '/configurematerial/listflatconfigurematerial/' + estimateId).pipe(
-      catchError(this.handleError('getFlatList', []))
+      catchError(this.handleError('getConfiguredMaterials', []))
     );
   }
 
-  getSystemMaterialParts(id: string): Observable<TakeoffPartView[]> {
+  getConfigureMaterialParts(id: string): Observable<TakeoffPartView[]> {
     return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/configureitem/systemmaterialparts/' + id).pipe(
-      catchError(this.handleError('getFlatList', []))
+      catchError(this.handleError('getConfigureMaterialParts', []))
     )
   }
 
