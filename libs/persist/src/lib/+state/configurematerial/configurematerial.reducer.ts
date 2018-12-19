@@ -42,11 +42,11 @@ export interface ConfigureMaterialState {
 
   selectedFlatId?: string | number; // which Configure record has been selected
   loadedFlat: boolean; // has the Configure list been loaded
-  loadedSystemMaterialParts: boolean; // has the parts list been loaded
+  loadedConfigureMaterialParts: boolean; // has the parts list been loaded
 
   error?: any; // last none error (if any)
   selectedMaterialJointId?: string;
-  systemMaterialPartsList: TakeoffPartView[];
+  configureMaterialPartsList: TakeoffPartView[];
   selectedTakeoffItemId?: string;
   selectedItemSizes: string[];
 }
@@ -56,8 +56,8 @@ export const configureMaterialInitialState: ConfigureMaterialState = {
   configurematerialflatlist: [],
   loaded: false,
   loadedFlat: false,
-  loadedSystemMaterialParts: false,
-  systemMaterialPartsList: [],
+  loadedConfigureMaterialParts: false,
+  configureMaterialPartsList: [],
   selectedItemSizes: []
 };
 
@@ -83,11 +83,11 @@ export function configureReducer(
       };
       break;
     }
-    case ConfigureMaterialActionTypes.SystemMaterialPartsLoaded: {
+    case ConfigureMaterialActionTypes.ConfigureMaterialPartsLoaded: {
       state = {
         ...state,
-        systemMaterialPartsList: action.payload,
-        loadedSystemMaterialParts: true
+        configureMaterialPartsList: action.payload,
+        loadedConfigureMaterialParts: true
       }
       break;
     }
@@ -133,7 +133,7 @@ export function configureReducer(
       };
       break;
     }
-    case ConfigureMaterialActionTypes.SystemMaterialSelected: {
+    case ConfigureMaterialActionTypes.ConfigureMaterialSelected: {
       state = {
         ...state,
         selectedMaterialJointId: action.id
@@ -141,7 +141,7 @@ export function configureReducer(
       break;
     }
     case ConfigureMaterialActionTypes.TakeoffItemSelected: {
-      const target = state.systemMaterialPartsList.find( x => x.fittingEntryId === action.id);
+      const target = state.configureMaterialPartsList.find( x => x.fittingEntryId === action.id);
       state = {
         ...state,
         selectedTakeoffItemId: action.id,
@@ -153,8 +153,8 @@ export function configureReducer(
       state = {
         ...state, 
         selectedItemSizes: [],
-        systemMaterialPartsList: [],
-        loadedSystemMaterialParts: false,
+        configureMaterialPartsList: [],
+        loadedConfigureMaterialParts: false,
         selectedMaterialJointId: null
       }
     }

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { configureMaterialQuery } from './configurematerial.selectors';
-import { LoadConfigureMaterial, CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, SystemMaterialSelected, LoadSystemMaterialParts, TakeoffItemSelected, ResetSelectedMaterial } from './configurematerial.actions';
+import { LoadConfigureMaterial, CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial } from './configurematerial.actions';
  
 @Injectable({
   providedIn: 'root'
@@ -15,9 +15,10 @@ export class ConfigureMaterialFacade {
   loadedFlat$ = this.store.select(configureMaterialQuery.getLoadedFlat);
   allConfigureMaterialFlat$ = this.store.select(configureMaterialQuery.getAllConfigureMaterialFlat);
   configureMaterialCount$ = this.store.select(configureMaterialQuery.getConfigureMaterialCount);
-  selectedSystemMaterial$ = this.store.select(configureMaterialQuery.getSelectedSystemMaterial);
-  allSystemMaterialParts$ = this.store.select(configureMaterialQuery.getAllSystemMaterialParts);
-  loadedSystemMaterialParts$ = this.store.select(configureMaterialQuery.getLoadedSystemMaterialParts);
+  //selectedConfigureMaterial$ = this.store.select(configureMaterialQuery.getSelectedConfigureMaterial);
+  selectedSystemMaterial$ = this.store.select(configureMaterialQuery.getSelectedTakeoffConfigureMaterial);
+  allConfigureMaterialParts$ = this.store.select(configureMaterialQuery.getAllConfigureMaterialParts);
+  loadedConfigureMaterialParts$ = this.store.select(configureMaterialQuery.getLoadedConfigureMaterialParts);
   allItemSizes$ = this.store.select(configureMaterialQuery.getAllItemSizes);
 
 
@@ -43,12 +44,12 @@ export class ConfigureMaterialFacade {
     this.store.dispatch(new ConfigureMaterialDelete( configureSelId))
   }
 
-  selectSystemMaterial(id: string) {  // id is the materialjoinId
-    this.store.dispatch(new SystemMaterialSelected(id));
+  selectConfigureMaterial(id: string) {  // id is the materialjoinId
+    this.store.dispatch(new ConfigureMaterialSelected(id));
   }
 
-  loadSystemMaterialParts(id: string) {
-    this.store.dispatch(new LoadSystemMaterialParts(id));
+  loadConfigureMaterialParts(id: string) {
+    this.store.dispatch(new LoadConfigureMaterialParts(id));
   }
 
   selectTakeoffItem(id: string) {  // id is the FittingEntryId

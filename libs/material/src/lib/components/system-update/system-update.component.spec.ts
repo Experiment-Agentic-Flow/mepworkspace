@@ -62,8 +62,8 @@ describe('SystemUpdateComponent', () => {
   const mjList = new Array<MaterialJointView>();
   mjList.push(mj);
 
-  let configuredSystem: Configure;
-  configuredSystem = {
+  let configuredMaterial: Configure;
+  configuredMaterial = {
     id: '123',
     systemName: 'water',
     systemColor: 'blue',
@@ -99,7 +99,7 @@ describe('SystemUpdateComponent', () => {
     fixture = TestBed.createComponent(SystemUpdateComponent);
     component = fixture.componentInstance;
     // handle inputs
-    component.configuredSystem = configuredSystem;
+    component.configuredMaterial = configuredMaterial;
     fixture.detectChanges();
   });
 
@@ -108,7 +108,7 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should save on submit', () => {
-    let saved: Configure = configuredSystem;
+    let saved: Configure = configuredMaterial;
     component.saveChanges.subscribe( (data: Configure) => {
       saved = data;
     });
@@ -136,7 +136,7 @@ describe('SystemUpdateComponent', () => {
     }
     component.onMaterialSelected(newMaterial, 0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList[0].materialName).toEqual('copper');
+    expect(component.configuredMaterial.materialJointList[0].materialName).toEqual('copper');
   });
 
   it('should select joint', () => {
@@ -146,20 +146,20 @@ describe('SystemUpdateComponent', () => {
     };
     component.onJointSelected(newJoint, 0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList[0].jointName).toEqual('glue');
+    expect(component.configuredMaterial.materialJointList[0].jointName).toEqual('glue');
   });
 
   it('should change color', () => {
     component.onColorChange('yellow');
     fixture.detectChanges();
-    expect(component.configuredSystem.systemColor).toEqual('yellow');
+    expect(component.configuredMaterial.systemColor).toEqual('yellow');
   });
 
   it('should remove the material', () => {
     const expected = 0;
     component.onRemoveMaterialJointSelected(0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList.length).toEqual(expected);
+    expect(component.configuredMaterial.materialJointList.length).toEqual(expected);
   });
 
 
