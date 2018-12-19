@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TakeoffComponent } from './takeoff.component';
+import { TakeoffComponent } from './containers/hctakeoff/takeoff.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
 import { SettingsService } from './services/settings.service';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';

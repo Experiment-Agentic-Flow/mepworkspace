@@ -19,7 +19,7 @@ export class DrawingsFacade {
   allScales$ = this.store.select(drawingsQuery.getAllScales);
 
   allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
-  
+
   selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
 
   selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
@@ -27,7 +27,7 @@ export class DrawingsFacade {
   allDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
     switchMap(estimateId => this.store.select(drawingsQuery.getAllDrawings).pipe(
       map(drawings => {
-        // Local state may contain drawings for a previously selected estimate and won't be replaced until 
+        // Local state may contain drawings for a previously selected estimate and won't be replaced until
         // drawings for the current estimate are retruned from the server.
         // Filtering to the current estimate so we never see drawings for that previously selected estimate.
         return drawings.filter(d => d.jobId === estimateId);
@@ -38,7 +38,10 @@ export class DrawingsFacade {
   convertingDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
     switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
       map(conversions => {
-        return conversions.filter(drawing => drawing.jobId === estimateId);
+        if(conversions)
+          return conversions.filter(drawing => drawing.jobId === estimateId);
+         else
+          return [];
       })
     ))
   );

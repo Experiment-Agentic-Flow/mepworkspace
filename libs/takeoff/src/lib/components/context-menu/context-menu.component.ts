@@ -14,7 +14,7 @@ import {
   COMMAND,
   KEY_BINDING_ACTION,
   TOOL_CATEGORY
-} from '../../../../../persist/src/lib/takeoff/models/canvasCommand';
+} from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-context-menu',
