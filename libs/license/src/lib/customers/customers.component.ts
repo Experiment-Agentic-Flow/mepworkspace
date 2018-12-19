@@ -58,6 +58,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
     // 'if' there is only 1 customer the UI will not display because it auto-selects the zeroth
     // -- license selection needs to be made based on the sole customer
     this.configureItemListTenant = new Array<ConfigureItemView>();
+    this.configureItemListSeed = new Array<ConfigureItemView>();
     this.checkForSingleCustomer();
     this.onCustomerSelected();
     this.onEntitlementsLoaded();
