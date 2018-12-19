@@ -48,7 +48,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
      this.loadJoints();
      this.loadConfiguredConfiguredMaterails();
      this.decsionNextTakeoffBtn();
-     this.loadConfigureItemsSeedAnTenant();
+     this.loadConfigureItemsTenant();
    
   }
 
@@ -115,7 +115,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
 
-  loadConfigureItemsSeedAnTenant() {
+  loadConfigureItemsTenant() {
     this.restSystemService.getConfigureItems(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
       const tenantItemData = data.filter(x => x.context === EnvironmentEnum.tenant);
       this.configureMaterialItemTenant = tenantItemData;
