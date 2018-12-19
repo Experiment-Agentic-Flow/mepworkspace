@@ -178,21 +178,22 @@ export class CustomersComponent implements OnInit, OnDestroy {
  
     //we have to trunc and load these at the service layer
     //since the fittingview.fittingname can be edited
-    this.configureMaterialItemSeed.forEach(x => {    
-      x.id = null;
-      x.context = EnvironmentEnum.tenant;
-      this.configureMaterialItemTenant.push(x);
-    });
-    this.restConfigureService.saveConfigureItems(this.configureMaterialItemTenant).subscribe(
-      (data: ConfigureItemView[]) => {
-        this.toastService.success("Configure Items Created");
-      },
-      (error) => {
-        console.error(error.error);
-        this.toastService.error("Error Creating Configure Items");
-      }
-    );
-
+    if (this.configureMaterialItemSeed) {
+      this.configureMaterialItemSeed.forEach(x => {    
+        x.id = null;
+        x.context = EnvironmentEnum.tenant;
+        this.configureMaterialItemTenant.push(x);
+      });
+      this.restConfigureService.saveConfigureItems(this.configureMaterialItemTenant).subscribe(
+        (data: ConfigureItemView[]) => {
+          this.toastService.success("Configure Items Created");
+        },
+        (error) => {
+          console.error(error.error);
+          this.toastService.error("Error Creating Configure Items");
+        }
+      );
+    }
     this.router.navigate([this.defaultLandingPage]);
   }
 
