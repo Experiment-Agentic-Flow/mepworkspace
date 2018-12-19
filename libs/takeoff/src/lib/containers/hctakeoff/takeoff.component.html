@@ -61,8 +61,8 @@
         </div>
       </div>
 
-      <!-- Ticksheet collapse caret -->
-      <div *ngIf="showTicksheet && activeDrawing" class="fixed-left-caret">
+      <!-- Collapse Ticksheet caret -->
+      <div *ngIf="showTicksheet && activeDrawing" class="fixed-collapse-caret">
         <button
           class="btn btn-default shadow"
           style="background-color:#fff; width:15px; padding:0; height:50px;"
@@ -71,9 +71,10 @@
         </button>
       </div>
 
-
+      <!-- Ticksheet/Initial Scale -->
       <div *ngIf="showTicksheet && activeDrawing" class="card shadow h-100 fixed-left-panel">
 
+        <!-- Scale -->
         <div *ngIf="!activeDrawing?.scale" class="card-body h-100 p-0">
           <div class="container h-100" style="max-width: 100%;">
             <div class="row py-5">
@@ -91,25 +92,25 @@
           </div>
         </div>
 
+        <!-- Ticksheet -->
         <mep-takeoff-ticksheet
           *ngIf="activeDrawing?.scale"
           [activeDrawing]="activeDrawing"
           [activeAuditTrail]="activeAuditTrail"
           [enableOST]="true"
           (takeoffTicksheetEvent)="onTicksheetEvent($event)"
-          (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)"
-        >
+          (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)">
         </mep-takeoff-ticksheet>
       </div>
 
-      <div *ngIf="!showTicksheet" style="position: fixed;top: 50px;left: 0;z-index: 10001;">
-        <button class="btn btn-default shadow" style="background-color:#fff;" (click)="toggleTicksheet()">
+      <!-- Expand Ticksheet caret -->
+      <div *ngIf="!showTicksheet" class="fixed-expand-caret">
+        <button class="btn btn-light shadow" (click)="toggleTicksheet()">
           <i class="fas fa-caret-right"></i> Tick sheet
         </button>
       </div>
 
       <!-- Canvas -->
-
       <mep-canvas
         [canvasCommand]="activeCommand"
         [userSettings]="activeUserSettings"
@@ -118,15 +119,13 @@
         [activeDrawing]="activeDrawing"
         (dataChangedEvent)="onDataChanged($event)"
         (inputRequiredEvent)="onInputRequired($event)"
-        (notificationEvent)="onNotifyUser($event)"
-      >
+        (notificationEvent)="onNotifyUser($event)">
       </mep-canvas>
     </div>
   </div>
 </div>
 
-<!-- Floating / Dynamic placement panels -->
-
+<!-- Floating canvas panels -->
 <mep-selected-object-bar
   [display]="displaySelectedObjectBar"
   [position]="selectedObjectPosition"
@@ -135,8 +134,7 @@
   [styles]="styles"
   [systems]="systems"
   [takeoffItems]="takeoffItems"
-  (selectedObjectEvent)="onSelectedObjectEvent($event)"
->
+  (selectedObjectEvent)="onSelectedObjectEvent($event)">
 </mep-selected-object-bar>
 
 <mep-context-menu
@@ -144,47 +142,56 @@
   [display]="displayContext"
   [position]="contextPosition"
   [selection]="contextInfo"
-  (contextMenuEvent)="onContextMenuEvent($event)"
->
+  (contextMenuEvent)="onContextMenuEvent($event)">
 </mep-context-menu>
 
 <mep-hover-panel
   [display]="displayHoverPanel"
   [position]="hoverPanelPosition"
   [selection]="hoverInfo"
-  (hoverPanelEvent)="onHoverPanelEvent($event)"
->
+  (hoverPanelEvent)="onHoverPanelEvent($event)">
 </mep-hover-panel>
 
 <mep-notification-panel
   [display]="displayNotificationPanel"
   [position]="notificationPanelPosition"
   [message]="notificationMessage"
-  (notificationPanelEvent)="onNotificationPanelEvent($event)"
->
+  (notificationPanelEvent)="onNotificationPanelEvent($event)">
 </mep-notification-panel>
 
-<div style="position: fixed;top: 5px;right: 45%;z-index: 10001;color:#fff;">
+<!-- TEMPORARY Active Estimate Name TODO: Move to global level-->
+<div class="fixed-top-center-header ">
   <div *ngIf="(activeEstimate | async) || {}; let estimate">
     <h2>{{ estimate?.name }}</h2>
   </div>
 </div>
 
+
 <div
-  class="card shadow"
-  *ngIf="activeDrawing?.scale && editActiveScale"
-  style="position: fixed;bottom:125px;left:450px;z-index: 10001;"
->
+  class="card shadow fixed-bottom-left-panel"
+  *ngIf="activeDrawing?.scale && editActiveScale">
   <div class="card-body">
-    <mep-drawing-scale
-      [showInstructions]="false"
-      [activeDrawing]="activeDrawing"
-      [calculatedScale]="calculatedScale"
-      (scaleChangedEvent)="onScaleChangedEvent($event)"
-      (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
-      (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
-      (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
-    >
-    </mep-drawing-scale>
+    <div class="row">
+      <div class="col text-right">
+        <button class="btn btn-link btn-close" (click)="editActiveScale = false">
+        X
+        </button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mep-drawing-scale
+          [showInstructions]="false"
+          [activeDrawing]="activeDrawing"
+          [calculatedScale]="calculatedScale"
+          (scaleChangedEvent)="onScaleChangedEvent($event)"
+          (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
+          (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
+          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
+        </mep-drawing-scale>
+      </div>
+    </div>
+
+
   </div>
 </div>
