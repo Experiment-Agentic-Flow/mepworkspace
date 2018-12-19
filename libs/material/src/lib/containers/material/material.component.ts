@@ -1,4 +1,5 @@
-import { EstimatesFacade, ConfigureMaterial, AuthFacade, EnvironmentEnum } from '@hcworkspace/persist';
+import { ToastService } from '@hcworkspace/toast';
+import { EstimatesFacade, ConfigureMaterialView, EnvironmentEnum, ConfigureItemView, RestConfigureService } from '@hcworkspace/persist';
 import { ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { RestSystemService } from '@hcworkspace/persist';
@@ -24,48 +25,52 @@ export class MaterialComponent implements OnInit, OnDestroy {
   allConfigureMaterials$ = this.configureMaterialFacade.allConfigureMaterial$;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
-  configuredSystems = new Array<ConfigureMaterial>();
-  context: string = EnvironmentEnum.estimate;
+  configuredSystems = new Array<ConfigureMaterialView>();
+  configureMaterialItemTenant: ConfigureItemView[];
+  configureMaterialItemEstimate: ConfigureItemView[];
+  //context: string = EnvironmentEnum.estimate;
   constructor(private restSystemService: RestSystemService,
-    private configureMaterialFacade: ConfigureMaterialFacade, private estimateFacade: EstimatesFacade, private router: Router,
-    private authFacade: AuthFacade ) {
+    private restConfigureService: RestConfigureService,
+    private configureMaterialFacade: ConfigureMaterialFacade, 
+    private toastService: ToastService,
+    private estimateFacade: EstimatesFacade, private router: Router) {
   }
 
   ngOnInit() {
-
+    this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
+      if (estimate) {
+        this.selectedEstimateId = estimate.id;
+      }
+    });
     //TODO: all reference data may be loaded from our dedicated reference library
      this.loadSystemMaterials();
      this.loadMaterials();
      //TODO: this needs to be data driven by material selected
      this.loadJoints();
-     this.loadConfiguredSystemMaterails();
+     this.loadConfiguredConfiguredMaterails();
      this.decsionNextTakeoffBtn();
-     this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
-      if (estimate) {
-        this.selectedEstimateId = estimate.id;
-      }
-    });
+     this.loadConfigureItemsSeedAnTenant();
    
   }
 
-  //get tenant's already saved systems, color, materials, joints
+  //get tenant's already saved systems(saved with ConfigureMaterialView.context === tenant), color, materials, joints
   //but use this.configuredSystem in our bind to mep-systemhostlist
   //so our allConfigures$ persists only when we interact with the 
   //configure store versus live stream before changes are persisted
-  loadConfiguredSystemMaterails() {
+  loadConfiguredConfiguredMaterails() {
 
     //devnote: estimate view component dispatches action for this.configureFacade.loadAll(this.selectedEstimateId)
     //thus we have this.configuredSystems when we get here
     this.configureMaterialFacade.allConfigureMaterial$.pipe(takeWhile(() => this.alive))
     .subscribe(data => {
-      this.configuredSystems = data.filter(x=>x.context === this.context);
+      this.configuredSystems = data;
     });
   }
 
   //load reference data
   loadSystemMaterials() {
-    this.restSystemService.getSystemMaterials().subscribe(data => {
-      this.restSystemService.initSystemMaterials(data);
+      this.restSystemService.getConfigureMaterials(null).subscribe(data => {
+        this.restSystemService.initSystemMaterials(data.filter(x=>x.context === EnvironmentEnum.tenant));
     });
   }
 
@@ -94,8 +99,8 @@ export class MaterialComponent implements OnInit, OnDestroy {
    });
   }
 
-  onSaveSystemMaterial(system: ConfigureMaterial) {
-    const configureMaterial: ConfigureMaterial = {
+  onSaveSystemMaterial(system: ConfigureMaterialView) {
+    const configureMaterial: ConfigureMaterialView = {
       id: system.id,
       estimateid: this.selectedEstimateId,
       systemName: system.systemName,
@@ -103,11 +108,19 @@ export class MaterialComponent implements OnInit, OnDestroy {
       materialJointList: system.materialJointList,
       createdDate: null,
       modifiedDate: null,
-      context: this.context,
+      context: EnvironmentEnum.estimate,
       update: false
     }
     configureMaterial.id === null ? this.configureMaterialFacade.createConfigureMaterial(configureMaterial) : this.configureMaterialFacade.editConfigureMaterial(configureMaterial); 
     this.decsionNextTakeoffBtn();
+  }
+
+
+  loadConfigureItemsSeedAnTenant() {
+    this.restSystemService.getConfigureItems(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
+      const tenantItemData = data.filter(x => x.context === EnvironmentEnum.tenant);
+      this.configureMaterialItemTenant = tenantItemData;
+    });
   }
 
   addSystem() {
@@ -123,12 +136,43 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
 
-  onSaveNewSystem(configuredSystem: ConfigureMaterial) {
+  onSaveNewSystem(configuredSystem: ConfigureMaterialView) {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
     this.btnGoBack.disabled = false;
     this.nextTakeOffBtnDisabled = false;
     this.onSaveSystemMaterial(configuredSystem);
+    // too far upstream to do this at addSystem()..correct?, we want to wait until
+    // they are saving the system to copy configureitem so that 
+    // when they remove a system, we remove/delete configure items for the context ESTIMATE
+    // leaving way for the copy of ConfigureItem to always be an insert versus update.
+    // When you build the Systems for an estimate, you have to bring along the 
+    // Parts (ConfigureItems) that were seeded into that system by the TENANT actor
+    // and attribute them as context ESTIMATE.
+    this.copySeedDataToEstimate();
+  }
+
+
+  //make a copy of the Seed ConfigureMaterial for the Tenant, this is 
+  //sometimes called the NUD/new users database
+  copySeedDataToEstimate() {
+   
+    //trunc and load at the service
+    this.configureMaterialItemTenant.forEach(x => {
+        x.id = null;
+        x.context = EnvironmentEnum.estimate;
+        this.configureMaterialItemEstimate.push(x);
+       
+    });
+    this.restConfigureService.saveConfigureItems(this.configureMaterialItemEstimate).subscribe(
+      (data: ConfigureItemView[]) => {
+        this.toastService.success("Configure Items Created");
+      },
+      (error) => {
+        console.error(error.error);
+        this.toastService.error("Error Creating Configure Items");
+      }
+    );
   }
 
   naviagateTakeoff() {

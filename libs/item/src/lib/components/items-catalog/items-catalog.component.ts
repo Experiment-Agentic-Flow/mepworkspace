@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs/internal/Observable';
-import { ScheduleFittings } from '@hcworkspace/persist';
+import { ScheduleFittings, FittingCatalog } from '@hcworkspace/persist';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 
 
@@ -11,20 +11,35 @@ import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 export class ItemsCatalogComponent implements OnInit {
   alive = true;
   @Input() scheduleFittings: Observable<ScheduleFittings>;
-  @Output() fittingSelected: EventEmitter<string> = new EventEmitter();
-  @Output() addItemToCatalog: EventEmitter<any> = new EventEmitter();
+  @Output() fittingSelected: EventEmitter<FittingCatalog> = new EventEmitter();
+
   showButtonsId = null;
   constructor() { }
 
   ngOnInit() {  }
 
   itemSelected(data) {
-    this.fittingSelected.emit(data);
+
+    const fittingCatalog: FittingCatalog  = { fittingEntryId: data.fittingEntryId,
+      fittingIDNumber: data.fittingIDNumber,
+      longDescription:  data.longDescription,
+      imageBase64: data.imageBase64,
+      addToCatalog: false,
+      removeFromCatalog:  false};
+
+      this.fittingSelected.emit(fittingCatalog);
   }
 
   addItem(data) {
-    this.fittingSelected.emit(data);
-    this.addItemToCatalog.emit();
+
+    const fittingCatalog: FittingCatalog  = { fittingEntryId: data.fittingEntryId,
+      fittingIDNumber: data.fittingIDNumber,
+      longDescription:  data.longDescription,
+      imageBase64: data.imageBase64,
+      addToCatalog: true,
+      removeFromCatalog:  false};
+    
+    this.fittingSelected.emit(fittingCatalog);
   }
 
   showButtons(id) {

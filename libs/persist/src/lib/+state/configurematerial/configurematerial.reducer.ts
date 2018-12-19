@@ -12,7 +12,7 @@ import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 
 /* tslint:disable:no-empty-interface */
 
-export interface ConfigureMaterial {
+export interface ConfigureMaterialView {
   id: string;
   systemName: string;
   systemColor: string;
@@ -35,7 +35,7 @@ export interface MaterialJoint {
 }
 
 export interface ConfigureMaterialState {
-  configuremateriallist: ConfigureMaterial[]; // list of Configure; analogous to a sql normalized table
+  configuremateriallist: ConfigureMaterialView[]; // list of Configure; analogous to a sql normalized table
   configurematerialflatlist: FlatConfigMaterialView[]; //list of flattened configure that ticksheet binds to
   selectedId?: string | number; // which Configure record has been selected
   loaded: boolean; // has the Configure list been loaded

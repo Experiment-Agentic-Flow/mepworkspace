@@ -18,7 +18,7 @@
             </div>
         </div>
 
-        <div style="padding-top: 20px" *ngFor="let item of selectedSystemMaterial?.materialJointView let i = index">
+        <div style="padding-top: 20px" *ngFor="let item of selectedSystemMaterial?.materialJointList let i = index">
             <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId [jointsList]="joint"
                 [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
                 [used]=item.used (removeMaterialJointSelected)="onRemoveMaterialJointSelected()">
@@ -26,12 +26,12 @@
         </div>
         <div style="padding-top: 10px">
             <div>
-                <dx-button id="btnAddMaterial" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
+                <dx-button id="btnAddMaterial" text="+ Add Material" (onClick)="addMaterialClick()"></dx-button>
             </div>
             <mep-fitting [focusedConfigureItem]="selectedConfigureItem">
             </mep-fitting>
             <div>
-                <dx-button id="btnAddFitting" text="+ Add Category" (onClick)="addFitting($event)"></dx-button>
+                <dx-button id="btnAddFitting" text="+ Add Category" (onClick)="addFittingClick()"></dx-button>
             </div>
             <div style="text-align: right; padding-top: 20px">
                 <span style="padding-right: 10px">

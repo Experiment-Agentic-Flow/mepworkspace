@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { ConfigureMaterialState, ConfigureMaterial } from './configurematerial.reducer';
+import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { map, switchMap } from 'rxjs/operators';
 import { RestConfigureService } from '../../config/services/rest-configure.service';
  
@@ -32,7 +32,7 @@ import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 //and mongo where the ConfigureView does not have the update bool attribute on it
 @Injectable()
 export class ConfigureEffects {
-  configureList = new Array<ConfigureMaterial>();
+  configureList = new Array<ConfigureMaterialView>();
   @Effect()
   loadConfigure$ = this.dataPersistence.fetch(
     ConfigureMaterialActionTypes.LoadConfigureMaterial,

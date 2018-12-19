@@ -1,9 +1,9 @@
 import { AuthFacade, EstimatesFacade } from '@hcworkspace/persist';
 import { RestConfigureService, EnvironmentEnum } from '@hcworkspace/persist';
-import { ConfigureMaterial } from '@hcworkspace/persist';
+import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
-import { reduce, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-systemhostlist',
@@ -14,16 +14,16 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxListComponent) list: DxListComponent;
 
-  @Input() configuredSystems: ConfigureMaterial[];
+  @Input() configuredSystems: ConfigureMaterialView[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
-  @Output() saveSystemMaterial: EventEmitter<ConfigureMaterial> = new EventEmitter();
-  selected: ConfigureMaterial;
+  @Output() saveSystemMaterial: EventEmitter<ConfigureMaterialView> = new EventEmitter();
+  selected: ConfigureMaterialView;
   private alive=true;
   context: string = EnvironmentEnum.estimate;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
-  constructor(private restConfigureService: RestConfigureService, private authFacade: AuthFacade, private estimateFacade: EstimatesFacade) {
+  constructor(private restConfigureService: RestConfigureService, private estimateFacade: EstimatesFacade) {
   }
 
   ngOnInit() {
@@ -40,7 +40,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     this.isUpdating.emit(true);
   }
 
-  onSaveChanges(configured: ConfigureMaterial, i) {
+  onSaveChanges(configured: ConfigureMaterialView, i) {
     this.configuredSystems[i].update = false;
     this.saveSystemMaterial.emit(configured);
   }

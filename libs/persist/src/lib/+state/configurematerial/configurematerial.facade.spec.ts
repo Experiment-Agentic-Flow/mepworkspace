@@ -14,7 +14,7 @@ import { configureMaterialQuery } from './configurematerial.selectors';
 import { LoadConfigureMaterial, ConfigureMaterialLoaded } from './configurematerial.actions';
 import {
   ConfigureMaterialState,
-  ConfigureMaterial,
+  ConfigureMaterialView,
   configureMaterialInitialState,
   configureReducer
 } from './configurematerial.reducer';
@@ -29,7 +29,7 @@ describe('ConfigureMaterialFacade', () => {
   let createConfigure;
 
   beforeEach(() => {
-    createConfigure = (id: string, systemName = ''): ConfigureMaterial => ({
+    createConfigure = (id: string, systemName = ''): ConfigureMaterialView => ({
       id: '123',
       systemName: 'cookies',
       systemColor: 'black',
@@ -79,7 +79,7 @@ describe('ConfigureMaterialFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        facade.loadAll('123');
+        facade.loadAll('123', 'SEED');
 
         list = await readFirst(facade.allConfigureMaterial$);
         isLoaded = await readFirst(facade.loaded$);
