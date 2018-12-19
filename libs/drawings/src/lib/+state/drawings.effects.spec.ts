@@ -96,7 +96,7 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(of('estimate-id'));
      
       //mock hot observable stream containing a single action (a) which is to be handled by the effect.
-      actions = hot('-a-|', { a: new ConvertDrawing('drawing-Id', 'filename', 'estimate-id') });
+      actions = hot('-a-|', { a: new ConvertDrawing('convert-Id', 'filename', 'estimate-id') });
       
       const actionsEmitted = [];
       subject.convertDrawing$.subscribe(action => actionsEmitted.push(action)
@@ -111,7 +111,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should provide a message to the user when an error occurs', () => {
-      actions = hot('-a-|', { a: new ConvertDrawing('drawing-id', 'filename.pdf') });
+      actions = hot('-a-|', { a: new ConvertDrawing('drawing-id', 'filename.pdf', 'estimate-id') });
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
       const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
 
@@ -123,7 +123,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should emit a ConvertDrawingError when an error occurs', () => {
-      actions = hot('-a-|', { a: new ConvertDrawing('drawing-id', 'filename.pdf') });
+      actions = hot('-a-|', { a: new ConvertDrawing('drawing-id', 'filename.pdf', 'estimate-id') });
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.convertDrawing$).toBeObservable(
