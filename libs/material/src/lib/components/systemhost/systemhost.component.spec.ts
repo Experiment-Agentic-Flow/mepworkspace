@@ -225,7 +225,7 @@ describe('SystemhostComponent', () => {
 
   it('should emit on save', () => {
     let called = false;
-    component.saveConfiguredSystem.subscribe( () => {
+    component.saveConfiguredMaterial.subscribe( () => {
       called = true;
     });
     component.onFormSubmit(null);

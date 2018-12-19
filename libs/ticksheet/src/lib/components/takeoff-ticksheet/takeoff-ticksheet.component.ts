@@ -49,7 +49,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   selectedEstimates$ = this.estimatesService.selectedEstimates$;
   loadedFlat$ = this.configureFacade.loadedFlat$;
   allConfigureFlat$ = this.configureFacade.allConfigureMaterialFlat$;
-  systemMaterialParts$ = this.configureFacade.allSystemMaterialParts$;
+  configureMaterialParts$ = this.configureFacade.allConfigureMaterialParts$;
   sizes$ = this.configureFacade.allItemSizes$;
   private alive = true;
 
@@ -67,14 +67,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
-    this.loadConfiguredSystems();
-    this.onloadConfiguredSystems();
-    this.loadSystemMaterialParts();
-    this.onloadSystemMaterialParts();
+    this.loadConfiguredMaterials();
+    this.onloadConfiguredMaterials();
+    this.loadConfigureMaterialParts();
+    this.onloadConfigureMaterialParts();
   }
 
   //TODO work in progress
-  loadConfiguredSystems() {
+  loadConfiguredMaterials() {
     this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       if (estimate) {
         this.configureFacade.loadAllFlat(estimate.id);
@@ -82,15 +82,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadSystemMaterialParts() {
+  loadConfigureMaterialParts() {
     this.configureFacade.selectedSystemMaterial$.pipe( takeWhile( () => this.alive)  ).subscribe( id => {
       if (id) {
-        this.configureFacade.loadSystemMaterialParts(id);
+        this.configureFacade.loadConfigureMaterialParts(id);
       }
     })
   }
 
-  onloadConfiguredSystems(){
+  onloadConfiguredMaterials(){
     //devnote: example of tuple, also used in license>customer.component
     this.configureFacade.loadedFlat$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureFacade.allConfigureMaterialFlat$))
     .subscribe(([isLoadedFlat, allConfigureFlat]) => {
@@ -106,8 +106,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     });
   }
 
-  onloadSystemMaterialParts() {
-    this.configureFacade.loadedSystemMaterialParts$.pipe(takeWhile( () => this.alive), withLatestFrom(this.configureFacade.allSystemMaterialParts$))
+  onloadConfigureMaterialParts() {
+    this.configureFacade.loadedConfigureMaterialParts$.pipe(takeWhile( () => this.alive), withLatestFrom(this.configureFacade.allConfigureMaterialParts$))
     .subscribe( ([isLoaded, parts]) => {
       if (isLoaded) {
         this.items = parts;
@@ -303,7 +303,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     setValueMethod(event.value);
     console.log(event);
 
-    this.configureFacade.selectSystemMaterial(event.value);
+    this.configureFacade.selectConfigureMaterial(event.value);
   }
 
   takeoffItemChanged(event, ekp, setValueMethod) {
