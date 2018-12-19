@@ -1,14 +1,14 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { verifyUploadTime } from '../utils/date-time-helper.util';
+import { verifyUploadTime } from '../utils/upload-helper.util';
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
+import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 
 describe('Upload single file tests', ()=>{
     const drawingsPage = new DrawingsPage(); 
 
     beforeAll(()=>{              
-        logInIfUserIsNotAlreadyLoggedIn();
+        loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Upload Single File');
         drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf'); 
     })

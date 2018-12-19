@@ -1,12 +1,12 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 
 describe('Search drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();    
 
     beforeAll(()=>{              
-        logInIfUserIsNotAlreadyLoggedIn();
+        loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Search drawings tests');
         drawingsPage.uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
     })

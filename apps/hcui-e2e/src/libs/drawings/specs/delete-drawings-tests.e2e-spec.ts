@@ -1,15 +1,16 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
+import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+
 
 describe('Delete drawing tests', ()=>{
     const drawingsPage = new DrawingsPage(); 
     const estimatesPage = new EstimatesPage();
 
     beforeAll(()=>{              
-        logInIfUserIsNotAlreadyLoggedIn();
+        loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Delete Drawings');
         drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf','E1.1 - Trimble WCO.pdf'); 
     })

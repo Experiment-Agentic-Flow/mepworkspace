@@ -1,5 +1,4 @@
 const dateFormat = require('dateformat');
-import { DrawingsPage } from '../../drawings/pages/drawings.page';
 
 export function getCurrentDate(): any {
     const nowDateTime = new Date();
