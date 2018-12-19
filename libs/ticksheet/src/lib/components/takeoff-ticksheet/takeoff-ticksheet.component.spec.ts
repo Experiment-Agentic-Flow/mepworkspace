@@ -24,7 +24,7 @@ class TickSheetStub {
   getMockSizes() {
     return null;
   }
-  getConfiguredSystems(id) {
+  getConfiguredMaterials(id) {
     return null;
   }
 }

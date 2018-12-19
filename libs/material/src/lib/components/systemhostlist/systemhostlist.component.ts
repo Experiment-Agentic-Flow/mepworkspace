@@ -14,7 +14,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxListComponent) list: DxListComponent;
 
-  @Input() configuredSystems: ConfigureMaterialView[];
+  @Input() configuredMaterials: ConfigureMaterialView[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
   @Output() saveSystemMaterial: EventEmitter<ConfigureMaterialView> = new EventEmitter();
@@ -41,18 +41,18 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   onSaveChanges(configured: ConfigureMaterialView, i) {
-    this.configuredSystems[i].update = false;
+    this.configuredMaterials[i].update = false;
     this.saveSystemMaterial.emit(configured);
   }
 
   onCancelChanged(id: string, i) {
   
-    this.restConfigureService.getConfigureMaterials(this.configuredSystems[i].estimateid).subscribe(data => {
-      const viewData = data.find(rec => rec.id === this.configuredSystems[i].id &&
+    this.restConfigureService.getConfigureMaterials(this.configuredMaterials[i].estimateid).subscribe(data => {
+      const viewData = data.find(rec => rec.id === this.configuredMaterials[i].id &&
                                 rec.context === this.context);
-      this.configuredSystems[i].systemName = viewData.systemName;
-      this.configuredSystems[i].systemColor = viewData.systemColor
-      this.configuredSystems[i].materialJointList = viewData.materialJointList;
+      this.configuredMaterials[i].systemName = viewData.systemName;
+      this.configuredMaterials[i].systemColor = viewData.systemColor
+      this.configuredMaterials[i].materialJointList = viewData.materialJointList;
     });
     //allConfigure$ has mutated at this point so can't revert this way ..figuring out why
     // this.configureFacade.allConfigure$.pipe(takeWhile(() => this.alive)).subscribe(data => {
@@ -62,7 +62,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     //   this.configuredSystems[i].materialJointList = viewData.materialJointList;
     // }
     // );
-    this.configuredSystems[i].update = false;
+    this.configuredMaterials[i].update = false;
     this.isUpdating.emit(false);
   }
  
@@ -75,7 +75,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.configuredSystems.find(p => p.systemName === systemName && p.id !== id);
+    const selectedSystem = this.configuredMaterials.find(p => p.systemName === systemName && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }
