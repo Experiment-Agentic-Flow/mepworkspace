@@ -60,10 +60,10 @@ export class DrawingsEffects {
       },
       onError: (action: ConvertDrawing, error) => {
         console.error('Error', error);
-        return new ConvertDrawingError(error);
+        return new ConvertDrawingError(error, action.convertId);
       }
     }
-  });
+  );
 
   @Effect()
   deleteDrawing$ = this.actions$.pipe(

@@ -48,10 +48,10 @@ export class DrawingsFacade {
     this.store.dispatch(new LoadDrawings());
   }
 
-  convertDrawing(drawingId: string, filename: string) {
+  convertDrawing(convertId: string, filename: string) {
     this.store.select(this.drawingsConfig.getSelectedEstimateId)
       .pipe((take(1)))
-      .subscribe(estimateId => this.store.dispatch(new ConvertDrawing(drawingId, filename, estimateId)));
+      .subscribe(estimateId => this.store.dispatch(new ConvertDrawing(convertId, filename, estimateId)));
   }
 
   selectDrawing(drawingId: string) {

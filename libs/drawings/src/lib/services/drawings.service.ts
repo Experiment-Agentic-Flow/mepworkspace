@@ -21,7 +21,7 @@ export class DrawingsService {
     return this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
       filter(estimateId => estimateId !== undefined),
       take(1),
-      concatMap(selectedEstimateId => this.httpClient.get<{ data: Drawing[] }>(this.drawingsConfig.drawingsURI + "/takeoff/drawing/job/" + selectedEstimateId)),
+      concatMap(selectedEstimateId => this.httpClient.get<{ data: Drawing[] }>(`${this.drawingsConfig.drawingsURI}/list/${selectedEstimateId}`)),
       map(response => response.data.filter(drawing => !(Boolean(drawing.deleted))))
     )
   };
@@ -29,7 +29,7 @@ export class DrawingsService {
   convertDrawing(convertId: string, fileName: string) {
     return this.auth.userId$.pipe(
       switchMap(userId => this.httpClient
-        .post(this.drawingsConfig.drawingsConvertURI + '/convert', <Conversion>{ convertId, fileName, userId })));
+        .post(this.drawingsConfig.drawingsConvertURI , <Conversion>{ convertId, fileName, userId })));
     
       // .pipe(
       //   switchMap((convertId) => this.httpClient
@@ -71,13 +71,13 @@ export class DrawingsService {
 
   updateDrawingName(drawingId: string, newName: string) {
     return this.httpClient.patch(
-      `${this.drawingsConfig.drawingsURI}/takeoff/drawing/${drawingId}`,
+      `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
       [{ op: 'replace', path: '/name', value: newName }]);
   }
 
   updateDrawingScale(drawingId: string, newScale: any) {
     return this.httpClient.patch(
-      `${this.drawingsConfig.drawingsURI}/takeoff/drawing/${drawingId}`,
+      `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
       [{ op: 'replace', path: '/scale', value: newScale }]);
   }
 }

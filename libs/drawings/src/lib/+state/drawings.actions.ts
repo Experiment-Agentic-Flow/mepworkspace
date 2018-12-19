@@ -42,16 +42,18 @@ export class LoadDrawings implements Action {
 
 export class ConvertDrawing implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawing;
-  constructor(public convertId: string, public filename: string) {}
+  constructor(public convertId: string, public filename: string, public estimateId: string) {}
 }
 
 export class ConvertDrawingError implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawingError;
-  constructor(public error, public drawingId) {}
+  constructor(public error, public convertId) {}
 }
 
 export class ConvertDrawingSuccess implements Action {
-  readonly type= 
+  readonly type = DrawingsActionTypes.ConvertDrawingSuccess;
+
+  constructor(public convertId) { }
 }
 
 export class DrawingsLoadError implements Action {
