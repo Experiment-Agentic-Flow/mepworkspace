@@ -1,16 +1,16 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { deleteAndVerifyMultipleDrawingsOneByOne } from '../utils/delete-drawings.util';
 import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
+import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 
 describe('Delete multiple drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
 
     beforeAll(() => {
-        logInIfUserIsNotAlreadyLoggedIn();
+        loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Delete Multiple Drawings');
         drawingsPage.uploadMultipleFiles(3, "E3.04 Level 4 Lighting Plan.pdf", "E4.05 Roof Level Power Plan.pdf","4PagePDF.pdf");
     })

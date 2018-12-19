@@ -1,15 +1,15 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { logInIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/navigation-helper.util';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
+import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 
 describe('Edit drawing tests', ()=>{
     const drawingsPage = new DrawingsPage(); 
     const estimatesPage = new EstimatesPage();
 
     beforeAll(()=>{              
-        logInIfUserIsNotAlreadyLoggedIn();
+        loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate('Edit Drawings');
         drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf','E3.04 Level 4 Lighting Plan.pdf'); 
     })

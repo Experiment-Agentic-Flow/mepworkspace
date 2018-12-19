@@ -8,7 +8,7 @@ export class LoginPage {
     loginForm = browser.element(by.id('loginForm'));
     userAvatar = browser.element(by.id('userAvatar'));
 
-    logIn(name: string, password: string) {
+    login(name: string, password: string) {
         const honeycombIndexPage = new HoneycombIndexPage();
 
         this.username.clear();
