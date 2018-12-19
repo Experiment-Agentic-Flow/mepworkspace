@@ -32,7 +32,7 @@ describe('MaterialComponent', () => {
   let fixture: ComponentFixture<MaterialComponent>;
   //const mockConfigService = jasmine.createSpyObj('ConfigureMaterialFacade', ['loadAll', 'createConfigure', 'deleteConfigure', 'editConfigure']);
  // const mockEstimatesFacade = new MockEstimateFacadeStub();
-   const configuredSystems = new Array<ConfigureMaterialView>();
+   const configuredMaterials = new Array<ConfigureMaterialView>();
   let configureMaterialFacadeStub: ConfigureMaterialFacade;
   let estimateFacadeStub: EstimatesFacade;
   beforeEach(async(() => {
@@ -149,7 +149,7 @@ describe('MaterialComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(MaterialComponent);
     subject = fixture.componentInstance;
-    subject.configuredSystems = configuredSystems;
+    subject.configuredMaterials = configuredMaterials;
     fixture.detectChanges();
   });
 

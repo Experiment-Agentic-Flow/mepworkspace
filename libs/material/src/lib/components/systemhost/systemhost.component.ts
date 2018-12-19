@@ -17,7 +17,7 @@ export class SystemhostComponent implements OnInit {
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
 
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
-  @Output() saveConfiguredSystem: EventEmitter<ConfigureMaterialView> = new EventEmitter();
+  @Output() saveConfiguredMaterial: EventEmitter<ConfigureMaterialView> = new EventEmitter();
 
   configuredMaterialSystem: ConfigureMaterialView;
   systemSelected = false;
@@ -119,6 +119,6 @@ export class SystemhostComponent implements OnInit {
   }
 
   onFormSubmit(e) {
-    this.saveConfiguredSystem.emit(this.configuredMaterialSystem);
+    this.saveConfiguredMaterial.emit(this.configuredMaterialSystem);
   }
 }

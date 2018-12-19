@@ -10,9 +10,9 @@
           <dx-button #btnAddSystem text="Add System" (onClick)="addSystem()" id="btnAddSystem"></dx-button>
 
           <div *ngIf="newSystemAddVisible">
-            <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveConfiguredSystem)="onSaveNewSystem($event)" [onBeforeSavingSystem]="isValid"></mep-systemhost>
+            <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveConfiguredMaterial)="onSaveNewSystem($event)" [onBeforeSavingSystem]="isValid"></mep-systemhost>
           </div>
-          <mep-systemhostlist [configuredSystems]="configuredSystems" (isUpdating)="onUpdating($event)" (deleteSystemMaterial)="onDeleteSystemMaterial($event)"
+          <mep-systemhostlist [configuredMaterials]="configuredMaterials" (isUpdating)="onUpdating($event)" (deleteSystemMaterial)="onDeleteSystemMaterial($event)"
           (saveSystemMaterial)="onSaveSystemMaterial($event)"></mep-systemhostlist>
 
           <div class="row">

@@ -40,7 +40,7 @@ describe('ConfigureEffects', () => {
 
   describe('loadConfigure$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadConfigureMaterial('123') });
+      actions = hot('-a-|', { a: new LoadConfigureMaterial('1','123') });
       expect(effects.loadConfigure$).toBeObservable(
         hot('-a-|', { a: new ConfigureMaterialLoaded([]) })
       );
