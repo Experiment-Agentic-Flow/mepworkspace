@@ -36,6 +36,8 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.configureMaterialItemTenant = new Array<ConfigureItemView>();
+    this.configureMaterialItemEstimate = new Array<ConfigureItemView>();
     this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       if (estimate) {
         this.selectedEstimateId = estimate.id;
@@ -160,6 +162,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
     this.configureMaterialItemTenant.forEach(x => {
         x.id = null;
         x.context = EnvironmentEnum.estimate;
+        x.estimateid = this.selectedEstimateId;
         this.configureMaterialItemEstimate.push(x);
        
     });
