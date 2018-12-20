@@ -107,7 +107,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   loadConfigureMaterials() {
-    this.restSystemService.getConfigureMaterials(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.restSystemService.getConfigureMaterials("").pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.restSystemService.initSystemMaterials(data.filter(x => x.context === this.context));
       this.configureMaterialList = data.filter(x => x.context === this.context);
       this.selectedConfigureMaterial = this.restSystemService.ConfigureMaterialList[0];  //pick the zeroth to default to
