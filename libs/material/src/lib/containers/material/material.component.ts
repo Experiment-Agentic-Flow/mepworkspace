@@ -68,7 +68,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
   //load reference data
   loadSystemMaterials() {
-      this.restSystemService.getConfigureMaterials(null).subscribe(data => {
+      this.restSystemService.getConfigureMaterials("").subscribe(data => {
         this.restSystemService.initSystemMaterials(data.filter(x=>x.context === EnvironmentEnum.tenant));
     });
   }
