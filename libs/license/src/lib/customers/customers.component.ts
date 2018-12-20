@@ -82,8 +82,9 @@ export class CustomersComponent implements OnInit, OnDestroy {
 
   private selectSingleCustomer() {
     this.customerService.singleCustomer$.pipe(
-      takeWhile(() => this.alive)
-    ).subscribe(customer => {
+      filter(Boolean), // call Boolean constructor function on customer - makes customer false if undefined
+      takeWhile(() =>  this.alive )
+     ).subscribe(customer => {
       this.customerService.selectCustomer(customer.id);
     })
   }

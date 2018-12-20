@@ -15,6 +15,7 @@ export class ParentnavComponent implements OnInit {
   menuData: any[];
   hideEstimates = false;
   hideMenu = false;
+  @Input() menuData: any[];
   @Output() currentRouteChanged = new EventEmitter<string>();
 
   constructor(private router: Router, private location: Location, private authService: AuthFacade ) {

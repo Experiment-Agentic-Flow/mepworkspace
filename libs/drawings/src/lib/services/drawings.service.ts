@@ -1,37 +1,41 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
-import { Drawing } from '../+state/drawings.reducer';
-import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile } from 'rxjs/operators';
-import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
+import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile, take, concatMap, tap, filter } from 'rxjs/operators';
+import { AuthFacade } from '@hcworkspace/authenticate';
 import { Observable, interval } from 'rxjs';
-
+import { Store } from '@ngrx/store';
+import { Drawing } from '../models/drawing-model';
 
 @Injectable()
 export class DrawingsService {
 
   constructor(
-    private config: DrawingsConfig,
+    private drawingsConfig: DrawingsConfig,
     private httpClient: HttpClient,
-    private estimates: EstimatesFacade,
+    private store: Store<any>,
     private auth: AuthFacade) { }
 
-  getDrawingsForEstimate(estimateId: string) : Observable<Drawing[]> {
-    return this.httpClient.get<{ data: Drawing[] }>(this.config.drawingsURI + "/takeoff/drawing/job/" + estimateId)
-                          .pipe(map(response => response.data));
-  }
+  getDrawingsForEstimate(): Observable<Drawing[]> {
+    return this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
+      filter(estimateId => estimateId !== undefined),
+      take(1),
+      concatMap(selectedEstimateId => this.httpClient.get<{ data: Drawing[] }>(this.drawingsConfig.drawingsURI + "/takeoff/drawing/job/" + selectedEstimateId)),
+      map(response => response.data.filter(drawing => !(Boolean(drawing.deleted))))
+    )
+  };
 
   convertDrawing(drawingId: string, filename: string) {
     return this.httpClient
-      .post(this.config.drawingsURI + '/takeoff/convert', { drawingId, drawingType: 0 })
+      .post(this.drawingsConfig.drawingsURI + '/takeoff/convert', { drawingId, drawingType: 0 })
       .pipe(
-        switchMapTo(this.estimates.selectedEstimates$.pipe(withLatestFrom(this.auth.userId$))),
-        switchMap(([selectedEstimate, userId]) => this.httpClient
+        switchMapTo(this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(withLatestFrom(this.auth.userId$))),
+        switchMap(([selectedEstimateId, userId]) => this.httpClient
           .post(
-            this.config.drawingsURI + '/conversion/convert/begin',
+            this.drawingsConfig.drawingsURI + '/conversion/convert/begin',
             {
               drawingId,
-              jobId: selectedEstimate.id,
+              jobId: selectedEstimateId,
               userId,
               fileName: filename,
               colorize: true,
@@ -41,12 +45,12 @@ export class DrawingsService {
               pageToConvert: null
             }
           )
-          .pipe(mapTo(selectedEstimate.id))
+          .pipe(mapTo(selectedEstimateId))
         ),
         switchMap(jobId => interval(1000).pipe(
           switchMapTo(this.httpClient
             .post<{ id: string }[]>(
-              this.config.drawingsURI + '/conversion/convert/query/job',
+              this.drawingsConfig.drawingsURI + '/conversion/convert/query/job',
               { includeOnlyPending: true, jobId }
             )
           ),
@@ -58,9 +62,20 @@ export class DrawingsService {
       );
   }
 
+  deleteDrawing(drawingId: string) {
+    return this.httpClient.delete
+      (`${this.drawingsConfig.drawingsURI}/takeoff/drawing/${drawingId}`);
+  }
+
   updateDrawingName(drawingId: string, newName: string) {
     return this.httpClient.patch(
-      `${this.config.drawingsURI}/takeoff/drawing/${drawingId}`,
+      `${this.drawingsConfig.drawingsURI}/takeoff/drawing/${drawingId}`,
       [{ op: 'replace', path: '/name', value: newName }]);
+  }
+
+  updateDrawingScale(drawingId: string, newScale: any) {
+    return this.httpClient.patch(
+      `${this.drawingsConfig.drawingsURI}/takeoff/drawing/${drawingId}`,
+      [{ op: 'replace', path: '/scale', value: newScale }]);
   }
 }

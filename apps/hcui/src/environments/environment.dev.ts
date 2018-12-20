@@ -11,7 +11,7 @@ clientIdQ: '&client_id=',
 //tpaas registerd honeycomb for local
 consumerKey: 'rw0f6OqywRENHawlh49Ho9Ndj8ca',
 productId: '24f2b8c5-e2d9-4dee-812d-70e5afb9394a',
-logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-hcui.trimbleplatform.ninja%3A4200%2Flogin',
+logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-hcui.trimbleplatform.ninja%3A%2Flogin',
 /*********************end tpaas vars***********************/
 
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
@@ -22,6 +22,7 @@ logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   drawingsURI: 'https://dev-portal.mepdevelopment.com',
+  drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp
   // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D',
   defaultLandingPage: 'estimates'

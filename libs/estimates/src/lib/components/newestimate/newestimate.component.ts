@@ -43,7 +43,8 @@ export class NewestimateComponent implements OnInit {
     text: 'Save',
     type: 'default',
     useSubmitBehavior: true,
-    width: '100%'
+    width: '100%',
+    elementAttr: { id: "btnSave" }
   };
 
   ngOnInit() {

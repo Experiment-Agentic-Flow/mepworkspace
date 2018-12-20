@@ -1,13 +1,13 @@
-import { PersistConfigService, TakeoffDataModel } from '@hcworkspace/persist';
+import { PersistConfigService, TakeoffDataModel, EstimatesFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffComponent } from './takeoff.component';
-import { ToolbarComponent } from './components/toolbar/toolbar.component';
-import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
-import { CanvasComponent } from './components/canvas/canvas.component';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
-import { EditObjectComponent } from './components/edit-object/edit-object.component';
+import { ToolbarComponent } from '../../components/toolbar/toolbar.component';
+
+import { CanvasComponent } from '../../components/canvas/canvas.component';
+import { ContextMenuComponent } from '../../components/context-menu/context-menu.component';
+import { EditObjectComponent } from '../../components/edit-object/edit-object.component';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -21,24 +21,26 @@ import {
   MEPCanvasProvider,
   IMEPCanvas,
   MEPCanvas
-} from './interfaces/IMEPCanvas';
-import { SelectedObjectBarComponent } from './components/selected-object-bar/selected-object-bar.component';
-import { AutoCountComponent } from './components/auto-count/auto-count.component';
-import { EditStyleComponent } from './components/edit-object/edit-style/edit-style.component';
-import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit-takeoff.component';
-import { EditTextComponent } from './components/edit-object/edit-text/edit-text.component';
+} from '../../interfaces/IMEPCanvas';
+import { SelectedObjectBarComponent } from '../../components/selected-object-bar/selected-object-bar.component';
+import { AutoCountComponent } from '../../components/auto-count/auto-count.component';
+import { EditStyleComponent } from '../../components/edit-object/edit-style/edit-style.component';
+import { EditTakeoffComponent } from '../../components/edit-object/edit-takeoff/edit-takeoff.component';
+import { EditTextComponent } from '../../components/edit-object/edit-text/edit-text.component';
 import { FormsModule } from '@angular/forms';
-import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
-import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
-import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
+import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
+
+import { FilterTakeoffComponent } from '../../components/filter-takeoff/filter-takeoff.component';
 
 import { HttpClientModule } from '@angular/common/http';
-import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
+import { NotificationPanelComponent } from '../../components/notification-panel/notification-panel.component';
 import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CANVAS_CALLBACK, TakeoffFacade } from '@hcworkspace/persist';
 import { StoreModule } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { of } from 'rxjs';
+import { DrawingScaleComponent, DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingSelectComponent} from '@hcworkspace/drawings';
 
 
 describe('TakeoffComponent', () => {
@@ -49,13 +51,31 @@ describe('TakeoffComponent', () => {
   let mockDrawings;
   let toolsService: ToolsService;
   let takeoffFacadeStub: TakeoffFacade;
+  let drawingFacadeStub: DrawingsFacade;
+  let estimatesFacadeStub: EstimatesFacade;
 
   takeoffFacadeStub = <any> {
     loaded$: of([]),
     allTakeoff$: of([]),
-    loadAll() {},
+    loadAll(id: any) {},
     deleteAllTakeoffByIds(id: any, ids: any) {},
-    saveTakeoff(id: any, model: TakeoffDataModel) {}
+    saveTakeoff(id: any, model: TakeoffDataModel) {},
+    drawingSelected() {},
+
+  }
+
+  drawingFacadeStub = <any> {
+    loaded$: of([]),
+    loadAll() {},
+    allDrawingScales$: of([]),
+    selectedDrawings$: of([]),
+    selectedScale$: of({}),
+    loadAllScales() {},
+    editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
+  }
+
+  estimatesFacadeStub = <any> {
+    selectedEstimates$: of({})
   }
 
   MEPCanvasStub = {
@@ -141,7 +161,7 @@ describe('TakeoffComponent', () => {
       declarations: [
         TakeoffComponent,
         ToolbarComponent,
-        DrawingListComponent,
+        DrawingSelectComponent,
         CanvasComponent,
         ContextMenuComponent,
         EditObjectComponent,
@@ -175,7 +195,9 @@ describe('TakeoffComponent', () => {
       providers: [
         { provide: MEPCanvas, useValue: MEPCanvasStub },
         { provide: PersistConfigService, useValue: {}},
-        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub}
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -248,11 +270,6 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.deleteAllTakeoffByIds).toHaveBeenCalled();
   });
 
-  it('should call drawingSelected if selectDrawingByID is called with a valid id', () => {
-    spyOn(component, 'onDrawingSelected');
-    component.selectDrawingById('mockDrawingId1');
-    expect(component.onDrawingSelected).toHaveBeenCalled();
-  });
 
   describe('onNotifyUser event handler', () => {
     it('should display context menu when openContextMenuCallBack event is received', () => {

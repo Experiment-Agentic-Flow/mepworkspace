@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Drawing } from '../../+state/drawings.reducer';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Observable } from 'rxjs';
+import { Drawing } from '../../models/drawing-model';
 
 @Component({
   selector: 'mep-drawing-select',
@@ -11,6 +11,7 @@ import { Observable } from 'rxjs';
 export class DrawingSelectComponent implements OnInit {
   selectedId$: Observable<string>;
   drawings$: Observable<Drawing[]>;
+  @Input() selectId;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
   constructor(private drawingsFacade: DrawingsFacade) {
@@ -20,6 +21,8 @@ export class DrawingSelectComponent implements OnInit {
 
   ngOnInit() {
     this.drawingsFacade.loadAll();
+    if(!this.selectId)
+      this.selectId = "drawingSelectBox";
   }
 
   onDrawingChanged(event) {

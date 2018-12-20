@@ -1,29 +1,33 @@
 import { Store, StoreModule } from 'node_modules/@ngrx/store';
 import { PersistConfigService, Estimate, ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { NewestimateComponent } from './../newestimate/newestimate.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
 import { StartsWithPipe } from './customstart.pipes'
-import { Router, RouterOutlet } from "@angular/router";
 import { HttpClientModule } from '@angular/common/http';
-import { of } from 'rxjs';
+import { of, empty } from 'rxjs';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Component, Input } from '@angular/core';
 
-class MockRouter { public navigate() { }; }
+@Component({ selector: 'mep-newestimate', template: '' })
+class NewEstimateStubComponent {
+  @Input() estimtateEditValues;
+}
+
 describe('ViewComponent', () => {
   let component: ViewComponent;
   let fixture: ComponentFixture<ViewComponent>;
-  
-  let estimateFacadeStub: EstimatesFacade;
-  let configureMaterialFacadeStub: ConfigureMaterialFacade;
-  beforeEach(async(() => {
-     
-    estimateFacadeStub = <any>{
-      selectedEstimates$: of([]),
-      loaded$: of([]),
-      allEstimates$: of([]),
+
+  beforeEach(async(() => { 
+    const storeStub = { 
+      select() {} 
+    }
+    const estimateFacadeStub = <any>{
+      get selectedEstimates$() { return of([]); },
+      get loaded$() { return of(); },
+      get allEstimates$() { return of([]); },
       loadAll() { },
       createEstimate() { },
       editEstimate() { },
@@ -31,10 +35,12 @@ describe('ViewComponent', () => {
       deleteEstimate() { },
       saveEstimates() { },
     };
+
+    const configureMaterialFacadeStub = <any> {
+      get allConfigure$() { return of([]); },
+      get configureCount$() { return of([]); },
+      get loaded$() { return of(); },
     configureMaterialFacadeStub = <any> {
-      allConfigure$: of([]),
-      configureCount$: of([]),
-      loaded$: of([]),
       loadAll() { },
       createConfigure() {},
       deleteConfigure() {},
@@ -42,14 +48,13 @@ describe('ViewComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, StoreModule.forRoot({}), HttpClientModule
-      ],
-      declarations: [ViewComponent, StartsWithPipe, NewestimateComponent],
-      providers: [Store, { provide: Router, useClass: MockRouter },
-        RouterOutlet, { provide: PersistConfigService, useValue: {} },
+      imports: [DevExtremeModule, FormsModule, StoreModule.forRoot({}), HttpClientModule, RouterTestingModule],
+      declarations: [ViewComponent, StartsWithPipe, NewEstimateStubComponent],
+      providers: [
+        { provide: Store, useFactory: () => storeStub },
+        { provide: PersistConfigService, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }]
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -65,10 +70,17 @@ describe('ViewComponent', () => {
 
   describe('onInit', () => {
     it('should assign estimate observables.', () => {
-      expect(component.estimatesLoaded$).toBeTruthy();
-      expect(component.estimates$).toBeTruthy();
-      expect(estimateFacadeStub.loaded$).toBeTruthy();
-      expect(estimateFacadeStub.allEstimates$).toBeTruthy();
+
+      const estimateFacadeStub = TestBed.get(EstimatesFacade);
+      spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(false));
+      spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
+
+      const testFixture = TestBed.createComponent(ViewComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(subject.estimatesLoaded$).toBeTruthy();
+      expect(subject.estimates$).toBeTruthy();
     });
   });
 
@@ -93,7 +105,6 @@ describe('ViewComponent', () => {
   it('hideButtons should equal null when called', () => {
     component.hideButtons();
     expect(component.showButtonsId).toBeNull();
-
   });
 
   it('it should select an Estimate when called', () => {
@@ -108,15 +119,17 @@ describe('ViewComponent', () => {
       dueDate: null
     };
     const index = 1;
+
+    const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
+    const configureMaterialFacadeStub = TestBed.get(ConfigureMaterialFacade);    
     spyOn(configureMaterialFacadeStub, 'loadAll').and.callThrough();
     component.selectEstimate(index);
+    
     expect(component.estimates$).toBeTruthy();
     component.selectedEstimate = estimate;      
     component.selectedIndex = index;
     fixture.detectChanges();
-    //expect(selectEstimateSpy).toHaveBeenCalled();
-    //expect(configureLoadAllSpy).toHaveBeenCalled();
   });
 
   it('editEstimate should edit an Estimate when called', () => {
@@ -131,8 +144,9 @@ describe('ViewComponent', () => {
       estimatorName: "test",
       dueDate: null
     };
- 
-   spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
+
+    const estimateFacadeStub = TestBed.get(EstimatesFacade);
+    spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
 
     component.editEstimate(estimate);
     //expect(selectEstimateSpy).toHaveBeenCalled();

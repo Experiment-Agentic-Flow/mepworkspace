@@ -7,10 +7,15 @@ import { take, tap } from 'rxjs/operators';
 import { HttpHeaders } from '@angular/common/http';
 
 // tslint:disable-next-line:component-selector
-@Component({selector: 'dx-file-uploader', template: ''})
+@Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
+  @Input() maxFileSize: string;
   @Input() uploadUrl: string;
   @Input() uploadHeaders: { [name: string]: string };
+  @Input() allowedFileExtensions: string[];
+  
+  // tslint:disable-next-line:no-output-on-prefix
+  @Output() onUploadStarted = new EventEmitter<Event>();
   // tslint:disable-next-line:no-output-on-prefix
   @Output() onUploaded = new EventEmitter<Event>();
   // tslint:disable-next-line:no-output-on-prefix
@@ -24,15 +29,15 @@ describe('UploadComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ FileUploadComponent, DevExtremeFileUploaderStubComponent ]
+      declarations: [FileUploadComponent, DevExtremeFileUploaderStubComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FileUploadComponent);
     subject = fixture.componentInstance;
-    
+
     dxUploadStub = fixture.debugElement
       .queryAll(By.directive(DevExtremeFileUploaderStubComponent))
       .map(de => de.injector.get(DevExtremeFileUploaderStubComponent))[0];
@@ -59,36 +64,82 @@ describe('UploadComponent', () => {
     expect(dxUploadStub.uploadUrl).toBe("http://example.com/path");
   });
 
-    describe('uploaded event', () => {
-        
-        it('should emit an uploaded event with object containing response data', () => {
-            const response = '{ "drawingId":"some id" }';
-
-            subject.uploaded.pipe(take(1)).subscribe(
-                v => expect(v).toEqual(jasmine.objectContaining({ response: { drawingId: 'some id' } })),
-                e => fail(e));
-
-            dxUploadStub.onUploaded.emit(<any>{ request: { response } });
-        });
-
-        it('should emit an uploaded event with object containing file name', () => {
-            const file = { name: 'filename.pdf' };
-
-            subject.uploaded.pipe(take(1)).subscribe(
-                v => expect(v.file.name).toEqual('filename.pdf'),
-                e => fail(e));
-
-            dxUploadStub.onUploaded.emit(<any>{ file, request: { response: '{}' } });
-        });
+  it('should set the max upload file limit', () => {
     
-        it('should emit an uploaded error event with object containing response and http status', () => {
-            const response = '{"error"}';
+    expect(dxUploadStub.maxFileSize).toEqual('524288000');
+  });
+
+  it('should restrict file uploads to pdf', () => {
+
+    expect(dxUploadStub.allowedFileExtensions).toEqual(['.pdf']);
+  });
+
+  it('should hide the correct uploaded file from the succesfully uploaded files list after 1 second', (done) => {
+    const uploadStartedEventArgs =  { file: { id: undefined} };
     
-            subject.uploadError.pipe(take(1)).subscribe(
-                v => expect(v).toEqual(jasmine.objectContaining({ response:  "error", httpStatus: 500 })),
-                e => fail(e));
-    
-            dxUploadStub.onUploadError.emit(<any>{ request: { response: "error",  status: 500 } });
-        });
+    // Upload started should set an id on the file object so we can uniquely identify the upload once it finishes.
+    subject.uploadStarted(uploadStartedEventArgs);
+    expect(uploadStartedEventArgs.file.id).toBeTruthy();
+
+    // Create two upload file args, one that is in progress and one that is completed
+    const uploadInProgressFile = { 
+        value: { id: 'file-id-to-keep' },
+        $file: [{ parentNode: { hidden: false } }] 
+    };
+
+    const uploadCompletedFile = { 
+      value: { id: uploadStartedEventArgs.file.id }, 
+      $file: [{ parentNode: { hidden: false } }] 
+    };
+
+    const uploadedEventArgs = { 
+      file: { id:uploadStartedEventArgs.file.id },
+      component: {  
+        _files: [uploadCompletedFile, uploadInProgressFile] 
+      }
+    };
+
+    // Call the upload completed event with the upload file args which contains both completed and in progress files
+    subject.onUploaded(<any>uploadedEventArgs);
+
+    // Check the correct file was identified and marked as hidden after the set duration (1 second) has elapsed
+    setTimeout(() => {
+      expect(uploadCompletedFile.$file[0].parentNode.hidden).toBeTruthy();
+      expect(uploadInProgressFile.$file[0].parentNode.hidden).toBeFalsy();
+      done();
+    }, 1000);
+  });
+
+  describe('uploaded event', () => {
+
+    it('should emit an uploaded event with object containing response data', () => {
+      const response = '{ "drawingId":"some id" }';
+
+      subject.uploaded.pipe(take(1)).subscribe(
+        v => expect(v).toEqual(jasmine.objectContaining({ response: { drawingId: 'some id' } })),
+        e => fail(e));
+
+      dxUploadStub.onUploaded.emit(<any>{ request: { response } });
     });
+
+    it('should emit an uploaded event with object containing file name', () => {
+      const file = { name: 'filename.pdf' };
+
+      subject.uploaded.pipe(take(1)).subscribe(
+        v => expect(v.file.name).toEqual('filename.pdf'),
+        e => fail(e));
+
+      dxUploadStub.onUploaded.emit(<any>{ file, request: { response: '{}' } });
+    });
+
+    it('should emit an uploaded error event with object containing response and http status', () => {
+      const response = '{"error"}';
+
+      subject.uploadError.pipe(take(1)).subscribe(
+        v => expect(v).toEqual(jasmine.objectContaining({ response: "error", httpStatus: 500 })),
+        e => fail(e));
+
+      dxUploadStub.onUploadError.emit(<any>{ request: { response: "error", status: 500 } });
+    });
+  });
 });
