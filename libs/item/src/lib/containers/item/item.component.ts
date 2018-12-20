@@ -32,7 +32,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   fittings: FittingView[];
   configureItems: ConfigureItemView[];
-   
+
   configureMaterialList: ConfigureMaterialView[];
   material: Material[];
   joint: Joint[];
@@ -54,7 +54,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   context: string;
   addToCatalog: boolean;
   removeFromCatalog: boolean;
- 
+
 
   constructor(private toastService: ToastService,
     private itemService: ItemService,
@@ -93,7 +93,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
 
   loadConfigureItems() {
-    this.restSystemService.getConfigureItems(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.restSystemService.getConfigureItems('').pipe(takeWhile(() => this.alive)).subscribe(data => {
 
       this.configureItems = data;
       this.selectedConfigureItem = data.find(rec => rec.systemMaterialId === this.selectedConfigureMaterial.id &&
@@ -153,7 +153,9 @@ export class ItemComponent implements OnInit, OnDestroy {
         data => {
           this.selectedConfigureItem.id = data.id;
           this.configureItems.push(data);
-          this.onSystemSelected(systemCategory.configurematerialview.id);
+          if (systemCategory.configurematerialview.id) {
+            this.onSystemSelected(systemCategory.configurematerialview.id);
+          }
           this.toastService.success("Material Category(s) Created");
         },
         (error) => {
@@ -174,27 +176,6 @@ export class ItemComponent implements OnInit, OnDestroy {
       }
     });
 
-  }
-
-  onCancelChanged(systemMaterialId: string) {
-
-    //revert systemmaterials  
-    this.restSystemService.getConfigureMaterials(null).subscribe(data => {
-      const viewData = data.find(rec => rec.id === systemMaterialId);
-      this.selectedConfigureMaterial.materialJointList = viewData.materialJointList;
-    });
-
-    //revert fittingView
-    this.restSystemService.getConfigureItems(null).subscribe(data => {
-      const viewData = data.find(rec => rec.systemMaterialId === systemMaterialId);
-      // if(viewData){ 
-      this.selectedConfigureItem.fittingView = viewData.fittingView;
-      this.currentFittingView = this.selectedConfigureItem.fittingView;
-      // }
-
-    });
-
-    //todo: revert customer catalog items
   }
 
   onScheduleSelected(scheduleId: string) {
@@ -330,10 +311,12 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   onSystemSelected(systemId: string) {
-    this.selectedConfigureMaterial = this.configureMaterialList.find(y => y.id === systemId);
+     this.selectedConfigureMaterial = this.configureMaterialList.find(y => y.id === systemId);
+     this.selectedConfigureMaterial.materialJointList = this.selectedConfigureMaterial.materialJointList.filter(x=>x.id !== null);
     const target = this.configureItems.find(x => x.systemMaterialId === systemId);
-    if (target !== undefined) {
-      this.currentFittingView = target.fittingView;
+    if (target !== undefined) {   
+      this.currentFittingView = target.fittingView.filter(x=>x.id !== null);
+      target.fittingView = this.currentFittingView;
       this.selectedConfigureItem = target;
     }
     else {
@@ -349,6 +332,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
       this.selectedConfigureItem = dummyConfigureItem;
       this.configureItems.push(this.selectedConfigureItem);
+      this.currentFittingView = dummyConfigureItem.fittingView;
     }
     this.selectedTabIndex = 0;
   }

@@ -63,8 +63,6 @@ export class SeedsystemsComponent implements OnInit {
     }
 }
 
-
-
   onFormSubmit() {
     const sysCat: SystemCategory = { configurematerialview: null, configureitemview: null };
     sysCat.configurematerialview = this.newSystemMaterial;
