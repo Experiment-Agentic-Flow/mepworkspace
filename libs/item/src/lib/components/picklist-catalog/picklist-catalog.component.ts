@@ -1,4 +1,4 @@
-import { FittingView, Part, Fitting, FittingCatalog } from '@hcworkspace/persist';
+import { FittingView, Part, Fitting, FittingCatalog, BinPart } from '@hcworkspace/persist';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
@@ -9,7 +9,8 @@ import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 export class PicklistCatalogComponent implements OnInit {
   @Input() fittings: FittingView[];
   @Output() tabSelected: EventEmitter<number> = new EventEmitter();
-  @Output() fittingSelectedCustomer: EventEmitter<FittingCatalog> = new EventEmitter();
+  @Output() fittingSelectedCustomer: EventEmitter<BinPart> = new EventEmitter();
+  @Output() deleteSelectedFitting: EventEmitter<BinPart> = new EventEmitter();
 
   showButtonsId = null;
   constructor() {  }
@@ -25,33 +26,34 @@ export class PicklistCatalogComponent implements OnInit {
     this.showButtonsId = id;
   }
 
-  deleteItem(data) {
+  deleteItem(data: BinPart) {
 
-    const fittingCatalog: FittingCatalog  = { fittingEntryId: data.fittingMetaData.fittingEntryId,
-      fittingIDNumber: data.fittingMetaData.fittingIDNumber,
-      longDescription:  data.fittingMetaData.longDescription,
-      imageBase64: data.fittingMetaData.imageBase64,
-      addToCatalog: false,
-      removeFromCatalog:  true };
+    // const fittingCatalog: FittingCatalog  = { fittingEntryId: data.fittingMetaData.fittingEntryId,
+    //   fittingIDNumber: data.fittingMetaData.fittingIDNumber,
+    //   longDescription:  data.fittingMetaData.longDescription,
+    //   imageBase64: data.fittingMetaData.imageBase64,
+    //   addToCatalog: false,
+    //   removeFromCatalog:  true };
 
-      this.fittingSelectedCustomer.emit(fittingCatalog);
+      this.deleteSelectedFitting.emit(data);
+      // this.fittingSelectedCustomer.emit(fittingCatalog);
   }
 
   hideButtons(){
     this.showButtonsId = null;
   }
 
-  itemSelected(data) {
+  itemSelected(data: BinPart) {
 
-    const fittingCatalog: FittingCatalog  = { 
-      fittingEntryId: data.fittingMetaData.fittingEntryId,
-      fittingIDNumber: data.fittingMetaData.fittingIDNumber,
-      longDescription:  data.fittingMetaData.longDescription,
-      imageBase64: data.fittingMetaData.imageBase64,
-      addToCatalog: false,
-      removeFromCatalog:  false};
+    // const fittingCatalog: FittingCatalog  = { 
+    //   fittingEntryId: data.fittingMetaData.fittingEntryId,
+    //   fittingIDNumber: data.fittingMetaData.fittingIDNumber,
+    //   longDescription:  data.fittingMetaData.longDescription,
+    //   imageBase64: data.fittingMetaData.imageBase64,
+    //   addToCatalog: false,
+    //   removeFromCatalog:  false};
 
-      this.fittingSelectedCustomer.emit(fittingCatalog);
+      this.fittingSelectedCustomer.emit(data);
     
   }
 }
