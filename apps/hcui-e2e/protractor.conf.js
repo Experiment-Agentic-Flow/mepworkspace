@@ -9,10 +9,12 @@ exports.config = {
   specs: [
       './src/**/*.e2e-spec.ts'
       //'./src/**/navigation-center.e2e-spec.ts',
-      //'./src/**/delete-multiple-drawings-tests.e2e-spec.ts'
+      //'./src/**/delete-drawings-tests.e2e-spec.ts',
+      //'./src/**/delete-multiple-drawings-tests.e2e-spec.ts',
+      //'./src/**/upload-single-file-tests.e2e-spec.ts',
+      //'./src/**/edit-drawing-tests.e2e-spec.ts',
       //'./src/**/upload-single-file-tests.e2e-spec.ts'
       //'./src/**/preview-multi-page-file-tests.e2e-spec.ts'
-      //'./src/**/edit-drawing-tests.e2e-spec.ts',
   ],
   capabilities: {
     'browserName': 'chrome',

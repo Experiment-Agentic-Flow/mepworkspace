@@ -41,8 +41,7 @@ describe('Delete drawing tests', ()=>{
 
     it('ensure that changes are saved in estimate after drawing is deleted', ()=> {
         navigateToEstimatesPage();
-        estimatesPage.enterEstimateNameInSearchBox('Delete Drawings');
-        estimatesPage.clickOnSerachedEstimate('Delete Drawings');
+        estimatesPage.clickOnEstimate('Delete Drawings');
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     }) 
 

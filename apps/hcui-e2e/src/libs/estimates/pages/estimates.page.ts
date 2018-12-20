@@ -3,9 +3,10 @@ import { CreateEstimatePage } from '../pages/create-estimate.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 
 export class EstimatesPage {
-    createYourFirstEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Create your first estimate'));
-    createEstimateButton = browser.element(by.css('[data-test="estimate-create-button"]'));
-    searchBox = browser.element(by.css('[data-test="estimate-filter-box"]')).element(by.className('dx-texteditor-input'));
+    createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
+    createEstimateButton = browser.element(by.id('estimate-create-button'));
+    //searchBox = browser.element(by.xpath('//input[@class="dx-texteditor-input"][@role="textbox"]'));
+    searchBox = browser.element(by.id('estimate-filter-box')).element(by.className('dx-texteditor-input'));
     deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete-button"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
@@ -17,7 +18,7 @@ export class EstimatesPage {
         browserWaitUntilVisibilityOf(browser.element(by.cssContainingText("h5", '' + estimateName)), 250000);
     }
 
-    clickOnSerachedEstimate(estimateName): any {
+    clickOnEstimate(estimateName): any {
         browser.element(by.cssContainingText("h5", '' + estimateName)).click();
         browserWaitUntilUrlIs(browser.params.url + '/drawings', 1000);
     }

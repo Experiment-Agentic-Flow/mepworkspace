@@ -13,7 +13,7 @@ export function createNewEstimate(estimateName) {
             navigateToEstimatesPage();
         }
     })
-
+    
     estimatesPage.createEstimateButton.isDisplayed().then(() => {
         estimatesPage.clickCreateEstimateButton();
     }, () => {
@@ -28,7 +28,7 @@ export function deleteEstimates(estimateName): any {
 
     const estimatesPage = new EstimatesPage();
     // Removed filtering via search box as the delete functionality is broken when estimates are filtered.
-    // Also as we are seraching for all estimates using the name the search filter is not required.
+    // Also as we are seraching for all estimates using the name the search filter is not necessary.
     // estimatesPage.enterEstimateNameInSearchBox(estimateName);
 
     const matchingEstimates = browser.element.all(by.cssContainingText("h5", '' + estimateName));
