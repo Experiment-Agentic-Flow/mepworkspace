@@ -34,9 +34,9 @@
                         <dx-text-box #tbSystemName id="tbSystemName" [(value)]="newSystemMaterial.systemName">
                             <dx-validator>
                                 <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
-                                <!-- <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
+                                <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
                                     message="This System is in use.  Enter a unique System.">
-                                </dxi-validation-rule> -->
+                                </dxi-validation-rule>
                             </dx-validator>
                         </dx-text-box>
                     </div>
