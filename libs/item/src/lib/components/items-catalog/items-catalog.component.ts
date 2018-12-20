@@ -32,12 +32,14 @@ export class ItemsCatalogComponent implements OnInit {
 
   addItem(data) {
 
-    const fittingCatalog: FittingCatalog  = { fittingEntryId: data.fittingEntryId,
+    const fittingCatalog: FittingCatalog  = { 
+      fittingEntryId: data.fittingEntryId,
       fittingIDNumber: data.fittingIDNumber,
       longDescription:  data.longDescription,
       imageBase64: data.imageBase64,
       addToCatalog: true,
-      removeFromCatalog:  false};
+      removeFromCatalog:  false
+    };
     
     this.fittingSelected.emit(fittingCatalog);
   }

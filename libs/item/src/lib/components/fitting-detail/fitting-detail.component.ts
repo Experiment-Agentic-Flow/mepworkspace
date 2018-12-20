@@ -11,11 +11,11 @@ import { takeWhile } from 'rxjs/operators';
 })
 export class FittingDetailComponent implements OnInit, OnDestroy {
   @Input() fittingDetail: Observable<FittingDetail>;
-  @Input() picklistDetail: Observable<FittingDetailCustomer>;
+  @Input() detailsPickList: FittingDetail;
  
 
   details: FittingDetail;
-  detailsPickList: FittingDetail;
+  // detailsPickList: FittingDetail;
   alive: boolean;
 
   constructor() {
@@ -27,9 +27,11 @@ export class FittingDetailComponent implements OnInit, OnDestroy {
       this.details = data;
     });
 
-    this.picklistDetail.pipe( takeWhile(() => this.alive)).subscribe( data => {
-      this.detailsPickList = data;
-    });
+    // this.detailsPickList = this.picklistDetail;
+
+    // this.picklistDetail.pipe( takeWhile(() => this.alive)).subscribe( data => {
+    //   this.detailsPickList = data;
+    // });
    }
 
 
