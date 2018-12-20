@@ -118,7 +118,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
 
   loadConfigureItemsTenant() {
-    this.restSystemService.getConfigureItems(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.restSystemService.getConfigureItems('').pipe(takeWhile(() => this.alive)).subscribe(data => {
       const tenantItemData = data.filter(x => x.context === EnvironmentEnum.tenant);
       this.configureMaterialItemTenant = tenantItemData;
     });
