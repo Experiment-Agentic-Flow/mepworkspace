@@ -122,7 +122,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
   }
 
   loadConfigureMaterialsSeedAndTenant() {
-    this.restSystemService.getConfigureMaterials(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.restSystemService.getConfigureMaterials('').pipe(takeWhile(() => this.alive)).subscribe(data => {
       const seedData = data.filter(x => x.context === EnvironmentEnum.seed);
       this.configureMaterialListSeed = seedData;
 
@@ -132,7 +132,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
   }
 
   loadConfigureItemsSeed() {
-    this.restSystemService.getConfigureItems(null).pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.restSystemService.getConfigureItems('').pipe(takeWhile(() => this.alive)).subscribe(data => {
       const seedItemData = data.filter(x => x.context === EnvironmentEnum.seed);
       this.configureItemListSeed = seedItemData;
     });
