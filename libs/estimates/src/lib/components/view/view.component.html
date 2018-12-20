@@ -1,16 +1,16 @@
 <div class="row my-4">
   <div class="col-sm-4">
-    <dx-text-box data-test="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" [showClearButton]="true"></dx-text-box>
+    <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" [showClearButton]="true"></dx-text-box>
   </div>
   <div class="col-sm-8 text-right">
-    <dx-button data-test="estimate-create-button" text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
+    <dx-button id="estimate-create-button" text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
   </div>
 </div>
 <div class="row card-group">
   <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query; let i=index">
 
     <div class="card my-2" id="estimate{{estimate.id}}">
-      <div class="card-body p-0" (mouseenter) ="showButtons(estimate.id) "  (mouseleave) ="hideButtons()">
+      <div class="card-body p-0" (mouseenter)="showButtons(estimate.id)" (mouseleave)="hideButtons()">
 
         <div (click)="selectEstimate(i)" style="cursor: pointer;">
 

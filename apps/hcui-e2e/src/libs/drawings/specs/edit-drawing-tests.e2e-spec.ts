@@ -7,15 +7,15 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 describe('Edit drawing tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-
+    const estimateName = 'Edit Drawings' + '-' + Date.now().toString();
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate('Edit Drawings');
+        createNewEstimate(estimateName);
         drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
     })
 
     afterAll(() => {
-        deleteEstimates('Edit Drawings');
+        deleteEstimates(estimateName);
     });
 
     it('ensure that only one row can be edited at a time', () => {
@@ -79,8 +79,8 @@ describe('Edit drawing tests', () => {
 
     it('ensure that changes are saved in estimate after drawing is edited', () => {
         navigateToEstimatesPage();
-        estimatesPage.enterEstimateNameInSearchBox('Edit Drawings');
-        estimatesPage.clickOnSerachedEstimate('Edit Drawings');
+        // estimatesPage.enterEstimateNameInSearchBox('Edit Drawings');
+        estimatesPage.clickOnEstimate(estimateName);
         expect(drawingsPage.getDrawingNameText(0)).toEqual("Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.");
     })
 })

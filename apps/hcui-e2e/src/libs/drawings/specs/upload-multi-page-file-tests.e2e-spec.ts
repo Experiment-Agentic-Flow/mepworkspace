@@ -6,15 +6,16 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 
 describe('Upload multi page file tests', () => {
     const drawingsPage = new DrawingsPage();
+    const estimateName = 'Upload Multi Page File';
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate('Upload Multi Page File');
+        createNewEstimate(estimateName);
         drawingsPage.uploadFilesOneByOne('4PagePDF.pdf');
     })
 
     afterAll(() => {
-        deleteEstimates('Upload Multi Page File');
+        deleteEstimates(estimateName);
     });
 
     it('ensure that correct number of rows are displayed in the list', () => {

@@ -4,15 +4,16 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 
 describe('Upload multiple files tests', ()=>{
     const drawingsPage = new DrawingsPage();
+    const estimateName = 'Upload Multiple Files';
 
     beforeAll(()=>{        
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate('Upload Multiple Files');
+        createNewEstimate(estimateName);
         drawingsPage.uploadMultipleFiles(2,"E3.03 Level 3 Lighting Plan.pdf", "E3.04 Level 4 Lighting Plan.pdf");
     })
 
     afterAll(() => {
-        deleteEstimates('Upload Multiple Files');
+        deleteEstimates(estimateName);
     });
 
     it('ensure that correct number of rows are displayed', ()=> {

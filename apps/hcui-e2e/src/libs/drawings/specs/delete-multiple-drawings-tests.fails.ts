@@ -8,15 +8,15 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 describe('Delete multiple drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-
+    const estimateName = 'Delete Multiple Drawings'
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate('Delete Multiple Drawings');
+        createNewEstimate(estimateName);
         drawingsPage.uploadMultipleFiles(3, "E3.04 Level 4 Lighting Plan.pdf", "E4.05 Roof Level Power Plan.pdf","4PagePDF.pdf");
     })
 
     afterAll(() => {
-        deleteEstimates('Delete Multiple Drawings');
+        deleteEstimates(estimateName);
     });
 
     it('ensure that multiple drawings can be deleted one by one', () => {
@@ -26,8 +26,8 @@ describe('Delete multiple drawings tests', () => {
 
     it('ensure that changes are saved in estimate after multiple drawings are deleted one by one', () => {
         navigateToEstimatesPage();
-        estimatesPage.enterEstimateNameInSearchBox('Delete Multiple Drawings');
-        estimatesPage.clickOnSerachedEstimate('Delete Multiple Drawings');
+        
+        estimatesPage.clickOnEstimate(estimateName);
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     })
 })

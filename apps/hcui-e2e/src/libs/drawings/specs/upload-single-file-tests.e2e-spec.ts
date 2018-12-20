@@ -6,15 +6,16 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 
 describe('Upload single file tests', ()=>{
     const drawingsPage = new DrawingsPage(); 
+    const estimateName = 'Upload Single File';
 
     beforeAll(()=>{              
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate('Upload Single File');
+        createNewEstimate(estimateName);
         drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf'); 
     })
 
     afterAll(() => {
-        deleteEstimates('Upload Single File');
+        deleteEstimates(estimateName);
     });
 
     it('ensure that correct number of rows are displayed', ()=> {
