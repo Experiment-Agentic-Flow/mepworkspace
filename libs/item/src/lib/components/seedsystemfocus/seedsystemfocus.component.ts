@@ -63,9 +63,6 @@ export class SeedsystemfocusComponent implements OnInit {
 
   onCancel(e) {
     e.event.stopPropagation();
-    this.selectedConfigureItem.fittingView = this.selectedConfigureItem.fittingView.filter(function (obj) {
-      return obj.id !== null;
-    });
     this.cancelUpdate.emit(this.selectedSystemMaterial.id);
   }
 
