@@ -1,10 +1,10 @@
-import { DrawingsLoaded, EditDrawingName, EditDrawingNameError } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
   drawingsReducer,
-  Drawing
 } from './drawings.reducer';
+import { Drawing } from '../models/drawing-model';
 
 describe('Drawings Reducer', () => {
   let createDrawings;
@@ -17,18 +17,50 @@ describe('Drawings Reducer', () => {
   });
 
   describe('valid Drawings actions ', () => {
-    it('should return set the list of known Drawings', () => {
+    it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', ()=> {
+      const state = { convertingList: [] }
+      const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id'));
+      
+      expect(result.convertingList).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: true }
+      ]));
+    });
+
+    it('DrawingConvertSuccess - should remove the drawing from the conversion list', ()=> {
+      const state = { convertingList: [
+        <Drawing>{ id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: false }
+      ]};
+      
+      const result = drawingsReducer(<any>state, new ConvertDrawingSuccess('drawing-id'));
+      expect(result.convertingList).toEqual([]);
+    });
+
+    it('LoadDrawings - should replace the list of known drawings', () => {
       const drawings = [
-        createDrawings('DRAWING-AAA'),
-        createDrawings('DRAWING-zzz')
+        createDrawings('drawing-1'),
+        createDrawings('drawing-2')
       ];
       const action = new DrawingsLoaded(drawings);
       const result: DrawingsState = drawingsReducer(initialState, action);
-      const selId: string = result.list[1].id;
+      const selId: string = result.drawingsList[1].id;
 
       expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
-      expect(selId).toBe('DRAWING-zzz');
+      expect(result.drawingsList.length).toBe(2);
+      expect(selId).toBe('drawing-2');
+    });
+
+    it('DeleteDrawing - should delete the drawing from state', () => {
+
+      const drawings = [
+        createDrawings('drawing-1'),
+        createDrawings('drawing-2'),
+        createDrawings('drawing-3')
+      ];
+
+      const state: DrawingsState = <DrawingsState>{ drawingsList: drawings };
+      const action = new DeleteDrawing('drawing-2');
+      const result: DrawingsState = drawingsReducer(state, action);
+      expect(result.drawingsList.filter(d => d.id === 'drawing-2')).toEqual([]);
     });
 
     it('EditDrawingName - should set correct drawing name', () => {
@@ -38,10 +70,10 @@ describe('Drawings Reducer', () => {
         { id: 'drawing-3', name: 'drawing three' }
       ];
 
-      const result = drawingsReducer(<DrawingsState>{ list: drawings }, new EditDrawingName('drawing-2', 'new name', 'drawing two'));
+      const result = drawingsReducer(<DrawingsState>{ drawingsList: drawings }, new EditDrawingName('drawing-2', 'new name', 'drawing two'));
 
-      expect(result.list.length).toBe(3);
-      expect(result.list).toEqual(jasmine.arrayContaining(<Drawing[]>[
+      expect(result.drawingsList.length).toBe(3);
+      expect(result.drawingsList).toEqual(jasmine.arrayContaining(<Drawing[]>[
         { id: 'drawing-1', name: 'drawing one' },
         { id: 'drawing-2', name: 'new name' },
         { id: 'drawing-3', name: 'drawing three' }
@@ -55,9 +87,9 @@ describe('Drawings Reducer', () => {
         { id: 'drawing-3', name: 'drawing three' }
       ];
 
-      const result = drawingsReducer(<DrawingsState>{ list: drawings }, new EditDrawingNameError('drawing-2', 'drawing two'));
+      const result = drawingsReducer(<DrawingsState>{ drawingsList: drawings }, new EditDrawingNameError('drawing-2', 'drawing two'));
 
-      expect(result.list).toEqual(jasmine.arrayContaining(<Drawing[]>[
+      expect(result.drawingsList).toEqual(jasmine.arrayContaining(<Drawing[]>[
         { id: 'drawing-1', name: 'drawing one' },
         { id: 'drawing-2', name: 'drawing two' },
         { id: 'drawing-3', name: 'drawing three' }

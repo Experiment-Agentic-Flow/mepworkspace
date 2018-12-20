@@ -1,5 +1,6 @@
 @import '../../../../../../apps/hcui/src/styles/colors.scss';
 
+
 ::ng-deep .dx-list-item {
     display: flex;
 
@@ -18,6 +19,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    margin: 5px 0 5px 0;
 }
 
 @mixin trimble-button($color, $hover, $active) {
@@ -53,8 +55,7 @@
             width: 100%;
         }
 
-        span {
-            display: inline-block;
+        div {
             margin-top: 3px;
             margin-left: 2px;
         }
@@ -63,4 +64,8 @@
 
 .previewImage {
     cursor: pointer;
+}
+
+.loadingImage {
+    opacity: 1.0 !important;
 }

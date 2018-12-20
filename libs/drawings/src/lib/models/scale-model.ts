@@ -1,0 +1,20 @@
+import { UnitOfMeasure } from "./uom-model";
+
+export interface Scale {
+  id:string,
+  name:string,
+  screenLength:string,
+  screenUoM: UnitOfMeasure,
+  drawingLength:string,
+  drawingUoM:UnitOfMeasure,
+  order: number,
+  scaleType:SCALE_TYPE
+}
+
+export enum SCALE_TYPE {
+  Architectural = 0,
+  Engineering = 1,
+  Metric = 2,
+  Calibrated = 3,
+  NoScale = 4
+}

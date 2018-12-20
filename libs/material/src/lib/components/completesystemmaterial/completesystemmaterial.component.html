@@ -2,17 +2,15 @@
     <div class="dx-field">
         <label class="dx-field-item-label dx-field-item-label-location-top" for="name">
             <span class="dx-field-item-label-content">
-                <span class="dx-field-item-label-text">Material</span>
+                <span id="lblMaterial" class="dx-field-item-label-text">Material</span>
             </span>
         </label>
         <div id="name">
-            <dx-select-box id=materialList [items]="materialsList" [value]=selectedMaterial displayExpr='materialName'
-                valueExpr='materialId' (selectedItemChange)="onMaterialChanged($event)" [disabled]=used>
-
-
-                <div *dxTemplate="let data of 'item' ">
+            <dx-select-box id=materialList [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'
+                (selectedItemChange)="onMaterialChanged($event)" [disabled]=used>
+                <div *dxTemplate="let data of 'item'">
                     <img [src]="sanitizer.bypassSecurityTrustUrl(data.base64ImageMaterial)">
-                    <div style="display:inline-block">{{data.materialName}}</div>
+                    <div  id={{data.materialName}} style="display:inline-block">{{data.materialName}}</div>
                 </div>
                 <dx-validator>
                     <dxi-validation-rule type="required" message="Material is required"></dxi-validation-rule>
@@ -27,7 +25,7 @@
     <div class="dx-field">
         <label class="dx-field-item-label dx-field-item-label-location-top" for="name1">
             <span class="dx-field-item-label-content">
-                <span class="dx-field-item-label-text">Joining Method</span>
+                <span id="lblJoining" class="dx-field-item-label-text">Joining Method</span>
             </span>
         </label>
         <div id="name1">
@@ -47,7 +45,7 @@
                 <span class="dx-field-item-label-text">&nbsp;</span>
             </span>
         </label>
-        <dx-button id="btnRemoveSystem" icon="assets/images/delete_icon.png" (onClick)="removeSystemMaterial()"
-            [disabled]="used"></dx-button>
+        <dx-button id="btnRemoveSystem" icon="assets/images/delete_icon.png" 
+        (onClick)="removeSystemMaterial()" [disabled]="used"></dx-button>
     </div>
 </td>

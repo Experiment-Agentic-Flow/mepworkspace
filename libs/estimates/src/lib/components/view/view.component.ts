@@ -7,16 +7,11 @@ import { confirm } from 'devextreme/ui/dialog';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
  
- 
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
-
-
-
-
 export class ViewComponent implements OnInit, OnDestroy {
   
   showButtonsId = null;
@@ -57,10 +52,10 @@ export class ViewComponent implements OnInit, OnDestroy {
   
   selectEstimate(index) {
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
-    this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(loaded => {
-      if (loaded) {
+    this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(estimates => {
+      if (estimates && estimates.length > 0) {
 
-        this.selectedEstimate = loaded[index];      
+        this.selectedEstimate = estimates[index];      
         this.selectedIndex = index;
         this.estimateService.selectEstimate(this.selectedEstimate.id);
         //TODO: consider dispatching this action from an EstimateSelected Effect
@@ -81,7 +76,6 @@ export class ViewComponent implements OnInit, OnDestroy {
 
     const result = confirm('Are you sure you want to delete the estimate' + estimate.name + '?  This cannot be undone', 'Delete Estimate');
     result.then((dialogResult: any) => {
-      // alert(dialogResult ? 'Confirmed' : 'Canceled');
       if (dialogResult) {
         this.estimateService.deleteEstimate(index, estimate.id);
       }

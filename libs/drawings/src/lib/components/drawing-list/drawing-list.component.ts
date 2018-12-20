@@ -1,39 +1,104 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { Drawing } from '../../+state/drawings.reducer';
+import { Component, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
-import { NameEditedEvent } from '../drawing-list-item/drawing-list-item.component';
+import { confirm } from 'devextreme/ui/dialog';
+import { DrawingsFacade } from '../../+state/drawings.facade';
+import { Drawing } from '../../models/drawing-model';
 
 @Component({
   selector: 'mep-drawings-list',
   templateUrl: './drawing-list.component.html',
-  styleUrls: ['./drawing-list.component.scss']
+  styleUrls: ['./drawing-list.component.scss'],
 })
 export class DrawingListComponent {
-  drawingListModels: DrawingListModel[];
-  currentDrawing: DrawingListModel;
+  drawingsDataSource: DataSource;
+  currentlyPreviewingDrawing: DrawingListModel;
+  private currentlyEditingDrawing: DrawingListModel;
+  private originalDrawingName: string;
   hasImageLoaded = false;
-  console = console;
 
-  @Output()
-  nameEdited = new EventEmitter<NameEditedEvent>();
+  constructor(private drawingsFacade: DrawingsFacade) {
+  
+  }
 
-  @Input() 
+  @Input()
   set drawings(drawings: Drawing[]) {
-    this.drawingListModels = drawings.map((drawing,index) => new DrawingListModel(drawing, index));
+    
+    const drawingModels = drawings ? drawings.map((drawing, index) => new DrawingListModel(drawing, index)) : [];
+    
+    this.drawingsDataSource = new DataSource({
+      store: new ArrayStore({
+        data: drawingModels,
+      }),
+      sort: [
+        { getter: "isConverting", desc: false },
+        { getter: "uploadedDate", desc: true },
+        { getter: "name", desc: true },
+      ]
+    });
   }
 
-  onPreviewDrawing(drawingModel: DrawingListModel)
+  public previewDrawing(drawingModel: DrawingListModel)
   {
-    this.currentDrawing = drawingModel;
+    this.currentlyPreviewingDrawing = drawingModel;
   }
 
-  imagePopupHidden(){
+  public imagePopupHidden()
+  {
     this.hasImageLoaded = false;
-    this.currentDrawing = null;
+    this.currentlyPreviewingDrawing = null;
   }
 
-  imageLoad() {
+  public imageLoad() {
     this.hasImageLoaded = true;
+  }
+
+  deleteDrawing(drawingId: string) {
+    const result = confirm('Are you sure want to delete the drawing?', 'Delete Drawing');
+    result.then((dialogResult) => {
+      if (dialogResult) {
+        this.drawingsFacade.deleteDrawing(drawingId);
+      }
+    })
+  }
+
+  isEditing(drawing: DrawingListModel) {
+    return drawing === this.currentlyEditingDrawing;
+  }
+
+  beginEdit(drawing: DrawingListModel) {
+    if(!!this.currentlyEditingDrawing) { 
+      this.cancelEdit(this.currentlyEditingDrawing);
+    }
+
+    this.currentlyEditingDrawing = drawing;
+    this.originalDrawingName = drawing.name;
+  }
+
+  cancelEdit(drawing: DrawingListModel) {
+    this.currentlyEditingDrawing = null;
+    drawing.name = this.originalDrawingName;
+  }
+
+  acceptEdit(drawing: DrawingListModel) {
+    this.currentlyEditingDrawing = null;
+
+    if(this.originalDrawingName.trim() !== drawing.name.trim()) {
+      this.drawingsFacade.editDrawingName(drawing.id, drawing.name, this.originalDrawingName);
+    }
+  }
+
+  @HostListener('document:keyup', ['$event.key'])
+  handleKeyup(key: string) {
+    switch(key) {
+      case 'Enter': 
+        this.acceptEdit(this.currentlyEditingDrawing);
+        return;
+      case 'Escape':
+        this.cancelEdit(this.currentlyEditingDrawing);
+        return;
+    }
   }
 }
 

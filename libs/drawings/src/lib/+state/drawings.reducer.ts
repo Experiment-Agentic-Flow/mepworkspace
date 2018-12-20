@@ -1,46 +1,61 @@
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
-
-/**
- * Interface for the 'Drawings' data used in
- *  - DrawingsState, and
- *  - drawingsReducer
- *
- *  Note: replace if already defined in another module
- */
-
-/* tslint:disable:no-empty-interface */
-export interface Drawing {
-  id: string;
-  name: string;
-  drawingStatus: string;
-  drawingType: string;
-  uploaded: string;
-  scale: { name: string };
-  revisions: any[];
-  jobId: string;
-}
+import { Scale } from '../models/scale-model';
+import { Drawing } from '../models/drawing-model';
+import { UnitOfMeasure } from '../models/uom-model';
 
 export interface DrawingsState {
-  list: Drawing[]; // list of Drawings; analogous to a sql normalized table
+  convertingList: Drawing[];
+  drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
+  scales: Scale[];
+  uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
+  selectedDrawingScaleId?: string; // selected drawing scale
+  selectedUoMId?: string;
   loaded: boolean; // has the Drawings list been loaded
+  scalesLoaded: boolean;
+  uomsLoaded: boolean;
   error?: any; // last none error (if any)
 }
 
 export const initialState: DrawingsState = {
-  list: [],
-  loaded: false
+  convertingList: [],
+  drawingsList: [],
+  loaded: false,
+  scales: [],
+  uoms: [],
+  scalesLoaded: false,
+  uomsLoaded: false
 };
 
-export function drawingsReducer(
-  state: DrawingsState = initialState,
-  action: DrawingsAction
-): DrawingsState {
+export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
+    
+    case DrawingsActionTypes.ConvertDrawing: {
+      const updated = [...state.convertingList, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
+      state = {
+        ...state,
+        convertingList: updated
+      };
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawingSuccess: {
+      state = {
+        ...state,
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
+      };
+      break;
+    }
+    case DrawingsActionTypes.ConvertDrawingError: {
+      state = {
+        ...state,
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
+      };
+      break;
+    }
     case DrawingsActionTypes.DrawingsLoaded: {
       state = {
         ...state,
-        list: action.payload,
+        drawingsList: action.payload,
         loaded: true
       };
       break;
@@ -59,18 +74,65 @@ export function drawingsReducer(
       };
       break;
     }
+      
+    case DrawingsActionTypes.DeleteDrawing: {
+
+      state = {
+        ...state,
+        drawingsList: state.drawingsList.filter(d => d.id !== action.drawingId)
+      };
+      break;
+    }
+      
     case DrawingsActionTypes.EditDrawingName: {
       state = {
         ...state,
-        list: setDrawingName(state.list, action.drawingId, action.newName)
+        drawingsList: setDrawingName(state.drawingsList, action.drawingId, action.newName)
       }
       break;
     }
     case DrawingsActionTypes.EditDrawingNameError: {
       state = {
         ...state,
-        list: setDrawingName(state.list, action.drawingId, action.oldName)
+        drawingsList: setDrawingName(state.drawingsList, action.drawingId, action.oldName)
       }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingScale: {
+      state = {
+        ...state,
+        drawingsList: setDrawingScale(state.drawingsList, action.drawingId, action.newScale)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingScaleError: {
+      state = {
+        ...state,
+        drawingsList: setDrawingScale(state.drawingsList, action.drawingId, action.oldScale)
+      }
+      break;
+    }
+    case DrawingsActionTypes.DrawingScalesLoaded: {
+      state = {
+        ...state,
+        scales: action.payload,
+        scalesLoaded: true
+      };
+      break;
+    }
+    case DrawingsActionTypes.SelectDrawingScale: {
+      state = {
+        ...state,
+        selectedDrawingScaleId: action.scaleId
+      };
+      break;
+    }
+    case DrawingsActionTypes.UnitsOfMeasurementLoaded: {
+      state = {
+        ...state,
+        uoms: action.payload,
+        scalesLoaded: true
+      };
       break;
     }
   }
@@ -80,6 +142,15 @@ export function drawingsReducer(
 function setDrawingName(drawings: Drawing[], drawingId: string, name: string)  {
   const i = drawings.findIndex(d => d.id === drawingId);
   const newDrawing = { ...drawings[i], name: name };
+
+  drawings[i] = newDrawing;
+
+  return [ ...drawings ];
+}
+
+function setDrawingScale(drawings: Drawing[], drawingId: string, scale: any)  {
+  const i = drawings.findIndex(d => d.id === drawingId);
+  const newDrawing = { ...drawings[i], scale: scale };
 
   drawings[i] = newDrawing;
 

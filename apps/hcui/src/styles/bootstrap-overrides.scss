@@ -41,6 +41,12 @@
   opacity: 0.5;
 }
 
+.btn-light{
+  background-color: $white;
+  border-color: $white;
+  color: $trimble_gray;
+}
+
 .btn-link {
   font-family: $primary-font;
   font-size: $font-size-regular;
@@ -49,6 +55,11 @@
   width: 112px;
   padding-top: 12px;
 }
+
+.text-white{
+  color: $white;
+}
+
 
 .btn-link-wide {
   width:250px;
@@ -62,6 +73,7 @@
   text-decoration: none;
 }
 
+
 .btn-link.focus, .btn-link:focus {
   border-bottom: 2px solid $blue_light;
   color:$blue_light;
@@ -70,9 +82,43 @@
   text-decoration: none;
 }
 
+.btn-link-header{
+  border-bottom: none;
+  color: $white;
+  padding: 0;
+  text-decoration: underline;
+  width: 75px;
+  height: 35px;
+}
+
+.btn-link-header:hover {
+  border-bottom: none;
+  padding: 0;
+  color:$white;
+  font-weight: $font-weight-regular;
+  border-radius: 0;
+  text-decoration: underline;
+  width: 75px;
+  height: 35px;
+}
+
+
+.btn-link-header.focus, .btn-link-header:focus {
+  border-bottom: none;
+  color:$white;
+  font-weight: $font-weight-regular;
+  border-radius: 0;
+  text-decoration: underline;
+}
+
 .h4, h4{
   font-size: $font-size-large;
   font-weight: $font-weight-bold;
+}
+
+.h5, h5{
+  color: $gray_6;
+  font-size: $font-size-small;
 }
 
 .card {

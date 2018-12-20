@@ -38,6 +38,8 @@ class ToolsStub {}
 
 class ConfigureMaterialStub {}
 
+
+
 describe('TakeoffTicksheetComponent', () => {
 
   let component: TakeoffTicksheetComponent;
@@ -45,12 +47,17 @@ describe('TakeoffTicksheetComponent', () => {
   let inputEl: HTMLElement;
 
   let estimatesStub: EstimatesFacade;
-
+  let ConfigureStub: ConfigureFacade;
   estimatesStub = <any> {
     selectedEstimates$: of(['123']),
-  
+
   }
-  
+
+
+ConfigureStub = <any> {
+  loadedFlat$: of([]),
+  allConfigureFlat$: of([])
+}
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -61,7 +68,7 @@ describe('TakeoffTicksheetComponent', () => {
       ],
       declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
       providers: [
-        { provide: PersistConfigService, useValue: {} }, 
+        { provide: PersistConfigService, useValue: {} },
         { provide: TicksheetService, useClass: TickSheetStub},
         { provide: EstimatesFacade, useFactory: () => estimatesStub},
         { provide: DomSanitizer, useClass: SanitizerStub},

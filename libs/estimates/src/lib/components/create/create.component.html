@@ -4,25 +4,24 @@
         <div class="card-body">
           <div class="row">
             <div class="col text-center">
-              <h4>Create your first estimate</h4>
+              <h4 id="txtCreateEstimate">Create your first estimate</h4>
             </div>
           </div>
           <div class="row py-2">
             <div class="col-8" align="top">
-              <p>We'll guide you through the process of creating your first estimate, from takeoff to closeout.
+              <p id="txtGuide">We'll guide you through the process of creating your first estimate, from takeoff to closeout.
                 <br>
-                <br> First, we'll walk you through defining which materials and items you'll be using. Then we'll upload your
+                <br id="txtDefine"> First, we'll walk you through defining which materials and items you'll be using. Then we'll upload your
                 drawings and begin takeoff.</p>
             </div>
             <div class="col-4 text-center">
               <img src="assets/images/estimate.png">
             </div>
           </div>
+          
           <div class="row">
             <div class="col" style="text-align: center">
-              <dx-button text="Create your first estimate" type="default" (onClick)="popupVisible = true"></dx-button>
-
-              <dx-button text="View Existing Estimates" (onClick)=viewEstimates()></dx-button>
+              <dx-button text="Create your first estimate" type="default" (onClick)="popupVisible = true" id="btnCreateEstimate"></dx-button>
             </div>
           </div>
         </div>

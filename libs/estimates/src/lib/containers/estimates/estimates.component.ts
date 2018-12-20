@@ -1,28 +1,31 @@
-
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { map, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.scss']
 })
-export class EstimatesComponent implements OnInit, OnDestroy {
+export class EstimatesComponent implements OnDestroy {
   alive = true;
-  constructor(private estimateService: EstimatesFacade) {
+  
+  estimatesExist$: Observable<boolean> = this.estimatesFacade.loaded$.pipe(
+    withLatestFrom(this.estimatesFacade.allEstimates$)).pipe(
+      map(([loaded, estimates]) => {
+        return loaded && estimates.length > 0;
+      })
+    )
 
+  constructor(private estimatesFacade: EstimatesFacade) {
     //so we don't overwrite
-    this.estimateService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimateService.allEstimates$))
+    this.estimatesFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimatesFacade.allEstimates$))
     .subscribe(([isLoaded, allEstimates]) => {
       if (!isLoaded) {
-        this.estimateService.loadAll();
+        this.estimatesFacade.loadAll();
       }
     });
-  }
-
-  ngOnInit() {
   }
 
   ngOnDestroy() {

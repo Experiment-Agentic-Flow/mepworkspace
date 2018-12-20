@@ -1,36 +1,56 @@
-
 import { TestBed, async } from '@angular/core/testing';
 import { AppComponent } from './app.component';
+import { Component, Input, Directive } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AuthenticateModule, CredentialConfigService, CredentialService } from '@hcworkspace/authenticate';
-import { ParentnavComponent } from './parentnav/parentnav.component';
-import { DxMenuModule } from 'devextreme-angular';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Store } from '@ngrx/store';
+import { EstimatesFacade } from '@hcworkspace/persist';
+import { of } from 'rxjs';
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dx-popover', template: '' })
+class DxPopoverStubComponent {
+  @Input() visible;
+  @Input() closeOnOutsideClick;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'mep-active-user', template: '' })
+class MepActiveUserStubComponent { }
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'mep-parentnav', template: '' })
+class MepParentNavStubComponent {
+  @Input() menuData;
+}
+
+// tslint:disable-next-line:directive-selector
+@Directive({ selector: '[dxTemplateOf]' })
+class DxTemplateStubDirective {
+  @Input() dxTemplateOf;
+}
+
 describe('AppComponent', () => {
   beforeEach(async(() => {
+    
+    const storeStub = {}
+    const estimatesFacadeStub = { get selectedEstimates$() { return; } };
+
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, AuthenticateModule, DxMenuModule, HttpClientTestingModule],
-      declarations: [AppComponent, ParentnavComponent],
-      providers: [CredentialService, {provide: CredentialConfigService, useValue: {}}]
+      imports: [RouterTestingModule],
+      declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent, MepParentNavStubComponent, DxTemplateStubDirective],
+      providers: [
+        { provide: Store, useFactory: () => storeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub }]
     }).compileComponents();
   }));
+
   it('should create the app', async(() => {
+    const facadeStub = TestBed.get(EstimatesFacade);
+    spyOnProperty(facadeStub, 'selectedEstimates$').and.returnValue(of(undefined));
+    
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app).toBeTruthy();
+    const subject = fixture.debugElement.componentInstance;
+    
+    expect(subject).toBeTruthy();
   }));
-  //boilerplate
-  // it(`should have as title 'hcui'`, async(() => {
-  //   const fixture = TestBed.createComponent(AppComponent);
-  //   const app = fixture.debugElement.componentInstance;
-  //   expect(app.title).toEqual('hcui');
-  // }));
-  // it('should render title in a h1 tag', async(() => {
-  //   const fixture = TestBed.createComponent(AppComponent);
-  //   fixture.detectChanges();
-  //   const compiled = fixture.debugElement.nativeElement;
-  //   expect(compiled.querySelector('h1').textContent).toContain(
-  //     'Welcome to hcui!'
-  //   );
-  // }));
 });

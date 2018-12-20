@@ -1,37 +1,61 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
-import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName } from './drawings.actions';
-import { filter, take, switchMap, map } from 'rxjs/operators';
-import { EstimatesState, estimatesQuery } from '@hcworkspace/persist';
+import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, EditDrawingScale, DeleteDrawing } from './drawings.actions';
+import { take, switchMap, map } from 'rxjs/operators';
+import { DrawingsConfig } from '../config/drawings.config';
 
 @Injectable()
 export class DrawingsFacade {
-  loaded$ = this.store.select(drawingsQuery.getLoaded);
-  selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings);
-  selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
-  allDrawings$ = this.store.select(estimatesQuery.getSelectedEstimates).pipe(
-    switchMap(estimate => this.store.select(drawingsQuery.getAllDrawings).pipe(
+  constructor(private store: Store<any>, private drawingsConfig: DrawingsConfig) { }
+
+  loaded$ = this.store.select(drawingsQuery.getLoaded)
+
+  selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings)
+
+  selectedId$ = this.store.select(drawingsQuery.getSelectedId)
+
+  allScales$ = this.store.select(drawingsQuery.getAllScales);
+
+  allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
+
+  selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
+
+  selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
+
+  allDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
+    switchMap(estimateId => this.store.select(drawingsQuery.getAllDrawings).pipe(
       map(drawings => {
-        return drawings.filter(d => d.jobId === estimate.id);
+        // Local state may contain drawings for a previously selected estimate and won't be replaced until
+        // drawings for the current estimate are retruned from the server.
+        // Filtering to the current estimate so we never see drawings for that previously selected estimate.
+        return drawings.filter(d => d.jobId === estimateId);
       })
     ))
   );
 
-  constructor(private store: Store<{ drawings: DrawingsState, estimates: EstimatesState }>) { }
+  convertingDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
+    switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
+      map(conversions => {
+        if(conversions)
+          return conversions.filter(drawing => drawing.jobId === estimateId);
+         else
+          return [];
+      })
+    ))
+  );
+
 
   loadAll() {
-    this.store.select(estimatesQuery.getSelectedEstimates)
-      .pipe(take(1), filter(selected => !!selected))
-      .subscribe(estimate => this.store.dispatch(new LoadDrawings(estimate.id)));
+    this.store.dispatch(new LoadDrawings());
   }
 
   convertDrawing(drawingId: string, filename: string) {
-    this.store.dispatch(new ConvertDrawing(drawingId, filename));
+    this.store.select(this.drawingsConfig.getSelectedEstimateId)
+      .pipe((take(1)))
+      .subscribe(estimateId => this.store.dispatch(new ConvertDrawing(drawingId, filename, estimateId)));
   }
-
 
   selectDrawing(drawingId: string) {
     this.store.dispatch(new SelectDrawing(drawingId));
@@ -41,8 +65,25 @@ export class DrawingsFacade {
     this.store.dispatch(new ClearSelectedDrawing());
   }
 
+  deleteDrawing(drawingId: string) {
+    this.store.dispatch(new DeleteDrawing(drawingId));
+  }
+
   editDrawingName(drawingId: string, newName: string, oldName: string) {
     this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
   }
+
+  editDrawingScale(drawingId: string, newScale: any, oldScale: any) {
+    this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScale));
+  }
+
+  loadAllScales() {
+    this.store.dispatch(new LoadDrawingScales());
+  }
+
+  selectDrawingScale(scaleId: string) {
+    this.store.dispatch(new SelectDrawingScale(scaleId));
+  }
+
 }
 

@@ -13,7 +13,7 @@
               </div>
             </div>
             <div *ngIf="!showIcon(color)">
-              <dx-button id=color [ngStyle]="{'background-color': color, 'height': '32px', 'width': '32px'}" (onClick)="setColor(color)"></dx-button>
+              <dx-button id={{color}} [ngStyle]="{'background-color': color, 'height': '32px', 'width': '32px'}" (onClick)="setColor(color)"  ></dx-button>
             </div>
       </div> 
     </div>

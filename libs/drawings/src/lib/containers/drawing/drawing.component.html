@@ -7,7 +7,7 @@
             <div class="col text-center"><h4>Upload your plans</h4></div>
           </div>
           <div class="row py-2">
-            <div class="col" align="top">
+            <div class="col">
               <mep-file-upload
                 [uploadUrl]="uploadUrl"
                 [httpHeaders]="headers$ | async"
@@ -19,9 +19,8 @@
           </div>
           <div class="row">
             <div class="col">
-              <mep-drawings-list
+              <mep-drawings-list 
                 [drawings]="drawings$ | async"
-                (nameEdited)="nameEdited($event)"
               ></mep-drawings-list>
             </div>
           </div>
@@ -33,7 +32,7 @@
                 class="btn btn-primary float-right" 
                 id="btnSelectSystems"
                 routerLink="/material"
-                [disabled]="(canSelectSystems$ | async) == false"
+                [disabled]="!(canSelectSystems$ | async)"
               ></dx-button>
             </div>
           </div>

@@ -3,7 +3,7 @@
     <!-- Edit Mode active-->
     <div class="row align-items-start" *ngIf="isEditing">
       <div class="col-2 text-left py-2">
-        <button class="btn fab-dark-grey btn-circle btn-lg shadow"
+        <button class="btn fab-dark-grey btn-circle btn-lg shadow" id="btnSaveData"
           (click)="$event.stopPropagation; saveData()">
           <i class="fas fa-check"></i>
         </button>
@@ -19,7 +19,7 @@
     <!-- Edit Mode inactive-->
     <div class="row align-items-start" *ngIf="!isEditing">
         <div class="col-2 text-left py-2">
-          <button class="btn btn-warning btn-circle btn-lg shadow"
+          <button class="btn btn-warning btn-circle btn-lg shadow" id="btnAddItem"
             (click)="$event.stopPropagation; addItem($event)">
             <i class="fas fa-plus"></i>
           </button>

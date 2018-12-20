@@ -7,57 +7,14 @@ import { DrawingListModel } from '../drawing-list/drawing-list.model';
   styleUrls: ['./drawing-list-item.component.scss']
 })
 export class DrawingListItemComponent {
-  private originalDrawingName: string;
 
-  @Input()
-  drawing: DrawingListModel;
-
-  @Output()
-  nameEdited = new EventEmitter<NameEditedEvent>();
-
-  @Output()
-  previewDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();  
-
-  beginEdit() {
-    this.drawing.isEditing = true;
-    this.originalDrawingName = this.drawing.name;
-  }
-
-  acceptEdit() {
-    if(!this.drawing.isEditing) { return }
-
-    this.drawing.isEditing = false;
-    this.drawing.name = this.drawing.name.trim();
-
-    if(this.originalDrawingName !== this.drawing.name) {
-      this.nameEdited.emit(new NameEditedEvent(this.drawing.id, this.drawing.name, this.originalDrawingName));
-    }
-  }
-
-  cancelEdit() {
-    if(!this.drawing.isEditing) { return }
-
-    this.drawing.isEditing = false;
-    this.drawing.name = this.originalDrawingName;
-  }
-
-  @HostListener('document:keyup', ['$event.key'])
-  handleKeyup(key: string) {
-    switch(key) {
-      case 'Enter': 
-        this.acceptEdit();
-        return;
-      case 'Escape':
-        this.cancelEdit();
-        return;
-    }
-  }
-
-  thumbnailSelected() {
-    this.previewDrawing.emit(this.drawing);
-  }
-}
-
-export class NameEditedEvent {
-  constructor(public drawingId: string, public newName: string, public oldName: string) {}
+  constructor() { }
+  @Output() previewDrawing = new EventEmitter<DrawingListModel>(); 
+  @Output() beginEdit = new EventEmitter<DrawingListModel>(); 
+  @Output() cancelEdit = new EventEmitter<DrawingListModel>(); 
+  @Output() acceptEdit = new EventEmitter<DrawingListModel>();
+  @Output() deleteDrawing = new EventEmitter<string>();
+  
+  @Input() drawing: DrawingListModel;
+  @Input() isEditing: boolean;
 }

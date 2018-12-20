@@ -2,6 +2,7 @@
 
 # compiled output
 /dist
+/dest
 /tmp
 /out-tsc
 
@@ -43,4 +44,4 @@ package-lock\.json
 
 package\.json
 
-**/hcui-e2e/reports
+**/reports
