@@ -6,7 +6,7 @@ import { CustomerFacade } from '../+state/customer.facade';
 import { EntitlementFacade } from '../+state/entitlement.facade';
 import { Router } from '@angular/router';
 import { Customer } from '../+state/customer.reducer';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';
 import { ConfigureMaterialView, EnvironmentEnum, RestConfigureService, RestSystemService, ConfigureItemView } from '@hcworkspace/persist';
 
 @Component({
