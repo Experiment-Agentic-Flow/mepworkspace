@@ -1,4 +1,4 @@
-import { ConfigureFacade } from '@hcworkspace/persist';
+import { ConfigureMaterialFacade, AuthFacade, EnvironmentEnum } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from  '@hcworkspace/persist';
@@ -13,7 +13,7 @@ import { ToastService } from '@hcworkspace/toast';
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit, OnDestroy {
-
+  
   showButtonsId = null;
   query = '';
   popupVisible: boolean;
@@ -23,6 +23,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   selectedEstimate: Estimate;
   selectedIndex: number;
   alive = true;
+  context: string = EnvironmentEnum.estimate;
   estimtateEditFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
@@ -33,26 +34,22 @@ export class ViewComponent implements OnInit, OnDestroy {
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
 
-  constructor(private estimateService: EstimatesFacade, private router: Router, private configureService: ConfigureFacade, 
-    private toastService: ToastService) {
+  constructor(private estimateService: EstimatesFacade, private router: Router, private configureMaterialService: ConfigureMaterialFacade, 
+    private toastService: ToastService, private authFacade: AuthFacade) {
   }
 
-  buttonOptionsManageEstimate: any = {
-    text: 'Submit',
-    useSubmitBehavior: true,
-    width: '50%',
-    type: 'success'
-  };
-
   ngOnInit() {
+
     this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$))
     .subscribe(([isLoaded, estimates]) => {
       if (isLoaded) {
         this.toastService.success('Estimates Loaded');
       }
     });
-  }
 
+ 
+  }
+  
   selectEstimate(index) {
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
     this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(estimates => {
@@ -61,8 +58,11 @@ export class ViewComponent implements OnInit, OnDestroy {
         this.selectedEstimate = estimates[index];      
         this.selectedIndex = index;
         this.estimateService.selectEstimate(this.selectedEstimate.id);
-        
-        this.configureService.loadAll(this.selectedEstimate.id);
+        //TODO: consider dispatching this action from an EstimateSelected Effect
+        this.configureMaterialService.loadAll(this.selectedEstimate.id, this.context);
+        //TOOO: this is where drawings should be loaded, 
+        //then they can skip the drawings page and go straight
+        //to takeoff/ticksheet
         this.router.navigate(['drawings']);
       }
     });

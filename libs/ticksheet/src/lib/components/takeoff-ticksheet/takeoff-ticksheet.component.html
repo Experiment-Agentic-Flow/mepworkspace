@@ -40,8 +40,7 @@
           (onRowUpdating)="onRowUpdating($event)"
           (onRowClick)="rowClicked($event)"
           (onInitNewRow)="onInitNewRow($event)"
-          (onEditingStart)="onEditingStart($event)"
-          (onEditorPreparing)="onEditorPreparing($event)">
+          (onEditingStart)="onEditingStart($event)">
           <dxo-search-panel
             [visible]="showSearch"
             [width]="150"
@@ -60,17 +59,17 @@
           <dxi-column dataField="systemColor" [visible]=false></dxi-column>
           <dxi-column dataField="styleId" [visible]=false></dxi-column>
           <dxi-column dataField="materialJointId" [visible]=false></dxi-column>
-
+          <dxi-column dataField="fittingEntryId" [visible]=false></dxi-column>
+          <dxi-column dataField="itemName" [visible]=false></dxi-column>
+          <dxi-column dataField="type" [visible]=false></dxi-column>
 
           <dxi-column dataField="materialId" caption="Mat" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate">
               <dxi-validation-rule type="required"></dxi-validation-rule>
             <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
               <img [src]="sanitizer.bypassSecurityTrustUrl(sys.data.materialIcon)" class="img-thumbnail">
             </div>
-
-
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
-              <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialId" valueExpr="materialId" [grouped]="true"
+              <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId" [grouped]="true"
                 displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field" (onValueChanged)="systemChanged($event, sys, sys.setValue)">
 
                 <!-- edit mode primary field -->
@@ -79,32 +78,39 @@
                   <i class="fas fa-caret-down fa-lg"></i>
                   <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
                 </div>
-
                 <!-- group section header -->
                 <div *dxTemplate="let data of 'group'">
                   <label [ngStyle]="{'color': data.items[0].color}">{{data.key}}</label>
                 </div>
-
                 <!-- individual list item-->
                 <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
                   <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail">
                   <div style="display:inline-block">{{data.materialName}}&nbsp;({{data.jointName}})</div>
                 </div>
-
               </dx-select-box>
             </div>
-
-
           </dxi-column>
-          <dxi-column dataField="itemId" [setCellValue]="setItemValue" caption="Description">
+          <dxi-column dataField="itemId" caption="Description" [setCellValue]="setItemValue" cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate">
               <dxi-validation-rule type="required"></dxi-validation-rule>
-            <dxo-lookup [dataSource]="getFilteredItems" valueExpr="id" displayExpr="name">
-            </dxo-lookup>
+              <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
+                <label>{{pkp.data.itemName}}</label>
+              </div>
+              <div *dxTemplate="let ekp of 'fooEditTemplate'">
+                <dx-select-box [width]="250" [dataSource]="configureMaterialParts$ | async" [value]="ekp.data.fittingEntryId"
+                  valueExpr="fittingEntryId" displayExpr="itemName"  (onValueChanged)="takeoffItemChanged($event, ekp, ekp.setValue)" >
+                </dx-select-box>
+              </div>
           </dxi-column>
-          <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue">
+          <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate" editCellTemplate="barEditTemplate">
               <dxi-validation-rule type="required"></dxi-validation-rule>
-            <dxo-lookup [dataSource]="sizes" valueExpr="id" displayExpr="name" (onValueChanged)="onSizeValueChanged($event)" >
-            </dxo-lookup>
+              <div style="padding-left: 8px" *dxTemplate="let pkp of 'barTemplate'">
+                  <label>{{pkp.data.sizeId}}</label>
+                </div>
+  
+              <div *dxTemplate="let ekp of 'barEditTemplate'">
+                <dx-select-box [dataSource]="sizes$ | async" [value]="ekp.data.sizeId" (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">
+                </dx-select-box>
+              </div>
           </dxi-column>
           <dxi-column dataField="quantity" caption="Qty/Len" cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate">
 
@@ -121,7 +127,6 @@
               <div class="input-group">
                <div class="input-group-prepend">
                   <button class="btn btn-default" *ngIf="data.data.isValid" [disabled]="!drawMode" (click)="$event.stopPropagation(); startRun(data)">
-
                     <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-circle"></i>
                     <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-minus"></i>
                   </button>
@@ -131,7 +136,6 @@
                     <span class="input-group-text">ft</span>
                   </div> -->
               </div>
-
             </div>
 
           </dxi-column>

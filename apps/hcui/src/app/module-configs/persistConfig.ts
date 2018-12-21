@@ -7,4 +7,11 @@ export const persistConfig: PersistConfig = {
     toolsURI: environment.toolsURI,
     takeoffURI: environment.takeoffURI,
     ticksheetURI: environment.ticksheetURI,
+    tpassUrl: environment.tpassUrl,
+    redirectUrl: environment.redirectUrl,
+    clientIdQ: environment.clientIdQ,
+    consumerKey: environment.consumerKey,
+    authenicationURI: environment.authenicationURI,
+    productId: environment.productId,
+    logoutUrl: environment.logoutUrl
   }

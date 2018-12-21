@@ -1,10 +1,8 @@
-import { CredentialService } from '../services/credential.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { SetToken } from '../+ngstate/actions/actions';
-import { AuthState } from '../+ngstate/reducers/auth.reducer';
 import { takeWhile } from 'rxjs/operators';
+import { CredentialService, AuthState, SetToken } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-login',
