@@ -1,6 +1,6 @@
 import { takeWhile } from 'rxjs/operators';
 
-import { Material, ConfigureMaterialFacade } from '@hcworkspace/persist';
+import { Material } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
