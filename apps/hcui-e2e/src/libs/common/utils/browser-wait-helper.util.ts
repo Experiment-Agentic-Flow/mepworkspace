@@ -1,4 +1,4 @@
-import { browser } from 'protractor';
+import { browser, ExpectedConditions,  } from 'protractor';
 import { protractor } from 'protractor/built/ptor';
 
 export function browserWaitUntilVisibilityOf(elementName, timeout): any {

@@ -4,15 +4,16 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 
 describe('Preview image tests', ()=>{
     const drawingsPage = new DrawingsPage(); 
+    const estimateName = 'Preview Image Tests';
 
     beforeAll(()=>{              
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate('Preview Image Tests');
+        createNewEstimate(estimateName);
         drawingsPage.uploadFilesOneByOne('E1.1-rev1 - Trimble WCO.pdf','E4.05 Roof Level Power Plan.pdf');
     })
 
     afterAll(() => {
-        deleteEstimates('Preview Image Tests');
+        deleteEstimates(estimateName);
     });
 
     it('ensure that drawing is displayed when clicked on thumbnail', ()=> {
