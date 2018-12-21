@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Location } from '@angular/common';
 import { filter } from 'node_modules/rxjs/operators';
@@ -9,10 +9,7 @@ import { AuthFacade } from '@hcworkspace/persist';
   styleUrls: ['./parentnav.component.scss']
 })
 export class ParentnavComponent implements OnInit {
-
   showItems$ = this.authService.isTrimbleAdmin$;
-
-  menuData: any[];
   hideEstimates = false;
   hideMenu = false;
   @Input() menuData: any[];
@@ -28,17 +25,7 @@ export class ParentnavComponent implements OnInit {
       });
   }
 
-  ngOnInit() {
-
-    this.menuData = [
-      { text: 'Drawings', link: '/drawings' },
-      { text: 'Systems', link: '/material' },
-      { text: 'Takeoff', link: '/takeoff' },
-      { text: 'Ticksheet', link: '/ticksheet' },
-      { text: 'Closeout', link: '/closeout' },
-      // { text: "Account", link: "/account"  } 
-    ];
-  }
+  ngOnInit() {  }
 
   goBack() {
     this.location.back();
