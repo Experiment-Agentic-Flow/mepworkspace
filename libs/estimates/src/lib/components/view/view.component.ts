@@ -50,13 +50,13 @@ export class ViewComponent implements OnInit, OnDestroy {
  
   }
   
-  selectEstimate(index) {
+  selectEstimate(id: string) {
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
     this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(estimates => {
       if (estimates && estimates.length > 0) {
-
-        this.selectedEstimate = estimates[index];      
-        this.selectedIndex = index;
+        
+        const estimateIndex = estimates.findIndex(x=>x.id === id);
+        this.selectedEstimate = estimates[estimateIndex];      
         this.estimateService.selectEstimate(this.selectedEstimate.id);
         //TODO: consider dispatching this action from an EstimateSelected Effect
         this.configureMaterialService.loadAll(this.selectedEstimate.id, this.context);

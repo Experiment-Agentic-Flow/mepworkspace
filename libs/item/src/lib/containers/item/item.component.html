@@ -9,7 +9,7 @@
             <mep-seedsystemfocus (saveSystemMaterial)="onSaveSystemMaterial($event)" [material]="material"
                 [joint]="joint" [onBeforeSavingSystemFocused]="isValid" (deleteSystem)="onDeleteSystem($event)"
                 [selectedSystemMaterial]="selectedConfigureMaterial" [selectedConfigureItem]="selectedConfigureItem"
-                (cancelUpdate)="onSystemSelected($event)" (addMaterial)="onAddMaterial($event)" (addFitting)="onAddFitting($event)"></mep-seedsystemfocus>
+                (cancelUpdate)="onSystemSelected($event, true)" (addMaterial)="onAddMaterial($event)" (addFitting)="onAddFitting($event)"></mep-seedsystemfocus>
         </div>
     </div>
 
