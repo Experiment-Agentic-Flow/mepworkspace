@@ -13,8 +13,9 @@ exports.config = {
       //'./src/**/delete-multiple-drawings-tests.e2e-spec.ts',
       //'./src/**/upload-single-file-tests.e2e-spec.ts',
       //'./src/**/edit-drawing-tests.e2e-spec.ts',
-      //'./src/**/upload-single-file-tests.e2e-spec.ts'
-      //'./src/**/preview-multi-page-file-tests.e2e-spec.ts'
+      //'./src/**/upload-single-file-tests.e2e-spec.ts',
+      //'./src/**/preview-multi-page-file-tests.e2e-spec.ts',
+      //'./src/**/drawing-conversion-tests.e2e-spec.ts'
   ],
   capabilities: {
     'browserName': 'chrome',
@@ -38,7 +39,7 @@ exports.config = {
       project: require('path').join(__dirname, './tsconfig.e2e.json')
     });
     jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
-    jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: './apps/hcui-e2e/reports/',displayStacktrace: true }));
+    jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: './apps/hcui-e2e/reports/', displayStacktrace: true }));
   },
   params: {
     //url: 'https://dev-hcui.trimbleplatform.ninja'  

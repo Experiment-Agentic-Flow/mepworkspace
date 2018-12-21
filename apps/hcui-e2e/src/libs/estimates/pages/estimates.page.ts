@@ -10,7 +10,7 @@ export class EstimatesPage {
     deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete-button"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
-    estimateName = browser.element(by.css('data-test="estimate-name"]'));
+    estimateName = browser.element(by.css('[data-test="estimate-name"]'));
 
     enterEstimateNameInSearchBox(estimateName): any {
         this.searchBox.click();

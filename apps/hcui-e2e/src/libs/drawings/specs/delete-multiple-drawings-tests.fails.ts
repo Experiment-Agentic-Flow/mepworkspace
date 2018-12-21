@@ -9,10 +9,11 @@ describe('Delete multiple drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const estimateName = 'Delete Multiple Drawings'
+    
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate(estimateName);
-        drawingsPage.uploadMultipleFiles(3, "E3.04 Level 4 Lighting Plan.pdf", "E4.05 Roof Level Power Plan.pdf","4PagePDF.pdf");
+        drawingsPage.uploadMultipleFiles(3, 'E3.04 Level 4 Lighting Plan.pdf', 'E4.05 Roof Level Power Plan.pdf","4PagePDF.pdf');
     })
 
     afterAll(() => {

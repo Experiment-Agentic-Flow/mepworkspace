@@ -6,14 +6,15 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 
 describe('Next select system button tests', ()=>{
     const drawingsPage = new DrawingsPage();
-
+    const estimateName = 'Next: Select Syetsm Tests';
+    
     beforeAll(()=>{
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate('Next: Select Syetsm Tests');
+        createNewEstimate(estimateName);
     })
 
     afterAll(() => {
-        deleteEstimates('Next: Select Syetsm Tests');
+        deleteEstimates(estimateName);
     });
 
     it('ensure that button is not clickable when no files are uploaded', ()=> {

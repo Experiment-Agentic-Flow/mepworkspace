@@ -4,15 +4,16 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 
 describe('Search drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();    
+    const estimateName = 'Search drawings tests';
 
     beforeAll(()=>{              
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate('Search drawings tests');
+        createNewEstimate(estimateName);
         drawingsPage.uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
     })
 
     afterAll(() => {
-        deleteEstimates('Search drawings tests');
+        deleteEstimates(estimateName);
     });
 
     it('ensure that real time filter is applied', ()=> {
