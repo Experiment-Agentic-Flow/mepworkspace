@@ -5,16 +5,13 @@
         <div class="card-body">
          <h4 id="txtSelectSysmat" class="text-center">Select your system, materials and colors</h4>
          <br>
-          <h5 id="txtSystemCategories"> Systems are categories of materials, like "Chilled Water" and "Domestic Hot Water". <br id="txtDuring"> During
-            estimation,
-            Honeycomb will color code taken-off items by system.</h5>
-
+          <p id="txtSystemCategories" font-size="14px"> Systems are categories of materials, like "Chilled Water" and "Domestic Hot Water". During estimation, Honeycomb will color code taken-off items by system.</p>
           <dx-button #btnAddSystem text="Add System" (onClick)="addSystem()" id="btnAddSystem"></dx-button>
 
           <div *ngIf="newSystemAddVisible">
-            <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveConfiguredSystem)="onSaveNewSystem($event)" [onBeforeSavingSystem]="isValid"></mep-systemhost>
+            <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveConfiguredMaterial)="onSaveNewSystem($event)" [onBeforeSavingSystem]="isValid"></mep-systemhost>
           </div>
-          <mep-systemhostlist [configuredSystems]="configuredSystems" (isUpdating)="onUpdating($event)" (deleteSystemMaterial)="onDeleteSystemMaterial($event)"
+          <mep-systemhostlist [configuredMaterials]="configuredMaterials" (isUpdating)="onUpdating($event)" (deleteSystemMaterial)="onDeleteSystemMaterial($event)"
           (saveSystemMaterial)="onSaveSystemMaterial($event)"></mep-systemhostlist>
 
           <div class="row">

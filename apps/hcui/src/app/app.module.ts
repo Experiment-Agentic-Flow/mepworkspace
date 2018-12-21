@@ -17,7 +17,6 @@ import { EstimatesModule } from '@hcworkspace/estimates';
 import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { licenseConfig } from './module-configs/licenseConfig';
-import { credentialConfig } from './module-configs/credentialConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { SettingsModule } from  '@hcworkspace/settings';
@@ -41,7 +40,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
     DevExtremeModule,
     AppRoutingModule,
     NxModule.forRoot(),
-    AuthenticateModule.forRoot(credentialConfig),
+    AuthenticateModule,
     EstimatesModule,
     TakeoffModule,
     TicksheetModule,

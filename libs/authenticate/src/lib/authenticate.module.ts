@@ -1,5 +1,4 @@
-import { HttpinterceptService } from './services/httpintercept.service';
-import { NgModule, ModuleWithProviders } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { LoginComponent } from './login/login.component';
@@ -7,13 +6,8 @@ import { ActiveUserComponent } from './active-user/active-user.component';
 import { StoreModule } from '@ngrx/store';
 import { DevExtremeModule } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { CredentialService } from './services/credential.service';
-import { CredentialConfig } from './config/models/CredentialConfig';
-import { CredentialConfigService } from './config/services/credential-config.service';
-import { authreducer } from './+ngstate/reducers/auth.reducer';
 import { EffectsModule } from '@ngrx/effects';
-import { AuthEffects } from './+ngstate/effects/auth.effects';
-import { AuthFacade } from './+ngstate/auth.facade';
+import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
 
 export const authenticateRoutes: Route[] = [];
 @NgModule({
@@ -32,23 +26,9 @@ export const authenticateRoutes: Route[] = [];
     useClass: HttpinterceptService,
     multi: true
   },
-  AuthFacade
 ],
 })
-export class AuthenticateModule {
-
-  public static forRoot(config: CredentialConfig): ModuleWithProviders {
-    return {
-      ngModule: AuthenticateModule,
-      providers: [
-        CredentialService, {
-          provide: CredentialConfigService,
-          useValue: config
-        }
-      ]
-    }
-  }
-}
+export class AuthenticateModule {}
 
 
 

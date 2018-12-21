@@ -1,15 +1,13 @@
 import { takeWhile } from 'rxjs/operators';
 
-import { Material, ConfigureFacade } from '@hcworkspace/persist';
+import { Material, ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-//import { Configure } from '../../models/configure.model';
-//import { Configure } from '../../+state/configure.reducer'
-import { Configure } from '@hcworkspace/persist'
+import { ConfigureMaterialView } from '@hcworkspace/persist'
 import { confirm } from 'devextreme/ui/dialog';
-import { NgForm } from '@angular/forms';
+
 
 @Component({
   selector: 'mep-system-update',
@@ -19,9 +17,9 @@ import { NgForm } from '@angular/forms';
 export class SystemUpdateComponent implements OnInit {
 
   @Input() isUpdate: boolean;
-  @Input() configuredSystem: Configure;
+  @Input() configuredMaterial: ConfigureMaterialView;
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
-  @Output() saveChanges: EventEmitter<Configure> = new EventEmitter();
+  @Output() saveChanges: EventEmitter<ConfigureMaterialView> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
   isHovering: boolean;
@@ -29,8 +27,8 @@ export class SystemUpdateComponent implements OnInit {
   joint: Joint[];
   systemUsed = false;
   alive = true;
-  //configuredSystemCopy: Configure;
-  constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer, private configureFacade: ConfigureFacade) {
+
+  constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isHovering = false;
@@ -63,14 +61,14 @@ export class SystemUpdateComponent implements OnInit {
 
   determineSystemUsed() {
     // if any of the materials are used then the system is used
-    const found = this.configuredSystem.materialJointList.find(x => x.used);
+    const found = this.configuredMaterial.materialJointList.find(x => x.used);
     if (found !== undefined) {
       this.systemUsed = true;
     }
   }
 
   onFormSubmit(e) {
-    this.saveChanges.emit(this.configuredSystem);
+    this.saveChanges.emit(this.configuredMaterial);
   }
 
   onCancel(e) {
@@ -82,39 +80,39 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   addMaterial() {
-    this.configuredSystem.materialJointList.push({ materialId: 0, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null, used: false });
+    this.configuredMaterial.materialJointList.push({ materialId: 0, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null, used: false });
   }
 
   onMaterialSelected(material: Material, i) {
-    this.configuredSystem.materialJointList[i].materialId = material.materialId;
-    this.configuredSystem.materialJointList[i].materialName = material.materialName;
-    this.configuredSystem.materialJointList[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
+    this.configuredMaterial.materialJointList[i].materialId = material.materialId;
+    this.configuredMaterial.materialJointList[i].materialName = material.materialName;
+    this.configuredMaterial.materialJointList[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
   }
 
   onJointSelected(joint: Joint, i) {
-    this.configuredSystem.materialJointList[i].jointId = joint.jointId;
-    this.configuredSystem.materialJointList[i].jointName = joint.jointName;
+    this.configuredMaterial.materialJointList[i].jointId = joint.jointId;
+    this.configuredMaterial.materialJointList[i].jointName = joint.jointName;
   }
 
   onColorChange(color: string) {
-    this.configuredSystem.systemColor = color;
+    this.configuredMaterial.systemColor = color;
   }
 
   onRemoveMaterialJointSelected(index) {
-    this.configuredSystem.materialJointList.splice(index, 1);
+    this.configuredMaterial.materialJointList.splice(index, 1);
   }
 
   removeSystemMaterial() {
     const result = confirm('Are you sure you want to delete this system?', 'Delete System');
     result.then((dialogResult: any) => {
       if (dialogResult) {
-        this.deleteSystem.emit(this.configuredSystem.id);
+        this.deleteSystem.emit(this.configuredMaterial.id);
       }
-    })
+    });
   }
 
   validateCallBackSystemNotTaken(e) {
-    const result = this.onBeforeSavingSystem(e.value, this.configuredSystem.id);
+    const result = this.onBeforeSavingSystem(e.value, this.configuredMaterial.id);
     e.isValid = result;
     return e.isValid;
   }
