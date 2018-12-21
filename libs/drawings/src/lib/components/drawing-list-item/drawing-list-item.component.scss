@@ -41,6 +41,14 @@
     @include trimble-button($col_gray, $col_gray_light, $col_gray_dark);
 }
 
+.trimble-pencil {
+    background-image: url("/assets/images/pencil_icon.svg");
+    background-repeat: no-repeat;
+    width: 1.33em;
+    height: 1.33em;
+    margin-left: 0.3em;
+}
+
 .drawing-values .row {
     min-height: 22px;
 
