@@ -2,7 +2,7 @@
     <div class="row">
         <div class="col-lg-6">
             <mep-seedsystems [systems]="configureMaterialList" (saveSystemMaterial)="onSaveSystemMaterial($event)"
-                [onBeforeSavingSystem]="isValid" (deleteSystem)="onDeleteSystem($event)" (systemSelected)="onSystemSelected($event)">
+                [onBeforeSavingSystem]="isValid" (deleteSystem)="onDeleteSystem($event)" (systemSelected)="onSystemSelected($event, false)">
             </mep-seedsystems>
         </div>
         <div class="col-lg-6">
