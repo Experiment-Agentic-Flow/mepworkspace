@@ -25,16 +25,16 @@ export class EstimatesFacade {
   }
 
   
-  editEstimate(estimate: Estimate, estimateId: string){
-    this.store.dispatch(new EditEstimate(estimate, estimateId));
+  editEstimate(estimate: Estimate, id: string){
+    this.store.dispatch(new EditEstimate(estimate, id));
   }
 
-  selectEstimate(estimate: string) {
-    this.store.dispatch(new EstimateSelected(estimate));
+  selectEstimate(id: string) {
+    this.store.dispatch(new EstimateSelected(id));
   }
 
-  deleteEstimate(selectedIndex: number, estSelId: string){
-    this.store.dispatch(new EstimateDelete(selectedIndex, estSelId))
+  deleteEstimate(selectedIndex: number, id: string){
+    this.store.dispatch(new EstimateDelete(selectedIndex, id))
   }
 
   saveEstimates(estimates: Estimate[]){

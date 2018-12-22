@@ -32,7 +32,7 @@
   </div>
 
   <div class="col-auto icons-tray">
-    <i class="fas fa-lg fa-pencil-alt fa-fw trimble-button-gray"
+    <i class="trimble-button-gray trimble-pencil"
       data-test="drawing-begin-edit-button"
       *ngIf="!isEditing"
       (click)="beginEdit.emit(drawing)"></i>
@@ -47,7 +47,7 @@
       *ngIf="isEditing"
       (click)="cancelEdit.emit(drawing)"></i>
 
-    <i class="fas fa-trash fa-lg fa-fw trimble-button"
+    <i class="fas fa-trash fa-lg fa-fw trimble-button-gray"
       (click)="deleteDrawing.emit(drawing.id)"
       data-test="drawing-delete-button"></i>
   </div>

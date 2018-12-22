@@ -1,9 +1,13 @@
-<div id="trigger" (click)="showPalette()" [ngStyle]="{'background-color': systemColor, 'width':'32px', 'height':'32px'}  "></div>
-<dx-popup [showTitle]="false" [showCloseButton]="false" [height]="400" [width]="300" [(visible)]="isPopupVisible" [closeOnOutsideClick]="true">
+<div id="trigger" (click)="showPalette()" [ngStyle]="{'background-color': systemColor, 'width':'32px', 'height':'32px', 'padding': '6px 6px',
+'outline': '2px solid black',
+'outline-offset': '6px' }"></div>
+<dx-popup [showTitle]="false" [showCloseButton]="false" [height]="400" [width]="400" [(visible)]="isPopupVisible">
   <div *dxTemplate="let data of 'content'">
     <div class="row">
       <div class="col-md-3" *ngFor="let color of colors; let i = index">
           <div *ngIf="showIcon(color)">
+              <!-- <div [ngStyle]="{'background-color': color, 'height': '32px', 'width': '32px', 'border-style': 'solid',
+              'border-width': 'thin', 'border-color': 'black'}"> -->
               <div [ngStyle]="{'background-color': color, 'height': '32px', 'width': '32px'}">
                 <i class="fa fa-check 10x" style="color: white; text-align: center" aria-hidden="true"></i>
               </div>
