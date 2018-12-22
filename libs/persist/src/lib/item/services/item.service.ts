@@ -9,6 +9,7 @@ import { catchError } from 'rxjs/operators';
 import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
+import { PricingViewModel } from '../models/pricingview-model';
 @Injectable({
   providedIn: 'root'
 })
@@ -59,6 +60,12 @@ export class ItemService {
   getFittingDetail(id: string): Observable<FittingDetail> {
     return this.httpClient.get<FittingDetail>(this.config.estimateURI + '/consumer/fittingentryid/' + id).pipe(
       catchError(this.handleError('get fitting detail', null)
+    ));
+  }
+
+  getFittingPricing(id: string, size: string): Observable<PricingViewModel> {
+    return this.httpClient.get<PricingViewModel>(this.config.estimateURI + '/consumer/fittingpricing/' + id + '/' + size).pipe(
+      catchError(this.handleError('get fitting pricing', null)
     ));
   }
 
