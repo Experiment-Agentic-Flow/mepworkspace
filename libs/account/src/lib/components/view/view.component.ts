@@ -2,8 +2,8 @@ import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CustomerFacade, Customer, User, RestLicenseService } from '@hcworkspace/license';
 import { Store } from '@ngrx/store';
-import { AuthState } from '@hcworkspace/authenticate';
 import { takeWhile } from 'rxjs/operators';
+import { AuthState } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
