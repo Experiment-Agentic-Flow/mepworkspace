@@ -23,9 +23,13 @@ import {
   ConfigureMaterialLoadedFlat,
   LoadConfigureMaterialParts,
   ConfigureMaterialPartsLoaded,
-  ConfigureMaterialPartsLoadError
+  ConfigureMaterialPartsLoadError,
+  ItemSizeSelected,
+  SelectedItemPriceLoaded,
+  SelectedItemPriceLoadedError
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
+import { ItemService } from '../../item/services/item.service';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
@@ -84,6 +88,22 @@ export class ConfigureEffects {
     }
   )
 
+  @Effect() 
+  loadCurrentItemPrice$ = this.dataPersistence.fetch(
+    ConfigureMaterialActionTypes.ItemSizeSelected,
+    {
+      run: (action: ItemSizeSelected, state: ConfigureMaterialState) => {
+        return this.itemService.getFittingPricing(state.selectedTakeoffItemId, action.size).pipe(map (data => {
+          return new SelectedItemPriceLoaded(data, action.size);
+        }));
+      },
+      onError: (action: ItemSizeSelected, error) => {
+        console.error('Error', error);      
+        return new SelectedItemPriceLoadedError(error);  
+      }
+    }
+  )
+
   @Effect()
   createConfigure$ = this.dataPersistence.pessimisticUpdate(ConfigureMaterialActionTypes.CreateConfigureMaterial,  
     {
@@ -111,7 +131,7 @@ export class ConfigureEffects {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       // devote: addConfigure handles save and update
       return this.restConfigureServicve.addConfigureMaterial(action.payload).pipe( 
-        map(data => 
+        map( _ => 
           {
             return new ConfigureMaterialEdited();
           }
@@ -132,7 +152,7 @@ export class ConfigureEffects {
       run: (action: ConfigureMaterialDelete, state: ConfigureMaterialState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restConfigureServicve.deleteConfigureMaterial(action.configureId).pipe(
-          map( data => {
+          map( _ => {
             return new ConfigureMaterialDeleted();
           }
           ))
@@ -144,13 +164,9 @@ export class ConfigureEffects {
     }
   );
   constructor(
-    private actions$: Actions,
     private dataPersistence: DataPersistence<ConfigureMaterialState>,
     private restConfigureServicve: RestConfigureService,
-    private tickSheetService: TicksheetService
-  ) {
-     
-
-
-  }
+    private tickSheetService: TicksheetService,
+    private itemService: ItemService
+  ) {  }
 }

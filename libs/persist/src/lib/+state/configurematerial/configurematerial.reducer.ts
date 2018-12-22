@@ -49,6 +49,9 @@ export interface ConfigureMaterialState {
   configureMaterialPartsList: TakeoffPartView[];
   selectedTakeoffItemId?: string;
   selectedItemSizes: string[];
+  selectedItemSize: string;
+  selectedItemPrice: number | null;
+  selectedItemLabor: number | null;
 }
 
 export const configureMaterialInitialState: ConfigureMaterialState = {
@@ -58,7 +61,10 @@ export const configureMaterialInitialState: ConfigureMaterialState = {
   loadedFlat: false,
   loadedConfigureMaterialParts: false,
   configureMaterialPartsList: [],
-  selectedItemSizes: []
+  selectedItemSizes: [],
+  selectedItemSize: '',
+  selectedItemPrice: null,
+  selectedItemLabor: null
 };
 
 export function configureReducer(
@@ -156,6 +162,21 @@ export function configureReducer(
         configureMaterialPartsList: [],
         loadedConfigureMaterialParts: false,
         selectedMaterialJointId: null
+      };
+      break;
+    }
+    case ConfigureMaterialActionTypes.SelectedItemPriceLoaded: {
+      let price = null;
+      let labor = null;
+      if (action.priceData) {
+        price = action.priceData.price;
+        labor = action.priceData.labor;
+      }
+      state = {
+        ...state,
+        selectedItemPrice: price,
+        selectedItemLabor: labor,
+        selectedItemSize: action.size
       }
     }
   }

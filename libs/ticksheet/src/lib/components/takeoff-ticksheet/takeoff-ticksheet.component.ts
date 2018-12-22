@@ -252,9 +252,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
-  onSizeValueChanged(event) {
-    event.data.isValid = this.isValidRecord(event.data);
-  }
+  // onSizeValueChanged(event) {
+  //   event.data.isValid = this.isValidRecord(event.data);
+  // }
 
   isValidRecord(record) {
     if (record) {
@@ -317,7 +317,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   itemSizeChanged(event, ekp, setValueMethod) {
     setValueMethod(event.value);
-    event.data.isValid = this.isValidRecord(event.data);
+    // event.data.isValid = this.isValidRecord(event.data);  there's no data at least when in ticksheet standalone mode
+    this.configureFacade.selectItemSize(event.value);
   }
 
   private getMaterialById(id) {

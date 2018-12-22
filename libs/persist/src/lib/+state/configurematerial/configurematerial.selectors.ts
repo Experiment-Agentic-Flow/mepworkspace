@@ -82,6 +82,21 @@ const getAllItemSizes = createSelector(
   (state: ConfigureMaterialState) => state.selectedItemSizes
 );
 
+const getSelectedItemPrice = createSelector(
+  getConfigureMaterialState,
+  (state: ConfigureMaterialState) => state.selectedItemPrice
+)
+
+const getSelectedItemLabor = createSelector(
+  getConfigureMaterialState,
+  (state: ConfigureMaterialState) => state.selectedItemLabor
+)
+
+const getSelectedItemSize = createSelector(
+  getConfigureMaterialState,
+  (state: ConfigureMaterialState) => state.selectedItemSize
+)
+
 export const configureMaterialQuery = {
   getLoaded,
   getLoadedFlat,
@@ -94,5 +109,8 @@ export const configureMaterialQuery = {
   getAllConfigureMaterialParts,
   getLoadedConfigureMaterialParts,
   getSelectedTakeoffItem,
-  getAllItemSizes
+  getAllItemSizes,
+  getSelectedItemPrice,
+  getSelectedItemLabor,
+  getSelectedItemSize
 };
