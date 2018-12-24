@@ -19,9 +19,8 @@ export class ConfigureMaterialFacade {
   allConfigureMaterialParts$ = this.store.select(configureMaterialQuery.getAllConfigureMaterialParts);
   loadedConfigureMaterialParts$ = this.store.select(configureMaterialQuery.getLoadedConfigureMaterialParts);
   allItemSizes$ = this.store.select(configureMaterialQuery.getAllItemSizes);
-  selectedItemPrice$ = this.store.select(configureMaterialQuery.getSelectedItemPrice);
-  selectedItemLabor$ = this.store.select(configureMaterialQuery.getSelectedItemLabor);
   selectedItemSize$ = this.store.select(configureMaterialQuery.getSelectedItemSize);
+  takeoffItemPricing$ = this.store.select(configureMaterialQuery.getTakeoffItemPricing);
 
 
   constructor(private store: Store<{ configure: ConfigureMaterialState }>) { }
@@ -62,8 +61,8 @@ export class ConfigureMaterialFacade {
     this.store.dispatch(new ResetSelectedMaterial());
   }
 
-  selectItemSize(size: string) {
-    this.store.dispatch(new ItemSizeSelected(size));
+  selectItemSize(size: string, key: number) {
+    this.store.dispatch(new ItemSizeSelected(size, key));
   }
 
 

@@ -143,7 +143,7 @@ export class ResetSelectedMaterial implements Action {
 
 export class ItemSizeSelected implements Action {
   readonly type = ConfigureMaterialActionTypes.ItemSizeSelected;
-  constructor(public size: string) {}
+  constructor(public size: string, public key: number) {}
 }
 
 export class SelectedItemPriceLoaded implements Action {

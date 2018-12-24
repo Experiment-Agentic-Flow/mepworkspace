@@ -1,6 +1,7 @@
 import { ConfigureMaterialAction, ConfigureMaterialActionTypes } from './configurematerial.actions';
 import { FlatConfigMaterialView } from '../../ticksheet/models/flatConfigMaterial.model';
 import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
+import { PricingViewModel } from '../../item/models/pricingview-model';
 
 /**
  * Interface for the 'Configure' data used in
@@ -50,8 +51,7 @@ export interface ConfigureMaterialState {
   selectedTakeoffItemId?: string;
   selectedItemSizes: string[];
   selectedItemSize: string;
-  selectedItemPrice: number | null;
-  selectedItemLabor: number | null;
+  takeoffItemPricing: PricingViewModel
 }
 
 export const configureMaterialInitialState: ConfigureMaterialState = {
@@ -63,8 +63,7 @@ export const configureMaterialInitialState: ConfigureMaterialState = {
   configureMaterialPartsList: [],
   selectedItemSizes: [],
   selectedItemSize: '',
-  selectedItemPrice: null,
-  selectedItemLabor: null
+  takeoffItemPricing: null
 };
 
 export function configureReducer(
@@ -166,16 +165,9 @@ export function configureReducer(
       break;
     }
     case ConfigureMaterialActionTypes.SelectedItemPriceLoaded: {
-      let price = null;
-      let labor = null;
-      if (action.priceData) {
-        price = action.priceData.price;
-        labor = action.priceData.labor;
-      }
       state = {
         ...state,
-        selectedItemPrice: price,
-        selectedItemLabor: labor,
+        takeoffItemPricing: action.priceData,
         selectedItemSize: action.size
       }
     }
