@@ -1,4 +1,4 @@
-import { Configure } from '@hcworkspace/persist';
+import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
 import { Material } from '@hcworkspace/persist';
@@ -12,18 +12,17 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { RestSystemService } from '@hcworkspace/persist';
-import { SystemMaterialView } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 class MockRestServiceStub {
   public Materials: Material[];
   public Joints: Joint[];
-  public SystemMaterialList: SystemMaterialView[];
+  public ConfigureMaterialList: ConfigureMaterialView[];
 
   constructor() {
     this.Materials = new Array<Material>();
     this.Joints = new Array<Joint>();
-    this.SystemMaterialList = new Array<SystemMaterialView>();
+    this.ConfigureMaterialList = new Array<ConfigureMaterialView>();
 
     const mjview : MaterialJointView = {
       id: '0',
@@ -38,16 +37,19 @@ class MockRestServiceStub {
     const mjlist = new Array<MaterialJointView>();
     mjlist.push(mjview);
 
-    const sitem : SystemMaterialView = {
-      id: '0',
-      systemId: 0,
-      systemName: 'cookies',
-      systemColor: 'black',
-      sort: 1,
-      materialJointView : mjlist
-    };
+    const sitem: ConfigureMaterialView = {
+          id: '0',
+          estimateid: '1',
+          context: 'SEED',
+          systemName: 'cookies',
+          systemColor: 'black',    
+          materialJointList: mjlist,
+          createdDate: '1/1/2020',
+          modifiedDate: '1/1/2020',
+          update: false
+        }
 
-    this.SystemMaterialList.push(sitem);
+    this.ConfigureMaterialList.push(sitem);
 
     const item: Material = {
       materialId: 0,
@@ -128,7 +130,7 @@ describe('SystemhostComponent', () => {
 
   it('should select a system', () => {
     const system: System = {
-      id: 0,
+      id: "0",
       name: 'cookies',
       color: 'black'
     };
@@ -143,7 +145,7 @@ describe('SystemhostComponent', () => {
       materialName: 'copper',
       base64ImageMaterial: ''
     }
-    let configured: Configure;
+    let configured: ConfigureMaterialView;
 
     configured = {
       id: null,
@@ -153,14 +155,15 @@ describe('SystemhostComponent', () => {
       createdDate: null,
       modifiedDate: null,
       estimateid: null,
+      context: null,
       update: false // used in app to indicate if this object is in update mode
     }
-    configured.materialJointList =  mockRestService.SystemMaterialList[0].materialJointView;
-    component.configuredSystem = configured;
+    configured.materialJointList =  mockRestService.ConfigureMaterialList[0].materialJointList;
+    component.configuredMaterialSystem = configured;
 
     component.onMaterialSelected(newMaterial, 0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList[0].materialName).toEqual('copper');
+    expect(component.configuredMaterialSystem.materialJointList[0].materialName).toEqual('copper');
   });
 
   it('should select joint', () => {
@@ -169,7 +172,7 @@ describe('SystemhostComponent', () => {
       jointName: 'glue'
     };
 
-    let configured: Configure;
+    let configured: ConfigureMaterialView;
 
     configured = {
       id: null,
@@ -179,26 +182,27 @@ describe('SystemhostComponent', () => {
       createdDate: null,
       modifiedDate: null,
       estimateid: null,
+      context: null,
       update: false // used in app to indicate if this object is in update mode
     }
-    configured.materialJointList =  mockRestService.SystemMaterialList[0].materialJointView;
-    component.configuredSystem = configured;
+    configured.materialJointList =  mockRestService.ConfigureMaterialList[0].materialJointList;
+    component.configuredMaterialSystem = configured;
 
     component.onJointSelected(newJoint, 0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList[0].jointName).toEqual('glue');
+    expect(component.configuredMaterialSystem.materialJointList[0].jointName).toEqual('glue');
   });
 
   it('should change color', () => {
     component.onColorChange('yellow');
     fixture.detectChanges();
-    expect(component.configuredSystem.systemColor).toEqual('yellow');
+    expect(component.configuredMaterialSystem.systemColor).toEqual('yellow');
   });
 
   it('should remove the material', () => {
-    let configured: Configure;
+    let configuredMaterial: ConfigureMaterialView;
 
-    configured = {
+    configuredMaterial = {
       id: null,
       systemName: null,
       systemColor: null,
@@ -206,26 +210,26 @@ describe('SystemhostComponent', () => {
       createdDate: null,
       modifiedDate: null,
       estimateid: null,
+      context: null,
       update: false // used in app to indicate if this object is in update mode
     }
-    configured.materialJointList =  mockRestService.SystemMaterialList[0].materialJointView;
-    component.configuredSystem = configured;
+    configuredMaterial.materialJointList =  mockRestService.ConfigureMaterialList[0].materialJointList;
+    component.configuredMaterialSystem = configuredMaterial;
 
     const expected = 0;
     component.onRemoveMaterialJointSelected(0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList.length).toEqual(expected);
+    component.configuredMaterialSystem = configuredMaterial;
+    expect(component.configuredMaterialSystem.materialJointList.length).toEqual(expected);
   });
 
   it('should emit on save', () => {
     let called = false;
-    component.saveConfiguredSystem.subscribe( () => {
+    component.saveConfiguredMaterial.subscribe( () => {
       called = true;
     });
     component.onFormSubmit(null);
     expect(called).toBe(true);
   });
-
-
 
 });

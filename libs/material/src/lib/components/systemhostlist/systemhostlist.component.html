@@ -1,9 +1,9 @@
 
  
-<dx-list [items]="configuredSystems" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;" noDataText=""
+<dx-list [items]="configuredMaterials" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;" noDataText=""
 [focusStateEnabled]="false" [activeStateEnabled]="false">
-    <div *dxTemplate="let item of 'item'; let i = index" > 
-      <mep-system-update [configuredSystem]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
+    <div *dxTemplate="let item of 'item'; let i = index"> 
+      <mep-system-update [configuredMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
         [onBeforeSavingSystem]="isValid"
         (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)">
       </mep-system-update>

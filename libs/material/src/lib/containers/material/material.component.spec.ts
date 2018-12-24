@@ -1,11 +1,10 @@
-import { Configure, ConfigureFacade, EstimatesFacade, PersistConfigService, } from '@hcworkspace/persist';
+import { ConfigureMaterialView, ConfigureMaterialFacade, EstimatesFacade, PersistConfigService, } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
 import { Material } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MaterialComponent } from './material.component';
 import { of } from 'rxjs';
-import { SystemMaterialView } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { SystemhostlistComponent } from '../../components/systemhostlist/systemhostlist.component';
@@ -31,14 +30,14 @@ class RouterStub {
 describe('MaterialComponent', () => {
   let subject: MaterialComponent;
   let fixture: ComponentFixture<MaterialComponent>;
-  //const mockConfigService = jasmine.createSpyObj('ConfigureFacade', ['loadAll', 'createConfigure', 'deleteConfigure', 'editConfigure']);
+  //const mockConfigService = jasmine.createSpyObj('ConfigureMaterialFacade', ['loadAll', 'createConfigure', 'deleteConfigure', 'editConfigure']);
  // const mockEstimatesFacade = new MockEstimateFacadeStub();
-   const configuredSystems = new Array<Configure>();
-  let configureFacadeStub: ConfigureFacade;
+   const configuredMaterials = new Array<ConfigureMaterialView>();
+  let configureMaterialFacadeStub: ConfigureMaterialFacade;
   let estimateFacadeStub: EstimatesFacade;
   beforeEach(async(() => {
 
-    configureFacadeStub = <any> {
+    configureMaterialFacadeStub = <any> {
       allConfigure$: of([]),
       configureCount$: of([]),
       loaded$: of([]),
@@ -64,17 +63,20 @@ describe('MaterialComponent', () => {
     }
     mj.push(mji);
 
-    const systemMaterialList = new Array<SystemMaterialView>();
+    const configureMaterialList = new Array<ConfigureMaterialView>();
 
-    const item: SystemMaterialView = {
-      id: '1',
-      systemId: 1,
-      systemName: 'beer supply',
+    const item: ConfigureMaterialView = {
+      id: null,
+      systemName: 'b',
       systemColor: 'red',
-      sort: 0,
-      materialJointView: mj
-    }
-    systemMaterialList.push(item);
+      materialJointList: mj,
+      createdDate: '',
+      modifiedDate: '',
+      estimateid: '',
+      context: '',
+      update: false
+    };
+    configureMaterialList.push(item);
 
 
     const mockRestService = jasmine.createSpyObj('RestSystemService',
@@ -102,14 +104,14 @@ describe('MaterialComponent', () => {
     }
     joints.push(joint);
 
-    mockRestService.getSystemMaterials.and.returnValue(of(systemMaterialList));
+    mockRestService.getSystemMaterials.and.returnValue(of(configureMaterialList));
     mockRestService.getMaterials.and.returnValue(of(materials));
     mockRestService.getJoints.and.returnValue(of(joints))
 
 
     // const configsList = new Array<Configure>();
     // const configsList = Observable<Configure[]>;
-    // mockConfigService.getConfigures.and.returnValue( of ( configsList ));
+    // mockConfigService.getConfigureMaterials.and.returnValue( of ( configsList ));
 
     TestBed.configureTestingModule({
       imports: [
@@ -121,7 +123,7 @@ describe('MaterialComponent', () => {
         { provide: Router, useClass: RouterStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: RestSystemService, useValue: mockRestService },
-        { provide: ConfigureFacade, useFactory: () => configureFacadeStub },
+        { provide: ConfigureMaterialFacade, useFactory: () => configureMaterialFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
       ],
       declarations: [
@@ -147,7 +149,7 @@ describe('MaterialComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(MaterialComponent);
     subject = fixture.componentInstance;
-    subject.configuredSystems = configuredSystems;
+    subject.configuredMaterials = configuredMaterials;
     fixture.detectChanges();
   });
 
@@ -164,7 +166,7 @@ describe('MaterialComponent', () => {
 
 
   it('should save system material', () => {
-    const item: Configure = {
+    const item: ConfigureMaterialView = {
       id: null,
       systemName: 'b',
       systemColor: 'red',
@@ -172,9 +174,10 @@ describe('MaterialComponent', () => {
       createdDate: '',
       modifiedDate: '',
       estimateid: '',
+      context: '',
       update: false
     };
-    const createConfigureSpy = spyOn(configureFacadeStub, 'createConfigure').and.callThrough();
+    const createConfigureSpy = spyOn(configureMaterialFacadeStub, 'createConfigureMaterial').and.callThrough();
     subject.onSaveSystemMaterial(item);
     expect(createConfigureSpy).toHaveBeenCalled();
   });
@@ -191,7 +194,7 @@ describe('MaterialComponent', () => {
 
 
   it('it should save a new system', () => {
-    const item: Configure = {
+    const item: ConfigureMaterialView = {
       id: null,
       systemName: 'b',
       systemColor: 'red',
@@ -199,10 +202,11 @@ describe('MaterialComponent', () => {
       createdDate: '',
       modifiedDate: '',
       estimateid: '',
+      context: '',
       update: false
     };
 
-    const createConfigureSpy = spyOn(configureFacadeStub, 'createConfigure').and.callThrough();
+    const createConfigureSpy = spyOn(configureMaterialFacadeStub, 'createConfigureMaterial').and.callThrough();
     subject.onSaveNewSystem(item);
     expect(createConfigureSpy).toHaveBeenCalled();
    
@@ -210,7 +214,7 @@ describe('MaterialComponent', () => {
 
 
   it('should delete the system', () => {
-    const deleteConfigureSpy = spyOn(configureFacadeStub, 'deleteConfigure').and.callThrough();
+    const deleteConfigureSpy = spyOn(configureMaterialFacadeStub, 'deleteConfigureMaterial').and.callThrough();
     const testfixture = TestBed.createComponent(MaterialComponent);
     subject = testfixture.componentInstance;
     testfixture.detectChanges();
@@ -229,7 +233,7 @@ describe('MaterialComponent', () => {
   //     estimateid: '',
   //     update: false
   //   };
-  //   configureFacadeStub.createConfigure(item);
+  //   configureMaterialFacadeStub.createConfigureMaterial(item);
 
   // });
 

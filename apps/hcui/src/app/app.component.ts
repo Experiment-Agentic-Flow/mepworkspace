@@ -37,7 +37,7 @@ export class AppComponent implements OnInit {
       { text: 'Takeoff', link: '/takeoff' },
       { text: 'Ticksheet', link: '/ticksheet' },
       { text: 'Closeout', link: '/closeout' },
-      { text: 'Items', link: '/item' },
+      // { text: "Account", link: "/account"  } 
     ];
   }
 
