@@ -30,6 +30,7 @@ import {
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { ItemService } from '../../item/services/item.service';
+import { Store } from '@ngrx/store';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
@@ -92,8 +93,10 @@ export class ConfigureEffects {
   loadCurrentItemPrice$ = this.dataPersistence.fetch(
     ConfigureMaterialActionTypes.ItemSizeSelected,
     {
-      run: (action: ItemSizeSelected, state: ConfigureMaterialState) => {
-        return this.itemService.getFittingPricing(state.selectedTakeoffItemId, action.size).pipe(map (data => {
+      //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState 
+      run: (action: ItemSizeSelected, state: any) => {
+        const itemId = state.configurematerial.selectedTakeoffItemId;
+        return this.itemService.getFittingPricing(itemId, action.key, action.size).pipe(map (data => {
           return new SelectedItemPriceLoaded(data, action.size);
         }));
       },
@@ -167,6 +170,8 @@ export class ConfigureEffects {
     private dataPersistence: DataPersistence<ConfigureMaterialState>,
     private restConfigureServicve: RestConfigureService,
     private tickSheetService: TicksheetService,
-    private itemService: ItemService
+    private itemService: ItemService,
+    private actions$: Actions,
+    private store$: Store<ConfigureMaterialState>
   ) {  }
 }
