@@ -288,17 +288,12 @@ export class ItemComponent implements OnInit, OnDestroy {
   isSystemNameValid(systemName: string, id: string): boolean {
     let isValid: boolean;
     // find any system that uses this name already
-    const target = this.configureMaterialList.find(p => p.systemName === systemName);
+    const target = this.configureMaterialList.find(p => p.systemName === systemName && p.id !== id);
     if (!target) {
       isValid = true;
     }
     else {
-      if (id === target.id) {
-        isValid = true;
-      }
-      else {
-        isValid = false;
-      }
+      isValid = false;
     }
     return isValid;
 
@@ -348,6 +343,11 @@ export class ItemComponent implements OnInit, OnDestroy {
     const target = this.configureItems.find(x => x.systemMaterialId === systemId);
     if (target !== undefined) {   
       if(isCancel){
+        //go get the systemName before edit
+        this.restSystemService.getConfigureMaterials("").pipe(takeWhile(() => this.alive)).subscribe(data => {
+          const configureMat = data.find(x => x.context === this.context && x.id === systemId);
+          this.selectedConfigureMaterial.systemName = configureMat.systemName;
+        });
         this.currentFittingView = target.fittingView.filter(x=>x.id !== null);
       }
       else{
