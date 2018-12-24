@@ -1,4 +1,4 @@
-import { SystemMaterialView } from '@hcworkspace/persist';
+import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemselectorComponent } from './systemselector.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -8,10 +8,10 @@ import { RestSystemService } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
 
  class MockRestServiceStub {
-  public SystemMaterialList: SystemMaterialView[];
+  public ConfigureMaterialList: ConfigureMaterialView[];
 
   constructor() {
-    this.SystemMaterialList = new Array<SystemMaterialView>();
+    this.ConfigureMaterialList = new Array<ConfigureMaterialView>();
     const mj = new Array<MaterialJointView>();
 
     const mji: MaterialJointView = {
@@ -25,23 +25,25 @@ import { MaterialJointView } from '@hcworkspace/persist';
     }
     mj.push(mji);
 
-    const list = new Array<SystemMaterialView>();
+    const list = new Array<ConfigureMaterialView>();
 
-    const item: SystemMaterialView = {
-      id: '1',
-      systemId: 1,
-      systemName: 'beer supply',
+    const item: ConfigureMaterialView = {
+      id: null,
+      systemName: 'b',
       systemColor: 'red',
-      sort: 0,
-      materialJointView: mj
-    }
+      materialJointList: mj,
+      createdDate: '',
+      modifiedDate: '',
+      estimateid: '',
+      context: '',
+      update: false
+    };
     list.push(item);
 
 
-    this.SystemMaterialList = list;
+    this.ConfigureMaterialList = list;
   }
  }
-
 
 describe('SystemselectorComponent', () => {
   let component: SystemselectorComponent;

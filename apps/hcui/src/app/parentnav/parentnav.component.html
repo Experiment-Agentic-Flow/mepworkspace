@@ -8,8 +8,10 @@
     <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" class="btn btn-link" id={{item.text}} >
       {{item.text}}
     </a>
+    <a [routerLink]="['/item']" routerLinkActive="active" class="btn btn-link" *ngIf=" (showItems$ | async) === true">
+      Items
+    </a>
   </div>
   <div class="col-2"></div>
 </div>
-
 

@@ -49,7 +49,8 @@ export function estimatesReducer(
         state = {
           ...state,
          estimateList: [...state.estimateList, action.payload],
-         loaded: true
+         loaded: true,
+         selectedId: action.payload.id
         };
         break;
       }
@@ -57,7 +58,7 @@ export function estimatesReducer(
         state = {
           ...state,
          loaded: true,
-         selectedId: action.estimateId
+         selectedId: action.id
         };
         break;
       }
