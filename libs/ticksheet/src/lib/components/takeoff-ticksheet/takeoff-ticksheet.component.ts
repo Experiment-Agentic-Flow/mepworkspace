@@ -71,6 +71,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.onloadConfiguredMaterials();
     this.loadConfigureMaterialParts();
     this.onloadConfigureMaterialParts();
+    this.onloadPriceAndLabor();
   }
 
   //TODO work in progress
@@ -86,6 +87,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.configureFacade.selectedSystemMaterial$.pipe( takeWhile( () => this.alive)  ).subscribe( id => {
       if (id) {
         this.configureFacade.loadConfigureMaterialParts(id);
+      }
+    })
+  }
+
+  onloadPriceAndLabor() {
+    this.configureFacade.takeoffItemPricing$.pipe( takeWhile( () => this.alive)  ).subscribe( pricing => {
+      if (pricing) {
+        this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
+        this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
+        // recalculate totals
+        const quantity = this.tickSheetDataGrid.instance.cellValue(pricing.key, 'quantity');
+        const totalLabor = quantity * pricing.labor;
+        const totalPrice = quantity * pricing.price;
+        this.tickSheetDataGrid.instance.cellValue(pricing.key, 'priceTotal', totalPrice);
+        this.tickSheetDataGrid.instance.cellValue(pricing.key, 'laborTotal', totalLabor);
       }
     })
   }
@@ -131,9 +147,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     event.stopPropagation();
   }
 
-
   onEditingStart(e) {
     this.editIndex = e.component.getRowIndexByKey(e.key);
+    this.configureFacade.selectConfigureMaterial(e.data.materialJointId);
+    const target = e.data.itemId;
+
+    this.configureFacade.loadedConfigureMaterialParts$.pipe( takeWhile( () => this.alive ), withLatestFrom(this.configureFacade.allConfigureMaterialParts$))
+    .subscribe( ([isLoaded, parts]) => {
+      if (isLoaded && parts.findIndex( x => x.fittingEntryId === target) !== -1) {
+        this.configureFacade.selectTakeoffItem(target);
+      }
+    })
   }
 
   setDrawMode(drawMode) {
@@ -252,10 +276,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
-  onSizeValueChanged(event) {
-    event.data.isValid = this.isValidRecord(event.data);
-  }
-
   isValidRecord(record) {
     if (record) {
       console.log('size id: ' + record.sizeId);
@@ -275,6 +295,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   onQuantityChanged(evt: any, data: any): void {
     data.setValue(evt.value);
+    // recalculate price and labor totals based on quantity
+    const labor = data.data.unitLabor;
+    const price = data.data.unitPrice;
+    const totalPrice = price * evt.value;
+    const totalLabor = labor * evt.value;
+    const targetRow = data.rowIndex;
+
+    this.tickSheetDataGrid.instance.cellValue(targetRow, 'priceTotal', totalPrice);
+    this.tickSheetDataGrid.instance.cellValue(targetRow, 'laborTotal', totalLabor);
   }
 
   setMaterialValue(rowData: any, value: any): void {
@@ -317,7 +346,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   itemSizeChanged(event, ekp, setValueMethod) {
     setValueMethod(event.value);
-    event.data.isValid = this.isValidRecord(event.data);
+    // event.data.isValid = this.isValidRecord(event.data);  there's no data at least when in ticksheet standalone mode
+    this.configureFacade.selectItemSize(event.value, ekp.row.rowIndex);
   }
 
   private getMaterialById(id) {

@@ -33,7 +33,7 @@ export class EstimatesEffects {
   loadEstimates$ = this.dataPersistence.fetch(
     EstimatesActionTypes.LoadEstimates,
     {
-      run: () => {
+      run: (a: LoadEstimates, state: EstimatesState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restestimateService.getEstimates().pipe(map (data => {
           return new EstimatesLoaded(data);
