@@ -29,7 +29,8 @@ export enum ConfigureMaterialActionTypes {
   ResetSelectedMaterial = '[ConfigureMaterial] ResetSelectedMaterial',
   ItemSizeSelected = '[ConfigureMaterial] ItemSizeSelected',
   SelectedItemPriceLoaded = '[ConfigureMaterial] SelectedItemPriceLoaded',
-  SelectedItemPriceLoadedError = '[ConfigureMaterial] SelectedItemPriceLoadedError'
+  SelectedItemPriceLoadedError = '[ConfigureMaterial] SelectedItemPriceLoadedError',
+  UnloadPricing = '[ConfigureMaterial] UnloadPricing'
 }
 
 export class LoadConfigureMaterial implements Action {
@@ -156,6 +157,10 @@ export class SelectedItemPriceLoadedError implements Action {
   constructor(public payload: any) {}
 }
 
+export class UnloadPricing implements Action {
+  readonly type = ConfigureMaterialActionTypes.UnloadPricing;
+}
+
 export type ConfigureMaterialAction =
   | LoadConfigureMaterial 
   | ConfigureMaterialLoaded
@@ -181,6 +186,7 @@ export type ConfigureMaterialAction =
   | ItemSizeSelected
   | SelectedItemPriceLoaded
   | SelectedItemPriceLoadedError
+  | UnloadPricing
 
 export const fromConfigureActions = {
   LoadConfigureMaterial,
@@ -206,5 +212,6 @@ export const fromConfigureActions = {
   ResetSelectedMaterial,
   ItemSizeSelected, 
   SelectedItemPriceLoaded,
-  SelectedItemPriceLoadedError
+  SelectedItemPriceLoadedError,
+  UnloadPricing
 };
