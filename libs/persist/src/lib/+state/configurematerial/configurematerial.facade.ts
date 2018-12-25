@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { configureMaterialQuery } from './configurematerial.selectors';
-import { LoadConfigureMaterial, CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected } from './configurematerial.actions';
+import { LoadConfigureMaterial, CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected, UnloadPricing } from './configurematerial.actions';
  
 @Injectable({
   providedIn: 'root'
@@ -63,6 +63,10 @@ export class ConfigureMaterialFacade {
 
   selectItemSize(size: string, key: number) {
     this.store.dispatch(new ItemSizeSelected(size, key));
+  }
+
+  unloadPricing() {
+    this.store.dispatch(new UnloadPricing())
   }
 
 

@@ -11,7 +11,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, AUDIT_DATA_TYPE, ConfigureMaterialFacade, TicksheetService, TakeoffViewModel, TakeoffPartView } from '@hcworkspace/persist';
+import { ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, ConfigureMaterialFacade, TakeoffPartView } from '@hcworkspace/persist';
 import { FlatConfigMaterialView } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 
@@ -62,7 +62,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     private toolsService: ToolsService,
     private configureFacade: ConfigureMaterialFacade,
     private toastService: ToastService
-
   ) {  }
 
   ngOnInit() {
@@ -131,7 +130,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       }
     })
   }
-
+  
   @HostListener('document:click', ['$event'])
   onCLick() {
     if (!this.isGridClicked) {
@@ -278,7 +277,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   isValidRecord(record) {
     if (record) {
-      console.log('size id: ' + record.sizeId);
       let isValid = true;
       if (
         !record.systemId ||
@@ -369,6 +367,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.configureFacade.unloadPricing();
     this.alive = false;
   }
 
