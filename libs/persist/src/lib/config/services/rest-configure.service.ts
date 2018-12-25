@@ -9,7 +9,7 @@ import { PersistConfigService } from './persist-config.service';
 import { PersistConfig } from '../models/PersistConfig';
 import { ConfigureMaterialView } from '../../+state/configurematerial/configurematerial.reducer';
 import { ConfigureItemView } from '../../material/models/configureitem.model';
-import { Context } from 'vm';
+import { Context } from '../../material/models/context.model';
  
 @Injectable({
   providedIn: 'root'
