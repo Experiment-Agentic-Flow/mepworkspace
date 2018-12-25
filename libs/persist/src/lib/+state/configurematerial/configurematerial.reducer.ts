@@ -170,6 +170,13 @@ export function configureReducer(
         takeoffItemPricing: action.priceData,
         selectedItemSize: action.size
       }
+    };
+    break;
+    case ConfigureMaterialActionTypes.UnloadPricing: {
+      state = {
+        ...state,
+        takeoffItemPricing: null
+      }
     }
   }
   return state;
