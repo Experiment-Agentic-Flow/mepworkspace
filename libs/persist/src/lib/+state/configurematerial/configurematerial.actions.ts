@@ -31,7 +31,7 @@ export enum ConfigureMaterialActionTypes {
   ItemSizeSelected = '[ConfigureMaterial] ItemSizeSelected',
   SelectedItemPriceLoaded = '[ConfigureMaterial] SelectedItemPriceLoaded',
   SelectedItemPriceLoadedError = '[ConfigureMaterial] SelectedItemPriceLoadedError',
-  UnloadPricing = '[ConfigureMaterial] UnloadPricing'
+  UnloadPricing = '[ConfigureMaterial] UnloadPricing',
   ItemsSeededEstimate = '[ConfigureMaterial] Items Seeded Estimate'
 }
 
@@ -228,6 +228,6 @@ export const fromConfigureActions = {
   ItemSizeSelected, 
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
-  UnloadPricing
+  UnloadPricing,
   ItemsSeededEstimate
 };
