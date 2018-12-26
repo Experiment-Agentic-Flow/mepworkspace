@@ -273,7 +273,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   onDeleteSelectedFitting(fitting: BinPart) {
     const targetTab = this.currentFittingView[this.selectedTabIndex];
     if (targetTab.parts) { // else this is an error
-      this.partToRemoveIndex = targetTab.parts.findIndex(x => x.fittingMetaData.fittingEntryId === fitting.fittingMetaData.fittingEntryId);    
+      this.partToRemoveIndex = targetTab.parts.findIndex(x => x.fittingMetaData.fittingEntryId === fitting.fittingMetaData.fittingEntryId);
       targetTab.parts.splice(this.partToRemoveIndex, 1);
     }
     else {
@@ -320,37 +320,37 @@ export class ItemComponent implements OnInit, OnDestroy {
     const result = confirm('Are you sure you want to delete this System and Categories?', 'Delete System');
     result.then((dialogResult: any) => {
       if (dialogResult) {
-      this.restConfigureService.deleteConfigureMaterial(configureMaterialId).subscribe(
-        data => {
-          this.selectedConfigureMaterial = this.restSystemService.ConfigureMaterialList[0];  //pick the zeroth to default to
-          const configureMaterialDelete = this.configureMaterialList.findIndex(x=>x.id === configureMaterialId);
-          this.configureMaterialList.splice(configureMaterialDelete, 1);
-          this.toastService.success("System and Category(s) Deleted");
-        },
-        (error) => {
-          console.error(error.error);
-          this.toastService.error("Error Deleting System and Category(s)");
-        }
-      );
+        this.restConfigureService.deleteConfigureMaterial(configureMaterialId).subscribe(
+          data => {
+
+            const configureMaterialDelete = this.configureMaterialList.findIndex(x => x.id === configureMaterialId);
+            this.configureMaterialList.splice(configureMaterialDelete, 1);
+            this.selectedConfigureMaterial = this.configureMaterialList[0]; //pick the zeroth to default to
+            this.toastService.success("System and Category(s) Deleted");
+          },
+          (error) => {
+            console.error(error.error);
+            this.toastService.error("Error Deleting System and Category(s)");
+          }
+        );
       }
     });
 
   }
 
   onSystemSelected(systemId: string, isCancel: boolean) {
-     this.selectedConfigureMaterial = this.configureMaterialList.find(y => y.id === systemId);
-     this.selectedConfigureMaterial.materialJointList = this.selectedConfigureMaterial.materialJointList.filter(x=>x.id !== null);
+    this.selectedConfigureMaterial = this.configureMaterialList.find(y => y.id === systemId);
     const target = this.configureItems.find(x => x.systemMaterialId === systemId);
-    if (target !== undefined) {   
-      if(isCancel){
+    if (target !== undefined) {
+      if (isCancel) {
         //go get the systemName before edit
         this.restSystemService.getConfigureMaterials("").pipe(takeWhile(() => this.alive)).subscribe(data => {
           const configureMat = data.find(x => x.context === this.context && x.id === systemId);
           this.selectedConfigureMaterial.systemName = configureMat.systemName;
         });
-        this.currentFittingView = target.fittingView.filter(x=>x.id !== null);
+        this.currentFittingView = target.fittingView.filter(x => x.id !== null);
       }
-      else{
+      else {
         this.currentFittingView = target.fittingView;
       }
       target.fittingView = this.currentFittingView;
