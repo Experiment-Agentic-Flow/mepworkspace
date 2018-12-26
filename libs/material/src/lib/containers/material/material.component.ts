@@ -166,7 +166,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
         this.configureMaterialItemEstimate.push(x);
        
     });
-    this.restConfigureService.saveConfigureItems(this.configureMaterialItemEstimate).subscribe(
+    this.restConfigureService.saveConfigureItems().subscribe(
       (data: ConfigureItemView[]) => {
         this.toastService.success("Configure Items Created");
       },
