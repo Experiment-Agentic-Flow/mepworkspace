@@ -27,7 +27,7 @@ import {
   ConfigureMaterialPartsLoadError,
   ItemSizeSelected,
   SelectedItemPriceLoaded,
-  SelectedItemPriceLoadedError
+  SelectedItemPriceLoadedError,
   ItemsSeededEstimate,
  
 } from './configurematerial.actions';
