@@ -54,13 +54,9 @@ export class SeedsystemsComponent implements OnInit {
     this.popupVisible = true;
   }
 
-  onShown(e) {
-    const tbElement = e.component.content().parentNode.querySelector(".dx-textbox");
-    
-    if (tbElement) {
-        const tbInstance = this.tbSystemName.instance.focus();//TextBox.getInstance(tbElement);
-          tbInstance.focus();
-    }
+  onShown() {
+      this.tbSystemName.instance.focus();
+
 }
 
   onFormSubmit() {
@@ -80,13 +76,8 @@ export class SeedsystemsComponent implements OnInit {
       this.systemSelected.emit(id);
     }
 
-    removeSystemMaterial() {
-      const result = confirm('Are you sure you want to delete this System and Categories?', 'Delete System');
-      result.then((dialogResult: any) => {
-        if (dialogResult) {
-          this.deleteSystem.emit(this.newSystemMaterial.id);
-        }
-      });
+    removeConfigureMaterial(configureMaterialId: string) {
+      this.deleteSystem.emit(configureMaterialId);
     }
 
     validateCallBackSystemNotTaken(e) {

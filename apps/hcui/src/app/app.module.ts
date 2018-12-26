@@ -7,7 +7,6 @@ import { NxModule } from '@nrwl/nx';
 import { HttpClientModule } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
-import { PresentationModule } from '@hcworkspace/presentation';
 import { StoreModule } from '@ngrx/store';
 import { environment } from '../environments/environment';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -19,7 +18,6 @@ import { AppRoutingModule } from './app-routing.module';
 import { licenseConfig } from './module-configs/licenseConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { SettingsModule } from  '@hcworkspace/settings';
 import { MaterialModule } from '@hcworkspace/material';
 import { PersistModule } from '@hcworkspace/persist';
 import { ItemModule } from '@hcworkspace/item';
@@ -47,12 +45,10 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AccountModule,
-    SettingsModule,
     MaterialModule,
     ItemModule,
     PersistModule.forRoot(persistConfig),
     LicenseModule.forRoot(licenseConfig),
-    PresentationModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
