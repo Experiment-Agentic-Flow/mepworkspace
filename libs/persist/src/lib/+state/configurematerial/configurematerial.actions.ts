@@ -15,6 +15,7 @@ export enum ConfigureMaterialActionTypes {
   ConfigureMaterialCreateError = '[ConfigureMaterial] Configure  Material Create Error',
   ConfigureMaterialCreated = '[ConfigureMaterial] Configure  Material Created',
   EditConfigureMaterial = '[ConfigureMaterial] Configure  Material Edit',
+  ConfigureMaterialCreatedError = '[ConfigureMaterial] Configure  Material Created Error',
   EditConfigureMaterialError = '[ConfigureMaterial] Configure  Material Edit Error',
   ConfigureMaterialEdited = '[ConfigureMaterial] Configure  Material Edited',
   ConfigureMaterialEditedError = '[ConfigureMaterial] Configure  Material Edited Error',
@@ -31,6 +32,7 @@ export enum ConfigureMaterialActionTypes {
   SelectedItemPriceLoaded = '[ConfigureMaterial] SelectedItemPriceLoaded',
   SelectedItemPriceLoadedError = '[ConfigureMaterial] SelectedItemPriceLoadedError',
   UnloadPricing = '[ConfigureMaterial] UnloadPricing'
+  ItemsSeededEstimate = '[ConfigureMaterial] Items Seeded Estimate'
 }
 
 export class LoadConfigureMaterial implements Action {
@@ -77,6 +79,11 @@ export class ConfigureMaterialCreateError implements Action {
 export class ConfigureMaterialCreated implements Action {
   readonly type = ConfigureMaterialActionTypes.ConfigureMaterialCreated;
   constructor(public payload: ConfigureMaterialView ) {}
+}
+
+export class ConfigureMaterialCreatedError implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialCreatedError;
+  constructor(public payload: any) {}
 }
 
 export class ConfigureMaterialDelete implements Action {
@@ -161,6 +168,11 @@ export class UnloadPricing implements Action {
   readonly type = ConfigureMaterialActionTypes.UnloadPricing;
 }
 
+export class ItemsSeededEstimate implements Action {
+  readonly type = ConfigureMaterialActionTypes.ItemsSeededEstimate;  
+}
+
+
 export type ConfigureMaterialAction =
   | LoadConfigureMaterial 
   | ConfigureMaterialLoaded
@@ -171,6 +183,7 @@ export type ConfigureMaterialAction =
   | CreateConfigureMaterial 
   | ConfigureMaterialCreateError
   | ConfigureMaterialCreated
+  | ConfigureMaterialCreatedError
   | ConfigureMaterialDelete
   | ConfigureMaterialDeleted
   | ConfigureMaterialDeleteError 
@@ -187,6 +200,7 @@ export type ConfigureMaterialAction =
   | SelectedItemPriceLoaded
   | SelectedItemPriceLoadedError
   | UnloadPricing
+  | ItemsSeededEstimate
 
 export const fromConfigureActions = {
   LoadConfigureMaterial,
@@ -198,6 +212,7 @@ export const fromConfigureActions = {
   CreateConfigureMaterial,
   ConfigureMaterialCreateError,
   ConfigureMaterialCreated,
+  ConfigureMaterialCreatedError,
   ConfigureMaterialDelete,
   ConfigureMaterialDeleted,
   ConfigureMaterialDeleteError,
@@ -214,4 +229,5 @@ export const fromConfigureActions = {
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
   UnloadPricing
+  ItemsSeededEstimate
 };
