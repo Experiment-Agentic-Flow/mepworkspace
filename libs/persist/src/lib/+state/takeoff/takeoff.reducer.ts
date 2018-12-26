@@ -22,7 +22,7 @@ export interface TakeoffState {
 
 export const initialTakeoffState: TakeoffState = {
   list: [],
-  loaded: false
+  loaded: false,
 };
 
 export function takeoffReducer(
@@ -78,8 +78,11 @@ export function takeoffReducer(
 
         updatedTakeoff.primaryPayload = action.payload.primaryPayload ? action.payload.primaryPayload.slice(0) : updatedTakeoff.primaryPayload;
         updatedTakeoff.secondaryPayload = updatedTakeoff.secondaryPayload ? updatedTakeoff.secondaryPayload : {...action.payload.secondaryPayload};
-        if(action.counts)
+        if(action.counts) {
           updatedTakeoff.secondaryPayload.quantity = action.counts.countedLength ? action.counts.countedLength : action.counts.countedCount;
+          updatedTakeoff.secondaryPayload.priceTotal = updatedTakeoff.secondaryPayload.unitPrice * updatedTakeoff.secondaryPayload.quantity;
+          updatedTakeoff.secondaryPayload.laborTotal = updatedTakeoff.secondaryPayload.unitLabor * updatedTakeoff.secondaryPayload.quantity;
+        }
         action.payload.primaryPayload = updatedTakeoff.primaryPayload;
         action.payload.secondaryPayload = updatedTakeoff.secondaryPayload;
         const list = [...state.list];
