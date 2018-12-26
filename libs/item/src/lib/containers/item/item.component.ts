@@ -139,11 +139,11 @@ export class ItemComponent implements OnInit, OnDestroy {
           this.configureMaterialList.push(data);
         }
         this.onSystemSelected(data.id, false);
-        this.toastService.success("System Created");
+        this.toastService.success("System Saved");
       },
       (error) => {
         console.error(error.error);
-        this.toastService.error("Error Creating System");
+        this.toastService.error("Error Saving System");
       }
     );
 
