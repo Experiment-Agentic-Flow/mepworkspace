@@ -11,8 +11,9 @@ import {
   ConfigureMaterialLoadError,
   ConfigureMaterialActionTypes,
   CreateConfigureMaterial,
-  ConfigureMaterialCreated,
   ConfigureMaterialCreateError,
+  ConfigureMaterialCreated,
+  ConfigureMaterialCreatedError,
   ConfigureMaterialDelete,
   ConfigureMaterialDeleted,
   ConfigureMaterialDeleteError,
@@ -23,9 +24,12 @@ import {
   ConfigureMaterialLoadedFlat,
   LoadConfigureMaterialParts,
   ConfigureMaterialPartsLoaded,
-  ConfigureMaterialPartsLoadError
+  ConfigureMaterialPartsLoadError,
+  ItemsSeededEstimate,
+ 
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
+import { EnvironmentEnum } from '../../item/services/item.service';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
@@ -93,6 +97,7 @@ export class ConfigureEffects {
           switchMap(data => 
             [
               new ConfigureMaterialCreated(data),
+              //new ItemsSeededEstimate,
               //devnote: ticksheet needs the newly created system
               new LoadConfigureMaterialFlat(action.payload.estimateid)
           ]));
@@ -124,7 +129,18 @@ export class ConfigureEffects {
       return new EditConfigureMaterialError(error);
     }
   });
-
+  @Effect()
+  itemsSeeded$ = this.dataPersistence.fetch(ConfigureMaterialActionTypes.ConfigureMaterialCreated, {
+    run: (action: ConfigureMaterialCreated, state: ConfigureMaterialState) => {
+      return this.restConfigureServicve.saveConfigureItems(EnvironmentEnum.estimate).pipe(map (data => {
+        return new ItemsSeededEstimate;
+      }));
+    },
+    onError: (action: ConfigureMaterialCreated, error) => {
+      console.error('Error', error);
+      return new ConfigureMaterialCreatedError(error);
+    }
+  });
   @Effect()
   deleteEstimate$ = this.dataPersistence.fetch(
     ConfigureMaterialActionTypes.ConfigureMaterialDelete,
