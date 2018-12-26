@@ -39,8 +39,8 @@ export class RestConfigureService {
       ));
   }
 
-  saveConfigureItems(): Observable<ConfigureItemView[]> {
-    const param: Context = { context: "TENANT"};
+  saveConfigureItems(contextVal: string): Observable<ConfigureItemView[]> {
+    const param: Context = { context: contextVal};
     return this.httpClient.put<ConfigureItemView[]>(this.config.estimateURI + '/configureitem', param).pipe(
       catchError(this.handleError('saveConfigureItems', null)
       ));
