@@ -26,7 +26,10 @@ import {
   ConfigureMaterialPartsLoadError,
   ItemSizeSelected,
   SelectedItemPriceLoaded,
-  SelectedItemPriceLoadedError
+  SelectedItemPriceLoadedError,
+  CreateNewItem,
+  CustomItemAdded,
+  CreateNewItemError
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { ItemService } from '../../item/services/item.service';
@@ -44,7 +47,7 @@ export class ConfigureEffects {
     {
       run: (action: LoadConfigureMaterial, state: ConfigureMaterialState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restConfigureServicve.getConfigureMaterials(action.estimateId).pipe(map (data => {
+        return this.restConfigureService.getConfigureMaterials(action.estimateId).pipe(map (data => {
           return new ConfigureMaterialLoaded(data.filter(x=>x.context === action.context));
         }));
       },
@@ -112,7 +115,7 @@ export class ConfigureEffects {
     {
       run: (action: CreateConfigureMaterial, state: ConfigureMaterialState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restConfigureServicve.addConfigureMaterial(action.payload).pipe( 
+        return this.restConfigureService.addConfigureMaterial(action.payload).pipe( 
           switchMap(data => 
             [
               new ConfigureMaterialCreated(data),
@@ -133,7 +136,7 @@ export class ConfigureEffects {
     run: (action: EditConfigureMaterial, state: ConfigureMaterialState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       // devote: addConfigure handles save and update
-      return this.restConfigureServicve.addConfigureMaterial(action.payload).pipe( 
+      return this.restConfigureService.addConfigureMaterial(action.payload).pipe( 
         map( _ => 
           {
             return new ConfigureMaterialEdited();
@@ -154,7 +157,7 @@ export class ConfigureEffects {
     {
       run: (action: ConfigureMaterialDelete, state: ConfigureMaterialState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restConfigureServicve.deleteConfigureMaterial(action.configureId).pipe(
+        return this.restConfigureService.deleteConfigureMaterial(action.configureId).pipe(
           map( _ => {
             return new ConfigureMaterialDeleted();
           }
@@ -166,12 +169,29 @@ export class ConfigureEffects {
       }
     }
   );
+
+  @Effect() 
+  createNewItem$ = this.dataPersistence.pessimisticUpdate(
+    ConfigureMaterialActionTypes.CreateNewItem,
+    {
+      run: (action: CreateNewItem, state: any) => {
+        return this.restConfigureService.addCustomItem(action.payload, state.estimates.selectedId, state.configurematerial.selectedMaterialJointId).pipe(
+          map( _ => {
+            return new CustomItemAdded();
+          })
+        )
+      },
+      onError: (action: CreateNewItem, error) => {
+        console.error('Error', error);
+        return new CreateNewItemError(error);
+      }
+    }
+
+  );
   constructor(
     private dataPersistence: DataPersistence<ConfigureMaterialState>,
-    private restConfigureServicve: RestConfigureService,
+    private restConfigureService: RestConfigureService,
     private tickSheetService: TicksheetService,
     private itemService: ItemService,
-    private actions$: Actions,
-    private store$: Store<ConfigureMaterialState>
   ) {  }
 }

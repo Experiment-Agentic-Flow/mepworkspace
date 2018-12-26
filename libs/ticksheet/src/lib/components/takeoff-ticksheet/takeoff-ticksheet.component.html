@@ -95,8 +95,27 @@
               <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
                 <label>{{pkp.data.itemName}}</label>
               </div>
+
+              <!-- <div *dxTemplate="let ekp of 'fooEditTemplate'">
+                <dx-drop-down-box
+                  valueExpr="fittingEntryId"
+                  displayExpr="itemName"
+                  [dataSource]="configureMaterialParts$ | async">
+                  <div *dxTemplate="let contentData of 'content'">
+                      <dx-list 
+                        [dataSource]="configureMaterialParts$ | async"
+                        selectionMode="single">
+                        <div *dxTemplate="let item of 'item'">
+                          {{item.itemName}}
+                        </div>
+                      </dx-list>
+                  </div>
+                </dx-drop-down-box>                
+              </div> -->
+
               <div *dxTemplate="let ekp of 'fooEditTemplate'">
-                <dx-select-box [width]="250" [dataSource]="configureMaterialParts$ | async" [value]="ekp.data.fittingEntryId"
+                <dx-select-box [width]="250" [dataSource]="configureMaterialParts$ | async" [value]="ekp.data.fittingEntryId" [searchEnabled]="true"
+                  (onCustomItemCreating)="createCustomItem($event)" [acceptCustomValue]="true"
                   valueExpr="fittingEntryId" displayExpr="itemName"  (onValueChanged)="takeoffItemChanged($event, ekp, ekp.setValue)" >
                 </dx-select-box>
               </div>
@@ -189,12 +208,17 @@
                   <button style="padding:7px;color:#b2b2b7;" *ngIf="data.data.isValid" class="btn btn-link" (click)="$event.stopPropagation(); saveData()">
                     <i class="fas fa-check"></i>
                   </button>
-
             </div>
           </dxi-column>
-
         </dx-data-grid>
       </div>
     </div>
   </div>
 </div>
+
+<dx-popup [width]="400" [height]="500" [showTitle]="true" title="Create Item" [dragEnabled]="false" [closeOnOutsideClick]="true" [(visible)]="popupVisible" >
+  <div *dxTemplate="let data of 'content'">
+    <mep-new-item [newItemName]="createItemName" (createItem)="onCreateNewItem($event)"></mep-new-item>
+  </div>
+</dx-popup>
+
