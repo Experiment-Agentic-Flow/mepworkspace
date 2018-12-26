@@ -14,7 +14,7 @@
                         <div [ngStyle]="{'background-color': system.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
                         <p>{{system.systemName}}</p>
                         <small>
-                            <dx-button id="btnRemoveSystemNew" icon="assets/images/delete_icon.png" (onClick)="removeSystemMaterial()"></dx-button>
+                            <dx-button id="btnRemoveSystemNew" icon="assets/images/delete_icon.png" (onClick)="removeConfigureMaterial(system.id)"></dx-button>
                         </small>
                     </div>
                 </div>
@@ -22,8 +22,8 @@
         </div>
     </div>
 
-    <dx-popup [width]="500" [height]="250" [showTitle]="true" title="New System" [dragEnabled]="false"
-        [closeOnOutsideClick]="true" [(visible)]="popupVisible" (onShown)="onShown($event)">
+    <dx-popup [width]="500" [height]="250" [showTitle]="true" title="New System" [dragEnabled]="false" (onShown)="onShown()"
+        [closeOnOutsideClick]="true" [(visible)]="popupVisible">
         <div *dxTemplate="let data of 'content'">
             <form (submit)="onFormSubmit()">
                 <div class="row">
@@ -31,7 +31,7 @@
                         <mep-colorselector [systemColor]="newSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
                     </div>
                     <div class="col-4">
-                        <dx-text-box #tbSystemName id="tbSystemName" [(value)]="newSystemMaterial.systemName">
+                        <dx-text-box #tbSystemName id="tbSystemName" [(value)]="newSystemMaterial.systemName" >
                             <dx-validator>
                                 <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
                                 <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"

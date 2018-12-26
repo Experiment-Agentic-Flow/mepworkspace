@@ -8,6 +8,7 @@ import { PersistConfigService } from './persist-config.service';
 import { PersistConfig } from '../models/PersistConfig';
 import { ConfigureMaterialView } from '../../+state/configurematerial/configurematerial.reducer';
 import { ConfigureItemView } from '../../material/models/configureitem.model';
+import { Context } from '../../material/models/context.model';
 import { CustomItem, CreateCustomItemModel } from '@hcworkspace/persist';
  
 @Injectable({
@@ -29,15 +30,18 @@ export class RestConfigureService {
      ));  
   }
 
-  saveConfigureMaterials(configurematerialviews: ConfigureMaterialView[]): Observable<ConfigureMaterialView[]> {
-    return this.httpClient.put<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial', configurematerialviews).pipe(
-      catchError(this.handleError('saveConfigureMaterials', configurematerialviews)
+  saveConfigureMaterials(): Observable<ConfigureMaterialView[]> {
+    const param: Context = { context: "TENANT"};
+ 
+    return this.httpClient.put<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial', param).pipe(
+      catchError(this.handleError('saveConfigureMaterials', null)
       ));
   }
 
-  saveConfigureItems(configureitemviews: ConfigureItemView[]): Observable<ConfigureItemView[]> {
-    return this.httpClient.put<ConfigureItemView[]>(this.config.estimateURI + '/configureitem', configureitemviews).pipe(
-      catchError(this.handleError('saveConfigureItems', configureitemviews)
+  saveConfigureItems(): Observable<ConfigureItemView[]> {
+    const param: Context = { context: "TENANT"};
+    return this.httpClient.put<ConfigureItemView[]>(this.config.estimateURI + '/configureitem', param).pipe(
+      catchError(this.handleError('saveConfigureItems', null)
       ));
   }
 
