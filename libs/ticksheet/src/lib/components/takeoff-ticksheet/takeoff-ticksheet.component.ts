@@ -11,8 +11,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, ConfigureMaterialFacade, TakeoffPartView } from '@hcworkspace/persist';
-import { FlatConfigMaterialView } from '@hcworkspace/persist';
+import {FlatConfigMaterialView, ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, ConfigureMaterialFacade, TakeoffPartView, CustomItem } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 
 
@@ -32,7 +31,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   // might have been more practical to type them first but oh well...
   items: TakeoffPartView[];
   systems: FlatConfigMaterialView[];
-  systems2: any;
   auditTrail: any;
   groupedSystems: any;
   filteredSizes: any;
@@ -53,6 +51,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   sizes$ = this.configureFacade.allItemSizes$;
   private alive = true;
 
+  createItemName: string;
+
+  popupVisible: boolean;
+
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
 
@@ -71,6 +73,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.loadConfigureMaterialParts();
     this.onloadConfigureMaterialParts();
     this.onloadPriceAndLabor();
+  }
+
+  createCustomItem(e) {
+    this.createItemName = e.text;
+    this.popupVisible = true;
   }
 
   //TODO work in progress
@@ -364,6 +371,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   private getItemById(id: string) : TakeoffPartView {
     const target = this.items.find(x => x.fittingEntryId === id);
     return target;
+  }
+
+  onCreateNewItem(item: CustomItem) {
+    this.configureFacade.createNewItem(item);
   }
 
   ngOnDestroy() {
