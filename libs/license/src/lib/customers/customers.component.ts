@@ -34,7 +34,8 @@ export class CustomersComponent implements OnInit, OnDestroy {
     private entitlementService: EntitlementFacade,
     private toastService: ToastService,
     private licenseService: LicenseFacade,
-    private restLicenseService: RestLicenseService) {
+    private restLicenseService: RestLicenseService,
+    private router: Router) {
 
     this.onValueChanged = this.onValueChanged.bind(this);
 
@@ -121,6 +122,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
       .subscribe(([isLoaded, license]) => {
         if (isLoaded && license !== undefined) {
           this.licenseService.selectLicense(license.licenseId);
+          this.router.navigate([this.defaultLandingPage]);
         }
       });
 
