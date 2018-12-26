@@ -13,6 +13,7 @@ export enum ConfigureMaterialActionTypes {
   CreateConfigureMaterial  = '[ConfigureMaterial] Create  Material Configure',
   ConfigureMaterialCreateError = '[ConfigureMaterial] Configure  Material Create Error',
   ConfigureMaterialCreated = '[ConfigureMaterial] Configure  Material Created',
+  ConfigureMaterialCreatedError = '[ConfigureMaterial] Configure  Material Created Error',
   EditConfigureMaterial  = '[ConfigureMaterial] Configure  Material Edit',
   EditConfigureMaterialError = '[ConfigureMaterial] Configure  Material Edit Error',
   ConfigureMaterialEdited = '[ConfigureMaterial] Configure  Material Edited',
@@ -25,7 +26,8 @@ export enum ConfigureMaterialActionTypes {
   ConfigureMaterialPartsLoaded = '[ConfigureMaterial] ConfigureMaterialPartsLoaded',
   ConfigureMaterialPartsLoadError = '[ConfigureMaterial] ConfigureMaterialPartsLoadError',
   TakeoffItemSelected = '[ConfigureMaterial] TakeoffItemSelected',
-  ResetSelectedMaterial = '[ConfigureMaterial] ResetSelectedMaterial'
+  ResetSelectedMaterial = '[ConfigureMaterial] ResetSelectedMaterial',
+  ItemsSeededEstimate = '[ConfigureMaterial] Items Seeded Estimate'
 }
 
 export class LoadConfigureMaterial implements Action {
@@ -72,6 +74,11 @@ export class ConfigureMaterialCreateError implements Action {
 export class ConfigureMaterialCreated implements Action {
   readonly type = ConfigureMaterialActionTypes.ConfigureMaterialCreated;
   constructor(public payload: ConfigureMaterialView ) {}
+}
+
+export class ConfigureMaterialCreatedError implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialCreatedError;
+  constructor(public payload: any) {}
 }
 
 export class ConfigureMaterialDelete implements Action {
@@ -137,6 +144,11 @@ export class ResetSelectedMaterial implements Action {
   readonly type = ConfigureMaterialActionTypes.ResetSelectedMaterial;
 }
 
+export class ItemsSeededEstimate implements Action {
+  readonly type = ConfigureMaterialActionTypes.ItemsSeededEstimate;  
+}
+
+
 export type ConfigureMaterialAction =
   | LoadConfigureMaterial 
   | ConfigureMaterialLoaded
@@ -147,6 +159,7 @@ export type ConfigureMaterialAction =
   | CreateConfigureMaterial 
   | ConfigureMaterialCreateError
   | ConfigureMaterialCreated
+  | ConfigureMaterialCreatedError
   | ConfigureMaterialDelete
   | ConfigureMaterialDeleted
   | ConfigureMaterialDeleteError 
@@ -159,6 +172,7 @@ export type ConfigureMaterialAction =
   | ConfigureMaterialPartsLoaded
   | TakeoffItemSelected
   | ResetSelectedMaterial
+  | ItemsSeededEstimate
 
 
 
@@ -172,6 +186,7 @@ export const fromConfigureActions = {
   CreateConfigureMaterial,
   ConfigureMaterialCreateError,
   ConfigureMaterialCreated,
+  ConfigureMaterialCreatedError,
   ConfigureMaterialDelete,
   ConfigureMaterialDeleted,
   ConfigureMaterialDeleteError,
@@ -183,5 +198,6 @@ export const fromConfigureActions = {
   LoadConfigureMaterialParts,
   ConfigureMaterialPartsLoaded,
   TakeoffItemSelected,
-  ResetSelectedMaterial
+  ResetSelectedMaterial,
+  ItemsSeededEstimate
 };
