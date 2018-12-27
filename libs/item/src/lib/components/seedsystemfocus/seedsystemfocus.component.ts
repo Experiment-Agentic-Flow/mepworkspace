@@ -11,14 +11,14 @@ import { SystemCategory } from '../../models/systemcategory.model';
 export class SeedsystemfocusComponent implements OnInit {
   @Input() material: Material[];
   @Input() joint: Joint[];
-  @Input() selectedSystemMaterial: ConfigureMaterialView;
+  @Input() selectedConfigureMaterial: ConfigureMaterialView;
   @Input() selectedConfigureItem: ConfigureItemView;
   @Input() onBeforeSavingSystemFocused: (systemName: string, id: string) => boolean;
   @Output() saveSystemMaterial: EventEmitter<SystemCategory> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<string> = new EventEmitter();
   @Output() addMaterial: EventEmitter<MaterialJointView[]> = new EventEmitter();
   @Output() addFitting: EventEmitter<ConfigureItemView> = new EventEmitter();
-
+ 
   constructor(private restSystemService: RestSystemService) {
     this.validateCallBackSystemNotTakenFocusedSystem = this.validateCallBackSystemNotTakenFocusedSystem.bind(this);
 
@@ -30,40 +30,40 @@ export class SeedsystemfocusComponent implements OnInit {
 
   onFormSubmitFocused(e) {
     const configureItem = this.selectedConfigureItem;
-    configureItem.systemMaterialId = this.selectedSystemMaterial.id;
+    configureItem.systemMaterialId = this.selectedConfigureMaterial.id;
 
     const sysCat: SystemCategory = { configurematerialview: null, configureitemview: null };
-    sysCat.configurematerialview = this.selectedSystemMaterial;
+    sysCat.configurematerialview = this.selectedConfigureMaterial;
     sysCat.configureitemview = configureItem;
     this.saveSystemMaterial.emit(sysCat);
   }
 
   addMaterialClick() {
-    this.addMaterial.emit(this.selectedSystemMaterial.materialJointList);
+    this.addMaterial.emit(this.selectedConfigureMaterial.materialJointList);
   }
 
   onMaterialSelected(material: Material, i) {
-    this.selectedSystemMaterial.materialJointList[i].materialId = material.materialId;
-    this.selectedSystemMaterial.materialJointList[i].materialName = material.materialName;
-    this.selectedSystemMaterial.materialJointList[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
+    this.selectedConfigureMaterial.materialJointList[i].materialId = material.materialId;
+    this.selectedConfigureMaterial.materialJointList[i].materialName = material.materialName;
+    this.selectedConfigureMaterial.materialJointList[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
   }
 
   onJointSelected(joint: Joint, i) {
-    this.selectedSystemMaterial.materialJointList[i].jointId = joint.jointId;
-    this.selectedSystemMaterial.materialJointList[i].jointName = joint.jointName;
+    this.selectedConfigureMaterial.materialJointList[i].jointId = joint.jointId;
+    this.selectedConfigureMaterial.materialJointList[i].jointName = joint.jointName;
   }
 
   onRemoveMaterialJointSelected(index) {
-    this.selectedSystemMaterial.materialJointList.splice(index, 1);
+    this.selectedConfigureMaterial.materialJointList.splice(index, 1);
   }
 
   onColorChange(color: string) {
-    this.selectedSystemMaterial.systemColor = color;
+    this.selectedConfigureMaterial.systemColor = color;
   }
 
   onCancel(e) {
     e.event.stopPropagation();
-    this.cancelUpdate.emit(this.selectedSystemMaterial.id);
+    this.cancelUpdate.emit(this.selectedConfigureMaterial.id);
   }
 
   addFittingClick() {
@@ -71,7 +71,7 @@ export class SeedsystemfocusComponent implements OnInit {
   }
 
   validateCallBackSystemNotTakenFocusedSystem(e) {
-    const result = this.onBeforeSavingSystemFocused(e.value, this.selectedSystemMaterial.id);
+    const result = this.onBeforeSavingSystemFocused(e.value, this.selectedConfigureMaterial.id);
     e.isValid = result;
     return e.isValid;
   }

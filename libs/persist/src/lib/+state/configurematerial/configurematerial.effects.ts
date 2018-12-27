@@ -11,8 +11,9 @@ import {
   ConfigureMaterialLoadError,
   ConfigureMaterialActionTypes,
   CreateConfigureMaterial,
-  ConfigureMaterialCreated,
   ConfigureMaterialCreateError,
+  ConfigureMaterialCreated,
+  ConfigureMaterialCreatedError,
   ConfigureMaterialDelete,
   ConfigureMaterialDeleted,
   ConfigureMaterialDeleteError,
@@ -23,9 +24,17 @@ import {
   ConfigureMaterialLoadedFlat,
   LoadConfigureMaterialParts,
   ConfigureMaterialPartsLoaded,
-  ConfigureMaterialPartsLoadError
+  ConfigureMaterialPartsLoadError,
+  ItemSizeSelected,
+  SelectedItemPriceLoaded,
+  SelectedItemPriceLoadedError,
+  ItemsSeededEstimate,
+ 
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
+import { EnvironmentEnum } from '../../item/services/item.service';
+import { ItemService } from '../../item/services/item.service';
+import { Store } from '@ngrx/store';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
@@ -84,6 +93,24 @@ export class ConfigureEffects {
     }
   )
 
+  @Effect() 
+  loadCurrentItemPrice$ = this.dataPersistence.fetch(
+    ConfigureMaterialActionTypes.ItemSizeSelected,
+    {
+      //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState 
+      run: (action: ItemSizeSelected, state: any) => {
+        const itemId = state.configurematerial.selectedTakeoffItemId;
+        return this.itemService.getFittingPricing(itemId, action.key, action.size).pipe(map (data => {
+          return new SelectedItemPriceLoaded(data, action.size);
+        }));
+      },
+      onError: (action: ItemSizeSelected, error) => {
+        console.error('Error', error);      
+        return new SelectedItemPriceLoadedError(error);  
+      }
+    }
+  )
+
   @Effect()
   createConfigure$ = this.dataPersistence.pessimisticUpdate(ConfigureMaterialActionTypes.CreateConfigureMaterial,  
     {
@@ -93,6 +120,7 @@ export class ConfigureEffects {
           switchMap(data => 
             [
               new ConfigureMaterialCreated(data),
+              //new ItemsSeededEstimate,
               //devnote: ticksheet needs the newly created system
               new LoadConfigureMaterialFlat(action.payload.estimateid)
           ]));
@@ -111,7 +139,7 @@ export class ConfigureEffects {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       // devote: addConfigure handles save and update
       return this.restConfigureServicve.addConfigureMaterial(action.payload).pipe( 
-        map(data => 
+        map( _ => 
           {
             return new ConfigureMaterialEdited();
           }
@@ -124,7 +152,18 @@ export class ConfigureEffects {
       return new EditConfigureMaterialError(error);
     }
   });
-
+  @Effect()
+  itemsSeeded$ = this.dataPersistence.fetch(ConfigureMaterialActionTypes.ConfigureMaterialCreated, {
+    run: (action: ConfigureMaterialCreated, state: ConfigureMaterialState) => {
+      return this.restConfigureServicve.saveConfigureItems(EnvironmentEnum.estimate).pipe(map (data => {
+        return new ItemsSeededEstimate;
+      }));
+    },
+    onError: (action: ConfigureMaterialCreated, error) => {
+      console.error('Error', error);
+      return new ConfigureMaterialCreatedError(error);
+    }
+  });
   @Effect()
   deleteEstimate$ = this.dataPersistence.fetch(
     ConfigureMaterialActionTypes.ConfigureMaterialDelete,
@@ -132,7 +171,7 @@ export class ConfigureEffects {
       run: (action: ConfigureMaterialDelete, state: ConfigureMaterialState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restConfigureServicve.deleteConfigureMaterial(action.configureId).pipe(
-          map( data => {
+          map( _ => {
             return new ConfigureMaterialDeleted();
           }
           ))
@@ -144,13 +183,11 @@ export class ConfigureEffects {
     }
   );
   constructor(
-    private actions$: Actions,
     private dataPersistence: DataPersistence<ConfigureMaterialState>,
     private restConfigureServicve: RestConfigureService,
-    private tickSheetService: TicksheetService
-  ) {
-     
-
-
-  }
+    private tickSheetService: TicksheetService,
+    private itemService: ItemService,
+    private actions$: Actions,
+    private store$: Store<ConfigureMaterialState>
+  ) {  }
 }

@@ -143,38 +143,6 @@ export class MaterialComponent implements OnInit, OnDestroy {
     this.btnGoBack.disabled = false;
     this.nextTakeOffBtnDisabled = false;
     this.onSaveSystemMaterial(configuredMaterial);
-    // too far upstream to do this at addSystem()..correct?, we want to wait until
-    // they are saving the system to copy configureitem so that 
-    // when they remove a system, we remove/delete configure items for the context ESTIMATE
-    // leaving way for the copy of ConfigureItem to always be an insert versus update.
-    // When you build the Systems for an estimate, you have to bring along the 
-    // Parts (ConfigureItems) that were seeded into that system by the TENANT actor
-    // and attribute them as context ESTIMATE.
-    this.copySeedDataToEstimate();
-  }
-
-
-  //make a copy of the Seed ConfigureMaterial for the Tenant, this is 
-  //sometimes called the NUD/new users database
-  copySeedDataToEstimate() {
-   
-    //trunc and load at the service
-    this.configureMaterialItemTenant.forEach(x => {
-        x.id = null;
-        x.context = EnvironmentEnum.estimate;
-        x.estimateid = this.selectedEstimateId;
-        this.configureMaterialItemEstimate.push(x);
-       
-    });
-    this.restConfigureService.saveConfigureItems(this.configureMaterialItemEstimate).subscribe(
-      (data: ConfigureItemView[]) => {
-        this.toastService.success("Configure Items Created");
-      },
-      (error) => {
-        console.error(error.error);
-        this.toastService.error("Error Creating Configure Items");
-      }
-    );
   }
 
   naviagateTakeoff() {

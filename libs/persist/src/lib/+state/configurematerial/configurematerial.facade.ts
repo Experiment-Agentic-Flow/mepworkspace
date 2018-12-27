@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { configureMaterialQuery } from './configurematerial.selectors';
-import { LoadConfigureMaterial, CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial } from './configurematerial.actions';
+import { LoadConfigureMaterial, CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected, UnloadPricing } from './configurematerial.actions';
  
 @Injectable({
   providedIn: 'root'
@@ -15,11 +15,12 @@ export class ConfigureMaterialFacade {
   loadedFlat$ = this.store.select(configureMaterialQuery.getLoadedFlat);
   allConfigureMaterialFlat$ = this.store.select(configureMaterialQuery.getAllConfigureMaterialFlat);
   configureMaterialCount$ = this.store.select(configureMaterialQuery.getConfigureMaterialCount);
-  //selectedConfigureMaterial$ = this.store.select(configureMaterialQuery.getSelectedConfigureMaterial);
   selectedSystemMaterial$ = this.store.select(configureMaterialQuery.getSelectedTakeoffConfigureMaterial);
   allConfigureMaterialParts$ = this.store.select(configureMaterialQuery.getAllConfigureMaterialParts);
   loadedConfigureMaterialParts$ = this.store.select(configureMaterialQuery.getLoadedConfigureMaterialParts);
   allItemSizes$ = this.store.select(configureMaterialQuery.getAllItemSizes);
+  selectedItemSize$ = this.store.select(configureMaterialQuery.getSelectedItemSize);
+  takeoffItemPricing$ = this.store.select(configureMaterialQuery.getTakeoffItemPricing);
 
 
   constructor(private store: Store<{ configure: ConfigureMaterialState }>) { }
@@ -59,5 +60,14 @@ export class ConfigureMaterialFacade {
   resetSelectedMaterial() {
     this.store.dispatch(new ResetSelectedMaterial());
   }
+
+  selectItemSize(size: string, key: number) {
+    this.store.dispatch(new ItemSizeSelected(size, key));
+  }
+
+  unloadPricing() {
+    this.store.dispatch(new UnloadPricing())
+  }
+
 
 }

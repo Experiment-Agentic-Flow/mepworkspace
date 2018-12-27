@@ -1,3 +1,4 @@
+import { PricingViewModel } from './../../item/models/pricingview-model';
 import { Action } from '@ngrx/store';
 import { ConfigureMaterialView } from './configurematerial.reducer';
 import { FlatConfigMaterialView } from '../../ticksheet/models/flatConfigMaterial.model';
@@ -10,9 +11,10 @@ export enum ConfigureMaterialActionTypes {
   LoadConfigureMaterialFlat = '[ConfigureMaterial] Load Configure  Material Flat',
   ConfigureMaterialLoadedFlat = '[ConfigureMaterial] Configure  Material Loaded Flat',
   ConfigureMaterialLoadErrorFlat = '[ConfigureMaterial] Configure Material Load Error Flat',
-  CreateConfigureMaterial  = '[ConfigureMaterial] Create  Material Configure',
+  CreateConfigureMaterial = '[ConfigureMaterial] Create  Material Configure',
   ConfigureMaterialCreateError = '[ConfigureMaterial] Configure  Material Create Error',
   ConfigureMaterialCreated = '[ConfigureMaterial] Configure  Material Created',
+  ConfigureMaterialCreatedError = '[ConfigureMaterial] Configure  Material Created Error',
   EditConfigureMaterial  = '[ConfigureMaterial] Configure  Material Edit',
   EditConfigureMaterialError = '[ConfigureMaterial] Configure  Material Edit Error',
   ConfigureMaterialEdited = '[ConfigureMaterial] Configure  Material Edited',
@@ -25,7 +27,12 @@ export enum ConfigureMaterialActionTypes {
   ConfigureMaterialPartsLoaded = '[ConfigureMaterial] ConfigureMaterialPartsLoaded',
   ConfigureMaterialPartsLoadError = '[ConfigureMaterial] ConfigureMaterialPartsLoadError',
   TakeoffItemSelected = '[ConfigureMaterial] TakeoffItemSelected',
-  ResetSelectedMaterial = '[ConfigureMaterial] ResetSelectedMaterial'
+  ResetSelectedMaterial = '[ConfigureMaterial] ResetSelectedMaterial',
+  ItemSizeSelected = '[ConfigureMaterial] ItemSizeSelected',
+  SelectedItemPriceLoaded = '[ConfigureMaterial] SelectedItemPriceLoaded',
+  SelectedItemPriceLoadedError = '[ConfigureMaterial] SelectedItemPriceLoadedError',
+  UnloadPricing = '[ConfigureMaterial] UnloadPricing',
+  ItemsSeededEstimate = '[ConfigureMaterial] Items Seeded Estimate'
 }
 
 export class LoadConfigureMaterial implements Action {
@@ -72,6 +79,11 @@ export class ConfigureMaterialCreateError implements Action {
 export class ConfigureMaterialCreated implements Action {
   readonly type = ConfigureMaterialActionTypes.ConfigureMaterialCreated;
   constructor(public payload: ConfigureMaterialView ) {}
+}
+
+export class ConfigureMaterialCreatedError implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialCreatedError;
+  constructor(public payload: any) {}
 }
 
 export class ConfigureMaterialDelete implements Action {
@@ -137,6 +149,30 @@ export class ResetSelectedMaterial implements Action {
   readonly type = ConfigureMaterialActionTypes.ResetSelectedMaterial;
 }
 
+export class ItemSizeSelected implements Action {
+  readonly type = ConfigureMaterialActionTypes.ItemSizeSelected;
+  constructor(public size: string, public key: number) {}
+}
+
+export class SelectedItemPriceLoaded implements Action {
+  readonly type = ConfigureMaterialActionTypes.SelectedItemPriceLoaded;
+  constructor(public priceData: PricingViewModel, public size: string) {}
+}
+
+export class SelectedItemPriceLoadedError implements Action {
+  readonly type = ConfigureMaterialActionTypes.SelectedItemPriceLoadedError;
+  constructor(public payload: any) {}
+}
+
+export class UnloadPricing implements Action {
+  readonly type = ConfigureMaterialActionTypes.UnloadPricing;
+}
+
+export class ItemsSeededEstimate implements Action {
+  readonly type = ConfigureMaterialActionTypes.ItemsSeededEstimate;  
+}
+
+
 export type ConfigureMaterialAction =
   | LoadConfigureMaterial 
   | ConfigureMaterialLoaded
@@ -147,6 +183,7 @@ export type ConfigureMaterialAction =
   | CreateConfigureMaterial 
   | ConfigureMaterialCreateError
   | ConfigureMaterialCreated
+  | ConfigureMaterialCreatedError
   | ConfigureMaterialDelete
   | ConfigureMaterialDeleted
   | ConfigureMaterialDeleteError 
@@ -159,8 +196,11 @@ export type ConfigureMaterialAction =
   | ConfigureMaterialPartsLoaded
   | TakeoffItemSelected
   | ResetSelectedMaterial
-
-
+  | ItemSizeSelected
+  | SelectedItemPriceLoaded
+  | SelectedItemPriceLoadedError
+  | UnloadPricing
+  | ItemsSeededEstimate
 
 export const fromConfigureActions = {
   LoadConfigureMaterial,
@@ -172,6 +212,7 @@ export const fromConfigureActions = {
   CreateConfigureMaterial,
   ConfigureMaterialCreateError,
   ConfigureMaterialCreated,
+  ConfigureMaterialCreatedError,
   ConfigureMaterialDelete,
   ConfigureMaterialDeleted,
   ConfigureMaterialDeleteError,
@@ -183,5 +224,10 @@ export const fromConfigureActions = {
   LoadConfigureMaterialParts,
   ConfigureMaterialPartsLoaded,
   TakeoffItemSelected,
-  ResetSelectedMaterial
+  ItemsSeededEstimate,
+  ResetSelectedMaterial,
+  ItemSizeSelected, 
+  SelectedItemPriceLoaded,
+  SelectedItemPriceLoadedError,
+  UnloadPricing
 };
