@@ -11,9 +11,12 @@ import {
   LicenseLoaded,
   LicenseLoadError,
   LicenseActionTypes,
-  LicenseSingleLoaded
+  LicenseSingleLoaded,
+  MaterialsSeededTenant,
+  ItemsSeededTenant
 } from './license.actions';
 import { map } from 'rxjs/operators';
+import { RestConfigureService, EnvironmentEnum } from '@hcworkspace/persist';
 
 @Injectable()
 export class LicenseEffects {
@@ -29,10 +32,35 @@ export class LicenseEffects {
       return new LicenseLoadError(error);
     }
   }); 
+  @Effect()
+  loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseSingleLoaded, {
+    run: (single: LicenseSingleLoaded, state: LicenseState) => {
+      return this.restConfigureService.saveConfigureMaterials().pipe(map (data => {
+        return new MaterialsSeededTenant;
+      }));
+    },
+    onError: (action: LicenseSingleLoaded, error) => {
+      console.error('Error', error);
+      return new LicenseLoadError(error);
+    }
+  });
+  @Effect()
+  materialsSeeded$ = this.dataPersistence.fetch(LicenseActionTypes.MaterialsSeededTenant, {
+    run: (single: MaterialsSeededTenant, state: LicenseState) => {
+      return this.restConfigureService.saveConfigureItems(EnvironmentEnum.tenant).pipe(map (data => {
+        return new ItemsSeededTenant;
+      }));
+    },
+    onError: (action: MaterialsSeededTenant, error) => {
+      console.error('Error', error);
+      return new LicenseLoadError(error);
+    }
+  });
 
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<LicenseState>, 
     private restlicenseService: RestLicenseService, 
+    private restConfigureService : RestConfigureService
   ) {}
 }

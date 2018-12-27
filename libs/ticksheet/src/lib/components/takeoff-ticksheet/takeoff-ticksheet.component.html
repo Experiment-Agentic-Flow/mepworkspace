@@ -140,10 +140,42 @@
 
           </dxi-column>
 
-          <dxi-column dataField="unitPrice" [visible]=!enableOST></dxi-column>
-          <dxi-column dataField="unitLabor" [visible]=!enableOST></dxi-column>
-          <dxi-column dataField="priceTotal" [visible]=!enableOST></dxi-column>
-          <dxi-column dataField="laborTotal" [visible]=!enableOST></dxi-column>
+          <dxi-column dataField="unitPrice" [visible]=!enableOST cellTemplate="unitPriceTemplate" editCellTemplate="unitPriceEditTemplate">
+            <div *dxTemplate="let data of 'unitPriceTemplate'">
+              &nbsp;<label>{{data.data.unitPrice}}</label>
+            </div>
+            <div *dxTemplate="let data of 'unitPriceEditTemplate'">
+              &nbsp;<label>{{data.data.unitPrice}}</label>
+            </div>
+          </dxi-column>
+
+          <dxi-column dataField="unitLabor" [visible]=!enableOST cellTemplate="unitLaborTemplate" editCellTemplate="unitLaborEditTemplate">
+            <div *dxTemplate="let data of 'unitLaborTemplate'">
+              &nbsp;<label>{{data.data.unitLabor}}</label>
+            </div>
+            <div *dxTemplate="let data of 'unitLaborEditTemplate'">
+              &nbsp;<label>{{data.data.unitLabor}}</label>
+            </div>
+          </dxi-column>
+
+          <dxi-column dataField="priceTotal" [visible]=!enableOST cellTemplate="priceTotalTemplate" editCellTemplate="editPriceTotalTemplate">
+            <div *dxTemplate="let data of 'priceTotalTemplate'">
+              &nbsp;<label>{{data.data.priceTotal}}</label>
+            </div>
+            <div *dxTemplate="let data of 'editPriceTotalTemplate'">
+              &nbsp;<label>{{data.data.priceTotal}}</label>
+            </div>
+          </dxi-column>
+
+          <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="laborTotalTemplate" editCellTemplate="editLaborTotalTemplate">
+            <div *dxTemplate="let data of 'laborTotalTemplate'">
+              &nbsp;<label>{{data.data.laborTotal}}</label>
+            </div>
+            <div *dxTemplate="let data of 'editLaborTotalTemplate'">
+              &nbsp;<label>{{data.data.laborTotal}}</label>
+            </div>
+
+          </dxi-column>
 
           <!-- save/cancel buttons-->
           <dxi-column dataField="dirty" caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
