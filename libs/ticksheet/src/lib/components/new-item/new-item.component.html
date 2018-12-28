@@ -1,0 +1,12 @@
+<form (submit)="onFormSubmit()">
+  <dx-form #newItemForm [formData]="newItem" [showColonAfterLabel]="false" labelLocation="top">
+
+    <dxi-item dataField="name"></dxi-item>
+    <dxi-item dataField="size"></dxi-item>
+    <dxi-item dataField="price"></dxi-item>
+    <dxi-item dataField="labor"></dxi-item>
+  </dx-form>
+
+  <dx-button [useSubmitBehavior]="true" text="Submit"></dx-button>
+
+</form>
