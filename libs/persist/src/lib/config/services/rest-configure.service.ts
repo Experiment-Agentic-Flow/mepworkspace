@@ -60,7 +60,7 @@ export class RestConfigureService {
       unitPrice: customItem.price,
       size: customItem.size
     }
-    return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/addCustomItem', payload).pipe(
+    return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/addCustomItem', payload).pipe(
       catchError(this.handleError('addCustomItem', null))
     );
   }
