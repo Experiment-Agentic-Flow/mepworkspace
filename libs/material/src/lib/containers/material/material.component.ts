@@ -13,7 +13,6 @@ import { Router } from '@angular/router';
   styleUrls: ['./material.component.scss']
 })
 export class MaterialComponent implements OnInit, OnDestroy {
-  configuredMaterials$ = this.configureMaterialFacade.allConfigureMaterial$;
   @ViewChild("btnAddSystem") btnAddSystem: DxButtonComponent;
   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
@@ -112,7 +111,9 @@ export class MaterialComponent implements OnInit, OnDestroy {
       context: EnvironmentEnum.estimate,
       update: false
     }
-    configureMaterial.id === null ? this.configureMaterialFacade.createConfigureMaterial(configureMaterial) : this.configureMaterialFacade.editConfigureMaterial(configureMaterial); 
+
+    const isInsert = this.configuredMaterials.findIndex(x=>x.id ===configureMaterial.id);
+    isInsert === -1 ? this.configureMaterialFacade.createConfigureMaterial(configureMaterial) : this.configureMaterialFacade.editConfigureMaterial(configureMaterial); 
     this.decsionNextTakeoffBtn();
   }
 

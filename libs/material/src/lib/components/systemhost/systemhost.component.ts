@@ -60,7 +60,7 @@ export class SystemhostComponent implements OnInit {
   }
 
   onSystemSelected(system: System) {
-
+    this.configuredMaterialSystem.id = system.id;//this is the TENANT id
     this.configuredMaterialSystem.systemName = system.name;
     this.configuredMaterialSystem.systemColor = "red";
     this.configuredMaterialSystem.context = this.context;

@@ -229,5 +229,6 @@ export const fromConfigureActions = {
   ItemSizeSelected, 
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
-  UnloadPricing
+  UnloadPricing,
+  ItemsSeededEstimate
 };
