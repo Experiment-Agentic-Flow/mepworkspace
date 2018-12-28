@@ -1,7 +1,7 @@
-
+import { ConfigureItemView } from './../../material/models/configureitem.model';
 import { Injectable, Inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
 import { catchError } from 'rxjs/operators';
 import { PersistConfigService } from './persist-config.service';
@@ -46,7 +46,7 @@ export class RestConfigureService {
     );
   }
 
-  addCustomItem(customItem: CustomItem, estimateId: string, materialJointId: string): Observable<ConfigureItemView> {
+  addCustomItem(customItem: CustomItem, estimateId: string, materialJointId: string): Observable<string> {
     const payload: CreateCustomItemModel = {
       estimateId: estimateId,
       materialJointId: materialJointId,
@@ -55,8 +55,8 @@ export class RestConfigureService {
       unitPrice: customItem.price,
       size: customItem.size
     }
-    return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/addCustomItem', payload).pipe(
-      catchError(this.handleError('addCustomItem', null))
+    return this.httpClient.post<string>(this.config.estimateURI + '/configureitem/addCustomItem', payload, {responseType: 'text' as 'json'}).pipe(
+      catchError(this.handleError('addCustomItem', ''))
     );
   }
     

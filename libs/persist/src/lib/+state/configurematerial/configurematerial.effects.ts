@@ -1,6 +1,5 @@
-import { RestSystemService  } from '../../material/services/rest-system.service'
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { map, switchMap } from 'rxjs/operators';
@@ -36,6 +35,7 @@ import {
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { ItemService } from '../../item/services/item.service';
+import { ToastService } from '@hcworkspace/toast';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
@@ -196,6 +196,7 @@ export class ConfigureEffects {
       run: (action: CreateNewItem, state: any) => {
         return this.restConfigureService.addCustomItem(action.payload, state.estimates.selectedId, state.configurematerial.selectedMaterialJointId).pipe(
           map( _ => {
+            this.toastService.success('New item ' + action.payload.name + ' created');
             return new CustomItemAdded();
           })
         )
@@ -212,5 +213,6 @@ export class ConfigureEffects {
     private restConfigureService: RestConfigureService,
     private tickSheetService: TicksheetService,
     private itemService: ItemService,
+    private toastService: ToastService
   ) {  }
 }
