@@ -31,8 +31,7 @@ export enum ConfigureMaterialActionTypes {
   ItemSizeSelected = '[ConfigureMaterial] ItemSizeSelected',
   SelectedItemPriceLoaded = '[ConfigureMaterial] SelectedItemPriceLoaded',
   SelectedItemPriceLoadedError = '[ConfigureMaterial] SelectedItemPriceLoadedError',
-  UnloadPricing = '[ConfigureMaterial] UnloadPricing',
-  ItemsSeededEstimate = '[ConfigureMaterial] Items Seeded Estimate'
+  UnloadPricing = '[ConfigureMaterial] UnloadPricing' 
 }
 
 export class LoadConfigureMaterial implements Action {
@@ -168,11 +167,6 @@ export class UnloadPricing implements Action {
   readonly type = ConfigureMaterialActionTypes.UnloadPricing;
 }
 
-export class ItemsSeededEstimate implements Action {
-  readonly type = ConfigureMaterialActionTypes.ItemsSeededEstimate;  
-}
-
-
 export type ConfigureMaterialAction =
   | LoadConfigureMaterial 
   | ConfigureMaterialLoaded
@@ -200,7 +194,6 @@ export type ConfigureMaterialAction =
   | SelectedItemPriceLoaded
   | SelectedItemPriceLoadedError
   | UnloadPricing
-  | ItemsSeededEstimate
 
 export const fromConfigureActions = {
   LoadConfigureMaterial,
@@ -224,11 +217,9 @@ export const fromConfigureActions = {
   LoadConfigureMaterialParts,
   ConfigureMaterialPartsLoaded,
   TakeoffItemSelected,
-  ItemsSeededEstimate,
   ResetSelectedMaterial,
   ItemSizeSelected, 
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
-  UnloadPricing,
-  ItemsSeededEstimate
+  UnloadPricing 
 };
