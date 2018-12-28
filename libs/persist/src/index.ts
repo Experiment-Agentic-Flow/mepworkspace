@@ -63,4 +63,6 @@ export * from './lib/authenticate/model/sessionToken.model';
 export * from './lib/authenticate/services/credential.service';
 export * from './lib/authenticate/services/httpintercept.service';
 export * from './lib/ticksheet/models/takeoffPart.model';
+export * from './lib/ticksheet/models/customItemModel';
+export * from './lib/ticksheet/models/customitem-model';
 
