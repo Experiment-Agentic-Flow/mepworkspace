@@ -1,19 +1,19 @@
 import { ConfigureMaterialFacade, AuthFacade, EnvironmentEnum } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EstimatesFacade } from  '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
- 
+
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit, OnDestroy {
-  
+
   showButtonsId = null;
   query = '';
   popupVisible: boolean;
@@ -24,39 +24,40 @@ export class ViewComponent implements OnInit, OnDestroy {
   selectedIndex: number;
   alive = true;
   context: string = EnvironmentEnum.estimate;
+  deleteEstimateIndex: number;
   estimtateEditFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
- 
+  
   estimtateCreateFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
 
-  constructor(private estimateService: EstimatesFacade, private router: Router, private configureMaterialService: ConfigureMaterialFacade, 
+  constructor(private estimateService: EstimatesFacade, private router: Router, private configureMaterialService: ConfigureMaterialFacade,
     private toastService: ToastService, private authFacade: AuthFacade) {
   }
 
   ngOnInit() {
 
     this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$))
-    .subscribe(([isLoaded, estimates]) => {
-      if (isLoaded) {
-        this.toastService.success('Estimates Loaded');
-      }
-    });
+      .subscribe(([isLoaded, estimates]) => {
+        if (isLoaded) {
+          this.toastService.success('Estimates Loaded');
+        }
+      });
 
- 
+
   }
-  
+
   selectEstimate(id: string) {
     // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
     this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(estimates => {
       if (estimates && estimates.length > 0) {
-        
-        const estimateIndex = estimates.findIndex(x=>x.id === id);
-        this.selectedEstimate = estimates[estimateIndex];      
+
+        const estimateIndex = estimates.findIndex(x => x.id === id);
+        this.selectedEstimate = estimates[estimateIndex];
         this.estimateService.selectEstimate(this.selectedEstimate.id);
         //TODO: consider dispatching this action from an EstimateSelected Effect
         this.configureMaterialService.loadAll(this.selectedEstimate.id, this.context);
@@ -72,12 +73,19 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.popupVisible = true;
   }
 
-  deleteEstimate(estimate, index) {
+  deleteEstimate(estimate) {
 
     const result = confirm('Are you sure you want to delete the estimate' + estimate.name + '?  This cannot be undone', 'Delete Estimate');
     result.then((dialogResult: any) => {
       if (dialogResult) {
-        this.estimateService.deleteEstimate(index, estimate.id);
+
+        this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(estimates => {
+          if (estimates && estimates.length > 0) {
+            this.deleteEstimateIndex = estimates.findIndex(x => x.id === estimate.id);
+            this.estimateService.deleteEstimate(this.deleteEstimateIndex, estimate.id);
+          }
+        });
+       
       }
     });
   }
@@ -111,7 +119,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.showButtonsId = id;
   }
 
-  hideButtons(){
+  hideButtons() {
     this.showButtonsId = null;
   }
 
