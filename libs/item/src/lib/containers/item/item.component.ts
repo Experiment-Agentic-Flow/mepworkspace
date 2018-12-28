@@ -306,10 +306,10 @@ export class ItemComponent implements OnInit, OnDestroy {
     const target = this.configureItems.find(x => x.systemMaterialId === systemId);
     if (target !== undefined) {
       if (isCancel) {
-        //go get the systemName before edit
+        //go get the configureMaterial before edit
         this.restSystemService.getConfigureMaterials("").pipe(takeWhile(() => this.alive)).subscribe(data => {
           const configureMat = data.find(x => x.context === this.context && x.id === systemId);
-          this.selectedConfigureMaterial.systemName = configureMat.systemName;
+          this.selectedConfigureMaterial = configureMat;
         });
         this.currentFittingView = target.fittingView.filter(x => x.id !== null);
       }
