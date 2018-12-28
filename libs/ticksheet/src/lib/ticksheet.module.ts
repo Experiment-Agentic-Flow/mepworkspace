@@ -13,6 +13,7 @@ import { LineItemsFacade } from '@hcworkspace/persist';
 import { TicksheetComponent } from './containers/ticksheet/ticksheet.component';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { NewItemComponent } from './components/new-item/new-item.component';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 
 export const ticksheetRoutes: Route[] = [
@@ -33,6 +34,7 @@ export const ticksheetRoutes: Route[] = [
     DxFormModule,
     RouterModule,
     DxButtonModule,
+    NgSelectModule,
     StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState }),
     EffectsModule.forFeature([LineItemsEffects])
   ],

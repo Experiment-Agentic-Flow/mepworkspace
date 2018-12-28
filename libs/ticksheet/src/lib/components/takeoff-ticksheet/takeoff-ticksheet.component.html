@@ -114,10 +114,13 @@
               </div> -->
 
               <div *dxTemplate="let ekp of 'fooEditTemplate'">
-                <dx-select-box [width]="250" [dataSource]="configureMaterialParts$ | async" [value]="ekp.data.fittingEntryId" [searchEnabled]="true"
+                <dx-select-box [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"></dx-select-box>
+
+
+                <!-- <dx-select-box [width]="250" [dataSource]="configureMaterialParts$ | async" [value]="ekp.data.fittingEntryId" [searchEnabled]="true"
                   (onCustomItemCreating)="createCustomItem($event)" [acceptCustomValue]="true"
                   valueExpr="fittingEntryId" displayExpr="itemName"  (onValueChanged)="takeoffItemChanged($event, ekp, ekp.setValue)" >
-                </dx-select-box>
+                </dx-select-box> -->
               </div>
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate" editCellTemplate="barEditTemplate">
