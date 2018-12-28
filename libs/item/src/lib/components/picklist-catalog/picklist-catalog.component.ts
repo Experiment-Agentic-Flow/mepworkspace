@@ -13,7 +13,7 @@ export class PicklistCatalogComponent implements OnInit {
   @Output() deleteSelectedFitting: EventEmitter<BinPart> = new EventEmitter();
 
   showButtonsId = null;
-  constructor() {  }
+  constructor() { }
 
   ngOnInit() {
   }
@@ -27,33 +27,15 @@ export class PicklistCatalogComponent implements OnInit {
   }
 
   deleteItem(data: BinPart) {
-
-    // const fittingCatalog: FittingCatalog  = { fittingEntryId: data.fittingMetaData.fittingEntryId,
-    //   fittingIDNumber: data.fittingMetaData.fittingIDNumber,
-    //   longDescription:  data.fittingMetaData.longDescription,
-    //   imageBase64: data.fittingMetaData.imageBase64,
-    //   addToCatalog: false,
-    //   removeFromCatalog:  true };
-
-      this.deleteSelectedFitting.emit(data);
-      // this.fittingSelectedCustomer.emit(fittingCatalog);
+    this.deleteSelectedFitting.emit(data);
   }
 
-  hideButtons(){
+  hideButtons() {
     this.showButtonsId = null;
   }
 
   itemSelected(data: BinPart) {
+    this.fittingSelectedCustomer.emit(data);
 
-    // const fittingCatalog: FittingCatalog  = { 
-    //   fittingEntryId: data.fittingMetaData.fittingEntryId,
-    //   fittingIDNumber: data.fittingMetaData.fittingIDNumber,
-    //   longDescription:  data.fittingMetaData.longDescription,
-    //   imageBase64: data.fittingMetaData.imageBase64,
-    //   addToCatalog: false,
-    //   removeFromCatalog:  false};
-
-      this.fittingSelectedCustomer.emit(data);
-    
   }
 }

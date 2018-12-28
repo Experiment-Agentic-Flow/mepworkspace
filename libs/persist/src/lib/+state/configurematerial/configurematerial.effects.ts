@@ -1,9 +1,11 @@
+import { RestSystemService  } from '../../material/services/rest-system.service'
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { map, switchMap } from 'rxjs/operators';
 import { RestConfigureService } from '../../config/services/rest-configure.service';
+ 
  
 import {
   LoadConfigureMaterial,
@@ -32,7 +34,6 @@ import {
  
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
-import { EnvironmentEnum } from '../../item/services/item.service';
 import { ItemService } from '../../item/services/item.service';
 import { Store } from '@ngrx/store';
 
@@ -150,18 +151,6 @@ export class ConfigureEffects {
     onError: (action: EditConfigureMaterial, error) => {
       console.error('Error', error);
       return new EditConfigureMaterialError(error);
-    }
-  });
-  @Effect()
-  itemsSeeded$ = this.dataPersistence.fetch(ConfigureMaterialActionTypes.ConfigureMaterialCreated, {
-    run: (action: ConfigureMaterialCreated, state: ConfigureMaterialState) => {
-      return this.restConfigureServicve.saveConfigureItems(EnvironmentEnum.estimate).pipe(map (data => {
-        return new ItemsSeededEstimate;
-      }));
-    },
-    onError: (action: ConfigureMaterialCreated, error) => {
-      console.error('Error', error);
-      return new ConfigureMaterialCreatedError(error);
     }
   });
   @Effect()
