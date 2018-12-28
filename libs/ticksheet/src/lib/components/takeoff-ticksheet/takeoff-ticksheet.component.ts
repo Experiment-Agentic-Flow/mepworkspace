@@ -374,6 +374,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onCreateNewItem(item: CustomItem) {
+    this.popupVisible = false;
     this.configureFacade.createNewItem(item);
   }
 

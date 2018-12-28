@@ -33,7 +33,6 @@ import {
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { ItemService } from '../../item/services/item.service';
-import { Store } from '@ngrx/store';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
@@ -80,8 +79,8 @@ export class ConfigureEffects {
   loadSystemMaterialParts$ = this.dataPersistence.fetch(
     ConfigureMaterialActionTypes.LoadConfigureMaterialParts, 
     {
-      run: (action: LoadConfigureMaterialParts, state: ConfigureMaterialState) => {
-        return this.tickSheetService.getConfigureMaterialParts(action.id).pipe(map (data => {
+      run: (action: LoadConfigureMaterialParts, state: any) => {
+        return this.tickSheetService.getConfigureMaterialParts(action.id, state.estimates.selectedId).pipe(map (data => {
           return new ConfigureMaterialPartsLoaded(data);
         }));
       },
@@ -92,6 +91,23 @@ export class ConfigureEffects {
     }
   )
 
+  @Effect()
+  reloadSystemMaterialParts$ = this.dataPersistence.fetch(
+    ConfigureMaterialActionTypes.CustomItemAdded,
+    {
+      run:(action: CustomItemAdded, state: any) => {
+        return this.tickSheetService.getConfigureMaterialParts(state.configurematerial.selectedMaterialJointId, state.estimates.selectedId).pipe(map( data => {
+          return new ConfigureMaterialPartsLoaded(data);
+        }));
+      },
+      onError: (action: CustomItemAdded, error) => {
+        console.error('Error', error);
+        return new ConfigureMaterialPartsLoadError(error);
+      }
+    },
+
+  )
+
   @Effect() 
   loadCurrentItemPrice$ = this.dataPersistence.fetch(
     ConfigureMaterialActionTypes.ItemSizeSelected,
@@ -99,7 +115,8 @@ export class ConfigureEffects {
       //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState 
       run: (action: ItemSizeSelected, state: any) => {
         const itemId = state.configurematerial.selectedTakeoffItemId;
-        return this.itemService.getFittingPricing(itemId, action.key, action.size).pipe(map (data => {
+        const estimateId = state.estimates.selectedId;
+        return this.itemService.getFittingPricing(itemId, action.key, action.size, estimateId).pipe(map (data => {
           return new SelectedItemPriceLoaded(data, action.size);
         }));
       },
