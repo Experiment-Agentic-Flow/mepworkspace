@@ -21,8 +21,6 @@ export class ConfigureMaterialFacade {
   allItemSizes$ = this.store.select(configureMaterialQuery.getAllItemSizes);
   selectedItemSize$ = this.store.select(configureMaterialQuery.getSelectedItemSize);
   takeoffItemPricing$ = this.store.select(configureMaterialQuery.getTakeoffItemPricing);
-
-
   constructor(private store: Store<{ configure: ConfigureMaterialState }>) { }
 
   loadAll(estimateId: string, context: string) {
