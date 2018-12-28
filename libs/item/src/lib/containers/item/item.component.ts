@@ -129,7 +129,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   //TODO: this will be refactored to write to ConfigureMaterial table where context === this.context
   onSaveSystemMaterial(systemCategory: SystemCategory) {
-    systemCategory.configurematerialview.context = EnvironmentEnum.tenant; //will be SEED or TENANT only
+    systemCategory.configurematerialview.context = EnvironmentEnum.seed; //will be SEED or TENANT only
     this.restConfigureService.addConfigureMaterial(systemCategory.configurematerialview).subscribe(
       (data: ConfigureMaterialView) => {
         //only push new systems on to the list
