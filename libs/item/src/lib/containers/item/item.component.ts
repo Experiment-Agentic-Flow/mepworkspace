@@ -85,9 +85,7 @@ export class ItemComponent implements OnInit, OnDestroy {
     this.loadJoints();
     this.initScheduleFittings();
     this.initFittingDetail();
-    // this.initFittingCustomerDetail();
     this.initCatalog();
-    // this.initCustomerCatalog();
     this.loadConfigureItems();
   }
 
@@ -200,18 +198,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   onFittingSelectedCustomer(fitting: BinPart) {
     this.picklistDetail = fitting.fittingDetail;
-    // this.itemService.fittingSelectedCustomer(fitting.fittingMetaData.fittingEntryId);
-    // this.addToCatalog = fitting.addToCatalog;
-    // this.removeFromCatalog = fitting.removeFromCatalog;
   }
-
-
-
-  // onFittingSelectedCustomer(fitting: FittingCatalog) {
-  //   this.itemService.fittingSelectedCustomer(fitting.fittingEntryId);
-  //   this.addToCatalog = fitting.addToCatalog;
-  //   this.removeFromCatalog = fitting.removeFromCatalog;
-  // }
 
   initFittingDetail() {
     this.fittingDetail$ = this.itemService.onFittingSelected.pipe(
@@ -221,14 +208,6 @@ export class ItemComponent implements OnInit, OnDestroy {
     );
   }
 
-  // initFittingCustomerDetail() {
-  //   this.picklistDetail$ = this.itemService.onFittingSelectedCustomer.pipe(
-  //     flatMap(id => {
-  //       return this.itemService.getFittingDetailCustomer(id)
-  //     })
-  //   );
-  // }
-
   initCatalog() {
     this.fittingDetail$.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
       this.selectedFittingDetail = fitting;
@@ -237,16 +216,7 @@ export class ItemComponent implements OnInit, OnDestroy {
       }
     });
   }
-
-  // initCustomerCatalog() {
-  //   this.picklistDetail$.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
-  //     this.selectedFittingDetailCustomer = fitting;
-  //     if (this.removeFromCatalog) {
-  //       this.onRemoveItemFromCatalog();
-  //     }
-  //   })
-  // }
-
+  
   onAddItemToCatalog() {
     const targetTab = this.currentFittingView[this.selectedTabIndex];
     if (!targetTab.parts) {
@@ -296,13 +266,6 @@ export class ItemComponent implements OnInit, OnDestroy {
       isValid = false;
     }
     return isValid;
-
-
-    // const selectedSystem = this.configureMaterialList.find(p => p.systemName === systemName && p.id !== id);
-    // if (selectedSystem !== undefined) {
-    //   return false;
-    // }
-    // return true;
   }
   onDeleteSystem(configureMaterialId: string) {
 
