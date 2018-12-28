@@ -1,21 +1,20 @@
-
+import { ConfigureItemView } from './../../material/models/configureitem.model';
 import { Injectable, Inject } from '@angular/core';
-import { Observable } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { Observable, of } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
-import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { PersistConfigService } from './persist-config.service';
 import { PersistConfig } from '../models/PersistConfig';
 import { ConfigureMaterialView } from '../../+state/configurematerial/configurematerial.reducer';
 import { Context } from '../../material/models/context.model';
-
+import { CustomItem, CreateCustomItemModel } from '@hcworkspace/persist';
  
 @Injectable({
   providedIn: 'root'
 })
 export class RestConfigureService {
-
+  
   constructor(@Inject(PersistConfigService) private config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) {}
   
   getConfigureMaterials(estimateId: string): Observable<ConfigureMaterialView[]> {
@@ -46,6 +45,22 @@ export class RestConfigureService {
       catchError(this.handleError('deleteConfigureMaterial', false))
     );
   }
+
+  addCustomItem(customItem: CustomItem, estimateId: string, materialJointId: string): Observable<string> {
+    const payload: CreateCustomItemModel = {
+      estimateId: estimateId,
+      materialJointId: materialJointId,
+      itemName: customItem.name,
+      laborHours: customItem.labor,
+      unitPrice: customItem.price,
+      size: customItem.size
+    }
+    return this.httpClient.post<string>(this.config.estimateURI + '/configureitem/addCustomItem', payload, {responseType: 'text' as 'json'}).pipe(
+      catchError(this.handleError('addCustomItem', ''))
+    );
+  }
+    
+
 
    /**
 * Handle Http operation that failed.
