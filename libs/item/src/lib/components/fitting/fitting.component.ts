@@ -10,16 +10,12 @@ export class FittingComponent implements OnInit {
 
   @Input() focusedConfigureItem: ConfigureItemView;
   fittingViewInstance: FittingView[];
-  fittingCounter:0;
+  fittingCounter: 0;
   constructor() {
     this.validateCallBackFittingNotTaken = this.validateCallBackFittingNotTaken.bind(this);
   }
 
   ngOnInit() {
-  }
-
-  removeFitting() {
-
   }
 
   onRemoveFittingSelected(index) {
