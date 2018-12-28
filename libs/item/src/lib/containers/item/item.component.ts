@@ -75,8 +75,8 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.getContext();
-
+    this.getContext();//devnote..seems this is getting called too late per undefined value for this.context when running debugger
+    //so referring to explicit EnvrionmentEnum below
     //TODO: these calls need to consider what role the end user is and use use the itemserivce.context lookup
     //enumerator to fetch the data
     this.loadConfigureMaterials();
@@ -95,7 +95,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
       this.configureItems = data;
       this.selectedConfigureItem = data.find(rec => rec.systemMaterialId === this.selectedConfigureMaterial.id &&
-        rec.context === this.context);  //pick the zeroth to default to and has to be in the current end user's context
+        rec.context === EnvironmentEnum.seed);  //pick the zeroth to default to and has to be in the current end user's context
 
       //  if (this.selectedConfigureItem) {
       this.currentFittingView = this.selectedConfigureItem.fittingView;
@@ -106,8 +106,8 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   loadConfigureMaterials() {
     this.restSystemService.getConfigureMaterials("").pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.restSystemService.initSystemMaterials(data.filter(x => x.context === this.context));
-      this.configureMaterialList = data.filter(x => x.context === this.context);
+      this.restSystemService.initSystemMaterials(data.filter(x => x.context === EnvironmentEnum.seed));
+      this.configureMaterialList = data.filter(x => x.context === EnvironmentEnum.seed);
       this.selectedConfigureMaterial = this.restSystemService.ConfigureMaterialList[0];  //pick the zeroth to default to
     });
   }
@@ -129,7 +129,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   //TODO: this will be refactored to write to ConfigureMaterial table where context === this.context
   onSaveSystemMaterial(systemCategory: SystemCategory) {
-    systemCategory.configurematerialview.context = this.context; //will be SEED or TENANT only
+    systemCategory.configurematerialview.context = EnvironmentEnum.tenant; //will be SEED or TENANT only
     this.restConfigureService.addConfigureMaterial(systemCategory.configurematerialview).subscribe(
       (data: ConfigureMaterialView) => {
         //only push new systems on to the list
@@ -146,7 +146,7 @@ export class ItemComponent implements OnInit, OnDestroy {
     );
 
     if (systemCategory.configureitemview !== null) {
-      systemCategory.configureitemview.context = this.context;
+      systemCategory.configureitemview.context = EnvironmentEnum.seed;
       systemCategory.configureitemview.id = this.selectedConfigureItem.id;
       this.restSystemService.addConfigureItem(systemCategory.configureitemview).subscribe(
         data => {
@@ -308,7 +308,7 @@ export class ItemComponent implements OnInit, OnDestroy {
       if (isCancel) {
         //go get the configureMaterial before edit
         this.restSystemService.getConfigureMaterials("").pipe(takeWhile(() => this.alive)).subscribe(data => {
-          const configureMat = data.find(x => x.context === this.context && x.id === systemId);
+          const configureMat = data.find(x => x.context === EnvironmentEnum.seed && x.id === systemId);
           this.selectedConfigureMaterial = configureMat;
         });
         this.currentFittingView = target.fittingView.filter(x => x.id !== null);
