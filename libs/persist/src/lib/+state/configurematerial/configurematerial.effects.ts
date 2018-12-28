@@ -29,8 +29,7 @@ import {
   ConfigureMaterialPartsLoadError,
   ItemSizeSelected,
   SelectedItemPriceLoaded,
-  SelectedItemPriceLoadedError,
-  ItemsSeededEstimate,
+  SelectedItemPriceLoadedError 
  
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
@@ -121,7 +120,6 @@ export class ConfigureEffects {
           switchMap(data => 
             [
               new ConfigureMaterialCreated(data),
-              //new ItemsSeededEstimate,
               //devnote: ticksheet needs the newly created system
               new LoadConfigureMaterialFlat(action.payload.estimateid)
           ]));
