@@ -1,3 +1,4 @@
+import { RestSystemService  } from '../../material/services/rest-system.service'
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -5,14 +6,16 @@ import { ConfigureMaterialState, ConfigureMaterialView } from './configuremateri
 import { map, switchMap } from 'rxjs/operators';
 import { RestConfigureService } from '../../config/services/rest-configure.service';
  
+ 
 import {
   LoadConfigureMaterial,
   ConfigureMaterialLoaded,
   ConfigureMaterialLoadError,
   ConfigureMaterialActionTypes,
   CreateConfigureMaterial,
-  ConfigureMaterialCreated,
   ConfigureMaterialCreateError,
+  ConfigureMaterialCreated,
+  ConfigureMaterialCreatedError,
   ConfigureMaterialDelete,
   ConfigureMaterialDeleted,
   ConfigureMaterialDeleteError,
@@ -167,7 +170,6 @@ export class ConfigureEffects {
       return new EditConfigureMaterialError(error);
     }
   });
-
   @Effect()
   deleteEstimate$ = this.dataPersistence.fetch(
     ConfigureMaterialActionTypes.ConfigureMaterialDelete,

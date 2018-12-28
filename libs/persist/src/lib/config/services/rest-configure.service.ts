@@ -7,7 +7,6 @@ import { catchError } from 'rxjs/operators';
 import { PersistConfigService } from './persist-config.service';
 import { PersistConfig } from '../models/PersistConfig';
 import { ConfigureMaterialView } from '../../+state/configurematerial/configurematerial.reducer';
-import { ConfigureItemView } from '../../material/models/configureitem.model';
 import { Context } from '../../material/models/context.model';
 import { CustomItem, CreateCustomItemModel } from '@hcworkspace/persist';
  
@@ -30,20 +29,16 @@ export class RestConfigureService {
      ));  
   }
 
-  saveConfigureMaterials(): Observable<ConfigureMaterialView[]> {
-    const param: Context = { context: "TENANT"};
+  saveConfigureMaterialsandItemsSeed(fromContextVal: string, toContextVal: string) {
+    //fromContextVal should be "SEED" toContextVal should be "TENANT"
+    const param: Context = { fromContext: fromContextVal, toContext: toContextVal};
  
-    return this.httpClient.put<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial', param).pipe(
-      catchError(this.handleError('saveConfigureMaterials', null)
+    return this.httpClient.post(this.config.estimateURI + '/configureitem', param).pipe(
+      catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null)
       ));
   }
 
-  saveConfigureItems(): Observable<ConfigureItemView[]> {
-    const param: Context = { context: "TENANT"};
-    return this.httpClient.put<ConfigureItemView[]>(this.config.estimateURI + '/configureitem', param).pipe(
-      catchError(this.handleError('saveConfigureItems', null)
-      ));
-  }
+
 
   deleteConfigureMaterial(id: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.config.estimateURI + '/configurematerial/' + id).pipe(

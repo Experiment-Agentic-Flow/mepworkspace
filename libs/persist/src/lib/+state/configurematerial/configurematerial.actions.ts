@@ -15,7 +15,8 @@ export enum ConfigureMaterialActionTypes {
   CreateConfigureMaterial = '[ConfigureMaterial] Create  Material Configure',
   ConfigureMaterialCreateError = '[ConfigureMaterial] Configure  Material Create Error',
   ConfigureMaterialCreated = '[ConfigureMaterial] Configure  Material Created',
-  EditConfigureMaterial = '[ConfigureMaterial] Configure  Material Edit',
+  ConfigureMaterialCreatedError = '[ConfigureMaterial] Configure  Material Created Error',
+  EditConfigureMaterial  = '[ConfigureMaterial] Configure  Material Edit',
   EditConfigureMaterialError = '[ConfigureMaterial] Configure  Material Edit Error',
   ConfigureMaterialEdited = '[ConfigureMaterial] Configure  Material Edited',
   ConfigureMaterialEditedError = '[ConfigureMaterial] Configure  Material Edited Error',
@@ -81,6 +82,11 @@ export class ConfigureMaterialCreateError implements Action {
 export class ConfigureMaterialCreated implements Action {
   readonly type = ConfigureMaterialActionTypes.ConfigureMaterialCreated;
   constructor(public payload: ConfigureMaterialView ) {}
+}
+
+export class ConfigureMaterialCreatedError implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialCreatedError;
+  constructor(public payload: any) {}
 }
 
 export class ConfigureMaterialDelete implements Action {
@@ -189,6 +195,7 @@ export type ConfigureMaterialAction =
   | CreateConfigureMaterial 
   | ConfigureMaterialCreateError
   | ConfigureMaterialCreated
+  | ConfigureMaterialCreatedError
   | ConfigureMaterialDelete
   | ConfigureMaterialDeleted
   | ConfigureMaterialDeleteError 
@@ -219,6 +226,7 @@ export const fromConfigureActions = {
   CreateConfigureMaterial,
   ConfigureMaterialCreateError,
   ConfigureMaterialCreated,
+  ConfigureMaterialCreatedError,
   ConfigureMaterialDelete,
   ConfigureMaterialDeleted,
   ConfigureMaterialDeleteError,

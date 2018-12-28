@@ -1,3 +1,4 @@
 export interface Context {
-    context: string;
+    fromContext: string;
+    toContext: string;
 }

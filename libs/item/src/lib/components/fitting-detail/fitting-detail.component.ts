@@ -15,7 +15,6 @@ export class FittingDetailComponent implements OnInit, OnDestroy {
  
 
   details: FittingDetail;
-  // detailsPickList: FittingDetail;
   alive: boolean;
 
   constructor() {
@@ -26,12 +25,6 @@ export class FittingDetailComponent implements OnInit, OnDestroy {
     this.fittingDetail.pipe( takeWhile(() => this.alive)).subscribe( data => {
       this.details = data;
     });
-
-    // this.detailsPickList = this.picklistDetail;
-
-    // this.picklistDetail.pipe( takeWhile(() => this.alive)).subscribe( data => {
-    //   this.detailsPickList = data;
-    // });
    }
 
 
