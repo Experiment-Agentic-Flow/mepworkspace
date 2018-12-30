@@ -12,8 +12,7 @@ export enum LicenseActionTypes {
   LicenseSelectedError = '[License] License Selected Error',
   LicenseSingleLoaded =  '[License] Single License Loaded',
   LicenseSingleLoadedError = '[License] License Single Loaded Error',
-  MaterialsSeededTenant = '[License] Materials Seeded Tenant',
-  ItemsSeededTenant = '[License] Items Seeded Tenant',
+  MaterialsAndItemsSeededTenant = '[License] Materials and Items Seeded Tenant',
 }
 
 export class LoadSingleLicense implements Action {
@@ -50,14 +49,10 @@ export class LicenseLoaded implements Action {
   constructor(public payload: License[]) {}
 }
 
-export class MaterialsSeededTenant implements Action {
-  readonly type = LicenseActionTypes.MaterialsSeededTenant;  
+export class MaterialsAndItemsSeededTenant  implements Action {
+  readonly type = LicenseActionTypes.MaterialsAndItemsSeededTenant;  
 }
 
-
-export class ItemsSeededTenant implements Action {
-  readonly type = LicenseActionTypes.ItemsSeededTenant;  
-}
 export class LicenseLoadedError implements Action {
   readonly type = LicenseActionTypes.LicenseLoadedError;
   constructor(public payload: any) {}
@@ -77,8 +72,8 @@ export class LicenseSelectedError implements Action {
 export type LicenseAction = LoadLicense | LicenseLoaded 
 | LicenseLoadError | LicenseSelected 
 | LicenseSelectedError | LoadSingleLicense | LoadSingleLicenseError 
-| LicenseLoadedError | LicenseSingleLoaded | LicenseSingleLoadedError |
-MaterialsSeededTenant | ItemsSeededTenant;
+| LicenseLoadedError | LicenseSingleLoaded | LicenseSingleLoadedError 
+
 
 export const fromLicenseActions = {
   LoadSingleLicense,
@@ -91,6 +86,5 @@ export const fromLicenseActions = {
   LicenseLoadedError,
   LicenseSingleLoaded,
   LicenseSingleLoadedError,
-  MaterialsSeededTenant,
-  ItemsSeededTenant
+  MaterialsAndItemsSeededTenant
 };

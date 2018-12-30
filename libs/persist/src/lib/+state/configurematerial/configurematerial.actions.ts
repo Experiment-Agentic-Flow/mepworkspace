@@ -1,3 +1,4 @@
+import { CustomItem } from './../../ticksheet/models/customItemModel';
 import { PricingViewModel } from './../../item/models/pricingview-model';
 import { Action } from '@ngrx/store';
 import { ConfigureMaterialView } from './configurematerial.reducer';
@@ -32,7 +33,9 @@ export enum ConfigureMaterialActionTypes {
   SelectedItemPriceLoaded = '[ConfigureMaterial] SelectedItemPriceLoaded',
   SelectedItemPriceLoadedError = '[ConfigureMaterial] SelectedItemPriceLoadedError',
   UnloadPricing = '[ConfigureMaterial] UnloadPricing',
-  ItemsSeededEstimate = '[ConfigureMaterial] Items Seeded Estimate'
+  CreateNewItem = '[ConfigureMaterial] CreateNewItem',
+  CustomItemAdded = '[ConfigureMaterial] CustomItemAdded',
+  CreateNewItemError = '[ConfigureMaterial]  CreateNewItemError'
 }
 
 export class LoadConfigureMaterial implements Action {
@@ -168,10 +171,19 @@ export class UnloadPricing implements Action {
   readonly type = ConfigureMaterialActionTypes.UnloadPricing;
 }
 
-export class ItemsSeededEstimate implements Action {
-  readonly type = ConfigureMaterialActionTypes.ItemsSeededEstimate;  
+export class CreateNewItem implements Action {
+  readonly type = ConfigureMaterialActionTypes.CreateNewItem;
+  constructor(public payload: CustomItem) {}
 }
 
+export class CustomItemAdded implements Action {
+  readonly type = ConfigureMaterialActionTypes.CustomItemAdded;
+}
+
+export class CreateNewItemError implements Action {
+  readonly type = ConfigureMaterialActionTypes.CreateNewItemError;
+  constructor(public payload: any) {}
+}
 
 export type ConfigureMaterialAction =
   | LoadConfigureMaterial 
@@ -200,7 +212,9 @@ export type ConfigureMaterialAction =
   | SelectedItemPriceLoaded
   | SelectedItemPriceLoadedError
   | UnloadPricing
-  | ItemsSeededEstimate
+  | CreateNewItem
+  | CustomItemAdded
+  | CreateNewItemError
 
 export const fromConfigureActions = {
   LoadConfigureMaterial,
@@ -224,10 +238,12 @@ export const fromConfigureActions = {
   LoadConfigureMaterialParts,
   ConfigureMaterialPartsLoaded,
   TakeoffItemSelected,
-  ItemsSeededEstimate,
   ResetSelectedMaterial,
   ItemSizeSelected, 
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
-  UnloadPricing
+  UnloadPricing,
+  CreateNewItem,
+  CustomItemAdded,
+  CreateNewItemError
 };

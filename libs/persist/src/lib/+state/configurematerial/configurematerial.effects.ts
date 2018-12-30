@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { map, switchMap } from 'rxjs/operators';
 import { RestConfigureService } from '../../config/services/rest-configure.service';
+ 
  
 import {
   LoadConfigureMaterial,
@@ -28,13 +29,13 @@ import {
   ItemSizeSelected,
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
-  ItemsSeededEstimate,
- 
+  CreateNewItem,
+  CustomItemAdded,
+  CreateNewItemError
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
-import { EnvironmentEnum } from '../../item/services/item.service';
 import { ItemService } from '../../item/services/item.service';
-import { Store } from '@ngrx/store';
+import { ToastService } from '@hcworkspace/toast';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi
@@ -48,7 +49,7 @@ export class ConfigureEffects {
     {
       run: (action: LoadConfigureMaterial, state: ConfigureMaterialState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restConfigureServicve.getConfigureMaterials(action.estimateId).pipe(map (data => {
+        return this.restConfigureService.getConfigureMaterials(action.estimateId).pipe(map (data => {
           return new ConfigureMaterialLoaded(data.filter(x=>x.context === action.context));
         }));
       },
@@ -81,8 +82,8 @@ export class ConfigureEffects {
   loadSystemMaterialParts$ = this.dataPersistence.fetch(
     ConfigureMaterialActionTypes.LoadConfigureMaterialParts, 
     {
-      run: (action: LoadConfigureMaterialParts, state: ConfigureMaterialState) => {
-        return this.tickSheetService.getConfigureMaterialParts(action.id).pipe(map (data => {
+      run: (action: LoadConfigureMaterialParts, state: any) => {
+        return this.tickSheetService.getConfigureMaterialParts(action.id, state.estimates.selectedId).pipe(map (data => {
           return new ConfigureMaterialPartsLoaded(data);
         }));
       },
@@ -93,6 +94,23 @@ export class ConfigureEffects {
     }
   )
 
+  @Effect()
+  reloadSystemMaterialParts$ = this.dataPersistence.fetch(
+    ConfigureMaterialActionTypes.CustomItemAdded,
+    {
+      run:(action: CustomItemAdded, state: any) => {
+        return this.tickSheetService.getConfigureMaterialParts(state.configurematerial.selectedMaterialJointId, state.estimates.selectedId).pipe(map( data => {
+          return new ConfigureMaterialPartsLoaded(data);
+        }));
+      },
+      onError: (action: CustomItemAdded, error) => {
+        console.error('Error', error);
+        return new ConfigureMaterialPartsLoadError(error);
+      }
+    },
+
+  )
+
   @Effect() 
   loadCurrentItemPrice$ = this.dataPersistence.fetch(
     ConfigureMaterialActionTypes.ItemSizeSelected,
@@ -100,7 +118,8 @@ export class ConfigureEffects {
       //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState 
       run: (action: ItemSizeSelected, state: any) => {
         const itemId = state.configurematerial.selectedTakeoffItemId;
-        return this.itemService.getFittingPricing(itemId, action.key, action.size).pipe(map (data => {
+        const estimateId = state.estimates.selectedId;
+        return this.itemService.getFittingPricing(itemId, action.key, action.size, estimateId).pipe(map (data => {
           return new SelectedItemPriceLoaded(data, action.size);
         }));
       },
@@ -116,11 +135,10 @@ export class ConfigureEffects {
     {
       run: (action: CreateConfigureMaterial, state: ConfigureMaterialState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restConfigureServicve.addConfigureMaterial(action.payload).pipe( 
+        return this.restConfigureService.addConfigureMaterial(action.payload).pipe( 
           switchMap(data => 
             [
               new ConfigureMaterialCreated(data),
-              //new ItemsSeededEstimate,
               //devnote: ticksheet needs the newly created system
               new LoadConfigureMaterialFlat(action.payload.estimateid)
           ]));
@@ -138,7 +156,7 @@ export class ConfigureEffects {
     run: (action: EditConfigureMaterial, state: ConfigureMaterialState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       // devote: addConfigure handles save and update
-      return this.restConfigureServicve.addConfigureMaterial(action.payload).pipe( 
+      return this.restConfigureService.addConfigureMaterial(action.payload).pipe( 
         map( _ => 
           {
             return new ConfigureMaterialEdited();
@@ -153,24 +171,12 @@ export class ConfigureEffects {
     }
   });
   @Effect()
-  itemsSeeded$ = this.dataPersistence.fetch(ConfigureMaterialActionTypes.ConfigureMaterialCreated, {
-    run: (action: ConfigureMaterialCreated, state: ConfigureMaterialState) => {
-      return this.restConfigureServicve.saveConfigureItems(EnvironmentEnum.estimate).pipe(map (data => {
-        return new ItemsSeededEstimate;
-      }));
-    },
-    onError: (action: ConfigureMaterialCreated, error) => {
-      console.error('Error', error);
-      return new ConfigureMaterialCreatedError(error);
-    }
-  });
-  @Effect()
   deleteEstimate$ = this.dataPersistence.fetch(
     ConfigureMaterialActionTypes.ConfigureMaterialDelete,
     {
       run: (action: ConfigureMaterialDelete, state: ConfigureMaterialState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restConfigureServicve.deleteConfigureMaterial(action.configureId).pipe(
+        return this.restConfigureService.deleteConfigureMaterial(action.configureId).pipe(
           map( _ => {
             return new ConfigureMaterialDeleted();
           }
@@ -182,12 +188,31 @@ export class ConfigureEffects {
       }
     }
   );
+
+  @Effect() 
+  createNewItem$ = this.dataPersistence.pessimisticUpdate(
+    ConfigureMaterialActionTypes.CreateNewItem,
+    {
+      run: (action: CreateNewItem, state: any) => {
+        return this.restConfigureService.addCustomItem(action.payload, state.estimates.selectedId, state.configurematerial.selectedMaterialJointId).pipe(
+          map( _ => {
+            this.toastService.success('New item ' + action.payload.name + ' created');
+            return new CustomItemAdded();
+          })
+        )
+      },
+      onError: (action: CreateNewItem, error) => {
+        console.error('Error', error);
+        return new CreateNewItemError(error);
+      }
+    }
+
+  );
   constructor(
     private dataPersistence: DataPersistence<ConfigureMaterialState>,
-    private restConfigureServicve: RestConfigureService,
+    private restConfigureService: RestConfigureService,
     private tickSheetService: TicksheetService,
     private itemService: ItemService,
-    private actions$: Actions,
-    private store$: Store<ConfigureMaterialState>
+    private toastService: ToastService
   ) {  }
 }

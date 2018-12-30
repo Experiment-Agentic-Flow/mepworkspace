@@ -75,8 +75,8 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.getContext();
-
+    this.getContext();//devnote..seems this is getting called too late per undefined value for this.context when running debugger
+    //so referring to explicit EnvrionmentEnum below
     //TODO: these calls need to consider what role the end user is and use use the itemserivce.context lookup
     //enumerator to fetch the data
     this.loadConfigureMaterials();
@@ -85,9 +85,7 @@ export class ItemComponent implements OnInit, OnDestroy {
     this.loadJoints();
     this.initScheduleFittings();
     this.initFittingDetail();
-    // this.initFittingCustomerDetail();
     this.initCatalog();
-    // this.initCustomerCatalog();
     this.loadConfigureItems();
   }
 
@@ -97,7 +95,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
       this.configureItems = data;
       this.selectedConfigureItem = data.find(rec => rec.systemMaterialId === this.selectedConfigureMaterial.id &&
-        rec.context === this.context);  //pick the zeroth to default to and has to be in the current end user's context
+        rec.context === EnvironmentEnum.seed);  //pick the zeroth to default to and has to be in the current end user's context
 
       //  if (this.selectedConfigureItem) {
       this.currentFittingView = this.selectedConfigureItem.fittingView;
@@ -108,8 +106,8 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   loadConfigureMaterials() {
     this.restSystemService.getConfigureMaterials("").pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.restSystemService.initSystemMaterials(data.filter(x => x.context === this.context));
-      this.configureMaterialList = data.filter(x => x.context === this.context);
+      this.restSystemService.initSystemMaterials(data.filter(x => x.context === EnvironmentEnum.seed));
+      this.configureMaterialList = data.filter(x => x.context === EnvironmentEnum.seed);
       this.selectedConfigureMaterial = this.restSystemService.ConfigureMaterialList[0];  //pick the zeroth to default to
     });
   }
@@ -131,7 +129,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   //TODO: this will be refactored to write to ConfigureMaterial table where context === this.context
   onSaveSystemMaterial(systemCategory: SystemCategory) {
-    systemCategory.configurematerialview.context = this.context; //will be SEED or TENANT only
+    systemCategory.configurematerialview.context = EnvironmentEnum.seed; //will be SEED or TENANT only
     this.restConfigureService.addConfigureMaterial(systemCategory.configurematerialview).subscribe(
       (data: ConfigureMaterialView) => {
         //only push new systems on to the list
@@ -148,7 +146,7 @@ export class ItemComponent implements OnInit, OnDestroy {
     );
 
     if (systemCategory.configureitemview !== null) {
-      systemCategory.configureitemview.context = this.context;
+      systemCategory.configureitemview.context = EnvironmentEnum.seed;
       systemCategory.configureitemview.id = this.selectedConfigureItem.id;
       this.restSystemService.addConfigureItem(systemCategory.configureitemview).subscribe(
         data => {
@@ -200,18 +198,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
   onFittingSelectedCustomer(fitting: BinPart) {
     this.picklistDetail = fitting.fittingDetail;
-    // this.itemService.fittingSelectedCustomer(fitting.fittingMetaData.fittingEntryId);
-    // this.addToCatalog = fitting.addToCatalog;
-    // this.removeFromCatalog = fitting.removeFromCatalog;
   }
-
-
-
-  // onFittingSelectedCustomer(fitting: FittingCatalog) {
-  //   this.itemService.fittingSelectedCustomer(fitting.fittingEntryId);
-  //   this.addToCatalog = fitting.addToCatalog;
-  //   this.removeFromCatalog = fitting.removeFromCatalog;
-  // }
 
   initFittingDetail() {
     this.fittingDetail$ = this.itemService.onFittingSelected.pipe(
@@ -221,14 +208,6 @@ export class ItemComponent implements OnInit, OnDestroy {
     );
   }
 
-  // initFittingCustomerDetail() {
-  //   this.picklistDetail$ = this.itemService.onFittingSelectedCustomer.pipe(
-  //     flatMap(id => {
-  //       return this.itemService.getFittingDetailCustomer(id)
-  //     })
-  //   );
-  // }
-
   initCatalog() {
     this.fittingDetail$.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
       this.selectedFittingDetail = fitting;
@@ -237,16 +216,7 @@ export class ItemComponent implements OnInit, OnDestroy {
       }
     });
   }
-
-  // initCustomerCatalog() {
-  //   this.picklistDetail$.pipe(takeWhile(() => this.alive)).subscribe(fitting => {
-  //     this.selectedFittingDetailCustomer = fitting;
-  //     if (this.removeFromCatalog) {
-  //       this.onRemoveItemFromCatalog();
-  //     }
-  //   })
-  // }
-
+  
   onAddItemToCatalog() {
     const targetTab = this.currentFittingView[this.selectedTabIndex];
     if (!targetTab.parts) {
@@ -296,13 +266,6 @@ export class ItemComponent implements OnInit, OnDestroy {
       isValid = false;
     }
     return isValid;
-
-
-    // const selectedSystem = this.configureMaterialList.find(p => p.systemName === systemName && p.id !== id);
-    // if (selectedSystem !== undefined) {
-    //   return false;
-    // }
-    // return true;
   }
   onDeleteSystem(configureMaterialId: string) {
 
@@ -343,10 +306,10 @@ export class ItemComponent implements OnInit, OnDestroy {
     const target = this.configureItems.find(x => x.systemMaterialId === systemId);
     if (target !== undefined) {
       if (isCancel) {
-        //go get the systemName before edit
+        //go get the configureMaterial before edit
         this.restSystemService.getConfigureMaterials("").pipe(takeWhile(() => this.alive)).subscribe(data => {
-          const configureMat = data.find(x => x.context === this.context && x.id === systemId);
-          this.selectedConfigureMaterial.systemName = configureMat.systemName;
+          const configureMat = data.find(x => x.context === EnvironmentEnum.seed && x.id === systemId);
+          this.selectedConfigureMaterial = configureMat;
         });
         this.currentFittingView = target.fittingView.filter(x => x.id !== null);
       }
