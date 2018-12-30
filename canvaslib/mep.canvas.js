@@ -1,20 +1,4 @@
-/*
-    Author:      Steve Johnson
-    Date:        February 28, 2018
-    Description: Allows change tracking for a collection of properties
 
-example:
-    var myProps = new trackable({
-            someProp:  'some value',
-            otherProp: 'other value'
-        }).proxy;
-
--- OR --
-    var myProps = new trackable().proxy;
-
-Either way, set defined or undefined properties and the myProps.changes collection will contain
-all changed properties.
-*/
 class trackable {
     constructor(arg = {}) {
         this.changes = {};
@@ -53,7 +37,7 @@ class trackable {
 /* build: `node build.js modules=ALL exclude=gestures,accessors requirejs minifier=uglifyjs` */
 /*! Fabric.js Copyright 2008-2015, Printio (Juriy Zaytsev, Maxim Chernyak) */
 
-var fabric = fabric || { version: '2.3.6' };
+var fabric = fabric || { version: '2.4.6' };
 if (typeof exports !== 'undefined') {
   exports.fabric = fabric;
 }
@@ -85,7 +69,8 @@ else {
  * True when in environment that supports touch events
  * @type boolean
  */
-fabric.isTouchSupported = 'ontouchstart' in fabric.window;
+fabric.isTouchSupported = 'ontouchstart' in fabric.window || 'ontouchstart' in fabric.document ||
+  (fabric.window && fabric.window.navigator && fabric.window.navigator.maxTouchPoints > 0);
 
 /**
  * True when in environment that's probably Node.js
@@ -100,15 +85,15 @@ fabric.isLikelyNode = typeof Buffer !== 'undefined' &&
  * @type array
  */
 fabric.SHARED_ATTRIBUTES = [
-  "display",
-  "transform",
-  "fill", "fill-opacity", "fill-rule",
-  "opacity",
-  "stroke", "stroke-dasharray", "stroke-linecap",
-  "stroke-linejoin", "stroke-miterlimit",
-  "stroke-opacity", "stroke-width",
-  "id", "paint-order",
-  "instantiated_by_use"
+  'display',
+  'transform',
+  'fill', 'fill-opacity', 'fill-rule',
+  'opacity',
+  'stroke', 'stroke-dasharray', 'stroke-linecap', 'stroke-dashoffset',
+  'stroke-linejoin', 'stroke-miterlimit',
+  'stroke-opacity', 'stroke-width',
+  'id', 'paint-order',
+  'instantiated_by_use', 'clip-path'
 ];
 /* _FROM_SVG_END_ */
 
@@ -1133,7 +1118,7 @@ fabric.CommonMethods = {
      */
     groupSVGElements: function(elements, options, path) {
       var object;
-      if (elements.length === 1) {
+      if (elements && elements.length === 1) {
         return elements[0];
       }
       if (options) {
@@ -1221,6 +1206,20 @@ fabric.CommonMethods = {
      */
     createCanvasElement: function() {
       return fabric.document.createElement('canvas');
+    },
+
+    /**
+     * Creates a canvas element that is a copy of another and is also painted
+     * @static
+     * @memberOf fabric.util
+     * @return {CanvasElement} initialized canvas element
+     */
+    copyCanvasElement: function(canvas) {
+      var newCanvas = fabric.util.createCanvasElement();
+      newCanvas.width = canvas.width;
+      newCanvas.height = canvas.height;
+      newCanvas.getContext('2d').drawImage(canvas, 0, 0);
+      return newCanvas;
     },
 
     /**
@@ -1826,7 +1825,10 @@ fabric.CommonMethods = {
 (function() {
   /**
    * Copies all enumerable properties of one js object to another
+   * this does not and cannot compete with generic utils.
    * Does not clone or extend fabric.Object subclasses.
+   * This is mostly for internal use and has extra handling for fabricJS objects
+   * it skips the canvas property in deep cloning.
    * @memberOf fabric.util.object
    * @param {Object} destination Where to copy to
    * @param {Object} source Where to copy from
@@ -1850,7 +1852,10 @@ fabric.CommonMethods = {
       }
       else if (source && typeof source === 'object') {
         for (var property in source) {
-          if (source.hasOwnProperty(property)) {
+          if (property === 'canvas') {
+            destination[property] = extend({ }, source[property]);
+          }
+          else if (source.hasOwnProperty(property)) {
             destination[property] = extend({ }, source[property], deep);
           }
         }
@@ -2758,24 +2763,6 @@ fabric.CommonMethods = {
     return url + (/\?/.test(url) ? '&' : '?') + param;
   }
 
-  var makeXHR = (function() {
-    var factories = [
-      function() { return new fabric.window.XMLHttpRequest(); },
-      function() { return new ActiveXObject('Microsoft.XMLHTTP'); },
-      function() { return new ActiveXObject('Msxml2.XMLHTTP'); },
-      function() { return new ActiveXObject('Msxml2.XMLHTTP.3.0'); }
-    ];
-    for (var i = factories.length; i--; ) {
-      try {
-        var req = factories[i]();
-        if (req) {
-          return factories[i];
-        }
-      }
-      catch (err) { }
-    }
-  })();
-
   function emptyFn() { }
 
   /**
@@ -2794,7 +2781,7 @@ fabric.CommonMethods = {
 
     var method = options.method ? options.method.toUpperCase() : 'GET',
         onComplete = options.onComplete || function() { },
-        xhr = makeXHR(),
+        xhr = new fabric.window.XMLHttpRequest(),
         body = options.body || options.parameters;
 
     /** @ignore */
@@ -3412,10 +3399,10 @@ if (typeof console !== 'undefined') {
       multiplyTransformMatrices = fabric.util.multiplyTransformMatrices,
 
       svgValidTagNames = ['path', 'circle', 'polygon', 'polyline', 'ellipse', 'rect', 'line',
-        'image', 'text', 'linearGradient', 'radialGradient', 'stop'],
+        'image', 'text'],
       svgViewBoxElements = ['symbol', 'image', 'marker', 'pattern', 'view', 'svg'],
       svgInvalidAncestors = ['pattern', 'defs', 'symbol', 'metadata', 'clipPath', 'mask', 'desc'],
-      svgValidParents = ['symbol', 'g', 'a', 'svg'],
+      svgValidParents = ['symbol', 'g', 'a', 'svg', 'clipPath', 'defs'],
 
       attributesMap = {
         cx:                   'left',
@@ -3435,6 +3422,7 @@ if (typeof console !== 'undefined') {
         'letter-spacing':     'charSpacing',
         'paint-order':        'paintFirst',
         'stroke-dasharray':   'strokeDashArray',
+        'stroke-dashoffset':  'strokeDashOffset',
         'stroke-linecap':     'strokeLineCap',
         'stroke-linejoin':    'strokeLineJoin',
         'stroke-miterlimit':  'strokeMiterLimit',
@@ -3442,7 +3430,9 @@ if (typeof console !== 'undefined') {
         'stroke-width':       'strokeWidth',
         'text-decoration':    'textDecoration',
         'text-anchor':        'textAnchor',
-        opacity:              'opacity'
+        opacity:              'opacity',
+        'clip-path':          'clipPath',
+        'clip-rule':          'clipRule',
       },
 
       colorAttributes = {
@@ -3457,6 +3447,7 @@ if (typeof console !== 'undefined') {
 
   fabric.cssRules = { };
   fabric.gradientDefs = { };
+  fabric.clipPaths = { };
 
   function normalizeAttr(attr) {
     // transform attribute names
@@ -3478,9 +3469,7 @@ if (typeof console !== 'undefined') {
         value = null;
       }
       else {
-        value = value.replace(/,/g, ' ').split(/\s+/).map(function(n) {
-          return parseFloat(n);
-        });
+        value = value.replace(/,/g, ' ').split(/\s+/).map(parseFloat);
       }
     }
     else if (attr === 'transformMatrix') {
@@ -3522,6 +3511,9 @@ if (typeof console !== 'undefined') {
       else if (fillIndex === -1 && strokeIndex > -1) {
         value = 'stroke';
       }
+    }
+    else if (attr === 'href' || attr === 'xlink:href') {
+      return value;
     }
     else {
       parsed = isArray ? value.map(parseUnit) : parseUnit(value, fontSize);
@@ -3623,14 +3615,7 @@ if (typeof console !== 'undefined') {
     }
 
     // identity matrix
-    var iMatrix = [
-          1, // a
-          0, // b
-          0, // c
-          1, // d
-          0, // e
-          0  // f
-        ],
+    var iMatrix = fabric.iMatrix,
 
         // == begin transform regexp
         number = fabric.reNum,
@@ -3836,7 +3821,7 @@ if (typeof console !== 'undefined') {
 
   /**
    * @private
-   * to support IE8 missing getElementById on SVGdocument
+   * to support IE8 missing getElementById on SVGdocument and on node xmlDOM
    */
   function elementById(doc, id) {
     var el;
@@ -3858,7 +3843,6 @@ if (typeof console !== 'undefined') {
    */
   function parseUseDirectives(doc) {
     var nodelist = _getMultipleNodes(doc, ['use', 'svg:use']), i = 0;
-
     while (nodelist.length && i < nodelist.length) {
       var el = nodelist[i],
           xlink = (el.getAttribute('xlink:href') || el.getAttribute('href')).substr(1),
@@ -4014,7 +3998,7 @@ if (typeof console !== 'undefined') {
                   scaleY + ' ' +
                   (minX * scaleX + widthDiff) + ' ' +
                   (minY * scaleY + heightDiff) + ') ';
-
+    parsedDim.viewboxTransform = fabric.parseTransformAttribute(matrix);
     if (element.nodeName === 'svg') {
       el = element.ownerDocument.createElement('g');
       // element.firstChild != null
@@ -4027,7 +4011,6 @@ if (typeof console !== 'undefined') {
       el = element;
       matrix = el.getAttribute('transform') + matrix;
     }
-
     el.setAttribute('transform', matrix);
     return parsedDim;
   }
@@ -4088,16 +4071,50 @@ if (typeof console !== 'undefined') {
       callback && callback([], {});
       return;
     }
-
+    var clipPaths = { };
+    descendants.filter(function(el) {
+      return el.nodeName.replace('svg:', '') === 'clipPath';
+    }).forEach(function(el) {
+      var id = el.getAttribute('id');
+      clipPaths[id] = fabric.util.toArray(el.getElementsByTagName('*')).filter(function(el) {
+        return fabric.svgValidTagNamesRegEx.test(el.nodeName.replace('svg:', ''));
+      });
+    });
     fabric.gradientDefs[svgUid] = fabric.getGradientDefs(doc);
     fabric.cssRules[svgUid] = fabric.getCSSRules(doc);
+    fabric.clipPaths[svgUid] = clipPaths;
     // Precedence of rules:   style > class > attribute
     fabric.parseElements(elements, function(instances, elements) {
       if (callback) {
         callback(instances, options, elements, descendants);
+        delete fabric.gradientDefs[svgUid];
+        delete fabric.cssRules[svgUid];
+        delete fabric.clipPaths[svgUid];
       }
     }, clone(options), reviver, parsingOptions);
   };
+
+  function recursivelyParseGradientsXlink(doc, gradient) {
+    var gradientsAttrs = ['gradientTransform', 'x1', 'x2', 'y1', 'y2', 'gradientUnits', 'cx', 'cy', 'r', 'fx', 'fy'],
+        xlinkAttr = 'xlink:href',
+        xLink = gradient.getAttribute(xlinkAttr).substr(1),
+        referencedGradient = elementById(doc, xLink);
+    if (referencedGradient && referencedGradient.getAttribute(xlinkAttr)) {
+      recursivelyParseGradientsXlink(doc, referencedGradient);
+    }
+    gradientsAttrs.forEach(function(attr) {
+      if (!gradient.hasAttribute(attr)) {
+        gradient.setAttribute(attr, referencedGradient.getAttribute(attr));
+      }
+    });
+    if (!gradient.children.length) {
+      var referenceClone = referencedGradient.cloneNode(true);
+      while (referenceClone.firstChild) {
+        gradient.appendChild(referenceClone.firstChild);
+      }
+    }
+    gradient.removeAttribute(xlinkAttr);
+  }
 
   var reFontDeclaration = new RegExp(
     '(normal|italic)?\\s*(normal|small-caps)?\\s*' +
@@ -4160,26 +4177,14 @@ if (typeof console !== 'undefined') {
             'svg:linearGradient',
             'svg:radialGradient'],
           elList = _getMultipleNodes(doc, tagArray),
-          el, j = 0, id, xlink,
-          gradientDefs = { }, idsToXlinkMap = { };
+          el, j = 0, gradientDefs = { };
       j = elList.length;
-
       while (j--) {
         el = elList[j];
-        xlink = el.getAttribute('xlink:href');
-        id = el.getAttribute('id');
-        if (xlink) {
-          idsToXlinkMap[id] = xlink.substr(1);
+        if (el.getAttribute('xlink:href')) {
+          recursivelyParseGradientsXlink(doc, el);
         }
-        gradientDefs[id] = el;
-      }
-
-      for (id in idsToXlinkMap) {
-        var el2 = gradientDefs[idsToXlinkMap[id]].cloneNode(true);
-        el = gradientDefs[id];
-        while (el2.firstChild) {
-          el.appendChild(el2.firstChild);
-        }
+        gradientDefs[el.getAttribute('id')] = el;
       }
       return gradientDefs;
     },
@@ -4201,7 +4206,7 @@ if (typeof console !== 'undefined') {
 
       var value,
           parentAttributes = { },
-          fontSize;
+          fontSize, parentFontSize;
 
       if (typeof svgUid === 'undefined') {
         svgUid = element.getAttribute('svgUid');
@@ -4210,8 +4215,6 @@ if (typeof console !== 'undefined') {
       if (element.parentNode && fabric.svgValidParentsRegEx.test(element.parentNode.nodeName)) {
         parentAttributes = fabric.parseAttributes(element.parentNode, attributes, svgUid);
       }
-      fontSize = (parentAttributes && parentAttributes.fontSize ) ||
-                 element.getAttribute('font-size') || fabric.Text.DEFAULT_SVG_FONT_SIZE;
 
       var ownAttributes = attributes.reduce(function(memo, attr) {
         value = element.getAttribute(attr);
@@ -4224,6 +4227,12 @@ if (typeof console !== 'undefined') {
       // (see: http://www.w3.org/TR/SVG/styling.html#UsingPresentationAttributes)
       ownAttributes = extend(ownAttributes,
         extend(getGlobalStylesForElement(element, svgUid), fabric.parseStyleAttribute(element)));
+
+      fontSize = parentFontSize = parentAttributes.fontSize || fabric.Text.DEFAULT_SVG_FONT_SIZE;
+      if (ownAttributes['font-size']) {
+        // looks like the minimum should be 9px when dealing with ems. this is what looks like in browsers.
+        ownAttributes['font-size'] = fontSize = parseUnit(ownAttributes['font-size'], parentFontSize);
+      }
 
       var normalizedAttr, normalizedValue, normalizedStyle = {};
       for (var attr in ownAttributes) {
@@ -4395,6 +4404,7 @@ if (typeof console !== 'undefined') {
         }
         if (!xml || !xml.documentElement) {
           callback && callback(null);
+          return false;
         }
 
         fabric.parseSVGDocument(xml.documentElement, function (results, _options, elements, allElements) {
@@ -4447,82 +4457,130 @@ fabric.ElementsParser = function(elements, callback, options, reviver, parsingOp
   this.regexUrl = /^url\(['"]?#([^'"]+)['"]?\)/g;
 };
 
-fabric.ElementsParser.prototype.parse = function() {
-  this.instances = new Array(this.elements.length);
-  this.numElements = this.elements.length;
-
-  this.createObjects();
-};
-
-fabric.ElementsParser.prototype.createObjects = function() {
-  for (var i = 0, len = this.elements.length; i < len; i++) {
-    this.elements[i].setAttribute('svgUid', this.svgUid);
-    (function(_obj, i) {
-      setTimeout(function() {
-        _obj.createObject(_obj.elements[i], i);
-      }, 0);
-    })(this, i);
-  }
-};
-
-fabric.ElementsParser.prototype.createObject = function(el, index) {
-  var klass = fabric[fabric.util.string.capitalize(el.tagName.replace('svg:', ''))];
-  if (klass && klass.fromElement) {
-    try {
-      this._createObject(klass, el, index);
-    }
-    catch (err) {
-      fabric.log(err);
-    }
-  }
-  else {
-    this.checkIfDone();
-  }
-};
-
-fabric.ElementsParser.prototype._createObject = function(klass, el, index) {
-  klass.fromElement(el, this.createCallback(index, el), this.options);
-};
-
-fabric.ElementsParser.prototype.createCallback = function(index, el) {
-  var _this = this;
-  return function(obj) {
-    var _options;
-    _this.resolveGradient(obj, 'fill');
-    _this.resolveGradient(obj, 'stroke');
-    if (obj instanceof fabric.Image) {
-      _options = obj.parsePreserveAspectRatioAttribute(el);
-    }
-    obj._removeTransformMatrix(_options);
-    _this.reviver && _this.reviver(el, obj);
-    _this.instances[index] = obj;
-    _this.checkIfDone();
+(function(proto) {
+  proto.parse = function() {
+    this.instances = new Array(this.elements.length);
+    this.numElements = this.elements.length;
+    this.createObjects();
   };
-};
 
-fabric.ElementsParser.prototype.resolveGradient = function(obj, property) {
-
-  var instanceFillValue = obj[property];
-  if (!(/^url\(/).test(instanceFillValue)) {
-    return;
-  }
-  var gradientId = this.regexUrl.exec(instanceFillValue)[1];
-  this.regexUrl.lastIndex = 0;
-  if (fabric.gradientDefs[this.svgUid][gradientId]) {
-    obj.set(property,
-      fabric.Gradient.fromElement(fabric.gradientDefs[this.svgUid][gradientId], obj));
-  }
-};
-
-fabric.ElementsParser.prototype.checkIfDone = function() {
-  if (--this.numElements === 0) {
-    this.instances = this.instances.filter(function(el) {
-      // eslint-disable-next-line no-eq-null, eqeqeq
-      return el != null;
+  proto.createObjects = function() {
+    var _this = this;
+    this.elements.forEach(function(element, i) {
+      element.setAttribute('svgUid', _this.svgUid);
+      _this.createObject(element, i);
     });
-    this.callback(this.instances, this.elements);
-  }
-};
+  };
+
+  proto.findTag = function(el) {
+    return fabric[fabric.util.string.capitalize(el.tagName.replace('svg:', ''))];
+  };
+
+  proto.createObject = function(el, index) {
+    var klass = this.findTag(el);
+    if (klass && klass.fromElement) {
+      try {
+        klass.fromElement(el, this.createCallback(index, el), this.options);
+      }
+      catch (err) {
+        fabric.log(err);
+      }
+    }
+    else {
+      this.checkIfDone();
+    }
+  };
+
+  proto.createCallback = function(index, el) {
+    var _this = this;
+    return function(obj) {
+      var _options;
+      _this.resolveGradient(obj, 'fill');
+      _this.resolveGradient(obj, 'stroke');
+      if (obj instanceof fabric.Image && obj._originalElement) {
+        _options = obj.parsePreserveAspectRatioAttribute(el);
+      }
+      obj._removeTransformMatrix(_options);
+      _this.resolveClipPath(obj);
+      _this.reviver && _this.reviver(el, obj);
+      _this.instances[index] = obj;
+      _this.checkIfDone();
+    };
+  };
+
+  proto.extractPropertyDefinition = function(obj, property, storage) {
+    var value = obj[property];
+    if (!(/^url\(/).test(value)) {
+      return;
+    }
+    var id = this.regexUrl.exec(value)[1];
+    this.regexUrl.lastIndex = 0;
+    return fabric[storage][this.svgUid][id];
+  };
+
+  proto.resolveGradient = function(obj, property) {
+    var gradientDef = this.extractPropertyDefinition(obj, property, 'gradientDefs');
+    if (gradientDef) {
+      obj.set(property, fabric.Gradient.fromElement(gradientDef, obj));
+    }
+  };
+
+  proto.createClipPathCallback = function(obj, container) {
+    return function(_newObj) {
+      _newObj._removeTransformMatrix();
+      _newObj.fillRule = _newObj.clipRule;
+      container.push(_newObj);
+    };
+  };
+
+  proto.resolveClipPath = function(obj) {
+    var clipPath = this.extractPropertyDefinition(obj, 'clipPath', 'clipPaths'),
+        element, klass, objTransformInv, container, gTransform, options;
+    if (clipPath) {
+      container = [];
+      objTransformInv = fabric.util.invertTransform(obj.calcTransformMatrix());
+      for (var i = 0; i < clipPath.length; i++) {
+        element = clipPath[i];
+        klass = this.findTag(element);
+        klass.fromElement(
+          element,
+          this.createClipPathCallback(obj, container),
+          this.options
+        );
+      }
+      if (container.length === 1) {
+        clipPath = container[0];
+      }
+      else {
+        clipPath = new fabric.Group(container);
+      }
+      gTransform = fabric.util.multiplyTransformMatrices(
+        objTransformInv,
+        clipPath.calcTransformMatrix()
+      );
+      var options = fabric.util.qrDecompose(gTransform);
+      clipPath.flipX = false;
+      clipPath.flipY = false;
+      clipPath.set('scaleX', options.scaleX);
+      clipPath.set('scaleY', options.scaleY);
+      clipPath.angle = options.angle;
+      clipPath.skewX = options.skewX;
+      clipPath.skewY = 0;
+      clipPath.setPositionByOrigin({ x: options.translateX, y: options.translateY }, 'center', 'center');
+      obj.clipPath = clipPath;
+    }
+  };
+
+  proto.checkIfDone = function() {
+    if (--this.numElements === 0) {
+      this.instances = this.instances.filter(function(el) {
+        // eslint-disable-next-line no-eq-null, eqeqeq
+        return el != null;
+      });
+      this.callback(this.instances, this.elements);
+    }
+  };
+})(fabric.ElementsParser.prototype);
 
 
 (function(global) {
@@ -6529,6 +6587,8 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
       toFixed = fabric.util.toFixed,
       transformPoint = fabric.util.transformPoint,
       invertTransform = fabric.util.invertTransform,
+      getNodeCanvas = fabric.util.getNodeCanvas,
+      createCanvasElement = fabric.util.createCanvasElement,
 
       CANVAS_INIT_ERROR = new Error('Could not initialize `canvas` element');
 
@@ -6574,6 +6634,9 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
      * <b>Backwards incompatibility note:</b> The "backgroundImageOpacity"
      * and "backgroundImageStretch" properties are deprecated since 1.3.9.
      * Use {@link fabric.Image#opacity}, {@link fabric.Image#width} and {@link fabric.Image#height}.
+     * since 2.4.0 image caching is active, please when putting an image as background, add to the
+     * canvas property a reference to the canvas it is on. Otherwise the image cannot detect the zoom
+     * vale. As an alternative you can disable image objectCaching
      * @type fabric.Image
      * @default
      */
@@ -6594,6 +6657,9 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
      * <b>Backwards incompatibility note:</b> The "overlayImageLeft"
      * and "overlayImageTop" properties are deprecated since 1.3.9.
      * Use {@link fabric.Image#left} and {@link fabric.Image#top}.
+     * since 2.4.0 image caching is active, please when putting an image as overlay, add to the
+     * canvas property a reference to the canvas it is on. Otherwise the image cannot detect the zoom
+     * vale. As an alternative you can disable image objectCaching
      * @type fabric.Image
      * @default
      */
@@ -6719,6 +6785,15 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
      * @default
      */
     skipOffscreen: true,
+
+    /**
+     * a fabricObject that, without stroke define a clipping area with their shape. filled in black
+     * the clipPath object gets used when the canvas has rendered, and the context is placed in the
+     * top left corner of the canvas.
+     * clipPath will clip away controls, if you do not want this to happen use controlsAboveOverlay = true
+     * @type fabric.Object
+     */
+    clipPath: undefined,
 
     /**
      * @private
@@ -6888,6 +6963,7 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
      *   crossOrigin: 'anonymous'
      * });
      */
+    // TODO: fix stretched examples
     setBackgroundImage: function (image, callback, options) {
       return this.__setBgOverlayImage('backgroundImage', image, callback, options);
     },
@@ -6965,13 +7041,18 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
     __setBgOverlayImage: function(property, image, callback, options) {
       if (typeof image === 'string') {
         fabric.util.loadImage(image, function(img) {
-          img && (this[property] = new fabric.Image(img, options));
+          if (img) {
+            var instance = new fabric.Image(img, options);
+            this[property] = instance;
+            instance.canvas = this;
+          }
           callback && callback(img);
         }, this, options && options.crossOrigin);
       }
       else {
         options && image.setOptions(options);
         this[property] = image;
+        image && (image.canvas = this);
         callback && callback(image);
       }
 
@@ -6996,7 +7077,7 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
      * @private
      */
     _createCanvasElement: function() {
-      var element = fabric.util.createCanvasElement();
+      var element = createCanvasElement();
       if (!element) {
         throw CANVAS_INIT_ERROR;
       }
@@ -7014,20 +7095,21 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
      * @param {Object} [options] Options object
      */
     _initOptions: function (options) {
+      var lowerCanvasEl = this.lowerCanvasEl;
       this._setOptions(options);
 
-      this.width = this.width || parseInt(this.lowerCanvasEl.width, 10) || 0;
-      this.height = this.height || parseInt(this.lowerCanvasEl.height, 10) || 0;
+      this.width = this.width || parseInt(lowerCanvasEl.width, 10) || 0;
+      this.height = this.height || parseInt(lowerCanvasEl.height, 10) || 0;
 
       if (!this.lowerCanvasEl.style) {
         return;
       }
 
-      this.lowerCanvasEl.width = this.width;
-      this.lowerCanvasEl.height = this.height;
+      lowerCanvasEl.width = this.width;
+      lowerCanvasEl.height = this.height;
 
-      this.lowerCanvasEl.style.width = this.width + 'px';
-      this.lowerCanvasEl.style.height = this.height + 'px';
+      lowerCanvasEl.style.width = this.width + 'px';
+      lowerCanvasEl.style.height = this.height + 'px';
 
       this.viewportTransform = this.viewportTransform.slice();
     },
@@ -7415,11 +7497,11 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
      * @chainable
      */
     renderCanvas: function(ctx, objects) {
-      var v = this.viewportTransform;
+      var v = this.viewportTransform, path = this.clipPath;
       this.cancelRequestedRender();
       this.calcViewportBoundaries();
       this.clearContext(ctx);
-      this.fire('before:render');
+      this.fire('before:render', { ctx: ctx, });
       if (this.clipTo) {
         fabric.util.clipContext(this, ctx);
       }
@@ -7436,11 +7518,36 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
       if (this.clipTo) {
         ctx.restore();
       }
+      if (path) {
+        path.canvas = this;
+        // needed to setup a couple of variables
+        path.shouldCache();
+        path._transformDone = true;
+        path.renderCache({ forClipping: true });
+        this.drawClipPathOnCanvas(ctx);
+      }
       this._renderOverlay(ctx);
       if (this.controlsAboveOverlay && this.interactive) {
         this.drawControls(ctx);
       }
-      this.fire('after:render');
+      this.fire('after:render', { ctx: ctx, });
+    },
+
+    /**
+     * Paint the cached clipPath on the lowerCanvasEl
+     * @param {CanvasRenderingContext2D} ctx Context to render on
+     */
+    drawClipPathOnCanvas: function(ctx) {
+      var v = this.viewportTransform, path = this.clipPath;
+      ctx.save();
+      ctx.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
+      // DEBUG: uncomment this line, comment the following
+      // ctx.globalAlpha = 0.4;
+      ctx.globalCompositeOperation = 'destination-in';
+      path.transform(ctx);
+      ctx.scale(1 / path.zoomX, 1 / path.zoomY);
+      ctx.drawImage(path._cacheCanvas, -path.cacheTranslationX, -path.cacheTranslationY);
+      ctx.restore();
     },
 
     /**
@@ -7637,11 +7744,13 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
      */
     _toObjectMethod: function (methodName, propertiesToInclude) {
 
-      var data = {
+      var clipPath = this.clipPath, data = {
         version: fabric.version,
-        objects: this._toObjects(methodName, propertiesToInclude)
+        objects: this._toObjects(methodName, propertiesToInclude),
       };
-
+      if (clipPath) {
+        clipPath = clipPath.toObject(propertiesToInclude);
+      }
       extend(data, this.__serializeBgOverlay(methodName, propertiesToInclude));
 
       fabric.util.populateWithProperties(this, data, propertiesToInclude);
@@ -7753,17 +7862,20 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
      */
     toSVG: function(options, reviver) {
       options || (options = { });
-
+      options.reviver = reviver;
       var markup = [];
 
       this._setSVGPreamble(markup, options);
       this._setSVGHeader(markup, options);
-
+      if (this.clipPath) {
+        markup.push('<g clip-path="url(#' + this.clipPath.clipPathId + ')" >\n');
+      }
       this._setSVGBgOverlayColor(markup, 'backgroundColor');
       this._setSVGBgOverlayImage(markup, 'backgroundImage', reviver);
-
       this._setSVGObjects(markup, reviver);
-
+      if (this.clipPath) {
+        markup.push('</g>\n');
+      }
       this._setSVGBgOverlayColor(markup, 'overlayColor');
       this._setSVGBgOverlayImage(markup, 'overlayImage', reviver);
 
@@ -7826,8 +7938,20 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
         '<defs>\n',
         this.createSVGFontFacesMarkup(),
         this.createSVGRefElementsMarkup(),
+        this.createSVGClipPathMarkup(options),
         '</defs>\n'
       );
+    },
+
+    createSVGClipPathMarkup: function(options) {
+      var clipPath = this.clipPath;
+      if (clipPath) {
+        clipPath.clipPathId = 'CLIPPATH_' + fabric.Object.__uid++;
+        return  '<clipPath id="' + clipPath.clipPathId + '" >\n' +
+          this.clipPath.toClipPathSVG(options.reviver) +
+          '</clipPath>\n';
+      }
+      return '';
     },
 
     /**
@@ -8248,7 +8372,7 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
      *                          `null` if canvas element or context can not be initialized
      */
     supports: function (methodName) {
-      var el = fabric.util.createCanvasElement();
+      var el = createCanvasElement();
 
       if (!el || !el.getContext) {
         return null;
@@ -8303,11 +8427,11 @@ fabric.ElementsParser.prototype.checkIfDone = function() {
 
   if (fabric.isLikelyNode) {
     fabric.StaticCanvas.prototype.createPNGStream = function() {
-      var impl = fabric.util.getNodeCanvas(this.lowerCanvasEl);
+      var impl = getNodeCanvas(this.lowerCanvasEl);
       return impl && impl.createPNGStream();
     };
     fabric.StaticCanvas.prototype.createJPEGStream = function(opts) {
-      var impl = fabric.util.getNodeCanvas(this.lowerCanvasEl);
+      var impl = getNodeCanvas(this.lowerCanvasEl);
       return impl && impl.createJPEGStream(opts);
     };
   }
@@ -9515,13 +9639,17 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
     },
 
     renderTopLayer: function(ctx) {
+      ctx.save();
       if (this.isDrawingMode && this._isCurrentlyDrawing) {
         this.freeDrawingBrush && this.freeDrawingBrush._render();
+        this.contextTopDirty = true;
       }
       // we render the top context - last object
       if (this.selection && this._groupSelector) {
         this._drawSelection(ctx);
+        this.contextTopDirty = true;
       }
+      ctx.restore();
     },
 
     /**
@@ -9535,7 +9663,6 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
       this.clearContext(ctx);
       this.renderTopLayer(ctx);
       this.fire('after:render');
-      this.contextTopDirty = true;
       return this;
     },
 
@@ -9760,8 +9887,8 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
     /**
      * @private
      */
-    _getActionFromCorner: function(target, corner, e) {
-      if (!corner) {
+    _getActionFromCorner: function(alreadySelected, corner, e) {
+      if (!corner || !alreadySelected) {
         return 'drag';
       }
 
@@ -9784,14 +9911,14 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
      * @param {Event} e Event object
      * @param {fabric.Object} target
      */
-    _setupCurrentTransform: function (e, target) {
+    _setupCurrentTransform: function (e, target, alreadySelected) {
       if (!target) {
         return;
       }
 
       var pointer = this.getPointer(e),
           corner = target._findTargetCorner(this.getPointer(e, true)),
-          action = this._getActionFromCorner(target, corner, e),
+          action = this._getActionFromCorner(alreadySelected, corner, e),
           origin = this._getOriginFromCorner(target, corner);
 
       this._currentTransform = {
@@ -10264,8 +10391,11 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
     /**
      * Method that determines what object we are clicking on
      * the skipGroup parameter is for internal use, is needed for shift+click action
+     * 11/09/2018 TODO: would be cool if findTarget could discern between being a full target
+     * or the outside part of the corner.
      * @param {Event} e mouse event
      * @param {Boolean} skipGroup when true, activeGroup is skipped and only objects are traversed through
+     * @return {fabric.Object} the target found
      */
     findTarget: function (e, skipGroup) {
       if (this.skipTargetFind) {
@@ -10310,15 +10440,20 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
     },
 
     /**
+     * Checks point is inside the object.
+     * @param {Object} [pointer] x,y object of point coordinates we want to check.
+     * @param {fabric.Object} obj Object to test against
+     * @param {Object} [globalPointer] x,y object of point coordinates relative to canvas used to search per pixel target.
+     * @return {Boolean} true if point is contained within an area of given object
      * @private
      */
-    _checkTarget: function(pointer, obj) {
+    _checkTarget: function(pointer, obj, globalPointer) {
       if (obj &&
           obj.visible &&
           obj.evented &&
           this.containsPoint(null, obj, pointer)){
         if ((this.perPixelTargetFind || obj.perPixelTargetFind) && !obj.isEditing) {
-          var isTransparent = this.isTargetTransparent(obj, pointer.x, pointer.y);
+          var isTransparent = this.isTargetTransparent(obj, globalPointer.x, globalPointer.y);
           if (!isTransparent) {
             return true;
           }
@@ -10330,20 +10465,25 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
     },
 
     /**
+     * Function used to search inside objects an object that contains pointer in bounding box or that contains pointerOnCanvas when painted
+     * @param {Array} [objects] objects array to look into
+     * @param {Object} [pointer] x,y object of point coordinates we want to check.
+     * @return {fabric.Object} object that contains pointer
      * @private
      */
     _searchPossibleTargets: function(objects, pointer) {
-
       // Cache all targets where their bounding box contains point.
-      var target, i = objects.length, normalizedPointer, subTarget;
+      var target, i = objects.length, subTarget;
       // Do not check for currently grouped objects, since we check the parent group itself.
       // until we call this function specifically to search inside the activeGroup
       while (i--) {
-        if (this._checkTarget(pointer, objects[i])) {
+        var objToCheck = objects[i];
+        var pointerToUse = objToCheck.group && objToCheck.group.type !== 'activeSelection' ?
+          this._normalizePointer(objToCheck.group, pointer) : pointer;
+        if (this._checkTarget(pointerToUse, objToCheck, pointer)) {
           target = objects[i];
           if (target.subTargetCheck && target instanceof fabric.Group) {
-            normalizedPointer = this._normalizePointer(target, pointer);
-            subTarget = this._searchPossibleTargets(target._objects, normalizedPointer);
+            subTarget = this._searchPossibleTargets(target._objects, pointer);
             subTarget && this.targets.push(subTarget);
           }
           break;
@@ -11115,31 +11255,24 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
      * Decides whether the canvas should be redrawn in mouseup and mousedown events.
      * @private
      * @param {Object} target
-     * @param {Object} pointer
      */
-    _shouldRender: function(target, pointer) {
+    _shouldRender: function(target) {
       var activeObject = this._activeObject;
 
-      if (activeObject && activeObject.isEditing && target === activeObject) {
+      if (
+        !!activeObject !== !!target ||
+        (activeObject && target && (activeObject !== target))
+      ) {
+        // this covers: switch of target, from target to no target, selection of target
+        // multiSelection with key and mouse
+        return true;
+      }
+      else if (activeObject && activeObject.isEditing) {
         // if we mouse up/down over a editing textbox a cursor change,
         // there is no need to re render
         return false;
       }
-      return !!(
-        (target && (
-          target.isMoving ||
-          target !== activeObject))
-        ||
-        (!target && !!activeObject)
-        ||
-        (!target && !activeObject && !this._groupSelector)
-        ||
-        (pointer &&
-          this._previousPointer &&
-          this.selection && (
-            pointer.x !== this._previousPointer.x ||
-          pointer.y !== this._previousPointer.y))
-      );
+      return false;
     },
 
     /**
@@ -11151,7 +11284,7 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
      */
     __onMouseUp: function (e) {
       var target, transform = this._currentTransform,
-          groupSelector = this._groupSelector,
+          groupSelector = this._groupSelector, shouldRender = false,
           isClick = (!groupSelector || (groupSelector.left === 0 && groupSelector.top === 0));
       this._cacheTransformEventData(e);
       target = this._target;
@@ -11180,12 +11313,12 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
 
       if (transform) {
         this._finalizeCurrentTransform(e);
+        shouldRender = transform.actionPerformed;
       }
 
-      var shouldRender = this._shouldRender(target, this._absolutePointer);
-
-      if (target || !isClick) {
+      if (!isClick) {
         this._maybeGroupObjects(e);
+        shouldRender || (shouldRender = this._shouldRender(target));
       }
       if (target) {
         target.isMoving = false;
@@ -11194,8 +11327,14 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
       this._handleEvent(e, 'up', LEFT_CLICK, isClick);
       this._groupSelector = null;
       this._currentTransform = null;
+      // reset the target information about which corner is selected
       target && (target.__corner = 0);
-      shouldRender && this.requestRenderAll();
+      if (shouldRender) {
+        this.requestRenderAll();
+      }
+      else if (!isClick) {
+        this.renderTop();
+      }
     },
 
     /**
@@ -11408,7 +11547,7 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
       var pointer = this._pointer;
       // save pointer for check in __onMouseUp event
       this._previousPointer = pointer;
-      var shouldRender = this._shouldRender(target, pointer),
+      var shouldRender = this._shouldRender(target),
           shouldGroup = this._shouldGroup(e, target);
       if (this._shouldClearSelection(e, target)) {
         this.discardActiveObject(e);
@@ -11429,16 +11568,17 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
       }
 
       if (target) {
+        var alreadySelected = target === this._activeObject;
         if (target.selectable) {
           this.setActiveObject(target, e);
         }
         if (target === this._activeObject && (target.__corner || !shouldGroup)) {
-          this._setupCurrentTransform(e, target);
+          this._setupCurrentTransform(e, target, alreadySelected);
         }
       }
       this._handleEvent(e, 'down');
       // we must renderAll so that we update the visuals
-      shouldRender && this.requestRenderAll();
+      (shouldRender || shouldGroup) && this.requestRenderAll();
     },
 
     /**
@@ -11818,9 +11958,8 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
      */
     _shouldGroup: function(e, target) {
       var activeObject = this._activeObject;
-
       return activeObject && this._isSelectionKeyPressed(e) && target && target.selectable && this.selection &&
-            (activeObject !== target || activeObject.type === 'activeSelection');
+            (activeObject !== target || activeObject.type === 'activeSelection') && !target.onSelect({ e: e });
     },
 
     /**
@@ -11830,6 +11969,7 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
      */
     _handleGrouping: function (e, target) {
       var activeObject = this._activeObject;
+      // avoid multi select when shift click on a corner
       if (activeObject.__corner) {
         return;
       }
@@ -11837,7 +11977,7 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
         // if it's a group, find target again, using activeGroup objects
         target = this.findTarget(e, true);
         // if even object is not found or we are on activeObjectCorner, bail out
-        if (!target) {
+        if (!target || !target.selectable) {
           return;
         }
       }
@@ -11902,7 +12042,7 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
      */
     _groupSelectedObjects: function (e) {
 
-      var group = this._collectObjects(),
+      var group = this._collectObjects(e),
           aGroup;
 
       // do not create group for 1 element only
@@ -11920,7 +12060,7 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
     /**
      * @private
      */
-    _collectObjects: function() {
+    _collectObjects: function(e) {
       var group = [],
           currentObject,
           x1 = this._groupSelector.ex,
@@ -11935,7 +12075,7 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
       for (var i = this._objects.length; i--; ) {
         currentObject = this._objects[i];
 
-        if (!currentObject || !currentObject.selectable || !currentObject.visible) {
+        if (!currentObject || !currentObject.selectable || !currentObject.visible || currentObject.onSelect({ e: e })) {
           continue;
         }
 
@@ -12073,11 +12213,6 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
     __toDataURL: function(format, quality) {
 
       var canvasEl = this.contextContainer.canvas;
-      // to avoid common confusion https://github.com/kangax/fabric.js/issues/806
-      if (format === 'jpg') {
-        format = 'jpeg';
-      }
-
       var data = supportQuality
         ? canvasEl.toDataURL('image/' + format, quality)
         : canvasEl.toDataURL('image/' + format);
@@ -12638,6 +12773,13 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
     strokeDashArray:          null,
 
     /**
+     * Line offset of an object's stroke
+     * @type Number
+     * @default
+     */
+    strokeDashOffset: 0,
+
+    /**
      * Line endings style of an object's stroke (one of "butt", "round", "square")
      * @type String
      * @default
@@ -12878,7 +13020,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
     dirty:                true,
 
     /**
-     * keeps the value of the last hovered coner during mouse move.
+     * keeps the value of the last hovered corner during mouse move.
      * 0 is no corner, or 'mt', 'ml', 'mtr' etc..
      * It should be private, but there is no harm in using it as
      * a read-only property.
@@ -12888,7 +13030,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
     __corner: 0,
 
     /**
-     * Determins if the fill or the stroke is drawn first (one of "fill" or "stroke")
+     * Determines if the fill or the stroke is drawn first (one of "fill" or "stroke")
      * @type String
      * @default
      */
@@ -12902,9 +13044,9 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      */
     stateProperties: (
       'top left width height scaleX scaleY flipX flipY originX originY transformMatrix ' +
-      'stroke strokeWidth strokeDashArray strokeLineCap strokeLineJoin strokeMiterLimit ' +
+      'stroke strokeWidth strokeDashArray strokeLineCap strokeDashOffset strokeLineJoin strokeMiterLimit ' +
       'angle opacity fill globalCompositeOperation shadow clipTo visible backgroundColor ' +
-      'skewX skewY fillRule paintFirst'
+      'skewX skewY fillRule paintFirst clipPath'
     ).split(' '),
 
     /**
@@ -12916,8 +13058,38 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      */
     cacheProperties: (
       'fill stroke strokeWidth strokeDashArray width height paintFirst' +
-      ' strokeLineCap strokeLineJoin strokeMiterLimit backgroundColor'
+      ' strokeLineCap strokeDashOffset strokeLineJoin strokeMiterLimit backgroundColor clipPath'
     ).split(' '),
+
+    /**
+     * a fabricObject that, without stroke define a clipping area with their shape. filled in black
+     * the clipPath object gets used when the object has rendered, and the context is placed in the center
+     * of the object cacheCanvas.
+     * If you want 0,0 of a clipPath to align with an object center, use clipPath.originX/Y to 'center'
+     * @type fabric.Object
+     */
+    clipPath: undefined,
+
+    /**
+     * Meaningful ONLY when the object is used as clipPath.
+     * if true, the clipPath will make the object clip to the outside of the clipPath
+     * since 2.4.0
+     * @type boolean
+     * @default false
+     */
+    inverted: false,
+
+    /**
+     * Meaningful ONLY when the object is used as clipPath.
+     * if true, the clipPath will have its top and left relative to canvas, and will
+     * not be influenced by the object transform. This will make the clipPath relative
+     * to the canvas, but clipping just a particular object.
+     * WARNING this is beta, this feature may change or be renamed.
+     * since 2.4.0
+     * @type boolean
+     * @default false
+     */
+    absolutePositioned: false,
 
     /**
      * Constructor
@@ -12991,8 +13163,8 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * Return the dimension and the zoom level needed to create a cache canvas
      * big enough to host the object to be cached.
      * @private
-     * @param {Object} dim.x width of object to be cached
-     * @param {Object} dim.y height of object to be cached
+     * @return {Object}.x width of object to be cached
+     * @return {Object}.y height of object to be cached
      * @return {Object}.width width of canvas
      * @return {Object}.height height of canvas
      * @return {Object}.zoomX zoomX zoom value to unscale the canvas before drawing cache
@@ -13024,9 +13196,10 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * @return {Boolean} true if the canvas has been resized
      */
     _updateCacheCanvas: function() {
-      if (this.noScaleCache && this.canvas && this.canvas._currentTransform) {
-        var target = this.canvas._currentTransform.target,
-            action = this.canvas._currentTransform.action;
+      var targetCanvas = this.canvas;
+      if (this.noScaleCache && targetCanvas && targetCanvas._currentTransform) {
+        var target = targetCanvas._currentTransform.target,
+            action = targetCanvas._currentTransform.action;
         if (this === target && action.slice && action.slice(0, 5) === 'scale') {
           return false;
         }
@@ -13126,6 +13299,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
             strokeWidth:              toFixed(this.strokeWidth, NUM_FRACTION_DIGITS),
             strokeDashArray:          this.strokeDashArray ? this.strokeDashArray.concat() : this.strokeDashArray,
             strokeLineCap:            this.strokeLineCap,
+            strokeDashOffset:         this.strokeDashOffset,
             strokeLineJoin:           this.strokeLineJoin,
             strokeMiterLimit:         toFixed(this.strokeMiterLimit, NUM_FRACTION_DIGITS),
             scaleX:                   toFixed(this.scaleX, NUM_FRACTION_DIGITS),
@@ -13143,8 +13317,14 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
             globalCompositeOperation: this.globalCompositeOperation,
             transformMatrix:          this.transformMatrix ? this.transformMatrix.concat() : null,
             skewX:                    toFixed(this.skewX, NUM_FRACTION_DIGITS),
-            skewY:                    toFixed(this.skewY, NUM_FRACTION_DIGITS)
+            skewY:                    toFixed(this.skewY, NUM_FRACTION_DIGITS),
           };
+
+      if (this.clipPath) {
+        object.clipPath = this.clipPath.toObject(propertiesToInclude);
+        object.clipPath.inverted = this.clipPath.inverted;
+        object.clipPath.absolutePositioned = this.clipPath.absolutePositioned;
+      }
 
       fabric.util.populateWithProperties(this, object, propertiesToInclude);
       if (!this.includeDefaultValues) {
@@ -13294,7 +13474,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * Retrieves viewportTransform from Object's canvas if possible
      * @method getViewportTransform
      * @memberOf fabric.Object.prototype
-     * @return {Boolean}
+     * @return {Array}
      */
     getViewportTransform: function() {
       if (this.canvas && this.canvas.viewportTransform) {
@@ -13310,7 +13490,9 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * @return {Boolean}
      */
     isNotVisible: function() {
-      return this.opacity === 0 || (this.width === 0 && this.height === 0) || !this.visible;
+      return this.opacity === 0 ||
+        (this.width === 0 && this.height === 0 && this.strokeWidth === 0) ||
+        !this.visible;
     },
 
     /**
@@ -13336,15 +13518,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       }
       this.clipTo && fabric.util.clipContext(this, ctx);
       if (this.shouldCache()) {
-        if (!this._cacheCanvas) {
-          this._createCacheCanvas();
-
-        }
-        if (this.isCacheDirty()) {
-          this.statefullCache && this.saveState({ propertySet: 'cacheProperties' });
-          this.drawObject(this._cacheContext);
-          this.dirty = false;
-        }
+        this.renderCache();
         this.drawCacheOnCanvas(ctx);
       }
       else {
@@ -13357,6 +13531,18 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       }
       this.clipTo && ctx.restore();
       ctx.restore();
+    },
+
+    renderCache: function(options) {
+      options = options || {};
+      if (!this._cacheCanvas) {
+        this._createCacheCanvas();
+      }
+      if (this.isCacheDirty()) {
+        this.statefullCache && this.saveState({ propertySet: 'cacheProperties' });
+        this.drawObject(this._cacheContext, options.forClipping);
+        this.dirty = false;
+      }
     },
 
     /**
@@ -13378,6 +13564,9 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      */
     needsItsOwnCache: function() {
       if (this.paintFirst === 'stroke' && typeof this.shadow === 'object') {
+        return true;
+      }
+      if (this.clipPath) {
         return true;
       }
       return false;
@@ -13407,14 +13596,60 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
     },
 
     /**
+     * Execute the drawing operation for an object clipPath
+     * @param {CanvasRenderingContext2D} ctx Context to render on
+     */
+    drawClipPathOnCache: function(ctx) {
+      var path = this.clipPath;
+      ctx.save();
+      // DEBUG: uncomment this line, comment the following
+      // ctx.globalAlpha = 0.4
+      if (path.inverted) {
+        ctx.globalCompositeOperation = 'destination-out';
+      }
+      else {
+        ctx.globalCompositeOperation = 'destination-in';
+      }
+      //ctx.scale(1 / 2, 1 / 2);
+      if (path.absolutePositioned) {
+        var m = fabric.util.invertTransform(this.calcTransformMatrix());
+        ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+      }
+      path.transform(ctx);
+      ctx.scale(1 / path.zoomX, 1 / path.zoomY);
+      ctx.drawImage(path._cacheCanvas, -path.cacheTranslationX, -path.cacheTranslationY);
+      ctx.restore();
+    },
+
+    /**
      * Execute the drawing operation for an object on a specified context
      * @param {CanvasRenderingContext2D} ctx Context to render on
      */
-    drawObject: function(ctx) {
-      this._renderBackground(ctx);
-      this._setStrokeStyles(ctx, this);
-      this._setFillStyles(ctx, this);
+    drawObject: function(ctx, forClipping) {
+
+      if (forClipping) {
+        this._setClippingProperties(ctx);
+      }
+      else {
+        this._renderBackground(ctx);
+        this._setStrokeStyles(ctx, this);
+        this._setFillStyles(ctx, this);
+      }
       this._render(ctx);
+      this._drawClipPath(ctx);
+    },
+
+    _drawClipPath: function(ctx) {
+      var path = this.clipPath;
+      if (!path) { return; }
+      // needed to setup a couple of variables
+      // path canvas gets overridden with this one.
+      // TODO find a better solution?
+      path.canvas = this.canvas;
+      path.shouldCache();
+      path._transformDone = true;
+      path.renderCache({ forClipping: true });
+      this.drawClipPathOnCache(ctx);
     },
 
     /**
@@ -13440,7 +13675,10 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
         return true;
       }
       else {
-        if (this.dirty || (this.statefullCache && this.hasStateChanged('cacheProperties'))) {
+        if (this.dirty ||
+          (this.clipPath && this.clipPath.absolutePositioned) ||
+          (this.statefullCache && this.hasStateChanged('cacheProperties'))
+        ) {
           if (this._cacheCanvas && !skipCanvas) {
             var width = this.cacheWidth / this.zoomX;
             var height = this.cacheHeight / this.zoomY;
@@ -13453,7 +13691,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
     },
 
     /**
-     * Draws a background for the object big as its untrasformed dimensions
+     * Draws a background for the object big as its untransformed dimensions
      * @private
      * @param {CanvasRenderingContext2D} ctx Context to render on
      */
@@ -13492,6 +13730,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       if (decl.stroke) {
         ctx.lineWidth = decl.strokeWidth;
         ctx.lineCap = decl.strokeLineCap;
+        ctx.lineDashOffset = decl.strokeDashOffset;
         ctx.lineJoin = decl.strokeLineJoin;
         ctx.miterLimit = decl.strokeMiterLimit;
         ctx.strokeStyle = decl.stroke.toLive
@@ -13508,12 +13747,18 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       }
     },
 
+    _setClippingProperties: function(ctx) {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'transparent';
+      ctx.fillStyle = '#000000';
+    },
+
     /**
      * @private
      * Sets line dash
      * @param {CanvasRenderingContext2D} ctx Context to set the dash line on
      * @param {Array} dashArray array representing dashes
-     * @param {Function} alternative function to call if browaser does not support lineDash
+     * @param {Function} alternative function to call if browser does not support lineDash
      */
     _setLineDash: function(ctx, dashArray, alternative) {
       if (!dashArray) {
@@ -13680,7 +13925,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
     },
 
     /**
-     * This function is an helper for svg import. it decoompose the transformMatrix
+     * This function is an helper for svg import. it decompose the transformMatrix
      * and assign properties to object.
      * untransformed coordinates
      * @private
@@ -13745,7 +13990,16 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * Creates an instance of fabric.Image out of an object
      * @param {Function} callback callback, invoked with an instance as a first argument
      * @param {Object} [options] for clone as image, passed to toDataURL
-     * @param {Boolean} [options.enableRetinaScaling] enable retina scaling for the cloned image
+     * @param {String} [options.format=png] The format of the output image. Either "jpeg" or "png"
+     * @param {Number} [options.quality=1] Quality level (0..1). Only used for jpeg.
+     * @param {Number} [options.multiplier=1] Multiplier to scale by
+     * @param {Number} [options.left] Cropping left offset. Introduced in v1.2.14
+     * @param {Number} [options.top] Cropping top offset. Introduced in v1.2.14
+     * @param {Number} [options.width] Cropping width. Introduced in v1.2.14
+     * @param {Number} [options.height] Cropping height. Introduced in v1.2.14
+     * @param {Boolean} [options.enableRetinaScaling] Enable retina scaling for clone image. Introduce in 1.6.4
+     * @param {Boolean} [options.withoutTransform] Remove current object transform ( no scale , no angle, no flip, no skew ). Introduced in 2.3.4
+     * @param {Boolean} [options.withoutShadow] Remove current object shadow. Introduced in 2.4.2
      * @return {fabric.Object} thisArg
      */
     cloneAsImage: function(callback, options) {
@@ -13770,42 +14024,52 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * @param {Number} [options.height] Cropping height. Introduced in v1.2.14
      * @param {Boolean} [options.enableRetinaScaling] Enable retina scaling for clone image. Introduce in 1.6.4
      * @param {Boolean} [options.withoutTransform] Remove current object transform ( no scale , no angle, no flip, no skew ). Introduced in 2.3.4
+     * @param {Boolean} [options.withoutShadow] Remove current object shadow. Introduced in 2.4.2
      * @return {String} Returns a data: URL containing a representation of the object in the format specified by options.format
      */
     toDataURL: function(options) {
       options || (options = { });
 
-      var origParams = fabric.util.saveObjectTransform(this);
+      var utils = fabric.util, origParams = utils.saveObjectTransform(this),
+          originalShadow = this.shadow, abs = Math.abs;
 
       if (options.withoutTransform) {
-        fabric.util.resetObjectTransform(this);
+        utils.resetObjectTransform(this);
+      }
+      if (options.withoutShadow) {
+        this.shadow = null;
       }
 
       var el = fabric.util.createCanvasElement(),
           // skip canvas zoom and calculate with setCoords now.
-          boundingRect = this.getBoundingRect(true, true);
+          boundingRect = this.getBoundingRect(true, true),
+          shadow = this.shadow, scaling,
+          shadowOffset = { x: 0, y: 0 }, shadowBlur;
 
-      el.width = boundingRect.width;
-      el.height = boundingRect.height;
+      if (shadow) {
+        shadowBlur = shadow.blur;
+        scaling = this.getObjectScaling();
+        shadowOffset.x = 2 * Math.round((abs(shadow.offsetX) + shadowBlur) * abs(scaling.scaleX));
+        shadowOffset.y = 2 * Math.round((abs(shadow.offsetY) + shadowBlur) * abs(scaling.scaleY));
+      }
+      el.width = boundingRect.width + shadowOffset.x;
+      el.height = boundingRect.height + shadowOffset.y;
+      el.width += el.width % 2 ? 2 - el.width % 2 : 0;
+      el.height += el.height % 2 ? 2 - el.height % 2 : 0;
       var canvas = new fabric.StaticCanvas(el, {
         enableRetinaScaling: options.enableRetinaScaling,
         renderOnAddRemove: false,
         skipOffscreen: false,
       });
-      // to avoid common confusion https://github.com/kangax/fabric.js/issues/806
-      if (options.format === 'jpg') {
-        options.format = 'jpeg';
-      }
-
       if (options.format === 'jpeg') {
         canvas.backgroundColor = '#fff';
       }
-
       this.setPositionByOrigin(new fabric.Point(canvas.width / 2, canvas.height / 2), 'center', 'center');
 
       var originalCanvas = this.canvas;
       canvas.add(this);
       var data = canvas.toDataURL(options);
+      this.shadow = originalShadow;
       this.set(origParams).setCoords();
       this.canvas = originalCanvas;
       // canvas.dispose will call image.dispose that will nullify the elements
@@ -13858,7 +14122,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * @param {Number} [options.r1=0] Radius of start point (only for radial gradients)
      * @param {Number} [options.r2=0] Radius of end point (only for radial gradients)
      * @param {Object} [options.colorStops] Color stops object eg. {0: 'ff0000', 1: '000000'}
-     * @param {Object} [options.gradientTransform] transforMatrix for gradient
+     * @param {Object} [options.gradientTransform] transformMatrix for gradient
      * @return {fabric.Object} thisArg
      * @chainable
      * @see {@link http://jsfiddle.net/fabricjs/58y8b/|jsFiddle demo}
@@ -14085,7 +14349,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
 
     /**
      * Sets canvas globalCompositeOperation for specific object
-     * custom composition operation for the particular object can be specifed using globalCompositeOperation property
+     * custom composition operation for the particular object can be specified using globalCompositeOperation property
      * @param {CanvasRenderingContext2D} ctx Rendering canvas context
      */
     _setupCompositeOperation: function (ctx) {
@@ -14119,8 +14383,11 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       if (typeof patterns[1] !== 'undefined') {
         object.stroke = patterns[1];
       }
-      var instance = extraParam ? new klass(object[extraParam], object) : new klass(object);
-      callback && callback(instance);
+      fabric.util.enlivenObjects([object.clipPath], function(enlivedProps) {
+        object.clipPath = enlivedProps[0];
+        var instance = extraParam ? new klass(object[extraParam], object) : new klass(object);
+        callback && callback(instance);
+      });
     });
   };
 
@@ -15141,9 +15408,10 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
      */
     getSvgStyles: function(skipShadow) {
 
-      var fillRule = this.fillRule,
+      var fillRule = this.fillRule ? this.fillRule : 'nonzero',
           strokeWidth = this.strokeWidth ? this.strokeWidth : '0',
           strokeDashArray = this.strokeDashArray ? this.strokeDashArray.join(' ') : 'none',
+          strokeDashOffset = this.strokeDashOffset ? this.strokeDashOffset : '0',
           strokeLineCap = this.strokeLineCap ? this.strokeLineCap : 'butt',
           strokeLineJoin = this.strokeLineJoin ? this.strokeLineJoin : 'miter',
           strokeMiterLimit = this.strokeMiterLimit ? this.strokeMiterLimit : '4',
@@ -15158,6 +15426,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
         'stroke-width: ', strokeWidth, '; ',
         'stroke-dasharray: ', strokeDashArray, '; ',
         'stroke-linecap: ', strokeLineCap, '; ',
+        'stroke-dashoffset: ', strokeDashOffset, '; ',
         'stroke-linejoin: ', strokeLineJoin, '; ',
         'stroke-miterlimit: ', strokeMiterLimit, '; ',
         fill,
@@ -15231,51 +15500,25 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
      * Returns id attribute for svg output
      * @return {String}
      */
-    getSvgId: function() {
-      return this.id ? 'id="' + this.id + '" ' : '';
+    getSvgCommons: function() {
+      return [
+        this.id ? 'id="' + this.id + '" ' : '',
+        this.clipPath ? 'clip-path="url(#' + this.clipPath.clipPathId + ')" ' : '',
+      ].join('');
     },
 
     /**
      * Returns transform-string for svg-export
+     * @param {Boolean} use the full transform or the single object one.
      * @return {String}
      */
-    getSvgTransform: function() {
-      var angle = this.angle,
-          skewX = (this.skewX % 360),
-          skewY = (this.skewY % 360),
-          center = this.getCenterPoint(),
-
-          NUM_FRACTION_DIGITS = fabric.Object.NUM_FRACTION_DIGITS,
-
-          translatePart = 'translate(' +
-                            toFixed(center.x, NUM_FRACTION_DIGITS) +
-                            ' ' +
-                            toFixed(center.y, NUM_FRACTION_DIGITS) +
-                          ')',
-
-          anglePart = angle !== 0
-            ? (' rotate(' + toFixed(angle, NUM_FRACTION_DIGITS) + ')')
-            : '',
-
-          scalePart = (this.scaleX === 1 && this.scaleY === 1)
-            ? '' :
-            (' scale(' +
-              toFixed(this.scaleX, NUM_FRACTION_DIGITS) +
-              ' ' +
-              toFixed(this.scaleY, NUM_FRACTION_DIGITS) +
-            ')'),
-
-          skewXPart = skewX !== 0 ? ' skewX(' + toFixed(skewX, NUM_FRACTION_DIGITS) + ')' : '',
-
-          skewYPart = skewY !== 0 ? ' skewY(' + toFixed(skewY, NUM_FRACTION_DIGITS) + ')' : '',
-
-          flipXPart = this.flipX ? ' matrix(-1 0 0 1 0 0) ' : '',
-
-          flipYPart = this.flipY ? ' matrix(1 0 0 -1 0 0)' : '';
-
-      return [
-        translatePart, anglePart, scalePart, flipXPart, flipYPart, skewXPart, skewYPart
-      ].join('');
+    getSvgTransform: function(full, additionalTransform) {
+      var transform = full ? this.calcTransformMatrix() : this.calcOwnMatrix(),
+          svgTransform = transform.map(function(value) {
+            return toFixed(value, fabric.Object.NUM_FRACTION_DIGITS);
+          }).join(' ');
+      return 'transform="matrix(' + svgTransform + ')' +
+        (additionalTransform || '') + this.getSvgTransformMatrix() + '" ';
     },
 
     /**
@@ -15283,7 +15526,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
      * @return {String}
      */
     getSvgTransformMatrix: function() {
-      return this.transformMatrix ? ' matrix(' + this.transformMatrix.join(' ') + ') ' : '';
+      return this.transformMatrix ? ' matrix(' + this.transformMatrix.join(' ') + ')' : '';
     },
 
     _setSVGBg: function(textBgRects) {
@@ -15305,11 +15548,78 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
     },
 
     /**
+     * Returns svg representation of an instance
+     * @param {Function} [reviver] Method for further parsing of svg representation.
+     * @return {String} svg representation of an instance
+     */
+    toSVG: function(reviver) {
+      return this._createBaseSVGMarkup(this._toSVG(), { reviver: reviver });
+    },
+
+    /**
+     * Returns svg clipPath representation of an instance
+     * @param {Function} [reviver] Method for further parsing of svg representation.
+     * @return {String} svg representation of an instance
+     */
+    toClipPathSVG: function(reviver) {
+      return '\t' + this._createBaseClipPathSVGMarkup(this._toSVG(), { reviver: reviver });
+    },
+
+    /**
      * @private
      */
-    _createBaseSVGMarkup: function() {
-      var markup = [];
+    _createBaseClipPathSVGMarkup: function(objectMarkup, options) {
+      options = options || {};
+      var reviver = options.reviver,
+          additionalTransform = options.additionalTransform || '',
+          commonPieces = [
+            this.getSvgTransform(true, additionalTransform),
+            this.getSvgCommons(),
+          ].join(''),
+          // insert commons in the markup, style and svgCommons
+          index = objectMarkup.indexOf('COMMON_PARTS');
+      objectMarkup[index] = commonPieces;
+      return reviver ? reviver(objectMarkup.join('')) : objectMarkup.join('');
+    },
 
+    /**
+     * @private
+     */
+    _createBaseSVGMarkup: function(objectMarkup, options) {
+      options = options || {};
+      var noStyle = options.noStyle, withShadow = options.withShadow,
+          reviver = options.reviver,
+          styleInfo = noStyle ? '' : 'style="' + this.getSvgStyles() + '" ',
+          shadowInfo = withShadow ? 'style="' + this.getSvgFilter() + '" ' : '',
+          clipPath = this.clipPath,
+          absoluteClipPath = this.clipPath && this.clipPath.absolutePositioned,
+          commonPieces, markup = [], clipPathMarkup,
+          // insert commons in the markup, style and svgCommons
+          index = objectMarkup.indexOf('COMMON_PARTS'),
+          additionalTransform = options.additionalTransform;
+      if (clipPath) {
+        clipPath.clipPathId = 'CLIPPATH_' + fabric.Object.__uid++;
+        clipPathMarkup = '<clipPath id="' + clipPath.clipPathId + '" >\n' +
+          this.clipPath.toClipPathSVG(reviver) +
+          '</clipPath>\n';
+      }
+      if (absoluteClipPath) {
+        markup.push(
+          '<g ', shadowInfo, this.getSvgCommons(), ' >\n'
+        );
+      }
+      markup.push(
+        '<g ',
+        this.getSvgTransform(false),
+        !absoluteClipPath ? shadowInfo + this.getSvgCommons() : '',
+        ' >\n'
+      );
+      commonPieces = [
+        styleInfo,
+        noStyle ? '' : this.addPaintOrder(), ' ',
+        additionalTransform ? 'transform="' + additionalTransform + '" ' : '',
+      ].join('');
+      objectMarkup[index] = commonPieces;
       if (this.fill && this.fill.toLive) {
         markup.push(this.fill.toSVG(this, false));
       }
@@ -15319,7 +15629,13 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
       if (this.shadow) {
         markup.push(this.shadow.toSVG(this));
       }
-      return markup;
+      if (clipPath) {
+        markup.push(clipPathMarkup);
+      }
+      markup.push(objectMarkup.join(''));
+      markup.push('</g>\n');
+      absoluteClipPath && markup.push('</g>\n');
+      return reviver ? reviver(markup.join('')) : markup.join('');
     },
 
     addPaintOrder: function() {
@@ -15372,6 +15688,11 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
       }
       for (var i = 0, len = keys.length; i < len; i++) {
         key = keys[i];
+        // since clipPath is in the statefull cache list and the clipPath objects
+        // would be iterated as an object, this would lead to possible infinite recursion
+        if (key === 'canvas') {
+          continue;
+        }
         if (!_isEqual(origValue[key], currentValue[key])) {
           return false;
         }
@@ -16327,26 +16648,20 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
 
     /* _TO_SVG_START_ */
     /**
-     * Returns SVG representation of an instance
-     * @param {Function} [reviver] Method for further parsing of svg representation.
-     * @return {String} svg representation of an instance
+     * Returns svg representation of an instance
+     * @return {Array} an array of strings with the specific svg representation
+     * of the instance
      */
-    toSVG: function(reviver) {
-      var markup = this._createBaseSVGMarkup(),
-          p = this.calcLinePoints();
-      markup.push(
-        '<line ', this.getSvgId(),
+    _toSVG: function() {
+      var p = this.calcLinePoints();
+      return [
+        '<line ', 'COMMON_PARTS',
         'x1="', p.x1,
         '" y1="', p.y1,
         '" x2="', p.x2,
         '" y2="', p.y2,
-        '" style="', this.getSvgStyles(),
-        '" transform="', this.getSvgTransform(),
-        this.getSvgTransformMatrix(),
-        '"/>\n'
-      );
-
-      return reviver ? reviver(markup.join('')) : markup.join('');
+        '" />\n'
+      ];
     },
     /* _TO_SVG_END_ */
   });
@@ -16506,26 +16821,23 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
     },
 
     /* _TO_SVG_START_ */
+
     /**
      * Returns svg representation of an instance
-     * @param {Function} [reviver] Method for further parsing of svg representation.
-     * @return {String} svg representation of an instance
+     * @return {Array} an array of strings with the specific svg representation
+     * of the instance
      */
-    toSVG: function(reviver) {
-      var markup = this._createBaseSVGMarkup(), x = 0, y = 0,
+    _toSVG: function() {
+      var svgString, x = 0, y = 0,
           angle = (this.endAngle - this.startAngle) % ( 2 * pi);
 
       if (angle === 0) {
-        markup.push(
-          '<circle ', this.getSvgId(),
+        svgString = [
+          '<circle ', 'COMMON_PARTS',
           'cx="' + x + '" cy="' + y + '" ',
           'r="', this.radius,
-          '" style="', this.getSvgStyles(),
-          '" transform="', this.getSvgTransform(),
-          ' ', this.getSvgTransformMatrix(), '"',
-          this.addPaintOrder(),
-          '/>\n'
-        );
+          '" />\n'
+        ];
       }
       else {
         var startX = fabric.util.cos(this.startAngle) * this.radius,
@@ -16533,20 +16845,14 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
             endX = fabric.util.cos(this.endAngle) * this.radius,
             endY = fabric.util.sin(this.endAngle) * this.radius,
             largeFlag = angle > pi ? '1' : '0';
-
-        markup.push(
+        svgString = [
           '<path d="M ' + startX + ' ' + startY,
           ' A ' + this.radius + ' ' + this.radius,
           ' 0 ', +largeFlag + ' 1', ' ' + endX + ' ' + endY,
-          '" style="', this.getSvgStyles(),
-          '" transform="', this.getSvgTransform(),
-          ' ', this.getSvgTransformMatrix(), '"',
-          this.addPaintOrder(),
-          '/>\n'
-        );
+          '"', 'COMMON_PARTS', ' />\n'
+        ];
       }
-
-      return reviver ? reviver(markup.join('')) : markup.join('');
+      return svgString;
     },
     /* _TO_SVG_END_ */
 
@@ -16719,31 +17025,23 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
 
     /* _TO_SVG_START_ */
     /**
-     * Returns SVG representation of an instance
-     * @param {Function} [reviver] Method for further parsing of svg representation.
-     * @return {String} svg representation of an instance
+     * Returns svg representation of an instance
+     * @return {Array} an array of strings with the specific svg representation
+     * of the instance
      */
-    toSVG: function(reviver) {
-      var markup = this._createBaseSVGMarkup(),
-          widthBy2 = this.width / 2,
+    _toSVG: function() {
+      var widthBy2 = this.width / 2,
           heightBy2 = this.height / 2,
           points = [
             -widthBy2 + ' ' + heightBy2,
             '0 ' + -heightBy2,
             widthBy2 + ' ' + heightBy2
-          ]
-            .join(',');
-
-      markup.push(
-        '<polygon ', this.getSvgId(),
+          ].join(',');
+      return [
+        '<polygon ', 'COMMON_PARTS',
         'points="', points,
-        '" style="', this.getSvgStyles(),
-        '" transform="', this.getSvgTransform(), '"',
-        this.addPaintOrder(),
-        '/>'
-      );
-
-      return reviver ? reviver(markup.join('')) : markup.join('');
+        '" />'
+      ];
     },
     /* _TO_SVG_END_ */
   });
@@ -16869,24 +17167,17 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
     /* _TO_SVG_START_ */
     /**
      * Returns svg representation of an instance
-     * @param {Function} [reviver] Method for further parsing of svg representation.
-     * @return {String} svg representation of an instance
+     * @return {Array} an array of strings with the specific svg representation
+     * of the instance
      */
-    toSVG: function(reviver) {
-      var markup = this._createBaseSVGMarkup();
-      markup.push(
-        '<ellipse ', this.getSvgId(),
+    _toSVG: function() {
+      return [
+        '<ellipse ', 'COMMON_PARTS',
         'cx="0" cy="0" ',
         'rx="', this.rx,
         '" ry="', this.ry,
-        '" style="', this.getSvgStyles(),
-        '" transform="', this.getSvgTransform(),
-        this.getSvgTransformMatrix(), '"',
-        this.addPaintOrder(),
-        '/>\n'
-      );
-
-      return reviver ? reviver(markup.join('')) : markup.join('');
+        '" />\n'
+      ];
     },
     /* _TO_SVG_END_ */
 
@@ -17032,11 +17323,8 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
      */
     _render: function(ctx) {
 
-      // optimize 1x1 case (used in spray brush)
-      if (this.width === 1 && this.height === 1) {
-        ctx.fillRect(-0.5, -0.5, 1, 1);
-        return;
-      }
+      // 1x1 case (used in spray brush) optimization was removed because
+      // with caching and higher zoom level this makes more damage than help
 
       var rx = this.rx ? Math.min(this.rx, this.width / 2) : 0,
           ry = this.ry ? Math.min(this.ry, this.height / 2) : 0,
@@ -17098,23 +17386,18 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
     /* _TO_SVG_START_ */
     /**
      * Returns svg representation of an instance
-     * @param {Function} [reviver] Method for further parsing of svg representation.
-     * @return {String} svg representation of an instance
+     * @return {Array} an array of strings with the specific svg representation
+     * of the instance
      */
-    toSVG: function(reviver) {
-      var markup = this._createBaseSVGMarkup(), x = -this.width / 2, y = -this.height / 2;
-      markup.push(
-        '<rect ', this.getSvgId(),
+    _toSVG: function() {
+      var x = -this.width / 2, y = -this.height / 2;
+      return [
+        '<rect ', 'COMMON_PARTS',
         'x="', x, '" y="', y,
-        '" rx="', this.get('rx'), '" ry="', this.get('ry'),
+        '" rx="', this.rx, '" ry="', this.ry,
         '" width="', this.width, '" height="', this.height,
-        '" style="', this.getSvgStyles(),
-        '" transform="', this.getSvgTransform(),
-        this.getSvgTransformMatrix(), '"',
-        this.addPaintOrder(),
-        '/>\n');
-
-      return reviver ? reviver(markup.join('')) : markup.join('');
+        '" />\n'
+      ];
     },
     /* _TO_SVG_END_ */
   });
@@ -17285,12 +17568,11 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
     /* _TO_SVG_START_ */
     /**
      * Returns svg representation of an instance
-     * @param {Function} [reviver] Method for further parsing of svg representation.
-     * @return {String} svg representation of an instance
+     * @return {Array} an array of strings with the specific svg representation
+     * of the instance
      */
-    toSVG: function(reviver) {
+    _toSVG: function() {
       var points = [], diffX = this.pathOffset.x, diffY = this.pathOffset.y,
-          markup = this._createBaseSVGMarkup(),
           NUM_FRACTION_DIGITS = fabric.Object.NUM_FRACTION_DIGITS;
 
       for (var i = 0, len = this.points.length; i < len; i++) {
@@ -17299,17 +17581,11 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
           toFixed(this.points[i].y - diffY, NUM_FRACTION_DIGITS), ' '
         );
       }
-      markup.push(
-        '<', this.type, ' ', this.getSvgId(),
+      return [
+        '<' + this.type + ' ', 'COMMON_PARTS',
         'points="', points.join(''),
-        '" style="', this.getSvgStyles(),
-        '" transform="', this.getSvgTransform(),
-        ' ', this.getSvgTransformMatrix(), '"',
-        this.addPaintOrder(),
-        '/>\n'
-      );
-
-      return reviver ? reviver(markup.join('')) : markup.join('');
+        '" />\n'
+      ];
     },
     /* _TO_SVG_END_ */
 
@@ -17520,6 +17796,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
       extend = fabric.util.object.extend,
       _toString = Object.prototype.toString,
       drawArc = fabric.util.drawArc,
+      toFixed = fabric.util.toFixed,
       commandLengths = {
         m: 2,
         l: 2,
@@ -17978,29 +18255,47 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
     /* _TO_SVG_START_ */
     /**
      * Returns svg representation of an instance
+     * @return {Array} an array of strings with the specific svg representation
+     * of the instance
+     */
+    _toSVG: function() {
+      var path = this.path.map(function(path) {
+        return path.join(' ');
+      }).join(' ');
+      return [
+        '<path ', 'COMMON_PARTS',
+        'd="', path,
+        '" stroke-linecap="round" ',
+        '/>\n'
+      ];
+    },
+
+    _getOffsetTransform: function() {
+      var digits = fabric.Object.NUM_FRACTION_DIGITS;
+      return ' translate(' + toFixed(-this.pathOffset.x, digits) + ', ' +
+          toFixed(-this.pathOffset.y, digits) + ')';
+    },
+
+    /**
+     * Returns svg clipPath representation of an instance
+     * @param {Function} [reviver] Method for further parsing of svg representation.
+     * @return {String} svg representation of an instance
+     */
+    toClipPathSVG: function(reviver) {
+      var additionalTransform = this._getOffsetTransform();
+      return '\t' + this._createBaseClipPathSVGMarkup(
+        this._toSVG(), { reviver: reviver, additionalTransform: additionalTransform }
+      );
+    },
+
+    /**
+     * Returns svg representation of an instance
      * @param {Function} [reviver] Method for further parsing of svg representation.
      * @return {String} svg representation of an instance
      */
     toSVG: function(reviver) {
-      var chunks = [],
-          markup = this._createBaseSVGMarkup(), addTransform = '';
-
-      for (var i = 0, len = this.path.length; i < len; i++) {
-        chunks.push(this.path[i].join(' '));
-      }
-      var path = chunks.join(' ');
-      addTransform = ' translate(' + (-this.pathOffset.x) + ', ' + (-this.pathOffset.y) + ') ';
-      markup.push(
-        '<path ', this.getSvgId(),
-        'd="', path,
-        '" style="', this.getSvgStyles(),
-        '" transform="', this.getSvgTransform(), addTransform,
-        this.getSvgTransformMatrix(), '" stroke-linecap="round" ',
-        this.addPaintOrder(),
-        '/>\n'
-      );
-
-      return reviver ? reviver(markup.join('')) : markup.join('');
+      var additionalTransform = this._getOffsetTransform();
+      return this._createBaseSVGMarkup(this._toSVG(), { reviver: reviver, additionalTransform: additionalTransform  });
     },
     /* _TO_SVG_END_ */
 
@@ -18666,9 +18961,10 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
      * @return {Object} object representation of an instance
      */
     toObject: function(propertiesToInclude) {
+      var _includeDefaultValues = this.includeDefaultValues;
       var objsToObject = this._objects.map(function(obj) {
         var originalDefaults = obj.includeDefaultValues;
-        obj.includeDefaultValues = obj.group.includeDefaultValues;
+        obj.includeDefaultValues = _includeDefaultValues;
         var _obj = obj.toObject(propertiesToInclude);
         obj.includeDefaultValues = originalDefaults;
         return _obj;
@@ -18689,9 +18985,10 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
         objsToObject = sourcePath;
       }
       else {
+        var _includeDefaultValues = this.includeDefaultValues;
         objsToObject = this._objects.map(function(obj) {
           var originalDefaults = obj.includeDefaultValues;
-          obj.includeDefaultValues = obj.group.includeDefaultValues;
+          obj.includeDefaultValues = _includeDefaultValues;
           var _obj = obj.toDatalessObject(propertiesToInclude);
           obj.includeDefaultValues = originalDefaults;
           return _obj;
@@ -18766,13 +19063,14 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
       for (var i = 0, len = this._objects.length; i < len; i++) {
         this._objects[i].render(ctx);
       }
+      this._drawClipPath(ctx);
     },
 
     /**
      * Check if cache is dirty
      */
-    isCacheDirty: function() {
-      if (this.callSuper('isCacheDirty')) {
+    isCacheDirty: function(skipCanvas) {
+      if (this.callSuper('isCacheDirty', skipCanvas)) {
         return true;
       }
       if (!this.statefullCache) {
@@ -18954,24 +19252,30 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
      * @return {String} svg representation of an instance
      */
     toSVG: function(reviver) {
-      var markup = this._createBaseSVGMarkup();
-      markup.push(
-        '<g ', this.getSvgId(), 'transform="',
-        /* avoiding styles intentionally */
-        this.getSvgTransform(),
-        this.getSvgTransformMatrix(),
-        '" style="',
-        this.getSvgFilter(),
-        '">\n'
-      );
+      var svgString = [];
 
       for (var i = 0, len = this._objects.length; i < len; i++) {
-        markup.push('\t', this._objects[i].toSVG(reviver));
+        svgString.push('\t', this._objects[i].toSVG(reviver));
       }
 
-      markup.push('</g>\n');
+      return this._createBaseSVGMarkup(
+        svgString,
+        { reviver: reviver, noStyle: true, withShadow: true });
+    },
 
-      return reviver ? reviver(markup.join('')) : markup.join('');
+    /**
+     * Returns svg clipPath representation of an instance
+     * @param {Function} [reviver] Method for further parsing of svg representation.
+     * @return {String} svg representation of an instance
+     */
+    toClipPathSVG: function(reviver) {
+      var svgString = [];
+
+      for (var i = 0, len = this._objects.length; i < len; i++) {
+        svgString.push('\t', this._objects[i].toClipPathSVG(reviver));
+      }
+
+      return this._createBaseClipPathSVGMarkup(svgString, { reviver: reviver });
     },
     /* _TO_SVG_END_ */
   });
@@ -18985,9 +19289,12 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
    */
   fabric.Group.fromObject = function(object, callback) {
     fabric.util.enlivenObjects(object.objects, function(enlivenedObjects) {
-      var options = fabric.util.object.clone(object, true);
-      delete options.objects;
-      callback && callback(new fabric.Group(enlivenedObjects, options, true));
+      fabric.util.enlivenObjects([object.clipPath], function(enlivedClipPath) {
+        var options = fabric.util.object.clone(object, true);
+        options.clipPath = enlivedClipPath[0];
+        delete options.objects;
+        callback && callback(new fabric.Group(enlivenedObjects, options, true));
+      });
     });
   };
 
@@ -19248,15 +19555,6 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
     stateProperties: fabric.Object.prototype.stateProperties.concat('cropX', 'cropY'),
 
     /**
-     * When `true`, object is cached on an additional canvas.
-     * default to false for images
-     * since 1.7.0
-     * @type Boolean
-     * @default
-     */
-    objectCaching: false,
-
-    /**
      * key used to retrieve the texture representing this image
      * since 2.0.0
      * @type String
@@ -19318,11 +19616,15 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
       this._element = element;
       this._originalElement = element;
       this._initConfig(options);
-      if (this.resizeFilter) {
-        this.applyResizeFilters();
-      }
       if (this.filters.length !== 0) {
         this.applyFilters();
+      }
+      // resizeFilters work on the already filtered copy.
+      // we need to apply resizeFilters AFTER normal filters.
+      // applyResizeFilters is run more often than normal fiters
+      // and is triggered by user interactions rather than dev code
+      if (this.resizeFilter) {
+        this.applyResizeFilters();
       }
       return this;
     },
@@ -19451,53 +19753,51 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
 
     /* _TO_SVG_START_ */
     /**
-     * Returns SVG representation of an instance
-     * @param {Function} [reviver] Method for further parsing of svg representation.
-     * @return {String} svg representation of an instance
+     * Returns svg representation of an instance
+     * @return {Array} an array of strings with the specific svg representation
+     * of the instance
      */
-    toSVG: function(reviver) {
-      var markup = this._createBaseSVGMarkup(), x = -this.width / 2, y = -this.height / 2, clipPath = '';
+    _toSVG: function() {
+      var svgString = [], imageMarkup = [], strokeSvg,
+          x = -this.width / 2, y = -this.height / 2, clipPath = '';
       if (this.hasCrop()) {
         var clipPathId = fabric.Object.__uid++;
-        markup.push(
+        svgString.push(
           '<clipPath id="imageCrop_' + clipPathId + '">\n',
           '\t<rect x="' + x + '" y="' + y + '" width="' + this.width + '" height="' + this.height + '" />\n',
           '</clipPath>\n'
         );
         clipPath = ' clip-path="url(#imageCrop_' + clipPathId + ')" ';
       }
-      markup.push('<g transform="', this.getSvgTransform(), this.getSvgTransformMatrix(), '">\n');
-      var imageMarkup = ['\t<image ', this.getSvgId(), 'xlink:href="', this.getSvgSrc(true),
+      imageMarkup.push('\t<image ', 'COMMON_PARTS', 'xlink:href="', this.getSvgSrc(true),
         '" x="', x - this.cropX, '" y="', y - this.cropY,
-        '" style="', this.getSvgStyles(),
         // we're essentially moving origin of transformation from top/left corner to the center of the shape
         // by wrapping it in container <g> element with actual transformation, then offsetting object to the top/left
         // so that object's center aligns with container's left/top
         '" width="', this._element.width || this._element.naturalWidth,
         '" height="', this._element.height || this._element.height,
         '"', clipPath,
-        '></image>\n'];
-      if (this.paintFirst === 'fill') {
-        Array.prototype.push.apply(markup, imageMarkup);
-      }
+        '></image>\n');
+
       if (this.stroke || this.strokeDashArray) {
         var origFill = this.fill;
         this.fill = null;
-        markup.push(
+        strokeSvg = [
           '\t<rect ',
           'x="', x, '" y="', y,
           '" width="', this.width, '" height="', this.height,
           '" style="', this.getSvgStyles(),
           '"/>\n'
-        );
+        ];
         this.fill = origFill;
       }
       if (this.paintFirst !== 'fill') {
-        Array.prototype.push.apply(markup, imageMarkup);
+        svgString = svgString.concat(strokeSvg, imageMarkup);
       }
-      markup.push('</g>\n');
-
-      return reviver ? reviver(markup.join('')) : markup.join('');
+      else {
+        svgString = svgString.concat(imageMarkup, strokeSvg);
+      }
+      return svgString;
     },
     /* _TO_SVG_END_ */
 
@@ -19591,9 +19891,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
 
       filters = filters || this.filters || [];
       filters = filters.filter(function(filter) { return filter && !filter.isNeutralState(); });
-      if (this.group) {
-        this.set('dirty', true);
-      }
+      this.set('dirty', true);
 
       // needs to clear out or WEBGL will not resize correctly
       this.removeTexture(this.cacheKey + '_filtered');
@@ -19650,6 +19948,23 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
       }
       this._stroke(ctx);
       this._renderPaintInOrder(ctx);
+    },
+
+    /**
+     * Decide if the object should cache or not. Create its own cache level
+     * objectCaching is a global flag, wins over everything
+     * needsItsOwnCache should be used when the object drawing method requires
+     * a cache step. None of the fabric classes requires it.
+     * Generally you do not cache objects in groups because the group outside is cached.
+     * This is the special image version where we would like to avoid caching where possible.
+     * Essentially images do not benefit from caching. They may require caching, and in that
+     * case we do it. Also caching an image usually ends in a loss of details.
+     * A full performance audit should be done.
+     * @return {Boolean}
+     */
+    shouldCache: function() {
+      this.ownCaching = this.objectCaching && this.needsItsOwnCache();
+      return this.ownCaching;
     },
 
     _renderFill: function(ctx) {
@@ -19829,8 +20144,11 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
         object.filters = filters || [];
         fabric.Image.prototype._initFilters.call(object, [object.resizeFilter], function(resizeFilters) {
           object.resizeFilter = resizeFilters[0];
-          var image = new fabric.Image(img, object);
-          callback(image);
+          fabric.util.enlivenObjects([object.clipPath], function(enlivedProps) {
+            object.clipPath = enlivedProps[0];
+            var image = new fabric.Image(img, object);
+            callback(image);
+          });
         });
       });
     }, null, object.crossOrigin);
@@ -20472,6 +20790,7 @@ function copyGLTo2DPutImageData(gl, pipelineState) {
  * @tutorial {@link http://fabricjs.com/fabric-intro-part-2#image_filters}
  * @see {@link http://fabricjs.com/image-filters|ImageFilters demo}
  */
+fabric.Image = fabric.Image || { };
 fabric.Image.filters = fabric.Image.filters || { };
 
 /**
@@ -22790,8 +23109,8 @@ fabric.Image.filters.BaseFilter.fromObject = function(object, callback) {
 
     /**
      * Resize type
-     * for webgl resizyType is just lanczos, for canvas2d can be:
-     * bilinear, hermite, sliceHacl, lanczos.
+     * for webgl resizeType is just lanczos, for canvas2d can be:
+     * bilinear, hermite, sliceHack, lanczos.
      * @param {String} resizeType
      * @default
      */
@@ -27348,6 +27667,16 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
       return;
     }
 
+    if (this.canvas) {
+      var currentActive = this.canvas._activeObject;
+      if (currentActive && currentActive !== this) {
+        // avoid running this logic when there is an active object
+        // this because is possible with shift click and fast clicks,
+        // to rapidly deselect and reselect this object and trigger an enterEdit
+        return;
+      }
+    }
+
     if (this.__lastSelected && !this.__corner) {
       this.selected = false;
       this.__lastSelected = false;
@@ -28115,12 +28444,11 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
      * @return {String} svg representation of an instance
      */
     toSVG: function(reviver) {
-      var markup = this._createBaseSVGMarkup(),
-          offsets = this._getSVGLeftTopOffsets(),
-          textAndBg = this._getSVGTextAndBg(offsets.textTop, offsets.textLeft);
-      this._wrapSVGTextAndBg(markup, textAndBg);
-
-      return reviver ? reviver(markup.join('')) : markup.join('');
+      var offsets = this._getSVGLeftTopOffsets(),
+          textAndBg = this._getSVGTextAndBg(offsets.textTop, offsets.textLeft),
+          internalMarkup = this._wrapSVGTextAndBg(textAndBg);
+      return this._createBaseSVGMarkup(
+        internalMarkup, { reviver: reviver, noStyle: true, withShadow: true });
     },
 
     /**
@@ -28137,13 +28465,10 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
     /**
      * @private
      */
-    _wrapSVGTextAndBg: function(markup, textAndBg) {
-      var noShadow = true, filter = this.getSvgFilter(),
-          style = filter === '' ? '' : ' style="' + filter + '"',
+    _wrapSVGTextAndBg: function(textAndBg) {
+      var noShadow = true,
           textDecoration = this.getSvgTextDecoration(this);
-      markup.push(
-        '\t<g ', this.getSvgId(), 'transform="', this.getSvgTransform(), this.getSvgTransformMatrix(), '"',
-        style, '>\n',
+      return [
         textAndBg.textBgRects.join(''),
         '\t\t<text xml:space="preserve" ',
         (this.fontFamily ? 'font-family="' + this.fontFamily.replace(/"/g, '\'') + '" ' : ''),
@@ -28153,9 +28478,8 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
         (textDecoration ? 'text-decoration="' + textDecoration + '" ' : ''),
         'style="', this.getSvgStyles(noShadow), '"', this.addPaintOrder(), ' >',
         textAndBg.textSpans.join(''),
-        '</text>\n',
-        '\t</g>\n'
-      );
+        '</text>\n'
+      ];
     },
 
     /**
@@ -28908,8 +29232,6 @@ var HotkeyHandler;
 var MEPCanvas = (function(self) {
   // Core Annotation Manager functions including "public" API
   // TODO further break out common functionality into smaller files
-  // change how we handle displaying real time measurement info, the 'Text' objects,
-  // a builder that adds labels to an array that gets drawn or removed at run time would make more sense than individual label objects
 
   // toggles to turn event processing on or off
   self.processEvent = {
@@ -29074,11 +29396,14 @@ var MEPCanvas = (function(self) {
           for (var line1obj in objects) {
             if (objects.hasOwnProperty(line1obj)) {
               if (objects[line1obj].type === "line" && objects[line1obj].id === objects[obj].line1Id) {
-                objects[obj].line1 = objects[line1obj];
-                objects[obj].line1.set({
-                  x2: objects[obj].left,
-                  y2: objects[obj].top
-                });
+                var connection = [{attach:'end', line:objects[line1obj]}];
+                self.connections.connect(objects[obj], connection);
+                objects[obj].updateConnections();
+                // objects[obj].line1 = objects[line1obj];
+                // objects[obj].line1.set({
+                //   x2: objects[obj].left,
+                //   y2: objects[obj].top
+                // });
               }
             }
           }
@@ -29088,11 +29413,14 @@ var MEPCanvas = (function(self) {
           for (var line2obj in objects) {
             if (objects.hasOwnProperty(line2obj)) {
               if (objects[line2obj].type === "line" && objects[line2obj].id === objects[obj].line2Id) {
-                objects[obj].line2 = objects[line2obj];
-                objects[obj].line2.set({
-                  x1: objects[obj].left,
-                  y1: objects[obj].top
-                });
+                var connection2 = [{attach:'start', line:objects[line2obj]}];
+                self.connections.connect(objects[obj], connection2);
+                objects[obj].updateConnections();
+                // objects[obj].line2 = objects[line2obj];
+                // objects[obj].line2.set({
+                //   x1: objects[obj].left,
+                //   y1: objects[obj].top
+                // });
               }
             }
           }
@@ -29112,7 +29440,7 @@ var MEPCanvas = (function(self) {
   };
 
   self.bindObjectDecorations = function() {
-    //fuuuuunnnnnnkkkkkkkkyyyyyyyyyyyy
+
     var objects = self.canvas.getObjects();
     objects = _.sortBy(objects, ["groupId", "ordinal"]);
     for (var obj in objects) {
@@ -29174,10 +29502,10 @@ var MEPCanvas = (function(self) {
         if (objects[obj].elevation !== 0) {
           var indicatorStyle = objects[obj].elevation > 0 ? self.ELEVATION_INDICATOR.above : self.ELEVATION_INDICATOR.below;
           crossPoint = self.decorations.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-          self.objects.attachDecoration(bindInfo.bindObj, crossPoint.line1, true);
-          self.objects.attachDecoration(bindInfo.bindObj, crossPoint.line2, true);
+          self.decorations.attach(bindInfo.bindObj, crossPoint.line1, true);
+          self.decorations.attach(bindInfo.bindObj, crossPoint.line2, true);
           var elevationText = self.decorations.drawElevationText(objects[obj].elevation, self.DRAWINGSCALE.drawingUoM.abbreviation);
-          self.objects.attachDecoration(bindInfo.bindObj, elevationText, true);
+          self.decorations.attach(bindInfo.bindObj, elevationText, true);
         }
 
         if (bindInfo.bindObj.decorations) {
@@ -29190,14 +29518,14 @@ var MEPCanvas = (function(self) {
     function bindDecoration(object) {
       if (object.type === "circle" && object.adder && object.adder > 0) {
         var adderText = self.decorations.drawAdderText(object.adder + self.DRAWINGSCALE.drawingUoM.abbreviation);
-        self.objects.attachDecoration(object, adderText, true);
+        self.decorations.attach(object, adderText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
 
       if (object.type === "line" && object.groupType === "dimensionLine") {
         var lengthText = self.decorations.drawLengthText(object.length + self.DRAWINGSCALE.drawingUoM.abbreviation);
-        self.objects.attachDecoration(object, lengthText, true);
+        self.decorations.attach(object, lengthText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
@@ -29208,7 +29536,7 @@ var MEPCanvas = (function(self) {
         var linkText = self.decorations.drawLink(character, {
           position: position
         });
-        self.objects.attachDecoration(object, linkText, true);
+        self.decorations.attach(object, linkText, true);
         object.updateDecorations(false);
         object.showDecorations(false);
       }
@@ -29230,7 +29558,7 @@ var MEPCanvas = (function(self) {
       }
     }
 
-    if (objectsToUpdate.length > 0) self.utils.saveObjects(objectsToUpdate, false, false, false);
+    if (objectsToUpdate.length > 0) self.data.saveObjects(objectsToUpdate, false, false, false);
 
     function updateToCurrentVersion(object) {
       //Null to V1 change: counted property on any takeoffable object is counted by default (ignoring items that have been linked to estimating client)
@@ -29475,7 +29803,7 @@ var MEPCanvas = (function(self) {
       toggleShadows(self.renderShadows);
 
       if (defaultSelectedId) {
-        var groupId = self.utils.getObjectGroupIdById(defaultSelectedId);
+        var groupId = self.selectors.getObjectGroupIdById(defaultSelectedId);
         selectObjectsByGroupId(groupId, false);
       }
 
@@ -29580,7 +29908,6 @@ var MEPCanvas = (function(self) {
   }
 
   function changeToolProperties(properties) {
-    //  self.toolProperties = properties;
     self.toolProperties.baseFill = self.toolProperties.fill = properties.fill;
     self.toolProperties.baseStroke = self.toolProperties.stroke = properties.stroke;
     self.toolProperties.baseVertexStroke = self.toolProperties.vertexStroke = properties.vertexStroke;
@@ -29729,9 +30056,9 @@ var MEPCanvas = (function(self) {
     self.canvas.renderAll();
 
     if (updateGroup) {
-      self.utils.saveObjects(objectsToSave, false, false, true, context);
+      self.data.saveObjects(objectsToSave, false, false, true, context);
     } else {
-      self.utils.saveGroupByObject(object, false, false, true, context);
+      self.data.saveGroupByObject(object, false, false, true, context);
     }
 
     self.bindObjectDecorations();
@@ -29803,13 +30130,13 @@ var MEPCanvas = (function(self) {
       objectsToSave.push(object);
     }
     self.canvas.renderAll();
-    self.utils.saveObjects(objectsToSave, false, false, true);
+    self.data.saveObjects(objectsToSave, false, false, true);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
 
   function clearAnnotationTakeoffId(takeoffId, groupId) {
-    var objects = self.utils.getObjectsByTakeoffId(takeoffId);
+    var objects = self.selectors.getObjectsByTakeoffId(takeoffId);
 
     var objectsToSave = [];
 
@@ -29829,7 +30156,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.renderAll();
-    self.utils.saveObjects(objectsToSave, false, false, true);
+    self.data.saveObjects(objectsToSave, false, false, true);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -29854,7 +30181,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.renderAll();
-    self.utils.saveObjects(objectsToSave, false, false, true);
+    self.data.saveObjects(objectsToSave, false, false, true);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -29863,7 +30190,7 @@ var MEPCanvas = (function(self) {
     var objectGroup;
     var objectsToSave = [];
     if (properties.groupId) {
-      objectGroup = self.utils.getObjectGroup(properties.groupId);
+      objectGroup = self.selectors.getObjectGroup(properties.groupId);
     }
     for (var obj in objectGroup) {
       if (objectGroup.hasOwnProperty(obj)) {
@@ -29887,7 +30214,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.renderAll();
-    self.utils.saveObjects(objectsToSave, false, false, true, null);
+    self.data.saveObjects(objectsToSave, false, false, true, null);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -29896,7 +30223,7 @@ var MEPCanvas = (function(self) {
     var objectGroup;
     var objectsToSave = [];
     if (properties.groupId) {
-      objectGroup = self.utils.getObjectGroup(properties.groupId);
+      objectGroup = self.selectors.getObjectGroup(properties.groupId);
     }
     for (var obj in objectGroup) {
       if (objectGroup.hasOwnProperty(obj)) {
@@ -29915,7 +30242,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.renderAll();
-    self.utils.saveObjects(objectsToSave, false, false, true, null);
+    self.data.saveObjects(objectsToSave, false, false, true, null);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -29924,7 +30251,7 @@ var MEPCanvas = (function(self) {
     var object;
     var objectsToSave = [];
     if (properties.targetId) {
-      object = self.utils.getAnnotationById(properties.targetId);
+      object = self.selectors.getAnnotationById(properties.targetId);
     }
 
     if (object) {
@@ -29943,7 +30270,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.canvas.renderAll();
-    self.utils.saveObjects(objectsToSave, false, false, true, null);
+    self.data.saveObjects(objectsToSave, false, false, true, null);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -30018,7 +30345,7 @@ var MEPCanvas = (function(self) {
       objectsToSave.push(object);
     }
 
-    self.utils.saveObjects(objectsToSave, false, false, false);
+    self.data.saveObjects(objectsToSave, false, false, false);
 
     objectsToSave.length = 0;
   }
@@ -30059,7 +30386,7 @@ var MEPCanvas = (function(self) {
         }
       }
     }
-    self.utils.saveObjects(resultsToSave, false, false, true);
+    self.data.saveObjects(resultsToSave, false, false, true);
     self.canvas.renderAll();
   }
 
@@ -30075,7 +30402,7 @@ var MEPCanvas = (function(self) {
         }
       }
     }
-    self.utils.saveObjects(resultsToSave, false, false, true);
+    self.data.saveObjects(resultsToSave, false, false, true);
     self.canvas.renderAll();
   }
 
@@ -30316,22 +30643,22 @@ var MEPCanvas = (function(self) {
   }
 
   function deleteAnnotation(deleteObject, removeGroup) {
-    self.utils.deleteObject(deleteObject, removeGroup);
+    self.data.deleteObject(deleteObject, removeGroup);
   }
 
   function removeReviewAnnotations(reviewGroupId) {
     self.reviewOnDrawingInProgress = false;
-    self.utils.deleteObjects(reviewGroupId);
+    self.data.deleteObjects(reviewGroupId);
     self.canvas.renderAll();
   }
 
   function deleteAnnotationById(annotationId) {
-    var anno = self.utils.getAnnotationById(annotationId);
+    var anno = self.selectors.getAnnotationById(annotationId);
     if (anno) deleteAnnotation(anno, true);
   }
 
   function deleteByTakeoffId(takeoffId) {
-    var takeoff = self.utils.getObjectsByTakeoffId(takeoffId);
+    var takeoff = self.selectors.getObjectsByTakeoffId(takeoffId);
     if (takeoff.length > 0) deleteAnnotation(takeoff[0], true);
   }
 
@@ -30410,11 +30737,11 @@ var MEPCanvas = (function(self) {
   }
 
   function getObjectsByTakeoffId(takeoffId) {
-    return self.utils.getObjectsByTakeoffId(takeoffId);
+    return self.selectors.getObjectsByTakeoffId(takeoffId);
   }
 
   function getAllCountedTakeoffByGroupType(type) {
-    return self.utils.getAllCountedTakeoffByGroupTypes(type);
+    return self.selectors.getAllCountedTakeoffByGroupTypes(type);
   }
 
   function setBackgroundImage(imageUrl) {
@@ -30505,7 +30832,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.renderAll();
 
-    if (resultsToSave.length > 0) self.utils.saveObjects(resultsToSave, true, false, true);
+    if (resultsToSave.length > 0) self.data.saveObjects(resultsToSave, true, false, true);
 
     resultsToSave.length = 0;
 
@@ -30600,13 +30927,14 @@ var MEPCanvas = (function(self) {
   }
 
   function getObjectsByGroupId(groupId) {
-    return self.utils.getObjectGroup(groupId);
+    return self.selectors.getObjectGroup(groupId);
   }
 
   return self;
 })(MEPCanvas || {});
 
 var MEPCanvas = (function (self) {
+    //various calculation helpers
     
     self.calculate = {     
 
@@ -30674,6 +31002,23 @@ var MEPCanvas = (function (self) {
             var length = Math.sqrt(Math.pow(x2 * 1 - x1 * 1, 2) + Math.pow(y2 * 1 - y1 * 1, 2));
             length = Math.round(length * 10000) / 10000;
             return length;
+        },
+
+        scaledLineLength: function(line) {
+          var lineLength, lineRawLength;
+          if (!line.isIsometric) {
+            lineRawLength = self.calculate.lineLength(line.x1, line.y1, line.x2, line.y2);
+            if (line.detailScaleMultiplier) {
+              lineLength = lineRawLength * line.detailScaleMultiplier;
+            } else {
+              lineLength = lineRawLength * self.SCALEMULTIPLIER;
+            }
+            lineLength = Math.round(lineLength * 1e2) / 1e2;
+          } else {
+            lineRawLength = 0;
+            lineLength = 0;
+          }
+          return {length: lineLength, rawLength: lineRawLength};
         },
 
         lineAngle: function (x1, y1, x2, y2) {
@@ -30968,6 +31313,44 @@ var MEPCanvas = (function (self) {
 
     return self;
 }(MEPCanvas || {}));
+var MEPCanvas = (function(self) {
+    // object connector
+    // connect objects to each other
+    // primary use is connecting lines to circles
+  
+    self.connections = {
+      
+      connect: function(object, connections) {
+        object.connections = object.connections || [];
+
+        object.connections = object.connections.concat(connections);
+
+        object.updateConnections =
+        object.updateConnections ||
+        function(grouped) {
+          for (var idx in object.connections) {
+            var left = object.left;
+            var top = object.top;
+
+            if (object.connections[idx].attach === "end") object.connections[idx].line.set({ x2: left, y2: top });
+            else object.connections[idx].line.set({ x1: left, y1: top });
+
+            var lineLengths = self.calculate.scaledLineLength(object.connections[idx].line);
+            object.connections[idx].line.length = lineLengths.length;
+            object.connections[idx].line.rawLength = lineLengths.rawLength;
+
+            if (object.connections[idx].line.decorations) {
+                object.connections[idx].line.updateDecorations(true);
+                object.connections[idx].line.showDecorations(true);
+            }
+          }
+        };
+      }
+    };
+  
+    return self;
+  })(MEPCanvas || {});
+  
 var MEPCanvas = (function (self) {
 
     self.SCREEN_DPI = 96;
@@ -31055,600 +31438,12 @@ var MEPCanvas = (function (self) {
 
     return self;
 }(MEPCanvas || {}));
-var MEPCanvas = (function (self) {
-    // object decorations builder
-   // build object with self.decorations.drawOBJECT
-   // pass options to specify special formatting or other considerations
-   // placement will be functional first
-   // todo implement placement option
-   // special type is deteremined by builder method called, might want to consolidate but figure we can use the drawOBJECT functions to specify different objects in the future
-
-    self.decorations = {
-
-        getDefaultOptions: function() {
-            var options = {
-                fontSize: 16,
-                fontStyle: 'bold',
-                padding: 6,
-                backgroundColor: '#ffffff',
-                selectable: false,
-                specialType: '',
-                position: 'top',
-                offset: 10
-            };
-            return options;
-        }, 
-       
-        drawText: function (text, options) {
-            var properties = $.extend({}, self.decorations.getDefaultOptions(), options);
-
-            properties.specialType = 'textDecoration';
-
-            var textDecoration = new fabric.Text(text, properties);
-            return textDecoration;
-        },
-
-        drawLengthText: function (text, options) {
-            var properties = $.extend({}, self.decorations.getDefaultOptions(), options);
-
-            properties.specialType = 'lengthDecoration';
-
-            var textDecoration = new fabric.Text(text, properties);
-            return textDecoration;
-        },
-
-        drawElevationText: function (value, uom, options) {
-            var properties = $.extend({}, self.decorations.getDefaultOptions(), options);
-            properties.specialType = 'elevationDecoration';
-            properties.position = 'top-right';
-            var sign = value > 0 ? '+' : '';
-            var textDecoration = new fabric.Text(sign + value + uom, properties);
-            return textDecoration;
-        },
-
-        drawAdderText: function (text, options) {
-            var properties = $.extend({}, self.decorations.getDefaultOptions(), options);
-
-            properties.specialType = 'adderDecoration';
-            properties.position = 'top-right';
-
-            var textDecoration = new fabric.Text(text, properties);
-            return textDecoration;
-        },
-
-        drawLink: function (text, options) {
-            var properties = $.extend({}, self.decorations.getDefaultOptions(), options);
-
-            properties.specialType = 'linkDecoration';
-            
-
-            properties.fontFamily = 'WebDings';
-            properties.fontSize = 20;
-            properties.fill = '#FFBE00';
-
-            var linkDecoration = new fabric.Text(text, properties);
-            return linkDecoration;
-        },
-
-        drawCrossPoint: function (x, y, radius, style) {
-            // given a point x1, y1
-            // draw 2 lines that intersect the point and is bigger than the radius
-            var x1, y1, x2, y2, x3, y3, x4, y4;
-            var crossPoint = {};
-            x1 = x - radius * 1.50;
-            y1 = y + radius * 1.50;
-            x2 = x + radius * 1.50;
-            y2 = y - radius * 1.50;
-            x3 = x + radius * 1.50;
-            y3 = y + radius * 1.50;
-            x4 = x - radius * 1.50;
-            y4 = y - radius * 1.50;
-            crossPoint.line1 = new fabric.Line([x1, y1, x2, y2],
-                {
-
-                    fill: 'rgba(15, 15, 15, 0.77)',
-                    stroke: 'rgba(15, 15, 15, 0.77)',
-                    strokeDashArray: style,
-                    strokeWidth: 2,
-                    originX: 'center',
-                    originY: 'center',
-                    selectable: false,
-                    locked: true,
-                    isBehind: true,
-                    specialType: 'crossPoint',
-                    position: 'center'
-                });
-
-
-            crossPoint.line2 = new fabric.Line([x3, y3, x4, y4],
-                {
-
-                    fill: 'rgba(15, 15, 15, 0.77)',
-                    stroke: 'rgba(15, 15, 15, 0.77)',
-                    strokeDashArray: style,
-                    strokeWidth: 2,
-                    originX: 'center',
-                    originY: 'center',
-                    selectable: false,
-                    locked: true,
-                    isBehind: true,
-                    specialType: 'crossPoint',
-                    position: 'center'
-                });
-
-            return crossPoint;
-        },
-
-
-
-
-        //update object decoration according to type, 
-        updateDecorationText: function (object, decoration) {
-            var text;
-            switch (decoration.specialType) {
-                case 'lengthDecoration':
-                    text = object.length + self.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object length
-                    break;
-                case 'elevationDecoration':
-                    text = object.elevation + self.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
-                    break;
-                case 'adderDecoration':
-                    text = object.adder + self.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
-                    break;
-                case 'textDecoration':
-                case 'linkDecoration':
-                    text = decoration.text; //doesn't change 
-                    break;
-                default:
-                    text = decoration.text; //doesn't change
-            }
-            return text;
-        },
-
-        //gets the location to bind the decoration based on object type and decoration.position
-        //TODO: handle decoration.offset; distance from object in pixels
-        getDecorationBindingPoint: function (object, decoration) {
-            var point;
-            switch (object.type) {
-                case 'line':
-                    point = self.calculate.lineCenterPoint(object.x1, object.y1, object.x2, object.y2);
-                    break;
-                case 'circle':
-                    point = self.calculate.circleOffsetPoint(object.left, object.top, object.radius, decoration.offset, decoration.position);
-                    break;
-                default: //default circle binding location
-                    point = self.calculate.circleOffsetPoint(object.left, object.top, object.radius);
-            }
-
-            return point;
-        }
-    };
-
-    return self;
-}(MEPCanvas || {}));
-var MEPCanvas = (function (self) {
-
-    // builds an object and returns it for use on the canvas
-    // takes objects physical parameters (radius, points, width, height, etc...) and optional set of parameters
-    // has defaults if parameters are not supplied.
-
-
-    self.objects = {
-
-        getDefaults: function () {
-            var defaults = {
-                id: '',
-                userId: self.activeUser.id,
-                userName: self.activeUser.name,
-                groupId: '',
-                groupType: '',
-                takeoffId: self.tool.takeoffId,
-                takeoffItem: self.tool.takeoffItem,
-                ordinal: 0,
-                drawingId: self.drawingId,
-                jobId: self.jobId,
-                jobName: self.jobName,
-                left: 0,
-                top: 0,
-                fill: self.toolProperties.fill,
-                baseFill: self.toolProperties.fill,
-                stroke: self.toolProperties.stroke,
-                baseStroke: self.toolProperties.stroke,
-                vertexStroke: self.toolProperties.vertexStroke,
-                baseVertexStroke: self.toolProperties.vertexStroke,
-                strokeWidth: self.toolProperties.strokeWidth,
-                radius: self.toolProperties.radius ? self.toolProperties.radius : 8,
-                opacity: 1,
-                selectable: true,
-                locked: false,
-                apprentice: false,
-                counted: true,
-                elevation: self.toolProperties.elevation,
-                length: 0,
-                rawLength: 0,
-                isIsometric: self.isIsoMode,
-                isoLength: 0,
-                detailScale: self.toolProperties.detailScale,
-                linePattern: self.toolProperties.linePattern,
-                strokeDashArray: self.toolProperties.linePattern.strokeDashArray,
-                baseStrokeDashArray: self.toolProperties.linePattern.strokeDashArray,
-                hidden: false,
-                industry: self.activeIndustry,
-                layer: self.activeLayer,
-                layerId: self.activeLayerId,
-                styleId: self.toolProperties.id,
-                version: self.annotationVersion,
-                supportHover: false
-            };
-            return defaults;
-        },
-
-        buildCircle: function (options, left, top, line1, line2) {
-
-            // use jquery.extend to merge options object with defaults object and create our object properties
-            // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
-            // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-
-            if (properties.strokeWidth > 4)
-                properties.strokeWidth = 4;
-
-            properties.left = left;
-            properties.top = top;
-            properties.stroke = properties.vertexStroke;
-            properties.baseVertexStroke = properties.vertexStroke;
-
-            var circle = new fabric.Circle(properties);
-
-            // associate any connected lines to the circle
-            if (line1 || line2) {
-                circle.line1 = line1;
-                circle.line1Id = line1 !== null ? line1.id : -1;
-                circle.line2 = line2;
-                circle.line2Id = line2 !== null ? line2.id : -1;
-            }
-
-            self.utils.setObjectSelectionBehavior(circle);
-
-            return circle;
-        },
-        buildCircleForReview: function (options, left, top, radius) {
-
-            // use jquery.extend to merge options object with defaults object and create our object properties
-            // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
-            // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-
-            if (properties.strokeWidth > 4)
-                properties.strokeWidth = 4;
-
-            properties.left = left;
-            properties.top = top;
-            properties.radius = radius / 2;
-            properties.stroke = properties.vertexStroke;
-            properties.baseVertexStroke = properties.vertexStroke;
-
-            var circle = new fabric.Circle(properties);
-
-            self.utils.setObjectSelectionBehavior(circle);
-
-            return circle;
-        },
-
-        buildAmorphousVertex: function (options, left, top, radius, line1, line2) {
-
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-
-            if (properties.strokeWidth > 4)
-                properties.strokeWidth = 4;
-
-            properties.left = left;
-
-            properties.top = top;
-            properties.width = 25;
-            properties.height = 25;
-            properties.stroke = properties.vertexStroke;
-            properties.strokeDashArray = null; 
-            properties.baseVertexStroke = properties.vertexStroke;
-            var amorphousVertex = new fabric.AmorphousVertex(properties);
-
-            if (line1 || line2) {
-                amorphousVertex.line1 = line1;
-                amorphousVertex.line1Id = line1 !== null ? line1.id : -1;
-                amorphousVertex.line2 = line2;
-                amorphousVertex.line2Id = line2 !== null ? line2.id : -1;
-            }
-
-            self.utils.setObjectSelectionBehavior(amorphousVertex);
-
-            return amorphousVertex;
-        },
-
-        buildPolyVertex: function (options, left, top, radius) {
-
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-
-            properties.left = left;
-            properties.top = top;
-            properties.radius = radius;
-
-            var polyVertex = new fabric.PolyVertex(properties);
-
-            return polyVertex;
-        },
-
-        buildRectangle: function (options, top, left, width, height) {
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-            properties.top = top;
-            properties.left = left;
-            properties.width = width;
-            properties.height = height;
-            properties.stroke = properties.vertexStroke;
-            properties.baseStroke = properties.vertexStroke;
-            var rectangle = new fabric.Rect(properties);
-
-            return rectangle;
-        },
-
-        buildRectangleWorkspace: function (options, top, left, width, height) {
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-            properties.top = top;
-            properties.left = left;
-            properties.width = width;
-            properties.height = height;
-            properties.stroke = properties.vertexStroke;
-            properties.baseStroke = properties.vertexStroke;
-            if (self.toolProperties.label !== undefined) {
-                properties.label = self.toolProperties.label;
-            }
-
-            var rectangle = new fabric.RectangleWorkspace(properties);
-
-            return rectangle;
-        },
-
-        buildLine: function (options, points) {
-
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-
-            if (properties.strokeWidth > 20)
-                properties.strokeWidth = 20;
-
-            var line = new fabric.Line(points, properties);
-            return line;
-        },
-
-        buildTriangle: function (options, angle, width, height, line1) {
-
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-
-            properties.angle = angle;
-            properties.width = width;
-            properties.height = height;
-            properties.stroke = properties.vertexStroke;
-            properties.baseStroke = properties.vertexStroke;
-
-            var triangle = new fabric.Triangle(properties);
-
-            // associate any connected lines to the circle
-            if (line1) {
-                triangle.line1 = line1;
-                triangle.line1Id = line1.id;
-            }
-
-            return triangle;
-        },
-
-        buildPolygon: function (options, left, top, points) {
-
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-
-            properties.left = left;
-            properties.top = top;
-            properties.stroke = properties.vertexStroke;
-            properties.baseStroke = properties.vertexStroke;
-
-            var polygon = new fabric.Polygon(points, properties);
-
-            return polygon;
-        },
-
-        buildStickyNote: function (options, top, left, width, height) {
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-            properties.fill = '#ffff00';
-            properties.backgroundColor = '#ffff00';
-            properties.baseFill = '#ffff00';
-            properties.top = top;
-            properties.left = left;
-            properties.width = width;
-            properties.height = height;
-            properties.stroke = '#000000';
-            properties.baseStroke = '#000000';
-            properties.strokeWidth = 0;
-            properties.text = 'Enter your note';
-            properties.cornerStyle = 'circle';
-            properties.fontSize = '18';
-            properties.fontFamily = 'Helvetica';
-
-            var sticky = new fabric.StickyNote(properties);
-            return sticky;
-        },
-
-        buildPathGroup: function (options, objects, points) {
-
-            var properties = $.extend({}, self.objects.getDefaults(), options);
-            properties.left = points.x;
-            properties.top = points.y;
-
-            if (properties.id === '') {
-                properties.id = self.utils.generateGuid();
-            }
-
-            var pathGroup = new fabric.Group(objects,
-                properties);
-            return pathGroup;
-
-        },
-
-        buildPath: function (pathObj, options) {
-            var bundleOptions = $.extend({}, self.objects.getDefaults(), options);
-
-            if (bundleOptions.id === '') {
-                bundleOptions.id = self.utils.generateGuid();
-            }
-            pathObj.id = bundleOptions.id;
-            pathObj.groupId = bundleOptions.groupId;
-            pathObj.groupType = bundleOptions.groupType;
-            pathObj.layer = bundleOptions.layer;
-            pathObj.industry = bundleOptions.industry;
-            pathObj.userName = bundleOptions.userName;
-            pathObj.userId = bundleOptions.userId;
-            pathObj.jobId = bundleOptions.jobId;
-            pathObj.jobName = bundleOptions.jobName;
-            var color = self.utils.convertHexToRGBA(bundleOptions.stroke, 40);
-            var width = bundleOptions.strokeWidth < 10 ? 10 : bundleOptions.strokeWidth;
-            pathObj.stroke = color;
-            pathObj.baseStroke = color;
-            pathObj.strokeWidth = width;
-            pathObj.linePattern = { strokeDashArray: null };
-            return pathObj;
-        },
-
-        attachDecoration: function (object, decoration, persist) {
-            object.decorations = object.decorations || [];
-            object.persistDecorations = persist;
-
-            if (!object.decorations.includes(decoration.specialType)) {
-                decoration.isVisible = false;
-                decoration.persist = persist;
-                object.decorations.push(decoration);
-            }
-
-            object.updateDecorations = object.updateDecorations || function (updateText) {
-
-                object.decorations.forEach(function (decoration) {
-                    var point = self.decorations.getDecorationBindingPoint(object, decoration);
-                    var text = updateText ? self.decorations.updateDecorationText(object, decoration) : decoration.text;
-
-                    decoration.set({ left: point.x, top: point.y, text: text });
-                });
-            }
-
-            object.showDecorations = object.showDecorations || function (show, flatten) {
-                object.decorations.forEach(function (decoration) {
-                    if (!object.visible) {
-                        //if object is not visible we really shouldnt be showing the decoration
-                        self.canvas.remove(decoration);
-                        decoration.isVisible = decoration.visible = false;
-                    }
-                    else if (show && decoration.isVisible) {
-                        //do nothing 
-                    }
-                    else if (show && (object.counted || (object.adder && object.adder > 0) || (object.elevation && object.elevation > 0) || decoration.persist)) {
-                        var visible = true;
-
-                        if (decoration.specialType === 'adderDecoration' || decoration.specialType === 'elevationDecoration') {
-                            visible = self.showAdderAndElevation || (object.visibleDecorations === true); // object.visibleDecorations can be undefined and (false || undefined = undefined)
-                        }
-
-                        if (decoration.specialType === 'crossPoint') { // display always the crossPoint
-                            visible = true;
-                        }
-
-                        decoration.visible = decoration.isVisible = visible;
-                        decoration.hidden = !visible;
-                        self.canvas.add(decoration);
-
-                        if (flatten && decoration.specialType === 'crossPoint') {
-                            decoration.sendToBack();
-                        }
-                    } else if (!show) {
-                        if (decoration.specialType === 'crossPoint') { // display always the crossPoint
-                            return;
-                        }
-
-                        if (decoration.persist) {
-                            if (self.showAdderAndElevation) {
-                                if (!decoration.isVisible) {
-                                    decoration.visible = decoration.isVisible = true;
-                                    self.canvas.add(decoration);
-
-                                    if (flatten && decoration.specialType === 'crossPoint')
-                                        decoration.sendToBack();
-                                }
-                            } else {
-                                decoration.isVisible = decoration.visible = false;
-                                self.canvas.remove(decoration);
-                            }
-
-                        } else {
-                            decoration.isVisible = decoration.visible = false;
-                            self.canvas.remove(decoration);
-                        }
-                    }
-                });
-
-                object.visibleDecorations = false; // reset the value for visibleDecorations
-            }
-
-            object.removeDecorations = object.removeDecorations || function () {
-                object.decorations.forEach(function (decoration) {
-                    self.canvas.remove(decoration);
-                });
-                object.decorations.length = 0;
-            }
-        }
-    };
-
-    return self;
-}(MEPCanvas || {}));
-
-
-var MEPCanvas = (function (self) {
-    // common utility functions
-    // TODO add descriptions to each in jsDoc format
-
-    self.utils = {
+var MEPCanvas = (function (self) { 
+    // data persistence functions
+    // packages annotation data and passes it out of MEP.Canvas via call backs to angular for contacting the api.
+    // TODO: delete needs revisting, it's fugly
+    
+    self.data = {
 
         /**
         * Serializes fabricjs object into a format for saving in the database.
@@ -31658,7 +31453,6 @@ var MEPCanvas = (function (self) {
         */
         serializeObject: function (objectToSerialize) {
 
-            //  var rawShape = JSON.stringify(objectToSerialize);
 
             if (objectToSerialize.id === undefined) {
                 objectToSerialize.id = self.utils.generateGuid();
@@ -31702,6 +31496,7 @@ var MEPCanvas = (function (self) {
                 multiDrawingLink: objectToSerialize.multiDrawingLink,
                 linkedView: objectToSerialize.linkedView,
                 searchId: objectToSerialize.searchId
+               // connectionIds: objectToSerialize.connectionIds
             };
         },
 
@@ -31715,10 +31510,17 @@ var MEPCanvas = (function (self) {
         saveObject: function (objectToSave, isNew, unCount, notify) {
             var objectsToSave = [];
             objectsToSave.push(objectToSave);
-            self.utils.saveObjects(objectsToSave, isNew, unCount, notify);
+            self.data.saveObjects(objectsToSave, isNew, unCount, notify);
 
         },
 
+        /**
+        * Saves objects to the database
+        * @param {objectToSave} the object to serialize.
+        * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
+        * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
+        * returns new object with rawShape in json format
+        */      
         saveObjects: function (objectsToSave, isNew, unCount, notify, context) {
             var objects = [];
             var groupCount = self.utils.getObjectGroupCounts(objectsToSave);
@@ -31757,7 +31559,7 @@ var MEPCanvas = (function (self) {
                         }
                     }
 
-                    var object = self.utils.serializeObject(objectsToSave[obj]);
+                    var object = self.data.serializeObject(objectsToSave[obj]);
 
                     objects.push(object);
 
@@ -31768,158 +31570,30 @@ var MEPCanvas = (function (self) {
             // prevent null saves
             if (objects.length > 0)
                 self.callback({ name: "saveAnnotationsCallBack", type: "data", action: "save", data: { objects: objects, isNew: isNew, notify: notify, context: context, groupCount: groupCount } });
-            // self.saveAnnotationsCallBack(objects, isNew, notify, context);
+
 
         },
 
+        /**
+        * Save objects of a specific group to the database
+        * @param {objectToSave} the object to determine the group to be saved.
+        * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
+        * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
+        * returns new object with rawShape in json format
+        */
         saveGroupByObject: function (objectToSave, isNew, unCount, notify, context) {
-            var objectsToSave = [];
-            //  objectsToSave.push(objectToSave);
-            var objects = self.canvas.getObjects();
-            //find related group objects and save them
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    if (objects[obj].groupId === objectToSave.groupId) {
-                        objectsToSave.push(objects[obj]);
-                    }
-                }
-            }
-            self.utils.saveObjects(objectsToSave, isNew, unCount, notify, context);
+            var objectsToSave = self.selectors.getObjectGroup(objectToSave.groupId);
+            self.data.saveObjects(objectsToSave, isNew, unCount, notify, context);
             objectsToSave.length = 0;
         },
 
-        lockObjectsMovement: function (objects) {
-            self.utils.toggleObjectsMovement(objects, true);
-        },
-
-        unlockObjectsMovement: function (objects) {
-            self.utils.toggleObjectsMovement(objects, false);
-        },
-
-        toggleObjectsMovement: function (objects, lock) {
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    //  if (objects[obj].type !== 'line') {
-                    objects[obj].lockMovementX = lock;
-                    objects[obj].lockMovementY = lock;
-                    //   }
-                }
-            }
-        },
-
-        setObjectsSelectionBehavior: function (objects) {
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    self.utils.setObjectSelectionBehavior(objects[obj]);
-                }
-            }
-        },
-
-        setObjectSelectionBehavior: function (object) {
-            object.perPixelTargetFind = true;
-            object.hasControls = object.hasBorders = true;
-
-            if (object.locked)
-                object.selectable = false;
-            else
-                object.selectable = true;
-
-            if (object.specialType === 'crossPoint' || object.specialType)
-                object.selectable = false;
-
-            var selectStyle = self.SELECT_STYLE.unlinked;
-
-            if (object.takeoffId) {
-                selectStyle = self.SELECT_STYLE.linked;
-            }
-            if (object.apprentice) {
-                selectStyle = self.SELECT_STYLE.apprentice;
-            }
-
-            object.set({
-                borderColor: selectStyle.border,
-                cornerColor: selectStyle.corner,
-                cornerSize: selectStyle.cornerSize,
-                borderScaleFactor: selectStyle.borderScaleFactor,
-                transparentCorners: false,
-                padding: selectStyle.padding,
-                borderDashArray: selectStyle.borderDashArray
-            });
-
-            switch (object.type) {
-                case 'circle':
-                case 'amorphousVertex':
-                case 'rect':
-                    if (object.groupType !== 'connectedLine' && object.groupType !== 'dimensionLine' && object.groupType !== 'pointGroup' && object.groupType !== 'searchResults') {
-                        object.hasControls = object.hasBorders = true;
-                        object.lockScalingX = false;
-                        object.lockScalingY = false;
-                    } else {
-                        object.hasControls = false;
-                        object.lockRotation = true;
-                        object.lockScalingX = true;
-                        object.lockScalingY = true;
-                        object.hasRotatingPoint = false;
-                    }
-                    break;
-                case 'group':
-                    object.hasControls = object.hasBorders = true;
-                    object.perPixelTargetFind = false;
-                    object.lockScalingX = false;
-                    object.lockScalingY = false;
-                    break;
-                case 'triangle':
-                case 'polyVertex':
-                    object.hasControls = false;
-                    object.lockRotation = true;
-                    object.lockScalingX = true;
-                    object.lockScalingY = true;
-                    object.hasRotatingPoint = false;
-                    break;
-                case 'line':
-                    object.lockRotation = true;
-                    object.lockScalingX = true;
-                    object.lockScalingY = true;
-                    object.hasRotatingPoint = false;
-                    object.lockMovementY = object.lockMovementX = true;
-                    object.hasControls = object.hasBorders = false;
-                    object.perPixelTargetFind = true; //this could be problematic
-                    break;
-                case 'rectangleWorkspace':
-                case 'stickyNote':
-                    object.hasControls = object.hasBorders = true;
-                    break;
-                case 'polygon':
-                    object.hasControls = object.hasBorders = true;
-                    object.hasRotatingPoint = true;
-                    object.lockScalingX = true;
-                    object.lockScalingY = true;
-                    object.lockRotation = false;
-                    break;
-                default:
-                    object.hasControls = object.hasBorders = false;
-                    break;
-            }
-            if (object.reviewCircle) {
-                object.lockMovementY = object.lockMovementX = true;
-                object.selectable = false;
-            }
-
-            if (object.type === 'polygon') {
-                object.objectCaching = false;
-            }
-
-            if (object.type === 'circle' && object.groupType === 'arrow') {
-                object.lockRotation = true;
-                object.lockScalingX = true;
-                object.lockScalingY = true;
-                object.hasRotatingPoint = false;
-                object.hasControls = false;
-            }
-        },
-
-        deleteObjects: function (reviewGroupId) {
-            var objectsToDelete = self.utils.getObjectGroup(reviewGroupId);
+        
+        /**
+        * Delete a group of objects by groupId.
+        * @param {groupId} group id.
+        */
+        deleteObjects: function (groupId) {
+            var objectsToDelete = self.selectors.getObjectGroup(groupId);
             for (var obj in objectsToDelete) {
                 if (objectsToDelete.hasOwnProperty(obj)) {
                     if (objectsToDelete[obj].crossPoints !== undefined) {
@@ -31939,6 +31613,11 @@ var MEPCanvas = (function (self) {
             }
         },
 
+        /**
+        * Deletes an object and optional object group.
+        * @param {object} object to delete.
+        * @param {removeGroup} bool to indicate removing entire object group.
+        */
         deleteObject: function (object, removeGroup) {
 
             //helper functions for deleteObject 
@@ -32087,17 +31766,8 @@ var MEPCanvas = (function (self) {
 
             if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
                 self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'User Account does not have permissions to delete another users takeoff.'} });
-                //self.notifyActionPreventedCallBack('User Account does not have permissions to delete another users takeoff');
                 return false;
             }
-
-            // if (removeGroup) {
-            //     if (object.takeoffId) {
-            //         self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'Takeoff is linked to estimating and cannot be deleted. Please unlink it first.'} });
-            //        // self.notifyActionPreventedCallBack('Takeoff is linked to estimating and cannot be deleted. Please unlink it first.');
-            //         return false;
-            //     }
-            // }
 
             clearCanvasTextObjects();
 
@@ -32112,7 +31782,7 @@ var MEPCanvas = (function (self) {
             }
 
             if (object.linkedView) {
-                var linkedAnnotation = self.utils.getAnnotationById(object.linkedView.targetAnnotationId);
+                var linkedAnnotation = self.selectors.getAnnotationById(object.linkedView.targetAnnotationId);
 
                 if (linkedAnnotation && linkedAnnotation.id) { //If linked annotation is on this drawing, delete it normally. if not, delete manually via API
                     objectsToDelete.push(linkedAnnotation);
@@ -32124,7 +31794,7 @@ var MEPCanvas = (function (self) {
             }
 
             if (removeGroup === true) {
-                objectsToDelete = self.utils.getObjectGroup(object.groupId);
+                objectsToDelete = self.selectors.getObjectGroup(object.groupId);
                 for (var obj in objectsToDelete) {
                     if (objectsToDelete.hasOwnProperty(obj)) {
                         destroyObject(objectsToDelete[obj]);
@@ -32140,7 +31810,7 @@ var MEPCanvas = (function (self) {
                 }
 
                 //if we're down to 2 points in a connected line, they can't delete any more points.
-                var connectedObjects = self.utils.getObjectGroup(object.groupId);
+                var connectedObjects = self.selectors.getObjectGroup(object.groupId);
 
                 if (!connectedObjects || connectedObjects[0] === undefined) {
                     self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'An error occured while deleting a point. Please try again shortly.'} });
@@ -32182,25 +31852,20 @@ var MEPCanvas = (function (self) {
 
             self.canvas.requestRenderAll();
             self.callback({ name: "startLoadScreenCallBack", type: "notify", data: {} });
-           // self.loadScreen();
+
 
             if (objectsToSave.length > 0) {
                 self.utils.selectObjectsByGroup(object.groupId);
-                var updatedGroup = self.utils.getObjectGroup(object.groupId);
-                //self.objectsSelectedCallBack(updatedGroup);
+                var updatedGroup = self.selectors.getObjectGroup(object.groupId);
                 self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: updatedGroup, isExternal: false } });
-                self.utils.saveObjects(updatedGroup, false, false, false);
+                self.data.saveObjects(updatedGroup, false, false, false);
                 setTimeout(function () {
-                   // self.deleteAnnotationCallBack(objectsToDelete, isCanvasEmpty(), false);
                    self.callback({ name: "deleteAnnotationCallBack", type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: false } });
                     self.callback({ name: "completeLoadScreenCallBack", type: "notify", data: {} });
-                    // self.completeLoad();
                 }, 1000);
             } else {
                 self.callback({ name: "deleteAnnotationCallBack", type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: true } });
-             //   self.deleteAnnotationCallBack(objectsToDelete, isCanvasEmpty(), true);
                 self.callback({ name: "completeLoadScreenCallBack", type: "notify", data: {} });
-                //  self.completeLoad();
             }
 
             return true;
@@ -32231,17 +31896,707 @@ var MEPCanvas = (function (self) {
 
         },
 
-        activeObject: function () {
+        
+    };
+
+    return self;
+}(MEPCanvas || {}));
+
+var MEPCanvas = (function(self) {
+  // object decorations builder
+  // build object with self.decorations.drawOBJECT
+  // pass options to specify special formatting or other considerations
+  // placement will be functional first
+  // todo implement placement option
+  // special type is determined by builder method called, might want to consolidate but figure we can use the drawOBJECT functions to specify different objects in the future
+
+  self.decorations = {
+    getDefaultOptions: function() {
+      var options = {
+        fontSize: 16,
+        fontStyle: "bold",
+        padding: 6,
+        backgroundColor: "#ffffff",
+        selectable: false,
+        specialType: "",
+        position: "top",
+        offset: 10
+      };
+      return options;
+    },
+
+    drawText: function(text, options) {
+      var properties = $.extend({}, self.decorations.getDefaultOptions(), options);
+
+      properties.specialType = "textDecoration";
+
+      var textDecoration = new fabric.Text(text, properties);
+      return textDecoration;
+    },
+
+    drawLengthText: function(text, options) {
+      var properties = $.extend({}, self.decorations.getDefaultOptions(), options);
+
+      properties.specialType = "lengthDecoration";
+
+      var textDecoration = new fabric.Text(text, properties);
+      return textDecoration;
+    },
+
+    drawElevationText: function(value, uom, options) {
+      var properties = $.extend({}, self.decorations.getDefaultOptions(), options);
+      properties.specialType = "elevationDecoration";
+      properties.position = "top-right";
+      var sign = value > 0 ? "+" : "";
+      var textDecoration = new fabric.Text(sign + value + uom, properties);
+      return textDecoration;
+    },
+
+    drawAdderText: function(text, options) {
+      var properties = $.extend({}, self.decorations.getDefaultOptions(), options);
+
+      properties.specialType = "adderDecoration";
+      properties.position = "top-right";
+
+      var textDecoration = new fabric.Text(text, properties);
+      return textDecoration;
+    },
+
+    drawLink: function(text, options) {
+      var properties = $.extend({}, self.decorations.getDefaultOptions(), options);
+
+      properties.specialType = "linkDecoration";
+
+      properties.fontFamily = "WebDings";
+      properties.fontSize = 20;
+      properties.fill = "#FFBE00";
+
+      var linkDecoration = new fabric.Text(text, properties);
+      return linkDecoration;
+    },
+
+    drawCrossPoint: function(x, y, radius, style) {
+      // given a point x1, y1
+      // draw 2 lines that intersect the point and is bigger than the radius
+      var x1, y1, x2, y2, x3, y3, x4, y4;
+      var crossPoint = {};
+      x1 = x - radius * 1.5;
+      y1 = y + radius * 1.5;
+      x2 = x + radius * 1.5;
+      y2 = y - radius * 1.5;
+      x3 = x + radius * 1.5;
+      y3 = y + radius * 1.5;
+      x4 = x - radius * 1.5;
+      y4 = y - radius * 1.5;
+      crossPoint.line1 = new fabric.Line([x1, y1, x2, y2], {
+        fill: "rgba(15, 15, 15, 0.77)",
+        stroke: "rgba(15, 15, 15, 0.77)",
+        strokeDashArray: style,
+        strokeWidth: 2,
+        originX: "center",
+        originY: "center",
+        selectable: false,
+        locked: true,
+        isBehind: true,
+        specialType: "crossPoint",
+        position: "center"
+      });
+
+      crossPoint.line2 = new fabric.Line([x3, y3, x4, y4], {
+        fill: "rgba(15, 15, 15, 0.77)",
+        stroke: "rgba(15, 15, 15, 0.77)",
+        strokeDashArray: style,
+        strokeWidth: 2,
+        originX: "center",
+        originY: "center",
+        selectable: false,
+        locked: true,
+        isBehind: true,
+        specialType: "crossPoint",
+        position: "center"
+      });
+
+      return crossPoint;
+    },
+
+    attach: function(object, decoration, persist) {
+      object.decorations = object.decorations || [];
+      object.persistDecorations = persist;
+
+      if (!object.decorations.includes(decoration.specialType)) {
+        decoration.isVisible = false;
+        decoration.persist = persist;
+        object.decorations.push(decoration);
+      }
+
+      object.updateDecorations =
+        object.updateDecorations ||
+        function(updateText) {
+          object.decorations.forEach(function(decoration) {
+            var point = self.decorations.getDecorationBindingPoint(object, decoration);
+            var text = updateText ? self.decorations.updateDecorationText(object, decoration) : decoration.text;
+
+            decoration.set({ left: point.x, top: point.y, text: text });
+          });
+        };
+
+      object.showDecorations =
+        object.showDecorations ||
+        function(show, flatten) {
+          object.decorations.forEach(function(decoration) {
+            if (!object.visible) {
+              //if object is not visible we really shouldnt be showing the decoration
+              self.canvas.remove(decoration);
+              decoration.isVisible = decoration.visible = false;
+            } else if (show && decoration.isVisible) {
+              //do nothing
+            } else if (show && (object.counted || (object.adder && object.adder > 0) || (object.elevation && object.elevation > 0) || decoration.persist)) {
+              var visible = true;
+
+              if (decoration.specialType === "adderDecoration" || decoration.specialType === "elevationDecoration") {
+                visible = self.showAdderAndElevation || object.visibleDecorations === true; // object.visibleDecorations can be undefined and (false || undefined = undefined)
+              }
+
+              if (decoration.specialType === "crossPoint") {
+                // display always the crossPoint
+                visible = true;
+              }
+
+              decoration.visible = decoration.isVisible = visible;
+              decoration.hidden = !visible;
+              self.canvas.add(decoration);
+
+              if (flatten && decoration.specialType === "crossPoint") {
+                decoration.sendToBack();
+              }
+            } else if (!show) {
+              if (decoration.specialType === "crossPoint") {
+                // display always the crossPoint
+                return;
+              }
+
+              if (decoration.persist) {
+                if (self.showAdderAndElevation) {
+                  if (!decoration.isVisible) {
+                    decoration.visible = decoration.isVisible = true;
+                    self.canvas.add(decoration);
+
+                    if (flatten && decoration.specialType === "crossPoint") decoration.sendToBack();
+                  }
+                } else {
+                  decoration.isVisible = decoration.visible = false;
+                  self.canvas.remove(decoration);
+                }
+              } else {
+                decoration.isVisible = decoration.visible = false;
+                self.canvas.remove(decoration);
+              }
+            }
+          });
+
+          object.visibleDecorations = false; // reset the value for visibleDecorations
+        };
+
+      object.removeDecorations =
+        object.removeDecorations ||
+        function() {
+          object.decorations.forEach(function(decoration) {
+            self.canvas.remove(decoration);
+          });
+          object.decorations.length = 0;
+        };
+    },
+
+    //update object decoration according to type,
+    updateDecorationText: function(object, decoration) {
+      var text;
+      switch (decoration.specialType) {
+        case "lengthDecoration":
+          text = object.length + self.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object length
+          break;
+        case "elevationDecoration":
+          text = object.elevation + self.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
+          break;
+        case "adderDecoration":
+          text = object.adder + self.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
+          break;
+        case "textDecoration":
+        case "linkDecoration":
+          text = decoration.text; //doesn't change
+          break;
+        default:
+          text = decoration.text; //doesn't change
+      }
+      return text;
+    },
+
+    //gets the location to bind the decoration based on object type and decoration.position
+    //TODO: handle decoration.offset; distance from object in pixels
+    getDecorationBindingPoint: function(object, decoration) {
+      var point;
+      switch (object.type) {
+        case "line":
+          point = self.calculate.lineCenterPoint(object.x1, object.y1, object.x2, object.y2);
+          break;
+        case "circle":
+          point = self.calculate.circleOffsetPoint(object.left, object.top, object.radius, decoration.offset, decoration.position);
+          break;
+        default:
+          //default circle binding location
+          point = self.calculate.circleOffsetPoint(object.left, object.top, object.radius);
+      }
+
+      return point;
+    }
+  };
+
+  return self;
+})(MEPCanvas || {});
+
+var MEPCanvas = (function(self) {
+  // builds an object and returns it for use on the canvas
+  // takes objects physical parameters (radius, points, width, height, etc...) and optional set of parameters
+  // has defaults if parameters are not supplied.
+
+  self.objects = {
+    getDefaults: function() {
+      var defaults = {
+        id: "",
+        userId: self.activeUser.id,
+        userName: self.activeUser.name,
+        groupId: "",
+        groupType: "",
+        takeoffId: self.tool.takeoffId,
+        takeoffItem: self.tool.takeoffItem,
+        ordinal: 0,
+        drawingId: self.drawingId,
+        jobId: self.jobId,
+        jobName: self.jobName,
+        left: 0,
+        top: 0,
+        fill: self.toolProperties.fill,
+        baseFill: self.toolProperties.fill,
+        stroke: self.toolProperties.stroke,
+        baseStroke: self.toolProperties.stroke,
+        vertexStroke: self.toolProperties.vertexStroke,
+        baseVertexStroke: self.toolProperties.vertexStroke,
+        strokeWidth: self.toolProperties.strokeWidth,
+        radius: self.toolProperties.radius ? self.toolProperties.radius : 8,
+        opacity: 1,
+        selectable: true,
+        locked: false,
+        apprentice: false,
+        counted: true,
+        elevation: self.toolProperties.elevation,
+        length: 0,
+        rawLength: 0,
+        isIsometric: self.isIsoMode,
+        isoLength: 0,
+        detailScale: self.toolProperties.detailScale,
+        linePattern: self.toolProperties.linePattern,
+        strokeDashArray: self.toolProperties.linePattern.strokeDashArray,
+        baseStrokeDashArray: self.toolProperties.linePattern.strokeDashArray,
+        hidden: false,
+        industry: self.activeIndustry,
+        layer: self.activeLayer,
+        layerId: self.activeLayerId,
+        styleId: self.toolProperties.id,
+        version: self.annotationVersion,
+        supportHover: false
+      };
+      return defaults;
+    },
+
+    buildCircle: function(options, left, top, line1, line2, connectionIds) {
+      // use jquery.extend to merge options object with defaults object and create our object properties
+      // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
+      // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+
+      if (properties.strokeWidth > 4) properties.strokeWidth = 4;
+
+      properties.left = left;
+      properties.top = top;
+      properties.stroke = properties.vertexStroke;
+      properties.baseVertexStroke = properties.vertexStroke;
+
+      var circle = new fabric.Circle(properties);
+
+      // associate any connected lines to the circle
+      if (line1 || line2) {
+        circle.line1 = line1;
+        circle.line1Id = line1 !== null ? line1.id : -1;
+        circle.line2 = line2;
+        circle.line2Id = line2 !== null ? line2.id : -1;
+      }
+
+      self.utils.setObjectSelectionBehavior(circle);
+
+      // circle.connections = connections ? connections : [];
+      circle.connectionIds = connectionIds ? connectionIds: null;
+
+      // circle.updateConnections =
+      //   circle.updateConnections ||
+      //   function(grouped) {
+      //     for (var idx in circle.connections) {
+      //       var left = circle.left;
+      //       var top = circle.top;
+
+      //       if (circle.connections[idx].attach === "end") circle.connections[idx].line.set({ x2: left, y2: top });
+      //       else circle.connections[idx].line.set({ x1: left, y1: top });
+
+      //       circle.connections[idx].line.updateLength();
+
+      //       if (circle.connections[idx].line.decorations) {
+      //         circle.connections[idx].line.updateDecorations();
+      //         circle.connections[idx].line.showDecorations(true);
+      //       }
+      //     }
+      //   };
+
+      return circle;
+    },
+    buildCircleForReview: function(options, left, top, radius) {
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+
+      if (properties.strokeWidth > 4) properties.strokeWidth = 4;
+
+      properties.left = left;
+      properties.top = top;
+      properties.radius = radius / 2;
+      properties.stroke = properties.vertexStroke;
+      properties.baseVertexStroke = properties.vertexStroke;
+
+      var circle = new fabric.Circle(properties);
+
+      self.utils.setObjectSelectionBehavior(circle);
+
+      return circle;
+    },
+
+    buildAmorphousVertex: function(options, left, top, radius, line1, line2) {
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+
+      if (properties.strokeWidth > 4) properties.strokeWidth = 4;
+
+      properties.left = left;
+
+      properties.top = top;
+      properties.width = 25;
+      properties.height = 25;
+      properties.stroke = properties.vertexStroke;
+      properties.strokeDashArray = null;
+      properties.baseVertexStroke = properties.vertexStroke;
+      var amorphousVertex = new fabric.AmorphousVertex(properties);
+
+      if (line1 || line2) {
+        amorphousVertex.line1 = line1;
+        amorphousVertex.line1Id = line1 !== null ? line1.id : -1;
+        amorphousVertex.line2 = line2;
+        amorphousVertex.line2Id = line2 !== null ? line2.id : -1;
+      }
+
+      self.utils.setObjectSelectionBehavior(amorphousVertex);
+
+      return amorphousVertex;
+    },
+
+    buildPolyVertex: function(options, left, top, radius) {
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+
+      properties.left = left;
+      properties.top = top;
+      properties.radius = radius;
+
+      var polyVertex = new fabric.PolyVertex(properties);
+
+      return polyVertex;
+    },
+
+    buildRectangle: function(options, top, left, width, height) {
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+      properties.top = top;
+      properties.left = left;
+      properties.width = width;
+      properties.height = height;
+      properties.stroke = properties.vertexStroke;
+      properties.baseStroke = properties.vertexStroke;
+      var rectangle = new fabric.Rect(properties);
+
+      return rectangle;
+    },
+
+    buildRectangleWorkspace: function(options, top, left, width, height) {
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+      properties.top = top;
+      properties.left = left;
+      properties.width = width;
+      properties.height = height;
+      properties.stroke = properties.vertexStroke;
+      properties.baseStroke = properties.vertexStroke;
+      if (self.toolProperties.label !== undefined) {
+        properties.label = self.toolProperties.label;
+      }
+
+      var rectangle = new fabric.RectangleWorkspace(properties);
+
+      return rectangle;
+    },
+
+    buildLine: function(options, points) {
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+
+      if (properties.strokeWidth > 20) properties.strokeWidth = 20;
+
+      var line = new fabric.Line(points, properties);
+
+      return line;
+    },
+
+    buildTriangle: function(options, angle, width, height, line1) {
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+
+      properties.angle = angle;
+      properties.width = width;
+      properties.height = height;
+      properties.stroke = properties.vertexStroke;
+      properties.baseStroke = properties.vertexStroke;
+
+      var triangle = new fabric.Triangle(properties);
+
+      // associate any connected lines to the circle
+      if (line1) {
+        triangle.line1 = line1;
+        triangle.line1Id = line1.id;
+      }
+
+      return triangle;
+    },
+
+    buildPolygon: function(options, left, top, points) {
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+
+      properties.left = left;
+      properties.top = top;
+      properties.stroke = properties.vertexStroke;
+      properties.baseStroke = properties.vertexStroke;
+
+      var polygon = new fabric.Polygon(points, properties);
+
+      return polygon;
+    },
+
+    buildStickyNote: function(options, top, left, width, height) {
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+      properties.fill = "#ffff00";
+      properties.backgroundColor = "#ffff00";
+      properties.baseFill = "#ffff00";
+      properties.top = top;
+      properties.left = left;
+      properties.width = width;
+      properties.height = height;
+      properties.stroke = "#000000";
+      properties.baseStroke = "#000000";
+      properties.strokeWidth = 0;
+      properties.text = "Enter your note";
+      properties.cornerStyle = "circle";
+      properties.fontSize = "18";
+      properties.fontFamily = "Helvetica";
+
+      var sticky = new fabric.StickyNote(properties);
+      return sticky;
+    },
+
+    buildPathGroup: function(options, objects, points) {
+      var properties = $.extend({}, self.objects.getDefaults(), options);
+      properties.left = points.x;
+      properties.top = points.y;
+
+      if (properties.id === "") {
+        properties.id = self.utils.generateGuid();
+      }
+
+      var pathGroup = new fabric.Group(objects, properties);
+      return pathGroup;
+    },
+
+    buildPath: function(pathObj, options) {
+      var bundleOptions = $.extend({}, self.objects.getDefaults(), options);
+
+      if (bundleOptions.id === "") {
+        bundleOptions.id = self.utils.generateGuid();
+      }
+      pathObj.id = bundleOptions.id;
+      pathObj.groupId = bundleOptions.groupId;
+      pathObj.groupType = bundleOptions.groupType;
+      pathObj.layer = bundleOptions.layer;
+      pathObj.industry = bundleOptions.industry;
+      pathObj.userName = bundleOptions.userName;
+      pathObj.userId = bundleOptions.userId;
+      pathObj.jobId = bundleOptions.jobId;
+      pathObj.jobName = bundleOptions.jobName;
+      var color = self.utils.convertHexToRGBA(bundleOptions.stroke, 40);
+      var width = bundleOptions.strokeWidth < 10 ? 10 : bundleOptions.strokeWidth;
+      pathObj.stroke = color;
+      pathObj.baseStroke = color;
+      pathObj.strokeWidth = width;
+      pathObj.linePattern = { strokeDashArray: null };
+      return pathObj;
+    },
+
+    // attachDecoration: function(object, decoration, persist) {
+    //   object.decorations = object.decorations || [];
+    //   object.persistDecorations = persist;
+
+    //   if (!object.decorations.includes(decoration.specialType)) {
+    //     decoration.isVisible = false;
+    //     decoration.persist = persist;
+    //     object.decorations.push(decoration);
+    //   }
+
+    //   object.updateDecorations =
+    //     object.updateDecorations ||
+    //     function(updateText) {
+    //       object.decorations.forEach(function(decoration) {
+    //         var point = self.decorations.getDecorationBindingPoint(object, decoration);
+    //         var text = updateText ? self.decorations.updateDecorationText(object, decoration) : decoration.text;
+
+    //         decoration.set({ left: point.x, top: point.y, text: text });
+    //       });
+    //     };
+
+    //   object.showDecorations =
+    //     object.showDecorations ||
+    //     function(show, flatten) {
+    //       object.decorations.forEach(function(decoration) {
+    //         if (!object.visible) {
+    //           //if object is not visible we really shouldnt be showing the decoration
+    //           self.canvas.remove(decoration);
+    //           decoration.isVisible = decoration.visible = false;
+    //         } else if (show && decoration.isVisible) {
+    //           //do nothing
+    //         } else if (show && (object.counted || (object.adder && object.adder > 0) || (object.elevation && object.elevation > 0) || decoration.persist)) {
+    //           var visible = true;
+
+    //           if (decoration.specialType === "adderDecoration" || decoration.specialType === "elevationDecoration") {
+    //             visible = self.showAdderAndElevation || object.visibleDecorations === true; // object.visibleDecorations can be undefined and (false || undefined = undefined)
+    //           }
+
+    //           if (decoration.specialType === "crossPoint") {
+    //             // display always the crossPoint
+    //             visible = true;
+    //           }
+
+    //           decoration.visible = decoration.isVisible = visible;
+    //           decoration.hidden = !visible;
+    //           self.canvas.add(decoration);
+
+    //           if (flatten && decoration.specialType === "crossPoint") {
+    //             decoration.sendToBack();
+    //           }
+    //         } else if (!show) {
+    //           if (decoration.specialType === "crossPoint") {
+    //             // display always the crossPoint
+    //             return;
+    //           }
+
+    //           if (decoration.persist) {
+    //             if (self.showAdderAndElevation) {
+    //               if (!decoration.isVisible) {
+    //                 decoration.visible = decoration.isVisible = true;
+    //                 self.canvas.add(decoration);
+
+    //                 if (flatten && decoration.specialType === "crossPoint") decoration.sendToBack();
+    //               }
+    //             } else {
+    //               decoration.isVisible = decoration.visible = false;
+    //               self.canvas.remove(decoration);
+    //             }
+    //           } else {
+    //             decoration.isVisible = decoration.visible = false;
+    //             self.canvas.remove(decoration);
+    //           }
+    //         }
+    //       });
+
+    //       object.visibleDecorations = false; // reset the value for visibleDecorations
+    //     };
+
+    //   object.removeDecorations =
+    //     object.removeDecorations ||
+    //     function() {
+    //       object.decorations.forEach(function(decoration) {
+    //         self.canvas.remove(decoration);
+    //       });
+    //       object.decorations.length = 0;
+    //     };
+    // }
+  };
+
+  return self;
+})(MEPCanvas || {});
+
+var MEPCanvas = (function (self) { 
+    // annotation object selectors
+    // utilities for locating different objects or groups of objects within the canvas objects collection
+    self.selectors = {
+
+    
+        /**
+        * returns the active object
+        */
+        getActiveObject: function () {
             var obj = self.canvas.getActiveObjects() || self.canvas.getActiveObject();
             return obj ? obj : null;
-            //What was this dblselected stuff? it breaks in fabric 2.0  TODO find out what this dblselected stuff is
-            // return (obj && !obj.get('dblselected')) ? obj : null;
         },
 
+        /**
+        * Returns a group of objects by id in ordinal order.
+        * @param {groupId} id.
+        */
         getObjectGroup: function (groupId) {
             var objects = self.canvas.getObjects();
             var group = [];
-
             for (var obj in objects) {
                 if (objects.hasOwnProperty(obj)) {
                     if (objects[obj].groupId === groupId) {
@@ -32253,11 +32608,245 @@ var MEPCanvas = (function (self) {
             return group;
         },
 
+        
+        /**
+        * Returns group of objects by takeoffId
+        * @param {takeoffId} id.
+        */
+        getObjectsByTakeoffId: function (takeoffId) {
+            var objects = self.canvas.getObjects();
+            var group = [];
+            for (var obj in objects) {
+                if (objects.hasOwnProperty(obj)) {
+                    if (objects[obj].takeoffId === takeoffId) {
+                        group.push(objects[obj]);
+                    }
+                }
+            }
+            return group;
+        },
+
+        /**
+        * Returns groupId of object by id
+        * @param {id} id.
+        */   
+        getObjectGroupIdById: function (id) {
+            var objects = self.canvas.getObjects();
+
+            for (var obj in objects) {
+                if (objects.hasOwnProperty(obj)) {
+                    if (objects[obj].id === id) {
+                        return objects[obj].groupId;
+                    }
+                }
+            }
+
+            return null;
+        },
+
+        /**
+        * Returns all takeoff of the provided types
+        * @param {types} string array of types.
+        */
+        getAllCountedTakeoffByGroupTypes: function (types) {
+            var objects = self.canvas.getObjects();
+            var group = [];
+
+            for (var obj in objects) {
+                if (objects.hasOwnProperty(obj)) {
+                    if (objects[obj].type !== 'circleReview' && types.includes(objects[obj].groupType)) {
+                        group.push(objects[obj]);
+                    }
+                }
+            }
+
+            return group;
+        },
+
+        /**
+        * Returns a single object by id
+        * @param {id} string id.
+        */
+        getAnnotationById: function (id) {
+            var objects = self.canvas.getObjects();
+            for (var obj in objects) {
+                if (objects.hasOwnProperty(obj)) {
+                    if (objects[obj].id === id) {
+                        return (objects[obj]);
+                    }
+                }
+            }
+
+            return null; // if not found instead of returning an empty array
+        },
+      
+    };
+
+    return self;
+}(MEPCanvas || {}));
+
+var MEPCanvas = (function (self) { 
+    // common utility functions
+    self.utils = {      
+
+        /**
+        * Lock object movement
+        * @param {objects} the objects to lock.
+        */
+        lockObjectsMovement: function (objects) {
+            self.utils.toggleObjectsMovement(objects, true);
+        },
+
+        /**
+        * Unlock object movement
+        * @param {objects} the objects to lock.
+        */
+        unlockObjectsMovement: function (objects) {
+            self.utils.toggleObjectsMovement(objects, false);
+        },
+
+        /**
+        * Toggle object movement
+        * @param {objects} the objects to lock.
+        * @param {lock} the lock state bool.
+        */
+        toggleObjectsMovement: function (objects, lock) {
+            for (var obj in objects) {
+                if (objects.hasOwnProperty(obj)) {
+                    objects[obj].lockMovementX = lock;
+                    objects[obj].lockMovementY = lock;
+                }
+            }
+        },
+
+        /**
+        * Helper function to set a group of objects selection behavior
+        * @param {objects} the objects to define selection behavior of.
+        */
+        setObjectsSelectionBehavior: function (objects) {
+            for (var obj in objects) {
+                if (objects.hasOwnProperty(obj)) {
+                    self.utils.setObjectSelectionBehavior(objects[obj]);
+                }
+            }
+        },
+
+        /**
+        * Sets the behavior of an object when it's selected, controls selection border style, selectable state and how much of the object can be modified.
+        * @param {objects} the object to configure.
+        */
+        setObjectSelectionBehavior: function (object) {
+            object.perPixelTargetFind = true;
+            object.hasControls = object.hasBorders = true;
+
+            if (object.locked)
+                object.selectable = false;
+            else
+                object.selectable = true;
+
+            if (object.specialType === 'crossPoint' || object.specialType)
+                object.selectable = false;
+
+            var selectStyle = self.SELECT_STYLE.unlinked;
+
+            if (object.takeoffId) {
+                selectStyle = self.SELECT_STYLE.linked;
+            }
+            if (object.apprentice) {
+                selectStyle = self.SELECT_STYLE.apprentice;
+            }
+
+            object.set({
+                borderColor: selectStyle.border,
+                cornerColor: selectStyle.corner,
+                cornerSize: selectStyle.cornerSize,
+                borderScaleFactor: selectStyle.borderScaleFactor,
+                transparentCorners: false,
+                padding: selectStyle.padding,
+                borderDashArray: selectStyle.borderDashArray
+            });
+
+            switch (object.type) {
+                case 'circle':
+                case 'amorphousVertex':
+                case 'rect':
+                    if (object.groupType !== 'connectedLine' && object.groupType !== 'dimensionLine' && object.groupType !== 'pointGroup' && object.groupType !== 'searchResults') {
+                        object.hasControls = object.hasBorders = true;
+                        object.lockScalingX = false;
+                        object.lockScalingY = false;
+                    } else {
+                        object.hasControls = false;
+                        object.lockRotation = true;
+                        object.lockScalingX = true;
+                        object.lockScalingY = true;
+                        object.hasRotatingPoint = false;
+                    }
+                    break;
+                case 'group':
+                    object.hasControls = object.hasBorders = true;
+                    object.perPixelTargetFind = false;
+                    object.lockScalingX = false;
+                    object.lockScalingY = false;
+                    break;
+                case 'triangle':
+                case 'polyVertex':
+                    object.hasControls = false;
+                    object.lockRotation = true;
+                    object.lockScalingX = true;
+                    object.lockScalingY = true;
+                    object.hasRotatingPoint = false;
+                    break;
+                case 'line':
+                    object.lockRotation = true;
+                    object.lockScalingX = true;
+                    object.lockScalingY = true;
+                    object.hasRotatingPoint = false;
+                    object.lockMovementY = object.lockMovementX = true;
+                    object.hasControls = object.hasBorders = false;
+                    object.perPixelTargetFind = true; //this could be problematic
+                    break;
+                case 'rectangleWorkspace':
+                case 'stickyNote':
+                    object.hasControls = object.hasBorders = true;
+                    break;
+                case 'polygon':
+                    object.hasControls = object.hasBorders = true;
+                    object.hasRotatingPoint = true;
+                    object.lockScalingX = true;
+                    object.lockScalingY = true;
+                    object.lockRotation = false;
+                    break;
+                default:
+                    object.hasControls = object.hasBorders = false;
+                    break;
+            }
+            if (object.reviewCircle) {
+                object.lockMovementY = object.lockMovementX = true;
+                object.selectable = false;
+            }
+
+            if (object.type === 'polygon') {
+                object.objectCaching = false;
+            }
+
+            if (object.type === 'circle' && object.groupType === 'arrow') {
+                object.lockRotation = true;
+                object.lockScalingX = true;
+                object.lockScalingY = true;
+                object.hasRotatingPoint = false;
+                object.hasControls = false;
+            }
+        },
+
+        /**
+        * Selects a group of objects by id, setting them active, displaying shadows and decorations
+        * @param {groupId} id.
+        */
         selectObjectsByGroup: function (groupId) {
             if (groupId) {
-                var group = self.utils.getObjectGroup(groupId.toLowerCase());
+                var group = self.selectors.getObjectGroup(groupId.toLowerCase());
                 self.activeSelectionGroupId = groupId;
-                // self.canvas.setActiveObject(group[0]);
+
                 for (var item in group) {
                     if (group.hasOwnProperty(item)) {
                         group[item].set('active', true);
@@ -32270,8 +32859,8 @@ var MEPCanvas = (function (self) {
                             if (!group[item].decorations) {
                                 var lengthText = self.decorations.drawLengthText(group[item].length + self.DRAWINGSCALE.drawingUoM.abbreviation, { groupType: group[item].groupType });
                                 var persist = (group[item].groupType === 'dimensionLine' || containsAdder);
-                                //need new update decoration method to avoid recalculating all the time.
-                                self.objects.attachDecoration(group[item], lengthText, persist);
+
+                                self.decorations.attach(group[item], lengthText, persist);
                             }
                             showDecorations = true;
                         }
@@ -32293,9 +32882,13 @@ var MEPCanvas = (function (self) {
 
         },
 
+        /**
+        * Clears selected objects by groupId
+        * @param {groupId} id.
+        */
         deselectObjectsByGroup: function (groupId) {
             if (groupId) {
-                var group = self.utils.getObjectGroup(groupId.toLowerCase());
+                var group = self.selectors.getObjectGroup(groupId.toLowerCase());
                 self.activeSelectionGroupId = null;
                 for (var item in group) {
                     if (group.hasOwnProperty(item)) {
@@ -32318,82 +32911,9 @@ var MEPCanvas = (function (self) {
 
         },
 
-        getObjectsByTakeoffId: function (takeoffId) {
-            var objects = self.canvas.getObjects();
-            var group = [];
-            //find related group objects and return them
-            // TODO replace with self.canvas.forEachObject
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    if (objects[obj].takeoffId === takeoffId) {
-                        group.push(objects[obj]);
-                    }
-                }
-            }
-
-            return group;
-        },
-
-        getObjectGroupIdById: function (id) {
-            var objects = self.canvas.getObjects();
-
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    if (objects[obj].id === id) {
-                        return objects[obj].groupId;
-                    }
-                }
-            }
-
-            return null;
-        },
-
-        //single type
-        getAllCountedTakeoffByGroupType: function (type) {
-            var objects = self.canvas.getObjects();
-            var group = [];
-
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    if (objects[obj].type !== 'circleReview' && objects[obj].groupType === type) {
-                        group.push(objects[obj]);
-                    }
-                }
-            }
-
-            return group;
-        },
-        //takes an array of types
-        getAllCountedTakeoffByGroupTypes: function (types) {
-            var objects = self.canvas.getObjects();
-            var group = [];
-
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    if (objects[obj].type !== 'circleReview' && types.includes(objects[obj].groupType)) {
-                        group.push(objects[obj]);
-                    }
-                }
-            }
-
-            return group;
-        },
-
-        getAnnotationById: function (id) {
-            var objects = self.canvas.getObjects();
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    if (objects[obj].id === id) {
-                        return (objects[obj]);
-                    }
-                }
-            }
-
-            return null; // if not found instead of returning an empty array
-        },
 
         selectObjectsByTakeoff: function (takeoffId) {
-            var group = self.utils.getObjectsByTakeoffId(takeoffId);
+            var group = self.selectors.getObjectsByTakeoffId(takeoffId);
 
             for (var item in group) {
                 if (group.hasOwnProperty(item)) {
@@ -32769,193 +33289,171 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 
-var MEPCanvas = (function (self) {
+var MEPCanvas = (function(self) {
+    //functions to handle mouse events
 
-    self.bindCursorEvents = function () {
+  self.bindCursorEvents = function() {
+    
+    fabric.util.addListener(document.getElementsByClassName("upper-canvas")[0], "contextmenu", function(event) {
+      if (self.mode.name === "Pan" || self.mode.name === "Auto Count" || self.mode.name.toLowerCase() === "reviewondrawing" || self.canvasLock) {
+        event.preventDefault();
+        return;
+      }
 
-        fabric.util.addListener(document.getElementsByClassName('upper-canvas')[0],
-            'contextmenu',
-            function (event) {
+      var objectFound = false;
+      var topObject = 0;
+      var object = {};
+      var activeRun = false;
+      var runLength = 0;
+      var runType = self.tool.name;
+      var objects = [];
+      var selObjectId = null;
 
-                if (self.mode.name === 'Pan' || self.mode.name === 'Auto Count' || self.mode.name.toLowerCase() === 'reviewondrawing' || self.canvasLock) {
-                    event.preventDefault();
-                    return;
-                }
+      if (self.currentRun.length > 0 || self.runInProgress) {
+        activeRun = true;
+        runLength = self.currentRun.length;
+      }
 
-   
+      var clickPoint = new fabric.Point(event.offsetX, event.offsetY);
+      object.clickPoint = clickPoint;
+      event.preventDefault();
+      //   self.canvas.deactivateAll();
 
-                var objectFound = false;
-                var topObject = 0;
-                var object = {};
-                var activeRun = false;
-                var runLength = 0;
-                var runType = self.tool.name;
-                var objects = [];
-                var selObjectId = null;
-
-                if (self.currentRun.length > 0 || self.runInProgress) {
-                    activeRun = true;
-                    runLength = self.currentRun.length;
-                }
-
-                var clickPoint = new fabric.Point(event.offsetX, event.offsetY);
-                object.clickPoint = clickPoint;
-                event.preventDefault();
-                //   self.canvas.deactivateAll();
-
-                if (!activeRun) {
-                    self.canvas.forEachObject(function (obj) {
-                        if (obj.containsPoint(clickPoint)) {
-                            objectFound = true;
-                            object = obj;
-                            object.clickPoint = clickPoint;
-                            var objIndex = self.canvas.getObjects().indexOf(obj);
-                            if (objIndex > topObject) {
-                                topObject = objIndex;
-                                object = obj;
-                                object.clickPoint = clickPoint;
-                            }
-
-                        } else {
-                            object.clickPoint = clickPoint;
-                        }
-                    });
-                    //need to add the concept of targetted item since group mode is being baked in.
-
-                    if (objectFound && object.evented) {
-
-                        if (object.specialType === 'textDecoration') //no context menu for length indicators.
-                            return;
-
-                        if (!object.selectable && self.detached) //no context menu if running in detached mode and object is linked
-                            return;
-
-                        if (object.locked && object.type !== 'rectangleWorkspace')
-                            return;
-
-                        if (object.groupType)
-                            runType = object.groupType;    
-
-                        selObjectId = object.id;
-
-                        if (self.groupMode) {
-                            objects = self.utils.getObjectGroup(object.groupId);
-                            for (var item in objects) {
-                                if (objects.hasOwnProperty(item)) {
-                                    objects[item].set('active', true);
-                                }
-                            }
-                        } else {
-                            object.set('active', true);
-                            objects.push(object);
-                        }
-
-                    }
-                }
-                //build new object for context call back that is the click point and the object group
-                var contextInfo = {
-                    clickPoint: clickPoint,
-                    objects: objects,
-                    activeRun: activeRun,
-                    runType: runType,
-                    runLength: runLength,
-                    selObjectId: selObjectId
-                };
-                self.canvas.renderAll();
-                self.callback({ name: "openContextMenuCallBack", type: "notify", data: { contextInfo: contextInfo } });
-                //    self.openContextMenuCallBack(contextInfo);
-                self.contextOpen = true;
-            });
-
-        self.canvas.on('mouse:down',
-            function (event) {
-                if (self.mode.name.toLowerCase() === 'select' && event.e.which === 2) {
-                    self.canvas.selection = false;
-                }
-
-                if (self.mode.name.toLowerCase() === 'reviewondrawing' && event.e.which === 1) {
-                    var color;
-                    if (event.target && event.target.fill === "rgba(255,255,0,0.4)") {
-                        return;
-                    }
-                    else if (event.target.selected === true) {
-                        color = "rgba(255,0,0,0.4)";//red
-                        event.target.selected = false;
-                    } else {
-                        color = "rgba(0,255,0,0.4)";//green
-                        event.target.selected = true;
-                    }
-                    self.updateAnnotationReviewCallback(event.target, color);
-                }
-            });
-
-        self.canvas.on('mouse:up',
-            function (event) {
-                if (self.mode.name.toLowerCase() === 'select' && event.e.which === 2) {
-                    //self.canvas.selection = true;
-                    // self.enableAll();
-                }
-                if (self.contextOpen) {
-                    self.callback({ name: "closeContextMenuCallBack", type: "notify", data: {} });
-                    //self.closeContextMenuCallBack();
-                    self.contextOpen = false;
-                    if (self.activeSelectionGroupId)
-                        self.utils.deselectObjectsByGroup(self.activeSelectionGroupId);
-
-                    // self.selectionClearedCallBack();
-                    self.callback({ name: "selectionClearedCallBack", type: "notify", data: {} });
-                }
-
-                if (self.tempObjects.length > 0) {
-                    for (var obj in self.tempObjects) {
-                        if (self.tempObjects.hasOwnProperty(obj)) {
-                            self.canvas.remove(self.tempObjects[obj]);
-                        }
-                    }
-                    self.tempObjects.length = 0;
-                    //self.selectionClearedCallBack();
-                    self.callback({ name: "selectionClearedCallBack", type: "notify", data: {} });
-                }
-
-
-            });
-
-
-
-        self.canvas.on('mouse:over', function (e) {
-            if (!self.runInProgress) {
-                var tooltipInfo = { display: false };
-
-                if (e.target !== null && e.target.selectable) {
-                    self.hasTarget = true;
-                }
-                else { 
-                    self.hasTarget = false; 
-                }
-
-                if (e.target !== null && e.target.selectable && e.target.supportHover) {
-                    var coords = new fabric.Point(event.offsetX, event.offsetY);
-                    tooltipInfo = {
-                        object: e.target,
-                        coords: coords,
-                        display: true
-                    };
-                }
-                
-                self.callback({ name: "displayTooltipCallBack", type: "notify", data: { tooltipInfo: tooltipInfo } });
-                //  self.displayTooltipCallBack(tooltipInfo);
+      if (!activeRun) {
+        self.canvas.forEachObject(function(obj) {
+          if (obj.containsPoint(clickPoint)) {
+            objectFound = true;
+            object = obj;
+            object.clickPoint = clickPoint;
+            var objIndex = self.canvas.getObjects().indexOf(obj);
+            if (objIndex > topObject) {
+              topObject = objIndex;
+              object = obj;
+              object.clickPoint = clickPoint;
             }
+          } else {
+            object.clickPoint = clickPoint;
+          }
         });
+        //need to add the concept of targetted item since group mode is being baked in.
 
-        self.canvas.on('mouse:out', function (e) {
-            self.hasTarget = false; 
-        });
+        if (objectFound && object.evented) {
+          if (object.specialType === "textDecoration")
+            //no context menu for length indicators.
+            return;
 
-    };
+          if (!object.selectable && self.detached)
+            //no context menu if running in detached mode and object is linked
+            return;
 
-    return self;
-}(MEPCanvas || {}));
+          if (object.locked && object.type !== "rectangleWorkspace") return;
 
+          if (object.groupType) runType = object.groupType;
+
+          selObjectId = object.id;
+
+          if (self.groupMode) {
+            objects = self.selectors.getObjectGroup(object.groupId);
+            for (var item in objects) {
+              if (objects.hasOwnProperty(item)) {
+                objects[item].set("active", true);
+              }
+            }
+          } else {
+            object.set("active", true);
+            objects.push(object);
+          }
+        }
+      }
+      //build new object for context call back that is the click point and the object group
+      var contextInfo = {
+        clickPoint: clickPoint,
+        objects: objects,
+        activeRun: activeRun,
+        runType: runType,
+        runLength: runLength,
+        selObjectId: selObjectId
+      };
+      self.canvas.renderAll();
+      self.callback({ name: "openContextMenuCallBack", type: "notify", data: { contextInfo: contextInfo } });
+      self.contextOpen = true;
+    });
+
+    self.canvas.on("mouse:down", function(event) {
+      if (self.mode.name.toLowerCase() === "select" && event.e.which === 2) {
+        self.canvas.selection = false;
+      }
+
+      if (self.mode.name.toLowerCase() === "reviewondrawing" && event.e.which === 1) {
+        var color;
+        if (event.target && event.target.fill === "rgba(255,255,0,0.4)") {
+          return;
+        } else if (event.target.selected === true) {
+          color = "rgba(255,0,0,0.4)"; //red
+          event.target.selected = false;
+        } else {
+          color = "rgba(0,255,0,0.4)"; //green
+          event.target.selected = true;
+        }
+        self.updateAnnotationReviewCallback(event.target, color);
+      }
+    });
+
+    self.canvas.on("mouse:up", function(event) {
+      if (self.mode.name.toLowerCase() === "select" && event.e.which === 2) {
+
+      }
+
+      if (self.contextOpen) {
+        self.callback({ name: "closeContextMenuCallBack", type: "notify", data: {} });
+        self.contextOpen = false;
+        if (self.activeSelectionGroupId) self.utils.deselectObjectsByGroup(self.activeSelectionGroupId);
+
+        self.callback({ name: "selectionClearedCallBack", type: "notify", data: {} });
+      }
+
+      if (self.tempObjects.length > 0) {
+        for (var obj in self.tempObjects) {
+          if (self.tempObjects.hasOwnProperty(obj)) {
+            self.canvas.remove(self.tempObjects[obj]);
+          }
+        }
+        self.tempObjects.length = 0;
+
+        self.callback({ name: "selectionClearedCallBack", type: "notify", data: {} });
+      }
+    });
+
+    self.canvas.on("mouse:over", function(e) {
+      if (!self.runInProgress) {
+        var tooltipInfo = { display: false };
+
+        if (e.target !== null && e.target.selectable) {
+          self.hasTarget = true;
+        } else {
+          self.hasTarget = false;
+        }
+
+        if (e.target !== null && e.target.selectable && e.target.supportHover) {
+          var coords = new fabric.Point(event.offsetX, event.offsetY);
+          tooltipInfo = {
+            object: e.target,
+            coords: coords,
+            display: true
+          };
+        }
+
+        self.callback({ name: "displayTooltipCallBack", type: "notify", data: { tooltipInfo: tooltipInfo } });
+      }
+    });
+
+    self.canvas.on("mouse:out", function(e) {
+      self.hasTarget = false;
+    });
+  };
+
+  return self;
+})(MEPCanvas || {});
 
 var MEPCanvas = (function (self) {
     self.bindKeyboardEvents = function () {
@@ -33014,527 +33512,432 @@ var MEPCanvas = (function (self) {
 
     return self;
 }(MEPCanvas || {}));
-var MEPCanvas = (function (self) {
-    self.bindObjectEvents = function () {
+var MEPCanvas = (function(self) {
+//Object event functions, handlers for object moving, modified and added events
+    
+  self.bindObjectEvents = function() {
 
-        function onNewObjectAdded(object) {
-            self.utils.saveObject(object, true, false, true);
-            self.canvas.remove(self.rectangleAreaText);
-            self.canvas.remove(self.rectangleLengthText);
-            self.canvas.remove(self.circleAreaText);
-            self.canvas.remove(self.circleLengthText);
+    self.canvas.on("custom:newObjectAdded", onNewObjectAdded);
+    self.canvas.on("object:moving", onObjectMoving);
+    self.canvas.on("object:modified", onObjectModified);
+    self.canvas.on("key:down", onKeyDown);
+    self.canvas.on("object:added", onObjectAdded);
+    self.canvas.on("selection:updated", onObjectSelected);
+    self.canvas.on("selection:cleared", selectionCleared);
+    self.canvas.on("selection:created", onObjectSelected);
+    
+    
+    function onNewObjectAdded(object) {
+      self.data.saveObject(object, true, false, true);
+      self.canvas.remove(self.rectangleAreaText);
+      self.canvas.remove(self.rectangleLengthText);
+      self.canvas.remove(self.circleAreaText);
+      self.canvas.remove(self.circleLengthText);
+    }
+
+    function onObjectModified(event) {
+      if (self.mode.name === "Pan" || self.mode.name === "Auto Count") {
+        return;
+      }
+
+      self.processEvent.added = true; 
+      var unCount = false;
+      if (event.target.id === undefined) {
+        return;
+      }
+      self.canvas.remove(self.line1Text);
+      self.canvas.remove(self.line2Text);
+      self.canvas.remove(self.polygonAreaText);
+      self.canvas.remove(self.polygonLengthText);
+      self.canvas.remove(self.rectangleAreaText);
+      self.canvas.remove(self.rectangleLengthText);
+      self.canvas.remove(self.circleAreaText);
+      self.canvas.remove(self.circleLengthText);
+
+      if (event.target.type === "rect" || event.target.type === "rectangleWorkspace") {
+        event.target.resizeToScale();
+        var newDimensions = self.calculate.rectanglePerimeterAndArea(event.target.width, event.target.height, event.target.detailScaleMultiplier);
+        
+        event.target
+          .set("rawLength", newDimensions.rawLength)
+          .set("length", newDimensions.calcLength)
+          .set("area", newDimensions.area);
+      }
+
+      if (event.target.type === "circle") {
+        event.target.resizeToScale();
+        self.calculate.circleDimensions(event.target, event.target.radius);
+      }
+
+      if (event.target.type === "polygon") {
+        event.target.resizeToScale();
+        self.calculate.polygonArea(event.target);
+        self.calculate.polygonPerimeter(event.target);
+      }
+
+    //   if (event.target.groupType === "calibrationLine") {
+    //     var objects2 = self.selectors.getObjectGroup(event.target.groupId);
+    //     self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: objects2, isExternal: false } });
+    //     return;
+    //   }
+
+      if (event.target.groupType === "connectedPolygon" || event.target.groupType === "connectedLine" || event.target.groupType === "dimensionLine" || event.target.groupType === "pointGroup") {
+        self.data.saveGroupByObject(event.target, false, unCount, true);
+      } else {
+        self.data.saveObject(event.target, false, unCount, true);
+      }
+
+      var objects = self.selectors.getObjectGroup(event.target.groupId);
+
+      self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: objects, isExternal: false } });
+    }
+
+    // delete object via keypress (del)
+    function onKeyDown(event) {
+      var active = self.selectors.getActiveObject();
+      var object = active[0];
+      var delAll = false;
+      if (object) {
+        switch (event.which) {
+          case self.HOTKEYS.Delete:
+            if (event.shiftKey) {
+              delAll = true;
+            }
+            self.data.deleteObject(object, delAll);
+            break;
+        }
+      }
+    }
+
+    function onObjectAdded(e) {
+      if (self.processEvent.added) {
+        self.utils.setObjectSelectionBehavior(e.target);
+
+        if (e.target.apprentice !== undefined) {
+          if (e.target.apprentice === true) {
+            self.utils.setObjectSpecialStyle(e.target);
+          }
         }
 
-        self.canvas.on('custom:newObjectAdded', onNewObjectAdded);
-        self.canvas.on('object:moving', onObjectMoving);
-        self.canvas.on('object:modified', onObjectModified);
-        self.canvas.on('key:down', onKeyDown);
-        self.canvas.on('object:added', onObjectAdded);
-        self.canvas.on('selection:updated', onObjectSelected);
-        self.canvas.on('selection:cleared', selectionCleared);
-        self.canvas.on('selection:created', onObjectSelected);
-
-
-        function onObjectModified(event) {
-
-
-            if (self.mode.name === 'Pan' || self.mode.name === 'Auto Count') {
-                // e.preventDefault();
-                return;
+        if (e.target.counted !== undefined) {
+          //these are decorative annotations, not takeoff, so they'll never be counted
+          if (e.target.type !== "stickyNote" && e.target.type !== "path") {
+            if (e.target.counted === false) {
+              self.utils.setObjectSpecialStyle(e.target);
             }
+          }
+        }
 
-            self.processEvent.added = true; // TEST turn obj added processing back on after a move event ends.
-            var unCount = false;
-            if (event.target.id === undefined) {
-                return;
-            }
-            self.canvas.remove(self.line1Text);
-            self.canvas.remove(self.line2Text);
-            self.canvas.remove(self.polygonAreaText);
-            self.canvas.remove(self.polygonLengthText);
-            self.canvas.remove(self.rectangleAreaText);
-            self.canvas.remove(self.rectangleLengthText);
-            self.canvas.remove(self.circleAreaText);
-            self.canvas.remove(self.circleLengthText);
+        // first pass user annotation restrictions if user ids don't match the annotation or the user is not an admin disable all interaction
+        if (e.target.userId !== undefined) {
+          if (e.target.userId !== self.activeUser.id && self.activeUser.admin !== true) {
+            e.target.selectable = false;
+            e.target.disableUpdate = true;
+          }
+        }
+      }
+    }
 
-            //if (!self.activeUser.admin && event.target.counted) {
-            //    unCount = true;
-            //}
+    function onObjectSelected(e) {
+      var selObject = e.target;
+      var clickPoint;
+      if (!selObject.type) {
+        //nothing selected or group selection created
+        return;
+      }
 
-            if (event.target.type === 'rect' || event.target.type === 'rectangleWorkspace') {
-                event.target.resizeToScale();
-                var newDimensions = self.calculate.rectanglePerimeterAndArea(event.target.width, event.target.height, event.target.detailScaleMultiplier);
-                event.target.set('rawLength', newDimensions.rawLength)
-                    .set('length', newDimensions.calcLength)
-                    .set('area', newDimensions.area);
-                // recalc rectangle dimensions
-            }
+      if (self.activeSelectionGroupId && self.activeSelectionGroupId !== selObject.groupId) self.utils.deselectObjectsByGroup(self.activeSelectionGroupId);
+      else if (self.activeSelectionGroupId === selObject.groupId) {
+        return;
+      }
 
-            if (event.target.type === 'circle') {
-                event.target.resizeToScale();
-                self.calculate.circleDimensions(event.target, event.target.radius);
-            }
+      var toggleCount = false;
+      if (self.processEvent.select) {
+        if (self.mode.name === "Pan" || self.mode.name === "Auto Count") {
+          return;
+        }
+        if (e.e !== undefined) {
+          if (self.keys.active && self.keybindings["uncount"] && self.keys.active.toUpperCase() === self.keybindings["uncount"].toUpperCase()) {
+            toggleCount = true;
+          }
+        }
 
-            if (event.target.type === 'polygon') {
-                event.target.resizeToScale();
-                self.calculate.polygonArea(event.target);
-                self.calculate.polygonPerimeter(event.target);
-            }
+        if (selObject.type === "text") {
+          return;
+        }
 
-            if (event.target.groupType === 'calibrationLine') {
-                var objects2 = self.utils.getObjectGroup(event.target.groupId);
-                //  self.objectsSelectedCallBack(objects2);
-                self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: objects2, isExternal: false } });
-                return;
-            }
+        if (selObject.oCoords) {
+          var x = (selObject.oCoords.tl.x + selObject.oCoords.tr.x) / 2;
+          var y = selObject.oCoords.tl.y;
+          clickPoint = new fabric.Point(x, y);
+        } else {
+          clickPoint = new fabric.Point(e.e.offsetX, e.e.offsetY);
+        }
 
-            if (event.target.groupType === 'connectedPolygon' ||
-                event.target.groupType === 'connectedLine' ||
-                event.target.groupType === 'dimensionLine' ||
-                event.target.groupType === 'pointGroup') {
+        // if (selObject.type === "polyVertex") {
+        //   if (selObject.polygon === undefined) {
+        //     var objects = self.canvas.getObjects("polygon");
+        //     for (var obj in objects) {
+        //       if (objects.hasOwnProperty(obj)) {
+        //         if (objects[obj].groupId === selObject.groupId) {
+        //           selObject.polygon = objects[obj];
+        //           var points = objects[obj].points;
+        //           for (var coord in points) {
+        //             if (points.hasOwnProperty(coord)) {
+        //               var pointX = self.calculate.roundDecimal(points[coord].x);
+        //               var pointY = self.calculate.roundDecimal(points[coord].y);
+        //               var vertX = self.calculate.roundDecimal(selObject.x);
+        //               var vertY = self.calculate.roundDecimal(selObject.y);
 
-                self.utils.saveGroupByObject(event.target, false, unCount, true);
+        //               if (pointX <= vertX + 0.5 && pointX >= vertX - 0.5 && pointY <= vertY + 0.5 && pointY >= vertY - 0.5) {
+        //                 selObject.relatedPolyPoint = coord;
+        //               }
+        //             }
+        //           }
+        //         }
+        //       }
+        //     }
+        //   }
+        // }
+
+        if (self.tool.name === "") {
+          if (toggleCount) {
+            selObject.counted = !selObject.counted;
+            self.utils.setObjectSpecialStyle(selObject);
+            self.data.saveGroupByObject(selObject, false, false, true);
+          }
+          var group = null;
+          if (self.groupMode === true) {
+            var groupId = "";
+            if (selObject.groupId === undefined) {
+              if (selObject._objects && selObject._objects.length > 0) {
+                groupId = selObject._objects[0].groupId;
+              }
             } else {
-                self.utils.saveObject(event.target, false, unCount, true);
+              groupId = selObject.groupId;
             }
 
-            var objects = self.utils.getObjectGroup(event.target.groupId);
+            group = self.utils.selectObjectsByGroup(groupId);
+          }
 
-            self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: objects, isExternal: false } });
-            //self.objectsSelectedCallBack(objects);
+          if (group) {
+            self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: group, targetObject: selObject, isExternal: false, clickPoint: clickPoint } });
+          } else {
+            self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: [selObject], targetObject: selObject, isExternal: false, clickPoint: clickPoint } });
+          }
+        }
+      }
+    }
+
+    // active multiple object selection cleared
+    function selectionCleared(e) {
+      if (self.processEvent.select) {
+        if (self.activeSelectionGroupId) self.utils.deselectObjectsByGroup(self.activeSelectionGroupId);
+
+        self.callback({ name: "selectionClearedCallBack", type: "notify", data: {} });
+      }
+    }
+
+    function onObjectMoving(e) {
+      if (self.processEvent.moving) {
+        if (self.mode.name === "Pan" || self.mode.name === "Auto Count" || self.tool.name !== "") {
+          return;
+        }
+        self.processEvent.added = false;
+
+        self.canvas.remove(self.line1Text);
+        self.canvas.remove(self.line2Text);
+
+        self.canvas.remove(self.polygonAreaText);
+        self.canvas.remove(self.polygonLengthText);
+
+        var p = e.target;
+
+        if (p.line1 && p.line1.decorations) p.line1.showDecorations(false);
+
+        if (p.line2 && p.line2.decorations) p.line2.showDecorations(false);
+
+        if (p.decorations) p.showDecorations(false);
+
+        //calculate and update the length indicator (todo: further refactor into util helpers, so much redundant redundancy)
+        var line1Length, line2Length, line1RawLength, line2RawLength;
+        if (!p.line1 && p.line2 && (p.type === "circle" || p.type === "amorphousVertex")) {
+          self.canvas.remove(p.line2.lengthText);
+          if (!p.isIsometric) {
+            line2RawLength = self.calculate.lineLength(p.left, p.top, p.line2.x2, p.line2.y2);
+            if (p.line2.detailScaleMultiplier) {
+              line2Length = line2RawLength * p.line2.detailScaleMultiplier;
+            } else {
+              line2Length = line2RawLength * self.SCALEMULTIPLIER;
+            }
+            line2Length = Math.round(line2Length * 1e2) / 1e2;
+          } else {
+            line2RawLength = 0;
+            line2Length = 0;
+          }
+          p.line2.set({
+            x1: p.left,
+            y1: p.top,
+            rawLength: line2RawLength,
+            length: line2Length
+          });
+
+          p.line2.length = line2Length;
+          p.line2.rawLength = line2RawLength;
+
+          p.line2.setCoords();
+          if (p.groupType !== "calibrationLine" && p.groupType !== "arrow") {
+            //things we don't need the line length displayed
+
+            if (p.line2.decorations) {
+              p.line2.updateDecorations(true);
+              p.line2.showDecorations(true);
+            }
+          }
+        } else if (!p.line2 && p.line1 && (p.type === "circle" || p.type === "amorphousVertex")) {
+          if (!p.isIsometric) {
+            line1RawLength = self.calculate.lineLength(p.line1.x1, p.line1.y1, p.left, p.top);
+            if (p.line1.detailScaleMultiplier) {
+              line1Length = line1RawLength * p.line1.detailScaleMultiplier;
+            } else {
+              line1Length = line1RawLength * self.SCALEMULTIPLIER;
+            }
+            line1Length = Math.round(line1Length * 1e2) / 1e2;
+          } else {
+            line1RawLength = 0;
+            line1Length = 0;
+          }
+          p.line1.set({
+            x2: p.left,
+            y2: p.top,
+            rawLength: line1RawLength,
+            length: line1Length
+          });
+          p.line1.setCoords();
+          if (p.groupType !== "calibrationLine" && p.groupType !== "arrow") {
+            //things we don't need the line length displayed
+
+            if (p.line1.decorations) {
+              p.line1.updateDecorations(true);
+              p.line1.showDecorations(true);
+            }
+          }
+        } else if (p.line1 && p.line2 && (p.type === "circle" || p.type === "amorphousVertex")) {
+          if (!p.isIsometric) {
+            line1RawLength = self.calculate.lineLength(p.line1.x1, p.line1.y1, p.left, p.top);
+            if (p.line1.detailScaleMultiplier) {
+              line1Length = line1RawLength * p.line1.detailScaleMultiplier;
+            } else {
+              line1Length = line1RawLength * self.SCALEMULTIPLIER;
+            }
+            line1Length = Math.round(line1Length * 1e2) / 1e2;
+
+            line2RawLength = self.calculate.lineLength(p.left, p.top, p.line2.x2, p.line2.y2);
+            if (p.line2.detailScaleMultiplier) {
+              line2Length = line2RawLength * p.line2.detailScaleMultiplier;
+            } else {
+              line2Length = line2RawLength * self.SCALEMULTIPLIER;
+            }
+            line2Length = Math.round(line2Length * 1e2) / 1e2;
+          } else {
+            line1RawLength = 0;
+            line1Length = 0;
+            line2RawLength = 0;
+            line2Length = 0;
+          }
+          p.line1.set({
+            x2: p.left,
+            y2: p.top,
+            rawLength: line1RawLength,
+            length: line1Length
+          });
+
+          p.line2.set({
+            x1: p.left,
+            y1: p.top,
+            rawLength: line2RawLength,
+            length: line2Length
+          });
+          p.line1.setCoords();
+          if (p.line1.decorations) {
+            p.line1.updateDecorations(true);
+            p.line1.showDecorations(true);
+          }
+          p.line2.setCoords();
+          if (p.line2.decorations) {
+            p.line2.updateDecorations(true);
+            p.line2.showDecorations(true);
+          }
         }
 
-        // delete object via keypress (del)
-        function onKeyDown(event) {
-            var active = self.utils.activeObject();
-            var object = active[0];
-            var delAll = false;
-            if (object) {
-                switch (event.which) {
-                    //case self.HOTKEYS.Backspace: //  removes a single object
-                    //    self.utils.deleteObject(object, false);
-                    //    break;
-                    case self.HOTKEYS.Delete: // removes a group if self.groupMode is true
-
-                        if (event.shiftKey) {
-                            delAll = true;
-                        }
-
-                      //  self.loadScreen(); delete object already fires load screen callback
-                        self.utils.deleteObject(object, delAll);
-                        
-                     //   self.completeLoad();
-
-                        break;
-                }
-            }
-
-
+        if (p.type === "circle" && p.decorations) {
+          p.updateDecorations();
+          p.showDecorations(true);
         }
 
-        function onObjectAdded(e) {
-            // add object specific selection behavior
-            // workspace and vertexes get the selection grid awith controls
-            // workspaces allow resizing
-            // no resizing on vertex
-            // lines are selectable but kind of buggy (bounding box issue I think)
-            // polygon area should not be selectable or draggable (yet)
-            // currently a bug with per pixel target find and zoom making things non selecteable.  
-            if (self.processEvent.added) {
+        if (p.type === "circle" && p.connections) {
+            p.updateConnections();
+          }
 
-                //if (e.target.takeoffId && e.target.takeoffId.length > 0) {
-                //    e.target.counted = true;
-                //}
-                self.utils.setObjectSelectionBehavior(e.target);
-
-                if (e.target.apprentice !== undefined) {
-                    if (e.target.apprentice === true) {
-                        self.utils.setObjectSpecialStyle(e.target);
-                    }
-                }
-
-                if (e.target.counted !== undefined) {
-                    //these are decorative annotations, not takeoff, so they'll never be counted
-                    if (e.target.type !== 'stickyNote' && e.target.type !== 'path') {
-                        if (e.target.counted === false) {
-                            self.utils.setObjectSpecialStyle(e.target);
-                        }
-                    }
-                }
-
-                // first pass user annotation restrictions if user ids don't match the annotation or the user is not an admin disable all interaction
-                if (e.target.userId !== undefined) {
-                    if (e.target.userId !== self.activeUser.id && self.activeUser.admin !== true) {
-                        e.target.selectable = false;
-                        e.target.disableUpdate = true;
-                    }
-                }
-            }
+        var angle;
+        if (p.type === "triangle" && p.line1 !== undefined) {
+          angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
+          p.line1.set({
+            x2: p.left,
+            y2: p.top
+          });
+          p.line1.setCoords();
+          p.angle = angle + 90;
         }
 
-
-        function onObjectSelected(e) {
-            var selObject = e.target;
-            var clickPoint;
-            if (!selObject.type) {
-                //nothing selected or group selection created
-                return;
-            }
-
-            if (self.activeSelectionGroupId && self.activeSelectionGroupId !== selObject.groupId)
-                self.utils.deselectObjectsByGroup(self.activeSelectionGroupId);
-            else if (self.activeSelectionGroupId === selObject.groupId) {
-                return;
-            }
-
-            var toggleCount = false;
-            if (self.processEvent.select) {
-
-                if (self.mode.name === 'Pan' || self.mode.name === 'Auto Count') {
-                    // e.preventDefault();
-                    return;
-                }
-                if (e.e !== undefined) {
-                    if (self.keys.active && self.keybindings["uncount"] &&
-                        self.keys.active.toUpperCase() === self.keybindings["uncount"].toUpperCase()) {
-                        toggleCount = true;
-                    }
-                }
-
-                if (selObject.type === 'text') {
-                    return;
-                }
-
-
-                if(selObject.oCoords){
-                    var x=(selObject.oCoords.tl.x +selObject.oCoords.tr.x) /2; 
-                    var y = selObject.oCoords.tl.y;
-                    clickPoint = new fabric.Point(x, y);
-                }
-                else{
-                clickPoint = new fabric.Point(e.e.offsetX, e.e.offsetY);
-                }
-
-                if (selObject.type === 'polyVertex') {
-                    if (selObject.polygon === undefined) {
-                        var objects = self.canvas.getObjects('polygon');
-                        for (var obj in objects) {
-                            if (objects.hasOwnProperty(obj)) {
-                                if (objects[obj].groupId === selObject.groupId) {
-                                    selObject.polygon = objects[obj];
-                                    var points = objects[obj].points;
-                                    for (var coord in points) {
-                                        if (points.hasOwnProperty(coord)) {
-                                            var pointX = self.calculate.roundDecimal(points[coord].x);
-                                            var pointY = self.calculate.roundDecimal(points[coord].y);
-                                            var vertX = self.calculate.roundDecimal(selObject.x);
-                                            var vertY = self.calculate.roundDecimal(selObject.y);
-
-                                            if (pointX <= vertX + .5 &&
-                                                pointX >= vertX - .5 &&
-                                                pointY <= vertY + .5 &&
-                                                pointY >= vertY - .5) {
-                                                selObject.relatedPolyPoint = coord;
-                                            }
-
-
-                                            //if (self.calculate.roundDecimal(points[coord].x) ===
-                                            //    self.calculate.roundDecimal(selObject.x) &&
-                                            //    self.calculate.roundDecimal(points[coord].y) ===
-                                            //    self.calculate.roundDecimal(selObject.y)) {
-                                            //        selObject.relatedPolyPoint = coord;
-                                            //}
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (self.tool.name === '') {
-                    if (toggleCount) {
-                        selObject.counted = !selObject.counted;
-                        self.utils.setObjectSpecialStyle(selObject);
-                        self.utils.saveGroupByObject(selObject, false, false, true);
-                    }
-                    var group = null;
-                    if (self.groupMode === true) {
-                        var groupId = '';
-                        if (selObject.groupId === undefined) {
-                            if (selObject._objects && selObject._objects.length > 0) {
-                                groupId = selObject._objects[0].groupId;
-                            }
-                        } else {
-                            groupId = selObject.groupId;
-                        }
-
-                        group = self.utils.selectObjectsByGroup(groupId);
-                    }
-
-                    if(group){
-                        self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: group, targetObject: selObject, isExternal: false, clickPoint: clickPoint } });
-
-                    } else {
-                        self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: [selObject], targetObject: selObject, isExternal: false, clickPoint: clickPoint } });
-                        //   self.objectsSelectedCallBack([selObject]);
-                    }
-                }
-            }
+        if (p.type === "amorphousVertex" && p.line1) {
+          angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
+          p.line1.set({
+            x2: p.left,
+            y2: p.top
+          });
+          p.line1.setCoords();
+          p.angle = angle;
+          if (p.relatedVertex) p.relatedVertex.angle = angle;
         }
 
-        // multiple objects selected via cursor drag or shift click
-        // todo add marking for object groups if group mode is enabled but object is outside the dragged area (multi groups at once?)
-        //function onGroupSelection(e) {
-        //deprecated in fabric 2.0
-        //if (e.target._objects) {
-        //    self.utils.lockObjectsMovement(e.target._objects);
-
-        //    self.objectsSelectedCallBack(e.target._objects);
-        //}
-        //}        
-
-        // active multiple object selection cleared
-        function selectionCleared(e) {
-            if (self.processEvent.select) {
-                if (self.activeSelectionGroupId)
-                    self.utils.deselectObjectsByGroup(self.activeSelectionGroupId);
-                //self.selectionClearedCallBack();
-                self.callback({ name: "selectionClearedCallBack", type: "notify", data: {} });
-                // var objects = self.canvas.getObjects();
-                //  self.utils.unlockObjectsMovement(objects);
-            }
+        if (p.type === "amorphousVertex" && p.line2) {
+          angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
+          p.line2.set({
+            x1: p.left,
+            y1: p.top
+          });
+          p.line2.setCoords();
+          p.angle = angle;
+          if (p.relatedVertex) p.relatedVertex.angle = angle;
         }
 
-        function onObjectMoving(e) {
-            if (self.processEvent.moving) {
-
-                if (self.mode.name === 'Pan' || self.mode.name === 'Auto Count' || self.tool.name !== '') {
-                    // e.preventDefault();
-                    return;
-                }
-                self.processEvent.added = false; // TEST turn obj added processing off for move events.
-
-                self.canvas.remove(self.line1Text);
-                self.canvas.remove(self.line2Text);
-
-                self.canvas.remove(self.polygonAreaText);
-                self.canvas.remove(self.polygonLengthText);
-
-
-
-
-                var p = e.target;
-
-                if (p.line1 && p.line1.decorations)
-                    p.line1.showDecorations(false);
-
-                if (p.line2 && p.line2.decorations)
-                    p.line2.showDecorations(false);
-
-                if (p.decorations)
-                    p.showDecorations(false);
-
-                //calculate and update the length indicator (todo: further refactor into util helpers, so much redundant redundancy)
-                var line1Length, line2Length, line1RawLength, line2RawLength;
-                if (!p.line1 && p.line2 && (p.type === 'circle' || p.type === 'amorphousVertex')) {
-                    self.canvas.remove(p.line2.lengthText);
-                    if (!p.isIsometric) {
-                        line2RawLength = self.calculate.lineLength(p.left, p.top, p.line2.x2, p.line2.y2);
-                        if (p.line2.detailScaleMultiplier) {
-                            line2Length = (line2RawLength * p.line2.detailScaleMultiplier);
-                        } else {
-                            line2Length = (line2RawLength * self.SCALEMULTIPLIER);
-                        }
-                        line2Length = Math.round(line2Length * 1e2) / 1e2;
-
-
-
-
-
-                    } else {
-                        line2RawLength = 0;
-                        line2Length = 0;
-
-                    }
-                    p.line2.set({
-                        'x1': p.left,
-                        'y1': p.top,
-                        'rawLength': line2RawLength,
-                        'length': line2Length
-                    });
-
-                    p.line2.length = line2Length;
-                    p.line2.rawLength = line2RawLength;
-
-                    p.line2.setCoords();
-                    if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') { //things we don't need the line length displayed
-
-                        if (p.line2.decorations) {
-                            p.line2.updateDecorations(true);
-                            p.line2.showDecorations(true);
-                        }
-                    }
-                } else if (!p.line2 && p.line1 && (p.type === 'circle' || p.type === 'amorphousVertex')) {
-                    if (!p.isIsometric) {
-                        line1RawLength = self.calculate.lineLength(p.line1.x1, p.line1.y1, p.left, p.top);
-                        if (p.line1.detailScaleMultiplier) {
-                            line1Length = (line1RawLength * p.line1.detailScaleMultiplier);
-                        } else {
-                            line1Length = (line1RawLength * self.SCALEMULTIPLIER);
-                        }
-                        line1Length = Math.round(line1Length * 1e2) / 1e2;
-
-
-                    } else {
-                        line1RawLength = 0;
-                        line1Length = 0;
-
-                    }
-                    p.line1.set({
-                        'x2': p.left,
-                        'y2': p.top,
-                        'rawLength': line1RawLength,
-                        'length': line1Length
-                    });
-                    p.line1.setCoords();
-                    if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') { //things we don't need the line length displayed
-
-                        if (p.line1.decorations) {
-                            p.line1.updateDecorations(true);
-                            p.line1.showDecorations(true);
-                        }
-                    }
-                } else if (p.line1 && p.line2 && (p.type === 'circle' || p.type === 'amorphousVertex')) {
-                    if (!p.isIsometric) {
-                        line1RawLength = self.calculate.lineLength(p.line1.x1, p.line1.y1, p.left, p.top);
-                        if (p.line1.detailScaleMultiplier) {
-                            line1Length = (line1RawLength * p.line1.detailScaleMultiplier);
-                        } else {
-                            line1Length = (line1RawLength * self.SCALEMULTIPLIER);
-                        }
-                        line1Length = Math.round(line1Length * 1e2) / 1e2;
-
-
-
-
-
-                        line2RawLength = self.calculate.lineLength(p.left, p.top, p.line2.x2, p.line2.y2);
-                        if (p.line2.detailScaleMultiplier) {
-                            line2Length = (line2RawLength * p.line2.detailScaleMultiplier);
-                        } else {
-                            line2Length = (line2RawLength * self.SCALEMULTIPLIER);
-                        }
-                        line2Length = Math.round(line2Length * 1e2) / 1e2;
-
-
-
-
-                    } else {
-                        line1RawLength = 0;
-                        line1Length = 0;
-                        line2RawLength = 0;
-                        line2Length = 0;
-
-                    }
-                    p.line1.set({
-                        'x2': p.left,
-                        'y2': p.top,
-                        'rawLength': line1RawLength,
-                        'length': line1Length
-                    });
-
-                    p.line2.set({
-                        'x1': p.left,
-                        'y1': p.top,
-                        'rawLength': line2RawLength,
-                        'length': line2Length
-                    });
-                    p.line1.setCoords();
-                    if (p.line1.decorations) {
-                        p.line1.updateDecorations(true);
-                        p.line1.showDecorations(true);
-                    }
-                    p.line2.setCoords();
-                    if (p.line2.decorations) {
-                        p.line2.updateDecorations(true);
-                        p.line2.showDecorations(true);
-                    }
-                }
-
-                if (p.type === 'circle' && p.decorations) {
-                    p.updateDecorations();
-                    p.showDecorations(true);
-                }
-
-
-                var angle;
-                if (p.type === 'triangle' && p.line1 !== undefined) {
-
-                    angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
-                    p.line1.set({
-                        'x2': p.left,
-                        'y2': p.top
-                    });
-                    p.line1.setCoords();
-                    p.angle = angle + 90;
-                }
-
-                if (p.type === 'amorphousVertex' && p.line1) {
-
-                    angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
-                    p.line1.set({
-                        'x2': p.left,
-                        'y2': p.top
-                    });
-                    p.line1.setCoords();
-                    p.angle = angle;
-                    if (p.relatedVertex)
-                        p.relatedVertex.angle = angle;
-                }
-
-                if (p.type === 'amorphousVertex' && p.line2) {
-
-                    angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
-                    p.line2.set({
-                        'x1': p.left,
-                        'y1': p.top
-                    });
-                    p.line2.setCoords();
-                    p.angle = angle;
-                    if (p.relatedVertex)
-                        p.relatedVertex.angle = angle;
-                }
-
-                if (p.type === 'circle' && p.arrow !== undefined && p.line2 !== undefined) {
-
-                    angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
-                    p.arrow.angle = angle + 90;
-                }
-
-                if (p.type === 'polyVertex') {
-                    p.setPointCoordinates(p.left, p.top);
-                    //search p.polygon and find the coords that match the polyvertex, update them in polygon.points
-                    p.polygon.points[p.relatedPolyPoint].x = p.left;
-                    p.polygon.points[p.relatedPolyPoint].y = p.top;
-                    p.polygon.setCoords();
-                    p.polygon.initialize(p.polygon.points);
-                    p.polygon.top += p.polygon.height / 2;
-                    p.polygon.left += p.polygon.width / 2;
-
-                    self.calculate.polygonPerimeter(p.polygon);
-
-                    self.calculate.polygonArea(p.polygon);
-
-                }
-            }
+        if (p.type === "circle" && p.arrow !== undefined && p.line2 !== undefined) {
+          angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
+          p.arrow.angle = angle + 90;
         }
 
+        // if (p.type === "polyVertex") {
+        //   p.setPointCoordinates(p.left, p.top);
+        //   //search p.polygon and find the coords that match the polyvertex, update them in polygon.points
+        //   p.polygon.points[p.relatedPolyPoint].x = p.left;
+        //   p.polygon.points[p.relatedPolyPoint].y = p.top;
+        //   p.polygon.setCoords();
+        //   p.polygon.initialize(p.polygon.points);
+        //   p.polygon.top += p.polygon.height / 2;
+        //   p.polygon.left += p.polygon.width / 2;
 
-    };
+        //   self.calculate.polygonPerimeter(p.polygon);
 
-    return self;
-}(MEPCanvas || {}));
+        //   self.calculate.polygonArea(p.polygon);
+        // }
+      }
+    }
+  };
+
+  return self;
+})(MEPCanvas || {});
+
 var MEPCanvas = (function (self) {
 
     self.bindCrosshairMode = function () {
@@ -33866,6 +34269,118 @@ var MEPCanvas = (function (self) {
 
 })(typeof exports !== 'undefined' ? exports : this);
 (function (global) {
+    
+
+    fabric.Object.prototype.toObject = (function (toObject) {
+        return function (propertiesToInclude) {
+            propertiesToInclude = (propertiesToInclude || []).concat(
+                ['drawingId', 'searchId', 'jobId', 'id', 'userId', 'userName', 'groupId', 'groupType', 'takeoffId', 'workspaceId', 'ordinal',
+                    'line1Id', 'line2Id', 'apprentice', 'counted', 'elevation', 'rawLength', 'length', 'locked',
+                    'area', 'isoLength', 'detailScale', 'detailScaleMultiplier', 'isIsometric', 'linePattern',
+                    'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 'styleId', 'layerId',
+                    'layer', 'industry', 'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath', 'searchId', 'takeoffItem', 'supportHover', 'connectionIds'
+              ]
+            );
+            return toObject.apply(this, [propertiesToInclude]);
+        };
+    })(fabric.Object.prototype.toObject);
+
+    fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
+
+    fabric.Group.prototype.hasControls = false;
+
+
+    fabric.Object.prototype.resizeToScale = function () {
+        // resizes an object that has been scaled (e.g. by manipulating the handles), setting scale to 1 and recalculating bounding box where necessary
+        switch (this.type) {
+            case "circle":
+                this.radius *= this.scaleX;
+                this.scaleX = 1;
+                this.scaleY = 1;
+                break;
+            case "ellipse":
+                this.rx *= this.scaleX;
+                this.ry *= this.scaleY;
+                this.width = this.rx * 2;
+                this.height = this.ry * 2;
+                this.scaleX = 1;
+                this.scaleY = 1;
+                break;
+            case "polygon":
+            case "polyline":
+                var points = this.get('points');
+                for (var i = 0; i < points.length; i++) {
+                    var p = points[i];
+                    p.x *= this.scaleX;
+                    p.y *= this.scaleY;
+                }
+                this.scaleX = 1;
+                this.scaleY = 1;
+                this.width = this.getBoundingBox().width;
+                this.height = this.getBoundingBox().height;
+                break;
+            case "triangle":
+            case "line":
+            case "rect":
+                this.width *= this.scaleX;
+                this.height *= this.scaleY;
+                this.scaleX = 1;
+                this.scaleY = 1;
+            default:
+                break;
+        }
+    }
+
+    fabric.Object.prototype.getBoundingBox = function () {
+        var minX = null;
+        var minY = null;
+        var maxX = null;
+        var maxY = null;
+        switch (this.type) {
+            case "polygon":
+            case "polyline":
+                var points = this.get('points');
+
+                for (var i = 0; i < points.length; i++) {
+                    if (typeof (minX) == undefined) {
+                        minX = points[i].x;
+                    } else if (points[i].x < minX) {
+                        minX = points[i].x;
+                    }
+                    if (typeof (minY) == undefined) {
+                        minY = points[i].y;
+                    } else if (points[i].y < minY) {
+                        minY = points[i].y;
+                    }
+                    if (typeof (maxX) == undefined) {
+                        maxX = points[i].x;
+                    } else if (points[i].x > maxX) {
+                        maxX = points[i].x;
+                    }
+                    if (typeof (maxY) == undefined) {
+                        maxY = points[i].y;
+                    } else if (points[i].y > maxY) {
+                        maxY = points[i].y;
+                    }
+                }
+                break;
+            default:
+                minX = this.left;
+                minY = this.top;
+                maxX = this.left + this.width;
+                maxY = this.top + this.height;
+        }
+        return {
+            topLeft: new fabric.Point(minX, minY),
+            bottomRight: new fabric.Point(maxX, maxY),
+            width: maxX - minX,
+            height: maxY - minY
+        }
+    }
+
+
+})(typeof exports !== 'undefined' ? exports : this);
+(function (global) {
 
     'use strict';
 
@@ -34095,118 +34610,6 @@ var MEPCanvas = (function (self) {
     //};
 
 })(typeof exports !== 'undefined' ? exports : this);
-(function (global) {
-    
-
-    fabric.Object.prototype.toObject = (function (toObject) {
-        return function (propertiesToInclude) {
-            propertiesToInclude = (propertiesToInclude || []).concat(
-                ['drawingId', 'searchId', 'jobId', 'id', 'userId', 'userName', 'groupId', 'groupType', 'takeoffId', 'workspaceId', 'ordinal',
-                    'line1Id', 'line2Id', 'apprentice', 'counted', 'elevation', 'rawLength', 'length', 'locked',
-                    'area', 'isoLength', 'detailScale', 'detailScaleMultiplier', 'isIsometric', 'linePattern',
-                    'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 'styleId', 'layerId',
-                    'layer', 'industry', 'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath', 'searchId', 'takeoffItem', 'supportHover'
-              ]
-            );
-            return toObject.apply(this, [propertiesToInclude]);
-        };
-    })(fabric.Object.prototype.toObject);
-
-    fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
-
-    fabric.Group.prototype.hasControls = false;
-
-
-    fabric.Object.prototype.resizeToScale = function () {
-        // resizes an object that has been scaled (e.g. by manipulating the handles), setting scale to 1 and recalculating bounding box where necessary
-        switch (this.type) {
-            case "circle":
-                this.radius *= this.scaleX;
-                this.scaleX = 1;
-                this.scaleY = 1;
-                break;
-            case "ellipse":
-                this.rx *= this.scaleX;
-                this.ry *= this.scaleY;
-                this.width = this.rx * 2;
-                this.height = this.ry * 2;
-                this.scaleX = 1;
-                this.scaleY = 1;
-                break;
-            case "polygon":
-            case "polyline":
-                var points = this.get('points');
-                for (var i = 0; i < points.length; i++) {
-                    var p = points[i];
-                    p.x *= this.scaleX;
-                    p.y *= this.scaleY;
-                }
-                this.scaleX = 1;
-                this.scaleY = 1;
-                this.width = this.getBoundingBox().width;
-                this.height = this.getBoundingBox().height;
-                break;
-            case "triangle":
-            case "line":
-            case "rect":
-                this.width *= this.scaleX;
-                this.height *= this.scaleY;
-                this.scaleX = 1;
-                this.scaleY = 1;
-            default:
-                break;
-        }
-    }
-
-    fabric.Object.prototype.getBoundingBox = function () {
-        var minX = null;
-        var minY = null;
-        var maxX = null;
-        var maxY = null;
-        switch (this.type) {
-            case "polygon":
-            case "polyline":
-                var points = this.get('points');
-
-                for (var i = 0; i < points.length; i++) {
-                    if (typeof (minX) == undefined) {
-                        minX = points[i].x;
-                    } else if (points[i].x < minX) {
-                        minX = points[i].x;
-                    }
-                    if (typeof (minY) == undefined) {
-                        minY = points[i].y;
-                    } else if (points[i].y < minY) {
-                        minY = points[i].y;
-                    }
-                    if (typeof (maxX) == undefined) {
-                        maxX = points[i].x;
-                    } else if (points[i].x > maxX) {
-                        maxX = points[i].x;
-                    }
-                    if (typeof (maxY) == undefined) {
-                        maxY = points[i].y;
-                    } else if (points[i].y > maxY) {
-                        maxY = points[i].y;
-                    }
-                }
-                break;
-            default:
-                minX = this.left;
-                minY = this.top;
-                maxX = this.left + this.width;
-                maxY = this.top + this.height;
-        }
-        return {
-            topLeft: new fabric.Point(minX, minY),
-            bottomRight: new fabric.Point(maxX, maxY),
-            width: maxX - minX,
-            height: maxY - minY
-        }
-    }
-
-
-})(typeof exports !== 'undefined' ? exports : this);
 var MEPCanvas = (function (self) {
 
     self.bindToolArrowLine = function() {
@@ -34231,7 +34634,7 @@ var MEPCanvas = (function (self) {
                     if (runStarted) {
                         runStarted = false;
                         options.groupId = '';
-                        self.utils.saveObjects(objectsToSave, true, false, false);
+                        self.data.saveObjects(objectsToSave, true, false, false);
                         objectsToSave.length = 0;
                         self.utils.resetActiveTool();
                         return;
@@ -34830,7 +35233,7 @@ var MEPCanvas = (function (self) {
                         line = self.objects.buildLine(options, points);
                     }
 
-                    self.objects.attachDecoration(line, lengthText, false);
+                    self.decorations.attach(line, lengthText, false);
                     //line is drawn first but counts second in the run so change the ordinal back one for the next circle.
                     options.ordinal = options.ordinal - 1;
 
@@ -34841,8 +35244,12 @@ var MEPCanvas = (function (self) {
                     }
 
                     if (lines.length === 0) {
-                        circle = self.objects.buildCircle(options, line.x1, line.y1, null, line);
-
+                        var connection = [{attach:'start', line:line}];
+                        var connectionId = [{attach:'start', lineId:line.id}];
+                        circle = self.objects.buildCircle(options, line.x1, line.y1, null, line, connection, connectionId);
+                        
+                        self.connections.connect(circle, connection);
+                        
                         if (self.tool.continuedRun) {
                             //update the first point with the continued run info if this is a continued run
                             circle.multiDrawingLink = {
@@ -34859,14 +35266,21 @@ var MEPCanvas = (function (self) {
                             };
 
                             var linkText = self.decorations.drawLink('3', { position: 'left' });
-                            self.objects.attachDecoration(circle, linkText, true);
+                            self.decorations.attach(circle, linkText, true);
                         }
                     }
                     else if (polarActive) {
-                        circle = self.objects.buildCircle(options, lines[lines.length - 1].x2, lines[lines.length - 1].y2, lines[lines.length - 1], line);
+                        
+                        var connections = [{attach:'end', line: lines[lines.length - 1]}, {attach:'start', line: line}];
+                        var connectionIds = [{attach:'end', lineId: lines[lines.length - 1].id}, {attach:'start', lineId: line.id}];
+                        circle = self.objects.buildCircle(options, lines[lines.length - 1].x2, lines[lines.length - 1].y2, lines[lines.length - 1], line, connectionIds);
+                        self.connections.connect(circle, connections);
                     }
                     else {
-                        circle = self.objects.buildCircle(options, line.x1, line.y1, lines[lines.length - 1], line);
+                        var connections2 = [{attach:'end', line: lines[lines.length - 1]}, {attach:'start', line: line}];
+                        var connection2Ids = [{attach:'end', lineId: lines[lines.length - 1].id}, {attach:'start', lineId: line.id}];
+                        circle = self.objects.buildCircle(options, line.x1, line.y1, lines[lines.length - 1], line, connection2Ids);
+                        self.connections.connect(circle, connections2);
                     }
 
                     if (self.keys.active === self.keybindings["disconnect"] ||
@@ -34893,46 +35307,8 @@ var MEPCanvas = (function (self) {
                         circle.adder = self.adderValue;
                         circle.counted = false;
                         var adderText = self.decorations.drawAdderText(circle.adder + self.DRAWINGSCALE.drawingUoM.abbreviation);
-                        self.objects.attachDecoration(circle, adderText, true);
+                        self.decorations.attach(circle, adderText, true);
                     }
-
-                    //if (elevationChanged && circle.ordinal > 1) {
-                    //    var crossPoint = {};
-                    //    var bindInfo = {
-                    //        left: 0,
-                    //        top: 0,
-                    //        radius: 0,
-                    //        solidStroke: true,
-                    //        bindObj: {}
-                    //    }
-                    //    elevationChanged = false;
-
-
-                    //    bindInfo.left = circle.left;
-                    //    bindInfo.top = circle.top;
-                    //    bindInfo.radius = circle.radius;
-                    //    bindInfo.bindObj = circle;
-
-
-                    //    if (elevationChange !== 0) {
-                    //        var indicatorStyle = circle.elevation > 0 ? self.ELEVATION_INDICATOR.above : self.ELEVATION_INDICATOR.below;
-                    //        crossPoint = self.decorations.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-                    //        self.objects.attachDecoration(bindInfo.bindObj, crossPoint.line1, true);
-                    //        self.objects.attachDecoration(bindInfo.bindObj, crossPoint.line2, true);
-
-                    //        var elevationText = self.decorations.drawElevationText(circle.elevation, self.DRAWINGSCALE.drawingUoM.abbreviation);
-                    //        self.objects.attachDecoration(bindInfo.bindObj, elevationText, true);
-                    //    }
-
-                    //    if (bindInfo.bindObj.decorations) {
-                    //        bindInfo.bindObj.updateDecorations(false);
-                    //        bindInfo.bindObj.showDecorations(true, true);
-                    //    }
-
-
-                    //}
-
-
 
                     if (circle.decorations) {
                         circle.visibleDecorations = true; // force to display the adder of circle 
@@ -34969,7 +35345,7 @@ var MEPCanvas = (function (self) {
 
                     elevationChange = 0;
                     self.currentRun = objectsToSave;
-                    // self.getCurrentRunCallBack();
+
                     self.callback({ name: "getCurrentRunCallBack", type: "notify", data: { currentRun: self.currentRun } });
                     self.canvas.requestRenderAll();
                 }
@@ -35008,7 +35384,7 @@ var MEPCanvas = (function (self) {
                         startDraw = false;
                         runStarted = true;
                         options.groupId = self.tool.groupId;
-                        var group = self.utils.getObjectGroup(options.groupId);
+                        var group = self.selectors.getObjectGroup(options.groupId);
                         group = _.sortBy(group, 'ordinal');
                         var lastCircle = _.last(group, 1);
                         var lastLine = group[1];
@@ -35042,11 +35418,18 @@ var MEPCanvas = (function (self) {
                         // }
                         line = self.objects.buildLine(options, startPoints);
                         var lengthText = self.decorations.drawLengthText('', { groupType: options.groupType });
-                        self.objects.attachDecoration(line, lengthText, false);
+                        self.decorations.attach(line, lengthText, false);
                         lines.push(line);
                         self.canvas.add(line);
+                        
+                        var connection = [{attach:'start', line:line}];
+                        var connectionId = [{attach:'start', lineId:line.id}];
+                        lastCircle.connectionIds.push(connectionId);
+                        self.connections.connect(lastCircle, connection);
+
                         lastCircle.line2 = line;
                         lastCircle.line2Id = line.id;
+
 
                         for (var i = 0; i < group.length - 1; i++) {
                             objectsToSave.push(group[i]);
@@ -35197,11 +35580,11 @@ var MEPCanvas = (function (self) {
 
                 var indicatorStyle = elevationPoint.elevation > 0 ? self.ELEVATION_INDICATOR.above : self.ELEVATION_INDICATOR.below;
                 crossPoint = self.decorations.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-                self.objects.attachDecoration(elevationPoint, crossPoint.line1, true);
-                self.objects.attachDecoration(elevationPoint, crossPoint.line2, true);
+                self.decorations.attach(elevationPoint, crossPoint.line1, true);
+                self.decorations.attach(elevationPoint, crossPoint.line2, true);
 
                 var elevationText = self.decorations.drawElevationText(elevationPoint.elevation, self.DRAWINGSCALE.drawingUoM.abbreviation);
-                self.objects.attachDecoration(elevationPoint, elevationText, true);
+                self.decorations.attach(elevationPoint, elevationText, true);
 
 
                 if (elevationPoint.decorations) {
@@ -35227,10 +35610,8 @@ var MEPCanvas = (function (self) {
                     }
                 }
 
-                //if an elevation change is pending when the user ends run we need to create an uncounted point to record that elevation
-
                 self.canvas.remove(line);
-                self.canvas.remove(self.line1Text);
+
                 if (line.decorations)
                     line.removeDecorations();
 
@@ -35371,22 +35752,15 @@ var MEPCanvas = (function (self) {
                         takeoffItem: objectsToSave[objectsToSave.length - 1].takeoffItem
                     };
 
-                    //var linkText = self.decorations.drawLink('4', { position: 'right' });
-                    //self.objects.attachDecoration(objectsToSave[objectsToSave.length - 1], linkText, true);
-                    //objectsToSave[objectsToSave.length - 1].updateDecorations(false);
-                    //   objectsToSave[objectsToSave.length - 1].showDecorations(true);
-
-                    //self.continueRunCallBack(runInfo);
                     self.callback({ name: "continueRunCallBack", type: "notify", data: { runInfo: runInfo } });
                 }
 
                 objectsToSave[objectsToSave.length - 1].line2 = null;
                 objectsToSave[objectsToSave.length - 1].line2Id = -1;
                 self.utils.setObjectsSelectionBehavior(objectsToSave);
-                self.utils.saveObjects(objectsToSave, true, false, !continueRun);
+                self.data.saveObjects(objectsToSave, true, false, !continueRun);
 
                 resetToolState();
-                //self.bindObjectDecorations(); not sure why we had this here
                 self.canvas.renderAll();
 
             } else {
@@ -35405,12 +35779,8 @@ var MEPCanvas = (function (self) {
             runStarted = false;
             if (line && line.decorations)
                 line.removeDecorations();
+            
             self.canvas.remove(line);
-            self.canvas.remove(self.line1Text);
-            if (line && line.lengthText)
-                self.canvas.remove(line.lengthText);
-
-
 
             for (var obj in objectsToSave) {
                 if (objectsToSave.hasOwnProperty(obj)) {
@@ -35442,7 +35812,6 @@ var MEPCanvas = (function (self) {
 
             resetToolState();
             self.callback({ name: "cancelRunCallBack", type: "notify", data: { external: external } });
-            // self.cancelRunCallBack(external);
         }
 
         function resetToolState() {
@@ -35487,7 +35856,6 @@ var MEPCanvas = (function (self) {
             self.keys.manager.removeWatchHandler();
             self.sendKeyboardInfo('clear', { category: '', isCapturing: false, capture: '' });
             self.utils.resetActiveTool();
-            //self.displayVerticalInputCallback(false);
             self.callback({ name: "displayVerticalInputCallback", type: "notify", data: { displayState: false } });
         }
     };
@@ -35702,7 +36070,7 @@ var MEPCanvas = (function (self) {
                 self.calculate.polygonPerimeter(polygon);
                 self.calculate.polygonArea(polygon);
                 objectsToSave.push(polygon);
-                self.utils.saveObjects(objectsToSave, true, false, false);
+                self.data.saveObjects(objectsToSave, true, false, false);
             }
 
             resetToolState();
@@ -35821,7 +36189,7 @@ var MEPCanvas = (function (self) {
                         runStarted = false;
                         options.groupId = '';
                         checkedDetailScale = false;
-                        self.utils.saveObjects(objectsToSave, true, false, false);
+                        self.data.saveObjects(objectsToSave, true, false, false);
                         objectsToSave.length = 0;
                         self.utils.resetActiveTool();
                         return;
@@ -35832,7 +36200,7 @@ var MEPCanvas = (function (self) {
 
                         line = self.objects.buildLine(options, [pointer.x, pointer.y, pointer.x, pointer.y]);
                         var lengthText = self.decorations.drawLengthText('');
-                        self.objects.attachDecoration(line, lengthText, true);
+                        self.decorations.attach(line, lengthText, true);
 
                         options.lineEnding = 'doubleLine';
                         options.ordinal = 0;
@@ -36036,7 +36404,7 @@ var MEPCanvas = (function (self) {
 
         function endRun() {
 
-            self.utils.saveObjects(objectsToSave, true, false, false);
+            self.data.saveObjects(objectsToSave, true, false, false);
             resetToolState();
         }
 
@@ -36187,14 +36555,14 @@ var MEPCanvas = (function (self) {
 
         function endRun() {
             runStarted = false;
-            self.utils.saveObjects(objectsToSave, true);
+            self.data.saveObjects(objectsToSave, true);
             if (self.nextLinkedView) {
                // var view = self.linkedViewSecondaryPointPlaced(point);
                 var view = self.callback({ name: "linkedViewSecondaryPointPlaced", type: "notify", data: { point: point } });
 
                 if (point.linkedView.revisionId === self.drawingId) {
 
-                    var firstPoint = self.utils.getAnnotationById(point.linkedView.targetAnnotationId);
+                    var firstPoint = self.selectors.getAnnotationById(point.linkedView.targetAnnotationId);
                     firstPoint.set('linkedView', view);
                     self.canvas.renderAll();
 
@@ -36290,7 +36658,7 @@ var MEPCanvas = (function (self) {
                         self.tool.groupId = options.groupId;
      
                     } else if (options.groupId !== '' && self.tool.isAddition && !additionStarted) {
-                        var group = self.utils.getObjectGroup(options.groupId);
+                        var group = self.selectors.getObjectGroup(options.groupId);
                         group = _.sortBy(group, 'ordinal');
                         additionStarts = group.length;
                         var lastPoint = _.last(group, 1);
@@ -36391,7 +36759,7 @@ var MEPCanvas = (function (self) {
 
         function endRun() {
             runStarted = false;
-            self.utils.saveObjects(objectsToSave, true, false, true);
+            self.data.saveObjects(objectsToSave, true, false, true);
             resetToolState();
         }
 
@@ -36680,7 +37048,7 @@ var MEPCanvas = (function (self) {
                     options.groupId = self.tool.groupId;
 
                     if (options.groupId !== '' && self.tool.isAddition && !additionStarted) {
-                        var group = self.utils.getObjectGroup(options.groupId);
+                        var group = self.selectors.getObjectGroup(options.groupId);
                         group = _.sortBy(group, 'ordinal');
                         additionStarts = group.length;
                         var lastPoint = _.last(group, 1);
@@ -36761,7 +37129,7 @@ var MEPCanvas = (function (self) {
 
         function endRun() {
             runStarted = false;
-            self.utils.saveObjects(objectsToSave, true, false, true);
+            self.data.saveObjects(objectsToSave, true, false, true);
             resetToolState();
         }
 
