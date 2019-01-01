@@ -4,9 +4,9 @@ import { ConfigureMaterialState } from './configurematerial.reducer';
 // Lookup the 'Configure' feature state managed by NgRx
 const getConfigureMaterialState = createFeatureSelector<ConfigureMaterialState>('configurematerial');
 
-const getLoaded = createSelector(
+const getLoadedForEstimate = createSelector(
   getConfigureMaterialState,
-  (state: ConfigureMaterialState) => state.loaded
+  (state: ConfigureMaterialState) => state.loadedConfigureMaterialEstimate
 );
 
 const getLoadedFlat = createSelector(
@@ -21,9 +21,35 @@ const getError = createSelector(
 
 const getAllConfigureMaterial = createSelector(
   getConfigureMaterialState,
-  getLoaded,
+  getLoadedForEstimate,
   (state: ConfigureMaterialState, isLoaded) => {
-    return isLoaded ? state.configuremateriallist : [];
+    return isLoaded ? state.configuremateriallistByEstimtate : [];
+  }
+);
+const getLoadedConfigureMaterialsByContext = createSelector(
+  getConfigureMaterialState,
+  (state: ConfigureMaterialState) => state.loadedConfigureMaterialsContext
+);
+
+const getAllConfigureMaterialContext = createSelector(
+  getConfigureMaterialState,
+  getLoadedConfigureMaterialsByContext,
+  (state: ConfigureMaterialState, isLoadedConfigureMaterialsByContext) => {
+    return isLoadedConfigureMaterialsByContext ? state.configuremateriallistByContext : [];
+  }
+);
+
+const getLoadedConfigureItemsByContext = createSelector(
+  getConfigureMaterialState,
+  (state: ConfigureMaterialState) => state.loadedConfigureItemsContext
+);
+
+
+const getAllConfigureItemByContext = createSelector(
+  getConfigureMaterialState,
+  getLoadedConfigureItemsByContext,
+  (state: ConfigureMaterialState, isLoadedConfigureItemsByContext) => {
+    return isLoadedConfigureItemsByContext ? state.configureitemlistByContext: []
   }
 );
 
@@ -64,7 +90,7 @@ const getSelectedConfigureMaterial = createSelector(
 
 const getConfigureMaterialCount = createSelector(
   getConfigureMaterialState,
-  (state: ConfigureMaterialState) => state.configuremateriallist.length
+  (state: ConfigureMaterialState) => state.configuremateriallistByEstimtate.length
 );
 
 const getSelectedTakeoffConfigureMaterial = createSelector(
@@ -93,10 +119,14 @@ const getTakeoffItemPricing = createSelector(
 )
 
 export const configureMaterialQuery = {
-  getLoaded,
+  getLoadedForEstimate,
+  getLoadedConfigureMaterialsByContext,
+  getAllConfigureMaterialContext,
+  getLoadedConfigureItemsByContext,
+  getAllConfigureItemByContext,
   getLoadedFlat,
   getError,
-  getAllConfigureMaterial,
+  getAllConfigureMaterial, 
   getAllConfigureMaterialFlat,
   getSelectedConfigureMaterial,
   getConfigureMaterialCount,

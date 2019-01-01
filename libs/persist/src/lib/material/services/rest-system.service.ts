@@ -7,8 +7,7 @@ import { catchError } from 'rxjs/operators';
 import { Material } from '../models/material.model';
 import { Joint } from '../models/joint.model';
 import { PersistConfigService } from '../../config/services/persist-config.service';
-import { ConfigureItemView } from '../../material/models/configureitem.model'
-//import { ConfigureItemTenantView } from '../models/configureitemtenant.model';
+import { ConfigureItemView } from '../../material/models/configureitem.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { ConfigureMaterialView } from '@hcworkspace/persist';
 @Injectable({
@@ -88,11 +87,11 @@ export class RestSystemService {
   // }
 
 
-  getConfigureItems(estimateId: string): Observable<ConfigureItemView[]> {
-    return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitems/' + estimateId).pipe(
-      catchError(this.handleError('getConfigureItems', null)
-      ));
-  }
+  // getConfigureItems(estimateId: string): Observable<ConfigureItemView[]> {
+  //   return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitems/' + estimateId).pipe(
+  //     catchError(this.handleError('getConfigureItems', null)
+  //     ));
+  // }
 
   // getConfigureItemsTenant(): Observable<ConfigureItemTenantView[]> {
   //   return this.httpClient.get<ConfigureItemTenantView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemstenant').pipe(

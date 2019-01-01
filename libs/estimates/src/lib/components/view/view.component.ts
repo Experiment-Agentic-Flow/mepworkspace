@@ -60,7 +60,7 @@ export class ViewComponent implements OnInit, OnDestroy {
         this.selectedEstimate = estimates[estimateIndex];
         this.estimateService.selectEstimate(this.selectedEstimate.id);
         //TODO: consider dispatching this action from an EstimateSelected Effect
-        this.configureMaterialService.loadAll(this.selectedEstimate.id, this.context);
+        this.configureMaterialService.loadAllConfigureMaterialByEstimate(this.selectedEstimate.id, this.context);
         //TOOO: this is where drawings should be loaded, 
         //then they can skip the drawings page and go straight
         //to takeoff/ticksheet

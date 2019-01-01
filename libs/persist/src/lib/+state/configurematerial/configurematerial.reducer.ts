@@ -2,6 +2,7 @@ import { ConfigureMaterialAction, ConfigureMaterialActionTypes } from './configu
 import { FlatConfigMaterialView } from '../../ticksheet/models/flatConfigMaterial.model';
 import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 import { PricingViewModel } from '../../item/models/pricingview-model';
+import { ConfigureItemView } from '@hcworkspace/persist';
 
 /**
  * Interface for the 'Configure' data used in
@@ -36,18 +37,20 @@ export interface MaterialJoint {
 }
 
 export interface ConfigureMaterialState {
-  configuremateriallist: ConfigureMaterialView[]; // list of Configure; analogous to a sql normalized table
+  configuremateriallistByEstimtate: ConfigureMaterialView[]; // list of Configure; analogous to a sql normalized table
+  configuremateriallistByContext: ConfigureMaterialView[]; // list of Configure; analogous to a sql normalized table
   configurematerialflatlist: FlatConfigMaterialView[]; //list of flattened configure that ticksheet binds to
   selectedId?: string | number; // which Configure record has been selected
-  loaded: boolean; // has the Configure list been loaded
-
+  loadedConfigureMaterialEstimate: boolean; // has the Configure Material for Estimate list been loaded
+  loadedConfigureMaterialsContext: boolean; // has the Configure Material list by Context been loaded
+  loadedConfigureItemsContext: boolean; // has Configure Item list by context been loaded
   selectedFlatId?: string | number; // which Configure record has been selected
   loadedFlat: boolean; // has the Configure list been loaded
   loadedConfigureMaterialParts: boolean; // has the parts list been loaded
-
   error?: any; // last none error (if any)
   selectedMaterialJointId?: string;
   configureMaterialPartsList: TakeoffPartView[];
+  configureitemlistByContext: ConfigureItemView [];
   selectedTakeoffItemId?: string;
   selectedItemSizes: string[];
   selectedItemSize: string;
@@ -55,9 +58,13 @@ export interface ConfigureMaterialState {
 }
 
 export const configureMaterialInitialState: ConfigureMaterialState = {
-  configuremateriallist: [],
+  configuremateriallistByEstimtate: [],
+  configuremateriallistByContext: [],
+  configureitemlistByContext: [],
   configurematerialflatlist: [],
-  loaded: false,
+  loadedConfigureMaterialEstimate: false,
+  loadedConfigureMaterialsContext: false,
+  loadedConfigureItemsContext: false,
   loadedFlat: false,
   loadedConfigureMaterialParts: false,
   configureMaterialPartsList: [],
@@ -71,12 +78,19 @@ export function configureReducer(
   action: ConfigureMaterialAction
 ): ConfigureMaterialState {
   switch (action.type) {
-    case ConfigureMaterialActionTypes.ConfigureMaterialLoaded: {
+    case ConfigureMaterialActionTypes.ConfigureMaterialLoadedByEstimate: {
       state = {
         ...state,
-        configuremateriallist: action.payload,
-        loaded: true,
-        loadedFlat: false
+        configuremateriallistByEstimtate: action.payload,
+        loadedConfigureMaterialEstimate: true
+      };
+      break;
+    }
+    case ConfigureMaterialActionTypes.ConfigureMaterialLoadedByContext: {
+      state = {
+        ...state,
+        configuremateriallistByEstimtate: action.payload,
+        loadedConfigureMaterialsContext: true 
       };
       break;
     }
@@ -96,44 +110,52 @@ export function configureReducer(
       }
       break;
     }
+    case ConfigureMaterialActionTypes.ConfigureItemLoadedByContext: {
+      state = {
+        ...state,
+        configureitemlistByContext: action.payload,
+        loadedConfigureItemsContext: true
+      }
+      break;
+    }
     case ConfigureMaterialActionTypes.ConfigureMaterialCreated: { 
-      const oldConfigureMaterials = [...state.configuremateriallist];
+      const oldConfigureMaterials = [...state.configuremateriallistByEstimtate];
       oldConfigureMaterials.unshift(action.payload);
       state = {
         ...state,
         //configurelist: [...state.configurelist, action.payload],
-        configuremateriallist: oldConfigureMaterials,
-       loaded: true,
+        configuremateriallistByEstimtate: oldConfigureMaterials,
+       loadedConfigureMaterialEstimate: true,
        loadedFlat: false
       };
       break;
     }
     case ConfigureMaterialActionTypes.EditConfigureMaterial: {
-      const targetConfigureIndex = state.configuremateriallist.findIndex(x => x.id === action.payload.id);
-      const configure = state.configuremateriallist[targetConfigureIndex];
+      const targetConfigureIndex = state.configuremateriallistByEstimtate.findIndex(x => x.id === action.payload.id);
+      const configure = state.configuremateriallistByEstimtate[targetConfigureIndex];
       const updatedConfigure = {
       ...configure,
        ...action.payload
        };     
-      const configuremateriallist = [...state.configuremateriallist];   
+      const configuremateriallist = [...state.configuremateriallistByEstimtate];   
       configuremateriallist[targetConfigureIndex] = updatedConfigure;
            
       state  = {
       ...state,
-      configuremateriallist: configuremateriallist,
-      loaded: true,
+      configuremateriallistByEstimtate: configuremateriallist,
+      loadedConfigureMaterialEstimate: true,
       loadedFlat: false
       };
       break;
     }
     case ConfigureMaterialActionTypes.ConfigureMaterialDelete: {
-      const oldConfigureMaterials = [...state.configuremateriallist];
-      const targetConfigureIndex = state.configuremateriallist.findIndex(x => x.id === action.configureId);
+      const oldConfigureMaterials = [...state.configuremateriallistByEstimtate];
+      const targetConfigureIndex = state.configuremateriallistByEstimtate.findIndex(x => x.id === action.configureId);
       oldConfigureMaterials.splice(targetConfigureIndex, 1);
       state = {
         ...state,
-        configuremateriallist: oldConfigureMaterials,
-        loaded: true, 
+        configuremateriallistByEstimtate: oldConfigureMaterials,
+        loadedConfigureMaterialEstimate: true, 
         loadedFlat: false
       };
       break;
