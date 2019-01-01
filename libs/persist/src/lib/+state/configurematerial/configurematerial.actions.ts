@@ -4,11 +4,15 @@ import { Action } from '@ngrx/store';
 import { ConfigureMaterialView } from './configurematerial.reducer';
 import { FlatConfigMaterialView } from '../../ticksheet/models/flatConfigMaterial.model';
 import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
+import { ConfigureItemView } from '@hcworkspace/persist';
 
 export enum ConfigureMaterialActionTypes {
-  LoadConfigureMaterial = '[ConfigureMaterial] Load Configure Material',
-  ConfigureMaterialLoaded = '[ConfigureMaterial] Configure  Material Loaded',
-  ConfigureMaterialLoadError = '[ConfigureMaterial] Configure  Material Load Error',
+  LoadConfigureMaterialByEstimate = '[ConfigureMaterial] Load Configure Material By Estimate',
+  ConfigureMaterialLoadedByEstimate = '[ConfigureMaterial] Configure  Material Loaded  By Estimate',
+  ConfigureMaterialLoadByEstimateError = '[ConfigureMaterial] Configure  Material  By Estimate Load Error',
+  LoadConfigureMaterialByContext = '[ConfigureMaterial] Load Configure Material By Context',
+  ConfigureMaterialLoadedByContext = '[ConfigureMaterial] Configure  Material Loaded By Context',
+  ConfigureMaterialLoadByContextError = '[ConfigureMaterial] Configure Material Load Error By Context',
   LoadConfigureMaterialFlat = '[ConfigureMaterial] Load Configure  Material Flat',
   ConfigureMaterialLoadedFlat = '[ConfigureMaterial] Configure  Material Loaded Flat',
   ConfigureMaterialLoadErrorFlat = '[ConfigureMaterial] Configure Material Load Error Flat',
@@ -27,6 +31,9 @@ export enum ConfigureMaterialActionTypes {
   LoadConfigureMaterialParts = '[ConfigureMaterial] LoadConfigureMaterialParts',
   ConfigureMaterialPartsLoaded = '[ConfigureMaterial] ConfigureMaterialPartsLoaded',
   ConfigureMaterialPartsLoadError = '[ConfigureMaterial] ConfigureMaterialPartsLoadError',
+  LoadConfigureItemByContext = '[ConfigureMaterial] Load Configure Item By Context',
+  ConfigureItemLoadedByContext = '[ConfigureMaterial] Configure Item Loaded By Context',
+  ConfigureItemLoadByContextError = '[ConfigureMaterial] Configure Item Load By Context Error',
   TakeoffItemSelected = '[ConfigureMaterial] TakeoffItemSelected',
   ResetSelectedMaterial = '[ConfigureMaterial] ResetSelectedMaterial',
   ItemSizeSelected = '[ConfigureMaterial] ItemSizeSelected',
@@ -38,18 +45,34 @@ export enum ConfigureMaterialActionTypes {
   CreateNewItemError = '[ConfigureMaterial]  CreateNewItemError'
 }
 
-export class LoadConfigureMaterial implements Action {
-  readonly type = ConfigureMaterialActionTypes.LoadConfigureMaterial;
+export class LoadConfigureMaterialByEstimate implements Action {
+  readonly type = ConfigureMaterialActionTypes.LoadConfigureMaterialByEstimate;
   constructor( public estimateId: string, public context: string){}
 }
 
-export class ConfigureMaterialLoadError implements Action {
-  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialLoadError;
+export class ConfigureMaterialLoadByEstimateError implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialLoadByEstimateError;
   constructor(public payload: any) {}
 }
 
-export class ConfigureMaterialLoaded implements Action {
-  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialLoaded;
+export class ConfigureMaterialLoadedByEstimate implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialLoadedByEstimate;
+  constructor(public payload: ConfigureMaterialView []) {}
+}
+
+
+export class LoadConfigureMaterialByContext implements Action {
+  readonly type = ConfigureMaterialActionTypes.LoadConfigureMaterialByContext;
+  constructor(public context: string){}
+}
+
+export class ConfigureMaterialLoadByContextError implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialLoadByContextError;
+  constructor(public payload: any) {}
+}
+
+export class ConfigureMaterialLoadedByContext implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureMaterialLoadedByContext;
   constructor(public payload: ConfigureMaterialView []) {}
 }
 
@@ -143,6 +166,21 @@ export class ConfigureMaterialPartsLoadError implements Action {
   constructor(public payload: any) {}
 }
 
+export class LoadConfigureItemByContext implements Action {
+  readonly type = ConfigureMaterialActionTypes.LoadConfigureItemByContext;
+  constructor(public context: string) {} // materialJointId
+}
+
+export class ConfigureItemLoadedByContext implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureItemLoadedByContext;
+  constructor(public payload: ConfigureItemView[]) {}
+}
+
+export class ConfigureItemLoadByContextError implements Action {
+  readonly type = ConfigureMaterialActionTypes.ConfigureItemLoadByContextError;
+  constructor(public payload: any) {}
+}
+
 export class TakeoffItemSelected implements Action {
   readonly type = ConfigureMaterialActionTypes.TakeoffItemSelected;
   constructor(public id: string) {}  // fittingentryid
@@ -186,9 +224,12 @@ export class CreateNewItemError implements Action {
 }
 
 export type ConfigureMaterialAction =
-  | LoadConfigureMaterial 
-  | ConfigureMaterialLoaded
-  | ConfigureMaterialLoadError
+  | LoadConfigureMaterialByEstimate 
+  | ConfigureMaterialLoadedByEstimate 
+  | ConfigureMaterialLoadByEstimateError 
+  | LoadConfigureMaterialByContext
+  | ConfigureMaterialLoadedByContext
+  | ConfigureMaterialLoadByContextError
   | LoadConfigureMaterialFlat
   | ConfigureMaterialLoadedFlat
   | ConfigureMaterialLoadErrorFlat
@@ -205,7 +246,11 @@ export type ConfigureMaterialAction =
   | ConfigureMaterialEditedError
   | ConfigureMaterialSelected
   | LoadConfigureMaterialParts
+  | ConfigureMaterialPartsLoadError
   | ConfigureMaterialPartsLoaded
+  | LoadConfigureItemByContext
+  | ConfigureItemLoadedByContext
+  | ConfigureItemLoadByContextError 
   | TakeoffItemSelected
   | ResetSelectedMaterial
   | ItemSizeSelected
@@ -217,9 +262,12 @@ export type ConfigureMaterialAction =
   | CreateNewItemError
 
 export const fromConfigureActions = {
-  LoadConfigureMaterial,
-  ConfigureMaterialLoaded,
-  ConfigureMaterialLoadError,
+  LoadConfigureMaterialByEstimate ,
+  ConfigureMaterialLoadedByEstimate ,
+  ConfigureMaterialLoadByEstimateError ,
+  LoadConfigureMaterialByContext,
+  ConfigureMaterialLoadedByContext,
+  ConfigureMaterialLoadByContextError,
   LoadConfigureMaterialFlat,
   ConfigureMaterialLoadedFlat,
   ConfigureMaterialLoadErrorFlat,
@@ -237,6 +285,10 @@ export const fromConfigureActions = {
   ConfigureMaterialSelected,
   LoadConfigureMaterialParts,
   ConfigureMaterialPartsLoaded,
+  ConfigureMaterialPartsLoadError,
+  LoadConfigureItemByContext,
+  ConfigureItemLoadedByContext,
+  ConfigureItemLoadByContextError,
   TakeoffItemSelected,
   ResetSelectedMaterial,
   ItemSizeSelected, 

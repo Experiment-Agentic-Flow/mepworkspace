@@ -17,9 +17,15 @@ export class RestConfigureService {
   
   constructor(@Inject(PersistConfigService) private config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) {}
   
-  getConfigureMaterials(estimateId: string): Observable<ConfigureMaterialView[]> {
+  getConfigureMaterialsForEstimate(estimateId: string): Observable<ConfigureMaterialView[]> {
     return this.httpClient.get<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerials/'+ estimateId).pipe(
-      catchError(this.handleError('getConfigureMaterials', []))
+      catchError(this.handleError('getConfigureMaterialsForEstimate', []))
+    );
+  }
+
+  getConfigureMaterialsByContext(context: string): Observable<ConfigureMaterialView[]> {
+    return this.httpClient.get<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerialsbycontext/'+ context).pipe(
+      catchError(this.handleError('getConfigureMaterialsByContext', []))
     );
   }
 
@@ -37,8 +43,6 @@ export class RestConfigureService {
       catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null)
       ));
   }
-
-
 
   deleteConfigureMaterial(id: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.config.estimateURI + '/configurematerial/' + id).pipe(
@@ -60,7 +64,23 @@ export class RestConfigureService {
     );
   }
     
+  // getConfigureItemsForEstimate(estimateId: string): Observable<ConfigureItemView[]> {
+  //   return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitems/' + estimateId).pipe(
+  //     catchError(this.handleError('getConfigureItemsForEstimate', null)
+  //     ));
+  // }
 
+  getConfigureItemsByContext(context: string): Observable<ConfigureItemView[]> {
+    return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemsbycontext/'+ context).pipe(
+      catchError(this.handleError('getConfigureItemsByContext', []))
+    );
+  }
+
+  // getConfigureMaterialParts(id: string, estimateId): Observable<TakeoffPartView[]> {
+  //   return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/configureitem/systemmaterialparts/' + id + '/' + estimateId).pipe(
+  //     catchError(this.handleError('getConfigureMaterialParts', []))
+  //   )
+  // }
 
    /**
 * Handle Http operation that failed.

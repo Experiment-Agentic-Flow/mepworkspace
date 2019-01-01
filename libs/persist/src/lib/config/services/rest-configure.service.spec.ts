@@ -61,7 +61,7 @@ describe('RestConfigureService', () => {
   describe('getConfigureMaterials', () => {
     it('should make a get request to the configure/listallconfigureMaterials endpoint with the correct body', inject([RestConfigureService], (subject: RestConfigureService) => {
 
-      subject.getConfigureMaterials('123').subscribe(result => {
+      subject.getConfigureMaterialsForEstimate('123').subscribe(result => {
         expect(result).toBeDefined();
       });
 
