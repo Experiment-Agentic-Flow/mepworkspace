@@ -32,10 +32,10 @@ describe('Configure Reducer', () => {
       ];
       const action = new ConfigureMaterialLoaded(configures);
       const result: ConfigureMaterialState = configureReducer(configureMaterialInitialState, action);
-      const selId: string = getConfigureId(result.configuremateriallist[1]);
+      const selId: string = getConfigureId(result.configuremateriallistByEstimtate[1]);
 
-      expect(result.loaded).toBe(true);
-      expect(result.configuremateriallist.length).toBe(2);
+      expect(result.loadedConfigureMaterialEstimate).toBe(true);
+      expect(result.configuremateriallistByEstimtate.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
   });

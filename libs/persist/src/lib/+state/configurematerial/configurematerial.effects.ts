@@ -7,9 +7,9 @@ import { RestConfigureService } from '../../config/services/rest-configure.servi
  
  
 import {
-  LoadConfigureMaterial,
-  ConfigureMaterialLoaded,
-  ConfigureMaterialLoadError,
+  LoadConfigureMaterialByEstimate,
+  ConfigureMaterialLoadedByEstimate,
+  ConfigureMaterialLoadByEstimateError,
   ConfigureMaterialActionTypes,
   CreateConfigureMaterial,
   ConfigureMaterialCreateError,
@@ -31,7 +31,14 @@ import {
   SelectedItemPriceLoadedError,
   CreateNewItem,
   CustomItemAdded,
-  CreateNewItemError
+  CreateNewItemError,
+  ConfigureMaterialLoadedByContext,
+  LoadConfigureMaterialByContext,
+  ConfigureMaterialLoadByContextError,
+  LoadConfigureItemByContext,
+  ConfigureItemLoadByContextError,
+  ConfigureItemLoadedByContext,
+  ConfigureMaterialLoadErrorFlat,
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { ItemService } from '../../item/services/item.service';
@@ -45,18 +52,35 @@ export class ConfigureEffects {
   configureList = new Array<ConfigureMaterialView>();
   @Effect()
   loadConfigure$ = this.dataPersistence.fetch(
-    ConfigureMaterialActionTypes.LoadConfigureMaterial,
+    ConfigureMaterialActionTypes.LoadConfigureMaterialByEstimate,
     {
-      run: (action: LoadConfigureMaterial, state: ConfigureMaterialState) => {
+      run: (action: LoadConfigureMaterialByEstimate, state: ConfigureMaterialState) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restConfigureService.getConfigureMaterials(action.estimateId).pipe(map (data => {
-          return new ConfigureMaterialLoaded(data.filter(x=>x.context === action.context));
+        return this.restConfigureService.getConfigureMaterialsForEstimate(action.estimateId).pipe(map (data => {
+          return new ConfigureMaterialLoadedByEstimate(data);
         }));
       },
 
-      onError: (action: LoadConfigureMaterial, error) => {
+      onError: (action: LoadConfigureMaterialByEstimate, error) => {
         console.error('Error', error);
-        return new ConfigureMaterialLoadError(error);
+        return new ConfigureMaterialLoadByEstimateError(error);
+      }
+    }
+  );
+  @Effect()
+  loadConfigureMaterialByContext$ = this.dataPersistence.fetch(
+    ConfigureMaterialActionTypes.LoadConfigureMaterialByContext,
+    {
+      run: (action: LoadConfigureMaterialByContext, state: ConfigureMaterialState) => {
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.restConfigureService.getConfigureMaterialsByContext(action.context).pipe(map (data => {
+          return new ConfigureMaterialLoadedByContext(data);
+        }));
+      },
+
+      onError: (action: LoadConfigureMaterialByContext, error) => {
+        console.error('Error', error);
+        return new ConfigureMaterialLoadByContextError(error);
       }
     }
   );
@@ -73,7 +97,7 @@ export class ConfigureEffects {
 
       onError: (action: LoadConfigureMaterialFlat, error) => {
         console.error('Error', error);
-        return new ConfigureMaterialLoadError(error);
+        return new ConfigureMaterialLoadErrorFlat(error);
       }
     }
   );
@@ -90,6 +114,22 @@ export class ConfigureEffects {
       onError: (action: LoadConfigureMaterialParts, error) => {
         console.error('Error', error);
         return new ConfigureMaterialPartsLoadError(error);
+      }
+    }
+  )
+
+  @Effect()
+  loadConfigureItemByContext$ = this.dataPersistence.fetch(
+    ConfigureMaterialActionTypes.LoadConfigureItemByContext, 
+    {
+      run: (action: LoadConfigureItemByContext, state: any) => {
+        return this.restConfigureService.getConfigureItemsByContext(action.context).pipe(map (data => {
+          return new ConfigureItemLoadedByContext(data);
+        }));
+      },
+      onError: (action: LoadConfigureItemByContext, error) => {
+        console.error('Error', error);
+        return new ConfigureItemLoadByContextError(error);
       }
     }
   )

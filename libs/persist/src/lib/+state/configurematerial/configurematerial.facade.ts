@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { configureMaterialQuery } from './configurematerial.selectors';
-import { LoadConfigureMaterial, CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected, UnloadPricing, CreateNewItem } from './configurematerial.actions';
+import { CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected, UnloadPricing, CreateNewItem, LoadConfigureMaterialByContext, LoadConfigureItemByContext, LoadConfigureMaterialByEstimate } from './configurematerial.actions';
 import { CustomItem } from '@hcworkspace/persist';
  
 @Injectable({
@@ -10,8 +10,10 @@ import { CustomItem } from '@hcworkspace/persist';
 })
 export class ConfigureMaterialFacade {
   
-  loaded$ = this.store.select(configureMaterialQuery.getLoaded);
-  allConfigureMaterial$ = this.store.select(configureMaterialQuery.getAllConfigureMaterial);
+  loadedConfigureMaterialByEstimate$ = this.store.select(configureMaterialQuery.getLoadedForEstimate);
+  loadedConfigureMaterialsByContext$ = this.store.select(configureMaterialQuery.getLoadedConfigureMaterialsByContext);
+  allConfigureMaterialByEstimate$ = this.store.select(configureMaterialQuery.getAllConfigureMaterial);
+  allConfigureMaterialContext$ = this.store.select(configureMaterialQuery.getAllConfigureMaterialContext);
   selectedConfigureMaterial$ = this.store.select(configureMaterialQuery.getSelectedConfigureMaterial);
   loadedFlat$ = this.store.select(configureMaterialQuery.getLoadedFlat);
   allConfigureMaterialFlat$ = this.store.select(configureMaterialQuery.getAllConfigureMaterialFlat);
@@ -19,13 +21,19 @@ export class ConfigureMaterialFacade {
   selectedSystemMaterial$ = this.store.select(configureMaterialQuery.getSelectedTakeoffConfigureMaterial);
   allConfigureMaterialParts$ = this.store.select(configureMaterialQuery.getAllConfigureMaterialParts);
   loadedConfigureMaterialParts$ = this.store.select(configureMaterialQuery.getLoadedConfigureMaterialParts);
+  allConfigureItemContext$ = this.store.select(configureMaterialQuery.getAllConfigureItemByContext);
+  loadedConfigureItemsByContext$ = this.store.select(configureMaterialQuery.getLoadedConfigureItemsByContext);
   allItemSizes$ = this.store.select(configureMaterialQuery.getAllItemSizes);
   selectedItemSize$ = this.store.select(configureMaterialQuery.getSelectedItemSize);
   takeoffItemPricing$ = this.store.select(configureMaterialQuery.getTakeoffItemPricing);
   constructor(private store: Store<{ configure: ConfigureMaterialState }>) { }
 
-  loadAll(estimateId: string, context: string) {
-    this.store.dispatch(new LoadConfigureMaterial(estimateId, context));
+  loadAllConfigureMaterialByEstimate(estimateId: string, context: string) {
+    this.store.dispatch(new LoadConfigureMaterialByEstimate(estimateId, context));
+  }
+
+  loadAllConfigureMaterialByContext(context: string) {
+    this.store.dispatch(new LoadConfigureMaterialByContext(context));
   }
 
   loadAllFlat(estimateId: string) {
@@ -50,6 +58,10 @@ export class ConfigureMaterialFacade {
 
   loadConfigureMaterialParts(id: string) {
     this.store.dispatch(new LoadConfigureMaterialParts(id));
+  }
+
+  loadAllConfigureItemByContext(context: string) {
+    this.store.dispatch(new LoadConfigureItemByContext(context));
   }
 
   selectTakeoffItem(id: string) {  // id is the FittingEntryId

@@ -27,7 +27,6 @@ export class TicksheetService {
     )
   }
 
-
   getAuditTrailByDrawingId(drawingId): Observable<any> {
     return this.httpClient.get(this.env.ticksheetURI + '/audit/' + drawingId).pipe(
       catchError(this.handleError('getAuditTrailByDrawingId', []))
