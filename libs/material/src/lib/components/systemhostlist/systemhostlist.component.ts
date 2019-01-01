@@ -47,7 +47,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   onCancelChanged(id: string, i) {
   
-    this.restConfigureService.getConfigureMaterials(this.configuredMaterials[i].estimateid).subscribe(data => {
+    this.restConfigureService.getConfigureMaterialsForEstimate(this.configuredMaterials[i].estimateid).subscribe(data => {
       const viewData = data.find(rec => rec.id === this.configuredMaterials[i].id &&
                                 rec.context === this.context);
       this.configuredMaterials[i].systemName = viewData.systemName;
