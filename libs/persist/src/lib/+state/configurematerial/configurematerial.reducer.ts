@@ -89,7 +89,7 @@ export function configureReducer(
     case ConfigureMaterialActionTypes.ConfigureMaterialLoadedByContext: {
       state = {
         ...state,
-        configuremateriallistByEstimtate: action.payload,
+        configuremateriallistByContext: action.payload,
         loadedConfigureMaterialsContext: true 
       };
       break;
