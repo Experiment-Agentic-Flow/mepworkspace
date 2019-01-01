@@ -91,6 +91,7 @@ export class ItemComponent implements OnInit, OnDestroy {
       parts: null
     }
     this.partsBin.push(bin);
+    this.configureItems = new Array<ConfigureItemView>();
     this.selectedConfigureItem.fittingView = new Array<FittingView>();
     this.selectedConfigureMaterial.materialJointList = new Array<MaterialJointView>();
   }
@@ -129,7 +130,14 @@ export class ItemComponent implements OnInit, OnDestroy {
       .subscribe(([loadedContext, allConfigureItemContext]) => {
         if (loadedContext) {
           this.configureItems = allConfigureItemContext;
+          //console.log("a this.configureItems " + this.configureItems.length);
+          this.selectedConfigureItem = allConfigureItemContext.find(rec => rec.systemMaterialId === this.selectedConfigureMaterial.id);
+          //console.log("b this.selectedConfigureItem " + this.selectedConfigureItem.id);
           this.selectedConfigureItem.fittingView = allConfigureItemContext.find(rec => rec.systemMaterialId === this.selectedConfigureMaterial.id).fittingView;
+          //console.log("c this.selectedConfigureItem.fittingView.length " + this.selectedConfigureItem.fittingView.length);
+          this.currentFittingView = this.selectedConfigureItem.fittingView;
+          //console.log("d this.currentFittingView  " + this.currentFittingView.length);
+          this.selectedTabIndex = 0;
         }
       });
   }
@@ -172,7 +180,7 @@ export class ItemComponent implements OnInit, OnDestroy {
           this.selectedConfigureMaterial.materialJointList = data.materialJointList;
         }
         this.onSystemSelected(data.id, false);
-        const sytemList = this.configureMaterialList.find(rec=>rec.id === data.id);
+        const sytemList = this.configureMaterialList.find(rec => rec.id === data.id);
         sytemList.systemColor = data.systemColor;
         this.toastService.success("System Saved");
       },
@@ -329,28 +337,28 @@ export class ItemComponent implements OnInit, OnDestroy {
   onSystemSelected(systemId: string, isCancel: boolean) {
     const target = this.configureItems.find(x => x.systemMaterialId === systemId);
     if (target !== undefined) {
-    
-        //devnote: have to go to the rest service per streamed data has changed the values..i.e.: allConfigureMaterialContext.systemname has the changed name already
-        this.restConfigureService.getConfigureMaterialsByContext(this.context).pipe(takeWhile(() => this.alive)).subscribe(data => {
-          if (data) {
-            this.selectedConfigureMaterial = data.find(x => x.id === systemId);
-            const configureMat = data.find(x => x.id === systemId);
-            const seedTenantSystemFocused = this.configureMaterialList.find(y => y.id === configureMat.id);
-            seedTenantSystemFocused.systemName = configureMat.systemName;
-          }
-        });
 
-        this.restConfigureService.getConfigureItemsByContext(this.context).pipe(takeWhile(() => this.alive)).subscribe(data => {
-          if (data) {
-            const configureItem = data.find(x=>x.systemMaterialId === systemId);
-            this.selectedConfigureItem = configureItem;
-            this.selectedConfigureItem.fittingView =  configureItem.fittingView;
-            this.currentFittingView = configureItem.fittingView;
-          }
-        });
-      
-      }
-     
+      //devnote: have to go to the rest service per streamed data has changed the values..i.e.: allConfigureMaterialContext.systemname has the changed name already
+      this.restConfigureService.getConfigureMaterialsByContext(this.context).pipe(takeWhile(() => this.alive)).subscribe(data => {
+        if (data) {
+          this.selectedConfigureMaterial = data.find(x => x.id === systemId);
+          const configureMat = data.find(x => x.id === systemId);
+          const seedTenantSystemFocused = this.configureMaterialList.find(y => y.id === configureMat.id);
+          seedTenantSystemFocused.systemName = configureMat.systemName;
+        }
+      });
+
+      this.restConfigureService.getConfigureItemsByContext(this.context).pipe(takeWhile(() => this.alive)).subscribe(data => {
+        if (data) {
+          const configureItem = data.find(x => x.systemMaterialId === systemId);
+          this.selectedConfigureItem = configureItem;
+          this.selectedConfigureItem.fittingView = configureItem.fittingView;
+          this.currentFittingView = configureItem.fittingView;
+        }
+      });
+
+    }
+
     else {
       const dummyConfigureItem: ConfigureItemView = {
         id: null,
