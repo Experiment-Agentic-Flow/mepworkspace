@@ -29,7 +29,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
-  
+
   estimtateCreateFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
@@ -81,11 +81,14 @@ export class ViewComponent implements OnInit, OnDestroy {
 
         this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(estimates => {
           if (estimates && estimates.length > 0) {
-            this.deleteEstimateIndex = estimates.findIndex(x => x.id === estimate.id);
-            this.estimateService.deleteEstimate(this.deleteEstimateIndex, estimate.id);
+            const estimateToDelete = estimates.find(x => x.id === estimate.id);
+            if (estimateToDelete) {
+              this.deleteEstimateIndex = estimates.findIndex(x => x.id === estimate.id);
+              this.estimateService.deleteEstimate(this.deleteEstimateIndex, estimate.id);
+            }
           }
         });
-       
+
       }
     });
   }
