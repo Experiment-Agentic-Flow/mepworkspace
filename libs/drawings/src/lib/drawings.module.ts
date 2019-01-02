@@ -1,5 +1,6 @@
 import { NgModule, ModuleWithProviders, Injector } from '@angular/core'
 import { CommonModule } from '@angular/common';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
@@ -16,6 +17,8 @@ import {
   DxListModule,
   DxTextBoxModule
 } from 'devextreme-angular';
+import {NgBusyModule} from 'ng-busy';
+
 import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
@@ -41,6 +44,7 @@ export const drawingRoutes: Route[] = [
     CommonModule,
     RouterModule,
     HttpClientModule,
+    BrowserAnimationsModule,
     ToastModule,
     DxLoadIndicatorModule,
     DxDataGridModule,
@@ -51,6 +55,7 @@ export const drawingRoutes: Route[] = [
     DxSelectBoxModule,
     DxButtonModule,
     DxTextBoxModule,
+    NgBusyModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ],

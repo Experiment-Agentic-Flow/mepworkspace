@@ -18,6 +18,7 @@ describe('Drawings Selectors', () => {
           createDrawings('DRAWING-BBB'),
           createDrawings('DRAWING-CCC')
         ],
+        drawingLoadTimes: { 'estimate-id': new Date(2001, 1, 1) },
         selectedId: 'DRAWING-BBB',
         error: ERROR_MSG,
         loaded: true
@@ -41,16 +42,16 @@ describe('Drawings Selectors', () => {
       expect(selId).toBe('DRAWING-BBB');
     });
 
-    it("getLoaded() should return the current 'loaded' status", () => {
-      const result = drawingsQuery.getLoaded(storeState);
-
-      expect(result).toBe(true);
-    });
-
     it("getError() should return the current 'error' storeState", () => {
       const result = drawingsQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
+    });
+
+    it("getDrawingLoadTimes() should return the drawingLoadTimes", () => {
+      const result = drawingsQuery.getDrawingLoadTimes(storeState);
+
+      expect(result).toEqual({ 'estimate-id': new Date(2001, 1, 1) });
     });
   });
 });

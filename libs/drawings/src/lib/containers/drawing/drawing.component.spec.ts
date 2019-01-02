@@ -1,13 +1,14 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, Directive } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { AuthState, ClearToken } from '@hcworkspace/authenticate';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../models/drawing-model';
+import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 
 describe('DrawingComponent', () => {
   @Component({ selector: 'mep-file-upload', template: '' })
@@ -30,6 +31,10 @@ describe('DrawingComponent', () => {
     @Input() disabled: boolean;
   }
 
+  @Directive({ selector: '[ngBusy]' })
+  class NgBusyStubDirective {
+    @Input() ngBusy;
+  }
 
   let subject: DrawingComponent;
   let fixture: ComponentFixture<DrawingComponent>;
@@ -43,6 +48,7 @@ describe('DrawingComponent', () => {
 
     drawingFacadeStub = <any> {
       get allDrawings$() { return of();},
+      get drawingLoadTimes$() { return of();},
       get convertingDrawings$() { return of();},
       loadAll() { },
       convertDrawing() {},
@@ -55,7 +61,8 @@ describe('DrawingComponent', () => {
         { provide: DrawingsConfig, useFactory: () => configStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub }
       ],
-      declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent, DxButtonStubComponent]
+      declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent,
+        DxButtonStubComponent, NgBusyStubDirective]
     }).compileComponents();
   }));
 
@@ -67,6 +74,78 @@ describe('DrawingComponent', () => {
 
   it('should create', () => {
     expect(subject).toBeTruthy();
+  });
+
+  describe('loadDrawingsBusy', () => {
+    it('should close the subscription if drawings have been loaded in the last 5 mins for the estimate', () => {
+      spyOn(storeStub, 'select').and.returnValue(hot('a', { a: 'estimate-id' }));
+      spyOnProperty(drawingFacadeStub, 'allDrawings$')
+        .and.returnValue(hot('a', { a: [{}] }));
+      spyOnProperty(drawingFacadeStub, 'drawingLoadTimes$')
+        .and.returnValue(hot('a', { a: { 'estimate-id': new Date(2001, 1, 1) } }));
+
+      jasmine.clock().mockDate(new Date(2001, 1, 1, 0, 1));
+      const subject = TestBed.createComponent(DrawingComponent).componentInstance;
+      getTestScheduler().flush();
+
+      expect(subject.loadDrawingsBusy.closed).toBe(true);    
+    });
+
+    it('should NOT close the subscription if drawings have NOT been loaded in the last 5 mins for the estimate', () => {
+      spyOn(storeStub, 'select').and.returnValue(hot('a', { a: 'estimate-id' }));
+      spyOnProperty(drawingFacadeStub, 'allDrawings$')
+       .and.returnValue(hot('a', { a: [{}] }));
+      spyOnProperty(drawingFacadeStub, 'drawingLoadTimes$')
+        .and.returnValue(hot('a', { a: { 'estimate-id': new Date(2001, 1, 1) } }));
+
+      jasmine.clock().mockDate(new Date(2001, 1, 1, 0, 7));
+      const subject = TestBed.createComponent(DrawingComponent).componentInstance;
+      getTestScheduler().flush();
+
+      expect(subject.loadDrawingsBusy.closed).toBe(false);    
+    });
+
+    it('should NOT close the subscription if drawings have never been loaded for the estimate', () => {
+      spyOn(storeStub, 'select').and.returnValue(hot('a', { a: 'estimate-id' }));
+      spyOnProperty(drawingFacadeStub, 'allDrawings$')
+       .and.returnValue(hot('a', { a: [{}] }));
+      spyOnProperty(drawingFacadeStub, 'drawingLoadTimes$')
+        .and.returnValue(hot('a', { a: { } }));
+
+      jasmine.clock().mockDate(new Date(2001, 1, 1, 0, 7));
+      const subject = TestBed.createComponent(DrawingComponent).componentInstance;
+      getTestScheduler().flush();
+
+      expect(subject.loadDrawingsBusy.closed).toBe(false);    
+    });
+
+    it('should close the subscription if there are no drawings and a load has happened in the last 30s', () => {
+      spyOn(storeStub, 'select').and.returnValue(hot('a', { a: 'estimate-id' }));
+      spyOnProperty(drawingFacadeStub, 'allDrawings$')
+        .and.returnValue(hot('a', { a: [] }));
+      spyOnProperty(drawingFacadeStub, 'drawingLoadTimes$')
+        .and.returnValue(hot('a', { a: { 'estimate-id': new Date(2001, 1, 1) } }));
+
+      jasmine.clock().mockDate(new Date(2001, 1, 1, 0, 0, 20));
+      const subject = TestBed.createComponent(DrawingComponent).componentInstance;
+      getTestScheduler().flush();
+
+      expect(subject.loadDrawingsBusy.closed).toBe(true);    
+    });
+
+    it('should NOT close the subscription if there are no drawings and a load has NOT happened in the last 30s', () => {
+      spyOn(storeStub, 'select').and.returnValue(hot('a', { a: 'estimate-id' }));
+      spyOnProperty(drawingFacadeStub, 'allDrawings$')
+        .and.returnValue(hot('a', { a: [] }));
+      spyOnProperty(drawingFacadeStub, 'drawingLoadTimes$')
+        .and.returnValue(hot('a', { a: { 'estimate-id': new Date(2001, 1, 1) } }));
+
+      jasmine.clock().mockDate(new Date(2001, 1, 1, 0, 1));
+      const subject = TestBed.createComponent(DrawingComponent).componentInstance;
+      getTestScheduler().flush();
+
+      expect(subject.loadDrawingsBusy.closed).toBe(false);    
+    });
   });
 
   describe('drawings$', () => {
@@ -120,7 +199,12 @@ describe('DrawingComponent', () => {
     it('should bind the upload component httpHeaders property', () => {
 
       spyOn(storeStub, 'select').and.callFake((selector) => {
-        return of(selector({ auth: { accessToken: '-accessToken-' } }));
+        if(selector === configStub.getSelectedEstimateId) {
+          return of('estimate-id')
+        }
+        else {
+          return of(selector({ auth: { accessToken: '-accessToken-' } }));
+        }
       });
 
       const testfixture = TestBed.createComponent(DrawingComponent);

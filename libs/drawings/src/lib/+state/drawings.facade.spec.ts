@@ -5,6 +5,7 @@ import { of, empty } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { DrawingsConfig } from '../config/drawings.config';
+import { cold } from 'jasmine-marbles';
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
@@ -18,23 +19,6 @@ describe('DrawingsFacade', () => {
     }
 
     drawingsConfigStub = <any>{ getSelectedEstimateId() {  } };
-  });
-
-  describe('loaded$', () => {
-    it('should provide the loaded flag from state', (done) => {
-      spyOn(storeStub, 'select').and.callFake((getLoadedSelector) => {
-        if(getLoadedSelector === drawingsQuery.getLoaded) { return of(true) };
-        
-        return empty();
-      });
-
-      const subject = new DrawingsFacade(storeStub, drawingsConfigStub);
-
-      subject.loaded$.subscribe(loaded => {
-        expect(loaded).toEqual(true);
-        done();
-      });
-    });
   });
 
   describe('convertingDrawings$', () => {
@@ -76,6 +60,23 @@ describe('DrawingsFacade', () => {
     });
   });
     
+  describe('drawingLoadTimes$', () => {
+    it('should be an observable created by slecting from state using getDrawingLoadTimes', () => {
+      let expected = { 'estimate-id': new Date(2001, 1, 1) };
+
+      spyOn(storeStub, 'select').and.callFake((selector) => {
+        if(selector === drawingsQuery.getDrawingLoadTimes) {
+          return of(expected);
+        };
+
+        return empty();
+      });
+      
+      const subject = new DrawingsFacade(storeStub, drawingsConfigStub);
+
+      expect(subject.drawingLoadTimes$).toBeObservable(cold('(a|)', { a: expected }));
+    });
+  });
 
   describe('LoadAll', () => {
     it('should dispatch a load drawings action', () => {
