@@ -136,12 +136,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
      this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(()=> this.alive ))
      .subscribe((allTakeoff) =>{
        if(allTakeoff && allTakeoff.length >0){
-       // this.activeAnnotations = null;
         this.activeAuditTrail = null;
-       // this.activeAnnotations = this.combineTakeoff(allTakeoff);
         this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
        }
-        //console.log(allTakeoff);
      });
 
 
@@ -151,8 +148,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.appSettings = this.settingsService.getDefaultAppSettings();
     this.styles = this.settingsService.getDefaultStyles();
     this.systems = this.settingsService.getDefaultSystems();
-   // this.scales = this.settingsService.getDefaultDrawingScales();
-   //this.scales = this.drawingsFacade.allDrawingScales$;
     this.takeoffItems = this.settingsService.getDefaultTakeoffItems();
   }
 
@@ -170,7 +165,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     let combinedAuditTrail: AuditTrailRecord[] = [];
     combinedAuditTrail = [];
     for(const obj of allTakeoffData){
-      if(obj.secondaryPayload){
+      if(obj.secondaryPayload && obj.secondaryPayload.id){
         combinedAuditTrail.push(obj.secondaryPayload);
       }
     }
@@ -250,16 +245,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     };
     return objectToSave;
   }
-
-  // updateSecondaryPayload(groupId, counts) {
-  //   const auditTrailRecord = this.activeAuditTrail.find(x => x.itemId === groupId);
-  //   if (auditTrailRecord) {
-  //     auditTrailRecord.quantity = counts.countedLength ? counts.countedLength : counts.countedCount;
-  //     const newRecord = Object.assign({}, auditTrailRecord);
-  //     return newRecord;
-  //   };
-  //   return null;
-  // }
 
   onTicksheetDataEvent(event: any) {
 
