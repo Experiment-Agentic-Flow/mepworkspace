@@ -11,7 +11,7 @@
           <div *ngIf="newSystemAddVisible">
             <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveConfiguredMaterial)="onSaveNewSystem($event)" [onBeforeSavingSystem]="isValid"></mep-systemhost>
           </div>
-          <mep-systemhostlist [configuredMaterials]="configuredMaterials" (isUpdating)="onUpdating($event)" (deleteSystemMaterial)="onDeleteSystemMaterial($event)"
+          <mep-systemhostlist [configuredMaterials]="configuredMaterialsForEstimate" (isUpdating)="onUpdating($event)" (deleteSystemMaterial)="onDeleteSystemMaterial($event)"
           (saveSystemMaterial)="onSaveSystemMaterial($event)"></mep-systemhostlist>
 
           <div class="row">

@@ -73,16 +73,16 @@ describe('ConfigureMaterialFacade', () => {
      */
     it('loadAll() should return empty list with loaded == true', async done => {
       try {
-        let list = await readFirst(facade.allConfigureMaterial$);
-        let isLoaded = await readFirst(facade.loaded$);
+        let list = await readFirst(facade.allConfigureMaterialByEstimate$);
+        let isLoaded = await readFirst(facade.loadedConfigureMaterialByEstimate$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        facade.loadAll('123', 'SEED');
+        facade.loadAllConfigureMaterialByEstimate('123', 'SEED');
 
-        list = await readFirst(facade.allConfigureMaterial$);
-        isLoaded = await readFirst(facade.loaded$);
+        list = await readFirst(facade.allConfigureMaterialByEstimate$);
+        isLoaded = await readFirst(facade.loadedConfigureMaterialByEstimate$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(true);
@@ -98,8 +98,8 @@ describe('ConfigureMaterialFacade', () => {
      */
     it('allConfigure$ should return the loaded list; and loaded flag == true', async done => {
       try {
-        let list = await readFirst(facade.allConfigureMaterial$);
-        let isLoaded = await readFirst(facade.loaded$);
+        let list = await readFirst(facade.allConfigureMaterialByEstimate$);
+        let isLoaded = await readFirst(facade.loadedConfigureMaterialByEstimate$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
@@ -108,8 +108,8 @@ describe('ConfigureMaterialFacade', () => {
           new ConfigureMaterialLoaded([createConfigure('AAA'), createConfigure('BBB')])
         );
 
-        list = await readFirst(facade.allConfigureMaterial$);
-        isLoaded = await readFirst(facade.loaded$);
+        list = await readFirst(facade.allConfigureMaterialByEstimate$);
+        isLoaded = await readFirst(facade.loadedConfigureMaterialByEstimate$);
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
