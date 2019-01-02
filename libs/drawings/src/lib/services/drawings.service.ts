@@ -7,6 +7,11 @@ import { Observable, interval } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
 
+export interface DrawingsResult {
+  drawings: Drawing[],
+  estimateId: string
+}
+
 @Injectable()
 export class DrawingsService {
 
@@ -16,12 +21,13 @@ export class DrawingsService {
     private store: Store<any>,
     private auth: AuthFacade) { }
 
-  getDrawingsForEstimate(): Observable<Drawing[]> {
+  getDrawingsForEstimate(): Observable<DrawingsResult> {
     return this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
       filter(estimateId => estimateId !== undefined),
       take(1),
-      concatMap(selectedEstimateId => this.httpClient.get<{ data: Drawing[] }>(this.drawingsConfig.drawingsURI + "/takeoff/drawing/job/" + selectedEstimateId)),
-      map(response => response.data.filter(drawing => !(Boolean(drawing.deleted))))
+      concatMap(selectedEstimateId => this.httpClient.get<{ data: Drawing[] }>(this.drawingsConfig.drawingsURI + "/takeoff/drawing/job/" + selectedEstimateId).pipe(
+        map(response => ({ drawings: response.data.filter(drawing => !(Boolean(drawing.deleted))), estimateId: selectedEstimateId }))
+      ))
     )
   };
 

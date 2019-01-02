@@ -1,5 +1,5 @@
 import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
-import { DrawingsService } from './drawings.service';
+import { DrawingsService, DrawingsResult } from './drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { count } from 'rxjs/operators';
@@ -159,12 +159,13 @@ describe('DrawingService', () => {
     });
 
 
-    it('should return drawings', () => {
+    it('should return drawings result object with drawings and jobId', () => {
 
       const subject = TestBed.get(DrawingsService);
       spyOn(store, 'select').and.returnValue(of('estimate-id'));
-      subject.getDrawingsForEstimate().subscribe((drawings: Drawing[]) => {
-        expect(drawings).toEqual(<any>[{ name: 'drawing' }])
+
+      subject.getDrawingsForEstimate().subscribe((result: DrawingsResult) => {
+        expect(result).toEqual(<any>{ drawings: [{ name: 'drawing' }], estimateId: 'estimate-id' })
       });
 
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/estimate-id');
@@ -175,8 +176,8 @@ describe('DrawingService', () => {
 
       const subject = TestBed.get(DrawingsService);
       spyOn(store, 'select').and.returnValue(of('estimate-id'));
-      subject.getDrawingsForEstimate().subscribe((drawings: Drawing[]) => {
-        expect(drawings.length).toEqual(0)
+      subject.getDrawingsForEstimate().subscribe((result: DrawingsResult) => {
+        expect(result.drawings.length).toEqual(0)
       });
 
       const req = httpTestingController.expectOne('http://drawings.com/takeoff/drawing/job/estimate-id');

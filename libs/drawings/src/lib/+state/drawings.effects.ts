@@ -41,7 +41,7 @@ export class DrawingsEffects {
       run: (action: LoadDrawings, state: DrawingsState) => {
       return this.drawingService
         .getDrawingsForEstimate()
-        .map(data => new DrawingsLoaded(data));
+        .map(data => new DrawingsLoaded(data.drawings, data.estimateId, new Date()));
     },
     onError: (action: LoadDrawings, error) => {
       console.error('Error', error);

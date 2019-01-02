@@ -67,14 +67,15 @@ describe('DrawingsEffects', () => {
   });
 
   describe('loadDrawings$', () => {
-    it('should return a drawing loaded action with a payload of drawings for the specified id', () => {
-      const drawingResponse = ['A', 'B'];
+    it('should return a drawing loaded action with a drawings, estimateId and responseDate', () => {
+      const drawingResponse = { drawings: ['A', 'B'], estimateId: 'estimateId' };
       spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.callFake(() => of(drawingResponse) );
+      jasmine.clock().mockDate(new Date(1999, 1, 1));
 
       actions = hot('-a-|', { a: new LoadDrawings() });
 
       expect(subject.loadDrawings$).toBeObservable(
-        hot('-a-|', { a: new DrawingsLoaded(<any>drawingResponse) })
+        hot('-a-|', { a: new DrawingsLoaded(<any>['A', 'B'], 'estimateId', new Date(1999, 1, 1)) })
       );
     });
 
@@ -90,9 +91,7 @@ describe('DrawingsEffects', () => {
   });
 
   describe('convertDrawing$', () => {
-
-    it('should emit actions for LoadDrawings with the payload of the estimate Id and ConvertDrawingSuccess with the id of the drawing', (done) => {
-      
+    it('should emit actions for LoadDrawings with the payload of the estimate Id and ConvertDrawingSuccess with the id of the drawing', (done) => {    
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(of('estimate-id'));
      
       //mock hot observable stream containing a single action (a) which is to be handled by the effect.

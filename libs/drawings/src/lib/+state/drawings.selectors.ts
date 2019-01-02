@@ -4,9 +4,9 @@ import { DrawingsState } from './drawings.reducer';
 // Lookup the 'Drawings' feature state managed by NgRx
 const getDrawingsState = createFeatureSelector<DrawingsState>('drawings');
 
-const getLoaded = createSelector(
+const getDrawingLoadTimes = createSelector(
   getDrawingsState,
-  (state: DrawingsState) => state.loaded
+  (state: DrawingsState) => state.drawingLoadTimes
 );
 
 const getLoadedScales = createSelector(
@@ -26,11 +26,11 @@ const getError = createSelector(
 
 const getAllDrawings = createSelector(
   getDrawingsState,
-  getLoaded,
-  (state: DrawingsState, isLoaded) => {
-    return isLoaded ? state.drawingsList : [];
+  (state: DrawingsState) => {
+    return state.drawingsList;
   }
 );
+
 const getConvertingDrawings = createSelector(
   getDrawingsState,
   (state: DrawingsState) => {
@@ -40,7 +40,7 @@ const getConvertingDrawings = createSelector(
 
 const getAllDrawingScales = createSelector(
   getDrawingsState,
-  getLoaded,
+  getLoadedScales,
   (state: DrawingsState, isLoaded) => {
     if(isLoaded){
       const drawingsWithScale = state.drawingsList.filter(drawing => drawing.scale && drawing.scale.name !== 'Custom');
@@ -93,10 +93,12 @@ const getAllUoMs = createSelector(
     return isLoaded ? state.uoms : [];
   }
 );
+
 const getSelectedUoMId = createSelector(
   getDrawingsState,
   (state: DrawingsState) => state.selectedUoMId
 );
+
 const getSelectedUoM = createSelector(
   getAllScales,
   getSelectedUoMId,
@@ -107,7 +109,7 @@ const getSelectedUoM = createSelector(
 );
 
 export const drawingsQuery = {
-  getLoaded,
+  getDrawingLoadTimes,
   getError,
   getAllDrawings,
   getConvertingDrawings,
