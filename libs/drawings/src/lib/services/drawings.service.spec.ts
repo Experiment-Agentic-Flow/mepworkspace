@@ -5,7 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { count } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { of, Observable } from 'rxjs';
-import { AuthFacade } from '@hcworkspace/authenticate';
+import { AuthFacade } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
 

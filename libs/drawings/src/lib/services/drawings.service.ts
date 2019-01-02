@@ -2,10 +2,10 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile, take, concatMap, tap, filter } from 'rxjs/operators';
-import { AuthFacade } from '@hcworkspace/authenticate';
 import { Observable, interval } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
+import { AuthFacade } from '@hcworkspace/persist';
 
 export interface DrawingsResult {
   drawings: Drawing[],

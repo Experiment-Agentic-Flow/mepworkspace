@@ -4,4 +4,14 @@ export interface PersistConfig {
     toolsURI: string;
     takeoffURI: string;
     ticksheetURI: string;
+    tpassUrl: string;
+    redirectUrl: string;
+    clientIdQ: string;
+    consumerKey: string;
+    productId: string;
+    logoutUrl: string;
+
+    authenicationURI: string;
+    // licenseURI: string;
+
 }
