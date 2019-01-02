@@ -27,7 +27,6 @@ export class LoadEstimates implements Action {
   readonly type = EstimatesActionTypes.LoadEstimates;
 }
 
-
 export class EstimatesLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoaded;
   constructor(public payload: Estimate[]) {}
@@ -55,12 +54,12 @@ export class EstimateCreated implements Action {
 
 export class EstimateSelected implements Action {
   readonly type = EstimatesActionTypes.EstimateSelected;
-  constructor(public estimateId: string) {}
+  constructor(public id: string) {} //id is the guid of the estimate record vs estimate.estimateId
 }
 
 export class EstimateDelete implements Action {
   readonly type = EstimatesActionTypes.EstimateDelete;
-  constructor(public selectedIndex: number, public estimateId: string) {}
+  constructor(public selectedIndex: number, public id: string) {}
 }
  
 export class EstimateDeleted implements Action {
@@ -101,7 +100,7 @@ export class EstimatesSavedError implements Action {
 
 export class EditEstimate implements Action {
   readonly type = EstimatesActionTypes.EditEstimate;
-  constructor(public payload: Estimate, public estimateId: string) {}
+  constructor(public payload: Estimate, public id: string) {}
 }
 
 export class EditEstimateError implements Action {

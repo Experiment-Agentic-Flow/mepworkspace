@@ -4,7 +4,7 @@ import { Component, Input, Output, EventEmitter, Directive } from '@angular/core
 import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import { AuthState, ClearToken } from '@hcworkspace/authenticate';
+import { AuthState, ClearToken } from '@hcworkspace/persist';
 import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../models/drawing-model';

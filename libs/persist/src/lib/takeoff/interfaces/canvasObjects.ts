@@ -83,6 +83,7 @@ export interface AuditTrailRecord {
   materialJointId: string;
   materialId: string;
   itemId: string;
+  fittingEntryId: string;
   sizeId: string;
   quantity: number;
   unitPrice: number;

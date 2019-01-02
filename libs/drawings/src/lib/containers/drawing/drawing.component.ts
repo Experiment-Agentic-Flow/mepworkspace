@@ -1,12 +1,12 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map, takeWhile, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { map, takeWhile, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, combineLatest, Subscription } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
-import { AuthState, ClearToken } from '@hcworkspace/authenticate';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
 import { Drawing } from '../../models/drawing-model';
+import { ClearToken, AuthState } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-drawing',

@@ -12,16 +12,16 @@
     <div class="card my-2" id="estimate{{estimate.id}}">
       <div class="card-body p-0" (mouseenter) ="showButtons(estimate.id) "  (mouseleave) ="hideButtons()">
 
-        <div (click)="selectEstimate(i)" style="cursor: pointer;">
+        <div (click)="selectEstimate(estimate.id)" style="cursor: pointer;">
 
           <img class="img-fluid mx-auto d-block w-100" src="assets/images/jobImage.png">
 
           <div *ngIf="showButtonsId==estimate.id" class="hoverButtons">
-            <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteEstimate(estimate, i);">
+            <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteEstimate(estimate);">
             </dx-button>
-            <dx-button icon="fas fa-pencil-alt" hint="Edit" (click)="$event.stopPropagation(); editEstimate(estimate, i);">
+            <dx-button icon="fas fa-pencil-alt" hint="Edit" (click)="$event.stopPropagation(); editEstimate(estimate);">
             </dx-button>
-            <dx-button icon="fa fa-copy" hint="Copy" (click)="$event.stopPropagation(); copyEstimate(estimate, i);">
+            <dx-button icon="fa fa-copy" hint="Copy" (click)="$event.stopPropagation(); copyEstimate(estimate);">
             </dx-button>
           </div>
 
