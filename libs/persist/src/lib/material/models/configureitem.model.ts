@@ -9,8 +9,6 @@ export interface ConfigureItemView {
     context: string;
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
-
-
 }
 
 export interface FittingView {
