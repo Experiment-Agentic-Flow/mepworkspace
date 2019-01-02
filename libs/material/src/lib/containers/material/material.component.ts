@@ -3,7 +3,7 @@ import { EstimatesFacade, ConfigureMaterialView, EnvironmentEnum, ConfigureItemV
 import { ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { RestSystemService } from '@hcworkspace/persist';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DxButtonComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
 
@@ -23,55 +23,59 @@ export class MaterialComponent implements OnInit, OnDestroy {
   private alive = true;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
-  configuredMaterials = new Array<ConfigureMaterialView>();
+  configuredMaterialsForEstimate = new Array<ConfigureMaterialView>();
   configureMaterialItemTenant: ConfigureItemView[];
-  configureMaterialItemEstimate: ConfigureItemView[];
-  //context: string = EnvironmentEnum.estimate;
   constructor(private restSystemService: RestSystemService,
     private restConfigureService: RestConfigureService,
-    private configureMaterialFacade: ConfigureMaterialFacade, 
+    private configureMaterialFacade: ConfigureMaterialFacade,
     private toastService: ToastService,
     private estimateFacade: EstimatesFacade, private router: Router) {
   }
 
   ngOnInit() {
     this.configureMaterialItemTenant = new Array<ConfigureItemView>();
-    this.configureMaterialItemEstimate = new Array<ConfigureItemView>();
     this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       if (estimate) {
         this.selectedEstimateId = estimate.id;
       }
     });
     //TODO: all reference data may be loaded from our dedicated reference library
-     this.loadSystemMaterials();
-     this.loadMaterials();
-     //TODO: this needs to be data driven by material selected
-     this.loadJoints();
-     this.loadConfiguredConfiguredMaterails();
-     this.decsionNextTakeoffBtn();
-     this.loadConfigureItemsTenant();
-   
+    this.loadMaterials();
+    //TODO: this needs to be data driven by material selected
+    this.loadJoints();
+    this.loadSystemMaterialsForTenant();
+    this.loadConfiguredMaterialsForEstimate();
+    this.decsionNextTakeoffBtn();
+    this.loadConfigureItemsTenant();
+
   }
 
   //get tenant's already saved systems(saved with ConfigureMaterialView.context === tenant), color, materials, joints
   //but use this.configuredSystem in our bind to mep-systemhostlist
   //so our allConfigures$ persists only when we interact with the 
   //configure store versus live stream before changes are persisted
-  loadConfiguredConfiguredMaterails() {
+  loadConfiguredMaterialsForEstimate() {
 
     //devnote: estimate view component dispatches action for this.configureFacade.loadAll(this.selectedEstimateId)
     //thus we have this.configuredSystems when we get here
-    this.configureMaterialFacade.allConfigureMaterial$.pipe(takeWhile(() => this.alive))
-    .subscribe(data => {
-      this.configuredMaterials = data;
-    });
+    // this.configureMaterialFacade.allConfigureMaterial$.pipe(takeWhile(() => this.alive))
+    this.configureMaterialFacade.loadedConfigureMaterialByEstimate$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureMaterialByEstimate$))
+      .subscribe(([loaded, allConfigureMaterial]) => {
+        if (loaded) {
+          this.configuredMaterialsForEstimate = allConfigureMaterial;
+        }
+      });
   }
 
   //load reference data
-  loadSystemMaterials() {
-      this.restSystemService.getConfigureMaterials("").subscribe(data => {
-        this.restSystemService.initSystemMaterials(data.filter(x=>x.context === EnvironmentEnum.tenant));
-    });
+  loadSystemMaterialsForTenant() {
+    this.configureMaterialFacade.loadAllConfigureMaterialByContext(EnvironmentEnum.tenant);
+    this.configureMaterialFacade.loadedConfigureMaterialsByContext$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureMaterialContext$))
+      .subscribe(([loadedContext, allConfigureMaterialContext]) => {
+        if (loadedContext) {
+          this.restSystemService.initSystemMaterials(allConfigureMaterialContext);
+        }
+      });
   }
 
   loadMaterials() {
@@ -88,15 +92,15 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
 
   private decsionNextTakeoffBtn() {
-    this.configureMaterialFacade.allConfigureMaterial$.pipe(takeWhile(() => this.alive))
-   .subscribe(data => {
-     if(data.length === 0){
-      this.btnBeginTakeoff.disabled = true;
-     }
-     else{
-      this.btnBeginTakeoff.disabled = false;
-     }
-   });
+    this.configureMaterialFacade.allConfigureMaterialByEstimate$.pipe(takeWhile(() => this.alive))
+      .subscribe(data => {
+        if (data.length === 0) {
+          this.btnBeginTakeoff.disabled = true;
+        }
+        else {
+          this.btnBeginTakeoff.disabled = false;
+        }
+      });
   }
 
   onSaveSystemMaterial(system: ConfigureMaterialView) {
@@ -112,17 +116,25 @@ export class MaterialComponent implements OnInit, OnDestroy {
       update: false
     }
 
-    const isInsert = this.configuredMaterials.findIndex(x=>x.id ===configureMaterial.id);
-    isInsert === -1 ? this.configureMaterialFacade.createConfigureMaterial(configureMaterial) : this.configureMaterialFacade.editConfigureMaterial(configureMaterial); 
+    const isInsert = this.configuredMaterialsForEstimate.findIndex(x => x.id === configureMaterial.id);
+    isInsert === -1 ? this.configureMaterialFacade.createConfigureMaterial(configureMaterial) : this.configureMaterialFacade.editConfigureMaterial(configureMaterial);
     this.decsionNextTakeoffBtn();
   }
 
 
   loadConfigureItemsTenant() {
-    this.restSystemService.getConfigureItems('').pipe(takeWhile(() => this.alive)).subscribe(data => {
-      const tenantItemData = data.filter(x => x.context === EnvironmentEnum.tenant);
-      this.configureMaterialItemTenant = tenantItemData;
-    });
+
+    this.configureMaterialFacade.loadAllConfigureItemByContext(EnvironmentEnum.tenant);
+
+    this.configureMaterialFacade.loadedConfigureItemsByContext$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureItemContext$))
+      .subscribe(([isLoaded, allConfigureItemContext]) => {
+        if (isLoaded) {
+          this.configureMaterialItemTenant = allConfigureItemContext;
+          }
+          else {
+            this.toastService.error('Not licensed for Honeycomb');
+          }  
+      });
   }
 
   addSystem() {
@@ -173,7 +185,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.configuredMaterials.find(p => p.systemName === systemName && p.id !== id);
+    const selectedSystem = this.configuredMaterialsForEstimate.find(p => p.systemName === systemName && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }

@@ -27,6 +27,9 @@ export class SystemselectorComponent implements OnInit {
   loadSystemMaterials() {
     this.systems = new Array<System>();
 
+    //devnote: must be context: TENANT because that's our inventory
+    //of systems in our list; only when the system is saved does it
+    //create an ESTIMATE contect record of the chosen system
     const systemMaterials = this.materialsService.ConfigureMaterialList;
 
     systemMaterials.forEach(x => {
