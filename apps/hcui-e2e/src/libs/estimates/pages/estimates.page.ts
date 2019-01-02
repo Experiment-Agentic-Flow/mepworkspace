@@ -20,7 +20,7 @@ export class EstimatesPage {
 
     clickOnEstimate(estimateName): any {
         browser.element(by.cssContainingText("h5", '' + estimateName)).click();
-        browserWaitUntilUrlIs(browser.params.url + '/drawings', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 1000);
     }
 
     getNumberOfEstimates(estimateName): any {

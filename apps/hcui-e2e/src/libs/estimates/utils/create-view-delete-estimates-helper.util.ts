@@ -9,7 +9,7 @@ export function createNewEstimate(estimateName) {
     const estimatesPage = new EstimatesPage();
 
     browser.getCurrentUrl().then((currentUrl) => {
-        if (currentUrl !== browser.params.url + '/estimates') { 
+        if (currentUrl !== browser.baseUrl + '/estimates') { 
             navigateToEstimatesPage();
         }
     })
