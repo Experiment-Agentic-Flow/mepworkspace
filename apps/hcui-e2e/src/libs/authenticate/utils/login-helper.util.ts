@@ -8,9 +8,9 @@ export function loginIfUserIsNotAlreadyLoggedIn() : any {
     honeycombIndexPage.userAvatar.isDisplayed().then((resuklt) => {}, 
     () => {
         browser.driver.manage().window().maximize();
-        browser.driver.get(browser.params.url);
+        browser.driver.get(browser.baseUrl);
         const loginPage = new LoginPage();
-        loginPage.login('trimbleQA@gmail.com', 'Golden81!');
+        loginPage.login(browser.params.login.username, browser.params.login.password);
     })
 }
 

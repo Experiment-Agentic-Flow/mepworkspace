@@ -15,7 +15,7 @@ export function navigateToEstimatesPage(): any {
         if (linkExists) {
             indexPage.clickEstimateLink();
         } else {
-            browser.get(browser.params.url + '/estimates');
+            browser.get(browser.baseUrl + '/estimates');
         }
     });
 

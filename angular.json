@@ -142,7 +142,7 @@
             
           },
           "configurations": {
-            "dev": {
+            "production": {
               "devServerTarget": "hcui:serve:prod",
               "serve": false,
               "webdriverUpdate": false

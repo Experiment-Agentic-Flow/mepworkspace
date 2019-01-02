@@ -11,26 +11,26 @@ export class HoneycombIndexPage {
 
     clickDrawingsLink(): any {
         this.drawingsLink.click();
-        browserWaitUntilUrlIs(browser.params.url + '/drawings', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 1000);
     }
 
     clickSystemsLink(): any {
         this.systemsLink.click();
-        browserWaitUntilUrlIs(browser.params.url + '/material', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/material', 1000);
     }
 
     clickTicksheetLink(): any {
         this.ticksheetLink.click();
-        browserWaitUntilUrlIs(browser.params.url + '/ticksheet', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/ticksheet', 1000);
     }
 
     clickTakeoffLink(): any {
         this.takeoffLink.click();
-        browserWaitUntilUrlIs(browser.params.url + '/takeoff', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/takeoff', 1000);
     }
 
     clickEstimateLink(): any {
         this.estimateLink.click();
-        browserWaitUntilUrlIs(browser.params.url + '/estimates', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 1000);
     }
 }

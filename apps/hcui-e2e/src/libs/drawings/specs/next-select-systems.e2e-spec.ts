@@ -45,7 +45,7 @@ describe('Next select system button tests', ()=>{
         drawingsPage.clickNextSelectSystemButton().then((result)=>{
             expect(result).toBe(true);
         })
-        expect(browser.getCurrentUrl()).toEqual(browser.params.url+'/material');
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl+'/material');
     });
 
     
