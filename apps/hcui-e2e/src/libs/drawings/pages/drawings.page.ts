@@ -1,26 +1,25 @@
-import { browser, by, element, protractor } from 'protractor';
-import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browser, by, element, protractor, promise } from 'protractor';
+import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilStalenessOf } from '../../common/utils/browser-wait-helper.util';
 
 const path = require('path');
 
 export class DrawingsPage {
     // Unique page elements
-    nextSelectSystemsButton = browser.element(by.id('btnSelectSystems'));
-    previewPopup = browser.element(by.id('preview-popup'));
-    previewLoading = browser.element(by.id('preview-loading'));
-    previewImageThumbnail = browser.element(by.id('thumbnail-image'));
-    previewImage = browser.element(by.id('preview-image'));
-    previewImageCloseButton = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
     drawingList = browser.element(by.id('drawing-list'));
     allDrawingsInTheDrawingList = this.drawingList.all(by.className('dx-item dx-list-item'));
     searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
+    previewPopup = browser.element(by.id('preview-popup'));
+    previewLoadingIndicator = browser.element(by.id('preview-loading-indicator'));
+    previewImage = browser.element(by.id('preview-image'));
+    previewImageCloseButton = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
     deleteDrawingPopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
     noButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'No'));
+    selectSystemsButton = browser.element(by.id('select-systems-button'));
 
     // Drawing specific elements
     getDrawingRow(rowNumber) { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
-    getThumbnailElement(rowNumber) { return this.getDrawingRow(rowNumber).element(by.css('img[data-test="thumbnail"]')); };
+    getDrawingThumbnailElement(rowNumber) { return this.getDrawingRow(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
     getDrawingNameElement(rowNumber) { return this.getDrawingRow(rowNumber).element(by.css('div[data-test="drawing-name"]')); };
     getDrawingScaleElement(rowNumber) { return this.getDrawingRow(rowNumber).element(by.css('div[data-test="drawing-scale"]')) };
     getDrawingUploadDateTimeElement(rowNumber) { return this.getDrawingRow(rowNumber).element(by.css('div[data-test="drawing-upload-date"]')); };
@@ -29,7 +28,7 @@ export class DrawingsPage {
     getAcceptEditButton(rowNumber) { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-accept-edit-button"]')); };
     getCancelEditButton(rowNumber) { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-cancel-edit-button"]')); };
     getDeleteDrawingButton(rowNumber) { return this.getDrawingRow(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };
-    getDrawingLoadingIndicator(rowNumber) { return this.getDrawingRow(rowNumber).element(by.css('[data-test="drawing-loading-indicator"]')); };
+    getDrawingConvertingIndicator(rowNumber) { return this.getDrawingRow(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
 
     getPreviewImageTitle(): any {
         return this.previewPopup.getAttribute('ng-reflect-title');
@@ -60,7 +59,15 @@ export class DrawingsPage {
         browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBox(rowNumber), 10000);
     }
 
-    verifyAcceptEditButtonIsDisplayed(rowNumber): any {
+    IsDrawingRowDisplayed(rowNumber): any {
+        return this.getDrawingRow(rowNumber).isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
+    }
+
+    IsAcceptEditButtonDisplayed(rowNumber): any {
         return this.getAcceptEditButton(rowNumber).isDisplayed().then(() => {
             return true;
         }, () => {
@@ -68,7 +75,7 @@ export class DrawingsPage {
         })
     }
 
-    verifyCancelEditButtonIsDisplayed(rowNumber): any {
+    IsCancelEditButtonDisplayed(rowNumber): any {
         return this.getCancelEditButton(rowNumber).isDisplayed().then(() => {
             return true;
         }, () => {
@@ -76,7 +83,7 @@ export class DrawingsPage {
         })
     }
 
-    verifyEditDrawingInputBoxIsDisplayed(rowNumber): any {
+    IsEditDrawingInputBoxDisplayed(rowNumber) {
         return this.getEditDrawingNameInputBox(rowNumber).isDisplayed().then(() => {
             return true;
         }, () => {
@@ -134,55 +141,44 @@ export class DrawingsPage {
         browserWaitUntilInvisibilityOf(this.getEditDrawingNameInputBox(rowNumber), 10000);
     }
 
-    enterTextInSearchBox(sendEnterKey, text): any {
+    enterTextInSearchBox(text, sendEnterKey: boolean = false): any {
         this.searchBox.click();
         this.searchBox.clear();
-        if (sendEnterKey === 'YES') {
+        if (sendEnterKey) {
             this.searchBox.sendKeys(text + protractor.Key.ENTER);
         } else {
             this.searchBox.sendKeys(text);
         }
     }
 
-    getNumberOfDrawingsInTheList(): any {
+    getNumberOfDrawingsInTheList() {
         return this.allDrawingsInTheDrawingList.count();
     }
 
-    getDisplayedDrawingsNumber(): any {
+    getDisplayedDrawingsCount() {
         return this.getNumberOfDrawingsInTheList().then((noOfDrawings) => {
             let noOfDrawingsDisplayed = 0;
             for (let i = 0; i <= noOfDrawings - 1; i++) {
-                if (this.checkIfRowIsDisplayed(i)) {
+
+                if (this.IsDrawingRowDisplayed(i)) {
                     noOfDrawingsDisplayed = noOfDrawingsDisplayed + 1;
-                } else {
-                    noOfDrawings = noOfDrawings;
                 }
             }
             return noOfDrawingsDisplayed;
-        })
+        });
     }
 
-    clickNextSelectSystemButton(): any {
-        return this.nextSelectSystemsButton.click().then(() => {
+    clickSelectSystemButton() {
+        return this.selectSystemsButton.click().then(() => {
             return true;
         }, () => {
             return false;
-        }
-        )
-    }
-
-    checkIfRowIsDisplayed(rowNumber): any {
-        return this.getDrawingRow(rowNumber).isDisplayed().then(() => {
-            return true;
-        }, () => {
-            return false;
-        })
+        });
     }
 
     clickPreviewImage(rowNumber): any {
         browser.actions().mouseMove(this.drawingList);
-        this.getThumbnailElement(rowNumber).click();
-        browserWaitUntilInvisibilityOf(this.previewLoading, 20000);
+        return this.getDrawingThumbnailElement(rowNumber).click();
     }
 
     closePreviewImage(): any {
@@ -207,7 +203,7 @@ export class DrawingsPage {
         element(by.css('input[type="file"]')).sendKeys(input);
 
         const rowNumber = noOfFiles - 1;
-        browserWaitUntilElementIsClickable(this.getThumbnailElement(rowNumber), 2500000);
+        browserWaitUntilElementIsClickable(this.getDrawingThumbnailElement(rowNumber), 2500000);
     }
 
     uploadSingleFile(filepath: string) {
@@ -226,7 +222,7 @@ export class DrawingsPage {
 
         this.getNumberOfDrawingsInTheList().then((count) => {
             const rowNumber = count - 1;
-            browserWaitUntilElementIsClickable(this.getThumbnailElement(rowNumber), 15000);
+            browserWaitUntilElementIsClickable(this.getDrawingThumbnailElement(rowNumber), 15000);
         })
     }
 }

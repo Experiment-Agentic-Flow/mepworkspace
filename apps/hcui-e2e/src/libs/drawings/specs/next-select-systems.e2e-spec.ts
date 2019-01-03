@@ -18,31 +18,31 @@ describe('Next select system button tests', ()=>{
     });
 
     it('ensure that button is not clickable when no files are uploaded', ()=> {
-        drawingsPage.clickNextSelectSystemButton().then((result)=>{
+        drawingsPage.clickSelectSystemButton().then((result)=>{
             expect(result).toBe(false);
         })
     });
 
     it('ensure that button is disabled', ()=> {
-           expect(drawingsPage.nextSelectSystemsButton.getAttribute('ng-reflect-disabled')).toBe('true');
+           expect(drawingsPage.selectSystemsButton.getAttribute('ng-reflect-disabled')).toBe('true');
     });
 
     it('ensure that button is enabled when a file is uploaded', ()=> {
         drawingsPage.uploadFilesOneByOne('E1.1 - Trimble WCO.pdf');
-        expect(drawingsPage.nextSelectSystemsButton.getAttribute('ng-reflect-disabled')).toBe('false');
+        expect(drawingsPage.selectSystemsButton.getAttribute('ng-reflect-disabled')).toBe('false');
     });
 
     it('ensure that button is not clickable when a file is deleted and list is empty', ()=> {
         deleteDrawing(0);
-        drawingsPage.clickNextSelectSystemButton().then((result)=>{
+        drawingsPage.clickSelectSystemButton().then((result)=>{
             expect(result).toBe(false);
         })
-        expect(drawingsPage.nextSelectSystemsButton.getAttribute('ng-reflect-disabled')).toBe('true');
+        expect(drawingsPage.selectSystemsButton.getAttribute('ng-reflect-disabled')).toBe('true');
     });
 
     it('ensure that button is clickable when a file is uploaded and correct url is displayed when button is clicked', ()=> {
         drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
-        drawingsPage.clickNextSelectSystemButton().then((result)=>{
+        drawingsPage.clickSelectSystemButton().then((result)=>{
             expect(result).toBe(true);
         })
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl+'/material');
