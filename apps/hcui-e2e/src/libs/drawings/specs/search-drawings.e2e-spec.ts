@@ -17,24 +17,24 @@ describe('Search drawings tests', ()=>{
     });
 
     it('ensure that real time filter is applied', ()=> {
-        drawingsPage.enterTextInSearchBox('NO','E3');
-        drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
+        drawingsPage.enterTextInSearchBox('E3');
+        drawingsPage.getDisplayedDrawingsCount().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(4);
-        })        
-        expect(drawingsPage.checkIfRowIsDisplayed(0)).toBe(true);
-        expect(drawingsPage.checkIfRowIsDisplayed(1)).toBe(true);
-        expect(drawingsPage.checkIfRowIsDisplayed(2)).toBe(true);
-        expect(drawingsPage.checkIfRowIsDisplayed(3)).toBe(true);
+        });        
+        expect(drawingsPage.IsDrawingRowDisplayed(0)).toBe(true);
+        expect(drawingsPage.IsDrawingRowDisplayed(1)).toBe(true);
+        expect(drawingsPage.IsDrawingRowDisplayed(2)).toBe(true);
+        expect(drawingsPage.IsDrawingRowDisplayed(3)).toBe(true);
     });
 
     it('ensure that correct drawings are displayed in the list', ()=> {
-        drawingsPage.enterTextInSearchBox('YES','E3.0');
-        drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
+        drawingsPage.enterTextInSearchBox('E3.0', true);
+        drawingsPage.getDisplayedDrawingsCount().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(3);
-        })        
-        expect(drawingsPage.checkIfRowIsDisplayed(0)).toBe(true);
-        expect(drawingsPage.checkIfRowIsDisplayed(1)).toBe(false);
-        expect(drawingsPage.checkIfRowIsDisplayed(2)).toBe(true);
-        expect(drawingsPage.checkIfRowIsDisplayed(3)).toBe(true);
+        });       
+        expect(drawingsPage.IsDrawingRowDisplayed(0)).toBe(true);
+        expect(drawingsPage.IsDrawingRowDisplayed(1)).toBe(false);
+        expect(drawingsPage.IsDrawingRowDisplayed(2)).toBe(true);
+        expect(drawingsPage.IsDrawingRowDisplayed(3)).toBe(true);
     });
 })

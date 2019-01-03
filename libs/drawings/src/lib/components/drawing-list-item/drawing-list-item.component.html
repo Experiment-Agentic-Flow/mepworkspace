@@ -1,11 +1,11 @@
 <div [attr.id]="'drawing_' + drawing.index" class="row">
   
-  <div class="col-3 image-container preview-image" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
-      <img data-test="thumbnail" src="{{drawing.thumbnailPath}}" />
+  <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
+      <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" />
   </div>
 
-  <div class="col-3 image-container drawing-loading-indicator" *ngIf="drawing.isConverting">
-    <img data-test="drawing-loading-indicator" src="assets/images/loading-spinner-24.gif" />
+  <div class="col-3 image-container drawing-converting-indicator" *ngIf="drawing.isConverting">
+    <img data-test="drawing-converting-indicator" src="assets/images/loading-spinner-24.gif" />
   </div>
   
   <div class="col drawing-values">

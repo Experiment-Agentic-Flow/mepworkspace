@@ -1,6 +1,11 @@
 import { browser, ExpectedConditions,  } from 'protractor';
 import { protractor } from 'protractor/built/ptor';
 
+export function browserWaitUntilStalenessOf(elementName, timeout): any {
+    const until = protractor.ExpectedConditions;
+    browser.wait(until.stalenessOf(elementName), timeout);
+}
+
 export function browserWaitUntilVisibilityOf(elementName, timeout): any {
     const until = protractor.ExpectedConditions;
     browser.wait(until.visibilityOf(elementName), timeout);
@@ -26,12 +31,8 @@ export function browserWaitUntilNot(elementName, timeout): any {
     browser.wait(until.elementToBeClickable(elementName), timeout);
 }
 
-export function browserWaitUntilConditionIsTrue(elementName, timeout) : any {
-    browser.wait(()=>{},timeout)
-}
-
 export function browserWaitUntilVisibilityOfUsingOr(condition1, condition2, timeout):any {
     const until = protractor.ExpectedConditions;
-    browser.wait(until.or(condition1,condition2), timeout);
+    browser.wait(until.or(condition1, condition2), timeout);
 }
 

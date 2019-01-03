@@ -5,6 +5,7 @@ import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
 import path = require('path');
+import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 describe('Upload single file tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -16,7 +17,6 @@ describe('Upload single file tests', () => {
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate(estimateName);
-        //drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf'); 
     });
 
     afterAll(() => {
@@ -29,11 +29,11 @@ describe('Upload single file tests', () => {
         // also starts resulting in many http requests polling for updates. If we wait for those requests to finish (protractors default behaviour) before 
         // checking for the placeholder the test will fail as the placeholder will correctly, have been removed.
         // We can use the following flag to specify that we do not want protractor to wait for http requests to complete before continuing with it's evaluations.
-        // We cannot re-enable the flag until assertion completes.
+        // We can only re-enable the flag after assertion completes.
         browser.waitForAngularEnabled(false);
 
         drawingsPage.uploadSingleFile(drawingFilePath);
-        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingLoadingIndicator(0)), 10000).then(
+        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicator(0)), 10000).then(
             () => {
                 expect(drawingsPage.getDrawingNameText(0)).toMatch(drawingName);
                 browser.waitForAngularEnabled(true);
@@ -46,8 +46,9 @@ describe('Upload single file tests', () => {
             });
     });
 
-    it('Should no longer display the placeholder drawing in the list after the conversion has completed ', (done) => {
-        const isPresentPromise = ExpectedConditions.presenceOf(drawingsPage.getDrawingLoadingIndicator(0))();
+    it('Should no longer display the placeholder drawing in the list after the conversion has completed', (done) => {
+        
+        const isPresentPromise = ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicator(0))();
         isPresentPromise.then((isLoadingIndicatorPresent) => {
             expect(isLoadingIndicatorPresent).toBeFalsy();
             done();
@@ -61,10 +62,8 @@ describe('Upload single file tests', () => {
 
     it('ensure that uploaded file appears in the data list and that the details are correct', () => {
         expect(drawingsPage.getDrawingNameText(0)).toMatch('E4.05 Roof Level Power Plan');
-        verifyUploadTime(0).then((result) => {
-            expect(result).toBe(true);
-        });
         expect(drawingsPage.getDrawingUploadDate(0)).toEqual(getCurrentDate());
+        expect(verifyUploadTime(0)).toBeTruthy();
         expect(drawingsPage.getDrawingScaleText(0)).toMatch('Not set');
     });
 });
