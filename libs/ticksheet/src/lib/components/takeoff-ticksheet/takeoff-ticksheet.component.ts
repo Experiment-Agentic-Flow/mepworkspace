@@ -53,7 +53,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   createItemName: string;
 
-  popupVisible: boolean;
+  createItemVisible: boolean;
+  searchVisible: boolean;
 
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
@@ -75,12 +76,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.onloadPriceAndLabor();
   }
 
-  createCustomItem(e) {
-    this.createItemName = e.text;
-    this.popupVisible = true;
+  createCustomItem(itemName: string) {
+    this.createItemName = itemName;
+    this.searchVisible = true;
   }
 
-  //TODO work in progress
   loadConfiguredMaterials() {
     this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       if (estimate) {
@@ -180,10 +180,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   onInitNewRow(event) {
     event.data.takeoffId = this.toolsService.newGuid();
     event.data.id = this.toolsService.newGuid();
-    event.data.quantity = 0;
     this.addRowInit = true;
+    event.data.quantity = 0;
     // items and sizes need to be cleared
     this.configureFacade.resetSelectedMaterial();
+
   }
 
   addItem(event) {
@@ -341,12 +342,25 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.configureFacade.selectConfigureMaterial(event.value);
   }
 
+  // takeoffItemChanged(event, ekp, setValueMethod) {
+  //   const itemType = this.getItemTypeById(event.value);
+  //   this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
+  //   this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.value);
+  //   setValueMethod(event.value);
+  //   this.configureFacade.selectTakeoffItem(event.value);
+  // }
+
   takeoffItemChanged(event, ekp, setValueMethod) {
-    const itemType = this.getItemTypeById(event.value);
-    this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
-    this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.value);
-    setValueMethod(event.value);
-    this.configureFacade.selectTakeoffItem(event.value);
+    if (event.fittingEntryId) {
+      const itemType = this.getItemTypeById(event.fittingEntryId);
+      this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
+      this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
+      setValueMethod(event.fittingEntryId);
+      this.configureFacade.selectTakeoffItem(event.fittingEntryId);
+    }
+    else {
+      this.createCustomItem(event.name);
+    }
   }
 
   itemSizeChanged(event, ekp, setValueMethod) {
@@ -374,8 +388,31 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onCreateNewItem(item: CustomItem) {
-    this.popupVisible = false;
+    this.createItemVisible = false;
     this.configureFacade.createNewItem(item);
+  }
+
+  onCancelNewItem() {
+    this.createItemVisible = false;
+  }
+
+  addTag(name) {
+    return { name: name, tag: true };
+  }
+
+  onSearch(search) {
+    this.createItemName = search;
+  }
+
+  searchCancelItem(e) {
+    this.searchVisible = false;
+
+  }
+
+  searchCreateNewItem(e) {
+    this.searchVisible = false;
+    this.createItemName = e;
+    this.createItemVisible = true;
   }
 
   ngOnDestroy() {
