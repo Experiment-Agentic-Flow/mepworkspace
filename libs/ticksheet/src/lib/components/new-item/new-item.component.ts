@@ -10,6 +10,7 @@ export class NewItemComponent implements OnInit {
 
   @Input() newItemName;
   @Output() createItem: EventEmitter<CustomItem> = new EventEmitter();
+  @Output() cancelItem: EventEmitter<any> = new EventEmitter();
 
   newItem: CustomItem = {name: '', size: '', price: 0, labor: 0}
 
@@ -21,6 +22,10 @@ export class NewItemComponent implements OnInit {
 
   onFormSubmit() {
     this.createItem.emit(this.newItem);
+  }
+
+  onCancel() {
+    this.cancelItem.emit();
   }
 
 }

@@ -7,6 +7,7 @@ import { FlatConfigMaterialView } from '../models/flatConfigMaterial.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffPartView } from '../models/takeoffPart.model';
+import { SearchViewModel } from '../models/searchView-model';
 
 @Injectable({
   providedIn: 'root'
@@ -25,6 +26,12 @@ export class TicksheetService {
     return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/configureitem/systemmaterialparts/' + id + '/' + estimateId).pipe(
       catchError(this.handleError('getConfigureMaterialParts', []))
     )
+  }
+
+  searchBuildingData(searchTerm: string): Observable<SearchViewModel> {
+    return this.httpClient.get<SearchViewModel>(this.env.estimateURI + '/consumer/searchBuildingData/' + searchTerm).pipe(
+      catchError(this.handleError('getConfigureMaterialParts', null))
+    );
   }
 
   getAuditTrailByDrawingId(drawingId): Observable<any> {
