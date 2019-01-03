@@ -18,6 +18,7 @@ export interface Estimate {
   estimateid: string;
   estimatorName: string;
   dueDate: Date;
+  createdDate: Date;
 }
 
 export interface EstimatesState {

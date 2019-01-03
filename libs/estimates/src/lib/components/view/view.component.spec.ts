@@ -10,6 +10,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { of, empty } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
+import { hot } from 'jasmine-marbles';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -52,7 +53,8 @@ describe('ViewComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }]
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: ConfigureMaterialFacade, useFactory: () => configureMaterialFacadeStub }]
     }).compileComponents();
   }));
 
@@ -80,6 +82,27 @@ describe('ViewComponent', () => {
 
       expect(subject.estimatesLoaded$).toBeTruthy();
       expect(subject.estimates$).toBeTruthy();
+    });
+  });
+
+  describe('estimates$', () => {
+    it('should sort estimates by created date desc', () => {
+      const estimateFacadeStub = TestBed.get(EstimatesFacade);
+      spyOnProperty(estimateFacadeStub, 'allEstimates$')
+        .and.returnValue(hot('a|', { a: [
+          { createdDate: new Date(2001, 1, 2) },
+          { createdDate: new Date(2001, 1, 1) },
+          { createdDate: new Date(2001, 1, 3) },
+          { createdDate: new Date(2001, 1, 6) }] }))
+    
+      const component = TestBed.createComponent(ViewComponent).componentInstance;
+
+      expect(component.estimates$).toBeObservable(hot('a|', { a: [
+        { createdDate: new Date(2001, 1, 6) },
+        { createdDate: new Date(2001, 1, 3) },
+        { createdDate: new Date(2001, 1, 2) },
+        { createdDate: new Date(2001, 1, 1) }
+      ] }));
     });
   });
 

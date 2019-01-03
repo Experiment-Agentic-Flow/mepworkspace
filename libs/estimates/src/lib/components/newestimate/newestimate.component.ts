@@ -23,7 +23,7 @@ export class NewestimateComponent implements OnInit {
   estimates$ = this.estimateService.allEstimates$;
   estimateList: Estimate[];
   estimateIdIsUnique: false;
-  newEstimate: Estimate = {
+  newEstimate: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
