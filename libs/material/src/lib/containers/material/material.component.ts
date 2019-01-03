@@ -125,15 +125,11 @@ export class MaterialComponent implements OnInit, OnDestroy {
   loadConfigureItemsTenant() {
 
     this.configureMaterialFacade.loadAllConfigureItemByContext(EnvironmentEnum.tenant);
-
     this.configureMaterialFacade.loadedConfigureItemsByContext$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureItemContext$))
       .subscribe(([isLoaded, allConfigureItemContext]) => {
         if (isLoaded) {
           this.configureMaterialItemTenant = allConfigureItemContext;
-          }
-          else {
-            this.toastService.error('Not licensed for Honeycomb');
-          }  
+        }
       });
   }
 
