@@ -66,7 +66,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     let combinedAuditTrail: AuditTrailRecord[] = [];
     combinedAuditTrail = [];
     for(const obj of allTakeoffData){
-      if(obj.secondaryPayload){
+      if(obj.secondaryPayload && obj.secondaryPayload.id){
         combinedAuditTrail.push(obj.secondaryPayload);
       }
     }
