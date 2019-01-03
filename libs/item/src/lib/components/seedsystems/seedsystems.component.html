@@ -2,8 +2,8 @@
     <div class="col">
         <div style="height: 30px;">
             <h5 style="display: inline-flex;">Systems</h5>
-            <dx-button class="pull-right" style="position: absolute; right: 55px;" text="New" (onClick)="onCreateSystem()"
-                type="success"></dx-button>
+            <dx-button #newSystemButton class="pull-right" style="position: absolute; right: 55px;" text="New"
+                (onClick)="onCreateSystem()" type="success"></dx-button>
         </div>
         <hr>
         <div style="overflow-x: auto; height: 800px">
@@ -22,29 +22,29 @@
         </div>
     </div>
 
-    <dx-popup [width]="500" [height]="250" [showTitle]="true" title="New System" [dragEnabled]="false" (onShown)="onShown()"
-        [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+    <dx-popup #newSystemPopup [width]="500" [height]="300" [showTitle]="true" title="New System" [dragEnabled]="true"
+        (onShown)="onShown()" [closeOnOutsideClick]="true" [(visible)]="popupVisible" [resizeEnabled]="true">
+        <dxo-position my="top" at="top" of="#newSystemButton">
+        </dxo-position>
         <div *dxTemplate="let data of 'content'">
             <form (submit)="onFormSubmit()">
-                <div class="row">
-                    <div class="col-1">
-                        <mep-colorselector [systemColor]="newSystemMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
-                    </div>
-                    <div class="col-4">
-                        <dx-text-box #tbSystemName id="tbSystemName" [(value)]="newSystemMaterial.systemName" >
-                            <dx-validator>
-                                <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
-                                <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
-                                    message="This System is in use.  Enter a unique System.">
-                                </dxi-validation-rule>
-                            </dx-validator>
-                        </dx-text-box>
-                    </div>
-                    <div class="col-7">
-                        <dx-button type="default" text="Save" [useSubmitBehavior]="true" alignment="right"></dx-button>
-                    </div>
-                </div>
-                <dx-validation-summary id="summary"></dx-validation-summary>
+                <dx-form #newSystemForm [showValidationSummary]="true" validationGroup="newSystemData"
+                    [showColonAfterLabel]="false" labelLocation="top" [formData]="newSystemMaterial">
+                    <dxi-item [label]="{text: 'System Color'}" dataField="description">
+                        <div *ngIf="popupVisible">
+                            <mep-colorselector #colorSelector [systemColor]="newSystemMaterial.systemColor"
+                                (selectedColor)="onColorChange($event)"></mep-colorselector>
+                        </div>
+                    </dxi-item>
+                    <dxi-item #tbSystemName dataField="systemName" id="txtNewSystemName" [label]="{text: 'System name'}">
+                        <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+                        <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
+                            message="This System is in use.  Enter a unique System.">
+                        </dxi-validation-rule>
+                    </dxi-item>
+                    <dxi-item itemType="button" [buttonOptions]="buttonOptionsCreateNewSystem"></dxi-item>
+                    <dx-validation-summary id="summary"></dx-validation-summary>
+                </dx-form>
             </form>
         </div>
     </dx-popup>
