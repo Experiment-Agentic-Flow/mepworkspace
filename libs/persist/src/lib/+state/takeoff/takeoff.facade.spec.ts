@@ -15,12 +15,13 @@ import { LoadTakeoff, TakeoffLoaded } from './takeoff.actions';
 import {
   TakeoffState,
   initialTakeoffState,
-  takeoffReducer,
-  TakeoffAnnotation
+  takeoffReducer
+
 } from './takeoff.reducer';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffService } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { TakeoffDataModel } from '../../takeoff/models/takeoff-model';
 
 interface TestSchema {
   takeoff: TakeoffState;
@@ -56,7 +57,7 @@ describe('TakeoffFacade', () => {
 
 
       const mockTakeoffService = jasmine.createSpyObj('TakeoffService',['getAllTakeoffByDrawingId'] );
-      mockTakeoffService.getAllTakeoffByDrawingId.and.returnValue(of(new Array<TakeoffAnnotation>()) );
+      mockTakeoffService.getAllTakeoffByDrawingId.and.returnValue(of(new Array<TakeoffDataModel>()) );
 
       @NgModule({
         imports: [
@@ -67,7 +68,7 @@ describe('TakeoffFacade', () => {
         ]
       })
       class RootModule {}
-      TestBed.configureTestingModule({ 
+      TestBed.configureTestingModule({
         imports: [
           RootModule
         ],

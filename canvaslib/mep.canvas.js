@@ -35262,7 +35262,7 @@ var MEPCanvas = (function(self) {
             self.canvas.add(line);
 
             var connection = [{ attach: "start", line: line }];
-            var connectionId = [{ attach: "start", lineId: line.id }];
+            var connectionId = { attach: "start", lineId: line.id };
             lastCircle.connectionIds.push(connectionId);
             self.connections.connect(
               lastCircle,
