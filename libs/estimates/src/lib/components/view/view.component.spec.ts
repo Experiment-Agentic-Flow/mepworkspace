@@ -52,7 +52,8 @@ describe('ViewComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }]
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: ConfigureMaterialFacade, useFactory: () => configureMaterialFacadeStub }]
     }).compileComponents();
   }));
 
