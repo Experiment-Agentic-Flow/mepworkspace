@@ -4,7 +4,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile, withLatestFrom, map, tap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
 @Component({
@@ -18,19 +18,25 @@ export class ViewComponent implements OnInit, OnDestroy {
   query = '';
   popupVisible: boolean;
   popupVisibleEdit: boolean;
-  estimates$ = this.estimateService.allEstimates$;
+
+  // Sort createdDate desc
+  estimates$ = this.estimateService.allEstimates$.pipe(
+    map(estimates => estimates.sort((a, b) => a.createdDate == b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1)),
+    tap(es => console.log(es))
+  );
+
   estimatesLoaded$ = this.estimateService.loaded$;
   selectedEstimate: Estimate;
   selectedIndex: number;
   alive = true;
   context: string = EnvironmentEnum.estimate;
   deleteEstimateIndex: number;
-  estimtateEditFormValues: Estimate = {
+  estimtateEditFormValues: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
 
-  estimtateCreateFormValues: Estimate = {
+  estimtateCreateFormValues: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
@@ -40,15 +46,11 @@ export class ViewComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-
-    this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$))
-      .subscribe(([isLoaded, estimates]) => {
-        if (isLoaded) {
-          this.toastService.success('Estimates Loaded');
-        }
-      });
-
-
+    this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$)).subscribe(([isLoaded, estimates]) => {
+      if (isLoaded) {
+        this.toastService.success('Estimates Loaded');
+      }
+    });
   }
 
   selectEstimate(id: string) {

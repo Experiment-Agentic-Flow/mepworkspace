@@ -7,7 +7,7 @@
   </div>
 </div>
 <div class="row card-group">
-  <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query; let i=index">
+  <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query">
 
     <div class="card my-2" id="estimate{{estimate.id}}">
       <div class="card-body p-0" (mouseenter) ="showButtons(estimate.id) "  (mouseleave) ="hideButtons()">
