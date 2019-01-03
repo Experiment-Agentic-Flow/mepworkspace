@@ -8,9 +8,7 @@
         <div class="card-body p-0" (mouseenter)="showButtons(data.fittingEntryId)" (mouseleave)="hideButtons()">
 
           <div (click)="itemSelected(data)" style="cursor: pointer;">
-
-            <img class="img-fluid mx-auto d-block w-100" [src]="data.imageBase64">
-            <!-- <img [src]="data.imageBase64"> -->
+            <img [src]="data.imageBase64"> 
             <div *ngIf="showButtonsId==data.fittingEntryId" class="hoverButtons">
               <dx-button icon="fa fa-plus" hint="Add" (click)="$event.stopPropagation(); addItem(data);">
               </dx-button>
