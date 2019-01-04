@@ -1,10 +1,10 @@
-import { ConfigureMaterialFacade, AuthFacade, EnvironmentEnum } from '@hcworkspace/persist';
+import { ConfigureMaterialFacade, EnvironmentEnum } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
-import { takeWhile, withLatestFrom, map, tap } from 'rxjs/operators';
+import { takeWhile, withLatestFrom, map } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
 @Component({
@@ -20,7 +20,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   popupVisibleEdit: boolean;
 
   estimates$ = this.estimateService.allEstimates$.pipe(
-    map(estimates => estimates.sort((a, b) => b.createdDate.getTime() - a.createdDate.getTime()))
+    map(estimates => estimates.sort((a, b) => a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1))
   );
 
   estimatesLoaded$ = this.estimateService.loaded$;
@@ -41,7 +41,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   };
 
   constructor(private estimateService: EstimatesFacade, private router: Router, private configureMaterialService: ConfigureMaterialFacade,
-    private toastService: ToastService, private authFacade: AuthFacade) {
+    private toastService: ToastService) {
   }
 
   ngOnInit() {
