@@ -15,6 +15,7 @@ import { DrawingsModule } from '@hcworkspace/drawings';
 import { NewItemComponent } from './components/new-item/new-item.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
+import { SearchItemComponent } from './components/search-item/search-item.component';
 
 export const ticksheetRoutes: Route[] = [
   {path: '', component: TicksheetComponent, canActivate: [AuthguardService]}
@@ -38,7 +39,7 @@ export const ticksheetRoutes: Route[] = [
     StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState }),
     EffectsModule.forFeature([LineItemsEffects])
   ],
-  declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent, NewItemComponent],
+  declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent, NewItemComponent, SearchItemComponent],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
   providers: [LineItemsFacade]
 })

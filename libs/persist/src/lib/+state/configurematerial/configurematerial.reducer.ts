@@ -118,6 +118,13 @@ export function configureReducer(
       }
       break;
     }
+    case ConfigureMaterialActionTypes.CreateConfigureMaterial: { 
+      state = {
+        ...state,
+       loadedConfigureMaterialEstimate: false
+      };
+      break;
+    }
     case ConfigureMaterialActionTypes.ConfigureMaterialCreated: { 
       const oldConfigureMaterials = [...state.configuremateriallistByEstimtate];
       oldConfigureMaterials.unshift(action.payload);
