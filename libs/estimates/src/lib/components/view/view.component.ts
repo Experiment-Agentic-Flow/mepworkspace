@@ -19,10 +19,8 @@ export class ViewComponent implements OnInit, OnDestroy {
   popupVisible: boolean;
   popupVisibleEdit: boolean;
 
-  // Sort createdDate desc
   estimates$ = this.estimateService.allEstimates$.pipe(
-    map(estimates => estimates.sort((a, b) => a.createdDate == b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1)),
-    tap(es => console.log(es))
+    map(estimates => estimates.sort((a, b) => b.createdDate.getTime() - a.createdDate.getTime()))
   );
 
   estimatesLoaded$ = this.estimateService.loaded$;
@@ -31,6 +29,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   alive = true;
   context: string = EnvironmentEnum.estimate;
   deleteEstimateIndex: number;
+  
   estimtateEditFormValues: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null

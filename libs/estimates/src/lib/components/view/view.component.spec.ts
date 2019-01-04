@@ -95,9 +95,9 @@ describe('ViewComponent', () => {
           { createdDate: new Date(2001, 1, 3) },
           { createdDate: new Date(2001, 1, 6) }] }))
     
-      const component = TestBed.createComponent(ViewComponent).componentInstance;
+      const subject = TestBed.createComponent(ViewComponent).componentInstance;
 
-      expect(component.estimates$).toBeObservable(hot('a|', { a: [
+      expect(subject.estimates$).toBeObservable(hot('a|', { a: [
         { createdDate: new Date(2001, 1, 6) },
         { createdDate: new Date(2001, 1, 3) },
         { createdDate: new Date(2001, 1, 2) },
@@ -138,7 +138,8 @@ describe('ViewComponent', () => {
       projectId: null,
       estimateid: "test",
       estimatorName: "test",
-      dueDate: null
+      dueDate: null,
+      createdDate: null
     };
     const index = 1;
 
@@ -156,7 +157,7 @@ describe('ViewComponent', () => {
 
   it('editEstimate should edit an Estimate when called', () => {
     component.popupVisibleEdit = false;
-    const estimate: Estimate = {
+    const estimate: Estimate = <any> {
       id: "123",
       name: "test",
       isDeleted: false,
@@ -171,7 +172,6 @@ describe('ViewComponent', () => {
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
 
     component.editEstimate(estimate);
-    //expect(selectEstimateSpy).toHaveBeenCalled();
     expect(component.estimtateEditFormValues).toEqual(estimate);
     expect(component.popupVisibleEdit).toEqual(true);
     fixture.detectChanges();
