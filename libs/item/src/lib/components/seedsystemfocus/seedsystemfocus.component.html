@@ -6,7 +6,7 @@
             <div class="col-1" style="padding-right: 30px">
                 <mep-colorselector [systemColor]="selectedConfigureMaterial?.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
             </div>
-            <div  *ngIf="selectedConfigureMaterial" class="col-6">
+            <div  *ngIf="selectedConfigureMaterial" class="col-6" style="padding-left: 7px">
                 <dx-text-box [(value)]="selectedConfigureMaterial.systemName">
                     <dx-validator>
                         <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
