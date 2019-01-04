@@ -119,6 +119,7 @@ export class ConfigureMaterialDelete implements Action {
  
 export class ConfigureMaterialDeleted implements Action {
   readonly type = ConfigureMaterialActionTypes.ConfigureMaterialDeleted; 
+  constructor(public configureId: string) {}
 }
 
 
