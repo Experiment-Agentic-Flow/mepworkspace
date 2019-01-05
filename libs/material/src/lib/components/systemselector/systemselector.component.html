@@ -1,12 +1,36 @@
-<ng-select [items]="systems" [addTag]="addTag" placeholder="Select or type a system" bindLabel="name" bindValue="id" id="systemSelect"
-   (search)="onSearch($event)" (change)="onChange($event)">
+<ng-select [items]="systems" placeholder="Select or type a system" bindLabel="name" bindValue="id" id="systemSelect"
+  (search)="onSearch($event)" (change)="onChange($event)">
   <ng-template ng-option-tmp let-item="item">
 
     {{item.name}}
     <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
   </ng-template>
 
-  <ng-template ng-tag-tmp let-search="searchTerm">
-    Create new system: {{search}}
+  <ng-template ng-footer-tmp let-search="searchTerm">
+    <div style="text-align: left">
+      <a [routerLink]="" (click)="onCreateNewSystem($event)" >Create New System: {{search}}</a>
+    </div>
   </ng-template>
 </ng-select>
+
+<dx-popup [width]="400" [height]="250" [showTitle]="true" title="Create New System" [dragEnabled]="false"
+  [closeOnOutsideClick]="true" [(visible)]="popupVisible" >
+  <div *dxTemplate="let data of 'content'">
+    <form (submit)="onFormSubmit()">
+      <dx-form [formData]="newSystem" [showColonAfterLabel]="false" labelLocation="top" [validationGroup]="data" >
+        <dxi-item dataField="name">
+          <dxi-validation-rule type="required" message="System name is required"></dxi-validation-rule>
+        </dxi-item>
+        <!-- <dxi-item itemType="empty"></dxi-item> -->
+        <!-- <dxi-item itemType="button" [buttonOptions]="cancelButtonOptions"></dxi-item>
+        <dxi-item itemType="button" [buttonOptions]="submitButtonOptions"></dxi-item> -->
+      </dx-form>
+      <div style="text-align: center; padding-top: 10px">
+        <span style="padding-right: 8px">
+            <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
+        </span>
+        <dx-button text="OK" [useSubmitBehavior]="true" [validationGroup]="data" ></dx-button>
+      </div>
+    </form>
+  </div>
+</dx-popup>
