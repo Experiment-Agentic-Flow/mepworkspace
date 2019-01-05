@@ -41,7 +41,7 @@ export class EstimatesEffects {
       },
 
       onError: (action: LoadEstimates, error) => {
-        console.error('Error', error);
+        console.error('Estimates Loaded Error', error);
         return new EstimatesLoadError(error);
       }
     }
