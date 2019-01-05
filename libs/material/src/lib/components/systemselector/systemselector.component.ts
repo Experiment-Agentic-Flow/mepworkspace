@@ -2,6 +2,7 @@ import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/cor
 import { RestSystemService } from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { DxFormComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-systemselector',
@@ -11,13 +12,26 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 export class SystemselectorComponent implements OnInit {
   
   @ViewChild(NgSelectComponent) selectBox: NgSelectComponent;
+  @ViewChild(DxFormComponent) form: DxFormComponent;
 
   @Output() systemSelected: EventEmitter<System> = new EventEmitter();
   systems: System[];
   newSystemName: string;
+  popupVisible = false;
+  newSystem: any;
+
+  submitButtonOptions: any = {
+    text: "OK",
+    useSubmitBehavior: true
+}
+  cancelButtonOptions: any  = {
+    text: 'Cancel',
+    onClick: function() {
+      this.popupVisible = false;
+    }
+  }
 
   constructor(private materialsService: RestSystemService) {  }
-
   
   ngOnInit() {
     this.loadSystemMaterials();
@@ -51,5 +65,34 @@ export class SystemselectorComponent implements OnInit {
 
   onSearch(search) {
     this.newSystemName = search;
+  }
+
+  onCreateNewSystem(e) {
+    // if user provided system name, we're done here else throw up a form and get the system name
+    if (this.newSystemName) {
+      const tempSystem = new System();
+      tempSystem.name = this.newSystemName;
+      this.systemSelected.emit(tempSystem);
+    }
+    else {
+      this.newSystem = {name: ''};
+      this.popupVisible = true;
+    }
+  }
+
+  onCancel() {
+    this.popupVisible = false;
+  }
+
+  onFormSubmit() {
+    
+    this.popupVisible = false;
+
+    const tempSystem = new System();
+    tempSystem.name = this.newSystem.name;
+
+    this.newSystem = null;
+
+    this.systemSelected.emit(tempSystem);
   }
 }
