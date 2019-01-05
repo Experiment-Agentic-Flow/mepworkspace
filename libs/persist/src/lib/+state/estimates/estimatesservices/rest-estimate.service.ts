@@ -17,10 +17,15 @@ export class RestEstimateService {
   constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
   getEstimates(): Observable<Estimate[]> {
-    return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/estimate/list').pipe(
-     
-      catchError(this.handleError('getEstimates', []))
-    );
+    return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/estimate/list');
+
+    // devnote -- below error handling pattern not a good approach as it hides the error from the data persist layer.  in this case it causes
+    // the data persist layer to believe the call succeeded and that the list of estimates should be empty
+    // rethink this approach
+
+    // return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/estimate/list').pipe(
+    //   catchError(this.handleError('getEstimates', []))
+    // );
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
