@@ -3,10 +3,11 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { deleteDrawing } from '../utils/delete-drawings.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+const dateFormat = require('dateformat');
 
 describe('Next select system button tests', ()=>{
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'Next: Select Syetsm Tests';
+    const estimateName = 'Next: Select Syetsm Tests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
     
     beforeAll(()=>{
         loginIfUserIsNotAlreadyLoggedIn();

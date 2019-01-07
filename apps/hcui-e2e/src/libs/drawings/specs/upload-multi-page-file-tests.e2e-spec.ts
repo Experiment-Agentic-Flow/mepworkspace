@@ -5,11 +5,13 @@ import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
+import { browser } from 'protractor';
+const dateFormat = require('dateformat');
 
 describe('Upload multi page file tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-    const estimateName = 'Upload Multi Page File';
+    const estimateName = 'Upload Multi Page File'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -19,6 +21,7 @@ describe('Upload multi page file tests', () => {
 
     afterAll(() => {
         deleteEstimates(estimateName);
+        browser.executeScript('window.scrollTo(0,0);');
     });
 
     it('ensure that correct number of rows are displayed in the list', () => {
@@ -26,12 +29,11 @@ describe('Upload multi page file tests', () => {
     });
 
     it('ensure that auto created drawing names are correct', ()=> {
-        drawingsPage.getAllDrawingNames().then((drawingNames : string[])=>{
-            expect(drawingNames[0]).toMatch('4PagePDF_1');
-            expect(drawingNames[1]).toMatch('4PagePDF_2');
-            expect(drawingNames[2]).toMatch('4PagePDF_3');
-            expect(drawingNames[3]).toMatch('4PagePDF_4'); 
-        })
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
+    })
+    
+    it('ensure that all drawings can be previewed', ()=> {
+        expect(drawingsPage.getAllPreviewImageTitles()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
     })
 
     it('ensure that scale and uploaded date and time are correct', () => {
@@ -46,24 +48,10 @@ describe('Upload multi page file tests', () => {
         })
     })
 
-    it('ensure that all drawings can be previewed', ()=> {
-        drawingsPage.getAllPreviewImageTitles().then((previewImageTitles : string[])=>{
-            expect(previewImageTitles[0]).toMatch('4PagePDF_1');
-            expect(previewImageTitles[1]).toMatch('4PagePDF_2');
-            expect(previewImageTitles[2]).toMatch('4PagePDF_3');
-            expect(previewImageTitles[3]).toMatch('4PagePDF_4');
-        })
-    })
-
     it('ensure that uploaded files are saved in estimate', ()=> {
         navigateToEstimatesPage(); 
-        estimatesPage.clickOnEstimate('Upload Multi Page File');
+        estimatesPage.clickOnEstimate(estimateName);
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
-        drawingsPage.getAllDrawingNames().then((drawingNames : string[])=>{
-            expect(drawingNames[0]).toMatch('4PagePDF_1');
-            expect(drawingNames[1]).toMatch('4PagePDF_2');
-            expect(drawingNames[2]).toMatch('4PagePDF_3');
-            expect(drawingNames[3]).toMatch('4PagePDF_4'); 
-        })               
-    });
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
+    })
 })

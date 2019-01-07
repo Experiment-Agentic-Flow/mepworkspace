@@ -20,6 +20,6 @@ export class LoginPage {
         this.signInButton.click();
         browser.driver.wait(result=>{
             return honeycombIndexPage.estimateLink.isDisplayed();
-        }, 1000);
+        }, 100000);
     }
 }

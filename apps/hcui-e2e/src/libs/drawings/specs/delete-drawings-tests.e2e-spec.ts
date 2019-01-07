@@ -3,12 +3,12 @@ import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-
+const dateFormat = require('dateformat');
 
 describe('Delete drawing tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-    const estimateName = 'Delete Drawings';
+    const estimateName = 'Delete Drawings'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
