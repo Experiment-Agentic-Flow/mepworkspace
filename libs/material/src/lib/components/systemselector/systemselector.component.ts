@@ -21,14 +21,8 @@ export class SystemselectorComponent implements OnInit {
   newSystem: any;
 
   submitButtonOptions: any = {
-    text: "OK",
+    text: "Save System",
     useSubmitBehavior: true
-}
-  cancelButtonOptions: any  = {
-    text: 'Cancel',
-    onClick: function() {
-      this.popupVisible = false;
-    }
   }
 
   constructor(private materialsService: RestSystemService) {  }
