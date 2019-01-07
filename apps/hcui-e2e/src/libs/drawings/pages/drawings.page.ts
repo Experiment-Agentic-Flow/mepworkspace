@@ -17,6 +17,7 @@ export class DrawingsPage {
     yesButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
     noButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'No'));
     selectSystemsButton = browser.element(by.id('select-systems-button'));
+    fileUploader = browser.element(by.className('dx-fileuploader-file-container'));
 
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
@@ -29,6 +30,11 @@ export class DrawingsPage {
     getCancelEditButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-cancel-edit-button"]')); };
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
+
+    isDrawingConvertingIndicatorDisplayed(rowNumber) : any {
+        if(this.getDrawingConvertingIndicatorElement(rowNumber).isDisplayed()) return true;
+        else return false
+    }
 
     getPreviewImageTitle(): any {
         return this.previewPopup.getAttribute('ng-reflect-title');
@@ -219,11 +225,9 @@ export class DrawingsPage {
         })
     }
 
-    clickPreviewImage(rowNumber): any {
+    clickDrawingThumbnail(rowNumber): any {
         browser.actions().mouseMove(this.drawingList);
         this.getDrawingThumbnailElement(rowNumber).click();
-        browserWaitUntilInvisibilityOf(this.previewLoadingIndicator, 20000);
-        return this.getDrawingThumbnailElement(rowNumber).click();
     }
 
     closePreviewImage(): any {

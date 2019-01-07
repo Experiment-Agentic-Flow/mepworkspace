@@ -4,16 +4,17 @@ import { deleteAndVerifyMultipleDrawingsOneByOne } from '../utils/delete-drawing
 import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+const dateFormat = require('dateformat');
 
 describe('Delete multiple drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-    const estimateName = 'Delete Multiple Drawings'
+    const estimateName = 'Delete Multiple Drawings'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
     
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate(estimateName);
-        drawingsPage.uploadMultipleFiles(3, 'E3.04 Level 4 Lighting Plan.pdf', 'E4.05 Roof Level Power Plan.pdf","4PagePDF.pdf');
+        drawingsPage.uploadMultipleFiles(3, 'E3.04 Level 4 Lighting Plan.pdf', 'E4.05 Roof Level Power Plan.pdf','4PagePDF.pdf');
     })
 
     afterAll(() => {

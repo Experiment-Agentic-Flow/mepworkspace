@@ -1,10 +1,11 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+const dateFormat = require('dateformat');
 
 describe('Search drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();    
-    const estimateName = 'Search drawings tests';
+    const estimateName = 'Search drawings tests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(()=>{              
         loginIfUserIsNotAlreadyLoggedIn();

@@ -6,10 +6,11 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { browser, ExpectedConditions } from 'protractor';
 import path = require('path');
 import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
+const dateFormat = require('dateformat');
 
 describe('Upload single file tests', () => {
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'Upload Single File';
+    const estimateName = 'Upload Single File'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
     const pathToDrawings = '../../../../test-data/pdf-drawings/';
     const drawingName = 'E4.05 Roof Level Power Plan';
     const drawingFilePath = path.resolve(__dirname, pathToDrawings + drawingName + '.pdf');

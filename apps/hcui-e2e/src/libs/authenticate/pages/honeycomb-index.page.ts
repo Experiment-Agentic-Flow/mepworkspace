@@ -8,7 +8,17 @@ export class HoneycombIndexPage {
     ticksheetLink = browser.element(by.css('a[href="/ticksheet"]'));
     takeoffLink = browser.element(by.css('a[href="/takeoff"]'));
     userAvatar = browser.element(by.id('userAvatar'));
+    selectedEstimateName = browser.element(by.css('[data-test="selected-estimate-name"]'));
+    allSelectedEstimates = browser.element.all(by.css('[data-test="selected-estimate-name"]'));
 
+    getAllSelectedEstimatesNumber() : any {
+        return this.allSelectedEstimates.count();
+    }
+    
+    getSelectedEstimateName() : any {
+        return this.selectedEstimateName.getText();
+    }
+    
     clickDrawingsLink(): any {
         this.drawingsLink.click();
         browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 1000);
@@ -31,6 +41,6 @@ export class HoneycombIndexPage {
 
     clickEstimateLink(): any {
         this.estimateLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 10000);
     }
 }
