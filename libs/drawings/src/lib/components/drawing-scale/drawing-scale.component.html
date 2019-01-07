@@ -29,7 +29,8 @@
         displayExpr="drawingName"
         valueExpr="scale"
         placeholder="Select Scale"
-        (onValueChanged)="onPreviousDrawingScaleChanged($event)">
+        (onValueChanged)="onPreviousDrawingScaleChanged($event)"
+      >
       </dx-select-box>
     </div>
   </div>
@@ -37,9 +38,7 @@
     <div class="col-6 p-2 text-center">
       <button class="btn btn-default" (click)="ignorePrevious = true">Set new scale</button>
     </div>
-    <div class="col-6 p-2 text-center">
-      <button class="btn btn-primary" (click)="setScale()">Use Scale</button>
-    </div>
+    <div class="col-6 p-2 text-center"><button class="btn btn-primary" (click)="setScale()">Use Scale</button></div>
   </div>
 </div>
 
@@ -92,12 +91,23 @@
 
   <div *ngIf="customScale && calculatedScale" class="row align-items-start">
     <div class="col p-2 m-2" style="background-color: #F3F3F7;">
-      <h3>Calibrated Scale</h3>
-      <p>
-        {{ calculatedScale.drawingLength }} = {{ knownLength.value }} <br />
-        Drawing successfully calibrated, would you like to use this scale?
-        <button class="btn btn-default btn-block" (click)="setCalibratedScale()">Set Scale</button>
-      </p>
+      <div *ngIf="(suggestedScale$ | async)">
+        <h3>Suggested Scale</h3>
+        <p>
+          The scale you have entered is close to '{{ (suggestedScale$ | async).name }}'. Would you like to set this as your scale?
+          The drawing will be calibrated to this scale.
+          <button class="btn btn-default" (click)="setCalibratedScale()">Use my scale</button>
+          <button class="btn btn-primary" (click)="setSuggestedScale()" >Calibrate</button>
+        </p>
+      </div>
+      <div *ngIf="(!suggestedScale$ | async)">
+        <h3>Calibrated Scale</h3>
+        <p>
+          {{ calculatedScale.drawingLength }} = {{ knownLength.value }} <br />
+          Drawing successfully calibrated, would you like to use this scale?
+          <button class="btn btn-default btn-block" (click)="setCalibratedScale()">Set Scale</button>
+        </p>
+      </div>
     </div>
   </div>
 

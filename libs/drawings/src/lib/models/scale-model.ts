@@ -3,9 +3,9 @@ import { UnitOfMeasure } from "./uom-model";
 export interface Scale {
   id:string,
   name:string,
-  screenLength:string,
+  screenLength:number,
   screenUoM: UnitOfMeasure,
-  drawingLength:string,
+  drawingLength:number,
   drawingUoM:UnitOfMeasure,
   order: number,
   scaleType:SCALE_TYPE
