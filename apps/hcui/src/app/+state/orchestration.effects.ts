@@ -3,12 +3,18 @@ import { Effect, Actions } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter } from 'rxjs/operators'
 import { EstimatesActionTypes, EstimateSelected } from '@hcworkspace/persist';
+import { LicenseActionTypes, LicenseSelected } from '@hcworkspace/license';
 
 @Injectable()
 export class OrchestrationEffects {
   @Effect({ dispatch: false })
   navigateToDrawings$ = this.actions$.ofType(EstimatesActionTypes.EstimateSelected).pipe(filter(Boolean),
     tap((action: EstimateSelected) => this.router.navigate(['drawings']))
+  );
+
+  @Effect()
+  navigateToEstimates$ = this.actions$.ofType(LicenseActionTypes.LicenseSelected).pipe(filter(Boolean),
+  tap((action:LicenseSelected) => this.router.navigate(['estimates']))
   );
 
   constructor(private actions$: Actions, private router: Router) {}
