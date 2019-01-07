@@ -22,6 +22,9 @@ export class SystemselectorComponent implements OnInit {
 
   submitButtonOptions: any = {
     text: "Save System",
+    type: 'default',
+    width: '100%',
+    elementAttr: {id: 'btnSave'},
     useSubmitBehavior: true
   }
 
@@ -75,17 +78,17 @@ export class SystemselectorComponent implements OnInit {
   }
 
   onCancel() {
+    this.form.instance.resetValues();
     this.popupVisible = false;
+    this.newSystem = {name: ''};
   }
 
   onFormSubmit() {
-    
-    this.popupVisible = false;
-
     const tempSystem = new System();
     tempSystem.name = this.newSystem.name;
 
-    this.newSystem = null;
+    this.form.instance.resetValues();
+    this.popupVisible = false;
 
     this.systemSelected.emit(tempSystem);
   }
