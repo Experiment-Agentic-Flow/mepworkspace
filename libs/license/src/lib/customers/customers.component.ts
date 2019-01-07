@@ -122,7 +122,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
       .subscribe(([isLoaded, license]) => {
         if (isLoaded && license !== undefined) {
           this.licenseService.selectLicense(license.licenseId);
-          this.router.navigate([this.defaultLandingPage]);
+          // this.router.navigate([this.defaultLandingPage]);
         }
       });
 
