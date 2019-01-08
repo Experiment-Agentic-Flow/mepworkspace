@@ -1,4 +1,3 @@
-import { takeWhile } from 'rxjs/operators';
 
 import { Material } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
@@ -16,6 +15,9 @@ import { confirm } from 'devextreme/ui/dialog';
 })
 export class SystemUpdateComponent implements OnInit {
 
+  @Input() material: Material[];
+  @Input() joint: Joint[];
+  
   @Input() isUpdate: boolean;
   @Input() configuredMaterial: ConfigureMaterialView;
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
@@ -23,8 +25,6 @@ export class SystemUpdateComponent implements OnInit {
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
   isHovering: boolean;
-  material: Material[];
-  joint: Joint[];
   systemUsed = false;
   alive = true;
 
@@ -36,23 +36,6 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   ngOnInit() {
-    // if the data isn't there go get it
-    if (this.restSystemService.Materials === undefined) {
-      this.material = this.restSystemService.Materials;
-    }
-    else {
-      this.restSystemService.getMaterials().subscribe(data => {
-        this.material = data;
-      });
-    }
-    if (this.restSystemService.Joints === undefined) {
-      this.joint = this.restSystemService.Joints;
-    }
-    else {
-      this.restSystemService.getJoints().subscribe(data => {
-        this.joint = data;
-      })
-    }
 
     this.determineSystemUsed();
     // deep copy
