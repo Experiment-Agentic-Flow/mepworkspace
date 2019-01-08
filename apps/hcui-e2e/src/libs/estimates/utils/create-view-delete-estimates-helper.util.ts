@@ -8,6 +8,7 @@ export function createNewEstimate(estimateName) {
     const createEstimatePage = new CreateEstimatePage();
     const estimatesPage = new EstimatesPage();
 
+    browser.waitForAngularEnabled(true);
     browser.executeScript('window.scrollTo(0,0);');
 
     browser.getCurrentUrl().then((currentUrl) => {

@@ -36,3 +36,8 @@ export function browserWaitUntilVisibilityOfUsingOr(condition1, condition2, time
     browser.wait(until.or(condition1, condition2), timeout);
 }
 
+export function browserWaitUntiTitleIs(title, timeout):any {
+    const until = protractor.ExpectedConditions;
+    browser.wait(until.titleIs(title), timeout);
+}
+

@@ -1,7 +1,7 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 const dateFormat = require('dateformat');
 
 describe('Preview image tests', ()=>{

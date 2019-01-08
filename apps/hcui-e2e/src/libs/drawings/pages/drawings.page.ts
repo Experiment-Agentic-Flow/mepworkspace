@@ -4,7 +4,6 @@ import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWa
 const path = require('path');
 
 export class DrawingsPage {
-    // Unique page elements
     drawingList = browser.element(by.id('drawing-list'));
     allDrawingsInTheDrawingList = this.drawingList.all(by.className('dx-item dx-list-item'));
     searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
@@ -40,6 +39,11 @@ export class DrawingsPage {
         return this.previewPopup.getAttribute('ng-reflect-title');
     };
 
+    clickDrawingName(rowNumber): any {
+        this.getDrawingNameElement(rowNumber).click();
+        browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
+    }
+
     getDrawingName(rowNumber): any {
         return this.getDrawingNameElement(rowNumber).getText();
     };
@@ -58,23 +62,30 @@ export class DrawingsPage {
         return this.getDrawingUploadDateTimeElement(rowNumber).getText().then((uploadDateTime) => {
             return parseFloat(uploadDateTime.slice(11, 16));
         });
-    }
+    }   
 
-    clickDrawingName(rowNumber): any {
-        this.getDrawingNameElement(rowNumber).click();
-        browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
-    }
-   
-
-    IsDrawingRowDisplayed(rowNumber): any {
+    isDrawingRowDisplayed(rowNumber): any {
         return this.getDrawingRowElement(rowNumber).isDisplayed().then(() => {
             return true;
         }, () => {
             return false;
         });
+    }    
+
+    clickEditDrawingButton(rowNumber): any {
+        this.getEditDrawingButtonElement(rowNumber).click();
+        browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
     }
 
-    IsAcceptEditButtonDisplayed(rowNumber): any {
+    isEditDrawingInputBoxDisplayed(rowNumber) {
+        return this.getEditDrawingNameInputBoxElement(rowNumber).isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    isAcceptEditButtonDisplayed(rowNumber): any {
         return this.getAcceptEditButtonElement(rowNumber).isDisplayed().then(() => {
             return true;
         }, () => {
@@ -82,49 +93,13 @@ export class DrawingsPage {
         })
     }
 
-    IsCancelEditButtonDisplayed(rowNumber): any {
+    isCancelEditButtonDisplayed(rowNumber): any {
         return this.getCancelEditButtonElement(rowNumber).isDisplayed().then(() => {
             return true;
         }, () => {
             return false;
         })
-    }
-
-    clickDeleteDrawingButton(rowNumber): any {
-        this.getDeleteDrawingButtonElement(rowNumber).click();
-    }
-
-    IsEditDrawingInputBoxDisplayed(rowNumber) {
-        return this.getEditDrawingNameInputBoxElement(rowNumber).isDisplayed().then(() => {
-            return true;
-        }, () => {
-            return false;
-        })
-    }
-    
-    clickYesOnDeleteDrawingDialogue(): any {
-        this.deleteDrawingPopUp.click();
-        browser.actions().mouseMove(this.yesButtonOnDeleteDrawingDialogue).perform();
-        this.yesButtonOnDeleteDrawingDialogue.click();
-        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
-    }
-
-    clickNoOnDeleteDrawingDialogue(): any {
-        this.deleteDrawingPopUp.click();
-        this.noButtonOnDeleteDrawingDialogue.click();
-        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
-    }
-
-    clickEditDrawingButton(rowNumber): any {
-        this.getEditDrawingButtonElement(rowNumber).click();
-        browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
-    }
-
-    enterNewDrawingName(rowNumber, newDrawingName): any {
-        this.getEditDrawingNameInputBoxElement(rowNumber).click();
-        this.getEditDrawingNameInputBoxElement(rowNumber).clear();
-        this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(newDrawingName);
-    }
+    } 
 
     commitEditUingAcceptEditButton(rowNumber): any {
         this.getAcceptEditButtonElement(rowNumber).click();
@@ -145,6 +120,29 @@ export class DrawingsPage {
         this.getCancelEditButtonElement(rowNumber).click();
         browserWaitUntilInvisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
     }
+
+    clickDeleteDrawingButton(rowNumber): any {
+        this.getDeleteDrawingButtonElement(rowNumber).click();
+    }
+    
+    clickYesOnDeleteDrawingDialogue(): any {
+        this.deleteDrawingPopUp.click();
+        browser.actions().mouseMove(this.yesButtonOnDeleteDrawingDialogue).perform();
+        this.yesButtonOnDeleteDrawingDialogue.click();
+        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
+    }
+
+    clickNoOnDeleteDrawingDialogue(): any {
+        this.deleteDrawingPopUp.click();
+        this.noButtonOnDeleteDrawingDialogue.click();
+        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
+    }    
+
+    enterNewDrawingName(rowNumber, newDrawingName): any {
+        this.getEditDrawingNameInputBoxElement(rowNumber).click();
+        this.getEditDrawingNameInputBoxElement(rowNumber).clear();
+        this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(newDrawingName);
+    }   
 
     enterTextInSearchBox(text, sendEnterKey: boolean = false): any {
         this.searchBox.click();
@@ -176,7 +174,7 @@ export class DrawingsPage {
         return this.getNumberOfDrawingsInTheList().then((noOfDrawings) => {
             const drawingNames: string[] = []; 
             for (let i = 0; i <= noOfDrawings; i++) {                
-                this.IsDrawingRowDisplayed(i).then((rowIsDisplayed)=>{                                       
+                this.isDrawingRowDisplayed(i).then((rowIsDisplayed)=>{                                       
                     if(rowIsDisplayed === true){
                         this.getDrawingName(i).then((drawingName)=>{
                             drawingNames.push(drawingName);
@@ -194,7 +192,7 @@ export class DrawingsPage {
             let noOfDrawingsDisplayed = 0;
             for (let i = 0; i <= noOfDrawings - 1; i++) {
 
-                if (this.IsDrawingRowDisplayed(i)) {
+                if (this.isDrawingRowDisplayed(i)) {
                     noOfDrawingsDisplayed = noOfDrawingsDisplayed + 1;
                 }
             }
@@ -255,8 +253,10 @@ export class DrawingsPage {
         browserWaitUntilElementIsClickable(this.getDrawingThumbnailElement(rowNumber), 2500000);
     }
 
-    uploadSingleFile(filepath: string) {
-        element(by.css('input[type="file"]')).sendKeys(filepath);
+    uploadSingleFile(drawingName: string) {
+        const pathToDrawings = '../../../../test-data/pdf-drawings/';
+        const drawingFilePath = path.resolve(__dirname, pathToDrawings + drawingName + '.pdf');
+        element(by.css('input[type="file"]')).sendKeys(drawingFilePath);
     }
 
     uploadFilesOneByOne(...fileNames): any {

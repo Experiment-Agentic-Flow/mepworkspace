@@ -4,16 +4,12 @@ import { verifyUploadTime } from '../utils/upload-helper.util';
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
-import path = require('path');
-import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 const dateFormat = require('dateformat');
 
 describe('Upload single file tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimateName = 'Upload Single File'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
-    const pathToDrawings = '../../../../test-data/pdf-drawings/';
     const drawingName = 'E4.05 Roof Level Power Plan';
-    const drawingFilePath = path.resolve(__dirname, pathToDrawings + drawingName + '.pdf');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -25,15 +21,9 @@ describe('Upload single file tests', () => {
     });
 
     it('Should display a placeholder drawing in the list while the conversion is in progress, with the correct name', (done) => {
-
-        // The placeholder drawing is added to the drawings list immediately after the upload has completed. At that point the conversion process
-        // also starts resulting in many http requests polling for updates. If we wait for those requests to finish (protractors default behaviour) before 
-        // checking for the placeholder the test will fail as the placeholder will correctly, have been removed.
-        // We can use the following flag to specify that we do not want protractor to wait for http requests to complete before continuing with it's evaluations.
-        // We can only re-enable the flag after assertion completes.
         browser.waitForAngularEnabled(false);
 
-        drawingsPage.uploadSingleFile(drawingFilePath);
+        drawingsPage.uploadSingleFile(drawingName);
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(
             () => {
                 expect(drawingsPage.getDrawingName(0)).toMatch(drawingName);

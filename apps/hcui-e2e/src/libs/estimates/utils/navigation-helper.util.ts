@@ -9,8 +9,6 @@ export function navigateToEstimatesPage(): any {
     const estimatesPage = new EstimatesPage();
     const indexPage = new HoneycombIndexPage();
 
-    // Use the estimate link if available as it is quicker than reloading 
-    // the app which is what happens when we navigate to the url directly.
     indexPage.estimateLink.isPresent().then((linkExists) => {
         if (linkExists) {
             indexPage.clickEstimateLink();

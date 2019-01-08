@@ -22,25 +22,25 @@ describe('Edit drawing tests', () => {
 
     it('ensure that only one row can be edited at a time', () => {
         drawingsPage.clickDrawingName(0);
-        expect(drawingsPage.IsEditDrawingInputBoxDisplayed(0)).toBe(true);
-        expect(drawingsPage.IsEditDrawingInputBoxDisplayed(1)).toBe(false);
+        expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(true);
+        expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBe(false);
         drawingsPage.clickDrawingName(1);
-        expect(drawingsPage.IsEditDrawingInputBoxDisplayed(0)).toBe(false);
-        expect(drawingsPage.IsEditDrawingInputBoxDisplayed(1)).toBe(true);
+        expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(false);
+        expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBe(true);
         drawingsPage.cancelEditUsingCancelEditButton(1);
     })
 
     it('ensure that edit can be done by clicking on drawing name', () => {
         drawingsPage.clickDrawingName(0);
-        expect(drawingsPage.IsAcceptEditButtonDisplayed(0)).toBe(true);
-        expect(drawingsPage.IsCancelEditButtonDisplayed(0)).toBe(true);
+        expect(drawingsPage.isAcceptEditButtonDisplayed(0)).toBe(true);
+        expect(drawingsPage.isCancelEditButtonDisplayed(0)).toBe(true);
         drawingsPage.cancelEditUsingCancelEditButton(0);
     })
 
     it('ensure that when clicked on edit button, accept drawing and cancel drawing buttons are displayed', () => {
         drawingsPage.clickEditDrawingButton(0);
-        expect(drawingsPage.IsAcceptEditButtonDisplayed(0)).toBe(true);
-        expect(drawingsPage.IsCancelEditButtonDisplayed(0)).toBe(true);
+        expect(drawingsPage.isAcceptEditButtonDisplayed(0)).toBe(true);
+        expect(drawingsPage.isCancelEditButtonDisplayed(0)).toBe(true);
         drawingsPage.cancelEditUsingCancelEditButton(0);
     })
 
