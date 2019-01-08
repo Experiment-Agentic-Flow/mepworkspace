@@ -17,7 +17,6 @@ export const environment = {
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates',
   honeycombProductSKU: 'HON-LCC-PROD-D',
-  defaultLandingPage: 'estimates',
   takeoffURI: 'https://stg-services.trimbleplatform.ninja/audits',
   ticksheetURI: 'https://stg-services.trimbleplatform.ninja/audits',
   toolsURI: 'toolsuri-goes-here',
