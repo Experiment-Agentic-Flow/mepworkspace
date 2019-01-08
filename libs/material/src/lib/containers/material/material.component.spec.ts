@@ -149,7 +149,6 @@ describe('MaterialComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(MaterialComponent);
     subject = fixture.componentInstance;
-    subject.configuredMaterials = configuredMaterials;
     fixture.detectChanges();
   });
 
