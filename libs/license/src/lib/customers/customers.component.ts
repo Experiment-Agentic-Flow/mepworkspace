@@ -7,7 +7,7 @@ import { EntitlementFacade } from '../+state/entitlement.facade';
 import { Router } from '@angular/router';
 import { Customer } from '../+state/customer.reducer';
 import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';
-import { ConfigureMaterialView, EnvironmentEnum, RestConfigureService, RestSystemService, ConfigureItemView } from '@hcworkspace/persist';
+import { ConfigureMaterialView, ConfigureItemView } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-customers',
@@ -19,7 +19,6 @@ export class CustomersComponent implements OnInit, OnDestroy {
   private alive = true;
   private selectedCustomerId: string;
   private honeycombProductSKU = this.restLicenseService.honeycombsku;
-  private defaultLandingPage = this.restLicenseService.defaultLandingPage;
 
   customers$ = this.customerService.allCustomer$;
   selectedCustomer$ = this.customerService.selectedCustomer$;
@@ -122,10 +121,8 @@ export class CustomersComponent implements OnInit, OnDestroy {
       .subscribe(([isLoaded, license]) => {
         if (isLoaded && license !== undefined) {
           this.licenseService.selectLicense(license.licenseId);
-          // this.router.navigate([this.defaultLandingPage]);
         }
       });
-
   }
 
   ngOnDestroy() {
