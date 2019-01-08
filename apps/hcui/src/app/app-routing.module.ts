@@ -22,7 +22,7 @@ const appRoutes: Routes = [
     { path: 'takeoff', children: [ ...takeoffRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'drawings', children: [ ...drawingRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
-    { path: 'material', children: materialRoutes, canActivate: [AuthguardService] },
+    { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
   ];
 
