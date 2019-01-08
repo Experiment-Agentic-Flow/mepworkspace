@@ -33581,13 +33581,13 @@ var MEPCanvas = (function(self) {
         self.calculate.polygonArea(event.target);
         self.calculate.polygonPerimeter(event.target);
       }
-
-      if (event.target.groupType === "connectedPolygon" || event.target.groupType === "connectedLine" || event.target.groupType === "dimensionLine" || event.target.groupType === "pointGroup") {
-        self.data.saveGroupByObject(event.target, false, unCount, true);
-      } else {
-        self.data.saveObject(event.target, false, unCount, true);
+      if (event.target.groupType !== "calibrationLine") {
+        if (event.target.groupType === "connectedPolygon" || event.target.groupType === "connectedLine" || event.target.groupType === "dimensionLine" || event.target.groupType === "pointGroup") {
+          self.data.saveGroupByObject(event.target, false, unCount, true);
+        } else {
+          self.data.saveObject(event.target, false, unCount, true);
+        }
       }
-
       var objects = self.selectors.getObjectGroup(event.target.groupId);
 
       self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: objects, isExternal: false } });
@@ -33737,10 +33737,9 @@ var MEPCanvas = (function(self) {
           p.updateConnections();
         }
 
-
         //TODO move to update connections handler
         // below logic handles objects have 2 vertexs that have angles that relate to each other
-        // a triangle with a line on the opposite end should stay in sync when rotated so that the 
+        // a triangle with a line on the opposite end should stay in sync when rotated so that the
         // angle of the triangle bottom is parallel to the opposite vertex.
         var angle;
         if (p.type === "triangle" && p.line1 !== undefined) {
@@ -34684,9 +34683,12 @@ var MEPCanvas = (function (self) {
 
                         line = self.objects.buildLine(options, [pointer.x, pointer.y, pointer.x, pointer.y]);
 
-
+                        var connection = [{ attach: "start", line: line }];
                         circle = self.objects.buildCircle(options, line.x1, line.y1, null, line);
-
+                        self.connections.connect(
+                            circle,
+                            connection
+                          );
                         self.canvas.add(circle);
                         self.canvas.add(line);
                     } else if (runStarted === true) {
@@ -34705,10 +34707,15 @@ var MEPCanvas = (function (self) {
                         line.set({ x2: x2, y2: y2 })
                             .set('scaleX', self.scale)
                             .set('scaleY', self.scale);
+                        
+                            var connections2 = [{ attach: "end", line: line }];
 
                         circle2 = self.objects.buildCircle(options, line.x2, line.y2, line, null);
+                        self.connections.connect(
+                            circle2,
+                            connections2
+                          );
                         runStarted = false;
-                        // self.canvas.add(line);
                         self.canvas.add(circle2);
                         self.canvas.fire('custom:calculateCalibration');
                     }
@@ -34724,9 +34731,6 @@ var MEPCanvas = (function (self) {
 
                     if (runStarted) {
                         var pointer = self.canvas.getPointer(o.e);
-                        var ctx = self.canvas.getContext();
-
-                        //ctx.clearRect(0, 0, self.canvas.width, self.canvas.height);
 
                         var x2, y2;
 
@@ -34746,17 +34750,10 @@ var MEPCanvas = (function (self) {
                         line.rawLength = parseFloat(rawLength);
                         line.setCoords();
                         self.canvas.requestRenderAll();
-                        //if (!isDown) return;
+
 
 
                     }
-                   // self.canvas.fire('custom:calculateCalibration');
-                    //if (self.knownLength.value > 0 && self.knownLength.uom !== null
-                    //    && self.knownLength.uom !== '' && line.rawLength > 0 &&  line.rawLength != lastLength) {
-
-                    //    calculate();
-                    //}
-                    // lastLength = line.rawLength;
                 }
             });
 
@@ -34790,12 +34787,6 @@ var MEPCanvas = (function (self) {
 
                 }
             });
-
-        //self.canvas.on('mouse:down', function (event) {
-        //    if (self.calibratingScale) {
-        //        mouseDown = true;
-        //    }
-        //});
          
         self.canvas.on('object:modified',
             function(o) {
@@ -34848,11 +34839,10 @@ var MEPCanvas = (function (self) {
                 drawingUoM: self.knownLength.uom
             };
 
-            // Calculate total line length in meters with some Pythagoras
-            //self.canvas.remove(line);
+
             self.canvas.requestRenderAll();
 
-         //   self.presentCalibratedScaleCallBack(calculatedScale);
+
             self.callback({ name: "presentCalibratedScaleCallBack", type: "notify", data: { calculatedScale: calculatedScale } });
         }
     };
