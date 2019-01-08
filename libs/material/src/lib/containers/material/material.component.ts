@@ -28,9 +28,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   configuredMaterialsForEstimate = new Array<ConfigureMaterialView>();
   configureMaterialItemTenant: ConfigureItemView[];
   constructor(private restSystemService: RestSystemService,
-    private restConfigureService: RestConfigureService,
     private configureMaterialFacade: ConfigureMaterialFacade,
-    private toastService: ToastService,
     private estimateFacade: EstimatesFacade, private router: Router) {
   }
 
