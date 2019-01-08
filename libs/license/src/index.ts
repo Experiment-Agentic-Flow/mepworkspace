@@ -1,6 +1,7 @@
 export * from './lib/+state/license.facade';
 export * from './lib/+state/license.reducer';
 export * from './lib/+state/license.selectors';
+export * from './lib/+state/license.actions';
 export * from './lib/+state/entitlement.facade';
 export {Entitlement} from './lib/+state/entitlement.reducer';
 export * from './lib/+state/entitlement.selectors';
@@ -13,5 +14,6 @@ export { CustomersComponent} from './lib/customers/customers.component';
 export {RestLicenseService} from './lib/services/rest-license.service';
 export {LicenseConfig} from './lib/config/models/LicenseConfig';
 export {LicenseConfigService} from './lib/config/services/license-config.service';
+
  
  
