@@ -1,5 +1,5 @@
 import { ToastService } from '@hcworkspace/toast';
-import { EstimatesFacade, ConfigureMaterialView, EnvironmentEnum, ConfigureItemView, RestConfigureService } from '@hcworkspace/persist';
+import { EstimatesFacade, ConfigureMaterialView, EnvironmentEnum, ConfigureItemView, RestConfigureService, Joint, Material } from '@hcworkspace/persist';
 import { ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { RestSystemService } from '@hcworkspace/persist';
@@ -17,6 +17,8 @@ export class MaterialComponent implements OnInit, OnDestroy {
   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
 
+  genericMaterials: Material[];
+  genericJoints: Joint[];
 
   nextTakeOffBtnDisabled = true;
   newSystemAddVisible = false;
@@ -70,6 +72,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   //load reference data
   loadSystemMaterialsForTenant() {
     this.configureMaterialFacade.loadAllConfigureMaterialByContext(EnvironmentEnum.tenant);
+
     this.configureMaterialFacade.loadedConfigureMaterialsByContext$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureMaterialContext$))
       .subscribe(([loadedContext, allConfigureMaterialContext]) => {
         if (loadedContext) {
@@ -80,12 +83,14 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
   loadMaterials() {
     this.restSystemService.getMaterials().subscribe(data => {
+      this.genericMaterials = data;
       this.restSystemService.initMaterials(data);
     });
   }
 
   loadJoints() {
     this.restSystemService.getJoints().subscribe(data => {
+      this.genericJoints = data;
       this.restSystemService.initJoints(data);
     });
   }
