@@ -1,6 +1,8 @@
 import { browser, by, protractor } from 'protractor';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { DrawingsPage } from '../../drawings/pages/drawings.page';
+import { HoneycombIndexPage } from '../../authenticate/pages/honeycomb-index.page';
 
 export class EstimatesPage {
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
@@ -19,9 +21,17 @@ export class EstimatesPage {
     }
 
     clickOnEstimate(estimateName): any {
+        const indexPage = new HoneycombIndexPage();
         browser.element(by.cssContainingText("h5", '' + estimateName)).click();
         browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 1000);
+        indexPage.getSelectedEstimateName().then((selectedEstimateName)=>{
+            browser.wait(()=>{
+                if(selectedEstimateName === estimateName) return true;
+                else return false;
+            },2000)
+        })
     }
+
 
     getNumberOfEstimates(estimateName): any {
         return browser.element.all(by.cssContainingText("h5", '' + estimateName)).count();

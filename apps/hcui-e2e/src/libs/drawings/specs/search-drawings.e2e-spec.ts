@@ -22,10 +22,10 @@ describe('Search drawings tests', ()=>{
         drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(4);
         });        
-        expect(drawingsPage.IsDrawingRowDisplayed(0)).toBe(true);
-        expect(drawingsPage.IsDrawingRowDisplayed(1)).toBe(true);
-        expect(drawingsPage.IsDrawingRowDisplayed(2)).toBe(true);
-        expect(drawingsPage.IsDrawingRowDisplayed(3)).toBe(true);
+        expect(drawingsPage.isDrawingRowDisplayed(0)).toBe(true);
+        expect(drawingsPage.isDrawingRowDisplayed(1)).toBe(true);
+        expect(drawingsPage.isDrawingRowDisplayed(2)).toBe(true);
+        expect(drawingsPage.isDrawingRowDisplayed(3)).toBe(true);
     });
 
     it('ensure that correct drawings are displayed in the list', ()=> {
@@ -33,9 +33,9 @@ describe('Search drawings tests', ()=>{
         drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(3);
         });       
-        expect(drawingsPage.IsDrawingRowDisplayed(0)).toBe(true);
-        expect(drawingsPage.IsDrawingRowDisplayed(1)).toBe(false);
-        expect(drawingsPage.IsDrawingRowDisplayed(2)).toBe(true);
-        expect(drawingsPage.IsDrawingRowDisplayed(3)).toBe(true);
+        expect(drawingsPage.isDrawingRowDisplayed(0)).toBe(true);
+        expect(drawingsPage.isDrawingRowDisplayed(1)).toBe(false);
+        expect(drawingsPage.isDrawingRowDisplayed(2)).toBe(true);
+        expect(drawingsPage.isDrawingRowDisplayed(3)).toBe(true);
     });
 })
