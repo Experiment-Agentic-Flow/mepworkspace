@@ -24,6 +24,5 @@ logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type
   drawingsURI: 'https://dev-portal.mepdevelopment.com',
   drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp
   // from entitlements and used to fetch license
-  honeycombProductSKU: 'HON-LCC-PROD-D',
-  defaultLandingPage: 'estimates'
+  honeycombProductSKU: 'HON-LCC-PROD-D'
 };
