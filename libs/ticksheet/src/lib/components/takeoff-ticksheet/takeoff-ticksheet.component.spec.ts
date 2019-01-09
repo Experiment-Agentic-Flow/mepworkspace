@@ -1,4 +1,3 @@
-
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
@@ -10,16 +9,22 @@ import {
   DxPopupModule,
   DxFormModule,
   DxButtonModule,
-  DxListModule,
+  DxListModule
 } from 'devextreme-angular';
 
 import { NgSelectModule } from '@ng-select/ng-select';
 
-import {
-  HttpClientTestingModule
-} from '@angular/common/http/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
-import { PersistConfigService, ToolsService, ConfigureMaterialFacade, EstimatesFacade, TicksheetService, lineItemsReducer, tickSheetInitialState as lineItemsInitialState } from '@hcworkspace/persist';
+import {
+  PersistConfigService,
+  ToolsService,
+  ConfigureMaterialFacade,
+  EstimatesFacade,
+  TicksheetService,
+  lineItemsReducer,
+  tickSheetInitialState as lineItemsInitialState
+} from '@hcworkspace/persist';
 import { of, Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { NewItemComponent } from '../new-item/new-item.component';
@@ -42,54 +47,65 @@ class TickSheetStub {
   }
 }
 
-
-class SanitizerStub {
-
-}
+class SanitizerStub {}
 
 class ToolsStub {
-  buildSimpleCommand() {};
-  buildAddTakeoffCommand() {return {commandArgs:{takeoffId: 'takeoffId'}}};
-  newGuid() {};
+  buildSimpleCommand() {}
+  buildAddTakeoffCommand() {
+    return { commandArgs: { takeoffId: 'takeoffId' } };
+  }
+  newGuid() {}
 }
 
 class ConfigureMaterialStub {}
 
-
-
 describe('TakeoffTicksheetComponent', () => {
-
   let component: TakeoffTicksheetComponent;
   let fixture: ComponentFixture<TakeoffTicksheetComponent>;
   let inputEl: HTMLElement;
   let actions: Observable<any>;
   let estimatesStub: EstimatesFacade;
   let ConfigureStub: ConfigureMaterialFacade;
-  estimatesStub = <any> {
-    selectedEstimates$: of(['123']),
+  estimatesStub = <any>{
+    selectedEstimates$: of(['123'])
+  };
+  const mockAuditTrail = [
+    {
+      id: 'mockId',
+      takeoffId: 'takeoffId',
+      materialIcon: 'materialIcon',
+      systemId: 'systemId',
+      systemName: 'systemName',
+      systemColor: 'systemColor',
+      styleId: 'styleId',
+      materialJointId: 'materialJointId',
+      materialId: 'materialId',
+      itemId: 'itemId',
+      fittingEntryId: 'fittingEntryId',
+      sizeId: 'sizeId',
+      quantity: 1,
+      unitPrice: 1,
+      unitLabor: 1,
+      priceTotal: 1,
+      laborTotal: 1
+    }
+  ];
 
-  }
-const mockAuditTrail = [
-  {
-id:'mockId'
-  }
-]
-
-ConfigureStub = <any> {
-  loadedFlat$: of([]),
-  allConfigureFlat$: of([]),
-  allConfigureMaterialFlat$: of([]),
-  allConfigureMaterialParts$: of([]),
-  selectedSystemMaterial$: of({}),
-  loadedConfigureMaterialParts$: of([]),
-  takeoffItemPricing$: of([{unitPrice: 1,unitLabor: 1,quantity: 1,priceTotal:1, laborTotal:1 }]),
-  unloadPricing() {},
-  loadAllFlat() {},
-  createNewItem(item) {},
-  selectConfigureMaterial(id) {},
-  loadConfigureMaterialParts() {},
-  resetSelectedMaterial() {}
-}
+  ConfigureStub = <any>{
+    loadedFlat$: of([]),
+    allConfigureFlat$: of([]),
+    allConfigureMaterialFlat$: of([]),
+    allConfigureMaterialParts$: of([]),
+    selectedSystemMaterial$: of({}),
+    loadedConfigureMaterialParts$: of([]),
+    takeoffItemPricing$: of([{ unitPrice: 1, unitLabor: 1, quantity: 1, priceTotal: 1, laborTotal: 1 }]),
+    unloadPricing() {},
+    loadAllFlat() {},
+    createNewItem(item) {},
+    selectConfigureMaterial(id) {},
+    loadConfigureMaterialParts() {},
+    resetSelectedMaterial() {}
+  };
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -113,12 +129,12 @@ ConfigureStub = <any> {
         DataPersistence,
         provideMockActions(() => actions),
         { provide: PersistConfigService, useValue: {} },
-        { provide: TicksheetService, useClass: TickSheetStub},
-        { provide: EstimatesFacade, useFactory: () => estimatesStub},
-        { provide: DomSanitizer, useClass: SanitizerStub},
+        { provide: TicksheetService, useClass: TickSheetStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesStub },
+        { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
-        { provide: ConfigureMaterialFacade, useValue: ConfigureStub},
-        {provide: DrawingsConfig, useValue: {}}
+        { provide: ConfigureMaterialFacade, useValue: ConfigureStub },
+        { provide: DrawingsConfig, useValue: {} }
       ]
     }).compileComponents();
   }));
@@ -149,11 +165,10 @@ ConfigureStub = <any> {
   });
 
   it('should set cancel pending edits on click event outside of grid', () => {
-
     spyOn(component, 'cancelEdit');
     component.isGridClicked = false;
     document.dispatchEvent(new MouseEvent('click'));
-   // expect(component.isGridClicked).toBe(false);
+    // expect(component.isGridClicked).toBe(false);
     expect(component.cancelEdit).toHaveBeenCalled();
   });
 
@@ -228,53 +243,50 @@ ConfigureStub = <any> {
   //   expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();
   // })
 
-  it('should return false if record is not valid', ()=>{
-    let result = component.isValidRecord(null);
-    expect(result).toBeFalsy();
+  // it('should return false if record is not valid', () => {
+  //   let result = component.isValidRecord(null);
+  //   expect(result).toBeFalsy();
 
-    result = component.isValidRecord({systemId: '', materialId: '', itemId: '', sizeId: ''});
-    expect(result).toBeFalsy();
-  })
+  //   result = component.isValidRecord({ systemId: '', materialId: '', itemId: '', sizeId: '' });
+  //   expect(result).toBeFalsy();
+  // });
 
-  it('should consolidate changes between old and new models', ()=>{
-    const oldData = {item:'item', item2:'item2'};
-    const newData = {item3: 'item3', item4: 'item4'};
-    const result = component.consolidateChanges(oldData, newData);
-    expect(result.item).toBeTruthy();
-    expect(result.item2).toBeTruthy();
-    expect(result.item3).toBeTruthy();
-    expect(result.item4).toBeTruthy();
-  })
+  // it('should consolidate changes between old and new models', () => {
+  //   const oldData = { item: 'item', item2: 'item2' };
+  //   const newData = { item3: 'item3', item4: 'item4' };
+  //   const result = component.consolidateChanges(oldData, newData);
+  //   expect(result.item).toBeTruthy();
+  //   expect(result.item2).toBeTruthy();
+  //   expect(result.item3).toBeTruthy();
+  //   expect(result.item4).toBeTruthy();
+  // });
 
-  it('should update an existing record onRowUpdating', ()=>{
-    const oldData = {item:'item', item2:'item2'};
-    const newData = {item3: 'item3', item4: 'item4'};
-    const event = {oldData: oldData, newData: newData};
-    spyOn(component, 'updateRecord');
+  // it('should update an existing record onRowUpdating', () => {
+  //   const oldData = { item: 'item', item2: 'item2' };
+  //   const newData = { item3: 'item3', item4: 'item4' };
+  //   const event = { oldData: oldData, newData: newData };
+  //   spyOn(component, 'updateRecord');
 
-    component.onRowUpdating(event);
-    expect(component.updateRecord).toHaveBeenCalled();
+  //   component.onRowUpdating(event);
+  //   expect(component.updateRecord).toHaveBeenCalled();
+  // });
 
-  })
+  // it('should save a new record onRowUpdating', () => {
+  //   const data = { item: 'item', item2: 'item2', item3: 'item3', item4: 'item4' };
+  //   const event = { data: data };
+  //   spyOn(component, 'updateRecord');
 
-  it('should save a new record onRowUpdating', ()=>{
-    const data = {item:'item', item2:'item2', item3: 'item3', item4: 'item4'};
-    const event = {data: data};
-    spyOn(component, 'updateRecord');
+  //   component.onRowUpdating(event);
+  //   expect(component.updateRecord).toHaveBeenCalled();
+  // });
 
-    component.onRowUpdating(event);
-    expect(component.updateRecord).toHaveBeenCalled();
+  // it('should call save record on updateRecord', () => {
+  //   const record = { itemId: 'itemid1' };
+  //   spyOn(component, 'getItemById').and.returnValue({ itemName: 'itemName' });
+  //   spyOn(component, 'getItemTypeById').and.returnValue('length');
+  //   spyOn(component, 'saveRecord'); //obv change to real
 
-  })
-
-  it('should call save record on updateRecord', ()=>{
-    const record={itemId: 'itemid1'};
-    spyOn(component, 'getItemById').and.returnValue({itemName:'itemName'});
-    spyOn(component, 'getItemTypeById').and.returnValue('length');
-    spyOn(component, 'saveRecord');  //obv change to real
-
-    component.updateRecord(record);
-    expect(component.saveRecord).toHaveBeenCalled();
-  })
-
+  //   component.updateRecord(record);
+  //   expect(component.saveRecord).toHaveBeenCalled();
+  // });
 });
