@@ -1,4 +1,4 @@
-import { AuthFacade, EstimatesFacade } from '@hcworkspace/persist';
+import { Material, Joint } from '@hcworkspace/persist';
 import { RestConfigureService, EnvironmentEnum } from '@hcworkspace/persist';
 import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
@@ -14,26 +14,20 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxListComponent) list: DxListComponent;
 
+  @Input() materialList: Material[];
+  @Input() jointList: Joint[];
+
   @Input() configuredMaterials: ConfigureMaterialView[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
   @Output() saveSystemMaterial: EventEmitter<ConfigureMaterialView> = new EventEmitter();
   selected: ConfigureMaterialView;
-  private alive=true;
+  private alive = true;
   context: string = EnvironmentEnum.estimate;
-  selectedEstimates$ = this.estimateFacade.selectedEstimates$
-  selectedEstimateId: string;
-  constructor(private restConfigureService: RestConfigureService, private estimateFacade: EstimatesFacade) {
+  constructor(private restConfigureService: RestConfigureService) {
   }
 
-  ngOnInit() {
-   
-   this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
-    if (estimate) {
-      this.selectedEstimateId = estimate.id;
-    }
-  });
-  }
+  ngOnInit() {  }
   onItemSelected(e) {
     this.selected = e.itemData;
     this.selected.update = true;
@@ -47,13 +41,15 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   onCancelChanged(id: string, i) {
   
-    this.restConfigureService.getConfigureMaterialsForEstimate(this.configuredMaterials[i].estimateid).subscribe(data => {
-      const viewData = data.find(rec => rec.id === this.configuredMaterials[i].id &&
-                                rec.context === this.context);
+    this.restConfigureService.getConfigureMaterialsForEstimate(this.configuredMaterials[i].estimateid).pipe(takeWhile(() => this.alive)).subscribe(data => {
+      
+      const viewData = data.find(rec => rec.id === this.configuredMaterials[i].id && rec.context === this.context);
+
       this.configuredMaterials[i].systemName = viewData.systemName;
       this.configuredMaterials[i].systemColor = viewData.systemColor
       this.configuredMaterials[i].materialJointList = viewData.materialJointList;
     });
+
     //allConfigure$ has mutated at this point so can't revert this way ..figuring out why
     // this.configureFacade.allConfigure$.pipe(takeWhile(() => this.alive)).subscribe(data => {
     //   const viewData = data.find(rec => rec.id === this.configuredSystems[i].id);
