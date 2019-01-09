@@ -1,4 +1,3 @@
-import { ToastService } from '@hcworkspace/toast';
 import { EstimatesFacade, ConfigureMaterialView, EnvironmentEnum, ConfigureItemView, RestConfigureService, Joint, Material } from '@hcworkspace/persist';
 import { ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
@@ -27,6 +26,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   selectedEstimateId: string;
   configuredMaterialsForEstimate = new Array<ConfigureMaterialView>();
   configureMaterialItemTenant: ConfigureItemView[];
+  
   constructor(private restSystemService: RestSystemService,
     private configureMaterialFacade: ConfigureMaterialFacade,
     private estimateFacade: EstimatesFacade, private router: Router) {
