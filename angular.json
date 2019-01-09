@@ -138,12 +138,18 @@
         "e2e": {
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
-            "protractorConfig": "apps/hcui-e2e/protractor.conf.js",
-            "devServerTarget": "hcui:serve"
+            "protractorConfig": "apps/hcui-e2e/protractor.conf.js"
+            
           },
           "configurations": {
             "production": {
-              "devServerTarget": "hcui:serve:production"
+              "devServerTarget": "hcui:serve:prod",
+              "serve": false,
+              "webdriverUpdate": false
+            },
+            "e2e-ci": {
+              "protractorConfig": "./protractor.conf.js",  
+              "baseUrl": ""
             }
           }
         },
