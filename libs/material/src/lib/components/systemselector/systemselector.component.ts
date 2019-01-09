@@ -27,11 +27,14 @@ export class SystemselectorComponent implements OnInit {
   loadSystemMaterials() {
     this.systems = new Array<System>();
 
-    const systemMaterials = this.materialsService.SystemMaterialList;
+    //devnote: must be context: TENANT because that's our inventory
+    //of systems in our list; only when the system is saved does it
+    //create an ESTIMATE contect record of the chosen system
+    const systemMaterials = this.materialsService.ConfigureMaterialList;
 
     systemMaterials.forEach(x => {
       const sysVar = new System();
-      sysVar.id = x.systemId;
+      sysVar.id = x.id;
       sysVar.name = x.systemName;
       sysVar.color = x.systemColor;
       this.systems.push(sysVar);

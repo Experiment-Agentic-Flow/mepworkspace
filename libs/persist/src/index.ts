@@ -1,9 +1,9 @@
 export * from './lib/persist.module';
-export * from './lib/+state/material/configure/configure.facade';
-export * from './lib/+state/material/configure/configure.reducer'
-export * from './lib/+state/material/configure/configure.selectors';
-export * from './lib/+state/material/configureservices/rest-configure.service'
-export * from './lib/+state/material/configure/configure.effects';
+export * from './lib/+state/configurematerial/configurematerial.facade';
+export * from './lib/+state/configurematerial/configurematerial.reducer'
+export * from './lib/+state/configurematerial/configurematerial.selectors';
+export * from './lib/config/services/rest-configure.service'
+export * from './lib/+state/configurematerial/configurematerial.effects';
 
 export * from './lib/+state/estimates/estimates/estimates.facade';
 export * from './lib/+state/estimates/estimates/estimates.actions';
@@ -30,20 +30,40 @@ export * from './lib/config/services/persist-config.service';
 
 
 export * from './lib/material/services/rest-system.service';
-
 export * from './lib/material/models/completematerial.model';
 export * from './lib/material/models/joint.model';
 export * from './lib/material/models/material.model';
 export * from './lib/material/models/materialjoint.model';
 export * from './lib/material/models/system.model';
-export * from './lib/material/models/systemmaterial.model';
+export * from './lib/material/models/configureitem.model';
+
 
 export * from './lib/+state/ticksheet/line-items.facade';
 export * from './lib/+state/ticksheet/line-items.reducer';
 export * from './lib/+state/ticksheet/line-items.selectors';
 export * from './lib/+state/ticksheet/line-items.effects';
 export * from './lib/ticksheet/services/ticksheet.service';
-export * from './lib/ticksheet/models/flatConfig.model';
+export * from './lib/ticksheet/models/flatConfigMaterial.model';
 export * from './lib/takeoff/interfaces/canvasObjects';
 export * from './lib/config/services/persist-config.service'
+export * from './lib/config/services/persist-config.service';
+
+export * from './lib/item/services/item.service';
+export * from './lib/item/models/folder-model';
+export * from './lib/item/models/scheduleFittings-model';
+export * from './lib/item/models/fittingDetail-model';
+export * from './lib/item/models/fittingDetailCustomer-model';
+export * from './lib/item/models/partsbin-model';
+
+export * from './lib/+state/authenticate/effects/auth.effects';
+export * from './lib/+state/authenticate/reducers/auth.reducer';
+export * from './lib/+state/authenticate/actions/actions';
+export * from './lib/+state/authenticate/auth.facade';
+export * from './lib/authenticate/model/sessionToken.model';
+export * from './lib/authenticate/services/credential.service';
+export * from './lib/authenticate/services/httpintercept.service';
+export * from './lib/ticksheet/models/takeoffPart.model';
+export * from './lib/ticksheet/models/customItemModel';
+export * from './lib/ticksheet/models/customitem-model';
+export * from './lib/ticksheet/models/searchView-model';
 

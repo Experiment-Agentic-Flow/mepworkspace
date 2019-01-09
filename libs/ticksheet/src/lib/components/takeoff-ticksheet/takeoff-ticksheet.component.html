@@ -3,53 +3,46 @@
     <!-- Edit Mode active-->
     <div class="row align-items-start" *ngIf="isEditing">
       <div class="col-2 text-left py-2">
-        <button class="btn fab-dark-grey btn-circle btn-lg shadow" id="btnSaveData"
-          (click)="$event.stopPropagation; saveData()">
+        <button class="btn fab-dark-grey btn-circle btn-lg shadow" id="btnSaveData" (click)="$event.stopPropagation; saveData()">
           <i class="fas fa-check"></i>
         </button>
       </div>
       <div class="col-5 px-0 py-3 text-center" style="border-right: 1px solid #e2e2e7" (click)="setDrawMode(true)">
-        <label class="cursor-pointer" [ngClass]="{'font-weight-bold': drawMode}" >Drawing mode</label>
+        <label class="cursor-pointer" [ngClass]="{'font-weight-bold': drawMode}">Drawing mode</label>
       </div>
       <div class="col-5 px-0 py-3 text-center cursor-pointer" (click)="setDrawMode(false)">
-          <label class="cursor-pointer" [ngClass]="{'font-weight-bold': !drawMode}" >Manual entry</label>
+        <label class="cursor-pointer" [ngClass]="{'font-weight-bold': !drawMode}">Manual entry</label>
       </div>
     </div>
 
     <!-- Edit Mode inactive-->
     <div class="row align-items-start" *ngIf="!isEditing">
-        <div class="col-2 text-left py-2">
-          <button class="btn btn-warning btn-circle btn-lg shadow" id="btnAddItem"
-            (click)="$event.stopPropagation; addItem($event)">
-            <i class="fas fa-plus"></i>
-          </button>
-        </div>
-        <div class="col text-center py-3">
-          <a routerLink="/ticksheet" routerLinkActive="active"><h4>Tick sheet <i *ngIf="enableOST" class="fas fa-external-link-alt"></i></h4></a>
-        </div>
-        <div class="col-2 text-right py-3">
-          <i class="cursor-pointer fas" [ngClass]="{'fa-search' : !showSearch, 'fa-times': showSearch}" (click)="showSearch = !showSearch"></i>
-        </div>
+      <div class="col-2 text-left py-2">
+        <button class="btn btn-warning btn-circle btn-lg shadow" id="btnAddItem" (click)="$event.stopPropagation; addItem($event)">
+          <i class="fas fa-plus"></i>
+        </button>
       </div>
+      <div class="col text-center py-3">
+        <a routerLink="/ticksheet" routerLinkActive="active">
+          <h4>Tick sheet <i *ngIf="enableOST" class="fas fa-external-link-alt"></i></h4>
+        </a>
+      </div>
+      <div class="col-2 text-right py-3">
+        <i class="cursor-pointer fas" [ngClass]="{'fa-search' : !showSearch, 'fa-times': showSearch}" (click)="showSearch = !showSearch"></i>
+      </div>
+    </div>
 
     <div class="row align-items-start">
       <div class="col">
-        <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true" [hoverStateEnabled]="true"
-          (onCellPrepared)="onCellPrepared($event)"
-          (onRowInserted)="onRowUpdating($event)"
-          (onRowUpdating)="onRowUpdating($event)"
-          (onRowClick)="rowClicked($event)"
-          (onInitNewRow)="onInitNewRow($event)"
-          (onEditingStart)="onEditingStart($event)"
-          (onEditorPreparing)="onEditorPreparing($event)">
-          <dxo-search-panel
-            [visible]="showSearch"
-            [width]="150"
-            placeholder="Search...">
+        <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true"
+          [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
+          (onRowUpdating)="onRowUpdating($event)" (onRowClick)="rowClicked($event)" (onInitNewRow)="onInitNewRow($event)"
+          (onEditingStart)="onEditingStart($event)">
+          <dxo-search-panel [visible]="showSearch" [width]="150" placeholder="Search...">
           </dxo-search-panel>
           <dxo-paging [enabled]="true"></dxo-paging>
           <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false" [useIcons]="true">
-              <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
+            <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
           </dxo-editing>
 
           <dxi-column dataField="id" [visible]=false></dxi-column>
@@ -60,18 +53,20 @@
           <dxi-column dataField="systemColor" [visible]=false></dxi-column>
           <dxi-column dataField="styleId" [visible]=false></dxi-column>
           <dxi-column dataField="materialJointId" [visible]=false></dxi-column>
+          <dxi-column dataField="fittingEntryId" [visible]=false></dxi-column>
+          <dxi-column dataField="itemName" [visible]=false></dxi-column>
+          <dxi-column dataField="type" [visible]=false></dxi-column>
 
-
-          <dxi-column dataField="materialId" caption="Mat" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate">
-              <dxi-validation-rule type="required"></dxi-validation-rule>
+          <dxi-column dataField="materialId" caption="Mat" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate"
+            editCellTemplate="systemsEditTemplate">
+            <dxi-validation-rule type="required"></dxi-validation-rule>
             <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
               <img [src]="sanitizer.bypassSecurityTrustUrl(sys.data.materialIcon)" class="img-thumbnail">
             </div>
-
-
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
-              <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialId" valueExpr="materialId" [grouped]="true"
-                displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field" (onValueChanged)="systemChanged($event, sys, sys.setValue)">
+              <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId"
+                [grouped]="true" displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
+                (onValueChanged)="systemChanged($event, sys, sys.setValue)">
 
                 <!-- edit mode primary field -->
                 <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
@@ -79,32 +74,53 @@
                   <i class="fas fa-caret-down fa-lg"></i>
                   <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
                 </div>
-
                 <!-- group section header -->
                 <div *dxTemplate="let data of 'group'">
                   <label [ngStyle]="{'color': data.items[0].color}">{{data.key}}</label>
                 </div>
-
                 <!-- individual list item-->
                 <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
                   <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail">
                   <div style="display:inline-block">{{data.materialName}}&nbsp;({{data.jointName}})</div>
                 </div>
-
               </dx-select-box>
             </div>
+          </dxi-column>
+          <dxi-column dataField="itemId" caption="Description" [setCellValue]="setItemValue" cellTemplate="fooTemplate"
+            editCellTemplate="fooEditTemplate">
+            <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
+            <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
+              <label>{{pkp.data.itemName}}</label>
+            </div>
+
+            <div *dxTemplate="let ekp of 'fooEditTemplate'">
 
 
+              <ng-select [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
+                [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
+                [addTag]="addTag" (search)="onSearch($event)" placeholer="Begin typing item name">
+                <ng-template ng-tag-tmp let-search="searchTerm">
+                  Create new item: {{search}}
+                </ng-template>
+                <ng-template ng-option-tmp let-item="item">
+                      {{item.itemName}}
+                </ng-template>
+              </ng-select>
+
+            </div>
+
           </dxi-column>
-          <dxi-column dataField="itemId" [setCellValue]="setItemValue" caption="Description">
-              <dxi-validation-rule type="required"></dxi-validation-rule>
-            <dxo-lookup [dataSource]="getFilteredItems" valueExpr="id" displayExpr="name">
-            </dxo-lookup>
-          </dxi-column>
-          <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue">
-              <dxi-validation-rule type="required"></dxi-validation-rule>
-            <dxo-lookup [dataSource]="sizes" valueExpr="id" displayExpr="name" (onValueChanged)="onSizeValueChanged($event)" >
-            </dxo-lookup>
+          <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
+            editCellTemplate="barEditTemplate">
+            <dxi-validation-rule type="required"></dxi-validation-rule>
+            <div style="padding-left: 8px" *dxTemplate="let pkp of 'barTemplate'">
+              <label>{{pkp.data.sizeId}}</label>
+            </div>
+
+            <div *dxTemplate="let ekp of 'barEditTemplate'">
+              <dx-select-box [dataSource]="sizes$ | async" [value]="ekp.data.sizeId" (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">
+              </dx-select-box>
+            </div>
           </dxi-column>
           <dxi-column dataField="quantity" caption="Qty/Len" cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate">
 
@@ -119,46 +135,88 @@
             <div *dxTemplate="let data of 'quantityEditTemplate'">
 
               <div class="input-group">
-               <div class="input-group-prepend">
+                <div class="input-group-prepend">
                   <button class="btn btn-default" *ngIf="data.data.isValid" [disabled]="!drawMode" (click)="$event.stopPropagation(); startRun(data)">
-
                     <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-circle"></i>
                     <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-minus"></i>
                   </button>
                 </div>
-                <dx-text-box #tbQuantity class="form-control" [disabled]="drawMode" [value]="data.data.quantity" (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
+                <dx-text-box #tbQuantity class="form-control" [disabled]="drawMode" [value]="data.data.quantity"
+                  (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
                 <!-- <div class="input-group-append">
                     <span class="input-group-text">ft</span>
                   </div> -->
               </div>
-
             </div>
 
           </dxi-column>
 
-          <dxi-column dataField="unitPrice" [visible]=!enableOST></dxi-column>
-          <dxi-column dataField="unitLabor" [visible]=!enableOST></dxi-column>
-          <dxi-column dataField="priceTotal" [visible]=!enableOST></dxi-column>
-          <dxi-column dataField="laborTotal" [visible]=!enableOST></dxi-column>
+          <dxi-column dataField="unitPrice" [visible]=!enableOST cellTemplate="unitPriceTemplate" editCellTemplate="unitPriceEditTemplate">
+            <div *dxTemplate="let data of 'unitPriceTemplate'">
+              &nbsp;<label>{{data.data.unitPrice}}</label>
+            </div>
+            <div *dxTemplate="let data of 'unitPriceEditTemplate'">
+              &nbsp;<label>{{data.data.unitPrice}}</label>
+            </div>
+          </dxi-column>
+
+          <dxi-column dataField="unitLabor" [visible]=!enableOST cellTemplate="unitLaborTemplate" editCellTemplate="unitLaborEditTemplate">
+            <div *dxTemplate="let data of 'unitLaborTemplate'">
+              &nbsp;<label>{{data.data.unitLabor}}</label>
+            </div>
+            <div *dxTemplate="let data of 'unitLaborEditTemplate'">
+              &nbsp;<label>{{data.data.unitLabor}}</label>
+            </div>
+          </dxi-column>
+
+          <dxi-column dataField="priceTotal" [visible]=!enableOST cellTemplate="priceTotalTemplate" editCellTemplate="editPriceTotalTemplate">
+            <div *dxTemplate="let data of 'priceTotalTemplate'">
+              &nbsp;<label>{{data.data.priceTotal}}</label>
+            </div>
+            <div *dxTemplate="let data of 'editPriceTotalTemplate'">
+              &nbsp;<label>{{data.data.priceTotal}}</label>
+            </div>
+          </dxi-column>
+
+          <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="laborTotalTemplate" editCellTemplate="editLaborTotalTemplate">
+            <div *dxTemplate="let data of 'laborTotalTemplate'">
+              &nbsp;<label>{{data.data.laborTotal}}</label>
+            </div>
+            <div *dxTemplate="let data of 'editLaborTotalTemplate'">
+              &nbsp;<label>{{data.data.laborTotal}}</label>
+            </div>
+
+          </dxi-column>
 
           <!-- save/cancel buttons-->
           <dxi-column dataField="dirty" caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
             editCellTemplate="commandEditTemplate">
             <div *dxTemplate="let data of 'commandTemplate'">
-                <button style="padding:0;color:#b2b2b7;" class="btn btn-link" (click)="$event.stopPropagation(); deleteRow($event, data)">
-                    <i class="fas fa-trash"></i>
-                  </button>
+              <button style="padding:0;color:#b2b2b7;" class="btn btn-link" (click)="$event.stopPropagation(); deleteRow($event, data)">
+                <i class="fas fa-trash"></i>
+              </button>
             </div>
             <div *dxTemplate="let data of 'commandEditTemplate'">
-                  <button style="padding:7px;color:#b2b2b7;" *ngIf="data.data.isValid" class="btn btn-link" (click)="$event.stopPropagation(); saveData()">
-                    <i class="fas fa-check"></i>
-                  </button>
-
+              <button style="padding:7px;color:#b2b2b7;" *ngIf="data.data.isValid" class="btn btn-link" (click)="$event.stopPropagation(); saveData()">
+                <i class="fas fa-check"></i>
+              </button>
             </div>
           </dxi-column>
-
         </dx-data-grid>
       </div>
     </div>
   </div>
 </div>
+
+<dx-popup [width]="400" [height]="500" [showTitle]="true" title="Create Item" [dragEnabled]="false" [(visible)]="createItemVisible">
+  <div *dxTemplate="let data of 'content'">
+    <mep-new-item [newItemName]="createItemName" (createItem)="onCreateNewItem($event)" (cancelItem)="onCancelNewItem($event)"></mep-new-item>
+  </div>
+</dx-popup>
+
+<dx-popup [width]="450" [height]="500" [showTitle]="true" title="Let's see if the item already exists" [dragEnabled]="false"
+  [(visible)]="searchVisible">
+  <div *dxTemplate="let data of 'content'">
+    <mep-search-item [newItemName]="createItemName" (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)"></mep-search-item>
+  </div>
+</dx-popup>

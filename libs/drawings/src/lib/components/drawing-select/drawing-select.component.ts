@@ -11,6 +11,7 @@ import { Drawing } from '../../models/drawing-model';
 export class DrawingSelectComponent implements OnInit {
   selectedId$: Observable<string>;
   drawings$: Observable<Drawing[]>;
+  @Input() selectId;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
   constructor(private drawingsFacade: DrawingsFacade) {
@@ -20,6 +21,8 @@ export class DrawingSelectComponent implements OnInit {
 
   ngOnInit() {
     this.drawingsFacade.loadAll();
+    if(!this.selectId)
+      this.selectId = "drawingSelectBox";
   }
 
   onDrawingChanged(event) {

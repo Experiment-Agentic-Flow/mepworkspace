@@ -18,6 +18,7 @@ export interface Estimate {
   estimateid: string;
   estimatorName: string;
   dueDate: Date;
+  createdDate: Date;
 }
 
 export interface EstimatesState {
@@ -42,22 +43,22 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: action.payload,
-        loaded: true};
+        loaded: true
+      };
         break;
       }
       case EstimatesActionTypes.EstimateCreated: {
         state = {
           ...state,
          estimateList: [...state.estimateList, action.payload],
-         loaded: true
+         selectedId: action.payload.id
         };
         break;
       }
       case EstimatesActionTypes.EstimateSelected: {
         state = {
           ...state,
-         loaded: true,
-         selectedId: action.estimateId
+         selectedId: action.id
         };
         break;
       }
@@ -68,7 +69,6 @@ export function estimatesReducer(
           ...state,
         selectedId: null,
         estimateList: oldEstimates,
-        loaded: true,
         };
         break;
       }
@@ -76,7 +76,7 @@ export function estimatesReducer(
         state = {
           ...state,
           estimateList: action.payload,
-          loaded: true};
+        };
           break;
         }
         case EstimatesActionTypes.EditEstimate: {
@@ -92,7 +92,6 @@ export function estimatesReducer(
           state  = {
           ...state,
           estimateList: estimatelist,
-          loaded: true
           };
           break;
         }
