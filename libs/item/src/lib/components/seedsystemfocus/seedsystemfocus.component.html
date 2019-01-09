@@ -1,4 +1,4 @@
-<form (submit)="onFormSubmitFocused($event)">
+<form id="focusedSystemForm" (submit)="onFormSubmitFocused($event)">
             <div class="col" style="overflow-x: auto; height: 840px">
         <h5 class="mb-1" style="padding-bottom: 7px">Materials and Categories</h5>
         <hr>
@@ -6,7 +6,7 @@
             <div class="col-1" style="padding-right: 30px">
                 <mep-colorselector [systemColor]="selectedConfigureMaterial?.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
             </div>
-            <div  *ngIf="selectedConfigureMaterial" class="col-6">
+            <div  *ngIf="selectedConfigureMaterial" class="col-6" style="padding-left: 7px">
                 <dx-text-box [(value)]="selectedConfigureMaterial.systemName">
                     <dx-validator>
                         <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>

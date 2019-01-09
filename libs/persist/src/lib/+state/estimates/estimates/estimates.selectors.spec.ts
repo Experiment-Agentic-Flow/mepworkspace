@@ -8,7 +8,7 @@ describe('Estimates Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createEstimates = (id: string, //uniqueid
+    const createEstimates = (id: string,
       name: string,
       isDeleted: boolean,
       systemOfMeasurement: string,
@@ -19,8 +19,9 @@ describe('Estimates Selectors', () => {
       id,
       name: name || `name-${id}`, isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName, 
-      dueDate: dueDate
+      dueDate: dueDate, createdDate: null
     });
+    
     storeState = {
       estimates: {
         estimateList: [
@@ -44,8 +45,8 @@ describe('Estimates Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
-    it('getSelectedEstimates() should return the selected Entity', () => {
-      const result = estimatesQuery.getSelectedEstimates(storeState);
+    it('getSelectedEstimate() should return the selected estimate', () => {
+      const result = estimatesQuery.getSelectedEstimate(storeState);
       const selId = getEstimatesId(result);
 
       expect(selId).toBe('PRODUCT-BBB');

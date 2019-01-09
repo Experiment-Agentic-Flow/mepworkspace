@@ -11,7 +11,7 @@ import { ClearToken, AuthState } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-drawing',
   templateUrl: './drawing.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush // Without on push we are getting continuous subscriptions kicking off.
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrawingComponent implements OnInit {
   constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {

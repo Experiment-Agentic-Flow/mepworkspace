@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
-import { Material, Joint, ConfigureItemView, ConfigureMaterialView } from '@hcworkspace/persist';
+import { Material, Joint, ConfigureItemView, ConfigureMaterialView, TextProperties } from '@hcworkspace/persist';
 import { SystemCategory } from '../../models/systemcategory.model';
-import { confirm } from 'devextreme/ui/dialog';
+import { DxFormComponent } from 'devextreme-angular';
  
 @Component({
   selector: 'mep-seedsystems',
@@ -17,6 +17,8 @@ export class SeedsystemsComponent implements OnInit {
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
   @Output() systemSelected: EventEmitter<string> = new EventEmitter();
   @ViewChild('tbSystemName') tbSystemName;
+  @ViewChild(DxFormComponent) newSystemForm: DxFormComponent;
+
   newSystemMaterial: ConfigureMaterialView = {
     id: null,
     estimateid: null,
@@ -36,17 +38,25 @@ export class SeedsystemsComponent implements OnInit {
   buttonOptions: any = {
     text: 'Save',
     type: 'success',
-    useSubmitBehavior: true
+    useSubmitBehavior: true,
+    elementAttr: { id: "btnAddNewSystem" }
   };
   defaultColor: "#ffc0cb";
   selectedSystemMaterialId: string = null;
   alive: boolean;
+  buttonOptionsCreateNewSystem: any = {
+    text: 'Save',
+    type: 'success',
+    useSubmitBehavior: true,
+    elementAttr: { id: "btnSaveNewSystem" }
+  };
 
   constructor() {
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
   }
 
   ngOnInit() {
+   this.newSystemMaterial.systemName = null;
   }
 
 
@@ -55,15 +65,16 @@ export class SeedsystemsComponent implements OnInit {
   }
 
   onShown() {
-      this.tbSystemName.instance.focus();
-
+      this.tbSystemName.instance.focus(); 
 }
-
+ 
+ 
   onFormSubmit() {
     const sysCat: SystemCategory = { configurematerialview: null, configureitemview: null };
     sysCat.configurematerialview = this.newSystemMaterial;
     sysCat.configureitemview = null;
     this.saveSystemMaterial.emit(sysCat);
+    this.newSystemForm.instance.resetValues();
     this.popupVisible = false;
   }
 

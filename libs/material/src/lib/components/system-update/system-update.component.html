@@ -4,7 +4,7 @@
       <div class="col-1">
         <mep-colorselector [systemColor]="configuredMaterial.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
       </div>
-      <div class="col-6">
+      <div class="col-6" style="padding-left: 0px">
         <dx-text-box [(value)]="configuredMaterial.systemName" [readOnly]="systemUsed">
           <dx-validator>
             <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>

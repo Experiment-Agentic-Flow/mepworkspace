@@ -247,27 +247,27 @@ private handleError<T> (operation = 'operation', result?: T) {
       //   order: 9,
       //   takeoff: true
       // },
-      // {
-      //   // Length Annotation Tool
-      //   id: '9',
-      //   type: TOOL_TYPE.annotation,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   name: 'Length',
-      //   tool: {
-      //     name: 'connectedLine',
-      //     isAddition: false,
-      //     groupId: '',
-      //     hoverCursor: 'default'
-      //   },
-      //   cssIcon: 'fas fa-share-alt',
-      //   svgIcon: null,
-      //   enabled: false,
-      //   active: false,
-      //   hotkey: KEY_BINDING_ACTION.length,
-      //   order: 10,
-      //   takeoff: true
-      // },
+      {
+        // Length Annotation Tool
+        id: '9',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        name: 'Length',
+        tool: {
+          name: 'connectedLine',
+          isAddition: false,
+          groupId: '',
+          hoverCursor: 'default'
+        },
+        cssIcon: 'fas fa-share-alt',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: KEY_BINDING_ACTION.length,
+        order: 10,
+        takeoff: true
+      },
       // {
       //   // Polygon Annotation Tool
       //   id: '10',

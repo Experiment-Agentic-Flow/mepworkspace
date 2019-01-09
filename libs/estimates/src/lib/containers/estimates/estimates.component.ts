@@ -21,9 +21,10 @@ export class EstimatesComponent implements OnDestroy {
   constructor(private estimatesFacade: EstimatesFacade) {
     //so we don't overwrite
     this.estimatesFacade.loaded$.pipe(takeWhile(() => this.alive)).subscribe((isLoaded) => {
-      if (!isLoaded) {
+      // Is loaded is saved to state resulting in the estimates never loading.
+      //if (!isLoaded) {
         this.estimatesFacade.loadAll();
-      }
+      //}
     });
   }
 

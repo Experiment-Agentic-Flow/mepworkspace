@@ -65,4 +65,5 @@ export * from './lib/authenticate/services/httpintercept.service';
 export * from './lib/ticksheet/models/takeoffPart.model';
 export * from './lib/ticksheet/models/customItemModel';
 export * from './lib/ticksheet/models/customitem-model';
+export * from './lib/ticksheet/models/searchView-model';
 

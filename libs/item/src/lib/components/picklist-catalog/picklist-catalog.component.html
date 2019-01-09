@@ -11,8 +11,7 @@
             <div class="card-body p-0" (mouseenter)="showButtons(data.fittingMetaData.fittingEntryId)" (mouseleave)="hideButtons()">
     
               <div (click)="itemSelected(data)" style="cursor: pointer;">
-    
-                <img class="img-fluid mx-auto d-block w-100" [src]="data.fittingMetaData.imageBase64">
+                <img [src]="data.fittingMetaData.imageBase64"> 
                 <div *ngIf="showButtonsId==data.fittingMetaData.fittingEntryId" class="hoverButtons">
                   <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteItem(data);">
                   </dx-button>

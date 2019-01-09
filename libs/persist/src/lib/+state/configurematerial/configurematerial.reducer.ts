@@ -118,6 +118,13 @@ export function configureReducer(
       }
       break;
     }
+    case ConfigureMaterialActionTypes.CreateConfigureMaterial: { 
+      state = {
+        ...state,
+       loadedConfigureMaterialEstimate: false
+      };
+      break;
+    }
     case ConfigureMaterialActionTypes.ConfigureMaterialCreated: { 
       const oldConfigureMaterials = [...state.configuremateriallistByEstimtate];
       oldConfigureMaterials.unshift(action.payload);
@@ -148,7 +155,14 @@ export function configureReducer(
       };
       break;
     }
-    case ConfigureMaterialActionTypes.ConfigureMaterialDelete: {
+    case ConfigureMaterialActionTypes.ConfigureMaterialDelete: { 
+      state = {
+        ...state,
+       loadedConfigureMaterialEstimate: false
+      };
+      break;
+    }
+    case ConfigureMaterialActionTypes.ConfigureMaterialDeleted: {
       const oldConfigureMaterials = [...state.configuremateriallistByEstimtate];
       const targetConfigureIndex = state.configuremateriallistByEstimtate.findIndex(x => x.id === action.configureId);
       oldConfigureMaterials.splice(targetConfigureIndex, 1);
