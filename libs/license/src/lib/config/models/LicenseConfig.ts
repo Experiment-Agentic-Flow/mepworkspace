@@ -11,6 +11,5 @@ export interface LicenseConfig {
     authenicationURI: string;
     licenseURI: string;
     productSKU: string;
-    defaultLandingPage: string;
 
 }

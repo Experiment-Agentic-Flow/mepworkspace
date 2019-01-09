@@ -32,9 +32,7 @@ export const environment = {
   drawingsURI: 'https://dev-portal.mepdevelopment.com',
   drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp till we find a new home for scales
   // from entitlements and used to fetch license
-  honeycombProductSKU: 'HON-LCC-PROD-D',
-  defaultLandingPage: 'estimates',
-
+  honeycombProductSKU: 'HON-LCC-PROD-D'
 };
 
 /*
