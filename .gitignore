@@ -44,3 +44,5 @@ Thumbs.db
 package-lock\.json
 package\.json
 **/reports
+
+apps/hcui-e2e/.env
