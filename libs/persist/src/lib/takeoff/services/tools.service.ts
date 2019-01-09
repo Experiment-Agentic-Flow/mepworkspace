@@ -132,7 +132,7 @@ private handleError<T> (operation = 'operation', result?: T) {
         id: '0',
         type: TOOL_TYPE.mode,
         command: COMMAND.changeMode,
-        category: TOOL_CATEGORY.modes,
+        category: TOOL_CATEGORY.views,
         name: 'Select',
         tool: { name: 'select' },
         cssIcon: 'fa fa-mouse-pointer',
@@ -209,22 +209,22 @@ private handleError<T> (operation = 'operation', result?: T) {
         hotkey: null,
         order: 5
       },
-      {
-        // Workspace Annotation Tool
-        id: '7',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        name: 'Workspace',
-        tool: { name: 'rectangleWorkspace' },
-        cssIcon: 'fa fa-object-group',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: null,
-        order: 8,
-        takeoff: true
-      },
+      // {
+      //   // Workspace Annotation Tool
+      //   id: '7',
+      //   type: TOOL_TYPE.annotation,
+      //   command: COMMAND.drawAnnotation,
+      //   category: TOOL_CATEGORY.annotations,
+      //   name: 'Workspace',
+      //   tool: { name: 'rectangleWorkspace' },
+      //   cssIcon: 'fa fa-object-group',
+      //   svgIcon: null,
+      //   enabled: true,
+      //   active: false,
+      //   hotkey: null,
+      //   order: 8,
+      //   takeoff: true
+      // },
       // {
       //   // SVG Count Annotation Tool
       //   id: '8',
@@ -247,27 +247,27 @@ private handleError<T> (operation = 'operation', result?: T) {
       //   order: 9,
       //   takeoff: true
       // },
-      // {
-      //   // Length Annotation Tool
-      //   id: '9',
-      //   type: TOOL_TYPE.annotation,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   name: 'Length',
-      //   tool: {
-      //     name: 'connectedLine',
-      //     isAddition: false,
-      //     groupId: '',
-      //     hoverCursor: 'default'
-      //   },
-      //   cssIcon: 'fas fa-share-alt',
-      //   svgIcon: null,
-      //   enabled: false,
-      //   active: false,
-      //   hotkey: KEY_BINDING_ACTION.length,
-      //   order: 10,
-      //   takeoff: true
-      // },
+      {
+        // Length Annotation Tool
+        id: '9',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        name: 'Length',
+        tool: {
+          name: 'connectedLine',
+          isAddition: false,
+          groupId: '',
+          hoverCursor: 'default'
+        },
+        cssIcon: 'fas fa-share-alt',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: KEY_BINDING_ACTION.length,
+        order: 10,
+        takeoff: true
+      },
       // {
       //   // Polygon Annotation Tool
       //   id: '10',

@@ -14,7 +14,6 @@ import { CanvasCommand } from '../../takeoff/models/canvasCommand';
 })
 export class TakeoffFacade {
 
-
   loaded$ = this.store.select(takeoffQuery.getLoaded);
   allTakeoff$ = this.store.select(takeoffQuery.getAllTakeoff);
   selectedTakeoff$ = this.store.select(takeoffQuery.getSelectedTakeoff);

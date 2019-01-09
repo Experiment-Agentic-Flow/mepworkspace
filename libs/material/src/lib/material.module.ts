@@ -14,7 +14,7 @@ import { SystemUpdateComponent } from './components/system-update/system-update.
 import { FormsModule } from '@angular/forms';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { configureReducer, ConfigureEffects, configureInitialState } from '@hcworkspace/persist';
+import { configureReducer, ConfigureEffects, configureMaterialInitialState } from '@hcworkspace/persist';
  
 export const materialRoutes: Route[] = [
   { path: '', component: MaterialComponent, canActivate: [AuthguardService] }
@@ -22,13 +22,13 @@ export const materialRoutes: Route[] = [
 @NgModule({
   imports: [CommonModule, 
     RouterModule, 
-    StoreModule.forFeature('configure', configureReducer,
-    { initialState: configureInitialState }),
+    StoreModule.forFeature('configurematerial', configureReducer,
+    { initialState: configureMaterialInitialState }),
     EffectsModule.forFeature([ConfigureEffects]),
     DevExtremeModule, 
     NgSelectModule, FormsModule],   
   declarations: [MaterialComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent],
-
+   exports: [ColorselectorComponent, SystemUpdateComponent, CompletesystemmaterialComponent]
 })
 
 export class MaterialModule  {}

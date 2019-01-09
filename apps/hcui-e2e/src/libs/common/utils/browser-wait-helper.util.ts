@@ -1,9 +1,9 @@
-import { browser, ExpectedConditions,  } from 'protractor';
+import { browser, ExpectedConditions, promise,  } from 'protractor';
 import { protractor } from 'protractor/built/ptor';
 
 export function browserWaitUntilStalenessOf(elementName, timeout): any {
     const until = protractor.ExpectedConditions;
-    browser.wait(until.stalenessOf(elementName), timeout);
+    browser.wait(until.stalenessOf(elementName), timeout);    
 }
 
 export function browserWaitUntilVisibilityOf(elementName, timeout): any {

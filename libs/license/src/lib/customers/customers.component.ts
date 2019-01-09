@@ -7,6 +7,7 @@ import { EntitlementFacade } from '../+state/entitlement.facade';
 import { Router } from '@angular/router';
 import { Customer } from '../+state/customer.reducer';
 import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';
+import { ConfigureMaterialView, EnvironmentEnum, RestConfigureService, RestSystemService, ConfigureItemView } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-customers',
@@ -16,7 +17,7 @@ import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';
 export class CustomersComponent implements OnInit, OnDestroy {
 
   private alive = true;
-  private selectedCustomerId : string;
+  private selectedCustomerId: string;
   private honeycombProductSKU = this.restLicenseService.honeycombsku;
   private defaultLandingPage = this.restLicenseService.defaultLandingPage;
 
@@ -24,13 +25,17 @@ export class CustomersComponent implements OnInit, OnDestroy {
   selectedCustomer$ = this.customerService.selectedCustomer$;
   selectedEntitlement$ = this.entitlementService.selectedEntitlement$;
   selectedLicense$ = this.licenseService.selectedLicense$;
+  configureMaterialListSeed: ConfigureMaterialView[];
+  configureMaterialListTenant: ConfigureMaterialView[];
+  configureItemListSeed: ConfigureItemView[];
+  configureItemListTenant: ConfigureItemView[];
 
-  constructor(private customerService: CustomerFacade, 
+  constructor(private customerService: CustomerFacade,
     private entitlementService: EntitlementFacade,
     private toastService: ToastService,
-    private licenseService: LicenseFacade, 
-    private router: Router, 
-    private restLicenseService: RestLicenseService) {
+    private licenseService: LicenseFacade,
+    private restLicenseService: RestLicenseService,
+    private router: Router) {
 
     this.onValueChanged = this.onValueChanged.bind(this);
 
@@ -44,12 +49,14 @@ export class CustomersComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-
     // TODO: set a boolean to true when we find an entitlement else
     // we have to log them out with a message telling them no license
     // per honeycomb product isn't in their list of entitlements    
 
-    // if there is only 1 customer the UI will not display -- license selection needs to be made based on the sole customer
+    // 'if' there is only 1 customer the UI will not display because it auto-selects the zeroth
+    // -- license selection needs to be made based on the sole customer
+    this.configureItemListTenant = new Array<ConfigureItemView>();
+    this.configureItemListSeed = new Array<ConfigureItemView>();
     this.checkForSingleCustomer();
     this.onCustomerSelected();
     this.onEntitlementsLoaded();
@@ -77,7 +84,6 @@ export class CustomersComponent implements OnInit, OnDestroy {
       this.customerService.selectCustomer(customer.id);
     })
   }
-
 
   private onCustomerSelected() {
     this.customerService.selectedCustomer$.pipe(takeWhile(() => this.alive)).subscribe(selected => {
@@ -119,6 +125,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
           this.router.navigate([this.defaultLandingPage]);
         }
       });
+
   }
 
   ngOnDestroy() {

@@ -221,3 +221,29 @@
     padding: 8px 9px;
   }
 }
+
+#drawingSelectHeader .dx-selectbox-container .dx-texteditor-input {
+  background: $trimble_blue_mid !important;
+  color: $white !important;
+}
+#drawingSelectHeader .dx-selectbox-container .dx-placeholder {
+  background: $trimble_blue_mid !important;
+  color: $white !important;
+}
+
+#drawingSelectHeader.dx-texteditor.dx-editor-outlined {
+border: 0;
+}
+
+#drawingSelectHeader .dx-dropdowneditor-button{
+  background-color: $trimble_blue_mid !important;
+}
+
+#drawingSelectHeader .dx-dropdowneditor-button .dx-dropdowneditor-icon {
+  background: $trimble_blue_mid !important;
+  background-color: $trimble_blue_mid !important;
+  color: $white !important;
+  border: 0 !important;
+  font-size: 24px;
+}
+

@@ -1,0 +1,16 @@
+<form (submit)="onFormSubmit()">
+  <dx-form #newItemForm [formData]="newItem" [showColonAfterLabel]="false" labelLocation="top">
+
+    <dxi-item dataField="name"></dxi-item>
+    <dxi-item dataField="size"></dxi-item>
+    <dxi-item dataField="price"></dxi-item>
+    <dxi-item dataField="labor"></dxi-item>
+  </dx-form>
+
+  <div style="text-align: center; padding: 8px">
+    <span style="padding-right: 10px">
+      <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>  
+    </span>
+    <dx-button [useSubmitBehavior]="true" text="Submit"></dx-button>
+  </div>
+</form>

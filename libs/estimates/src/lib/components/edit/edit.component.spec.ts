@@ -1,4 +1,3 @@
-import { SaveEstimates } from './../../../../../persist/src/lib/+state/estimates/estimates/estimates.actions';
 
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -50,7 +49,7 @@ describe('EditComponent', () => {
       expect(estimateFacadeStub.loaded$).toBeTruthy();
       expect(estimateFacadeStub.allEstimates$).toBeTruthy();
 
-    const newestimate = {
+    const newestimate = <any>{
       id: "123",
       name: "test",
       isDeleted: false,

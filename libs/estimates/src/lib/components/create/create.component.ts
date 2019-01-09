@@ -10,7 +10,8 @@ import { Estimate } from  '@hcworkspace/persist'
 export class CreateComponent implements OnInit {
   estimtateCreateFormValues: Estimate = {
     id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: null, systemOfMeasurement: null, isDeleted: false, projectId: null
+    dueDate: null, systemOfMeasurement: null, isDeleted: false, projectId: null,
+    createdDate: null
   };
   popupVisible: boolean;
 

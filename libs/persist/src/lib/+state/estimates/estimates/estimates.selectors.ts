@@ -24,7 +24,7 @@ const getSelectedId = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.selectedId
 );
-const getSelectedEstimates = createSelector(
+const getSelectedEstimate = createSelector(
   getAllEstimates,
   getSelectedId,
   (estimates, id) => {
@@ -37,5 +37,5 @@ export const estimatesQuery = {
   getLoaded,
   getError,
   getAllEstimates,
-  getSelectedEstimates
+  getSelectedEstimate
 };
