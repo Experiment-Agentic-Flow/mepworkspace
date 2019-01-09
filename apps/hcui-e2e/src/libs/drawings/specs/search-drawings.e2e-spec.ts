@@ -1,6 +1,7 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 const dateFormat = require('dateformat');
 
 describe('Search drawings tests', ()=>{
@@ -10,7 +11,7 @@ describe('Search drawings tests', ()=>{
     beforeAll(()=>{              
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate(estimateName);
-        drawingsPage.uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
+        uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
     })
 
     afterAll(() => {

@@ -1,22 +1,24 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { verifyUploadTime } from '../utils/upload-helper.util';
+import { verifyUploadTime, uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 import { browser } from 'protractor';
+import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 const dateFormat = require('dateformat');
 
 describe('Upload multi page file tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
+    const previewImagePopUpPage = new PreviewImagePopUpPage();
     const estimateName = 'Upload Multi Page File'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate(estimateName);
-        drawingsPage.uploadFilesOneByOne('4PagePDF.pdf');
+        uploadFilesOneByOne('4PagePDF.pdf');
     })
 
     afterAll(() => {
@@ -33,7 +35,7 @@ describe('Upload multi page file tests', () => {
     })
     
     it('ensure that all drawings can be previewed', ()=> {
-        expect(drawingsPage.getAllPreviewImageTitles()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
+        expect(previewImagePopUpPage.getAllPreviewImageTitles()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
     })
 
     it('ensure that scale and uploaded date and time are correct', () => {

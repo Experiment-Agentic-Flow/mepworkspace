@@ -3,6 +3,7 @@ import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
+import { uploadMultipleFiles } from '../utils/upload-helper.util';
 const dateFormat = require('dateformat');
 
 describe('Upload multiple files tests', ()=>{
@@ -13,7 +14,7 @@ describe('Upload multiple files tests', ()=>{
     beforeAll(()=>{        
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate(estimateName);
-        drawingsPage.uploadMultipleFiles(2,'E3.03 Level 3 Lighting Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
+        uploadMultipleFiles(2,'E3.03 Level 3 Lighting Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
     })
 
     afterAll(() => {

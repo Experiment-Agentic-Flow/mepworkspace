@@ -1,6 +1,6 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { verifyUploadTime } from '../utils/upload-helper.util';
+import { verifyUploadTime, uploadSingleFile } from '../utils/upload-helper.util';
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
@@ -23,7 +23,7 @@ describe('Upload single file tests', () => {
     it('Should display a placeholder drawing in the list while the conversion is in progress, with the correct name', (done) => {
         browser.waitForAngularEnabled(false);
 
-        drawingsPage.uploadSingleFile(drawingName);
+        uploadSingleFile(drawingName);
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(
             () => {
                 expect(drawingsPage.getDrawingName(0)).toMatch(drawingName);
