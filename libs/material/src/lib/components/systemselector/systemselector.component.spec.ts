@@ -1,3 +1,4 @@
+import { DxPopupModule, DxFormModule, DxFormComponent } from 'devextreme-angular';
 import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemselectorComponent } from './systemselector.component';
@@ -6,6 +7,7 @@ import { MockComponent } from 'ng-mocks';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RestSystemService } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
+import { RouterTestingModule } from '@angular/router/testing';
 
  class MockRestServiceStub {
   public ConfigureMaterialList: ConfigureMaterialView[];
@@ -28,7 +30,7 @@ import { MaterialJointView } from '@hcworkspace/persist';
     const list = new Array<ConfigureMaterialView>();
 
     const item: ConfigureMaterialView = {
-      id: null,
+      id: 'abc',
       systemName: 'b',
       systemColor: 'red',
       materialJointList: mj,
@@ -53,7 +55,7 @@ describe('SystemselectorComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule, ReactiveFormsModule],
+      imports: [FormsModule, ReactiveFormsModule, RouterTestingModule, DxPopupModule, DxFormModule],
       declarations: [
         SystemselectorComponent,
         MockComponent(NgSelectComponent)
@@ -93,5 +95,27 @@ describe('SystemselectorComponent', () => {
     component.onSearch('cookies');
     fixture.detectChanges();
     expect(component.newSystemName).toEqual('cookies');
-  })
+  });
+
+  it('should hide the popup on cancel', () => {
+    component.form = <any>{ instance: { resetValues() {} } };
+    component.onCancel();
+    fixture.detectChanges();
+    expect(component.popupVisible).toBeFalsy();
+  });
+
+  it('if the form submit it must emit', () => {
+    let called = false;
+    component.newSystem = {name: 'cookies'};
+    component.form = <any>{ instance: { resetValues() {} } };
+
+    component.systemSelected.subscribe(x => {
+      called = true;
+      expect(called).toBe(true);
+    });
+    component.onFormSubmit();
+    
+  });
+
+
 });
