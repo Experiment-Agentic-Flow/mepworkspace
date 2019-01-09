@@ -3,6 +3,7 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { deleteDrawing } from '../utils/delete-drawings.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 const dateFormat = require('dateformat');
 
 describe('Next select system button tests', ()=>{
@@ -29,7 +30,7 @@ describe('Next select system button tests', ()=>{
     });
 
     it('ensure that button is enabled when a file is uploaded', ()=> {
-        drawingsPage.uploadFilesOneByOne('E1.1 - Trimble WCO.pdf');
+        uploadFilesOneByOne('E1.1 - Trimble WCO.pdf');
         expect(drawingsPage.selectSystemsButton.getAttribute('ng-reflect-disabled')).toBe('false');
     });
 
@@ -42,7 +43,7 @@ describe('Next select system button tests', ()=>{
     });
 
     it('ensure that button is clickable when a file is uploaded and correct url is displayed when button is clicked', ()=> {
-        drawingsPage.uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
+        uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
         drawingsPage.clickSelectSystemButton().then((result)=>{
             expect(result).toBe(true);
         })
