@@ -92,7 +92,7 @@ export class ConfigureMaterialLoadedFlat implements Action {
 }
 
 export class CreateConfigureMaterial implements Action {
-  readonly type = ConfigureMaterialActionTypes.CreateConfigureMaterial ;
+  readonly type = ConfigureMaterialActionTypes.CreateConfigureMaterial;
   constructor(public payload: ConfigureMaterialView ) {}
 }
 
@@ -119,6 +119,7 @@ export class ConfigureMaterialDelete implements Action {
  
 export class ConfigureMaterialDeleted implements Action {
   readonly type = ConfigureMaterialActionTypes.ConfigureMaterialDeleted; 
+  constructor(public configureId: string) {}
 }
 
 

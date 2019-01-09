@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
-import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, EditDrawingScale, DeleteDrawing } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, SetCalibratedDrawingScale, EditDrawingScale, DeleteDrawing } from './drawings.actions';
 import { take, switchMap, map } from 'rxjs/operators';
 import { DrawingsConfig } from '../config/drawings.config';
+import { Scale } from '../models/scale-model';
 
 @Injectable()
 export class DrawingsFacade {
@@ -22,12 +23,15 @@ export class DrawingsFacade {
 
   selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
 
+  suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
+
   allDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
     switchMap(estimateId => this.store.select(drawingsQuery.getAllDrawings).pipe(
       map(drawings => {
         // Local state may contain drawings for a previously selected estimate and won't be replaced until
         // drawings for the current estimate are retruned from the server.
         // Filtering to the current estimate so we never see drawings for that previously selected estimate.
+        // TODO look into better ways to clear state after cascading actions that may affect a different stores state
         return drawings.filter(d => d.jobId === estimateId);
       })
     ))
@@ -83,6 +87,10 @@ export class DrawingsFacade {
 
   selectDrawingScale(scaleId: string) {
     this.store.dispatch(new SelectDrawingScale(scaleId));
+  }
+
+  setCalibratedDrawingScale(calibratedScale: Scale) {
+    this.store.dispatch(new SetCalibratedDrawingScale(calibratedScale));
   }
 
 }

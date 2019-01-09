@@ -7,7 +7,8 @@
   </div>
 </div>
 <div class="row card-group">
-  <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query; let i=index">
+  <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query">
+
     <div class="card my-2" id="estimate{{estimate.id}}">
       <div class="card-body p-0" (mouseenter) ="showButtons(estimate.id) "  (mouseleave) ="hideButtons()">
         <div (click)="selectEstimate(estimate.id)" style="cursor: pointer;">
@@ -23,27 +24,10 @@
             </dx-button>
           </div>
 
-          <div class="p-3">
-            <h5>{{estimate.name}}</h5>
-            <div class="small">Due Date: {{estimate.dueDate | date :'short'}}</div>
-          </div>
-
-          <dx-popover target="#estimate{{estimate.id}}" showEvent="mouseenter" hideEvent="mouseleave" contentTemplate="popoverContent"
-            [width]="260">
-            <dxo-position at="bottom" my="top" offset="0 2" collision="fit flip">
-            </dxo-position>
-            <div *dxTemplate="let data of 'popoverContent'">
-              <div class="agent-details">
-                <div>
-                  <div>Estimator: {{estimate.estimatorName}}</div>
-                  <div>Created: {{estimate.createdDate | date :'short'}}</div>
-                  <div>Units: {{estimate.systemOfMeasurement}}</div>
-                  <div>Estimate Id: {{estimate.estimateid}}</div>
-                </div>
-              </div>
+            <div class="p-3">
+              <h5>{{estimate.name}}</h5>
+              <div class="small">Due Date: {{estimate.dueDate | date :'short'}}</div>
             </div>
-          </dx-popover>
-
         </div>
       </div>
     </div>

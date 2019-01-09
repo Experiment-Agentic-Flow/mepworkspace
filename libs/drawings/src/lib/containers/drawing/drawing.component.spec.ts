@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { AuthState, ClearToken } from '@hcworkspace/persist';
-import { of, Observable } from 'rxjs';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../models/drawing-model';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';

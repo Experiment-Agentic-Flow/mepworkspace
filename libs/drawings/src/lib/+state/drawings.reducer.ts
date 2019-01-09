@@ -11,6 +11,7 @@ export interface DrawingsState {
   uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
   selectedDrawingScaleId?: string; // selected drawing scale
+  calibratedDrawingScale?: Scale;
   selectedUoMId?: string;
   scalesLoaded: boolean;
   uomsLoaded: boolean;
@@ -29,7 +30,7 @@ export const initialState: DrawingsState = {
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
-    
+
     case DrawingsActionTypes.ConvertDrawing: {
       const updated = [...state.convertingList, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
       state = {
@@ -79,7 +80,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-      
+
     case DrawingsActionTypes.DeleteDrawing: {
 
       state = {
@@ -88,7 +89,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-      
+
     case DrawingsActionTypes.EditDrawingName: {
       state = {
         ...state,
@@ -136,7 +137,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    
+    case DrawingsActionTypes.SetCalibratedDrawingScale: {
+      state = {
+        ...state,
+        calibratedDrawingScale: action.calibratedScale
+      };
+      break;
+    }
     case DrawingsActionTypes.UnitsOfMeasurementLoaded: {
       state = {
         ...state,

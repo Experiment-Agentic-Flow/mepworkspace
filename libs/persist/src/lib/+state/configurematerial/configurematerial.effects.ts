@@ -218,7 +218,7 @@ export class ConfigureEffects {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restConfigureService.deleteConfigureMaterial(action.configureId).pipe(
           map( _ => {
-            return new ConfigureMaterialDeleted();
+            return new ConfigureMaterialDeleted(action.configureId);
           }
           ))
       },

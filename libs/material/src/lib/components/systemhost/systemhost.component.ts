@@ -62,7 +62,7 @@ export class SystemhostComponent implements OnInit {
   onSystemSelected(system: System) {
     this.configuredMaterialSystem.id = system.id;//this is the TENANT id
     this.configuredMaterialSystem.systemName = system.name;
-    this.configuredMaterialSystem.systemColor = "red";
+    this.configuredMaterialSystem.systemColor = "#ff0000";//a default color
     this.configuredMaterialSystem.context = this.context;
     const target = this.restSystemService.ConfigureMaterialList.find(x => x.id === system.id);
     if (target !== undefined) {
