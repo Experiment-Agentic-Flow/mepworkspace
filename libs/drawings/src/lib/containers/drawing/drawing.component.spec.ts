@@ -31,9 +31,10 @@ describe('DrawingComponent', () => {
     @Input() disabled: boolean;
   }
 
-  @Directive({ selector: '[ngBusy]' })
+  @Directive({ selector: '[mepBusy]' })
   class NgBusyStubDirective {
-    @Input() ngBusy;
+    @Input() mepBusy;
+    @Input() mepBusySize;
   }
 
   let subject: DrawingComponent;
@@ -77,7 +78,7 @@ describe('DrawingComponent', () => {
   });
 
   describe('loadDrawingsBusy', () => {
-    it('should close the subscription if drawings have been loaded in the last 5 mins for the estimate', () => {
+    it('should emit false if drawings have been loaded in the last 5 mins for the estimate', () => {
       spyOn(storeStub, 'select').and.returnValue(hot('a', { a: 'estimate-id' }));
       spyOnProperty(drawingFacadeStub, 'allDrawings$')
         .and.returnValue(hot('a', { a: [{}] }));
@@ -85,13 +86,12 @@ describe('DrawingComponent', () => {
         .and.returnValue(hot('a', { a: { 'estimate-id': new Date(2001, 1, 1) } }));
 
       jasmine.clock().mockDate(new Date(2001, 1, 1, 0, 1));
-      const subject = TestBed.createComponent(DrawingComponent).componentInstance;
-      getTestScheduler().flush();
+      const localSubject = TestBed.createComponent(DrawingComponent).componentInstance;
 
-      expect(subject.loadDrawingsBusy.closed).toBe(true);    
+      expect(localSubject.loadDrawingsBusy).toBeObservable(hot('a', { a: false }));    
     });
 
-    it('should NOT close the subscription if drawings have NOT been loaded in the last 5 mins for the estimate', () => {
+    it('should emit true if drawings have NOT been loaded in the last 5 mins for the estimate', () => {
       spyOn(storeStub, 'select').and.returnValue(hot('a', { a: 'estimate-id' }));
       spyOnProperty(drawingFacadeStub, 'allDrawings$')
        .and.returnValue(hot('a', { a: [{}] }));
@@ -99,13 +99,12 @@ describe('DrawingComponent', () => {
         .and.returnValue(hot('a', { a: { 'estimate-id': new Date(2001, 1, 1) } }));
 
       jasmine.clock().mockDate(new Date(2001, 1, 1, 0, 7));
-      const subject = TestBed.createComponent(DrawingComponent).componentInstance;
-      getTestScheduler().flush();
+      const localSubject = TestBed.createComponent(DrawingComponent).componentInstance;
 
-      expect(subject.loadDrawingsBusy.closed).toBe(false);    
+      expect(localSubject.loadDrawingsBusy).toBeObservable(hot('a', { a: true }));       
     });
 
-    it('should NOT close the subscription if drawings have never been loaded for the estimate', () => {
+    it('should emit true if drawings have never been loaded for the estimate', () => {
       spyOn(storeStub, 'select').and.returnValue(hot('a', { a: 'estimate-id' }));
       spyOnProperty(drawingFacadeStub, 'allDrawings$')
        .and.returnValue(hot('a', { a: [{}] }));
@@ -113,13 +112,12 @@ describe('DrawingComponent', () => {
         .and.returnValue(hot('a', { a: { } }));
 
       jasmine.clock().mockDate(new Date(2001, 1, 1, 0, 7));
-      const subject = TestBed.createComponent(DrawingComponent).componentInstance;
-      getTestScheduler().flush();
+      const localSubject = TestBed.createComponent(DrawingComponent).componentInstance;
 
-      expect(subject.loadDrawingsBusy.closed).toBe(false);    
+      expect(localSubject.loadDrawingsBusy).toBeObservable(hot('a', { a: true }));       
     });
 
-    it('should close the subscription if there are no drawings and a load has happened in the last 30s', () => {
+    it('should emit false if there are no drawings and a load has happened in the last 30s', () => {
       spyOn(storeStub, 'select').and.returnValue(hot('a', { a: 'estimate-id' }));
       spyOnProperty(drawingFacadeStub, 'allDrawings$')
         .and.returnValue(hot('a', { a: [] }));
@@ -127,13 +125,12 @@ describe('DrawingComponent', () => {
         .and.returnValue(hot('a', { a: { 'estimate-id': new Date(2001, 1, 1) } }));
 
       jasmine.clock().mockDate(new Date(2001, 1, 1, 0, 0, 20));
-      const subject = TestBed.createComponent(DrawingComponent).componentInstance;
-      getTestScheduler().flush();
+      const localSubject = TestBed.createComponent(DrawingComponent).componentInstance;
 
-      expect(subject.loadDrawingsBusy.closed).toBe(true);    
+      expect(localSubject.loadDrawingsBusy).toBeObservable(hot('a', { a: false }));    
     });
 
-    it('should NOT close the subscription if there are no drawings and a load has NOT happened in the last 30s', () => {
+    it('should emit true if there are no drawings and a load has NOT happened in the last 30s', () => {
       spyOn(storeStub, 'select').and.returnValue(hot('a', { a: 'estimate-id' }));
       spyOnProperty(drawingFacadeStub, 'allDrawings$')
         .and.returnValue(hot('a', { a: [] }));
@@ -141,10 +138,9 @@ describe('DrawingComponent', () => {
         .and.returnValue(hot('a', { a: { 'estimate-id': new Date(2001, 1, 1) } }));
 
       jasmine.clock().mockDate(new Date(2001, 1, 1, 0, 1));
-      const subject = TestBed.createComponent(DrawingComponent).componentInstance;
-      getTestScheduler().flush();
+      const localSubject = TestBed.createComponent(DrawingComponent).componentInstance;
 
-      expect(subject.loadDrawingsBusy.closed).toBe(false);    
+      expect(localSubject.loadDrawingsBusy).toBeObservable(hot('a', { a: true }));      
     });
   });
 

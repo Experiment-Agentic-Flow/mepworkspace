@@ -1,6 +1,6 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ElementRef } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map, takeWhile, switchMap, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, combineLatest, Subscription } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -20,12 +20,11 @@ export class DrawingComponent implements OnInit {
         switchMap(id => drawingsFacade.drawingLoadTimes$.pipe(map(times => times[id] || new Date(0)))),
         withLatestFrom(drawingsFacade.allDrawings$),
         // Busy if no load has happened in the last 5m or 30s if there are no drawings.
-        takeWhile(([lastLoadTime, drawings]) => new Date().getTime() - lastLoadTime.getTime() > (drawings.length == 0 ? 30000 : 300000))
-      )
-      .subscribe();
+        map(([lastLoadTime, drawings]) => new Date().getTime() - lastLoadTime.getTime() > (drawings.length === 0 ? 30000 : 300000))
+      );
   }
 
-  loadDrawingsBusy: Subscription;
+  loadDrawingsBusy: Observable<boolean>;
 
   get headers$(): Observable<{ Authorization: string }> { 
     return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));

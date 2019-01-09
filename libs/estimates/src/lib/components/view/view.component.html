@@ -8,10 +8,8 @@
 </div>
 <div class="row card-group">
   <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query; let i=index">
-
     <div class="card my-2" id="estimate{{estimate.id}}">
       <div class="card-body p-0" (mouseenter) ="showButtons(estimate.id) "  (mouseleave) ="hideButtons()">
-
         <div (click)="selectEstimate(estimate.id)" style="cursor: pointer;">
 
           <img class="img-fluid mx-auto d-block w-100" src="assets/images/jobImage.png">
@@ -25,10 +23,10 @@
             </dx-button>
           </div>
 
-            <div class="p-3">
-              <h5>{{estimate.name}}</h5>
-              <div class="small">Due Date: {{estimate.dueDate | date :'short'}}</div>
-            </div>
+          <div class="p-3">
+            <h5>{{estimate.name}}</h5>
+            <div class="small">Due Date: {{estimate.dueDate | date :'short'}}</div>
+          </div>
 
           <dx-popover target="#estimate{{estimate.id}}" showEvent="mouseenter" hideEvent="mouseleave" contentTemplate="popoverContent"
             [width]="260">
@@ -47,20 +45,21 @@
           </dx-popover>
 
         </div>
-
       </div>
     </div>
   </div>
-  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-    [(visible)]="popupVisible">
-    <div *dxTemplate="let data of 'content'">
-      <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
-    </div>
-  </dx-popup>
+</div>
 
-  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-    [(visible)]="popupVisibleEdit">
-    <div *dxTemplate="let data of 'content'">
-      <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited($event)"></mep-newestimate>
-    </div>
-  </dx-popup>
+<dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+  [(visible)]="popupVisible">
+  <div *dxTemplate="let data of 'content'">
+    <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
+  </div>
+</dx-popup>
+
+<dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+  [(visible)]="popupVisibleEdit">
+  <div *dxTemplate="let data of 'content'">
+    <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited($event)"></mep-newestimate>
+  </div>
+</dx-popup>
