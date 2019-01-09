@@ -21,7 +21,8 @@
             <div class="col">
               <mep-drawings-list 
                 [drawings]="drawings$ | async"
-                [ngBusy]="loadDrawingsBusy"
+                [mepBusy]="loadDrawingsBusy | async"
+                mepBusySize="large"
               ></mep-drawings-list>
             </div>
           </div>

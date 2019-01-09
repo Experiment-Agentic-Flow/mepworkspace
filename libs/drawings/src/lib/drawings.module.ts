@@ -17,7 +17,6 @@ import {
   DxListModule,
   DxTextBoxModule
 } from 'devextreme-angular';
-import {NgBusyModule} from 'ng-busy';
 
 import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
@@ -33,6 +32,7 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
+import { BusyModule } from '@hcworkspace/busy';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] }
@@ -46,6 +46,7 @@ export const drawingRoutes: Route[] = [
     HttpClientModule,
     BrowserAnimationsModule,
     ToastModule,
+    BusyModule,
     DxLoadIndicatorModule,
     DxDataGridModule,
     DxTemplateModule,
@@ -55,7 +56,6 @@ export const drawingRoutes: Route[] = [
     DxSelectBoxModule,
     DxButtonModule,
     DxTextBoxModule,
-    NgBusyModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ],
