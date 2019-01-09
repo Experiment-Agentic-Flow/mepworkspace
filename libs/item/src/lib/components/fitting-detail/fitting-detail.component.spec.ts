@@ -18,7 +18,9 @@ describe('FittingDetailComponent', () => {
     longDescription: 'cookies',
     materialSchedule: 'unknown',
     shortDescription: 'unknown',
-    materialName: 'unknown'
+    materialName: 'unknown',
+    sizes: [],
+    sizesString: []
   };
 
   beforeEach(async(() => {
@@ -36,7 +38,7 @@ describe('FittingDetailComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  fit('should create', () => {
     expect(component).toBeTruthy();
   });
 });

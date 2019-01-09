@@ -1,4 +1,4 @@
-import { ConfigureMaterialView, ConfigureMaterialFacade, EstimatesFacade, PersistConfigService, } from '@hcworkspace/persist';
+import { ConfigureMaterialView, ConfigureMaterialFacade, EstimatesFacade, PersistConfigService, EnvironmentEnum, } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
 import { Material } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
@@ -45,6 +45,17 @@ describe('MaterialComponent', () => {
       createConfigure() {},
       deleteConfigure() {},
       editConfigure() {},
+      loadAllConfigureItemByContext() {},
+      loadAllConfigureMaterialByContext() {},
+      loadedConfigureMaterialsByContext$: of([]),
+      allConfigureMaterialContext$: of([]) ,
+      loadedConfigureMaterialByEstimate$: of([]),
+      allConfigureMaterialByEstimate$: of([]),
+      loadedConfigureItemsByContext$: of([]),
+      allConfigureItemContext$: of([]),
+      editConfigureMaterial() {},
+      createConfigureMaterial() {},
+      deleteConfigureMaterial() {}
     };
 
     estimateFacadeStub = <any> {
@@ -149,7 +160,6 @@ describe('MaterialComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(MaterialComponent);
     subject = fixture.componentInstance;
-    subject.configuredMaterials = configuredMaterials;
     fixture.detectChanges();
   });
 
