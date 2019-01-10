@@ -141,7 +141,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
        }
      });
 
-
     this.pendingCommands = this.takeoffFacade.canvasCommands$;
 
     this.tools = this.toolsService.getTools('pro', false);
