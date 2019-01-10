@@ -75,7 +75,7 @@ export function takeoffReducer(
 
         // need to create a new object for either primary or secondary payload if they don't exist on the existing takeoff
         // if they do exist need to update secondary payload (audit trail) with the quantity from action.counts
-
+        // move all this to the API, issue an update or save and then add the updated object to the array.
         updatedTakeoff.primaryPayload = action.payload.primaryPayload ? action.payload.primaryPayload.slice(0) : updatedTakeoff.primaryPayload;
         updatedTakeoff.secondaryPayload = updatedTakeoff.secondaryPayload ? updatedTakeoff.secondaryPayload : {...action.payload.secondaryPayload};
         if(action.counts) {

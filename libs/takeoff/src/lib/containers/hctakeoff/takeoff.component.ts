@@ -25,7 +25,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
   drawings = null;
   activeDrawing = null;
-  activeEstimate = null;
   saved = '';
   selectedObject = null;
   contextInfo = null;
@@ -98,8 +97,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.activeUserSettings = this.settingsService.getDefaultUserSettings(
       'UserId'
     );
-    //this.drawings = this.drawingService.getMockDrawings();
-    this.activeEstimate = this.estimatesFacade.selectedEstimates$
+
+
     this.drawingSub = this.drawingsFacade.selectedDrawings$.subscribe(
        selectedDrawing => {
          if(selectedDrawing){
@@ -110,13 +109,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
            this.editActiveScale = false;
 
           this.activeDrawing = selectedDrawing;
-          this.takeoffFacade.drawingSelected();
+          this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
-          //this.loadTakeoffsForDrawing(selectedDrawing);
           this.clearNotificationMessage();
         }
         else {
-          this.takeoffFacade.drawingSelected();
+          this.takeoffFacade.unloadTakeoff();
           this.displayNotificationMessage('Select a drawing from the list to the left.');
         }
       }
@@ -176,7 +174,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
-    this.activeToolId = command.id;
     this.setActiveCommand(command, 'run started');
   }
 
@@ -193,7 +190,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDrawingSelected(event: any) {
-    this.takeoffFacade.drawingSelected();
+    this.takeoffFacade.unloadTakeoff();
     this.activeAnnotations = null;
     this.activeAuditTrail = null;
     this.takeoffFacade.loadAll(event.id);
@@ -207,9 +204,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       switch (event.action) {
         case 'save':
           this.takeoffFacade.saveTakeoff(this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects), event.data.groupCount);
-          // fix for broken link to ticksheet if initial takeoff
+          // fix for broken link to ticksheet if initial takeoff fix is bad and causes the first object to vanish
           if(this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0 ){
-            this.takeoffFacade.drawingSelected();
+            this.takeoffFacade.unloadTakeoff();
             this.takeoffFacade.loadAll(this.activeDrawing.id);
           }
           this.clearNotificationMessage();
@@ -385,8 +382,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     if (message) {
       this.displayNotificationMessage(message);
     }
-    if(command.id)
-      this.activeCommandId = command.id;
+    this.activeCommandId = command.id;
   }
 
   private displayNotificationMessage(message) {
@@ -400,7 +396,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   private handleToolChanged(event) {
-    this.activeToolId = event.data.activeToolId;
+    this.activeCommandId = event.data.activeToolId;
   }
 
   private handleContinueRun(event) {
