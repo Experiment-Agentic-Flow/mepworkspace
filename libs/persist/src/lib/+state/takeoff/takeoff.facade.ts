@@ -25,7 +25,7 @@ export class TakeoffFacade {
     this.store.dispatch(new LoadTakeoff(drawingId));
   }
 
-  drawingSelected() {
+  unloadTakeoff() {
     this.store.dispatch(new UnloadTakeoff());
   }
 
