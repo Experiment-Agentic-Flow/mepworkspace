@@ -137,7 +137,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       }
     })
   }
-  
+
   @HostListener('document:click', ['$event'])
   onCLick() {
     if (!this.isGridClicked) {
@@ -377,12 +377,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
-  private getItemTypeById(itemId) {
+ getItemTypeById(itemId) {
     const item : TakeoffPartView = this.getItemById(itemId);
     return item.type;
   }
 
-  private getItemById(id: string) : TakeoffPartView {
+ getItemById(id: string) : TakeoffPartView {
     const target = this.items.find(x => x.fittingEntryId === id);
     return target;
   }
