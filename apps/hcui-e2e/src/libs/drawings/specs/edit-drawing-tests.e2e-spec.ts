@@ -4,6 +4,7 @@ import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
+import { browser, protractor } from 'protractor';
 const dateFormat = require('dateformat');
 
 describe('Edit drawing tests', () => {
@@ -89,7 +90,7 @@ describe('Edit drawing tests', () => {
 
     it('ensure that edit drawing is cancelled when clicked outside of the edit input box', () => {
         drawingsPage.clickEditDrawingButton(0);
-        drawingsPage.clickBrowseFilesButton();
+        drawingsPage.searchBox.click();
         expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(false); 
     })
 })
