@@ -17,7 +17,7 @@ const appRoutes: Routes = [
     { path: '', component: CustomersComponent, canActivate: [AuthguardService] },
     { path: 'login', component: LoginComponent},
     { path: 'login/:code', component: LoginComponent},
-    { path: 'estimates', children: [...estimatesRoutes, estimateNameRoute] , canActivate: [AuthguardService] },
+    { path: 'estimates', children: [...estimatesRoutes] , canActivate: [AuthguardService] },
     { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
     { path: 'takeoff', children: [ ...takeoffRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
