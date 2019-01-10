@@ -83,15 +83,16 @@ export function estimatesReducer(
           const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
           const estimate = state.estimateList[targetEstimateIndex];
           const updatedEstimate = {
-          ...estimate,
-           ...action.payload
-           };     
+            ...estimate,
+            ...action.payload
+          };   
+
           const estimatelist = [...state.estimateList];   
           estimatelist[targetEstimateIndex] = updatedEstimate;
                
           state  = {
-          ...state,
-          estimateList: estimatelist,
+            ...state,
+            estimateList: estimatelist,
           };
           break;
         }
