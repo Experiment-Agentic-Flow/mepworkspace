@@ -9,6 +9,7 @@ export class DrawingsPage {
     selectSystemsButton = browser.element(by.id('select-systems-button'));
     fileUploader = browser.element(by.className('dx-fileuploader-file-container'));
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
+    browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text','Browse files'));
 
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
@@ -21,6 +22,10 @@ export class DrawingsPage {
     getCancelEditButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-cancel-edit-button"]')); };
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
+
+    clickBrowseFilesButton() : any {
+        this.browseFilesButton.click();
+    }
 
     clickDrawingName(rowNumber): any {
         this.getDrawingNameElement(rowNumber).click();
