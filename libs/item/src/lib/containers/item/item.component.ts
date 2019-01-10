@@ -16,7 +16,7 @@ import { confirm } from 'devextreme/ui/dialog';
 })
 export class ItemComponent implements OnInit, OnDestroy {
 
-  alive: boolean;
+  alive = true;
   catalog$ = this.itemService.getNextGenCatalog();
   selectedSystemBins: ConfigureItemView;
   selectedTabIndex: number;
@@ -83,7 +83,6 @@ export class ItemComponent implements OnInit, OnDestroy {
     private configureMaterialFacade: ConfigureMaterialFacade) {
     this.onFittingSelected = this.onFittingSelected.bind(this);
     this.initCatalog = this.initCatalog.bind(this);
-    this.alive = true;
     this.partsBin = new Array<PartsBin>();
     const bin: PartsBin = {
       id: 'a',

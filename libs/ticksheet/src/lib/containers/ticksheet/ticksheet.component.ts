@@ -26,7 +26,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
     this.activeEstimate = this.estimatesFacade.selectedEstimates$
-    this.drawingSub = this.drawingsFacade.selectedDrawings$.subscribe(
+    this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
        selectedDrawing => {
          if(selectedDrawing){
           this.activeDrawing = selectedDrawing;
@@ -94,8 +94,8 @@ onDrawingSelected(event: any) {
   this.activeDrawing = event;
 }
 
-onTicksheetEvent(event: any) {
-  this.takeoffFacade.addCanvasCommand(event.command);
+onTicksheetEvent(command: CanvasCommand) {
+  this.takeoffFacade.addCanvasCommand(command);
   // need to do something different to set command, set something in localstorage
 
   //this.setActiveCommand(event.command, event.message);
