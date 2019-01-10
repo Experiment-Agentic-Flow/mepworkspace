@@ -4,7 +4,7 @@ import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { count } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { of, Observable } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
@@ -54,22 +54,27 @@ describe('DrawingService', () => {
       expect(req.request.method).toBe('POST');
     }));
 
-    it('should make a post request to the begin endpoint with the correct data to convert the drawing', inject([DrawingsService], (subject: DrawingsService) => {
+    it('should make a single post request to the begin conversion with the correct data to convert the drawing', inject([DrawingsService], (subject: DrawingsService) => {
 
-      spyOn(store, 'select').and.returnValue(of('estimate-id'));
+      const storeSource = new ReplaySubject(2);
+      spyOn(store, 'select').and.returnValue(storeSource.asObservable());
+      storeSource.next('estimate-id-1');
+      storeSource.next('estimate-id-2');
+
       const authFacadeMock = TestBed.get(AuthFacade);
       authFacadeMock.userId$ = of('user-id');
-
-      subject.convertDrawing('drawing-id', 'filename.pdf')
-        .subscribe();
-
+      
+      subject.convertDrawing('drawing-id', 'filename.pdf').subscribe();
+      
       httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
-
+      
       const req = httpTestingController.expectOne('http://drawings.com/conversion/convert/begin');
+
+      expect(req.request.method).toBe('POST');
 
       expect(req.request.body).toEqual({
         drawingId: 'drawing-id',
-        jobId: 'estimate-id',
+        jobId: 'estimate-id-1',
         userId: 'user-id',
         fileName: 'filename.pdf',
         colorize: true,
@@ -78,8 +83,7 @@ describe('DrawingService', () => {
         outputFormat: "png",
         pageToConvert: null
       });
-      
-      expect(req.request.method).toBe('POST');
+
     }));
 
     it('should make a post requests to the query/job with jobId and includeOnlyPending = true', fakeAsync(() => inject([DrawingsService], (subject: DrawingsService) => {

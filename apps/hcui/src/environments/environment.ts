@@ -2,14 +2,8 @@
 // `ng build ---prod` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
-
-
 export const environment = {
-
-
-
   production: false,
-
 
   /*********************begin tpaas vars***********************/
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
@@ -38,8 +32,7 @@ export const environment = {
   drawingsURI: 'https://dev-portal.mepdevelopment.com',
   drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp till we find a new home for scales
   // from entitlements and used to fetch license
-  honeycombProductSKU: 'HON-LCC-PROD-D',
-  defaultLandingPage: 'estimates',
+  honeycombProductSKU: 'HON-LCC-PROD-D'
 };
 
 /*

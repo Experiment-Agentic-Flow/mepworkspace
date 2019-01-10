@@ -1,5 +1,6 @@
 import { NgModule, ModuleWithProviders, Injector } from '@angular/core'
 import { CommonModule } from '@angular/common';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
@@ -16,6 +17,7 @@ import {
   DxListModule,
   DxTextBoxModule
 } from 'devextreme-angular';
+
 import { ToastModule } from '@hcworkspace/toast';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
@@ -30,6 +32,7 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
+import { BusyModule } from '@hcworkspace/busy';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] }
@@ -41,7 +44,9 @@ export const drawingRoutes: Route[] = [
     CommonModule,
     RouterModule,
     HttpClientModule,
+    BrowserAnimationsModule,
     ToastModule,
+    BusyModule,
     DxLoadIndicatorModule,
     DxDataGridModule,
     DxTemplateModule,
