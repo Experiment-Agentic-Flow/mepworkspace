@@ -68,7 +68,7 @@ describe('TakeoffComponent', () => {
     loaded$: of([]),
     loadAll() {},
     allDrawingScales$: of([]),
-    selectedDrawings$: of([]),
+    selectedDrawing$: of([]),
     selectedScale$: of({}),
     suggestedScale$: of({}),
     loadAllScales() {},
