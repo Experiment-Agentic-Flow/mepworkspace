@@ -11,6 +11,8 @@ export class DrawingsFacade {
 
   constructor(private store: Store<any>, private drawingsConfig: DrawingsConfig) { }
 
+  loaded$ = this.store.select(drawingsQuery.getLoaded)
+
   selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings)
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId)
@@ -36,8 +38,6 @@ export class DrawingsFacade {
       })
     ))
   );
-
-  drawingLoadTimes$ = this.store.select(drawingsQuery.getDrawingLoadTimes);
 
   convertingDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
     switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(

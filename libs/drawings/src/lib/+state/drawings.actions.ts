@@ -63,7 +63,7 @@ export class DrawingsLoadError implements Action {
 
 export class DrawingsLoaded implements Action {
   readonly type = DrawingsActionTypes.DrawingsLoaded;
-  constructor(public drawings: Drawing[], public estimateId: string, public responseDate: Date) {}
+  constructor(public payload: Drawing[]) {}
 }
 
 export class SelectDrawing implements Action {
