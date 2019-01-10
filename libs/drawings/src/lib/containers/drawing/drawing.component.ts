@@ -51,6 +51,6 @@ export class DrawingComponent implements OnInit {
           })
         );
         
-    this.drawingsFacade.loadAll();
+    //this.drawingsFacade.loadAll();
   }
 }
