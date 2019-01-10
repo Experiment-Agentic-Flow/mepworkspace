@@ -53,7 +53,7 @@ export class DrawingsEffects {
   convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
       return this.drawingService.convertDrawing(action.drawingId, action.filename)
-        .pipe(mergeMap(estimateId => [new LoadDrawings(), new ConvertDrawingSuccess(action.drawingId)]))
+        .pipe(mergeMap(() => [new LoadDrawings(), new ConvertDrawingSuccess(action.drawingId)]))
     },
     onError: (action: ConvertDrawing, error) => {
       this.toastService.error('Failed to process drawing' + action.filename);

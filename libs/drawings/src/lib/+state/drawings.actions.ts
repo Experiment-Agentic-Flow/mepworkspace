@@ -28,6 +28,7 @@ export enum DrawingsActionTypes {
   DrawingScalesLoaded = '[Drawing Scales] Scales Loaded',
   DrawingScalesLoadError = '[Drawing Scales] Scales Load Error',
   SelectDrawingScale = '[Drawing Scales] Select Drawing Scale',
+  SetCalibratedDrawingScale = '[Drawing Scales] Calibrated Drawing Scale Set',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadUnitsOfMeasurement = '[Drawing UoM] Load UoM',
@@ -77,7 +78,7 @@ export class ClearSelectedDrawing implements Action {
 
 export class DeleteDrawing implements Action {
   readonly type = DrawingsActionTypes.DeleteDrawing;
-  constructor(public drawingId: string) {} 
+  constructor(public drawingId: string) {}
 }
 
 export class DeleteDrawingSuccess implements Action {
@@ -131,6 +132,11 @@ export class SelectDrawingScale implements Action {
   constructor(public scaleId: string) {}
 }
 
+export class SetCalibratedDrawingScale implements Action {
+  readonly type = DrawingsActionTypes.SetCalibratedDrawingScale;
+  constructor(public calibratedScale: Scale) {}
+}
+
 //TODO verify that units of measurement should be included with drawings or placed somewhere else...
 export class LoadUnitsOfMeasurement implements Action {
   readonly type = DrawingsActionTypes.LoadUnitsOfMeasurement;
@@ -160,34 +166,35 @@ export type DrawingsAction =
   | EditDrawingName | EditDrawingNameError | EditDrawingNameSuccess
   | EditDrawingScale | EditDrawingScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
-  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement;
+  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement | SetCalibratedDrawingScale;
 
 export const fromDrawingsActions = {
   LoadDrawings,
-  
+
   ConvertDrawing,
   ConvertDrawingError,
   ConvertDrawingSuccess,
-  
+
   DrawingsLoaded,
   DrawingsLoadError,
-  
+
   SelectDrawing,
   ClearSelectedDrawing,
-  
+
   DeleteDrawing,
   DeleteDrawingSuccess,
-  
+
   EditDrawingName,
   EditDrawingNameError,
   EditDrawingNameSuccess,
-  
+
   EditDrawingScale,
   EditDrawingScaleError,
   LoadDrawingScales,
   DrawingScalesLoaded,
   DrawingScalesLoadError,
   SelectDrawingScale,
+  SetCalibratedDrawingScale,
 
   LoadUnitsOfMeasurement,
   UnitsOfMeasurementLoaded,

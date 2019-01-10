@@ -77,12 +77,31 @@ const getSelectedScaleId = createSelector(
   (state: DrawingsState) => state.selectedDrawingScaleId
 );
 
+const getCalibratedDrawingScale = createSelector(
+  getDrawingsState,
+  (state: DrawingsState) => state.calibratedDrawingScale
+);
+
 const getSelectedDrawingScale = createSelector(
   getAllScales,
   getSelectedScaleId,
   (scales, id) => {
     const result = scales.find(it => it['id'] === id);
     return result ? Object.assign({}, result) : undefined;
+  }
+);
+
+const getSuggestedScale = createSelector(
+  getAllScales,
+  getCalibratedDrawingScale,
+  (scales, calibratedScale) => {
+
+    let closest = null;
+    closest = scales.reduce(function(prev, curr) {
+      return (curr.drawingUoM.isMetric === calibratedScale.drawingUoM.isMetric && Math.abs(curr.drawingLength - calibratedScale.drawingLength) < Math.abs(prev.drawingLength - calibratedScale.drawingLength) ? curr : prev);
+    });
+
+    return closest;
   }
 );
 
@@ -117,6 +136,8 @@ export const drawingsQuery = {
   getAllDrawingScales,
   getSelectedScaleId,
   getSelectedDrawingScale,
+  getCalibratedDrawingScale,
+  getSuggestedScale,
   getAllUoMs,
   getSelectedUoMId,
   getSelectedUoM
