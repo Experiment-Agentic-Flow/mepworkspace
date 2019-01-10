@@ -1,4 +1,4 @@
-import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -35,69 +35,25 @@ describe('Drawings Reducer', () => {
       expect(result.convertingList).toEqual([]);
     });
 
-    it('LoadDrawings - should replace the list of known drawings for the given id', () => {
-      const drawings = <Drawing[]>[
-        { id: '1', jobId: 'estimateId' },
-        { id: '2', jobId: 'estimateId' },
-        { id: '3', jobId: 'estimateId' }
+    it('LoadDrawings - should mark the drawings as not being loaded', () => {
+      const state = <any>{ loaded: true };
+
+      const action = new LoadDrawings();
+      const updatedState: DrawingsState = drawingsReducer(state, action);
+
+      expect(updatedState.loaded).toBe(false);
+    });
+
+    it('DrawingsLoaded - should replace the list of known drawings and update loaded', () => {
+      const drawings = [
+        createDrawings('drawing-1'),
+        createDrawings('drawing-2')
       ];
-
-      const initialState = <DrawingsState>{
-        drawingsList: [
-          { id: '1', jobId: 'estimateId' },
-          { id: '2', jobId: 'estimateId' },
-          { id: '1', jobId: 'anotherEstimateId' },
-          { id: '2', jobId: 'anotherEstimateId' },
-          { id: '3', jobId: 'anotherEstimateId' }
-        ]
-      };
-
-      const action = new DrawingsLoaded(drawings, 'estimateId', new Date());
+      const action = new DrawingsLoaded(drawings);
       const result: DrawingsState = drawingsReducer(initialState, action);
 
-      expect(result.drawingsList).toEqual(jasmine.arrayWithExactContents(<Drawing[]>[
-        { id: '1', jobId: 'estimateId' },
-        { id: '2', jobId: 'estimateId' },
-        { id: '3', jobId: 'estimateId' },
-        { id: '1', jobId: 'anotherEstimateId' },
-        { id: '2', jobId: 'anotherEstimateId' },
-        { id: '3', jobId: 'anotherEstimateId' }        
-      ]));
-    });
-
-    it('LoadDrawings - should store response time', () => {
-      const drawings = <Drawing[]>[];
-
-      const initialState = <Pick<DrawingsState, 'drawingsList' | 'drawingLoadTimes'>>{
-        drawingsList: [],
-        drawingLoadTimes: { estimateOneId: new Date(1999, 1, 1, 1, 1, 1), estimateTwoId: new Date(1999, 1, 1, 1, 1, 2) }
-      };
-
-      const action = new DrawingsLoaded(drawings, 'newEstimateId', new Date(1999, 1, 1, 1, 1, 3));
-      const result: DrawingsState = drawingsReducer(<any>initialState, action);
-
-      expect(result.drawingLoadTimes).toEqual({
-        estimateOneId: new Date(1999, 1, 1, 1, 1, 1),
-        estimateTwoId: new Date(1999, 1, 1, 1, 1, 2),
-        newEstimateId: new Date(1999, 1, 1, 1, 1, 3)
-      });
-    });
-
-    it('LoadDrawings - should update response time', () => {
-      const drawings = <Drawing[]>[];
-
-      const initialState = <Pick<DrawingsState, 'drawingsList' | 'drawingLoadTimes'>>{
-        drawingsList: [],
-        drawingLoadTimes: { estimateOneId: new Date(1999, 1, 1, 1, 1, 1), estimateTwoId: new Date(1999, 1, 1, 1, 1, 2) }
-      };
-
-      const action = new DrawingsLoaded(drawings, 'estimateOneId', new Date(1999, 1, 1, 1, 1, 3));
-      const result: DrawingsState = drawingsReducer(<any>initialState, action);
-
-      expect(result.drawingLoadTimes).toEqual({
-        estimateOneId: new Date(1999, 1, 1, 1, 1, 3),
-        estimateTwoId: new Date(1999, 1, 1, 1, 1, 2)
-      });
+      expect(result.drawingsList.length).toBe(2);
+      expect(result.loaded).toBe(true);
     });
 
     it('DeleteDrawing - should delete the drawing from state', () => {

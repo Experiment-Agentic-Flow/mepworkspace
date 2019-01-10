@@ -6,13 +6,13 @@ import { UnitOfMeasure } from '../models/uom-model';
 export interface DrawingsState {
   convertingList: Drawing[];
   drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
-  drawingLoadTimes: { [estimateId: string]: Date };
   scales: Scale[];
   uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
   selectedDrawingScaleId?: string; // selected drawing scale
   calibratedDrawingScale?: Scale;
   selectedUoMId?: string;
+  loaded: boolean; // has the Drawings list been loaded
   scalesLoaded: boolean;
   uomsLoaded: boolean;
   error?: any; // last none error (if any)
@@ -21,7 +21,7 @@ export interface DrawingsState {
 export const initialState: DrawingsState = {
   convertingList: [],
   drawingsList: [],
-  drawingLoadTimes: { },
+  loaded: false,
   scales: [],
   uoms: [],
   scalesLoaded: false,
@@ -31,6 +31,13 @@ export const initialState: DrawingsState = {
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
 
+    case DrawingsActionTypes.LoadDrawings: {
+      state = {
+        ...state,
+        loaded: false
+      }
+      break;
+    }
     case DrawingsActionTypes.ConvertDrawing: {
       const updated = [...state.convertingList, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
       state = {
@@ -39,7 +46,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
     case DrawingsActionTypes.ConvertDrawingSuccess: {
       state = {
         ...state,
@@ -47,7 +53,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
     case DrawingsActionTypes.ConvertDrawingError: {
       state = {
         ...state,
@@ -55,16 +60,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
     case DrawingsActionTypes.DrawingsLoaded: {
       state = {
         ...state,
-        drawingsList: [ ...action.drawings, ...state.drawingsList.filter(d => d.jobId !== action.estimateId) ],
-        drawingLoadTimes: { ...state.drawingLoadTimes, [action.estimateId]: action.responseDate }
+        drawingsList: action.payload,
+        loaded: true
       };
       break;
     }
-
     case DrawingsActionTypes.SelectDrawing: {
       state = {
         ...state,
@@ -72,7 +75,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
     case DrawingsActionTypes.ClearSelectedDrawing: {
       state = {
         ...state,
@@ -97,7 +99,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       }
       break;
     }
-
     case DrawingsActionTypes.EditDrawingNameError: {
       state = {
         ...state,
@@ -105,7 +106,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       }
       break;
     }
-
     case DrawingsActionTypes.EditDrawingScale: {
       state = {
         ...state,
@@ -113,7 +113,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       }
       break;
     }
-
     case DrawingsActionTypes.EditDrawingScaleError: {
       state = {
         ...state,
@@ -129,7 +128,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
     case DrawingsActionTypes.SelectDrawingScale: {
       state = {
         ...state,

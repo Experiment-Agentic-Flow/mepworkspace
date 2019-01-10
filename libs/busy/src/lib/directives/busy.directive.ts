@@ -60,7 +60,6 @@ export class BusyDirective implements OnChanges {
   @Input() mepBusyPosition: 'centre' | 'top' = 'centre';
 
   ngOnChanges(changes: SimpleChanges) {
-    console.log(changes);
 
     if (changes['mepBusy']) {
       const display = changes['mepBusy'].currentValue ? 'block' : 'none';
@@ -69,7 +68,6 @@ export class BusyDirective implements OnChanges {
     }
 
     if (changes['mepBusySize']) {
-      console.log(changes['mepBusySize'].currentValue );
       this.setSpinnerSize(changes['mepBusySize'].currentValue);
     }
 
