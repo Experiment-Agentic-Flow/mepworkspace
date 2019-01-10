@@ -53,10 +53,10 @@ describe('Drawing Conversion Tests', () => {
 
         uploadSingleFile('E4.04 Level4 Power Plan');
 
-        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(() => {
+        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(1)), 10000).then(() => {
             browser.refresh();
 
-            browser.wait(ExpectedConditions.stalenessOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(() => {
+            browser.wait(ExpectedConditions.stalenessOf(drawingsPage.getDrawingConvertingIndicatorElement(1)), 10000).then(() => {
                 expect(true).toBe(true, 'Drawing conversion indicator is not present after page is refreshed');
                 done();
             }, () => {
