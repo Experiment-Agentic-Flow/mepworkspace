@@ -43,7 +43,6 @@ export class SeedsystemsComponent implements OnInit {
   };
   defaultColor: "#ffc0cb";
   selectedSystemMaterialId: string = null;
-  alive: boolean;
   buttonOptionsCreateNewSystem: any = {
     text: 'Save',
     type: 'success',
