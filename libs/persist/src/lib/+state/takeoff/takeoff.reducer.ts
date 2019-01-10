@@ -71,8 +71,6 @@ export function takeoffReducer(
           ...takeoff
         };
 
-
-
         // need to create a new object for either primary or secondary payload if they don't exist on the existing takeoff
         // if they do exist need to update secondary payload (audit trail) with the quantity from action.counts
 
@@ -95,9 +93,17 @@ export function takeoffReducer(
         };
         break;
       } else {
+       const newlist = [...state.list];
+       //devnote: 1.  we have to unshift typescript syntax here (adds the record to the top of the array vs typescript push or the old
+       //reducer that used and now replaced below (list: [...state.list, action.payload]) which also pushes the record to the
+       //to the bottom of the array
+       //2.  this unshift allows our ticksheet grid to have its newly added rows go to the the top of the grid/zeroth row and not get
+       //lost at the bottom which made it confusing for our add new row speed of entry initiative
+       //that copies prepopulates the system with the system from the previous row
+       newlist.unshift(action.payload);
         state = {
           ...state,
-          list: [...state.list, action.payload]
+       list: newlist
         };
         break;
       }
