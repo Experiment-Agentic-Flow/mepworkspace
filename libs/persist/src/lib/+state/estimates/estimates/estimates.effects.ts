@@ -27,6 +27,7 @@ import {
  
 
 
+
 @Injectable()
 export class EstimatesEffects {
   @Effect()
@@ -78,8 +79,9 @@ export class EstimatesEffects {
         [
           new EstimateEdited(),
           new EstimateSelected(res.id),
-          //new LoadEstimates()
-      ]));
+          ]
+        )
+      );
     },
     onError: (action: EditEstimate, error) => {
       console.error('Error', error);

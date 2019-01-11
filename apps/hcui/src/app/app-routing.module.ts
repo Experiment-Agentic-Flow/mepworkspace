@@ -10,6 +10,7 @@ import { drawingRoutes } from '@hcworkspace/drawings';
 import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { materialRoutes } from '@hcworkspace/material';
 import { itemRoutes} from '@hcworkspace/item';
+import { DrawingsResolverService } from './services/drawings-resolver.service';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent }; 
 
@@ -17,11 +18,11 @@ const appRoutes: Routes = [
     { path: '', component: CustomersComponent, canActivate: [AuthguardService] },
     { path: 'login', component: LoginComponent},
     { path: 'login/:code', component: LoginComponent},
-    { path: 'estimates', children: [...estimatesRoutes, estimateNameRoute] , canActivate: [AuthguardService] },
+    { path: 'estimates', children: [...estimatesRoutes] , canActivate: [AuthguardService] },
     { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
     { path: 'takeoff', children: [ ...takeoffRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
-    { path: 'drawings', children: [ ...drawingRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
+    { path: 'drawings', children: [ ...drawingRoutes, estimateNameRoute ], canActivate: [AuthguardService] , resolve: [DrawingsResolverService]},
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
   ];
