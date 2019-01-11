@@ -23,21 +23,19 @@ export class DrawingsResolverService implements Resolve<boolean> {
     const success$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoaded).pipe(switchMapTo(
 
       this.drawingsFacade.loaded$.pipe(
-        filter(value=>value===true),
+        filter(loaded => loaded === true),
+        switchMapTo(
+          this.drawingsFacade.allDrawings$.pipe(
+            tap(drawings => {
+              if (drawings.length > 0) {
+                this.router.navigate(['takeoff']);
+              }
 
-      switchMapTo(
-        this.drawingsFacade.allDrawings$.pipe(
-          tap(drawings => {
-            if (drawings.length > 0) {
-              this.router.navigate(['takeoff']);
-            }
-
-          }), mapTo(true))));
+            }))), mapTo(true))));
 
     const error$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoadError).pipe(mapTo(false)); // empty observable will cancel navigation
-
     return race(success$, error$).pipe(take(1));
-
   }
 
+  
 }
