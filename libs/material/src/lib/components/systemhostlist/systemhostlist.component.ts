@@ -29,6 +29,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   ngOnInit() {  }
   onItemSelected(e) {
+    this.configuredMaterials.forEach(x=>x.update = false);
     this.selected = e.itemData;
     this.selected.update = true;
     this.isUpdating.emit(true);
