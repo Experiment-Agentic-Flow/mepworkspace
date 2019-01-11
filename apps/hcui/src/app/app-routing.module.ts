@@ -10,7 +10,6 @@ import { drawingRoutes } from '@hcworkspace/drawings';
 import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { materialRoutes } from '@hcworkspace/material';
 import { itemRoutes} from '@hcworkspace/item';
-import { EMPTY } from 'rxjs';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent }; 
 
