@@ -27,6 +27,7 @@ export const environment = {
   // authenicationURI: 'http://localhost:5000/authentications',
   // licenseURI: 'http://localhost:5000/licenses',
   // estimateURI: 'http://localhost:49791/estimates',
+  // takeoffURI: http://localhost:49795/audits
   //dev
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
