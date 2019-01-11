@@ -13,7 +13,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { RestSystemService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
 class MockRestServiceStub {
   public Materials: Material[];
   public Joints: Joint[];
@@ -65,12 +64,6 @@ class MockRestServiceStub {
     this.Joints.push(joint);
   }
 }
-
-// @Component({
-//   selector: 'mep-systemselector',
-//   template: '<p>mep system selector</p>'
-// })
-// class MockSystemSeletorComponent {}
 
 describe('SystemhostComponent', () => {
   let component: SystemhostComponent;
