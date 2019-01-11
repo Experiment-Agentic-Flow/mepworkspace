@@ -14,15 +14,14 @@ import { HttpClientModule } from '@angular/common/http';
 import { ToastModule } from '@hcworkspace/toast';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
 import { EditComponent } from './components/edit/edit.component';
-import {StartsWithPipe} from './components/view/customstart.pipes';
+import { StartsWithPipe } from './components/view/customstart.pipes';
 import { StoreModule } from '@ngrx/store';
 import { estimatesReducer, initialStateEst, EstimatesEffects } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
-export const estimatesRoutes: Route[] = [
-  
-     {path: '', component: EstimatesComponent, canActivate: [AuthguardService]},
-     {path: 'edit', component: EditComponent, canActivate: [AuthguardService]}
+export const estimatesRoutes: Route[] = [ 
+  {path: '', component: EstimatesComponent, canActivate: [AuthguardService]},
+  {path: 'edit', component: EditComponent, canActivate: [AuthguardService]}
 ];
 
 @NgModule({

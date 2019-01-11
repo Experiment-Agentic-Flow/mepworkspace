@@ -19,11 +19,11 @@ export class ViewComponent implements OnInit, OnDestroy {
   popupVisible: boolean;
   popupVisibleEdit: boolean;
 
-  estimates$ = this.estimateService.allEstimates$.pipe(
+  estimates$ = this.estimatesFacade.allEstimates$.pipe(
     map(estimates => estimates.sort((a, b) => a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1))
   );
 
-  estimatesLoaded$ = this.estimateService.loaded$;
+  estimatesLoaded$ = this.estimatesFacade.loaded$;
   selectedEstimate: Estimate;
   selectedIndex: number;
   alive = true;
@@ -40,7 +40,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
 
-  constructor(private estimateService: EstimatesFacade, private router: Router, private configureMaterialService: ConfigureMaterialFacade,
+  constructor(private estimatesFacade: EstimatesFacade, private router: Router, private configureMaterialService: ConfigureMaterialFacade,
     private toastService: ToastService) {
   }
 
@@ -59,13 +59,8 @@ export class ViewComponent implements OnInit, OnDestroy {
 
         const estimateIndex = estimates.findIndex(x => x.id === id);
         this.selectedEstimate = estimates[estimateIndex];
-        this.estimateService.selectEstimate(this.selectedEstimate.id);
-        //TODO: consider dispatching this action from an EstimateSelected Effect
+        this.estimatesFacade.selectEstimate(this.selectedEstimate.id);
         this.configureMaterialService.loadAllConfigureMaterialByEstimate(this.selectedEstimate.id, this.context);
-        //TOOO: this is where drawings should be loaded, 
-        //then they can skip the drawings page and go straight
-        //to takeoff/ticksheet
-        this.router.navigate(['drawings']);
       }
     });
   }
@@ -85,7 +80,7 @@ export class ViewComponent implements OnInit, OnDestroy {
             const estimateToDelete = estimates.find(x => x.id === estimate.id);
             if (estimateToDelete) {
               this.deleteEstimateIndex = estimates.findIndex(x => x.id === estimate.id);
-              this.estimateService.deleteEstimate(this.deleteEstimateIndex, estimate.id);
+              this.estimatesFacade.deleteEstimate(this.deleteEstimateIndex, estimate.id);
             }
           }
         });
@@ -94,14 +89,8 @@ export class ViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  editEstimate(estimate) {
-    // dispatch action via facade to set the estimate selectedId
-    this.estimtateEditFormValues.id = estimate.id;
-    this.estimtateEditFormValues.name = estimate.name;
-    this.estimtateEditFormValues.estimatorName = estimate.estimatorName;
-    this.estimtateEditFormValues.systemOfMeasurement = estimate.systemOfMeasurement
-    this.estimtateEditFormValues.estimateid = estimate.estimateid;
-    this.estimtateEditFormValues.dueDate = estimate.dueDate;
+  editEstimate(estimate: Estimate) {
+    this.estimtateEditFormValues = { ...estimate };
     this.popupVisibleEdit = true;
 
     return false;
