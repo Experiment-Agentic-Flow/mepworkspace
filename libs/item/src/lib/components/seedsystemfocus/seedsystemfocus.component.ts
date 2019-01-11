@@ -1,6 +1,6 @@
 
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { Material, Joint, ConfigureItemView, RestSystemService, FittingView, ConfigureMaterialView, MaterialJointView } from '@hcworkspace/persist';
+import { Material, Joint, ConfigureItemView, RestSystemService, ConfigureMaterialView, MaterialJointView } from '@hcworkspace/persist';
 
 import { SystemCategory } from '../../models/systemcategory.model';
 @Component({
