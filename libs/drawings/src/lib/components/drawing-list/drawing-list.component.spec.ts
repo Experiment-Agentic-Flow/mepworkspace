@@ -367,4 +367,38 @@ describe('DrawingListComponent', () => {
       expect(editDrawingSpy).toHaveBeenCalledWith('drawing-1', 'new name', 'drawing name')
     });
   });
+
+  describe('handleMouseup', () => {
+    it('clicking outside the edit box should cancel the edit', () => {
+      const drawing = <DrawingListModel>{};
+      subject.beginEdit(drawing);
+      subject.handleMouseup(null);
+
+      expect(subject.isEditing(drawing)).toBe(false)
+    });
+
+    it('clicking on an item without a data-cancel-edit attr should cancel the edit', () => {
+      const drawing = <DrawingListModel>{};
+      subject.beginEdit(drawing);
+      subject.handleMouseup(null);
+
+      expect(subject.isEditing(drawing)).toBe(false)
+    });
+
+    it('clicking on an item with a data-cancel-edit attribute set to true should cancel the edit', () => {
+      const drawing = <DrawingListModel>{};
+      subject.beginEdit(drawing);
+      subject.handleMouseup(<Attr>{ value: 'true' });
+
+      expect(subject.isEditing(drawing)).toBe(false)
+    });
+
+    it('clicking on an item with a data-cancel-edit attribute set to false should NOT cancel the edit', () => {
+      const drawing = <DrawingListModel>{};
+      subject.beginEdit(drawing);
+      subject.handleMouseup(<Attr>{ value: 'false' });
+
+      expect(subject.isEditing(drawing)).toBe(true)
+    });
+  });
 });
