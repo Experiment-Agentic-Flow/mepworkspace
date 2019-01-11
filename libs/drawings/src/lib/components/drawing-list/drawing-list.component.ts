@@ -77,6 +77,8 @@ export class DrawingListComponent {
   }
 
   cancelEdit(drawing: DrawingListModel) {
+    if(!this.currentlyEditingDrawing) { return; }
+    
     this.currentlyEditingDrawing = null;
     drawing.name = this.originalDrawingName;
   }
@@ -99,6 +101,13 @@ export class DrawingListComponent {
         this.cancelEdit(this.currentlyEditingDrawing);
         return;
     }
+  }
+
+  @HostListener('document:mouseup', ["$event.target.attributes.getNamedItem('data-cancel-edit')"])
+  handleMouseup(cancelEdit: Attr) {
+    if(cancelEdit && cancelEdit.value === 'false') { return; }
+
+    this.cancelEdit(this.currentlyEditingDrawing);
   }
 }
 

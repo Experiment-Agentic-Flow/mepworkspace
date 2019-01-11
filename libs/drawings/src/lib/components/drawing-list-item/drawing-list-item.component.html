@@ -15,7 +15,10 @@
         <div data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
           {{drawing.name}}
         </div>
-        <input data-test="drawing-name-input" *ngIf="isEditing" [(ngModel)]="drawing.name">
+        <input
+          data-test="drawing-name-input"
+          data-cancel-edit="false"
+          *ngIf="isEditing" [(ngModel)]="drawing.name">
       </div>
     </div>
     <div class="row">
@@ -40,13 +43,9 @@
 
     <i class="fas fa-lg fa-check fa-fw trimble-button-green"
       data-test="drawing-accept-edit-button"
+      data-cancel-edit="false"
       *ngIf="isEditing"
       (click)="acceptEdit.emit(drawing)"></i>
-
-    <i class="fas fa-lg fa-times fa-fw trimble-button-red"
-      data-test="drawing-cancel-edit-button"
-      *ngIf="isEditing"
-      (click)="cancelEdit.emit(drawing)"></i>
 
     <i class="fas fa-trash fa-lg fa-fw trimble-button-gray"
       (click)="deleteDrawing.emit(drawing.id)"

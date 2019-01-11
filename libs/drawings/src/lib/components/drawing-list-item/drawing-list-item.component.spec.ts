@@ -86,7 +86,7 @@ describe('DrawingListItemComponent', () => {
       component.drawing = <any> { name: 'drawing-name', index: 1, isConverting: true,  };
       fixture.detectChanges();
   
-      const loadingElement: HTMLElement = fixture.nativeElement.querySelector("[data-test='loading-spinner']");
+      const loadingElement: HTMLElement = fixture.nativeElement.querySelector("[data-test='drawing-converting-indicator']");
       
       expect(loadingElement).not.toBeNull();
     });
@@ -140,13 +140,13 @@ describe('DrawingListItemComponent', () => {
         expect(input.value).toBe('drawing name');
       });  
 
-      it('drawing cancel edit button should be displayed', () => {
+      it('name input should have a data-cancel-edit attr set to false', () => {
         component.isEditing = true;
         fixture.detectChanges();
 
-        const input = fixture.nativeElement.querySelector("[data-test='drawing-cancel-edit-button']");
-        expect(input).not.toBeNull();
-      });  
+        const input = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
+        expect(input.attributes.getNamedItem('data-cancel-edit').value).toBe('false');
+      }); 
 
       it('drawing accept edit button should be displayed', () => {
         component.isEditing = true;
@@ -155,6 +155,14 @@ describe('DrawingListItemComponent', () => {
         const input = fixture.nativeElement.querySelector("[data-test='drawing-accept-edit-button']");
         expect(input).not.toBeNull();
       });  
+
+      it('drawing accept edit button should have a data-cancel-edit attr set to false', () => {
+        component.isEditing = true;
+        fixture.detectChanges();
+
+        const input = fixture.nativeElement.querySelector("[data-test='drawing-accept-edit-button']");
+        expect(input.attributes.getNamedItem('data-cancel-edit').value).toBe('false');
+      }); 
 
       it('drawing begin edit button should NOT be displayed', () => {
         component.isEditing = true;
@@ -171,20 +179,6 @@ describe('DrawingListItemComponent', () => {
         const input = fixture.nativeElement.querySelector("[data-test='drawing-name']");
         expect(input).toBeNull();
       });  
-
-      it('clicking the cancel edit button should emit a cancelEdit event', (done) => {
-        const drawingModel: DrawingListModel = <any>{ };
-        component.drawing = drawingModel;
-        component.isEditing = true;
-        fixture.detectChanges();
-  
-        component.cancelEdit.subscribe(event => {
-          expect(event).toBe(drawingModel);
-          done();
-        });
-  
-        fixture.nativeElement.querySelector("[data-test='drawing-cancel-edit-button']").dispatchEvent(new Event('click'));
-      });
   
       it('clicking the accept edit button should emit a acceptEdit event', (done) => {
         const drawingModel: DrawingListModel = <any>{ };
@@ -198,7 +192,7 @@ describe('DrawingListItemComponent', () => {
         });
   
         fixture.nativeElement.querySelector("[data-test='drawing-accept-edit-button']").dispatchEvent(new Event('click'));
-      });    
+      });   
     }); 
   });
 });
