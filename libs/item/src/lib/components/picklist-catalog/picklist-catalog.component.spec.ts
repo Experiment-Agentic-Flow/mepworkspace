@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { DevExtremeModule } from 'devextreme-angular';
 import { PicklistCatalogComponent } from './picklist-catalog.component';
 import { FittingView } from '@hcworkspace/persist';
 
@@ -19,7 +19,8 @@ describe('PicklistCatalogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ PicklistCatalogComponent ]
+      imports: [DevExtremeModule],
+      declarations: [ PicklistCatalogComponent]
     })
     .compileComponents();
   }));
