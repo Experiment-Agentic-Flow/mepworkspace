@@ -30,7 +30,7 @@ export class SeedsystemfocusComponent implements OnInit {
 
   onFormSubmitFocused(e) {
     const configureItem = this.selectedConfigureItem;
-    configureItem.systemMaterialId = this.selectedConfigureMaterial.id;
+    configureItem.configureMaterialId = this.selectedConfigureMaterial.id;
 
     const sysCat: SystemCategory = { configurematerialview: null, configureitemview: null };
     sysCat.configurematerialview = this.selectedConfigureMaterial;
