@@ -180,7 +180,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     event.data.id = this.toolsService.newGuid();
     this.addRowInit = true;
     event.data.quantity = 0;
-    //to save keystrokes/speed of ticksheet, we're settting values in the next row to 
+    //to save keystrokes/speed of ticksheet, we're settting values in the next row to
     //previous row
     if (this.activeAuditTrail.length>0) {
 
@@ -214,8 +214,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
       this.saveData();
       this.takeoffTicksheetEvent.emit({
-        command: command,
-        message: HELP_MESSAGE.addTakeoffText
+        command: command
       });
     }
   }
