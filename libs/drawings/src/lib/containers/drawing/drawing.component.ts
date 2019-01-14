@@ -1,6 +1,6 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map } from 'rxjs/operators';
+import { map, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Observable, combineLatest } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -13,9 +13,10 @@ import { AuthState, ClearToken } from '@hcworkspace/persist';
   templateUrl: './drawing.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush // Without on push we are getting continuous subscriptions kicking off.
 })
-export class DrawingComponent implements OnInit {
+export class DrawingComponent implements OnInit, OnDestroy {
+  alive = true;
   
-  get headers$(): Observable<{ Authorization: string }> { 
+  get headers$(): Observable<{ Authorization: string }> {
     return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
 
@@ -28,9 +29,9 @@ export class DrawingComponent implements OnInit {
     return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings.length > 0));
   }
 
-  get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload`}
+  get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload` }
 
-  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
+  constructor(private config: DrawingsConfig, private store: Store<{ auth: AuthState }>, private drawingsFacade: DrawingsFacade) {
 
   }
 
@@ -39,18 +40,26 @@ export class DrawingComponent implements OnInit {
   }
 
   fileUploadError(event: FileUploadErrorEvent) {
-    if(event.httpStatus === 401) {
+    if (event.httpStatus === 401) {
       this.store.dispatch(new ClearToken());
     }
   }
 
   ngOnInit() {
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
-          map(combined => {
-            return combined.reduce((flatten, arr) => [...flatten, ...arr])
-          })
-        );
-        
-    this.drawingsFacade.loadAll();
+      map(combined => {
+        return combined.reduce((flatten, arr) => [...flatten, ...arr])
+      })
+    );
+
+    this.drawingsFacade.loaded$.pipe(takeWhile(() => this.alive)).subscribe((isLoaded) => {
+     if (!isLoaded) {
+        this.drawingsFacade.loadAll();
+     }
+   });
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

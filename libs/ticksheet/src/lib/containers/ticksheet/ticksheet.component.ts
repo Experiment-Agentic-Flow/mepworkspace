@@ -26,7 +26,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
     this.activeEstimate = this.estimatesFacade.selectedEstimates$
-    this.drawingSub = this.drawingsFacade.selectedDrawings$.subscribe(
+    this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
        selectedDrawing => {
          if(selectedDrawing){
           this.activeDrawing = selectedDrawing;

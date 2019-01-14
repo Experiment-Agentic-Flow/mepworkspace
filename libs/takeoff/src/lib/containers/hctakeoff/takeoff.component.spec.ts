@@ -58,9 +58,9 @@ describe('TakeoffComponent', () => {
     loaded$: of([]),
     allTakeoff$: of([]),
     loadAll(id: any) {},
-    deleteAllTakeoffByIds(id: any, ids: any) {},
+    deleteTakeoff(id: any, ids: any) {},
     saveTakeoff(id: any, model: TakeoffDataModel) {},
-    drawingSelected() {},
+    unloadTakeoff() {},
 
   }
 
@@ -68,7 +68,7 @@ describe('TakeoffComponent', () => {
     loaded$: of([]),
     loadAll() {},
     allDrawingScales$: of([]),
-    selectedDrawings$: of([]),
+    selectedDrawing$: of([]),
     selectedScale$: of({}),
     suggestedScale$: of({}),
     loadAllScales() {},
@@ -221,7 +221,7 @@ describe('TakeoffComponent', () => {
       category: TOOL_CATEGORY.annotations
     };
     component.onToolSelected(mockCommand);
-    expect(component.activeToolId).toBe('mockEventId');
+    expect(component.activeCommandId).toBe('mockEventId');
     expect(component.activeCommand.command).toBe(COMMAND.drawAnnotation);
   });
 
@@ -257,7 +257,7 @@ describe('TakeoffComponent', () => {
   });
 
   it('should react to a data change delete event', () => {
-    spyOn(takeoffFacadeStub, 'deleteAllTakeoffByIds').and.callThrough();
+    spyOn(takeoffFacadeStub, 'deleteTakeoff').and.callThrough();
     component.onDataChanged({
       action: 'delete',
       data: {
@@ -268,7 +268,7 @@ describe('TakeoffComponent', () => {
         ]
       }
     });
-    expect(takeoffFacadeStub.deleteAllTakeoffByIds).toHaveBeenCalled();
+    expect(takeoffFacadeStub.deleteTakeoff).toHaveBeenCalled();
   });
 
 
@@ -288,13 +288,13 @@ describe('TakeoffComponent', () => {
       expect(component.displayContext).toBeFalsy();
     });
 
-    it('should set activeToolId when toolChangedCallBack event is received', () => {
+    it('should set activeCommandId when toolChangedCallBack event is received', () => {
       const event = {
         name: CANVAS_CALLBACK.toolChangedCallBack,
         data: { activeToolId: 'activeToolId' }
       };
       component.onNotifyUser(event);
-      expect(component.activeToolId).toBe('activeToolId');
+      expect(component.activeCommandId).toBe('activeToolId');
     });
 
     it('should display selectedObjectBar and set selected object when objectsSelectedCallBack event is received', () => {

@@ -16,7 +16,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   alive = true;
   activeCommand: CanvasCommand = null;
   activeCommandId: string = null;
-  pendingCommands: Observable<CanvasCommand[]> = null;
+  pendingCommands: CanvasCommand[] = null;
   activeToolId: string = null;
   activeModeId: string = null;
   activeUserSettings = null;
@@ -84,13 +84,14 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   drawingSub: any;
   takeoffSub: any;
   takeoffSubTest: any;
+  pendingCommandsSub: any;
 
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade) {}
+    private estimatesFacade: EstimatesFacade) { }
 
   ngOnInit() {
     // All data is MOCKS for now, these will integrate with the state service in the library and call the correct services to get the data they need
@@ -99,7 +100,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     );
 
 
-    this.drawingSub = this.drawingsFacade.selectedDrawings$.subscribe(
+    this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
        selectedDrawing => {
          if(selectedDrawing){
            if(this.calculatedScale){
@@ -118,28 +119,35 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.displayNotificationMessage('Select a drawing from the list to the left.');
         }
       }
-     );
+    );
 
-     this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
-     .subscribe(([isLoaded, allTakeoffData]) => {
-       if (isLoaded) {
-         this.activeAnnotations = null;
-         this.activeAuditTrail = null;
-         this.activeAnnotations = this.combineTakeoff(allTakeoffData);
-         this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
+    this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
+      .subscribe(([isLoaded, allTakeoffData]) => {
+        if (isLoaded) {
+          this.activeAnnotations = null;
+          this.activeAuditTrail = null;
+          this.activeAnnotations = this.combineTakeoff(allTakeoffData);
+          this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
 
-       }
-     });
+        }
+      });
 
-     this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(()=> this.alive ))
-     .subscribe((allTakeoff) =>{
-       if(allTakeoff && allTakeoff.length >0){
-        this.activeAuditTrail = null;
-        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
-       }
-     });
+    this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive))
+      .subscribe((allTakeoff) => {
+        if (allTakeoff && allTakeoff.length > 0) {
+          this.activeAuditTrail = null;
+          this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+        }
+      });
 
-    this.pendingCommands = this.takeoffFacade.canvasCommands$;
+    this.pendingCommandsSub = this.takeoffFacade.canvasCommands$.subscribe(
+      commands =>{
+        if(!this.activeCommandId && commands && commands.length>0){
+          this.processActiveCommand(commands[0]);
+        }
+
+      }
+    );
 
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
@@ -149,20 +157,20 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   combineTakeoff(allTakeoffData: TakeoffViewModel[]) {
-    const takeoffData = {objects: []};
+    const takeoffData = { objects: [] };
     takeoffData.objects = [];
     for (const obj of allTakeoffData) {
-      if(obj.primaryPayload && obj.primaryPayload.length > 0)
+      if (obj.primaryPayload && obj.primaryPayload.length > 0)
         takeoffData.objects = takeoffData.objects.concat(obj.primaryPayload);
     }
     return takeoffData;
   }
 
-  combineAuditTrail(allTakeoffData: TakeoffViewModel[]){
+  combineAuditTrail(allTakeoffData: TakeoffViewModel[]) {
     let combinedAuditTrail: AuditTrailRecord[] = [];
     combinedAuditTrail = [];
-    for(const obj of allTakeoffData){
-      if(obj.secondaryPayload && obj.secondaryPayload.id){
+    for (const obj of allTakeoffData) {
+      if (obj.secondaryPayload && obj.secondaryPayload.id) {
         combinedAuditTrail.push(obj.secondaryPayload);
       }
     }
@@ -211,7 +219,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           }
           this.clearNotificationMessage();
 
-          if(this.activeCommandId){
+          if (this.activeCommandId) {
             this.takeoffFacade.clearCanvasCommand(this.activeCommandId);
             this.activeCommandId = null;
           }
@@ -220,8 +228,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         case 'delete':
           notify('Object deleted event.', 'info', 1000);
           this.clearNotificationMessage();
-          const deleteIds = event.data.objects.map(a => a.id);
-          this.takeoffFacade.deleteAllTakeoffByIds(this.activeDrawing.id, deleteIds);
+          // deleteId is the id of the first item taken off
+          const deleteId = event.data.objects[0].groupId;
+          this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
           break;
         default:
           console.log('Invalid data action');
@@ -229,10 +238,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  createTakeoffSaveObject(drawingId, objects) : TakeoffViewModel {
+  createTakeoffSaveObject(drawingId, objects): TakeoffViewModel {
     const objectGroupId = objects[0].groupId;
     const rawShapes = this.extractRawShape(objects);
-    const objectToSave : TakeoffViewModel = {
+    const objectToSave: TakeoffViewModel = {
       groupId: drawingId,
       itemId: objectGroupId,
       auditType: 'composite',
@@ -244,33 +253,33 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   onTicksheetDataEvent(event: any) {
 
-      const objectToSave: TakeoffViewModel = {
-        groupId: this.activeDrawing.id,
-        itemId: event.id,
-        auditType: 'composite',
-        primaryPayload: null,
-        secondaryPayload: event
-      };
+    const objectToSave: TakeoffViewModel = {
+      groupId: this.activeDrawing.id,
+      itemId: event.id,
+      auditType: 'composite',
+      primaryPayload: null,
+      secondaryPayload: event
+    };
 
 
     this.takeoffFacade.saveTakeoff(objectToSave, null);
   }
 
-  setPrimaryPayload(itemId){
+  setPrimaryPayload(itemId) {
     const annotations = this.activeAnnotations.objects.find(x => x.groupId === itemId);
     const newRecord = Object.assign({}, annotations);
-      return newRecord ? newRecord : null;
+    return newRecord ? newRecord : null;
   }
 
-  extractRawShape(objects){
+  extractRawShape(objects) {
     const rawShapes: CanvasObject[] = [];
     for (const obj of objects) {
-        rawShapes.push(obj.rawShape);
-      }
+      rawShapes.push(obj.rawShape);
+    }
     return rawShapes;
   }
 
-  onInputRequired(event: any) {}
+  onInputRequired(event: any) { }
 
   onNotifyUser(event: any) {
     switch (event.name) {
@@ -325,7 +334,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onContextMenuEvent(event: any) {
-    this.activeCommand = event;
+    this.setActiveCommand(event, "");
+    //this.activeCommand = event;
   }
 
   onScaleChangedEvent(event: any) {
@@ -334,7 +344,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       COMMAND.setDrawingScale,
       event
     );
-    this.activeCommand = command;
+    this.setActiveCommand(command, null);
+    //this.activeCommand = command;
     this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scale);
     this.editActiveScale = false;
   }
@@ -342,20 +353,23 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onCalibrateScaleEvent(event: any) {
     this.displayNotificationMessage('Click to draw two points of a known distance.');
     const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event);
-    this.activeCommand = command;
+   // this.activeCommand = command;
+   this.setActiveCommand(command, null);
   }
 
   onCancelCalibrateScaleEvent() {
     this.clearNotificationMessage();
     this.calculatedScale = null;
     const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
-    this.activeCommand = command;
+   // this.activeCommand = command;
+   this.setActiveCommand(command, null);
     this.editActiveScale = false;
   }
 
   onCalibrateKnownLengthChangedEvent(event: any) {
     const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event);
-    this.activeCommand = command;
+    this.setActiveCommand(command, null);
+   // this.activeCommand = command;
   }
 
   // replace this with a proper event dispatcher,
@@ -365,7 +379,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       notify('Search started: ' + event.name, 'info', 1000);
     }
     if (event.command !== null) {
-      this.activeCommand = event;
+      this.setActiveCommand(event, "selected object event");
+     // this.activeCommand = event;
     }
   }
 
@@ -377,12 +392,18 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.selectDrawingById(id);
   }
 
-  private setActiveCommand(command, message) {
-    this.activeCommand = command;
-    if (message) {
-      this.displayNotificationMessage(message);
+  private setActiveCommand(command: CanvasCommand, message) {
+    command.instructions = message;
+   // this.activeCommand = command;
+    this.takeoffFacade.addCanvasCommand(command);
+  }
+
+  private processActiveCommand(command){
+   if (command.instructions) {
+      this.displayNotificationMessage(command.instructions);
     }
     this.activeCommandId = command.id;
+    this.activeCommand = command
   }
 
   private displayNotificationMessage(message) {
