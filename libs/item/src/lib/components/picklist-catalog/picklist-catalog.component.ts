@@ -1,4 +1,4 @@
-import { FittingView, Part, Fitting, FittingCatalog, BinPart } from '@hcworkspace/persist';
+import { FittingView, BinPart } from '@hcworkspace/persist';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
