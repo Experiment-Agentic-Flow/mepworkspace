@@ -41,10 +41,10 @@ export class TakeoffFacade {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
   }
 
-  deleteAllTakeoffByIds(drawingId: string, deleteIds: any) {
+  deleteTakeoff(drawingId: string, deleteId: any) {
     const data : TakeoffDeleteAll = {
       drawingId : drawingId,
-      takeoffIds: deleteIds
+      takeoffIds: deleteId
     };
     this.store.dispatch(new DeleteAllTakeoff(data));
   }

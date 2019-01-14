@@ -33,6 +33,7 @@ export class TakeoffService {
     );
   }
 
+  //devnote: this endpoint not being used at moment
   deleteTakeoffById(drawingId, takeoffId): Observable<any> {
     return this.httpClient.delete(this.env.takeoffURI + drawingId +'/' + takeoffId).pipe(
       catchError(this.handleError('deleteTakeoffById', []))
@@ -40,7 +41,7 @@ export class TakeoffService {
   }
 
   deleteAllTakeoffByIds(drawingId, takeoffIds): Observable<any> {
-    return this.httpClient.delete(this.env.takeoffURI + '/deleteAll/' + drawingId,  takeoffIds).pipe(
+    return this.httpClient.delete(this.env.takeoffURI +'/audit/'+ drawingId + '/' + takeoffIds).pipe(
       catchError(this.handleError('deleteTakeoffById', []))
     );
   }

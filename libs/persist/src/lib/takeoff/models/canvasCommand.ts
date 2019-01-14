@@ -23,6 +23,7 @@ export interface CanvasCommand {
   onCssIcon?: string;
   onEnableTools?: boolean;
   state?: boolean;
+  instructions?: string;
 }
 
 export interface CanvasCallback {
