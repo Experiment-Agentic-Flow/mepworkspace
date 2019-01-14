@@ -112,6 +112,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.activeDrawing = selectedDrawing;
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
+          this.activeCommandId = null;
           this.clearNotificationMessage();
         }
         else {
@@ -220,8 +221,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearNotificationMessage();
 
           if (this.activeCommandId) {
-            this.takeoffFacade.clearCanvasCommand(this.activeCommandId);
+            let test = this.activeCommandId;
             this.activeCommandId = null;
+            this.takeoffFacade.clearCanvasCommand(test);
           }
 
           break;
@@ -385,7 +387,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTicksheetEvent(event: any) {
-    this.setActiveCommand(event.command, event.message);
+    this.setActiveCommand(event.command, null);
   }
 
   onHoverPanelEvent(id) {
@@ -393,8 +395,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   private setActiveCommand(command: CanvasCommand, message) {
-    command.instructions = message;
-   // this.activeCommand = command;
+    if(message)
+      command.instructions = message;
     this.takeoffFacade.addCanvasCommand(command);
   }
 
