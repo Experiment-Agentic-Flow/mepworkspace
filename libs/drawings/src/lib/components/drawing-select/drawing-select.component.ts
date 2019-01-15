@@ -16,13 +16,13 @@ export class DrawingSelectComponent implements OnInit {
 
   constructor(private drawingsFacade: DrawingsFacade) {
     this.drawings$ = drawingsFacade.allDrawings$;
+
     this.selectedId$ = drawingsFacade.selectedId$;
    }
 
   ngOnInit() {
-    this.drawingsFacade.loadAll();
-    if(!this.selectId)
-      this.selectId = "drawingSelectBox";
+    if(!this.selectId)//hit when not in edit mode
+      this.selectId = "drawingSelectBox"; //if in edit mode, this will be hit
   }
 
   onDrawingChanged(event) {

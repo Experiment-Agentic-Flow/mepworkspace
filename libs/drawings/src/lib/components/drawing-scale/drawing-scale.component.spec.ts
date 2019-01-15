@@ -16,6 +16,7 @@ describe('DrawingScaleComponent', () => {
     loaded$: of([]),
     allDrawingScales$: of([]),
     selectedScale$: of({}),
+    suggestedScale$: of({}),
     loadAllScales() {}
   }
 

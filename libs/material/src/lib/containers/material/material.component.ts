@@ -43,7 +43,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
     this.loadMaterials();
     //TODO: this needs to be data driven by material selected
     this.loadJoints();
-    this.loadSystemMaterialsForTenant();
+    this.loadConfigureMaterialsForTenant();
     this.loadConfiguredMaterialsForEstimate();
     this.decsionNextTakeoffBtn();
     this.loadConfigureItemsTenant();
@@ -67,18 +67,21 @@ export class MaterialComponent implements OnInit, OnDestroy {
       });
   }
 
-  //load reference data
-  loadSystemMaterialsForTenant() {
+  //devnote: load reference data, note that the available list of systems
+  //when adding systems for an estimate are derived ultimately from the nud (new user database)/seed context 
+  //copy of systems to the tenant context when end user logs in and has license
+  loadConfigureMaterialsForTenant() {
     this.configureMaterialFacade.loadAllConfigureMaterialByContext(EnvironmentEnum.tenant);
 
     this.configureMaterialFacade.loadedConfigureMaterialsByContext$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureMaterialContext$))
-      .subscribe(([loadedContext, allConfigureMaterialContext]) => {
+      .subscribe(([loadedContext, allConfigureMaterialContextTenant]) => {
         if (loadedContext) {
-          this.restSystemService.initSystemMaterials(allConfigureMaterialContext);
+          this.restSystemService.initSystemMaterials(allConfigureMaterialContextTenant);
         }
       });
   }
 
+  //generic reference lookup data
   loadMaterials() {
     this.restSystemService.getMaterials().subscribe(data => {
       this.genericMaterials = data;
@@ -86,6 +89,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
     });
   }
 
+  //generic reference lookup data
   loadJoints() {
     this.restSystemService.getJoints().subscribe(data => {
       this.genericJoints = data;
@@ -137,6 +141,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   addSystem() {
+    this.configuredMaterialsForEstimate.forEach(x=>x.update = false);
     this.newSystemAddVisible = true;
     this.btnAddSystem.disabled = true;
     this.btnGoBack.disabled = true;
@@ -176,6 +181,9 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   onUpdating(e: boolean) {
+    if(this.newSystemAddVisible){
+      this.configuredMaterialsForEstimate.forEach(x=>x.update = false);
+    }
     this.btnGoBack.disabled = e;
   }
 

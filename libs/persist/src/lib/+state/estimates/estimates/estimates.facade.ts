@@ -24,7 +24,6 @@ export class EstimatesFacade {
     this.store.dispatch(new CreateEstimate(estimate));
   }
 
-  
   editEstimate(estimate: Estimate, id: string){
     this.store.dispatch(new EditEstimate(estimate, id));
   }

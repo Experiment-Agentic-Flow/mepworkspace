@@ -178,8 +178,6 @@ describe('SeedsystemsComponent', () => {
   // });
 
   it('should handle onSelectItem', () => {
-   
-    component.selectedSystemMaterialId = null;
     component.focusedSystemMaterial = null;
     const mj = new Array<MaterialJointView>();
     const mji: MaterialJointView = {
@@ -214,7 +212,6 @@ describe('SeedsystemsComponent', () => {
     component.onSelectItem(item.id);
     fixture.detectChanges();
 
-    expect(component.selectedSystemMaterialId).toEqual(item.id);
     expect(component.focusedSystemMaterial).toEqual(item);
   });
 
