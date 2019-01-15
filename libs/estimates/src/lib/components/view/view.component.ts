@@ -16,6 +16,7 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   showButtonsId = null;
   query = '';
+
   popupVisible: boolean;
   popupVisibleEdit: boolean;
 

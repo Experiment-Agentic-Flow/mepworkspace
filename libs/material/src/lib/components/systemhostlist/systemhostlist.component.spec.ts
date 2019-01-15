@@ -149,6 +149,10 @@ describe('SystemhostlistComponent', () => {
           update: false,
           context: null}});
           fixture.detectChanges();
+
+          component.configuredMaterials.forEach(x=>x.update = false)
+          expect(component.configuredMaterials[0].update).toEqual(false);
+
        expect(component.selected.systemName).toEqual("test");
        expect(component.selected.update).toEqual(true);
 
