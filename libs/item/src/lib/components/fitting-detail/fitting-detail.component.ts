@@ -15,10 +15,10 @@ export class FittingDetailComponent implements OnInit, OnDestroy {
  
 
   details: FittingDetail;
-  alive: boolean;
+  alive = true;
 
   constructor() {
-    this.alive = true;
+    
    }
 
   ngOnInit() {

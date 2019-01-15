@@ -31,6 +31,13 @@ export const initialState: DrawingsState = {
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
 
+    case DrawingsActionTypes.LoadDrawings: {
+      state = {
+        ...state,
+        loaded: false
+      }
+      break;
+    }
     case DrawingsActionTypes.ConvertDrawing: {
       const updated = [...state.convertingList, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
       state = {
@@ -50,6 +57,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
+      };
+      break;
+    }
+    case DrawingsActionTypes.LoadDrawings: { 
+      state = {
+        ...state,
+        loaded: false
       };
       break;
     }

@@ -16,6 +16,7 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   showButtonsId = null;
   query = '';
+
   popupVisible: boolean;
   popupVisibleEdit: boolean;
 
@@ -94,14 +95,8 @@ export class ViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  editEstimate(estimate) {
-    // dispatch action via facade to set the estimate selectedId
-    this.estimtateEditFormValues.id = estimate.id;
-    this.estimtateEditFormValues.name = estimate.name;
-    this.estimtateEditFormValues.estimatorName = estimate.estimatorName;
-    this.estimtateEditFormValues.systemOfMeasurement = estimate.systemOfMeasurement
-    this.estimtateEditFormValues.estimateid = estimate.estimateid;
-    this.estimtateEditFormValues.dueDate = estimate.dueDate;
+  editEstimate(estimate: Estimate) {
+    this.estimtateEditFormValues = { ...estimate };
     this.popupVisibleEdit = true;
 
     return false;

@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { DevExtremeModule } from 'devextreme-angular';
 
 import { FittingComponent } from './fitting.component';
 
@@ -8,6 +9,7 @@ describe('FittingComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [DevExtremeModule],
       declarations: [ FittingComponent ]
     })
     .compileComponents();
