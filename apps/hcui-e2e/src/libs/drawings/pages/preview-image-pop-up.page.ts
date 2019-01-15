@@ -1,5 +1,5 @@
-import { browser, by, element, protractor } from 'protractor';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browser, by } from 'protractor';
+import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { DrawingsPage } from './drawings.page';
 
 const drawingsPage = new DrawingsPage();

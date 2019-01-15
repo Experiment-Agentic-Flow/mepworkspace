@@ -1,5 +1,6 @@
-import{ browser, by } from 'protractor';
+import{ browser, by, protractor } from 'protractor';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+
 
 export class CreateEstimatePage {
     estimateName = browser.element(by.xpath('//input[@name="name"]')); 
@@ -13,8 +14,14 @@ export class CreateEstimatePage {
     }
 
     saveEstimate(): any {
-        this.saveEstimateButton.click();
-        browserWaitUntilUrlIs(browser.baseUrl+'/drawings', 5000);
+        const until = protractor.ExpectedConditions;
+        
+        this.saveEstimateButton.click();        
+
+        const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
+        const urlIsBlankDrawings = until.urlIs(browser.baseUrl + '/drawings#_');
+
+        browser.wait(until.or(urlIsDrawings, urlIsBlankDrawings), 2000);
     }
 }
 

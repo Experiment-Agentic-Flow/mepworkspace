@@ -15,7 +15,7 @@ exports.config = {
   specs: [
       './src/**/*.e2e-spec.ts'
       //'./src/**/drawing-conversion-tests.e2e-spec.ts',
-      //'./src/**/drawing-conversion-tests.e2e-spec.ts'
+      //'./src/**/drawing-conversion-tests.e2e-spec.ts',
       //'./src/**/upload-multiple-files-tests.e2e-spec.ts',
       //'./src/**/next-select-systems.e2e-spec.ts',
       //'./src/**/preview-image-tests.e2e-spec.ts',

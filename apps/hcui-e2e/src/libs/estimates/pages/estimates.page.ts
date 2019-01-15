@@ -1,13 +1,11 @@
 import { browser, by, protractor } from 'protractor';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
-import { browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
-import { DrawingsPage } from '../../drawings/pages/drawings.page';
-import { HoneycombIndexPage } from '../../authenticate/pages/honeycomb-index.page';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
 
 export class EstimatesPage {
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
     createEstimateButton = browser.element(by.id('estimate-create-button'));
-    //searchBox = browser.element(by.xpath('//input[@class="dx-texteditor-input"][@role="textbox"]'));
     searchBox = browser.element(by.id('estimate-filter-box')).element(by.className('dx-texteditor-input'));
     deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete-button"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
@@ -22,8 +20,15 @@ export class EstimatesPage {
 
     clickOnEstimate(estimateName): any {
         const indexPage = new HoneycombIndexPage();
+        const until = protractor.ExpectedConditions;
+
         browser.element(by.cssContainingText("h5", '' + estimateName)).click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 1000);
+
+        const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
+        const urlIsBlankDrawings = until.urlIs(browser.baseUrl + '/drawings#_');
+        const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
+        browser.wait(until.or(urlIsDrawings, urlIsBlankDrawings, urlIsTakeoff), 2000);
+        
         indexPage.getSelectedEstimateName().then((selectedEstimateName)=>{
             browser.wait(()=>{
                 if(selectedEstimateName === estimateName) return true;
@@ -31,7 +36,6 @@ export class EstimatesPage {
             },2000)
         })
     }
-
 
     getNumberOfEstimates(estimateName): any {
         return browser.element.all(by.cssContainingText("h5", '' + estimateName)).count();
