@@ -21,7 +21,7 @@ export class ParentnavComponent implements OnInit {
       .subscribe(() => {
         this.currentRouteChanged.emit(this.router.url);
         this.hideEstimates = (this.router.url === '/estimates' || this.router.url === '/estimates/view') ? true : false;
-        this.hideMenu = this.router.url === '/takeoff' ? true : false;
+        this.hideMenu = this.router.url === '/takeoff' || this.router.url === '/estimates' ? true : false;
       });
   }
 

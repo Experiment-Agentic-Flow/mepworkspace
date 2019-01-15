@@ -15,7 +15,7 @@
         <div class="card-body p-0" (mouseenter)="showButtons(estimate.id)" (mouseleave)="hideButtons()">
           <img (click)="selectEstimate(estimate.id)" class="img-fluid mx-auto d-block w-100 clickable" src="assets/images/jobImage.png">
 
-          <div class="d-flex p-2">
+          <div class="d-flex p-2 estimate-item-footer">
             <div class="estimate-name flex-fill" data-test="estimate-name">{{estimate.name}}</div>
             <div class="dropdown clickable dropdown-menu-button" data-test="estimate-menu">
               <i class="fas fa-fw fa-ellipsis-v" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></i>
