@@ -1,5 +1,5 @@
 import { browser, by } from 'protractor';
-import { HoneycombIndexPage } from './honeycomb-index.page'
+import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page'
 
 export class LoginPage {
     username = browser.driver.findElement(by.id('user'));

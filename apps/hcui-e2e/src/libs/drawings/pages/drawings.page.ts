@@ -171,7 +171,6 @@ export class DrawingsPage {
         return this.getNumberOfDrawingsInTheList().then((noOfDrawings) => {
             let noOfDrawingsDisplayed = 0;
             for (let i = 0; i <= noOfDrawings - 1; i++) {
-
                 if (this.isDrawingRowDisplayed(i)) {
                     noOfDrawingsDisplayed = noOfDrawingsDisplayed + 1;
                 }

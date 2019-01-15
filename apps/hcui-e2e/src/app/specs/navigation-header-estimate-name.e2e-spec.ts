@@ -1,5 +1,5 @@
 import { createNewEstimate, deleteEstimates } from "../../libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { HoneycombIndexPage } from "../../libs/authenticate/pages/honeycomb-index.page";
+import { HoneycombIndexPage } from "../pages/honeycomb-index.page";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../libs/authenticate/utils/login-helper.util";
 const dateFormat = require('dateformat');
 

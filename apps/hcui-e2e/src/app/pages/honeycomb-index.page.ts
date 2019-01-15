@@ -1,5 +1,5 @@
 import { browser, by } from 'protractor';
-import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs } from '../../libs/common/utils/browser-wait-helper.util';
 
 export class HoneycombIndexPage {
     drawingsLink = browser.element(by.css('a[href="/drawings"]'));
