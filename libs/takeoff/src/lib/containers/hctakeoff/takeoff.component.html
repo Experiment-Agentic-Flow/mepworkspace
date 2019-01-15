@@ -28,9 +28,9 @@
       </div>
 
       <!-- Incoming external / One time use commands -->
-      <div *ngIf="(pendingCommands | async)?.length > 0 && !activeCommandId" class="card shadow fixed-top-middle">
+      <div *ngIf="pendingCommands?.length > 0" class="card shadow fixed-top-middle">
         <div class="card-body p-2" >
-          <mep-toolbar [tools]="pendingCommands | async" (toolSelectedEvent)="onToolSelected($event)"> </mep-toolbar>
+          <mep-toolbar [tools]="pendingCommands" (toolSelectedEvent)="onToolSelected($event)"> </mep-toolbar>
         </div>
       </div>
 

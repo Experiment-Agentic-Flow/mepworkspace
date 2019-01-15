@@ -11,6 +11,9 @@ export class ToolbarComponent implements OnInit, OnChanges {
   @Input() filter: TOOL_CATEGORY = null;
   @Input() orientation: string;
   @Input() activeToolId: string;
+  @Input() readOnly: boolean;
+
+
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
   activeTool: CanvasCommand = null;
   localActiveToolId = null;

@@ -18,6 +18,7 @@ export class TakeoffFacade {
   allTakeoff$ = this.store.select(takeoffQuery.getAllTakeoff);
   selectedTakeoff$ = this.store.select(takeoffQuery.getSelectedTakeoff);
   canvasCommands$ = this.store.select(takeoffQuery.getTakeoffCanvasCommands);
+  activeCommand$ = this.store.select(takeoffQuery.getActiveCanvasCommand);
 
   constructor(private store: Store<{ takeoff: TakeoffState }>) {}
 
