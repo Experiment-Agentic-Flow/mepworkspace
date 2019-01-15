@@ -15,7 +15,7 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false})
   navigateToEstimates$ = this.actions$.ofType(LicenseActionTypes.LicenseSelected).pipe(
-    tap(x => console.log('license selected orchstration')),
+    tap(x => console.log('license selected orchestration')),
     filter(Boolean),
     tap((action:LicenseSelected) => this.router.navigate(['estimates']))
   );

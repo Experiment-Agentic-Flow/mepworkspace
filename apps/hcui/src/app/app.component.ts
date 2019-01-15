@@ -32,11 +32,11 @@ export class AppComponent implements OnInit {
     });
 
     this.menuData = [
-      { text: 'Drawings', link: '/drawings' },
-      { text: 'Systems', link: '/material' },
-      { text: 'Takeoff', link: '/takeoff' },
-      { text: 'Ticksheet', link: '/ticksheet' },
-      { text: 'Closeout', link: '/closeout' },
+      { text: 'Drawings', link: '/drawings', dataTest : 'drawings' },
+      { text: 'Systems', link: '/material', dataTest : 'systems'},
+      { text: 'Takeoff', link: '/takeoff' , dataTest : 'takeoff'},
+      { text: 'Ticksheet', link: '/ticksheet' ,dataTest : 'ticksheet'},
+      { text: 'Closeout', link: '/closeout' , dataTest : 'closeout'},
       // { text: "Account", link: "/account"  } 
     ];
   }

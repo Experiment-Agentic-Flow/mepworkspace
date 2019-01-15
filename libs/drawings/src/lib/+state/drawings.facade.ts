@@ -30,6 +30,7 @@ export class DrawingsFacade {
   allDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
     switchMap(estimateId => this.store.select(drawingsQuery.getAllDrawings).pipe(
       map(drawings => {
+        console.log('getting drawings');
         // Local state may contain drawings for a previously selected estimate and won't be replaced until
         // drawings for the current estimate are retruned from the server.
         // Filtering to the current estimate so we never see drawings for that previously selected estimate.
