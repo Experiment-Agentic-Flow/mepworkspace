@@ -1,3 +1,4 @@
+import { element } from 'protractor';
 import {
   Component,
   OnInit,
@@ -13,8 +14,6 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
 import { FlatConfigMaterialView, ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, ConfigureMaterialFacade, TakeoffPartView, CustomItem, CanvasCommand } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
-
-
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -55,7 +54,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   searchVisible: boolean;
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
-
+  @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
+  @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
+  @ViewChild('sizesSelectBox') sizesSelectBox;
+  
   constructor(
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
@@ -151,6 +153,20 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     event.stopPropagation();
   }
 
+ // onEditorPreparing(e){
+ //    {
+ //      if (e.parentType === 'dataRow' && e.dataField === 'materialId') {
+  //         e.editorOptions.onKeyDown = function(ev) {
+  //             if (ev.jQueryEvent.keyCode === 9) {
+  //               ev.jQueryEvent.stopPropagation();
+  //                 const nextElement = this.tickSheetDataGrid.getCellElement(NextRowIndex, 'itemId');
+  //                 this.tickSheetDataGrid.focus(nextElement);
+  //             }
+  //         }
+//       }
+ //  } 
+//}
+
   onEditingStart(e) {
     this.editIndex = e.component.getRowIndexByKey(e.key);
     this.configureFacade.selectConfigureMaterial(e.data.materialJointId);
@@ -182,8 +198,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     event.data.quantity = 0;
     //to save keystrokes/speed of ticksheet, we're settting values in the next row to 
     //previous row
-    if (this.activeAuditTrail.length>0) {
-
+    if (this.activeAuditTrail.length > 0) {
       event.data.systemColor = this.activeAuditTrail[0].systemColor;
       event.data.materialIcon = this.activeAuditTrail[0].materialIcon;
       event.data.systemId = this.activeAuditTrail[0].systemId;
@@ -191,11 +206,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       event.data.styleId = this.activeAuditTrail[0].styleId;
       event.data.materialJointId = this.activeAuditTrail[0].materialJointId;
       event.data.materialId = this.activeAuditTrail[0].materialId;
-      this.configureFacade.selectConfigureMaterial(event.data.materialJointId);
+      this.configureFacade.selectConfigureMaterial(event.data.materialJointId); 
     }
     else {
       // items and sizes need to be cleared
-      this.configureFacade.resetSelectedMaterial();
+      this.configureFacade.resetSelectedMaterial();     
     }
   }
 
@@ -231,7 +246,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   deleteRow(row, data) {
-      if(data.data.takeoffId){
+    if (data.data.takeoffId) {
       const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, data.data.takeoffId);
       this.takeoffTicksheetEvent.emit({ command: command, message: null });
 
@@ -365,7 +380,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   takeoffItemChanged(event, ekp, setValueMethod) {
     if (event.fittingEntryId) {
       const itemType = this.getItemTypeById(event.fittingEntryId);
-      this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
+      this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType); 
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
       setValueMethod(event.fittingEntryId);
       this.configureFacade.selectTakeoffItem(event.fittingEntryId);
@@ -389,12 +404,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
- getItemTypeById(itemId) {
-    const item : TakeoffPartView = this.getItemById(itemId);
+  getItemTypeById(itemId) {
+    const item: TakeoffPartView = this.getItemById(itemId);
     return item.type;
   }
 
- getItemById(id: string) : TakeoffPartView {
+  getItemById(id: string): TakeoffPartView {
     const target = this.items.find(x => x.fittingEntryId === id);
     return target;
   }
