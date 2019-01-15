@@ -4,7 +4,7 @@ import { verifyUploadTime, uploadFilesOneByOne } from '../utils/upload-helper.ut
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
+import { navigateToEstimatesPage, navigateToDrawingsPage } from '../../../app/utils/navigation-helper.util';
 import { browser } from 'protractor';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 const dateFormat = require('dateformat');
@@ -53,6 +53,7 @@ describe('Upload multi page file tests', () => {
     it('ensure that uploaded files are saved in estimate', ()=> {
         navigateToEstimatesPage(); 
         estimatesPage.clickOnEstimate(estimateName);
+        navigateToDrawingsPage();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
         expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
     })
