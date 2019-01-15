@@ -1,7 +1,7 @@
 import { browser, by } from 'protractor';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
 import { EstimatesPage } from '../pages/estimates.page';
-import { navigateToEstimatesPage } from '../utils/navigation-helper.util';
+import { navigateToEstimatesPage } from '../../../app/utils/navigation-helper.util';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 export function createNewEstimate(estimateName) {

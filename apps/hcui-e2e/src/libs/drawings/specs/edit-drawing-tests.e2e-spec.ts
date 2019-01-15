@@ -1,6 +1,6 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
+import { navigateToEstimatesPage, navigateToDrawingsPage } from '../../../app/utils/navigation-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
@@ -85,6 +85,7 @@ describe('Edit drawing tests', () => {
         navigateToEstimatesPage();
         
         estimatesPage.clickOnEstimate(estimateName);
+        navigateToDrawingsPage();
         expect(drawingsPage.getDrawingName(0)).toEqual("Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.");
     })
 

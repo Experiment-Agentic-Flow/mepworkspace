@@ -1,7 +1,5 @@
-import { browser, by, element, protractor } from 'protractor';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
-
-const path = require('path');
+import { browser, by } from 'protractor';
+import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 export class DeleteDrawingPopUpPage {
     deleteDrawingPopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));

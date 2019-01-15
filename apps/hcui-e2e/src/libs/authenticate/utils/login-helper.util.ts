@@ -1,5 +1,5 @@
 import { browser } from 'protractor';
-import { HoneycombIndexPage } from '../pages/honeycomb-index.page';
+import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
 import { LoginPage } from '../pages/login.page';
 
 export function loginIfUserIsNotAlreadyLoggedIn() : any {
