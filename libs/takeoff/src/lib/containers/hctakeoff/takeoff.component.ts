@@ -32,7 +32,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   notificationMessage = null;
   svgObjects = null;
   calculatedScale = null;
-
+  autoRunCommands = true;  //execute next pending command automatically. set to false for click driven method.
 
   styles = null;
   systems = null;
@@ -85,6 +85,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   takeoffSub: any;
   takeoffSubTest: any;
   pendingCommandsSub: any;
+  activeCommandSub: any;
 
   constructor(
     private settingsService: SettingsService,
@@ -143,12 +144,18 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
     this.pendingCommandsSub = this.takeoffFacade.canvasCommands$.subscribe(
       commands =>{
-        if(!this.activeCommandId && commands && commands.length>0){
-          this.processActiveCommand(commands[0]);
+          this.pendingCommands = commands;
+      }
+    );
+
+    this.activeCommandSub = this.takeoffFacade.activeCommand$.subscribe(
+      command =>{
+        if(command && !this.activeCommandId){
+          this.processActiveCommand(command);
         }
 
       }
-    );
+    )
 
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
@@ -183,7 +190,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
-    this.setActiveCommand(command, 'run started');
+    this.setActiveCommand(command, null);
   }
 
   svgObjectsEvent(command: CanvasCommand) {
@@ -221,9 +228,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearNotificationMessage();
 
           if (this.activeCommandId) {
-            let test = this.activeCommandId;
+            const commandToClear = this.activeCommandId;
             this.activeCommandId = null;
-            this.takeoffFacade.clearCanvasCommand(test);
+            this.takeoffFacade.clearCanvasCommand(commandToClear);
           }
 
           break;
@@ -419,7 +426,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   private handleToolChanged(event) {
-    this.activeCommandId = event.data.activeToolId;
+   // this.activeCommandId = event.data.activeToolId;
   }
 
   private handleContinueRun(event) {
