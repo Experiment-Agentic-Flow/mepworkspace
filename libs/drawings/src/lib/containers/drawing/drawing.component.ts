@@ -48,8 +48,6 @@ export class DrawingComponent implements OnInit {
 
   ngOnInit() {
 
-    this.drawingsFacade.loadAll();
-
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
           map(combined => {
             return combined.reduce((flatten, arr) => [...flatten, ...arr])
