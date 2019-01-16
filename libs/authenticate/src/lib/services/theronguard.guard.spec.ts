@@ -1,8 +1,8 @@
-import { TestBed, async, inject } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 
 import { TheronGuard } from './theronguard.guard';
-import { AuthFacade } from '../+ngstate/auth.facade';
 import { of } from 'rxjs';
+import { AuthFacade } from '@hcworkspace/persist';
 
 describe('TheronGuard', () => {
 

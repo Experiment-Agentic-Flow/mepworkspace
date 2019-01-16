@@ -1,6 +1,6 @@
 
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { Material, Joint, ConfigureItemView, RestSystemService, FittingView, ConfigureMaterialView, MaterialJointView } from '@hcworkspace/persist';
+import { Material, Joint, ConfigureItemView, RestSystemService, ConfigureMaterialView, MaterialJointView } from '@hcworkspace/persist';
 
 import { SystemCategory } from '../../models/systemcategory.model';
 @Component({
@@ -30,7 +30,7 @@ export class SeedsystemfocusComponent implements OnInit {
 
   onFormSubmitFocused(e) {
     const configureItem = this.selectedConfigureItem;
-    configureItem.systemMaterialId = this.selectedConfigureMaterial.id;
+    configureItem.configureMaterialId = this.selectedConfigureMaterial.id;
 
     const sysCat: SystemCategory = { configurematerialview: null, configureitemview: null };
     sysCat.configurematerialview = this.selectedConfigureMaterial;

@@ -60,6 +60,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.LoadDrawings: { 
+      state = {
+        ...state,
+        loaded: false
+      };
+      break;
+    }
     case DrawingsActionTypes.DrawingsLoaded: {
       state = {
         ...state,

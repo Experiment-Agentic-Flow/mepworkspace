@@ -12,7 +12,6 @@ import { NavigationEnd, Router } from '@angular/router';
 export class AppComponent implements OnInit {
   hideMenu = false;
   showVerticalMenu = false;
-  contentMargin = {'margin-top':'100px'};
   menuData= null;
 
   constructor(private router: Router,
@@ -42,10 +41,6 @@ export class AppComponent implements OnInit {
   }
 
   onCurrentRouteChanged(route){
-    this.hideMenu = route === '/takeoff' ? true : false;
-    if(this.hideMenu)
-      this.contentMargin = {'margin-top':'50px'};
-    else
-      this.contentMargin = {'margin-top':'100px'};
+    this.hideMenu = route === '/takeoff' || route === '/estimates' ? true : false;
   }
 }

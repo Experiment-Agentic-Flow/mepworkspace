@@ -16,7 +16,7 @@ import { confirm } from 'devextreme/ui/dialog';
 })
 export class ItemComponent implements OnInit, OnDestroy {
 
-  alive: boolean;
+  alive = true;
   catalog$ = this.itemService.getNextGenCatalog();
   selectedSystemBins: ConfigureItemView;
   selectedTabIndex: number;
@@ -52,7 +52,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   selectedConfigureItem: ConfigureItemView = {
     id: null,
     estimateid: null,
-    systemMaterialId: null,
+    configureMaterialId: null,
     fittingView: null,//our tabs with items in them
     context: null,
     createdDate: null,
@@ -61,7 +61,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   dummyConfigureItem: ConfigureItemView = {
     id: null,
     estimateid: null,
-    systemMaterialId: null,
+    configureMaterialId: null,
     fittingView: null,//our tabs with items in them
     context: null,
     createdDate: null,
@@ -83,7 +83,6 @@ export class ItemComponent implements OnInit, OnDestroy {
     private configureMaterialFacade: ConfigureMaterialFacade) {
     this.onFittingSelected = this.onFittingSelected.bind(this);
     this.initCatalog = this.initCatalog.bind(this);
-    this.alive = true;
     this.partsBin = new Array<PartsBin>();
     const bin: PartsBin = {
       id: 'a',
@@ -131,9 +130,9 @@ export class ItemComponent implements OnInit, OnDestroy {
         if (loadedContext) {
           this.configureItems = allConfigureItemContext;
           //console.log("a this.configureItems " + this.configureItems.length);
-          this.selectedConfigureItem = allConfigureItemContext.find(rec => rec.systemMaterialId === this.selectedConfigureMaterial.id);
+          this.selectedConfigureItem = allConfigureItemContext.find(rec => rec.configureMaterialId === this.selectedConfigureMaterial.id);
           //console.log("b this.selectedConfigureItem " + this.selectedConfigureItem.id);
-          this.selectedConfigureItem.fittingView = allConfigureItemContext.find(rec => rec.systemMaterialId === this.selectedConfigureMaterial.id).fittingView;
+          this.selectedConfigureItem.fittingView = allConfigureItemContext.find(rec => rec.configureMaterialId === this.selectedConfigureMaterial.id).fittingView;
           //console.log("c this.selectedConfigureItem.fittingView.length " + this.selectedConfigureItem.fittingView.length);
           this.currentFittingView = this.selectedConfigureItem.fittingView;
           //console.log("d this.currentFittingView  " + this.currentFittingView.length);
@@ -335,7 +334,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   onSystemSelected(systemId: string, isCancel: boolean) {
-    const target = this.configureItems.find(x => x.systemMaterialId === systemId);
+    const target = this.configureItems.find(x => x.configureMaterialId === systemId);
     if (target !== undefined) {
 
       //devnote: have to go to the rest service per streamed data has changed the values..i.e.: allConfigureMaterialContext.systemname has the changed name already
@@ -350,7 +349,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
       this.restConfigureService.getConfigureItemsByContext(this.context).pipe(takeWhile(() => this.alive)).subscribe(data => {
         if (data) {
-          const configureItem = data.find(x => x.systemMaterialId === systemId);
+          const configureItem = data.find(x => x.configureMaterialId === systemId);
           this.selectedConfigureItem = configureItem;
           this.selectedConfigureItem.fittingView = configureItem.fittingView;
           this.currentFittingView = configureItem.fittingView;
@@ -363,7 +362,7 @@ export class ItemComponent implements OnInit, OnDestroy {
       const dummyConfigureItem: ConfigureItemView = {
         id: null,
         estimateid: null,
-        systemMaterialId: systemId,
+        configureMaterialId: systemId,
         fittingView: new Array<FittingView>(),//our tabs with items in them
         context: null,
         createdDate: null,
@@ -391,7 +390,7 @@ export class ItemComponent implements OnInit, OnDestroy {
       const dummyConfigureItem: ConfigureItemView = {
         id: null,
         estimateid: null,
-        systemMaterialId: null,
+        configureMaterialId: null,
         fittingView: fitting,//our tabs with items in them,
         context: null,
         createdDate: null,

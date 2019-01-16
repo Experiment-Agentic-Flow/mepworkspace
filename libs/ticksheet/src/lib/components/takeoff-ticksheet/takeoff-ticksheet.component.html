@@ -66,7 +66,7 @@
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
               <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId"
                 [grouped]="true" displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
-                (onValueChanged)="systemChanged($event, sys, sys.setValue)">
+                (onValueChanged)="systemChanged($event, sys, sys.setValue)"><!--sys.setValue sets the materialId column value!!-->
 
                 <!-- edit mode primary field -->
                 <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
@@ -94,8 +94,6 @@
             </div>
 
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
-
-
               <ng-select [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
                 [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
                 [addTag]="addTag" (search)="onSearch($event)" placeholer="Begin typing item name">
@@ -106,9 +104,7 @@
                       {{item.itemName}}
                 </ng-template>
               </ng-select>
-
             </div>
-
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
             editCellTemplate="barEditTemplate">
