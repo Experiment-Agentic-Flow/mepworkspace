@@ -20,7 +20,6 @@ export class DrawingComponent implements OnInit, OnDestroy {
     this.loadDrawingsBusy$ = drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
   }
 
-
   loadDrawingsBusy$: Observable<boolean>;
 
   get headers$(): Observable<{ Authorization: string }> { 
@@ -53,9 +52,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
     this.drawingsFacade.loadAll();
 
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
-      map(combined => {
-        return combined.reduce((flatten, arr) => [...flatten, ...arr])
-      })
+      map(([all, converting]) => [...all, ...converting])
     );
 
     this.drawingsFacade.loaded$.pipe(takeWhile(() => this.alive)).subscribe((isLoaded) => {
