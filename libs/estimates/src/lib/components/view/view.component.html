@@ -17,8 +17,8 @@
 
           <div class="d-flex p-2 estimate-item-footer">
             <div class="estimate-name flex-fill" data-test="estimate-name">{{estimate.name}}</div>
-            <div class="dropdown clickable dropdown-menu-button" data-test="estimate-menu">
-              <i class="fas fa-fw fa-ellipsis-v" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></i>
+            <div class="dropdown">
+              <i class="fas fa-fw fa-ellipsis-v clickable" data-test="estimate-menu" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></i>
 
               <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                 <a class="dropdown-item clickable" (click)="copyEstimate(estimate)" data-test="estimate-copy"><i class="fa fa-fw fa-copy"></i> Duplicate</a>
