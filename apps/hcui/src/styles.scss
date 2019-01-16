@@ -88,6 +88,10 @@ input{
   background-color: $gray_half;
 }
 
+.grid-yellow-background {
+  background-color: $grid_light_yellow_bg;
+}
+
 .fab-dark-grey {
   background-color: $trimble_gray;
   color:$white;
@@ -132,6 +136,11 @@ input{
 /* external and single use toolbar  */
 .fixed-top-middle {
   position: fixed; top: 50px; left:625px; z-index: 10001;
+}
+
+/* external and single use toolbar  */
+.fixed-top-right {
+  position: fixed; top: 50px; right:10px; z-index: 10001;
 }
 
 /* toolbar, labor/material and next button */

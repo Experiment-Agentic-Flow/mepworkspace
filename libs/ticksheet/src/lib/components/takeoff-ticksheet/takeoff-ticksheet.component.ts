@@ -25,6 +25,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   @Input() enableOST = false;
   @Input() activeDrawing: any;
   @Input() activeAuditTrail: any;
+  @Input() activeCommand: CanvasCommand;
+
   @Output() takeoffTicksheetEvent = new EventEmitter();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
   // todo type these anys after basic logic working
@@ -53,6 +55,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   createItemName: string;
   createItemVisible: boolean;
   searchVisible: boolean;
+
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
 
@@ -199,6 +202,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  onRowPrepared(e) {
+    if (this.activeCommand && e.rowType === 'data' && e.data.id === this.activeCommand.commandArgs.groupId) {
+        e.rowElement.style.backgroundColor = '#fffae3';
+    }
+}
+
+
   addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
@@ -213,9 +224,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       data.data.takeoffId = command.commandArgs.takeoffId;
 
       this.saveData();
+
+      if(!this.activeCommand){
+        this.activeCommand = command;
+        this.tickSheetDataGrid.instance.repaint();
+      }
       this.takeoffTicksheetEvent.emit({
         command: command
       });
+
+
+
     }
   }
 

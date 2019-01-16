@@ -13,6 +13,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
   activeDrawing = null;
   activeEstimate = null;
+  activeCommand = null;
   alive = true;
   drawingSub: any;
   takeoffSub: any;
@@ -25,7 +26,9 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
 
-    this.activeEstimate = this.estimatesFacade.selectedEstimates$
+    this.activeEstimate = this.estimatesFacade.selectedEstimates$;
+    this.activeCommand = this.takeoffFacade.activeCommand$;
+
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
        selectedDrawing => {
          if(selectedDrawing){
