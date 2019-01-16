@@ -23,8 +23,9 @@
   [searchEnabled]="true"
   searchExpr="name">
 
-  <div *dxTemplate="let item of 'item'">
+  <div *dxTemplate="let item of 'item'; let i = index">
     <mep-drawings-list-item
+        [index]="i"
         [drawing]="item"
         [isEditing]="isEditing(item)"
         (previewDrawing) = "previewDrawing($event)"
