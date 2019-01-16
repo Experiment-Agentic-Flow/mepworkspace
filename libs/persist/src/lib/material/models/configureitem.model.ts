@@ -4,7 +4,7 @@ import { FittingDetail } from "../../item/models/fittingDetail-model";
 export interface ConfigureItemView {
     id: string;
     estimateid: string;
-    systemMaterialId: string;
+    configureMaterialId: string;
     fittingView: FittingView[]; //our tabs with items in them
     context: string;
     createdDate: Date | string | null;

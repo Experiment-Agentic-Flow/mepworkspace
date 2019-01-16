@@ -44,7 +44,7 @@ export class DrawingsEffects {
         .map(data => new DrawingsLoaded(data));
     },
     onError: (action: LoadDrawings, error) => {
-      console.error('Error in effect', error);
+      this.toastService.error('Error loading drawings');
       return new DrawingsLoadError(error);
     }
   });

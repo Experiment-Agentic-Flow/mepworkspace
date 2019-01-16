@@ -80,12 +80,25 @@ describe('DrawingsEffects', () => {
 
     it('should handle errors by returning a drawings load error action', () => {
       spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.returnValue(throwError('error loading drawings'));
-
+      spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+      
       actions = hot('-a-|', { a: new LoadDrawings() });
 
       expect(subject.loadDrawings$).toBeObservable(
         hot('-a-|', { a: new DrawingsLoadError('error loading drawings') })
       );
+    });
+
+    it('should notify the user if there is an error loading drawings', () => {
+      
+      spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.returnValue(throwError('error loading drawings'));
+      const toastSpy=spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+      
+      actions = hot('-a-|', { a: new LoadDrawings() });
+
+      expect(subject.loadDrawings$).toBeObservable();
+
+      expect(toastSpy).toHaveBeenCalled();
     });
   });
 

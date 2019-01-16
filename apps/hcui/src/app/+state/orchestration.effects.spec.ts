@@ -40,10 +40,9 @@ describe('Orchestration effects', () => {
     const estimateSelected: EstimateSelected = new EstimateSelected('id');
     actions$ = hot('a', { a: estimateSelected });
     
-    subject.navigateToDrawings$.subscribe();
+    expect(subject.navigateToDrawings$).toBeObservable(actions$);
   
-    getTestScheduler().flush();
-
+    
     expect(routerSpy).toHaveBeenCalledWith(['drawings'], { fragment: '_' });
   }); 
 });

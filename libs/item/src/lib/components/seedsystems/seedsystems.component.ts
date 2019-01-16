@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angu
 import { Material, Joint, ConfigureItemView, ConfigureMaterialView, TextProperties } from '@hcworkspace/persist';
 import { SystemCategory } from '../../models/systemcategory.model';
 import { DxFormComponent } from 'devextreme-angular';
- 
+
 @Component({
   selector: 'mep-seedsystems',
   templateUrl: './seedsystems.component.html',
@@ -22,7 +22,7 @@ export class SeedsystemsComponent implements OnInit {
   newSystemMaterial: ConfigureMaterialView = {
     id: null,
     estimateid: null,
-    context:null,
+    context: null,
     update: null,
     systemName: null,
     systemColor: "#ffc0cb",
@@ -42,8 +42,7 @@ export class SeedsystemsComponent implements OnInit {
     elementAttr: { id: "btnAddNewSystem" }
   };
   defaultColor: "#ffc0cb";
-  selectedSystemMaterialId: string = null;
-  alive: boolean;
+
   buttonOptionsCreateNewSystem: any = {
     text: 'Save',
     type: 'success',
@@ -56,19 +55,18 @@ export class SeedsystemsComponent implements OnInit {
   }
 
   ngOnInit() {
-   this.newSystemMaterial.systemName = null;
+    this.newSystemMaterial.systemName = null;
   }
 
 
-  onCreateSystem() {   
+  onCreateSystem() {
     this.popupVisible = true;
   }
 
   onShown() {
-      this.tbSystemName.instance.focus(); 
-}
- 
- 
+    this.tbSystemName.instance.focus();
+  }
+
   onFormSubmit() {
     const sysCat: SystemCategory = { configurematerialview: null, configureitemview: null };
     sysCat.configurematerialview = this.newSystemMaterial;
@@ -84,18 +82,18 @@ export class SeedsystemsComponent implements OnInit {
   }
 
   onSelectItem(id: string) {
-      this.systemSelected.emit(id);
-    }
-
-    removeConfigureMaterial(configureMaterialId: string) {
-      this.deleteSystem.emit(configureMaterialId);
-    }
-
-    validateCallBackSystemNotTaken(e) {
-      const result = this.onBeforeSavingSystem(e.value, this.newSystemMaterial.id);
-      e.isValid = result;
-      return e.isValid;
-    }
-
-
+    this.systemSelected.emit(id);
   }
+
+  removeConfigureMaterial(configureMaterialId: string) {
+    this.deleteSystem.emit(configureMaterialId);
+  }
+
+  validateCallBackSystemNotTaken(e) {
+    const result = this.onBeforeSavingSystem(e.value, this.newSystemMaterial.id);
+    e.isValid = result;
+    return e.isValid;
+  }
+
+
+}

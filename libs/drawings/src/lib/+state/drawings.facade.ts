@@ -13,7 +13,7 @@ export class DrawingsFacade {
 
   loaded$ = this.store.select(drawingsQuery.getLoaded)
 
-  selectedDrawings$ = this.store.select(drawingsQuery.getSelectedDrawings)
+  selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawings)
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId)
 
@@ -32,7 +32,7 @@ export class DrawingsFacade {
       map(drawings => {
         console.log('getting drawings');
         // Local state may contain drawings for a previously selected estimate and won't be replaced until
-        // drawings for the current estimate are retruned from the server.
+        // drawings for the current estimate are returned from the server.
         // Filtering to the current estimate so we never see drawings for that previously selected estimate.
         // TODO look into better ways to clear state after cascading actions that may affect a different stores state
         return drawings.filter(d => d.jobId === estimateId);

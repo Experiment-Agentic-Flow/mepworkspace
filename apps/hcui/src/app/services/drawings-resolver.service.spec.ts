@@ -6,6 +6,8 @@ import { of, Observable, EMPTY } from 'rxjs';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError } from '@hcworkspace/drawings';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { truncate } from 'fs';
+import { tap } from 'rxjs/operators';
 
 describe('DrawingsResolverService', () => {
 
@@ -14,7 +16,7 @@ describe('DrawingsResolverService', () => {
   
   beforeEach(() => {
 
-    const drawingsFacade: DrawingsFacade = <any>{ loadAll() { }, get allDrawings$() { return of({}) }, get loaded$() { return of(false) } };
+    const drawingsFacade: DrawingsFacade = <any>{ loadAll() { }, get allDrawings$() { console.log('real all drawings'); return of({}) }, get loaded$() { console.log('real loaded'); return of(false) } };
     const router: Router = <any>{ navigate() { } };
 
     TestBed.configureTestingModule({
@@ -62,73 +64,50 @@ describe('DrawingsResolverService', () => {
   });
 
   it('should redirect to take-off if there are any drawings when the incoming request came from the estimates view component', () => {
-    
-    const drawingsFacade = TestBed.get(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll').and.callFake(() => { });
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(cold('a', { a: ['drawing'] }));
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate').and.callFake(() => { });
+
+    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
+    actions$ = hot('a', { a: drawingsLoaded });
+
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+
+    spyOn(drawingsFacade, 'loadAll').and.callFake(() => { });
+
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('b', { b: true}));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('c', { c: ['drawing'] }));
+
     const route: ActivatedRouteSnapshot = <any>{
       fragment: '_'
     };
 
-    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
-    actions$ = hot('a', { a: drawingsLoaded });
-    const expected$ = cold('(b|)', { b: true });
+    const expected$ = hot('(d|)', { d: true });
     
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+    
     expect(routerSpy).toHaveBeenCalledWith(['takeoff']);
 
   });
-
-  fit('should only select drawings from state once the loaded value from state is set to true', () => {
-
-    const drawingsFacade = TestBed.get(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll').and.callFake(() => { });
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(false));
-    const drawingsFacadeSpy = spyOnProperty(drawingsFacade, 'allDrawings$').and.callThrough();/*Fake(() => {
-      debugger;
-      console.log('all drawings');
-      return of(['drawing']);
-      //return (cold('a', { a: ['drawing'] }))
-    });*/
-
-    const router = TestBed.get(Router);
-    spyOn(router, 'navigate').and.callFake(() => { });
-    const route: ActivatedRouteSnapshot = <any>{
-      fragment: '_'
-    };
-
-    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
-    actions$ = hot('a', { a: drawingsLoaded });
-    const expected$ = cold('-'); // observable does not emit and does not complete
-    //subject.resolve(route, <any>{}).subscribe(value=>console.log('next: '+ JSON.stringify(value)));
-    //getTestScheduler().flush();
-    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
-
-    
-    expect(drawingsFacadeSpy).not.toHaveBeenCalled();
-    
-  });
-
+  
   it('should NOT redirect to take-off if there are no drawings when the incoming request came from the estimates view component', () => {
-    
-    const drawingsFacade = TestBed.get(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll').and.callFake(() => { });
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(cold('a',{a:[]}));
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(of(true));
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate').and.callFake(() => { });
+
+    const drawingsLoaded = new DrawingsLoaded([]);
+    actions$ = hot('a', { a: drawingsLoaded });
+
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+    spyOn(drawingsFacade, 'loadAll').and.callFake(() => { });
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('b',  { b: true }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('c', { c:[] } ));
+    
     const route: ActivatedRouteSnapshot = <any>{
       fragment: '_'
     };
 
-    const drawingsLoaded = new DrawingsLoaded([]);
-    actions$ = hot('a', { a: drawingsLoaded });
-    const expected$ = cold('(b|)', {  b: true });
+    const expected$ = hot('(d|)', {  d: true });
     
      expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
      expect(routerSpy).not.toHaveBeenCalled();
@@ -136,22 +115,53 @@ describe('DrawingsResolverService', () => {
 
   it('should NOT redirect if there is an error loading drawings when the incoming request came from the estimates view component', () => {
 
-    const drawingsFacade = TestBed.get(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll').and.callFake(() => { });
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(cold('a',{a:[]}));
+    const drawingsError = new DrawingsLoadError(Error('error'));
+    actions$ = hot('a', { a: drawingsError });
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate').and.callFake(() => { });
+
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+    spyOn(drawingsFacade, 'loadAll').and.callFake(() => { });
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('b', { b:[] }));
+
     const route: ActivatedRouteSnapshot = <any>{
       fragment: '_'
     };
 
-    const drawingsError = new DrawingsLoadError(Error('error'));
-    actions$ = hot('a', { a: drawingsError });
-    const expected$ = cold('#', null , drawingsError);
+    const expected$ = hot('#', null , drawingsError);
     
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
     expect(routerSpy).not.toHaveBeenCalled();
+  });
+
+  it('should wait until drawings are available before resolving', () => {
+
+    const router = TestBed.get(Router);
+    spyOn(router, 'navigate').and.callFake(() => { });
+
+    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
+    actions$ = hot('a', { a: drawingsLoaded }) // frame 0 of the stream
+
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+    spyOn(drawingsFacade, 'loadAll').and.callFake(() => { });
+        
+    // frame 0 is where a is emitted - then at frame 10 we have a delay then emit loaded=false at frame 20  - delay at 30 and 40
+    // emit loaded= true at 50
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('--b--c', { b: false, c: true }));
+    
+    const drawingsFacadeSpy = spyOnProperty(drawingsFacade, 'allDrawings$').and.callFake(() => {
+      return hot('------d', { d: ['drawing'] }) // delay at frame 50 then frome 60 emit drawings
+    });
+
+    const route: ActivatedRouteSnapshot = <any>{
+      fragment: '_'
+    };
+
+    const expected$ = hot('------(e|)', { e: true });  // only output should be true at frame 60 based on the composition of the stream (emits at the same time as drawings)
+    
+    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+
   });
 
 });
