@@ -228,9 +228,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearNotificationMessage();
 
           if (this.activeCommandId) {
-            const commandToClear = this.activeCommandId;
-            this.activeCommandId = null;
-            this.takeoffFacade.clearCanvasCommand(commandToClear);
+            this.clearActiveCommand(this.activeCommandId);
           }
 
           break;
@@ -326,6 +324,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         notify(event.data.message, 'error', 2000);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
+        if(this.activeCommandId){
+          this.clearActiveCommand(this.activeCommandId);
+        }
         this.clearNotificationMessage();
         notify('Run cancelled', 'info', 2000)
         break;
@@ -413,6 +414,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
     this.activeCommandId = command.id;
     this.activeCommand = command
+  }
+
+  private clearActiveCommand(commandId){
+    this.activeCommandId = null;
+    this.activeCommand = null;
+    this.takeoffFacade.clearCanvasCommand(commandId);
   }
 
   private displayNotificationMessage(message) {

@@ -27,10 +27,10 @@
         </div>
       </div>
 
-      <!-- Incoming external / One time use commands -->
-      <div *ngIf="pendingCommands?.length > 0" class="card shadow fixed-top-middle">
+      <!-- Pending command queue -->
+      <div *ngIf="pendingCommands?.length > 1" class="card shadow fixed-top-right">
         <div class="card-body p-2" >
-          <mep-toolbar [tools]="pendingCommands" (toolSelectedEvent)="onToolSelected($event)"> </mep-toolbar>
+          <mep-toolbar [tools]="pendingCommands" [readOnly]="true" (toolSelectedEvent)="onToolSelected($event)"> </mep-toolbar>
         </div>
       </div>
 
@@ -102,6 +102,8 @@
           *ngIf="activeDrawing?.scale"
           [activeDrawing]="activeDrawing"
           [activeAuditTrail]="activeAuditTrail"
+          [activeCommand]="activeCommand"
+
           [enableOST]="true"
           (takeoffTicksheetEvent)="onTicksheetEvent($event)"
           (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)">

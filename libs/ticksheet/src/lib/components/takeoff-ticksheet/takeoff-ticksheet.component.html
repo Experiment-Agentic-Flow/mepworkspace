@@ -35,7 +35,7 @@
     <div class="row align-items-start">
       <div class="col">
         <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true"
-          [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
+          [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)" (onRowPrepared)="onRowPrepared($event)"
           (onRowUpdating)="onRowUpdating($event)" (onRowClick)="rowClicked($event)" (onInitNewRow)="onInitNewRow($event)"
           (onEditingStart)="onEditingStart($event)">
           <dxo-search-panel [visible]="showSearch" [width]="150" placeholder="Search...">
@@ -120,14 +120,14 @@
           </dxi-column>
           <dxi-column dataField="quantity" caption="Qty/Len" cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate">
 
-            <div *dxTemplate="let data of 'quantityTemplate'">
+            <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
+            <div *dxTemplate="let data of 'quantityTemplate'" >
               <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-circle"></i>
               <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-minus"></i>
               &nbsp;<label>{{data.data.quantity}}</label>
-
-
             </div>
 
+            <!-- edit mode button and quantity input -->
             <div *dxTemplate="let data of 'quantityEditTemplate'">
 
               <div class="input-group">

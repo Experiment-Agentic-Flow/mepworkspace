@@ -23,6 +23,8 @@ export interface TakeoffState {
 
 export const initialTakeoffState: TakeoffState = {
   list: [],
+  canvasCommands: [],
+  activeCommand: null,
   loaded: false,
 };
 
