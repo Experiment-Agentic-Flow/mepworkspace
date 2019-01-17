@@ -34784,7 +34784,7 @@ var MEPCanvas = (function (self) {
                     };
                     self.calibratingScale = false;
                     self.canvas.requestRenderAll();
-
+                    self.callback({ name: "calibrationCompleteCallBack", type: "notify", data: { } });
                 }
             });
          

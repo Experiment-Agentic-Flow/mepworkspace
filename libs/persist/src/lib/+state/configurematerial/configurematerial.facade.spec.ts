@@ -11,13 +11,14 @@ import { ConfigureEffects } from './configurematerial.effects';
 import { ConfigureMaterialFacade } from './configurematerial.facade';
 
 import { configureMaterialQuery } from './configurematerial.selectors';
-import { LoadConfigureMaterial, ConfigureMaterialLoaded } from './configurematerial.actions';
+
 import {
   ConfigureMaterialState,
   ConfigureMaterialView,
   configureMaterialInitialState,
   configureReducer
 } from './configurematerial.reducer';
+import { ConfigureMaterialLoadedByEstimate } from './configurematerial.actions';
 
 interface TestSchema {
   configure: ConfigureMaterialState;
@@ -105,7 +106,7 @@ describe('ConfigureMaterialFacade', () => {
         expect(isLoaded).toBe(false);
 
         store.dispatch(
-          new ConfigureMaterialLoaded([createConfigure('AAA'), createConfigure('BBB')])
+          new ConfigureMaterialLoadedByEstimate([createConfigure('AAA'), createConfigure('BBB')])
         );
 
         list = await readFirst(facade.allConfigureMaterialByEstimate$);
