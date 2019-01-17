@@ -41,6 +41,6 @@ export class AppComponent implements OnInit {
   }
 
   onCurrentRouteChanged(route){
-    this.hideMenu = route === '/takeoff' || route === '/estimates' ? true : false;
+    this.hideMenu = route === '/takeoff'  ? true : false;
   }
 }
