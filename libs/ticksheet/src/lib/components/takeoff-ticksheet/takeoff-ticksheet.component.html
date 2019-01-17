@@ -64,40 +64,40 @@
               <img [src]="sanitizer.bypassSecurityTrustUrl(sys.data.materialIcon)" class="img-thumbnail">
             </div>
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
-              <dx-select-box [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId"
-                [grouped]="true" displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
-                (onValueChanged)="systemChanged($event, sys, sys.setValue)"><!--sys.setValue sets the materialId column value!!-->
-
-                <!-- edit mode primary field -->
-                <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
-                  <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail">
-                  <i class="fas fa-caret-down fa-lg"></i>
-                  <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
-                </div>
-                <!-- group section header -->
-                <div *dxTemplate="let data of 'group'">
-                  <label [ngStyle]="{'color': data.items[0].color}">{{data.key}}</label>
-                </div>
-                <!-- individual list item-->
-                <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
-                  <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail">
-                  <div style="display:inline-block">{{data.materialName}}&nbsp;({{data.jointName}})</div>
-                </div>
-              </dx-select-box>
+                  <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId"
+                    [grouped]="true" displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
+                    (onValueChanged)="systemChanged($event, sys, sys.setValue)"><!--sys.setValue sets the materialId column value!!-->
+    
+                    <!-- edit mode primary field -->
+                    <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
+                      <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'" >
+                      <i class="fas fa-caret-down fa-lg"></i>
+                      <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
+                    </div>
+                    <!-- group section header -->
+                    <div *dxTemplate="let data of 'group'">
+                      <label [ngStyle]="{'color': data.items[0].color}">{{data.key}}</label>
+                    </div>
+                    <!-- individual list item-->
+                    <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
+                      <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail">
+                      <div style="display:inline-block">{{data.materialName}}&nbsp;({{data.jointName}})</div>
+                    </div>
+                  </dx-select-box>     
             </div>
           </dxi-column>
           <dxi-column dataField="itemId" caption="Description" [setCellValue]="setItemValue" cellTemplate="fooTemplate"
-            editCellTemplate="fooEditTemplate">
+            editCellTemplate="fooEditTemplate">        
             <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
-            <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
+              <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
               <label>{{pkp.data.itemName}}</label>
-            </div>
+            </div>  
 
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
-              <ng-select [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
+              <ng-select #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
                 [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
-                [addTag]="addTag" (search)="onSearch($event)" placeholer="Begin typing item name">
-                <ng-template ng-tag-tmp let-search="searchTerm">
+                [addTag]="addTag" (search)="onSearch($event)" placeholer="Begin typing item name"> 
+                <ng-template ng-tag-tmp let-search="searchTerm"> 
                   Create new item: {{search}}
                 </ng-template>
                 <ng-template ng-option-tmp let-item="item">
@@ -105,7 +105,7 @@
                 </ng-template>
               </ng-select>
             </div>
-          </dxi-column>
+          </dxi-column>  
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
             editCellTemplate="barEditTemplate">
             <dxi-validation-rule type="required"></dxi-validation-rule>
@@ -114,7 +114,7 @@
             </div>
 
             <div *dxTemplate="let ekp of 'barEditTemplate'">
-              <dx-select-box [dataSource]="sizes$ | async" [value]="ekp.data.sizeId" (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">
+              <dx-select-box #sizesSelectBox [dataSource]="sizes$ | async" [value]="ekp.data.sizeId" (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">
               </dx-select-box>
             </div>
           </dxi-column>

@@ -1,7 +1,7 @@
 
  
-<dx-list [items]="configuredMaterials" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;" noDataText=""
-[focusStateEnabled]="false" [activeStateEnabled]="false">
+<dx-list [items]="configuredMaterials" itemTemplate="item" labelLocation="top" selectionMode="single" onmoouseover="test()" (onItemClick)="onItemSelected($event);$event.stopPropagation;" noDataText=""
+[focusStateEnabled]="false" [activeStateEnabled]="false"> 
     <div *dxTemplate="let item of 'item'; let i = index"> 
       <mep-system-update [configuredMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
         [onBeforeSavingSystem]="isValid"
