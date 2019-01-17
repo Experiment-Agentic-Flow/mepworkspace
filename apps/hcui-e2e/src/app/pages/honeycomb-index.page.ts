@@ -2,14 +2,16 @@ import { browser, by } from 'protractor';
 import { browserWaitUntilUrlIs } from '../../libs/common/utils/browser-wait-helper.util';
 
 export class HoneycombIndexPage {
-    drawingsLink = browser.element(by.css('a[href="/drawings"]'));
+    drawingsLink = browser.element(by.id('Drawings'));
     estimateLink = browser.element(by.css('a[href="/estimates"]'));
-    systemsLink = browser.element(by.css('a[href="/material"]'));
-    ticksheetLink = browser.element(by.css('a[href="/ticksheet"]'));
-    takeoffLink = browser.element(by.css('a[href="/takeoff"]'));
+    systemsLink = browser.element(by.id('Systems'));
+    ticksheetLink = browser.element(by.id('Ticksheet'));
+    takeoffLink = browser.element(by.id('Takeoff'));
     userAvatar = browser.element(by.id('userAvatar'));
     selectedEstimateName = browser.element(by.css('[data-test="selected-estimate-name"]'));
     allSelectedEstimates = browser.element.all(by.css('[data-test="selected-estimate-name"]'));
+    dropDownChevron = browser.element(by.className('fas fa-chevron-down'));
+    secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
 
     getAllSelectedEstimatesNumber() : any {
         return this.allSelectedEstimates.count();
@@ -42,5 +44,35 @@ export class HoneycombIndexPage {
     clickEstimateLink(): any {
         this.estimateLink.click();
         browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 10000);
+    }
+
+    isSecondaryNavRowDisplayed() : any {
+        if(this.secondaryNavRow.isDisplayed()) return true;
+        else return false;
+    }
+
+    isDrawingLinkDisplayed(): any {
+        if(this.drawingsLink.isPresent()) return true;
+        else return false;
+    }
+
+    isSystemsLinkDisplayed() : any {
+        if(this.systemsLink.isPresent()) return true;
+        else return false;
+    }
+
+    isTicksheetLinkDisplayed() : any {
+        if(this.ticksheetLink.isPresent()) return true;
+        else return false;
+    }
+
+    isTakeoffLinkDisplayed() : any {
+        if(this.takeoffLink.isPresent()) return true;
+        else return false;
+    }
+
+    isDropDownChevronDisplayed() : any {
+        if(this.dropDownChevron.isPresent()) return true;
+        else return false;
     }
 }

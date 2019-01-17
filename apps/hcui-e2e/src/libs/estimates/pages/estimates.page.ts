@@ -27,13 +27,13 @@ export class EstimatesPage {
         const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
         const urlIsBlankDrawings = until.urlIs(browser.baseUrl + '/drawings#_');
         const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
-        browser.wait(until.or(urlIsDrawings, urlIsBlankDrawings, urlIsTakeoff), 2000);
+        browser.wait(until.or(urlIsDrawings, urlIsBlankDrawings, urlIsTakeoff), 5000);
         
         indexPage.getSelectedEstimateName().then((selectedEstimateName)=>{
             browser.wait(()=>{
                 if(selectedEstimateName === estimateName) return true;
                 else return false;
-            },2000)
+            },5000)
         })
     }
 
