@@ -332,6 +332,14 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
+        if(this.activeCommandId){
+          this.clearActiveCommand(this.activeCommandId);
+        }
+        break;
+      case CANVAS_CALLBACK.calibrationCompleteCallBack:
+        if(this.activeCommandId){
+          this.clearActiveCommand(this.activeCommandId);
+        }
         break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
