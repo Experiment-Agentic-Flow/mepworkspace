@@ -24,6 +24,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   @Input() enableOST = false;
   @Input() activeDrawing: any;
   @Input() activeAuditTrail: any;
+  @Input() activeCommand: CanvasCommand;
+
   @Output() takeoffTicksheetEvent = new EventEmitter();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
   // todo type these anys after basic logic working
@@ -52,6 +54,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   createItemName: string;
   createItemVisible: boolean;
   searchVisible: boolean;
+
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
@@ -196,7 +199,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     event.data.id = this.toolsService.newGuid();
     this.addRowInit = true;
     event.data.quantity = 0;
-    //to save keystrokes/speed of ticksheet, we're settting values in the next row to 
+    //to save keystrokes/speed of ticksheet, we're settting values in the next row to
     //previous row
     if (this.activeAuditTrail.length > 0) {
       event.data.systemColor = this.activeAuditTrail[0].systemColor;
@@ -214,6 +217,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  onRowPrepared(e) {
+    if (this.activeCommand && e.rowType === 'data' && e.data.id === this.activeCommand.commandArgs.groupId) {
+        e.rowElement.style.backgroundColor = '#fffae3';
+    }
+}
+
+
   addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
@@ -228,10 +239,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       data.data.takeoffId = command.commandArgs.takeoffId;
 
       this.saveData();
+
+      if(!this.activeCommand){
+        this.activeCommand = command;
+        this.tickSheetDataGrid.instance.repaint();
+      }
       this.takeoffTicksheetEvent.emit({
-        command: command,
-        message: HELP_MESSAGE.addTakeoffText
+        command: command
       });
+
+
+
     }
   }
 

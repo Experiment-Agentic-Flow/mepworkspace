@@ -13,15 +13,16 @@ import { hot } from '@nrwl/nx/testing';
 import { TakeoffEffects } from './takeoff.effects';
 import { LoadTakeoff, TakeoffLoaded } from './takeoff.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
-import { TakeoffAnnotation } from './takeoff.reducer';
-import { TakeoffService } from '../../takeoff/services/takeoff.service';
 
-describe('TakeoffEffects', () => {
+import { TakeoffService } from '../../takeoff/services/takeoff.service';
+import { TakeoffDataModel } from '../../takeoff/models/takeoff-model';
+
+fdescribe('TakeoffEffects', () => {
   let actions: Observable<any>;
   let effects: TakeoffEffects;
 
   const mockTakeoffService = jasmine.createSpyObj('TakeoffService',['getAllTakeoffByDrawingId'] );
-  mockTakeoffService.getAllTakeoffByDrawingId.and.returnValue(of(new Array<TakeoffAnnotation>()) );
+  mockTakeoffService.getAllTakeoffByDrawingId.and.returnValue(of(new Array<TakeoffDataModel>()) );
 
   beforeEach(() => {
     TestBed.configureTestingModule({

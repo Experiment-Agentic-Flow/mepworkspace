@@ -23,6 +23,7 @@ export interface CanvasCommand {
   onCssIcon?: string;
   onEnableTools?: boolean;
   state?: boolean;
+  instructions?: string;
 }
 
 export interface CanvasCallback {
@@ -114,7 +115,8 @@ export enum CANVAS_CALLBACK {
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   cancelRunCallBack = 'cancelRunCallBack',
-  presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack'
+  presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
+  calibrationCompleteCallBack = 'calibrationCompleteCallBack'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

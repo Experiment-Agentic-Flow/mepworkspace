@@ -10,6 +10,8 @@
     <mep-takeoff-ticksheet
       [activeDrawing]="activeDrawing"
       [activeAuditTrail]="activeAuditTrail"
+      [activeCommand]="activeCommand | async"
+
       [enableOST]="false"
       (takeoffTicksheetEvent)="onTicksheetEvent($event)"
       (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)"

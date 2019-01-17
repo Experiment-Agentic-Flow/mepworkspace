@@ -1,10 +1,11 @@
-import { ConfigureMaterialLoaded } from './configurematerial.actions';
+
 import {
   ConfigureMaterialState,
   ConfigureMaterialView,
   configureMaterialInitialState,
   configureReducer
 } from './configurematerial.reducer';
+import { ConfigureMaterialLoadedByEstimate } from './configurematerial.actions';
 
 describe('Configure Reducer', () => {
   const getConfigureId = it => it['id'];
@@ -30,7 +31,7 @@ describe('Configure Reducer', () => {
         createConfigure('PRODUCT-AAA'),
         createConfigure('PRODUCT-zzz')
       ];
-      const action = new ConfigureMaterialLoaded(configures);
+      const action = new ConfigureMaterialLoadedByEstimate(configures);
       const result: ConfigureMaterialState = configureReducer(configureMaterialInitialState, action);
       const selId: string = getConfigureId(result.configuremateriallistByEstimtate[1]);
 
