@@ -12,7 +12,6 @@ import ArrayStore from 'devextreme/data/array_store';
 
 describe('DrawingListComponent', () => {
 
-
   @Component({
     // tslint:disable-next-line:component-selector
     selector: 'dx-list',
