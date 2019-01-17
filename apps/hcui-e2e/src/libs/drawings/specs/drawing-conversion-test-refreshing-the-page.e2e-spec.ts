@@ -3,6 +3,8 @@ import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
 import { uploadSingleFile } from '../utils/upload-helper.util';
+import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -13,6 +15,8 @@ describe('Drawing Conversion Tests - Refresh Page', () => {
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate(estimateName);
+        uploadSingleFile('E4.05 Roof Level Power Plan');
+        browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(0),15000);
     });
 
     afterAll(() => {
@@ -26,15 +30,12 @@ describe('Drawing Conversion Tests - Refresh Page', () => {
 
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(() => {
             browser.refresh();
-            browser.driver.sleep(2000);
-
-            browser.wait(ExpectedConditions.stalenessOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(() => {
-                expect(true).toBe(true, 'Drawing conversion indicator is not present after page is refreshed');
-                done();
-            }, () => {
-                expect(false).toBe(true, 'Drawing conversion indicator still present after page is refreshed');
-                done();
-            })
+            done();
         });
+
+        browser.waitForAngularEnabled(true);
+        browserWaitUntilUrlIs(browser.baseUrl + '/takeoff',5000);
+        navigateToDrawingsPageFromTakeoffPage();
+        expect(drawingsPage.isDisabledListItemDisplyed()).toBeFalsy();
     });
 });

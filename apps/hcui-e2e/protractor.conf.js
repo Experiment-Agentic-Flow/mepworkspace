@@ -17,7 +17,7 @@ exports.config = {
       //'./src/**/secondary-navigation.e2e-spec.ts'
       //'./src/**/drawing-conversion-tests.e2e-spec.ts',
       //'./src/**/drawing-conversion-test-navigating-between-the-estimates.e2e-spec.ts',
-      //'./src/**/drawing-conversion-test-refreshing-the-page.e2e-sepc.ts'
+      //'./src/**/drawing-conversion-test-refreshing-the-page.e2e-spec.ts'
       //'./src/**/upload-multiple-files-tests.e2e-spec.ts',
       //'./src/**/next-select-systems.e2e-spec.ts',
       //'./src/**/preview-image-tests.e2e-spec.ts',
