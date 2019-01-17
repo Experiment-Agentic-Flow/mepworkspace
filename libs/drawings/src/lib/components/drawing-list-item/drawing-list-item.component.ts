@@ -17,4 +17,5 @@ export class DrawingListItemComponent {
   
   @Input() drawing: DrawingListModel;
   @Input() isEditing: boolean;
+  @Input() index: number;
 }

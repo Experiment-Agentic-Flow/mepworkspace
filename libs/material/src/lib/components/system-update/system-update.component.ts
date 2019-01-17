@@ -2,7 +2,7 @@
 import { Material } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
-import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
+import { Component, Input, EventEmitter, Output, OnInit, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ConfigureMaterialView } from '@hcworkspace/persist'
 import { confirm } from 'devextreme/ui/dialog';
@@ -17,17 +17,15 @@ export class SystemUpdateComponent implements OnInit {
 
   @Input() material: Material[];
   @Input() joint: Joint[];
-  
   @Input() isUpdate: boolean;
   @Input() configuredMaterial: ConfigureMaterialView;
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
   @Output() saveChanges: EventEmitter<ConfigureMaterialView> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
-  isHovering: boolean;
+  isHovering: boolean; 
   systemUsed = false;
   alive = true;
-
   constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
@@ -36,7 +34,6 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   ngOnInit() {
-
     this.determineSystemUsed();
     // deep copy
     //this.configuredSystemCopy = JSON.parse(JSON.stringify(this.configuredSystem));
@@ -51,11 +48,11 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   onFormSubmit(e) {
-    this.saveChanges.emit(this.configuredMaterial);
+    this.saveChanges.emit(this.configuredMaterial);  
   }
 
   onCancel(e) {
-    e.event.stopPropagation();
+    e.event.stopPropagation(); 
     this.isHovering = false;
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
