@@ -96,16 +96,16 @@ export class DrawingListComponent {
     switch(key) {
       case 'Enter': 
         this.acceptEdit(this.currentlyEditingDrawing);
-        return;
+        return true; // return true allow default event handler
       case 'Escape':
         this.cancelEdit(this.currentlyEditingDrawing);
-        return;
+        return true; 
     }
   }
 
   @HostListener('document:mouseup', ["$event.target.attributes.getNamedItem('data-cancel-edit')"])
   handleMouseup(cancelEdit: Attr) {
-    if(cancelEdit && cancelEdit.value === 'false') { return; }
+    if(cancelEdit && cancelEdit.value === 'false') { return true; } // return true allow default event handler
 
     this.cancelEdit(this.currentlyEditingDrawing);
   }
