@@ -24,12 +24,6 @@ export function navigateToEstimatesPage(): any {
     browser.wait(until.or(visibilityOfCreateEstimateButton, visibilityOfCreateYourFirstEstimateButton), 8000);
 }
 
-export function navigateToDrawingsPage() : any {
-    const takeoffPage = new TakeoffPage();
-
-    takeoffPage.clickTrimbleLogo();
-    takeoffPage.clickDrawingsLink();
-}
 
 
 
