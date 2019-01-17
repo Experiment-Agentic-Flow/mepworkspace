@@ -1,5 +1,5 @@
 import { browser, by } from 'protractor';
-import { browserWaitUntilUrlIs } from '../../libs/common/utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../libs/common/utils/browser-wait-helper.util';
 
 export class HoneycombIndexPage {
     drawingsLink = browser.element(by.id('Drawings'));
@@ -9,9 +9,14 @@ export class HoneycombIndexPage {
     takeoffLink = browser.element(by.id('Takeoff'));
     userAvatar = browser.element(by.id('userAvatar'));
     selectedEstimateName = browser.element(by.css('[data-test="selected-estimate-name"]'));
-    allSelectedEstimates = browser.element.all(by.css('[data-test="selected-estimate-name"]'));
-    dropDownChevron = browser.element(by.className('fas fa-chevron-down'));
+    allSelectedEstimates = browser.element.all(by.css('[data-test="selected-estimate-name"]'));    
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
+    trimbleLogo = browser.element(by.id('logo_hide'));
+
+    clickTrimbleLogo() : any {
+        this.trimbleLogo.click();
+        browserWaitUntilVisibilityOf(this.drawingsLink,2000);
+    }
 
     getAllSelectedEstimatesNumber() : any {
         return this.allSelectedEstimates.count();
@@ -71,8 +76,4 @@ export class HoneycombIndexPage {
         else return false;
     }
 
-    isDropDownChevronDisplayed() : any {
-        if(this.dropDownChevron.isPresent()) return true;
-        else return false;
-    }
 }

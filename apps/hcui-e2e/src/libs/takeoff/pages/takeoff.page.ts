@@ -3,11 +3,19 @@ import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../commo
 
 
 export class TakeoffPage {
-    trimbleLogo = browser.element(by.id('logo_hide'));
-    drawingsLink = browser.element(by.css('a[href="/drawings"]'));
+    dropDownChevron = browser.element(by.css('[data-test="drop-down-arrow"]'));
+    drawingsLink = browser.element(by.css('[data-test="drawings"]'));
+    systemsLink = browser.element(by.css('[data-test="systems"]'));
+    takeoffLink = browser.element(by.css('[data-test="takeoff"]'));
+    ticksheetLink = browser.element(by.css('[data-test="ticksheet"]'));
+    
+    isDropDownChevronDisplayed() : any {
+        if(this.dropDownChevron.isPresent()) return true;
+        else return false;
+    }
 
-    clickTrimbleLogo() : any {
-        this.trimbleLogo.click();
+    clickDropDownChevron() : any {
+        this.dropDownChevron.click();
         browserWaitUntilVisibilityOf(this.drawingsLink,2000);
     }
 
