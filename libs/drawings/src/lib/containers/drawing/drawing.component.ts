@@ -49,8 +49,6 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
 
-    this.drawingsFacade.loadAll();
-
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
       map(([all, converting]) => [...all, ...converting])
     );

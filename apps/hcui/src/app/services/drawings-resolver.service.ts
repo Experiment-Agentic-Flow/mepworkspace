@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot, ActivatedRoute } from '@angular/router';
-import { Observable, of, race, EMPTY } from 'rxjs';
+import { of, race, merge, throwError } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
 import { Actions } from '@ngrx/effects';
-import { mapTo, switchMapTo, tap, take, distinctUntilChanged, filter } from 'rxjs/operators';
+import { mapTo, switchMapTo, tap, filter, switchMap, map } from 'rxjs/operators';
 
 @Injectable()
 export class DrawingsResolverService implements Resolve<boolean> {
@@ -12,30 +12,30 @@ export class DrawingsResolverService implements Resolve<boolean> {
 
   }
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
-
+  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+    
     this.drawingsFacade.loadAll();
-
+    
     if (route.fragment !== "_") {
       return of(true);
     }
 
-    const success$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoaded).pipe(switchMapTo(
+    const success$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoaded).pipe(
+      switchMapTo(this.drawingsFacade.loaded$),
+      filter(loaded => loaded === true),
+      switchMapTo(this.drawingsFacade.allDrawings$),
+      tap(drawings => {
+        if (drawings.length > 0) {
+          this.router.navigate(['takeoff']);
+        }
+      }),
+      map(() => true)
+    );
 
-      this.drawingsFacade.loaded$.pipe(
-        filter(loaded => loaded === true),
-        switchMapTo(
-          this.drawingsFacade.allDrawings$.pipe(
-            tap(drawings => {
-              if (drawings.length > 0) {
-                this.router.navigate(['takeoff']);
-              }
+    const error$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoadError).pipe(tap(() => {
+    }), switchMap((error)=>throwError(error))).take(1);
 
-            }))), mapTo(true))));
-
-    const error$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoadError).pipe(mapTo(false)); // empty observable will cancel navigation
-    return race(success$, error$).pipe(take(1));
+    return race(success$, error$).take(1);
   }
-
   
 }
