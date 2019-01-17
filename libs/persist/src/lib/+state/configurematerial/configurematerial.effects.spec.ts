@@ -11,9 +11,10 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { ConfigureEffects } from './configurematerial.effects';
-import { LoadConfigureMaterial, ConfigureMaterialLoaded } from './configurematerial.actions';
+
 import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { LoadConfigureMaterialByEstimate, ConfigureMaterialLoadedByEstimate } from './configurematerial.actions';
 
 describe('ConfigureEffects', () => {
   let actions: Observable<any>;
@@ -40,9 +41,9 @@ describe('ConfigureEffects', () => {
 
   describe('loadConfigure$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadConfigureMaterial('1','123') });
+      actions = hot('-a-|', { a: new LoadConfigureMaterialByEstimate('1','123') });
       expect(effects.loadConfigure$).toBeObservable(
-        hot('-a-|', { a: new ConfigureMaterialLoaded([]) })
+        hot('-a-|', { a: new ConfigureMaterialLoadedByEstimate([]) })
       );
     });
   });

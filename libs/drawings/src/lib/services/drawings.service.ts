@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
-import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile, take, concatMap, filter } from 'rxjs/operators';
+import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile, take, concatMap, filter, tap } from 'rxjs/operators';
 import { Observable, interval } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
