@@ -10,6 +10,7 @@ export class DrawingsPage {
     fileUploader = browser.element(by.className('dx-fileuploader-file-container'));
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text','Browse files'));
+    disabledListItem = this.drawingList.element(by.className('dx-state-disabled dx-item dx-list-item'));
 
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
@@ -105,7 +106,12 @@ export class DrawingsPage {
         return this.getDrawingUploadDateTimeElement(rowNumber).getText().then((uploadDateTime) => {
             return parseFloat(uploadDateTime.slice(11, 16));
         });
-    }   
+    }      
+    
+    isDisabledListItemDisplyed() : any {
+        if(this.disabledListItem.isDisplayed()) return true;
+        else return false;
+    }
 
     isDrawingRowDisplayed(rowNumber): any {
         return this.getDrawingRowElement(rowNumber).isDisplayed().then(() => {

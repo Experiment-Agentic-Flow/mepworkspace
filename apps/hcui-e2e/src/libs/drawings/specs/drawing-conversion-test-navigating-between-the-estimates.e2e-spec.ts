@@ -2,7 +2,7 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
-import { navigateToEstimatesPage, navigateToDrawingsPage } from '../../../app/utils/navigation-helper.util';
+import { navigateToEstimatesPage } from '../../../app/utils/navigation-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { uploadSingleFile } from '../utils/upload-helper.util';
 
