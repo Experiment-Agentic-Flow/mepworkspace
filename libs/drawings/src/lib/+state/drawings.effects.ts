@@ -38,13 +38,13 @@ export class DrawingsEffects {
 
   @Effect()
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
-      run: (action: LoadDrawings, state: DrawingsState) => {
+    run: (action: LoadDrawings, state: DrawingsState) => {
       return this.drawingService
         .getDrawingsForEstimate()
         .map(data => new DrawingsLoaded(data));
     },
     onError: (action: LoadDrawings, error) => {
-      console.error('Error', error);
+      this.toastService.error('Error loading drawings');
       return new DrawingsLoadError(error);
     }
   });
