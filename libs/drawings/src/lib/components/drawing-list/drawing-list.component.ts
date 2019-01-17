@@ -25,7 +25,7 @@ export class DrawingListComponent {
   @Input()
   set drawings(drawings: Drawing[]) {
     
-    const drawingModels = drawings ? drawings.map((drawing, index) => new DrawingListModel(drawing, index)) : [];
+    const drawingModels = drawings ? drawings.map(drawing => new DrawingListModel(drawing)) : [];
     
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
@@ -33,8 +33,7 @@ export class DrawingListComponent {
       }),
       sort: [
         { getter: "isConverting", desc: false },
-        { getter: "uploadedDate", desc: true },
-        { getter: "name", desc: true },
+        { getter: "name", desc: false }
       ]
     });
   }

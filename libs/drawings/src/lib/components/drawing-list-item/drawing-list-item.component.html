@@ -1,4 +1,4 @@
-<div [attr.id]="'drawing_' + drawing.index" class="row">
+<div [attr.id]="'drawing_' + index" class="row">
   
   <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
       <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" />
