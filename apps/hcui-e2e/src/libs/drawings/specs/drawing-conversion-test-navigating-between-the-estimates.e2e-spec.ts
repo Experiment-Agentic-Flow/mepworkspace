@@ -8,11 +8,11 @@ import { uploadSingleFile } from '../utils/upload-helper.util';
 
 const dateFormat = require('dateformat');
 
-describe('Drawing Conversion Tests', () => {
+describe('Drawing Conversion Tests - Navigation Tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-    const estimateName1 = 'DrawingConversion1' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
-    const estimateName2 = 'DrawingConversion2' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName1 = 'DrawingConversionEstimate1' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName2 = 'DrawingConversionEstimate2' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -43,25 +43,6 @@ describe('Drawing Conversion Tests', () => {
                 done();
             }, () => {
                 expect(false).toBe(true, 'Drawing conversion indicator still present');
-                done();
-            })
-        });
-    });
-
-    it('drawing conversion should finish after drawing page is refreshed', (done) => {
-        browser.waitForAngularEnabled(false);
-
-        uploadSingleFile('E4.04 Level4 Power Plan');
-
-        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(1)), 10000).then(() => {
-            browser.refresh();
-            browser.get(browser.baseUrl + '/drawings');
-
-            browser.wait(ExpectedConditions.stalenessOf(drawingsPage.getDrawingConvertingIndicatorElement(1)), 10000).then(() => {
-                expect(true).toBe(true, 'Drawing conversion indicator is not present after page is refreshed');
-                done();
-            }, () => {
-                expect(false).toBe(true, 'Drawing conversion indicator still present after page is refreshed');
                 done();
             })
         });
