@@ -90,12 +90,6 @@ describe('DrawingListModel', () => {
         expect(subject.type).toBe(drawing.drawingType);
     });
 
-    it('should provide the drawing index', () => {
-        const drawing = { };
-        const subject = new DrawingListModel(<any>drawing,1);
-        expect(subject.index).toEqual(1);
-    });
-
     it('should provide the drawing converting status', () => {
         const drawing = { isConverting: true }
         const subject = new DrawingListModel(<any>drawing);
