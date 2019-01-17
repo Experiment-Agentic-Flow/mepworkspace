@@ -13,8 +13,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-      //'./src/**/*.e2e-spec.ts'
-      './src/**/secondary-navigation.e2e-spec.ts'
+      './src/**/*.e2e-spec.ts'
+      //'./src/**/secondary-navigation.e2e-spec.ts'
       //'./src/**/drawing-conversion-tests.e2e-spec.ts',
       //'./src/**/drawing-conversion-test-navigating-between-the-estimates.e2e-spec.ts',
       //'./src/**/drawing-conversion-test-refreshing-the-page.e2e-sepc.ts'
