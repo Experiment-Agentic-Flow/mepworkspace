@@ -86,7 +86,7 @@ describe('DrawingListItemComponent', () => {
       component.drawing = <any> { name: 'drawing-name', index: 1, isConverting: true,  };
       fixture.detectChanges();
   
-      const loadingElement: HTMLElement = fixture.nativeElement.querySelector("[data-test='loading-spinner']");
+      const loadingElement: HTMLElement = fixture.nativeElement.querySelector("[data-test='drawing-converting-indicator']");
       
       expect(loadingElement).not.toBeNull();
     });

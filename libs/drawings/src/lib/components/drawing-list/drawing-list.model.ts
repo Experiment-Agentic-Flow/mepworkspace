@@ -41,7 +41,7 @@ export class DrawingListModel {
       return this._index;
     }
 
-    set index(value:number) {
+    set index(value: number) {
       this._index = value;
     }
 
