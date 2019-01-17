@@ -66,6 +66,7 @@ describe('DrawingListComponent', () => {
   class DrawingListItemStubDirective {
     @Input() drawing: DrawingListModel;
     @Input() isEditing: boolean;
+    @Input() index: number;
     @Output() previewDrawing = new EventEmitter<DrawingListModel>();
     @Output() beginEditClick = new EventEmitter<DrawingListModel>();
     @Output() cancelEditClick = new EventEmitter<DrawingListModel>();

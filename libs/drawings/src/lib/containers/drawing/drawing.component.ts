@@ -20,7 +20,6 @@ export class DrawingComponent implements OnInit {
     this.loadDrawingsBusy$ = drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
   }
 
-
   loadDrawingsBusy$: Observable<boolean>;
 
   get headers$(): Observable<{ Authorization: string }> { 
@@ -51,9 +50,7 @@ export class DrawingComponent implements OnInit {
   ngOnInit() {
 
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
-      map(combined => {
-        return combined.reduce((flatten, arr) => [...flatten, ...arr])
-      })
+      map(([all, converting]) => [...all, ...converting])
     );
   }
 }

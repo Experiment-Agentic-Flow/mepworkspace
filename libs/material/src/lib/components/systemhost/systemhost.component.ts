@@ -15,7 +15,6 @@ import { MaterialJointView } from '@hcworkspace/persist';
 })
 export class SystemhostComponent implements OnInit {
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
-
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
   @Output() saveConfiguredMaterial: EventEmitter<ConfigureMaterialView> = new EventEmitter();
 
@@ -40,7 +39,6 @@ export class SystemhostComponent implements OnInit {
       update: false // used in app to indicate if this object is in update mode
     }
   }
-
 
   ngOnInit() {
     this.loadMaterials();

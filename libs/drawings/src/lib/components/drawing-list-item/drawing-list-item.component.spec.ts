@@ -49,6 +49,16 @@ describe('DrawingListItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should add a drawing id to the root element', () => {
+    component.drawing = <any>{ };
+    component.index = 23;
+    fixture.detectChanges();
+
+    const rootElement: HTMLElement = fixture.nativeElement.firstChild;
+
+    expect(rootElement.attributes.getNamedItem('id').value).toBe('drawing_23');
+  });
+
   describe('Preview drawing', () => { 
     it('should emit the drawing model on the preview event when the drawing thumbnail has been selected', () => {
       
@@ -81,7 +91,6 @@ describe('DrawingListItemComponent', () => {
   });
 
   describe("template: drawing placeholder item functionality", () => {
-    
     it('should display a loading spinner when the drawing is marked as converting', () => {
       component.drawing = <any> { name: 'drawing-name', index: 1, isConverting: true,  };
       fixture.detectChanges();
