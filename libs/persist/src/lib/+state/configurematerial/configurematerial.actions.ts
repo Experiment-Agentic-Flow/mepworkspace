@@ -44,7 +44,7 @@ export enum ConfigureMaterialActionTypes {
   CustomItemAdded = '[ConfigureMaterial] CustomItemAdded',
   CreateNewItemError = '[ConfigureMaterial]  CreateNewItemError',
   CreateNewBDItem = '[ConfigureMaterial] CreateNewBDItem',
-  CreateNewBDItemError = '[ConfigureMaterial]  CreateNewBDItemError'//,
+  CreateNewBDItemError = '[ConfigureMaterial]  CreateNewBDItemError',
   ReloadConfigureMaterialForEstimate = '[ConfigureMaterial] ReloadConfigureMaterialForEstimate'
 }
 
@@ -320,7 +320,6 @@ export const fromConfigureActions = {
   CustomItemAdded,
   CreateNewItemError,
   CreateNewBDItem,
-  CreateNewBDItemError
-  CreateNewItemError,
+  CreateNewBDItemError,
   ReloadConfigureMaterialForEstimate
 };
