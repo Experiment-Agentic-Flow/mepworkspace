@@ -238,6 +238,15 @@ export function configureReducer(
       };
       break;
     }
+    };
+    break;
+    case ConfigureMaterialActionTypes.ReloadConfigureMaterialForEstimate: {
+      state = {
+        ...state,
+        loadedConfigureMaterialEstimate: false
+      }
+    };
+    break;
   }
   return state;
 }

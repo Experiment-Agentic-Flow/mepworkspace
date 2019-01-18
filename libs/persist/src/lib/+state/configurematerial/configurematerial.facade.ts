@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { configureMaterialQuery } from './configurematerial.selectors';
-import { CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected, UnloadPricing, CreateNewItem, LoadConfigureMaterialByContext, LoadConfigureItemByContext, LoadConfigureMaterialByEstimate, CreateNewBDItem } from './configurematerial.actions';
+import { CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected, UnloadPricing, CreateNewItem, LoadConfigureMaterialByContext, LoadConfigureItemByContext, LoadConfigureMaterialByEstimate, CreateNewBDItem, ReloadConfigureMaterialForEstimate } from './configurematerial.actions';
 import { CustomItem } from '@hcworkspace/persist';
  
 @Injectable({
@@ -86,5 +86,13 @@ export class ConfigureMaterialFacade {
   createNewBDItem(fittingEntryId: string){
     this.store.dispatch(new CreateNewBDItem(fittingEntryId));
   }
+
+  reloadConfigureMaterialForEstimate() {
+    this.store.dispatch(new ReloadConfigureMaterialForEstimate());
+  }
+
+
+
+
 
 }
