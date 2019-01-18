@@ -2,12 +2,10 @@ import { TestBed, inject } from '@angular/core/testing';
 
 import { DrawingsResolverService } from './drawings-resolver.service';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { of, Observable, EMPTY } from 'rxjs';
-import { hot, cold, getTestScheduler } from 'jasmine-marbles';
+import { Observable } from 'rxjs';
+import { hot } from 'jasmine-marbles';
 import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError } from '@hcworkspace/drawings';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { truncate } from 'fs';
-import { tap } from 'rxjs/operators';
 
 describe('DrawingsResolverService', () => {
 
@@ -16,7 +14,7 @@ describe('DrawingsResolverService', () => {
   
   beforeEach(() => {
 
-    const drawingsFacade: DrawingsFacade = <any>{ loadAll() { }, get allDrawings$() { console.log('real all drawings'); return of({}) }, get loaded$() { console.log('real loaded'); return of(false) } };
+    const drawingsFacade: DrawingsFacade = <any>{ loadAll() { }, get allDrawings$() { return; }, get loaded$() { return;  } };
     const router: Router = <any>{ navigate() { } };
 
     TestBed.configureTestingModule({
@@ -32,9 +30,9 @@ describe('DrawingsResolverService', () => {
     subject = TestBed.get(DrawingsResolverService);
   });
 
-  it('should be created', inject([DrawingsResolverService], (service: DrawingsResolverService) => {
-    expect(service).toBeTruthy();
-  }));
+  it('should be created', () => {
+    expect(subject).toBeTruthy();
+  });
 
   it('should load all drawings', () => {
 
@@ -150,7 +148,7 @@ describe('DrawingsResolverService', () => {
     // emit loaded= true at 50
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('--b--c', { b: false, c: true }));
     
-    const drawingsFacadeSpy = spyOnProperty(drawingsFacade, 'allDrawings$').and.callFake(() => {
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.callFake(() => {
       return hot('------d', { d: ['drawing'] }) // delay at frame 50 then frome 60 emit drawings
     });
 
