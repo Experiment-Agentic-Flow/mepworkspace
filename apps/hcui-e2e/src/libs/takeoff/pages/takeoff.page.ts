@@ -10,8 +10,11 @@ export class TakeoffPage {
     ticksheetLink = browser.element(by.css('[data-test="ticksheet"]'));
     
     isDropDownChevronDisplayed() : any {
-        if(this.dropDownChevron.isPresent()) return true;
-        else return false;
+        this.dropDownChevron.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
     clickDropDownChevron() : any {
