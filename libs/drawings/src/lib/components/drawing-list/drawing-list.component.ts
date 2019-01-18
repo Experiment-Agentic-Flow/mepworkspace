@@ -64,7 +64,9 @@ export class DrawingListComponent {
   }
 
   isEditing(drawing: DrawingListModel) {
-    return drawing === this.currentlyEditingDrawing;
+    if(!this.currentlyEditingDrawing) { return false; }
+
+    return drawing.id === this.currentlyEditingDrawing.id;
   }
 
   beginEdit(drawing: DrawingListModel) {
@@ -84,6 +86,7 @@ export class DrawingListComponent {
   }
 
   acceptEdit(drawing: DrawingListModel) {
+    if(!this.currentlyEditingDrawing) { return; }
     this.currentlyEditingDrawing = null;
 
     if(this.originalDrawingName.trim() !== drawing.name.trim()) {
@@ -96,18 +99,22 @@ export class DrawingListComponent {
     switch(key) {
       case 'Enter': 
         this.acceptEdit(this.currentlyEditingDrawing);
-        return true; // return true allow default event handler
+        break;
       case 'Escape':
         this.cancelEdit(this.currentlyEditingDrawing);
-        return true; 
+        break;
     }
+
+    return true; 
   }
 
-  @HostListener('document:mouseup', ["$event.target.attributes.getNamedItem('data-cancel-edit')"])
-  handleMouseup(cancelEdit: Attr) {
-    if(cancelEdit && cancelEdit.value === 'false') { return true; } // return true allow default event handler
+  @HostListener('document:mouseup', ["$event.target.attributes.getNamedItem('data-save')"])
+  handleMouseup(save: Attr) {
+    if(!save || save.value !== 'false') {
+      this.acceptEdit(this.currentlyEditingDrawing);
+    }
 
-    this.cancelEdit(this.currentlyEditingDrawing);
+    return true;
   }
 }
 

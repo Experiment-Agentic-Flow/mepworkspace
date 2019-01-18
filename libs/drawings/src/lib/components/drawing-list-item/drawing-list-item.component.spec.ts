@@ -140,37 +140,13 @@ describe('DrawingListItemComponent', () => {
         expect(input.value).toBe('drawing name');
       });  
 
-      it('name input should have a data-cancel-edit attr set to false', () => {
+      it('name input should have a data-save attr set to false', () => {
         component.isEditing = true;
         fixture.detectChanges();
 
         const input = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
-        expect(input.attributes.getNamedItem('data-cancel-edit').value).toBe('false');
+        expect(input.attributes.getNamedItem('data-save').value).toBe('false');
       }); 
-
-      it('drawing accept edit button should be displayed', () => {
-        component.isEditing = true;
-        fixture.detectChanges();
-
-        const input = fixture.nativeElement.querySelector("[data-test='drawing-accept-edit-button']");
-        expect(input).not.toBeNull();
-      });  
-
-      it('drawing accept edit button should have a data-cancel-edit attr set to false', () => {
-        component.isEditing = true;
-        fixture.detectChanges();
-
-        const input = fixture.nativeElement.querySelector("[data-test='drawing-accept-edit-button']");
-        expect(input.attributes.getNamedItem('data-cancel-edit').value).toBe('false');
-      }); 
-
-      it('drawing begin edit button should NOT be displayed', () => {
-        component.isEditing = true;
-        fixture.detectChanges();
-
-        const input = fixture.nativeElement.querySelector("[data-test='drawing-begin-edit-button']");
-        expect(input).toBeNull();
-      });  
 
       it('drawing name span should NOT be displayed', () => {
         component.isEditing = true;
@@ -179,20 +155,6 @@ describe('DrawingListItemComponent', () => {
         const input = fixture.nativeElement.querySelector("[data-test='drawing-name']");
         expect(input).toBeNull();
       });  
-  
-      it('clicking the accept edit button should emit a acceptEdit event', (done) => {
-        const drawingModel: DrawingListModel = <any>{ };
-        component.drawing = drawingModel;
-        component.isEditing = true;
-        fixture.detectChanges();
-  
-        component.acceptEdit.subscribe(event => {
-          expect(event).toBe(drawingModel);
-          done();
-        });
-  
-        fixture.nativeElement.querySelector("[data-test='drawing-accept-edit-button']").dispatchEvent(new Event('click'));
-      });   
     }); 
   });
 });

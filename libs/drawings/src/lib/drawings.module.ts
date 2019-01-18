@@ -33,6 +33,7 @@ import { DrawingListItemComponent } from './components/drawing-list-item/drawing
 import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { BusyModule } from '@hcworkspace/busy';
+import { AutoFocusDirective } from './directives/auto-focus.directive';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] }
@@ -64,7 +65,7 @@ export const drawingRoutes: Route[] = [
     DrawingsService,
     ScalesService
   ],
-  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent, DrawingListItemComponent, DrawingScaleComponent],
+  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent, DrawingListItemComponent, DrawingScaleComponent, AutoFocusDirective],
   exports : [
     DrawingSelectComponent, DrawingScaleComponent
   ]
