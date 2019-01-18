@@ -14,10 +14,9 @@ import { ToastService } from '@hcworkspace/toast';
 })
 export class ViewComponent implements OnInit, OnDestroy {
 
-  showButtonsId = null;
+  alive = true;
   query = '';
-
-  popupVisible: boolean;
+  popupVisibleCreate: boolean;
   popupVisibleEdit: boolean;
 
   estimates$ = this.estimatesFacade.allEstimates$.pipe(
@@ -25,10 +24,6 @@ export class ViewComponent implements OnInit, OnDestroy {
   );
 
   estimatesLoaded$ = this.estimatesFacade.loaded$;
-  selectedEstimate: Estimate;
-  selectedIndex: number;
-  alive = true;
-  context: string = EnvironmentEnum.estimate;
   deleteEstimateIndex: number;
   
   estimtateEditFormValues: Estimate = <any>{
@@ -54,20 +49,12 @@ export class ViewComponent implements OnInit, OnDestroy {
   }
 
   selectEstimate(id: string) {
-    // to do: add to usersettings in Mongo to keep active Estimate tracked; estimate.id
-    this.estimates$.pipe(takeWhile(() => this.alive)).subscribe(estimates => {
-      if (estimates && estimates.length > 0) {
-
-        const estimateIndex = estimates.findIndex(x => x.id === id);
-        this.selectedEstimate = estimates[estimateIndex];
-        this.estimatesFacade.selectEstimate(this.selectedEstimate.id);
-        this.configureMaterialService.loadAllConfigureMaterialByEstimate(this.selectedEstimate.id, this.context);
-      }
-    });
+    this.estimatesFacade.selectEstimate(id);
+    this.configureMaterialService.loadAllConfigureMaterialByEstimate(id, EnvironmentEnum.estimate);
   }
 
   createEstimate() {
-    this.popupVisible = true;
+    this.popupVisibleCreate = true;
   }
 
   deleteEstimate(estimate) {
@@ -93,36 +80,22 @@ export class ViewComponent implements OnInit, OnDestroy {
   editEstimate(estimate: Estimate) {
     this.estimtateEditFormValues = { ...estimate };
     this.popupVisibleEdit = true;
-
-    return false;
   }
 
   onEstimateEdited() {
+    this.estimtateEditFormValues = null;
     this.popupVisibleEdit = false;
   }
 
   onEstimateCreated() {
-    this.popupVisible = false;
+    this.popupVisibleCreate = false;
   }
 
   copyEstimate(estimate) {
     alert('Copy Clicked for Estimate:' + estimate.name);
   }
 
-  showButtons(id) {
-    this.showButtonsId = id;
-  }
-
-  hideButtons() {
-    this.showButtonsId = null;
-  }
-
   ngOnDestroy() {
     this.alive = false;
   }
-  //devnote: keep per may turn back up later if we want a place to see all jobs and
-  //edit them in a grid
-  // manangeEstimates() {
-  //   this.router.navigate(['estimates/edit']);
-  // }
 }

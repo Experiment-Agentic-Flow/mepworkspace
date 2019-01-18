@@ -1,6 +1,6 @@
 import { ToastService } from '@hcworkspace/toast';
 import { EstimatesFacade, AuthState } from '@hcworkspace/persist';
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
@@ -13,30 +13,31 @@ import { DxFormComponent } from 'devextreme-angular';
   templateUrl: './newestimate.component.html',
   styleUrls: ['./newestimate.component.scss']
 })
-export class NewestimateComponent implements OnInit {
+export class NewestimateComponent implements OnChanges {
   @ViewChild(DxFormComponent) estimateForm: DxFormComponent;
+  
+  estimates$ = this.estimateService.allEstimates$;
   authState: Observable<AuthState>;
+
   user: string;
-  // TO DO, retrieve from service
   uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
   uomChoice = 'Imperial (feet, inches)';
-  estimates$ = this.estimateService.allEstimates$;
-  estimateList: Estimate[];
-  estimateIdIsUnique: false;
+  
   newEstimate: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
   minDate = new Date(2017, 1, 1, 8);
   maxDate = new Date(2020, 1, 1, 8);
-  currentDate = null;
+
   @Input() estimtateEditValues: Estimate;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
+  
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
     private router: Router, private store: Store<{ auth: AuthState }>) {
-    //devnote: neeeded so devextreme callback method can see the component properties  
+    
+      //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
-
   }
 
   buttonOptionsCreate: any = {
@@ -47,8 +48,9 @@ export class NewestimateComponent implements OnInit {
     elementAttr: { id: "btnSave" }
   };
 
-  ngOnInit() {
-    this.store.select('auth').subscribe(data => {
+  ngOnChanges() {
+  
+    this.store.select(state => state.auth).subscribe(data => {
       if (data) {
         this.user = data.token.name;
       }
@@ -83,17 +85,14 @@ export class NewestimateComponent implements OnInit {
   }
 
   onFormSubmit() {
-    this.newEstimate.estimatorName = this.user;
     if (this.newEstimate.id === null) {
       this.estimateService.createEstimate(this.newEstimate);
       this.toastService.success('Estimate created');
-      this.estimateForm.instance.resetValues();
       this.saved.emit(true);
     }
     else {
       this.estimateService.editEstimate(this.newEstimate, this.newEstimate.id);
       this.toastService.success('Estimate updated');
-      this.estimateForm.instance.resetValues();
       this.saved.emit(true);
     }
   }
