@@ -1,9 +1,7 @@
 @import './styles/variables';
 @import './styles/bootstrap-overrides';
 @import './styles/devextreme-overrides';
-
-
-
+@import url('https://fonts.googleapis.com/css?family=Open+Sans:600');
 
 html, body {
   color: $trimble_gray;
@@ -62,6 +60,10 @@ input{
   padding: 5px;
 }
 
+.btn-sidemenu-collapse {
+  background-color:#fff; width:15px; padding:0; height:50px;
+}
+
 .redStroke svg > g > path {
   stroke: red !important;
 }
@@ -82,6 +84,10 @@ input{
 
 .grey-background {
   background-color: $gray_half;
+}
+
+.grid-yellow-background {
+  background-color: $grid_light_yellow_bg;
 }
 
 .fab-dark-grey {
@@ -128,6 +134,11 @@ input{
 /* external and single use toolbar  */
 .fixed-top-middle {
   position: fixed; top: 50px; left:625px; z-index: 10001;
+}
+
+/* external and single use toolbar  */
+.fixed-top-right {
+  position: fixed; top: 50px; right:10px; z-index: 10001;
 }
 
 /* toolbar, labor/material and next button */

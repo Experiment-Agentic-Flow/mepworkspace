@@ -1,4 +1,4 @@
-import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -17,6 +17,13 @@ describe('Drawings Reducer', () => {
   });
 
   describe('valid Drawings actions ', () => {
+    it('EffectsInit - should remove the drawing conversion list', ()=> {
+      const state = { convertingList: [{}] }
+      const result = drawingsReducer(<any>state, new EffectsInit());
+      
+      expect(result.convertingList).toEqual([]);
+    });
+
     it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', ()=> {
       const state = { convertingList: [] }
       const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id'));
