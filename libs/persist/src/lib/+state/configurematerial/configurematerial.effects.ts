@@ -39,6 +39,8 @@ import {
   ConfigureItemLoadByContextError,
   ConfigureItemLoadedByContext,
   ConfigureMaterialLoadErrorFlat,
+  CreateNewBDItem,
+  CreateNewBDItemError,
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { ItemService } from '../../item/services/item.service';
@@ -234,7 +236,7 @@ export class ConfigureEffects {
     ConfigureMaterialActionTypes.CreateNewItem,
     {
       run: (action: CreateNewItem, state: any) => {
-        return this.restConfigureService.addCustomItem(action.payload, state.estimates.selectedId, state.configurematerial.selectedMaterialJointId).pipe(
+        return this.restConfigureService.addCustomItem(action.payload, state.estimates.selectedId, state.configurematerial.selectedId, state.configurematerial.selectedMaterialJointId).pipe(
           map( _ => {
             this.toastService.success('New item ' + action.payload.name + ' created');
             return new CustomItemAdded();
@@ -244,6 +246,25 @@ export class ConfigureEffects {
       onError: (action: CreateNewItem, error) => {
         console.error('Error', error);
         return new CreateNewItemError(error);
+      }
+    }
+
+  );
+  @Effect() 
+  createNewBDItem$ = this.dataPersistence.pessimisticUpdate(
+    ConfigureMaterialActionTypes.CreateNewBDItem,
+    {
+      run: (action: CreateNewBDItem, state: any) => {
+        return this.restConfigureService.addBDItem(action.fittingEntryId, state.estimates.selectedId, state.configurematerial.selectedId, state.configurematerial.selectedMaterialJointId).pipe(
+          map( _ => {
+            this.toastService.success('Building Data New item: fitting entry id ' + action.fittingEntryId + ' created');
+            return new CustomItemAdded();
+          })
+        )
+      },
+      onError: (action: CreateNewBDItem, error) => {
+        console.error('Error', error);
+        return new CreateNewBDItemError(error);
       }
     }
 
