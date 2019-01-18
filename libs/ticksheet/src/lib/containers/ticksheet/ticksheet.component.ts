@@ -13,6 +13,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
   activeDrawing = null;
   activeEstimate = null;
+  activeCommand = null;
   alive = true;
   drawingSub: any;
   takeoffSub: any;
@@ -25,16 +26,18 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
 
-    this.activeEstimate = this.estimatesFacade.selectedEstimates$
+    this.activeEstimate = this.estimatesFacade.selectedEstimates$;
+    this.activeCommand = this.takeoffFacade.activeCommand$;
+
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
        selectedDrawing => {
          if(selectedDrawing){
           this.activeDrawing = selectedDrawing;
-          this.takeoffFacade.drawingSelected();
+          this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
         }
         else {
-          this.takeoffFacade.drawingSelected();
+          this.takeoffFacade.unloadTakeoff();
         }
       }
      );
@@ -88,17 +91,14 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 }
 
 onDrawingSelected(event: any) {
-  this.takeoffFacade.drawingSelected();
+  this.takeoffFacade.unloadTakeoff();
   this.activeAuditTrail = null;
   this.takeoffFacade.loadAll(event.id);
   this.activeDrawing = event;
 }
 
-onTicksheetEvent(command: CanvasCommand) {
-  this.takeoffFacade.addCanvasCommand(command);
-  // need to do something different to set command, set something in localstorage
-
-  //this.setActiveCommand(event.command, event.message);
+onTicksheetEvent(event: any) {
+  this.takeoffFacade.addCanvasCommand(event.command);
 }
 
 ngOnDestroy() {

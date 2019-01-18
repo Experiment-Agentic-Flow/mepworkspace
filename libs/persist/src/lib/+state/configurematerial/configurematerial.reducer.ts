@@ -177,7 +177,8 @@ export function configureReducer(
     case ConfigureMaterialActionTypes.ConfigureMaterialSelected: {
       state = {
         ...state,
-        selectedMaterialJointId: action.id
+        selectedId: action.configureMaterialId,
+        selectedMaterialJointId: action.materialJointId
       };
       break;
     }
@@ -196,6 +197,7 @@ export function configureReducer(
         selectedItemSizes: [],
         configureMaterialPartsList: [],
         loadedConfigureMaterialParts: false,
+        selectedId: null,
         selectedMaterialJointId: null
       };
       break;
@@ -213,6 +215,28 @@ export function configureReducer(
         ...state,
         takeoffItemPricing: null
       }
+    }
+    break;
+    case ConfigureMaterialActionTypes.CreateNewItem: {
+      state = {
+        ...state, 
+        loadedConfigureMaterialParts: false,
+      };
+      break;
+    }
+    case ConfigureMaterialActionTypes.CreateNewBDItem: {
+      state = {
+        ...state, 
+        loadedConfigureMaterialParts: false,
+      };
+      break;
+    }
+    case ConfigureMaterialActionTypes.CustomItemAdded: {
+      state = {
+        ...state, 
+        loadedConfigureMaterialParts: true,
+      };
+      break;
     }
   }
   return state;

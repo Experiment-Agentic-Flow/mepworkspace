@@ -29,7 +29,7 @@ export class DrawingsResolverService implements Resolve<boolean> {
           this.router.navigate(['takeoff']);
         }
       }),
-      map(() => true)
+      mapTo(true)
     );
 
     const error$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoadError).pipe(tap(() => {

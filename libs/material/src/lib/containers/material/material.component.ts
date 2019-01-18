@@ -184,6 +184,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
     }
     this.btnGoBack.disabled = e;
     this.btnBeginTakeoff.disabled  = e;
+    this.btnAddSystem.disabled = e;
   }
 
   isValid = (systemName: string, id: string) => {
