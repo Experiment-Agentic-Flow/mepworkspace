@@ -52,28 +52,43 @@ export class HoneycombIndexPage {
     }
 
     isSecondaryNavRowDisplayed() : any {
-        if(this.secondaryNavRow.isDisplayed()) return true;
-        else return false;
+        this.secondaryNavRow.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
     isDrawingLinkDisplayed(): any {
-        if(this.drawingsLink.isPresent()) return true;
-        else return false;
+        this.drawingsLink.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
     isSystemsLinkDisplayed() : any {
-        if(this.systemsLink.isPresent()) return true;
-        else return false;
+        this.systemsLink.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
     isTicksheetLinkDisplayed() : any {
-        if(this.ticksheetLink.isPresent()) return true;
-        else return false;
+        this.ticksheetLink.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
     isTakeoffLinkDisplayed() : any {
-        if(this.takeoffLink.isPresent()) return true;
-        else return false;
+        this.takeoffLink.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
 }
