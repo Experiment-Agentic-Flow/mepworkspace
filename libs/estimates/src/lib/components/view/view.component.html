@@ -34,7 +34,7 @@
 </div>
 
 <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-  [(visible)]="popupVisibleCreate">
+  [(visible)]="popupVisible">
   <div *dxTemplate="let data of 'content'">
     <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
   </div>
