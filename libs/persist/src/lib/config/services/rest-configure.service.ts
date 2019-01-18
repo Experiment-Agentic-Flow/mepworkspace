@@ -9,6 +9,7 @@ import { PersistConfig } from '../models/PersistConfig';
 import { ConfigureMaterialView } from '../../+state/configurematerial/configurematerial.reducer';
 import { Context } from '../../material/models/context.model';
 import { CustomItem, CreateCustomItemModel } from '@hcworkspace/persist';
+import { CreateCustomBDItemModel } from '../../ticksheet/models/custombditem-model';
  
 @Injectable({
   providedIn: 'root'
@@ -50,37 +51,40 @@ export class RestConfigureService {
     );
   }
 
-  addCustomItem(customItem: CustomItem, estimateId: string, materialJointId: string): Observable<string> {
+  addCustomItem(customItem: CustomItem, estimateId: string, configureMaterialId: string, materialJointId: string): Observable<string> {
     const payload: CreateCustomItemModel = {
       estimateId: estimateId,
+      configureMaterialId: configureMaterialId,
       materialJointId: materialJointId,
       itemName: customItem.name,
       laborHours: customItem.labor,
       unitPrice: customItem.price,
-      size: customItem.size
+      size: customItem.size,
+      shortDescription: customItem.shortDescription
     }
     return this.httpClient.post<string>(this.config.estimateURI + '/configureitem/addCustomItem', payload, {responseType: 'text' as 'json'}).pipe(
       catchError(this.handleError('addCustomItem', ''))
     );
   }
-    
-  // getConfigureItemsForEstimate(estimateId: string): Observable<ConfigureItemView[]> {
-  //   return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitems/' + estimateId).pipe(
-  //     catchError(this.handleError('getConfigureItemsForEstimate', null)
-  //     ));
-  // }
 
+  addBDItem(fittingEntryId: string, estimateId: string, configureMaterialId: string, materialJointId: string): Observable<string> {
+    const payload: CreateCustomBDItemModel = {
+      fittingEntryId: fittingEntryId,
+      estimateId: estimateId,
+      configureMaterialId: configureMaterialId,
+      materialJointId: materialJointId,
+    }
+    return this.httpClient.post<string>(this.config.estimateURI + '/configureitem/addcustombditem', payload, {responseType: 'text' as 'json'}).pipe(
+      catchError(this.handleError('addBDItem', ''))
+    );
+  }
+    
   getConfigureItemsByContext(context: string): Observable<ConfigureItemView[]> {
     return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemsbycontext/'+ context).pipe(
       catchError(this.handleError('getConfigureItemsByContext', []))
     );
   }
 
-  // getConfigureMaterialParts(id: string, estimateId): Observable<TakeoffPartView[]> {
-  //   return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/configureitem/systemmaterialparts/' + id + '/' + estimateId).pipe(
-  //     catchError(this.handleError('getConfigureMaterialParts', []))
-  //   )
-  // }
 
    /**
 * Handle Http operation that failed.
