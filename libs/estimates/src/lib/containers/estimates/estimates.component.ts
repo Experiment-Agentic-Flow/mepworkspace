@@ -19,12 +19,6 @@ export class EstimatesComponent implements OnDestroy {
     )
 
   constructor(private estimatesFacade: EstimatesFacade) {
-    //so we don't overwrite
-    this.estimatesFacade.loaded$.pipe(takeWhile(() => this.alive)).subscribe((isLoaded) => {
-      if (!isLoaded) {
-        this.estimatesFacade.loadAll();
-      }
-    });
   }
 
   ngOnDestroy() {
