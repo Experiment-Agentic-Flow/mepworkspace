@@ -41,7 +41,7 @@ describe('ViewComponent', () => {
       get allConfigure$() { return of([]); },
       get configureCount$() { return of([]); },
       get loaded$() { return of(); },
-      loadAllConfigureMaterialByEstimate() { },
+      loadAll() { },
       createConfigure() {},
       deleteConfigure() {},
       editConfigure() {},
@@ -108,7 +108,8 @@ describe('ViewComponent', () => {
 
   it('should set popup visible to true when onEstimateCreated is called', () => {
     component.createEstimate();
-    expect(component.popupVisibleCreate).toEqual(true);
+    expect(component.popupVisible).toEqual(true);
+
   });
 
   it('should set popup visible to false when onEstimateEdited is called', () => {
@@ -117,7 +118,18 @@ describe('ViewComponent', () => {
 
   });
 
-  it('selectEstimate should select an Estimate when called', () => {
+  it('showButtons should equal id when called', () => {
+    component.showButtonsId = null;
+    component.showButtons(1);
+    expect(component.showButtonsId).toEqual(1);
+  });
+
+  it('hideButtons should equal null when called', () => {
+    component.hideButtons();
+    expect(component.showButtonsId).toBeNull();
+  });
+
+  it('it should select an Estimate when called', () => {
     const estimate: Estimate = {
       id: "123",
       name: "test",
@@ -129,15 +141,18 @@ describe('ViewComponent', () => {
       dueDate: null,
       createdDate: null
     };
+    const index = 1;
+
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
-    const selectSpy = spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
+    spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
     const configureMaterialFacadeStub = TestBed.get(ConfigureMaterialFacade);    
-    const loadAllSpy = spyOn(configureMaterialFacadeStub, 'loadAllConfigureMaterialByEstimate').and.callThrough();
+    spyOn(configureMaterialFacadeStub, 'loadAll').and.callThrough();
+    component.selectEstimate("1");
     
-    component.selectEstimate("estimate-id");
-    
-    expect(selectSpy).toHaveBeenCalledWith('estimate-id');
-    expect(loadAllSpy).toHaveBeenCalledWith('estimate-id', "ESTIMATE")
+    expect(component.estimates$).toBeTruthy();
+    component.selectedEstimate = estimate;      
+    component.selectedIndex = index;
+    fixture.detectChanges();
   });
 
   it('editEstimate should edit an Estimate when called', () => {
