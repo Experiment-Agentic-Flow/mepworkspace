@@ -15,8 +15,6 @@ describe('Drawing Conversion Tests - Refresh Page', () => {
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate(estimateName);
-        uploadSingleFile('E4.05 Roof Level Power Plan');
-        browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(0),15000);
     });
 
     afterAll(() => {
@@ -25,17 +23,12 @@ describe('Drawing Conversion Tests - Refresh Page', () => {
  
     it('drawing conversion should finish after drawing page is refreshed', (done) => {
         browser.waitForAngularEnabled(false);
-
         uploadSingleFile('E4.04 Level4 Power Plan');
-
-        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(() => {
+        browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem),10000).then(() => {
             browser.refresh();
             done();
         });
-
         browser.waitForAngularEnabled(true);
-        browserWaitUntilUrlIs(browser.baseUrl + '/takeoff',5000);
-        navigateToDrawingsPageFromTakeoffPage();
         expect(drawingsPage.isDisabledListItemDisplyed()).toBeFalsy();
     });
 });
