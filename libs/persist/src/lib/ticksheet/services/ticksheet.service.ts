@@ -23,7 +23,7 @@ export class TicksheetService {
   }
 
   getConfigureMaterialParts(id: string, estimateId): Observable<TakeoffPartView[]> {
-    return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/configureitem/systemmaterialparts/' + id + '/' + estimateId).pipe(
+    return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/configureitem/configurematerialparts/' + id + '/' + estimateId).pipe(
       catchError(this.handleError('getConfigureMaterialParts', []))
     )
   }
