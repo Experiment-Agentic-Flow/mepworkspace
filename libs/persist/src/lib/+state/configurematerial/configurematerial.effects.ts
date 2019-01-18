@@ -211,7 +211,7 @@ export class ConfigureEffects {
     }
   });
   @Effect()
-  deleteEstimate$ = this.dataPersistence.fetch(
+  deleteEstimate$ = this.dataPersistence.pessimisticUpdate(
     ConfigureMaterialActionTypes.ConfigureMaterialDelete,
     {
       run: (action: ConfigureMaterialDelete, state: ConfigureMaterialState) => {

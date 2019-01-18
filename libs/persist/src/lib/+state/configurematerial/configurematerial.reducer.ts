@@ -213,7 +213,15 @@ export function configureReducer(
         ...state,
         takeoffItemPricing: null
       }
-    }
+    };
+    break;
+    case ConfigureMaterialActionTypes.ReloadConfigureMaterialForEstimate: {
+      state = {
+        ...state,
+        loadedConfigureMaterialEstimate: false
+      }
+    };
+    break;
   }
   return state;
 }

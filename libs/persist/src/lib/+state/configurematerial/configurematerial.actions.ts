@@ -20,7 +20,7 @@ export enum ConfigureMaterialActionTypes {
   ConfigureMaterialCreateError = '[ConfigureMaterial] Configure  Material Create Error',
   ConfigureMaterialCreated = '[ConfigureMaterial] Configure  Material Created',
   ConfigureMaterialCreatedError = '[ConfigureMaterial] Configure  Material Created Error',
-  EditConfigureMaterial  = '[ConfigureMaterial] Configure  Material Edit',
+  EditConfigureMaterial = '[ConfigureMaterial] Configure  Material Edit',
   EditConfigureMaterialError = '[ConfigureMaterial] Configure  Material Edit Error',
   ConfigureMaterialEdited = '[ConfigureMaterial] Configure  Material Edited',
   ConfigureMaterialEditedError = '[ConfigureMaterial] Configure  Material Edited Error',
@@ -42,7 +42,8 @@ export enum ConfigureMaterialActionTypes {
   UnloadPricing = '[ConfigureMaterial] UnloadPricing',
   CreateNewItem = '[ConfigureMaterial] CreateNewItem',
   CustomItemAdded = '[ConfigureMaterial] CustomItemAdded',
-  CreateNewItemError = '[ConfigureMaterial]  CreateNewItemError'
+  CreateNewItemError = '[ConfigureMaterial]  CreateNewItemError',
+  ReloadConfigureMaterialForEstimate = '[ConfigureMaterial] ReloadConfigureMaterialForEstimate'
 }
 
 export class LoadConfigureMaterialByEstimate implements Action {
@@ -224,6 +225,10 @@ export class CreateNewItemError implements Action {
   constructor(public payload: any) {}
 }
 
+export class ReloadConfigureMaterialForEstimate implements Action {
+  readonly type = ConfigureMaterialActionTypes.ReloadConfigureMaterialForEstimate;
+}
+
 export type ConfigureMaterialAction =
   | LoadConfigureMaterialByEstimate 
   | ConfigureMaterialLoadedByEstimate 
@@ -261,6 +266,7 @@ export type ConfigureMaterialAction =
   | CreateNewItem
   | CustomItemAdded
   | CreateNewItemError
+  | ReloadConfigureMaterialForEstimate
 
 export const fromConfigureActions = {
   LoadConfigureMaterialByEstimate ,
@@ -298,5 +304,6 @@ export const fromConfigureActions = {
   UnloadPricing,
   CreateNewItem,
   CustomItemAdded,
-  CreateNewItemError
+  CreateNewItemError,
+  ReloadConfigureMaterialForEstimate
 };
