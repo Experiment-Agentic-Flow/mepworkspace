@@ -12,7 +12,7 @@
     <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query">
 
       <div class="card" id="estimate{{estimate.id}}">
-        <div class="card-body p-0" (mouseenter)="showButtons(estimate.id)" (mouseleave)="hideButtons()">
+        <div class="card-body p-0">
           <img (click)="selectEstimate(estimate.id)" class="img-fluid mx-auto d-block w-100 clickable" src="assets/images/jobImage.png">
 
           <div class="d-flex estimate-item-footer">
