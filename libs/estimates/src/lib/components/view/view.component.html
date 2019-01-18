@@ -1,7 +1,7 @@
 <div class="estimates-container">
   <div class="row controls">
     <div class="col-sm-4">
-      <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" valueChangeEvent="keyup" [showClearButton]="true"></dx-text-box>
+      <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" [showClearButton]="true"></dx-text-box>
     </div>
     <div class="col-sm-8 text-right">
       <dx-button id="estimate-create-button" text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
@@ -12,7 +12,7 @@
     <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query">
 
       <div class="card" id="estimate{{estimate.id}}">
-        <div class="card-body p-0">
+        <div class="card-body p-0" (mouseenter)="showButtons(estimate.id)" (mouseleave)="hideButtons()">
           <img (click)="selectEstimate(estimate.id)" class="img-fluid mx-auto d-block w-100 clickable" src="assets/images/jobImage.png">
 
           <div class="d-flex estimate-item-footer">
@@ -34,7 +34,7 @@
 </div>
 
 <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-  [(visible)]="popupVisibleCreate">
+  [(visible)]="popupVisible">
   <div *dxTemplate="let data of 'content'">
     <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
   </div>
