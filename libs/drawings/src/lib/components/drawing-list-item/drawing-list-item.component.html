@@ -1,7 +1,7 @@
 <div [attr.id]="'drawing_' + drawing.index" class="row">
   
   <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
-      <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" />
+    <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" />
   </div>
 
   <div class="col-3 image-container drawing-converting-indicator" *ngIf="drawing.isConverting">
@@ -17,7 +17,7 @@
         </div>
         <input
           data-test="drawing-name-input"
-          data-cancel-edit="false"
+          data-save="false"
           *ngIf="isEditing" [(ngModel)]="drawing.name">
       </div>
     </div>
@@ -38,14 +38,7 @@
   <div class="col-auto icons-tray">
     <i class="trimble-button-gray trimble-pencil"
       data-test="drawing-begin-edit-button"
-      *ngIf="!isEditing"
       (click)="beginEdit.emit(drawing)"></i>
-
-    <i class="fas fa-lg fa-check fa-fw trimble-button-green"
-      data-test="drawing-accept-edit-button"
-      data-cancel-edit="false"
-      *ngIf="isEditing"
-      (click)="acceptEdit.emit(drawing)"></i>
 
     <i class="fas fa-trash fa-lg fa-fw trimble-button-gray"
       (click)="deleteDrawing.emit(drawing.id)"

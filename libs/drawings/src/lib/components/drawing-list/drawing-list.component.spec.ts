@@ -170,7 +170,7 @@ describe('DrawingListComponent', () => {
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
-  describe('drawings input property', () => {
+  fdescribe('drawings input property', () => {
     it('should setup the drawings data source that is sorted to display converting drawings first', () => {
       // Arrange
       const dxListStub = fixture.debugElement
@@ -184,7 +184,22 @@ describe('DrawingListComponent', () => {
       // Assert
       expect(dxListStub.dataSource).toBeDefined();
       expect(dxListStub.dataSource.loadOptions().sort[0]).toEqual({ getter: "isConverting", desc: false });
-    })
+    });
+
+    it('replaced drawing on pre-existing drawing view models', () => {
+      // Arrange
+      const dxListStub = fixture.debugElement
+        .queryAll(By.directive(DxListStubComponent))
+        .map(e => e.injector.get(DxListStubComponent))[0];
+
+      // Act
+      subject.drawings = <any>[{}, {}]
+      fixture.detectChanges();
+
+      // Assert
+      expect(dxListStub.dataSource).toBeDefined();
+      expect(dxListStub.dataSource.loadOptions().data).toEqual([]]);
+    });
   });
 
   describe('delete drawing', () => {
@@ -216,18 +231,18 @@ describe('DrawingListComponent', () => {
   });
 
   describe('isEditing', () => {
-    it('should return true if the drawing argument matches the current drawing', () => {
-      const drawing = <any>{ name: 'drawing-1' };
+    it('should return true if the drawing argument has an id that matches the current drawing', () => {
+      const drawing = <any>{ name: 'drawing-1', id: '1' };
       subject.beginEdit(drawing);
 
-      expect(subject.isEditing(drawing)).toBe(true);
+      expect(subject.isEditing(<any>{ name: 'drawing-1', id: '1' })).toBe(true);
     });
 
     it('should return false if the drawing argument does NOT match the current drawing', () => {
-      const drawing = <any>{ name: 'drawing-1' };
+      const drawing = <any>{ name: 'drawing-1', id: '1' };
       subject.beginEdit(drawing);
 
-      expect(subject.isEditing(<any>{ name: 'drawing-2' })).toBe(false);
+      expect(subject.isEditing(<any>{ name: 'drawing-2', id: '2' })).toBe(false);
     });
 
     it('should return false if the current drawing is null', () => {
@@ -369,35 +384,70 @@ describe('DrawingListComponent', () => {
   });
 
   describe('handleMouseup', () => {
-    it('clicking outside the edit box should cancel the edit', () => {
-      const drawing = <DrawingListModel>{};
-      subject.beginEdit(drawing);
-      subject.handleMouseup(null);
+    describe('no changes', () => {
+      it('clicking on an item without a data-save attr should cancel the edit and not save changes', () => {
+        const drawing = <DrawingListModel>{ name: 'name' };
+        const facadeStub = TestBed.get(DrawingsFacade)
+        const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+  
+        subject.beginEdit(drawing);
+        subject.handleMouseup(null);
+  
+        expect(editDrawingSpy).not.toHaveBeenCalled();
+        expect(subject.isEditing(drawing)).toBe(false)
+      });
 
-      expect(subject.isEditing(drawing)).toBe(false)
+      it('clicking on an item with a data-save attribute set to true should cancel the edit and not save changes', () => {
+        const drawing = <DrawingListModel>{ name: 'name' };
+        const facadeStub = TestBed.get(DrawingsFacade)
+        const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+
+        subject.beginEdit(drawing);
+        subject.handleMouseup(<Attr>{ value: 'true' });
+  
+        expect(editDrawingSpy).not.toHaveBeenCalled();
+        expect(subject.isEditing(drawing)).toBe(false)
+      });
     });
 
-    it('clicking on an item without a data-cancel-edit attr should cancel the edit', () => {
-      const drawing = <DrawingListModel>{};
-      subject.beginEdit(drawing);
-      subject.handleMouseup(null);
+    describe('with changes', () => {
+      it('clicking on an item without a data-save attr should cancel edit mode and save changes', () => {
+        const drawing = <DrawingListModel>{ name: 'name', id: 'drawing-id'  };
+        const facadeStub = TestBed.get(DrawingsFacade)
+        const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+  
+        subject.beginEdit(drawing);
+        drawing.name = 'new name';
+        subject.handleMouseup(null);
+  
+        expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'name');
+        expect(subject.isEditing(drawing)).toBe(false)
+      });
 
-      expect(subject.isEditing(drawing)).toBe(false)
+      it('clicking on an item with a data-save attribute set to true should cancel edit mode and save changes', () => {
+        const drawing = <DrawingListModel>{ name: 'name', id: 'drawing-id'  };
+        const facadeStub = TestBed.get(DrawingsFacade)
+        const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+
+        subject.beginEdit(drawing);
+        drawing.name = 'new name';
+        subject.handleMouseup(<Attr>{ value: 'true' });
+  
+        expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'name');
+        expect(subject.isEditing(drawing)).toBe(false)
+      });
     });
 
-    it('clicking on an item with a data-cancel-edit attribute set to true should cancel the edit', () => {
+    it('clicking on an item with a data-save attribute set to false should NOT cancel the edit or save changes', () => {
       const drawing = <DrawingListModel>{};
-      subject.beginEdit(drawing);
-      subject.handleMouseup(<Attr>{ value: 'true' });
+      const facadeStub = TestBed.get(DrawingsFacade)
+      const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
 
-      expect(subject.isEditing(drawing)).toBe(false)
-    });
-
-    it('clicking on an item with a data-cancel-edit attribute set to false should NOT cancel the edit', () => {
-      const drawing = <DrawingListModel>{};
       subject.beginEdit(drawing);
+      drawing.name = 'new name'
       subject.handleMouseup(<Attr>{ value: 'false' });
 
+      expect(editDrawingSpy).not.toHaveBeenCalled();
       expect(subject.isEditing(drawing)).toBe(true)
     });
   });
