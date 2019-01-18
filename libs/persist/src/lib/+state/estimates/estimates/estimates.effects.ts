@@ -53,12 +53,11 @@ export class EstimatesEffects {
       run: (action: CreateEstimate) => {
         
         return this.restestimateService.createEstimate(action.payload).pipe(
-          tap((data)=> console.log(data)),
           mergeMap(data =>
-              [
-                new EstimateCreated(data), 
-                new EstimateSelected(data.id)
-              ]
+            [
+              new EstimateCreated(data), 
+              new EstimateSelected(data.id)
+            ]
           ));
       },
       onError: (action: CreateEstimate, error) => {
