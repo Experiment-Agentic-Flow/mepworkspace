@@ -7,4 +7,5 @@ export interface TakeoffPartView
         installType: string;
         type: string;
         sizes: string[];
+        product: string;
     }
