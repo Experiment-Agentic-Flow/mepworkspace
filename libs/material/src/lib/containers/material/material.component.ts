@@ -18,8 +18,6 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
   genericMaterials: Material[];
   genericJoints: Joint[];
-
-  nextTakeOffBtnDisabled = true;
   newSystemAddVisible = false;
   private alive = true;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
@@ -161,7 +159,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
     this.btnGoBack.disabled = false;
-    this.nextTakeOffBtnDisabled = false;
+    this.btnBeginTakeoff.disabled = false;
     this.onSaveSystemMaterial(configuredMaterial);
   }
 
@@ -188,6 +186,8 @@ export class MaterialComponent implements OnInit, OnDestroy {
       this.configuredMaterialsForEstimate.forEach(x=>x.update = false);
     }
     this.btnGoBack.disabled = e;
+    this.btnBeginTakeoff.disabled  = e;
+    this.btnAddSystem.disabled = e;
   }
 
   isValid = (systemName: string, id: string) => {

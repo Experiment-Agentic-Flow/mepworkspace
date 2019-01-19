@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { configureMaterialQuery } from './configurematerial.selectors';
-import { CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected, UnloadPricing, CreateNewItem, LoadConfigureMaterialByContext, LoadConfigureItemByContext, LoadConfigureMaterialByEstimate, ReloadConfigureMaterialForEstimate } from './configurematerial.actions';
+import { CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected, UnloadPricing, CreateNewItem, LoadConfigureMaterialByContext, LoadConfigureItemByContext, LoadConfigureMaterialByEstimate, CreateNewBDItem, ReloadConfigureMaterialForEstimate } from './configurematerial.actions';
 import { CustomItem } from '@hcworkspace/persist';
  
 @Injectable({
@@ -52,8 +52,8 @@ export class ConfigureMaterialFacade {
     this.store.dispatch(new ConfigureMaterialDelete( configureSelId))
   }
 
-  selectConfigureMaterial(id: string) {  // id is the materialjoinId
-    this.store.dispatch(new ConfigureMaterialSelected(id));
+  selectConfigureMaterial(configurematerialId: string, materialjointId: string) {  // id is the materialjointId
+    this.store.dispatch(new ConfigureMaterialSelected(configurematerialId, materialjointId));
   }
 
   loadConfigureMaterialParts(id: string) {
@@ -82,6 +82,9 @@ export class ConfigureMaterialFacade {
 
   createNewItem(item: CustomItem) {
     this.store.dispatch(new CreateNewItem(item));
+  }
+  createNewBDItem(fittingEntryId: string){
+    this.store.dispatch(new CreateNewBDItem(fittingEntryId));
   }
 
   reloadConfigureMaterialForEstimate() {

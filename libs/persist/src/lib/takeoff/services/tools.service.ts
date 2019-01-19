@@ -7,6 +7,8 @@ import { of } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
+import { HELP_MESSAGE } from '../models/canvasHelpMessage';
+
 
 @Injectable({
   providedIn: 'root'
@@ -64,6 +66,7 @@ export class ToolsService {
       COMMAND.changeTool,
       toolArgs
     );
+    command.instructions = HELP_MESSAGE.addTakeoffText
     return command;
   }
 

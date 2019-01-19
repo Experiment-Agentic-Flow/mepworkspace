@@ -43,6 +43,8 @@ export enum ConfigureMaterialActionTypes {
   CreateNewItem = '[ConfigureMaterial] CreateNewItem',
   CustomItemAdded = '[ConfigureMaterial] CustomItemAdded',
   CreateNewItemError = '[ConfigureMaterial]  CreateNewItemError',
+  CreateNewBDItem = '[ConfigureMaterial] CreateNewBDItem',
+  CreateNewBDItemError = '[ConfigureMaterial]  CreateNewBDItemError',
   ReloadConfigureMaterialForEstimate = '[ConfigureMaterial] ReloadConfigureMaterialForEstimate'
 }
 
@@ -150,7 +152,7 @@ export class ConfigureMaterialEditedError implements Action {
 
 export class ConfigureMaterialSelected implements Action {
   readonly type = ConfigureMaterialActionTypes.ConfigureMaterialSelected;
-  constructor(public id: string) {} // materialJointId
+  constructor(public configureMaterialId: string, public materialJointId: string) {} // materialJointId
 }
 
 export class LoadConfigureMaterialParts implements Action {
@@ -225,6 +227,16 @@ export class CreateNewItemError implements Action {
   constructor(public payload: any) {}
 }
 
+export class CreateNewBDItem implements Action {
+  readonly type = ConfigureMaterialActionTypes.CreateNewBDItem;
+  constructor(public fittingEntryId: string) {}
+}
+
+export class CreateNewBDItemError implements Action {
+  readonly type = ConfigureMaterialActionTypes.CreateNewBDItemError;
+  constructor(public payload: any) {}
+}
+
 export class ReloadConfigureMaterialForEstimate implements Action {
   readonly type = ConfigureMaterialActionTypes.ReloadConfigureMaterialForEstimate;
 }
@@ -266,6 +278,8 @@ export type ConfigureMaterialAction =
   | CreateNewItem
   | CustomItemAdded
   | CreateNewItemError
+  | CreateNewBDItem
+  | CreateNewBDItemError
   | ReloadConfigureMaterialForEstimate
 
 export const fromConfigureActions = {
@@ -304,6 +318,9 @@ export const fromConfigureActions = {
   UnloadPricing,
   CreateNewItem,
   CustomItemAdded,
+  CreateNewItemError,
+  CreateNewBDItem,
+  CreateNewBDItemError,
   CreateNewItemError,
   ReloadConfigureMaterialForEstimate
 };
