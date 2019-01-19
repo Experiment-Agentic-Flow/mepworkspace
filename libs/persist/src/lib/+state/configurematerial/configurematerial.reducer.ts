@@ -222,22 +222,29 @@ export function configureReducer(
         ...state, 
         loadedConfigureMaterialParts: false,
       };
-      break;
     }
+    break;
     case ConfigureMaterialActionTypes.CreateNewBDItem: {
       state = {
         ...state, 
         loadedConfigureMaterialParts: false,
       };
-      break;
     }
+    break;
     case ConfigureMaterialActionTypes.CustomItemAdded: {
       state = {
         ...state, 
         loadedConfigureMaterialParts: true,
       };
-      break;
     }
+    break;
+    case ConfigureMaterialActionTypes.ReloadConfigureMaterialForEstimate: {
+      state = {
+        ...state,
+        loadedConfigureMaterialEstimate: false
+      }
+    }
+    break;
   }
   return state;
 }
