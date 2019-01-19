@@ -321,6 +321,5 @@ export const fromConfigureActions = {
   CreateNewItemError,
   CreateNewBDItem,
   CreateNewBDItemError,
-  CreateNewItemError,
   ReloadConfigureMaterialForEstimate
 };
