@@ -27,10 +27,10 @@
         </div>
       </div>
 
-      <!-- Incoming external / One time use commands -->
-      <div *ngIf="(pendingCommands | async)?.length > 0 && !activeCommandId" class="card shadow fixed-top-middle">
+      <!-- Pending command queue -->
+      <div *ngIf="pendingCommands?.length > 1" class="card shadow fixed-top-right">
         <div class="card-body p-2" >
-          <mep-toolbar [tools]="pendingCommands | async" (toolSelectedEvent)="onToolSelected($event)"> </mep-toolbar>
+          <mep-toolbar [tools]="pendingCommands" [readOnly]="true" (toolSelectedEvent)="onToolSelected($event)"> </mep-toolbar>
         </div>
       </div>
 
@@ -43,9 +43,8 @@
               <mep-toolbar
                 [tools]="tools"
                 [filter]="TOOL_CATEGORY.annotations"
-                [activeToolId]="activeToolId"
-                (toolSelectedEvent)="onToolSelected($event)"
-              >
+                [activeToolId]="activeCommandId"
+                (toolSelectedEvent)="onToolSelected($event)">
               </mep-toolbar>
             </div>
             <div class="col-2 px-2 py-3">
@@ -64,10 +63,16 @@
       <!-- Collapse Ticksheet caret -->
       <div *ngIf="showTicksheet && activeDrawing" class="fixed-collapse-caret">
         <button
-          class="btn btn-default shadow"
-          style="background-color:#fff; width:15px; padding:0; height:50px;"
+          class="btn btn-default btn-sidemenu-collapse shadow"
           (click)="toggleTicksheet()">
           <i class="fas fa-caret-left"></i>
+        </button>
+      </div>
+
+      <!-- Expand Ticksheet caret -->
+      <div *ngIf="!showTicksheet" class="fixed-expand-caret">
+        <button class="btn btn-light shadow" (click)="toggleTicksheet()">
+          <i class="fas fa-caret-right"></i> Tick sheet
         </button>
       </div>
 
@@ -97,17 +102,12 @@
           *ngIf="activeDrawing?.scale"
           [activeDrawing]="activeDrawing"
           [activeAuditTrail]="activeAuditTrail"
+          [activeCommand]="activeCommand"
+
           [enableOST]="true"
           (takeoffTicksheetEvent)="onTicksheetEvent($event)"
           (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)">
         </mep-takeoff-ticksheet>
-      </div>
-
-      <!-- Expand Ticksheet caret -->
-      <div *ngIf="!showTicksheet" class="fixed-expand-caret">
-        <button class="btn btn-light shadow" (click)="toggleTicksheet()">
-          <i class="fas fa-caret-right"></i> Tick sheet
-        </button>
       </div>
 
       <!-- Canvas -->
@@ -159,17 +159,8 @@
   (notificationPanelEvent)="onNotificationPanelEvent($event)">
 </mep-notification-panel>
 
-<!-- TEMPORARY Active Estimate Name TODO: Move to global level-->
-<!-- <div class="fixed-top-center-header ">
-  <div *ngIf="(activeEstimate | async) || {}; let estimate">
-    <h2>{{ estimate?.name }}</h2>
-  </div>
-</div> -->
-
-
-<div
-  class="card shadow fixed-bottom-left-panel"
-  *ngIf="activeDrawing?.scale && editActiveScale">
+<!-- Edit Scale -->
+<div *ngIf="activeDrawing?.scale && editActiveScale" class="card shadow fixed-bottom-left-panel">
   <div class="card-body">
     <div class="row">
       <div class="col text-right">

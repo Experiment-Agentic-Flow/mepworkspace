@@ -35,23 +35,22 @@
       </span>
       <dx-button type="default" text="Save" [useSubmitBehavior]="true" id="btnSave"></dx-button>
     </div>
-
     <dx-validation-summary id="summary"></dx-validation-summary>
   </div>
 </form>
-
-<ng-template #isStatic>
-  <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
-    <div [ngStyle]="{'background-color': configuredMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
-    <div style="float: left; padding-left: 20px; font-weight: bold"> {{configuredMaterial.systemName}} </div>
-   <p [hidden]="!isHovering" style="float: right; padding-right: 20px;"><img src="assets/images/pencil_icon.svg">&nbsp;&nbsp;Edit
-   </p>
-    <div style="clear: both"></div>
-    <div style="padding-top: 20px; padding-left: 50px" class="text-left">
-      <div *ngFor="let mj of configuredMaterial.materialJointList">
-        <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail">{{mj.materialName}}
-        ({{mj.jointName}})
-      </div>
-    </div>
-  </div>
-</ng-template>
+ 
+    <ng-template #isStatic>
+            <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
+                <div [ngStyle]="{'background-color': configuredMaterial.systemColor, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
+                <div style="float: left; padding-left: 20px; font-weight: bold"> {{configuredMaterial.systemName}} </div>
+               <p [hidden]="!isHovering" style="float: right; padding-right: 20px;"><img src="assets/images/pencil_icon.svg" id="editImage">&nbsp;&nbsp;Edit
+               </p>
+                <div style="clear: both"></div>
+                <div style="padding-top: 20px; padding-left: 50px" class="text-left">
+                  <div *ngFor="let mj of configuredMaterial.materialJointList">
+                    <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail">{{mj.materialName}}
+                    ({{mj.jointName}})
+                  </div>
+                </div>
+              </div>
+  </ng-template>
