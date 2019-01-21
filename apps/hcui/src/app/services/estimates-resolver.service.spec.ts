@@ -6,7 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
 
-fdescribe('EstimatesResolver', () => {
+describe('EstimatesResolverService', () => {
 
   let subject: EstimatesResolverService;
   let actions$: Observable<any> = <any>{ };

@@ -36,10 +36,11 @@ export class EstimatesEffects {
     EstimatesActionTypes.LoadEstimates,
     {
       run: (a: LoadEstimates, state: EstimatesState) => {
-        // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restestimateService.getEstimates().pipe(map((data)=> new EstimatesLoaded(data)));
-      },
 
+        return this.restestimateService.getEstimates().pipe(
+          map(data => new EstimatesLoaded(data))
+        );
+      },
       onError: (action: LoadEstimates, error) => {
         console.error('Estimates Loaded Error', error);
         return new EstimatesLoadError(error);
