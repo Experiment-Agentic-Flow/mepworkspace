@@ -1,0 +1,14 @@
+<h5 style="display: inline-flex;">Nextgen Browser</h5>
+<hr>
+<dx-tree-view
+  id="simple-treeview"
+  [items]="catalog | async"
+  [width]="500"
+  [height]="800"
+  (onItemClick)="selectItem($event)">
+</dx-tree-view>
+
+
+
+
+

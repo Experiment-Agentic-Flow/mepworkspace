@@ -1,11 +1,10 @@
-import { EstimatesFacade, Configure } from '@hcworkspace/persist';
-import { ConfigureFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, ConfigureMaterialView, EnvironmentEnum, ConfigureItemView, RestConfigureService, Joint, Material } from '@hcworkspace/persist';
+import { ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { RestSystemService } from '@hcworkspace/persist';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DxButtonComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
-import { ToastService } from '@hcworkspace/toast';
 
 @Component({
   selector: 'mep-material',
@@ -13,88 +12,107 @@ import { ToastService } from '@hcworkspace/toast';
   styleUrls: ['./material.component.scss']
 })
 export class MaterialComponent implements OnInit, OnDestroy {
-  configuredSystems$ = this.configureFacade.allConfigure$;
   @ViewChild("btnAddSystem") btnAddSystem: DxButtonComponent;
   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
 
-
-  nextTakeOffBtnDisabled = true;
+  genericMaterials: Material[];
+  genericJoints: Joint[];
   newSystemAddVisible = false;
   private alive = true;
-  allConfigures$ = this.configureFacade.allConfigure$;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
   selectedEstimateId: string;
-  configuredSystems = new Array<Configure>();
+  configuredMaterialsForEstimate = new Array<ConfigureMaterialView>();
+  configureMaterialItemTenant: ConfigureItemView[];
+  
+  context: string = EnvironmentEnum.estimate;
+
   constructor(private restSystemService: RestSystemService,
-    private configureFacade: ConfigureFacade, private estimateFacade: EstimatesFacade, private router: Router, private toastService: ToastService, ) {
+    private configureMaterialFacade: ConfigureMaterialFacade,
+    private estimateFacade: EstimatesFacade, private router: Router) {
   }
 
   ngOnInit() {
-
-    //TODO: all reference data may be loaded from our dedicated reference library
-     this.loadSystemMaterials();
-     this.loadMaterials();
-     //TODO: this needs to be data driven by material selected
-     this.loadJoints();
-     this.loadConfiguredSystemMaterails();
-     this.decsionNextTakeoffBtn();
-     this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
+    this.configureMaterialItemTenant = new Array<ConfigureItemView>();
+    this.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       if (estimate) {
         this.selectedEstimateId = estimate.id;
       }
     });
-   
+    this.configureMaterialFacade.loadAllConfigureMaterialByEstimate(this.selectedEstimateId, this.context);
+    //TODO: all reference data may be loaded from our dedicated reference library
+    this.loadMaterials();
+    //TODO: this needs to be data driven by material selected
+    this.loadJoints();
+    this.loadConfigureMaterialsForTenant();
+    this.loadConfiguredMaterialsForEstimate();
+    this.decsionNextTakeoffBtn();
+    this.loadConfigureItemsTenant();
+
   }
 
-  //get tenant's already saved systems, color, materials, joints
+  //get tenant's already saved systems(saved with ConfigureMaterialView.context === tenant), color, materials, joints
   //but use this.configuredSystem in our bind to mep-systemhostlist
   //so our allConfigures$ persists only when we interact with the 
   //configure store versus live stream before changes are persisted
-  loadConfiguredSystemMaterails() {
+  loadConfiguredMaterialsForEstimate() {
 
     //devnote: estimate view component dispatches action for this.configureFacade.loadAll(this.selectedEstimateId)
     //thus we have this.configuredSystems when we get here
-    this.configureFacade.allConfigure$.pipe(takeWhile(() => this.alive))
-    .subscribe(data => {
-      this.configuredSystems = data;
-    });
+    // this.configureMaterialFacade.allConfigureMaterial$.pipe(takeWhile(() => this.alive))
+    this.configureMaterialFacade.loadedConfigureMaterialByEstimate$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureMaterialByEstimate$))
+      .subscribe(([loaded, allConfigureMaterial]) => {
+        if (loaded) {
+          this.configuredMaterialsForEstimate = allConfigureMaterial;
+        }
+      });
   }
 
-  //load reference data
-  loadSystemMaterials() {
-    this.restSystemService.getSystemMaterials().subscribe(data => {
-      this.restSystemService.initSystemMaterials(data);
-    });
+  //devnote: load reference data, note that the available list of systems
+  //when adding systems for an estimate are derived ultimately from the nud (new user database)/seed context 
+  //copy of systems to the tenant context when end user logs in and has license
+  loadConfigureMaterialsForTenant() {
+    this.configureMaterialFacade.loadAllConfigureMaterialByContext(EnvironmentEnum.tenant);
+
+    this.configureMaterialFacade.loadedConfigureMaterialsByContext$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureMaterialContext$))
+      .subscribe(([loadedContext, allConfigureMaterialContextTenant]) => {
+        if (loadedContext) {
+          this.restSystemService.initSystemMaterials(allConfigureMaterialContextTenant);
+        }
+      });
   }
 
+  //generic reference lookup data
   loadMaterials() {
     this.restSystemService.getMaterials().subscribe(data => {
+      this.genericMaterials = data;
       this.restSystemService.initMaterials(data);
     });
   }
 
+  //generic reference lookup data
   loadJoints() {
     this.restSystemService.getJoints().subscribe(data => {
+      this.genericJoints = data;
       this.restSystemService.initJoints(data);
     });
   }
 
 
   private decsionNextTakeoffBtn() {
-   this.allConfigures$.pipe(takeWhile(() => this.alive))
-   .subscribe(data => {
-     if(data.length === 0){
-      this.btnBeginTakeoff.disabled = true;
-     }
-     else{
-      this.btnBeginTakeoff.disabled = false;
-     }
-   });
+    this.configureMaterialFacade.allConfigureMaterialByEstimate$.pipe(takeWhile(() => this.alive))
+      .subscribe(data => {
+        if (data.length === 0) {
+          this.btnBeginTakeoff.disabled = true;
+        }
+        else {
+          this.btnBeginTakeoff.disabled = false;
+        }
+      });
   }
 
-  onSaveSystemMaterial(system: Configure) {
-    const configure: Configure = {
+  onSaveSystemMaterial(system: ConfigureMaterialView) {
+    const configureMaterial: ConfigureMaterialView = {
       id: system.id,
       estimateid: this.selectedEstimateId,
       systemName: system.systemName,
@@ -102,13 +120,29 @@ export class MaterialComponent implements OnInit, OnDestroy {
       materialJointList: system.materialJointList,
       createdDate: null,
       modifiedDate: null,
+      context: EnvironmentEnum.estimate,
       update: false
     }
-    configure.id === null ? this.configureFacade.createConfigure(configure) : this.configureFacade.editConfigure(configure); 
+
+    const isInsert = this.configuredMaterialsForEstimate.findIndex(x => x.id === configureMaterial.id);
+    isInsert === -1 ? this.configureMaterialFacade.createConfigureMaterial(configureMaterial) : this.configureMaterialFacade.editConfigureMaterial(configureMaterial);
     this.decsionNextTakeoffBtn();
   }
 
+
+  loadConfigureItemsTenant() {
+
+    this.configureMaterialFacade.loadAllConfigureItemByContext(EnvironmentEnum.tenant);
+    this.configureMaterialFacade.loadedConfigureItemsByContext$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureItemContext$))
+      .subscribe(([isLoaded, allConfigureItemContext]) => {
+        if (isLoaded) {
+          this.configureMaterialItemTenant = allConfigureItemContext;
+        }
+      });
+  }
+
   addSystem() {
+    this.configuredMaterialsForEstimate.forEach(x=>x.update = false);
     this.newSystemAddVisible = true;
     this.btnAddSystem.disabled = true;
     this.btnGoBack.disabled = true;
@@ -121,12 +155,12 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
 
-  onSaveNewSystem(configuredSystem: Configure) {
+  onSaveNewSystem(configuredMaterial: ConfigureMaterialView) {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
     this.btnGoBack.disabled = false;
-    this.nextTakeOffBtnDisabled = false;
-    this.onSaveSystemMaterial(configuredSystem);
+    this.btnBeginTakeoff.disabled = false;
+    this.onSaveSystemMaterial(configuredMaterial);
   }
 
   naviagateTakeoff() {
@@ -140,7 +174,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   onDeleteSystemMaterial(id: string) {
 
     this.btnGoBack.disabled = false;
-    this.configureFacade.deleteConfigure(id);
+    this.configureMaterialFacade.deleteConfigureMaterial(id);
     //TODO: consider toast message for 
     //this.toastService.success("System Configuration Deleted");
     //this.toastService.error("Unable to delete System Configuration");
@@ -148,7 +182,12 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   onUpdating(e: boolean) {
+    if(this.newSystemAddVisible){
+      this.configuredMaterialsForEstimate.forEach(x=>x.update = false);
+    }
     this.btnGoBack.disabled = e;
+    this.btnBeginTakeoff.disabled  = e;
+    this.btnAddSystem.disabled = e;
   }
 
   isValid = (systemName: string, id: string) => {
@@ -156,7 +195,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.configuredSystems.find(p => p.systemName === systemName && p.id !== id);
+    const selectedSystem = this.configuredMaterialsForEstimate.find(p => p.systemName === systemName && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }
@@ -165,6 +204,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+    this.configureMaterialFacade.reloadConfigureMaterialForEstimate();
   }
 
 }

@@ -4,7 +4,9 @@ import {
   Input,
   Output,
   EventEmitter,
-  OnDestroy
+  OnDestroy,
+  OnChanges,
+  SimpleChange
 } from '@angular/core';
 
 import { Observable } from 'rxjs';
@@ -17,7 +19,7 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
   templateUrl: './drawing-scale.component.html',
   styleUrls: ['./drawing-scale.component.css']
 })
-export class DrawingScaleComponent implements OnInit, OnDestroy {
+export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   @Input() activeDrawing: any;
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
@@ -27,12 +29,13 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
   @Output() calibrateScaleEvent = new EventEmitter<any>();
   @Output() cancelCalibrateScaleEvent = new EventEmitter();
   @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
-
-
+  suggestedScale$: Observable<Scale>;
+  suggestedScale: Scale;
   customScale = false;
   ignorePrevious = false;
   unitOfMeasure: any;
   scaleSub: any;
+  suggestedSub: any;
   activeScale: Scale;
   calibrationStarted = false;
 
@@ -50,6 +53,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
   constructor(private drawingsFacade: DrawingsFacade) {
     this.scales$ = drawingsFacade.allScales$;
     this.allDrawingScales$ = drawingsFacade.allDrawingScales$;
+    this.suggestedScale$ = drawingsFacade.suggestedScale$;
   }
 
   ngOnInit() {
@@ -60,6 +64,14 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
       selectedScale => {
         if(selectedScale){
          this.activeScale = selectedScale;
+       }
+     }
+    );
+
+    this.suggestedSub = this.drawingsFacade.suggestedScale$.subscribe(
+      suggestedScale => {
+        if(suggestedScale){
+         this.suggestedScale = suggestedScale;
        }
      }
     );
@@ -79,6 +91,21 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
       }
 
     ];
+  }
+
+  ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
+
+    for (const propName in changes) {
+      if (changes.hasOwnProperty(propName)) {
+        const changedProp = changes[propName];
+
+        if (propName === 'calculatedScale' && !changedProp.isFirstChange()) {
+          if(changedProp.currentValue!==null)
+            this.drawingsFacade.setCalibratedDrawingScale(changedProp.currentValue);
+        }
+      }
+    }
+
   }
 
   onPreviousDrawingScaleChanged(event) {
@@ -127,7 +154,15 @@ export class DrawingScaleComponent implements OnInit, OnDestroy {
     }
   }
 
+  setSuggestedScale() {
+      if(this.suggestedScale && this.suggestedScale.name){
+        this.scaleChangedEvent.emit(this.suggestedScale);
+        this.cancelCalibrate();
+      }
+  }
+
   ngOnDestroy() {
     if(this.scaleSub) { this.scaleSub.unsubscribe(); }
+    if(this.suggestedSub) { this.suggestedSub.unsubscribe(); }
   }
 }

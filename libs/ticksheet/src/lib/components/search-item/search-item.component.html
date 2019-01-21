@@ -1,0 +1,42 @@
+<dx-form #searchForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top">
+
+  <dxi-item dataField="searchTerm">
+    <dxo-label text="Search Trimble for item named"></dxo-label>
+  </dxi-item>
+</dx-form>
+<div style="text-align: center; padding: 8px">
+  <dx-button text="Search Trimble" (onClick)="onSearch()"></dx-button>
+</div>
+<div style="text-align: center">
+  <p>Results</p>
+
+  <dx-data-grid #bdGridView [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
+    [allowColumnResizing]="true" [rowAlternationEnabled]="false" twoWayBindingEnabled="true" [filterSyncEnabled]="true"
+    (onRowClick)="rowClicked($event)">
+    <dxo-header-filter [visible]="true" [allowSearch]="true" (onRowPrepared)="rowPreparedHandler($event)">
+    </dxo-header-filter>
+    <dxo-filter-panel [visible]="false"></dxo-filter-panel>
+    <dxo-paging [pageSize]="15" [pageIndex]="0">
+      <!-- 1 shows the second page -->
+    </dxo-paging>
+    <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
+    <dxi-column dataField="longDescription"></dxi-column>
+    <dxi-column dataField="materialName"></dxi-column>
+    <dxi-column dataField="installType"></dxi-column>
+    <dxi-column dataField="productLine"></dxi-column>
+    <dxi-column dataField="product"></dxi-column>
+    <dxi-column dataField="manufacturerName"></dxi-column>
+  </dx-data-grid>
+</div>
+
+<div style="text-align: center; padding: 8px">
+  <p style="padding: 8px; font-weight: bold">I don't see what I need above</p>
+  <dx-button #btnCreateItem text="Create Item" (onClick)="onCreateNewItem()"></dx-button>
+</div>
+
+<div style="text-align: center">
+  <span style="padding-right: 10px">
+    <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
+  </span>
+  <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()"></dx-button>
+</div>

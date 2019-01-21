@@ -17,14 +17,13 @@ logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
-  takeoffURI: 'https://dev-services.trimbleplatform.ninja/audits',
-  ticksheetURI: 'https://dev-services.trimbleplatform.ninja/audits',
+  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
+  ticksheetURI: 'deprecated',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   drawingsURI: 'drawingsuri-goes-here',
   drawingsConvertURI: 'drawings-converturi-goes-here',
   drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp
   // from entitlements and used to fetch license
-  honeycombProductSKU: 'HON-LCC-PROD-D',
-  defaultLandingPage: 'estimates'
+  honeycombProductSKU: 'HON-LCC-PROD-D'
 };

@@ -1,4 +1,4 @@
-import { Configure, PersistConfigService} from '@hcworkspace/persist';
+import { ConfigureMaterialView, PersistConfigService} from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostlistComponent } from './systemhostlist.component';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -34,9 +34,9 @@ describe('SystemhostlistComponent', () => {
     
     fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
-    component.configuredSystems = new Array<Configure>();
+    component.configuredMaterials = new Array<ConfigureMaterialView>();
 
-    let configured: Configure;
+    let configured: ConfigureMaterialView;
 
     configured = {
       id: null,
@@ -46,7 +46,8 @@ describe('SystemhostlistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       estimateid: null,
-      update: false // used in app to indicate if this object is in update mode
+      update: false, // used in app to indicate if this object is in update model
+      context: null
     }
 
     component.selected = configured;
@@ -58,9 +59,10 @@ describe('SystemhostlistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       estimateid: null,
-      update: true
+      update: true,
+      context: null
     };
-    component.configuredSystems.push(_configureModel);
+    component.configuredMaterials.push(_configureModel);
     fixture.detectChanges();
   });
 
@@ -81,9 +83,9 @@ describe('SystemhostlistComponent', () => {
         called = true;
 
       });
-      component.configuredSystems[indexVal].update = false;
+      component.configuredMaterials[indexVal].update = false;
       component.onCancelChanged(idVal, indexVal);
-      expect(component.configuredSystems[indexVal].update).toBe(false);
+      expect(component.configuredMaterials[indexVal].update).toBe(false);
       expect(called).toBe(true);
      
     });
@@ -99,19 +101,20 @@ describe('SystemhostlistComponent', () => {
         createdDate: null,
         modifiedDate: null,
         estimateid: null,
-        update: false
+        update: false,
+        context: null
       };
       let called = false;
 
-      component.saveSystemMaterial.subscribe((configure: Configure, index: number) => {
+      component.saveSystemMaterial.subscribe((configure: ConfigureMaterialView, index: number) => {
         configure = configureModel;
         index = indexVal;
         called = true;
 
       });
-      component.configuredSystems[indexVal].update = false;
+      component.configuredMaterials[indexVal].update = false;
       component.onSaveChanges(configureModel, indexVal);
-      expect(component.configuredSystems[indexVal].update).toBe(false);
+      expect(component.configuredMaterials[indexVal].update).toBe(false);
       expect(called).toBe(true);
     });
 
@@ -123,7 +126,7 @@ describe('SystemhostlistComponent', () => {
         called = true;
       });
        
-      const configureModelForParam: Configure = {
+      const configureModelForParam: ConfigureMaterialView = {
         id: null,
         systemName: "test",
         systemColor: null,
@@ -131,7 +134,8 @@ describe('SystemhostlistComponent', () => {
         createdDate: null,
         modifiedDate: null,
         estimateid: null,
-        update: false
+        update: false,
+        context: null
       };
      
       
@@ -142,8 +146,13 @@ describe('SystemhostlistComponent', () => {
           createdDate: null,
           modifiedDate: null,
           estimateid: null,
-          update: false}});
+          update: false,
+          context: null}});
           fixture.detectChanges();
+
+          component.configuredMaterials.forEach(x=>x.update = false)
+          expect(component.configuredMaterials[0].update).toEqual(false);
+
        expect(component.selected.systemName).toEqual("test");
        expect(component.selected.update).toEqual(true);
 
@@ -160,7 +169,7 @@ describe('SystemhostlistComponent', () => {
       });
 
       component.onDeleteSystem(idVal, indexVal);
-      expect(component.configuredSystems[indexVal] === null);
+      expect(component.configuredMaterials[indexVal] === null);
       expect(called).toBe(true);
     });
   });

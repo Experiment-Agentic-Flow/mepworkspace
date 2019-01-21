@@ -1,9 +1,7 @@
 @import './styles/variables';
 @import './styles/bootstrap-overrides';
 @import './styles/devextreme-overrides';
-
-
-
+@import url('https://fonts.googleapis.com/css?family=Open+Sans:600');
 
 html, body {
   color: $trimble_gray;
@@ -56,6 +54,15 @@ input{
   line-height: 1.42857;
 }
 
+.btn-close{
+  width: 25px;
+  height: 25px;
+  padding: 5px;
+}
+
+.btn-sidemenu-collapse {
+  background-color:#fff; width:15px; padding:0; height:50px;
+}
 
 .redStroke svg > g > path {
   stroke: red !important;
@@ -79,6 +86,10 @@ input{
   background-color: $gray_half;
 }
 
+.grid-yellow-background {
+  background-color: $grid_light_yellow_bg;
+}
+
 .fab-dark-grey {
   background-color: $trimble_gray;
   color:$white;
@@ -92,4 +103,49 @@ input{
   border-bottom: 2px solid $blue_light;
   color:$blue_light;
   border-radius: 0;
+}
+
+/* Fixed positioning classes */
+/* Used primarily on the takeoff canvas to float action bars and panels*/
+
+/* Drawing Select and scale change inside app header */
+.fixed-top-left-header {
+  position: fixed; top: 2px; left: 70px; z-index: 10010; width:400px;
+}
+
+.fixed-top-center-header {
+  position: fixed;top: 5px;right: 45%;z-index: 10001;color:#fff;
+}
+
+/* Ticksheet collapse caret */
+.fixed-collapse-caret {
+  position: fixed; top: 50px; left: 450px; z-index: 10001;
+}
+
+.fixed-expand-caret {
+  position: fixed; top: 50px; left: 0; z-index: 10001;
+}
+
+/* Ticksheet and initial drawing scale */
+.fixed-left-panel {
+  position: fixed; width:450px; top: 50px; left: 0; z-index: 10001;
+}
+
+/* external and single use toolbar  */
+.fixed-top-middle {
+  position: fixed; top: 50px; left:625px; z-index: 10001;
+}
+
+/* external and single use toolbar  */
+.fixed-top-right {
+  position: fixed; top: 50px; right:10px; z-index: 10001;
+}
+
+/* toolbar, labor/material and next button */
+.fixed-bottom-bar {
+  position: fixed;bottom: 0;left: 0;z-index: 10005; width:100%; max-width: 100%;
+}
+
+.fixed-bottom-left-panel {
+  position: fixed;bottom:125px;left:450px;z-index: 10001;
 }

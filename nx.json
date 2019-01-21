@@ -17,9 +17,6 @@
     "authenticate": {
       "tags": []
     },
-    "presentation": {
-      "tags": []
-    },
     "estimates": {
       "tags": []
     },
@@ -38,9 +35,6 @@
     "drawings": {
       "tags": []
     },
-    "settings": {
-      "tags": []
-    },
     "ticksheet": {
       "tags": []
     },
@@ -51,6 +45,9 @@
       "tags": []
     },
     "item": {
+      "tags": []
+    },
+    "busy": {
       "tags": []
     }
   }

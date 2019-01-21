@@ -23,9 +23,6 @@
       "jszip": [
         "node_modules/jszip/dist/jszip.min.js"
       ],
-      "@hcworkspace/presentation": [
-        "libs/presentation/src/index.ts"
-      ],
       "@hcworkspace/estimates": [
         "libs/estimates/src/index.ts"
       ],
@@ -47,9 +44,6 @@
       "@hcworkspace/drawings": [
         "libs/drawings/src/index.ts"
       ],
-      "@hcworkspace/settings": [
-        "libs/settings/src/index.ts"
-      ],
       "@hcworkspace/ticksheet": [
         "libs/ticksheet/src/index.ts"
       ],
@@ -61,6 +55,9 @@
       ],
       "@hcworkspace/item": [
         "libs/item/src/index.ts"
+      ],
+      "@hcworkspace/busy": [
+        "libs/busy/src/index.ts"
       ]
     }
   },

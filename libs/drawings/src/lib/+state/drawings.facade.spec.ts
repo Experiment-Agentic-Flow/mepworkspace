@@ -59,7 +59,7 @@ describe('DrawingsFacade', () => {
     it('should provide drawings list from state for the currently selected estimate', (done) => {
 
       spyOn(storeStub, 'select').and.callFake((selector) => {
-        if(selector === drawingsConfigStub.getSelectedEstimateId) { console.log("selected estimate selector"); return of('estimate-id-1'); };
+        if(selector === drawingsConfigStub.getSelectedEstimateId) { return of('estimate-id-1'); };
         if(selector === drawingsQuery.getAllDrawings) {
           return of([{ jobId: 'estimate-id-1' }, { jobId: 'estimate-id-2' } ]) 
         }

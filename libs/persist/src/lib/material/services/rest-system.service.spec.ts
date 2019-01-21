@@ -3,12 +3,12 @@ import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ToastService } from '@hcworkspace/toast';
 import { PersistConfigService } from '../../config/services/persist-config.service';
- 
+
 describe('RestConfigureService', () => {
   let httpTestingController: HttpTestingController;
 
   beforeEach(() => {
-    
+
   });
 
   beforeEach(() => {
@@ -28,9 +28,9 @@ describe('RestConfigureService', () => {
     httpTestingController.verify();
   });
 
-  
+
     it('it should acknowledge constructor methods', () => {
-  
+
       spyOn(RestSystemService.prototype, 'initMaterials').and.callThrough();
       spyOn(RestSystemService.prototype, 'initJoints').and.callThrough();
       spyOn(RestSystemService.prototype, 'initSystemMaterials').and.callThrough();
@@ -44,7 +44,7 @@ describe('RestConfigureService', () => {
     expect(subject).toBeTruthy();
   }));
 
- 
+
 
   describe('getMaterials', () => {
     it('should make a get request to the /material/listallmaterials endpoint', inject([RestSystemService], (subject: RestSystemService) => {
@@ -59,11 +59,11 @@ describe('RestConfigureService', () => {
 
 
     it('should return an error if getMaterials fails', inject([RestSystemService], (subject: RestSystemService) => {
-      
-      const error = 'error'; 
+
+      const error = 'error';
         spyOn(subject, 'getMaterials').and.throwError(error);
         //expect(()=> { subject.getMaterials(); }).toThrow('Error: error');
-        expect(error).toBeDefined(); 
+        expect(error).toBeDefined();
       }));
 
   });
@@ -80,30 +80,30 @@ describe('getJoints', () => {
     }));
 
     it('should return an error if getMaterials fails', inject([RestSystemService], (subject: RestSystemService) => {
-      
-      const error = 'error'; 
+
+      const error = 'error';
         spyOn(subject, 'getJoints').and.throwError(error);
-        expect(error).toBeDefined(); 
+        expect(error).toBeDefined();
       }));
   });
 
 
-  describe('getSystemMaterials', () => {
-    it('should make a get request to the /material/listallsystematerials endpoint', inject([RestSystemService], (subject: RestSystemService) => {
+  describe('getMaterials', () => {
+    it('should make a get request to the /material/listallmaterials endpoint', inject([RestSystemService], (subject: RestSystemService) => {
 
-      subject.getSystemMaterials().subscribe(result => {
+      subject.getMaterials().subscribe(result => {
         expect(result).toBeDefined();
       });
 
-      const req = httpTestingController.expectOne('http://estimates.com/material/listallsystematerials');
+      const req = httpTestingController.expectOne('http://estimates.com/material/listallmaterials');
       expect(req.request.method).toEqual('GET');
     }));
 
     it('should return an error if getSystemMaterials fails', inject([RestSystemService], (subject: RestSystemService) => {
-      
-      const error = 'error'; 
-        spyOn(subject, 'getSystemMaterials').and.throwError(error);
-        expect(error).toBeDefined(); 
+
+      const error = 'error';
+        spyOn(subject, 'getConfigureMaterials').and.throwError(error);
+        expect(error).toBeDefined();
       }));
   });
 });

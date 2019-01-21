@@ -4,6 +4,8 @@ import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 
 export enum DrawingsActionTypes {
+  // This action is dispatched by ngrx on boostrap
+  EffectsInit = '@ngrx/effects/init',
   LoadDrawings = '[Drawings] Load Drawings',
   ConvertDrawing = '[Drawings] Convert Drawing',
   ConvertDrawingError = '[Drawings] Convert Drawing Error',
@@ -28,12 +30,18 @@ export enum DrawingsActionTypes {
   DrawingScalesLoaded = '[Drawing Scales] Scales Loaded',
   DrawingScalesLoadError = '[Drawing Scales] Scales Load Error',
   SelectDrawingScale = '[Drawing Scales] Select Drawing Scale',
+  SetCalibratedDrawingScale = '[Drawing Scales] Calibrated Drawing Scale Set',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadUnitsOfMeasurement = '[Drawing UoM] Load UoM',
   UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
   UnitsOfMeasurementLoadError = '[Drawing UoM] UoM Load Error',
   SelectUnitOfMeasurement = '[Drawing UoM] Select UoM'
+}
+
+// This action is dispatched by ngrx on boostrap
+export class EffectsInit implements Action {
+  readonly type = DrawingsActionTypes.EffectsInit;
 }
 
 export class LoadDrawings implements Action {
@@ -78,7 +86,7 @@ export class ClearSelectedDrawing implements Action {
 
 export class DeleteDrawing implements Action {
   readonly type = DrawingsActionTypes.DeleteDrawing;
-  constructor(public drawingId: string) {} 
+  constructor(public drawingId: string) {}
 }
 
 export class DeleteDrawingSuccess implements Action {
@@ -132,6 +140,11 @@ export class SelectDrawingScale implements Action {
   constructor(public scaleId: string) {}
 }
 
+export class SetCalibratedDrawingScale implements Action {
+  readonly type = DrawingsActionTypes.SetCalibratedDrawingScale;
+  constructor(public calibratedScale: Scale) {}
+}
+
 //TODO verify that units of measurement should be included with drawings or placed somewhere else...
 export class LoadUnitsOfMeasurement implements Action {
   readonly type = DrawingsActionTypes.LoadUnitsOfMeasurement;
@@ -154,41 +167,42 @@ export class SelectUnitOfMeasurement implements Action {
 }
 
 export type DrawingsAction =
-    LoadDrawings | DrawingsLoaded | DrawingsLoadError
+  EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing
   | DeleteDrawing | DeleteDrawingSuccess // no DeleteDrawingError as we just reload the list of drawings on error
   | EditDrawingName | EditDrawingNameError | EditDrawingNameSuccess
   | EditDrawingScale | EditDrawingScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
-  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement;
+  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement | SetCalibratedDrawingScale;
 
 export const fromDrawingsActions = {
   LoadDrawings,
-  
+
   ConvertDrawing,
   ConvertDrawingError,
   ConvertDrawingSuccess,
-  
+
   DrawingsLoaded,
   DrawingsLoadError,
-  
+
   SelectDrawing,
   ClearSelectedDrawing,
-  
+
   DeleteDrawing,
   DeleteDrawingSuccess,
-  
+
   EditDrawingName,
   EditDrawingNameError,
   EditDrawingNameSuccess,
-  
+
   EditDrawingScale,
   EditDrawingScaleError,
   LoadDrawingScales,
   DrawingScalesLoaded,
   DrawingScalesLoadError,
   SelectDrawingScale,
+  SetCalibratedDrawingScale,
 
   LoadUnitsOfMeasurement,
   UnitsOfMeasurementLoaded,

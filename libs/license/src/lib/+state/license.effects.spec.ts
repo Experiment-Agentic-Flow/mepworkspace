@@ -15,7 +15,7 @@ import { LicenseEffects } from './license.effects';
 import { LoadLicense, LicenseLoaded, LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
 import { RestLicenseService } from '../services/rest-license.service';
 
-xdescribe('LicenseEffects', () => {
+describe('LicenseEffects', () => {
   let actions: Observable<any>;
   let effects: LicenseEffects;
 
