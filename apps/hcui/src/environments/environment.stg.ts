@@ -18,7 +18,6 @@ export const environment = {
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates',
   honeycombProductSKU: 'HON-LCC-PROD-D',
   takeoffURI: 'https://stg-services.trimbleplatform.ninja/takeoffs',
-  ticksheetURI: 'deprecated',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   drawingsURI: 'https://stg-portal.mepdevelopment.com',
