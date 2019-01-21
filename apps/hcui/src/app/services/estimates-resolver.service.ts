@@ -20,11 +20,10 @@ export class EstimatesResolverService implements Resolve<boolean> {
 
     const success$ = this.actions$.ofType(EstimatesActionTypes.EstimatesLoaded).pipe(
       switchMapTo(this.estimatesFacade.loaded$),
-      filter(loaded => loaded === true),
-      mapTo(true)
+      filter(loaded => loaded === true)
     );
 
-    const error$ = this.actions$.ofType(EstimatesActionTypes.EstimatesLoadError).pipe( switchMap((error) => throwError(error))).take(1);
+    const error$ = this.actions$.ofType(EstimatesActionTypes.EstimatesLoadError).pipe(switchMap((error) => throwError(error))).take(1);
       
     return race(success$,error$).take(1);
   }
