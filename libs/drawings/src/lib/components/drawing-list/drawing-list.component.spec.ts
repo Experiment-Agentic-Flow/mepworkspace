@@ -13,7 +13,6 @@ import { Drawing } from '../../models/drawing-model';
 
 describe('DrawingListComponent', () => {
 
-
   @Component({
     // tslint:disable-next-line:component-selector
     selector: 'dx-list',
@@ -60,7 +59,7 @@ describe('DrawingListComponent', () => {
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
-
+  
   @Directive({
     // tslint:disable-next-line:directive-selector
     selector: 'mep-drawings-list-item',
@@ -68,6 +67,7 @@ describe('DrawingListComponent', () => {
   class DrawingListItemStubDirective {
     @Input() drawing: DrawingListModel;
     @Input() isEditing: boolean;
+    @Input() index: number;
     @Output() previewDrawing = new EventEmitter<DrawingListModel>();
     @Output() beginEditClick = new EventEmitter<DrawingListModel>();
     @Output() cancelEditClick = new EventEmitter<DrawingListModel>();

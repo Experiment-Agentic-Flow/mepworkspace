@@ -13,13 +13,12 @@ import { ClearToken, AuthState } from '@hcworkspace/persist';
   templateUrl: './drawing.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DrawingComponent implements OnInit, OnDestroy {
+export class DrawingComponent implements OnInit {
   alive = true;
   
   constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
     this.loadDrawingsBusy$ = drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
   }
-
 
   loadDrawingsBusy$: Observable<boolean>;
 
@@ -50,22 +49,8 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
 
-    this.drawingsFacade.loadAll();
-
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
-      map(combined => {
-        return combined.reduce((flatten, arr) => [...flatten, ...arr])
-      })
+      map(([all, converting]) => [...all, ...converting])
     );
-
-    this.drawingsFacade.loaded$.pipe(takeWhile(() => this.alive)).subscribe((isLoaded) => {
-     if (!isLoaded) {
-        this.drawingsFacade.loadAll();
-     }
-   });
-  }
-
-  ngOnDestroy() {
-    this.alive = false;
   }
 }

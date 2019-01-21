@@ -10,6 +10,7 @@ export interface FittingDetail
     materialName: string;
     sizesString: string[];
     sizes: FittingSizeViewModel[];
+    product: string;
 }
 
 export interface FittingSizeViewModel

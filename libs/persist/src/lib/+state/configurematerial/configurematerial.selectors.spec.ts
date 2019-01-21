@@ -50,7 +50,7 @@ describe('Configure Selectors', () => {
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
-      const result = configureMaterialQuery.getLoaded(storeState);
+      const result = configureMaterialQuery.getLoadedForEstimate(storeState);
 
       expect(result).toBe(true);
     });

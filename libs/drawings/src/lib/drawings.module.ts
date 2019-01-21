@@ -65,7 +65,9 @@ export const drawingRoutes: Route[] = [
     DrawingsService,
     ScalesService
   ],
-  declarations: [DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent, DrawingListItemComponent, DrawingScaleComponent, AutoFocusDirective],
+  declarations: [
+    DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent,
+    DrawingListItemComponent, DrawingScaleComponent, AutoFocusDirective],
   exports : [
     DrawingSelectComponent, DrawingScaleComponent
   ]

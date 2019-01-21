@@ -20,9 +20,7 @@ export class DrawingListComponent {
   private originalDrawingName: string;
   hasImageLoaded = false;
 
-  constructor(private drawingsFacade: DrawingsFacade) {
-  
-  }
+  constructor(private drawingsFacade: DrawingsFacade) { }
 
   @Input()
   set drawings(drawings: Drawing[]) {
@@ -36,7 +34,7 @@ export class DrawingListComponent {
         newModels.push(oldModel);
       }
       else {
-        const newModel = new DrawingListModel(drawings[i], i)
+        const newModel = new DrawingListModel(drawings[i])
         newModels.push(newModel);
       }
     }
@@ -49,10 +47,8 @@ export class DrawingListComponent {
       }),
       sort: [
         { getter: "isConverting", desc: false },
-        { getter: "uploadedDate", desc: true },
-        { getter: "name", desc: true },
-      ],
-      key: 'id'
+        { getter: "name", desc: false }
+      ]
     });
   }
 
@@ -106,7 +102,7 @@ export class DrawingListComponent {
     if(!this.currentlyEditingDrawing) { return; }
     this.currentlyEditingDrawing = null;
 
-    if(this.originalDrawingName.trim() !== drawing.name.trim()) {
+    if(this.originalDrawingName && this.originalDrawingName.trim() !== drawing.name.trim()) {
       // The state change will cause the list to recreate all it's items (by items I mean the DOM represenation of DrawingListModels).
       // When moving from item a -> b if a is changed b will not recieve the click event and so will not enter edit mode.
       // The delay esures that item b enters edit mode before the list is recreated. 

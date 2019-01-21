@@ -89,7 +89,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   }
   // simple little change tracker, copied verbatim from angular.io tutorials
   // tracks initial and changed states of any @Input() variable
-  // if an Input() has a 'type' property it's a command and we can process it (bad pattern, make it more better)
+  // if Input() canvasCommand has a 'type' property we can process it change state or execute commands against the canvas
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
     const log: string[] = [];
 
@@ -102,7 +102,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
         } else {
           const from = JSON.stringify(changedProp.previousValue);
           log.push(`${propName} changed from ${from} to ${to}`);
-          console.log(log);
+         // console.log(log);
         }
 
         if (propName === 'canvasCommand') {
@@ -128,7 +128,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
       }
     }
     this.changeLog.push(log.join(', '));
-    //  console.log(this.changeLog);
+    // do something with the command log
   }
 
   // switch tool commands to activate the correct canvas behavior
@@ -146,7 +146,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           this.toggleTool(command);
           break;
         case TOOL_TYPE.simple:
-          // wtf if this works...
           // executes command.command string on the MEPCanvas object, js treats it like a function call
           this.MEPCanvas[command.command](command.commandArgs);
           break;
@@ -186,23 +185,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   processAnnotationsChange(annotations) {
     this.MEPCanvas.clearAnnotations();
-  //  if (annotations && annotations.objects && annotations.objects.length > 0) {
-      this.MEPCanvas.loadAnnotations(annotations, this.activeDrawing, null);
-   // }
+    this.MEPCanvas.loadAnnotations(annotations, this.activeDrawing, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
   }
 
   processDrawingChange(drawing) {
-    // this.MEPCanvas.setActiveRevisionId(drawing.id);
-    // this.MEPCanvas.setActiveRevisionName(drawing.name);
-    // this.MEPCanvas.setBackgroundImage(drawing.src);
-    // if (drawing.scale) {
-    //   this.MEPCanvas.setDrawingScale(drawing.scale);
-    // }
+    //relevant drawing info is set on the canvas when annotations are loaded,
+    //this handler could be used for other processing, leaving it in for now
   }
 
   processStateChange(change) {
     console.log(
-      'handler for active state changes, annotations, drawing variables, etc...'
+      'settings change handler'
     );
   }
 

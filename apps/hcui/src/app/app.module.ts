@@ -27,10 +27,14 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
+import { DrawingsResolverService } from './services/drawings-resolver.service';
 
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
+  providers: [
+    DrawingsResolverService
+  ],
   imports: [
     FormsModule,
     BrowserModule,

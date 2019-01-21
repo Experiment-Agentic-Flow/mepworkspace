@@ -27,12 +27,22 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   constructor(private restConfigureService: RestConfigureService) {
   }
 
-  ngOnInit() {  }
+  ngOnInit() { }
   onItemSelected(e) {
-    this.selected = e.itemData;
-    this.selected.update = true;
-    this.isUpdating.emit(true);
+    
+    //only update one at a time, finish updating current before
+    //being permissed to edit another
+    const alreadyUpdating = this.configuredMaterials.findIndex(w => w.update === true);
+    if (alreadyUpdating === -1) {
+      //e.element.style.backgroundColor = "lightyellow";
+      this.configuredMaterials.forEach(x => x.update = false);
+      this.selected = e.itemData;
+      this.selected.update = true;
+      this.isUpdating.emit(true);
+    }
   }
+
+ 
 
   onSaveChanges(configured: ConfigureMaterialView, i) {
     this.configuredMaterials[i].update = false;
@@ -40,9 +50,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   onCancelChanged(id: string, i) {
-  
     this.restConfigureService.getConfigureMaterialsForEstimate(this.configuredMaterials[i].estimateid).pipe(takeWhile(() => this.alive)).subscribe(data => {
-      
       const viewData = data.find(rec => rec.id === this.configuredMaterials[i].id && rec.context === this.context);
 
       this.configuredMaterials[i].systemName = viewData.systemName;
@@ -61,7 +69,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     this.configuredMaterials[i].update = false;
     this.isUpdating.emit(false);
   }
- 
+
   onDeleteSystem(id: string, i) {
     this.deleteSystemMaterial.emit(id);
   }

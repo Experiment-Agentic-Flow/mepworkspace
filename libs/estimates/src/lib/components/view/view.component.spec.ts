@@ -41,7 +41,7 @@ describe('ViewComponent', () => {
       get allConfigure$() { return of([]); },
       get configureCount$() { return of([]); },
       get loaded$() { return of(); },
-      loadAll() { },
+      loadAllConfigureMaterialByEstimate() { },
       createConfigure() {},
       deleteConfigure() {},
       editConfigure() {},
@@ -146,7 +146,7 @@ describe('ViewComponent', () => {
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
     const configureMaterialFacadeStub = TestBed.get(ConfigureMaterialFacade);    
-    spyOn(configureMaterialFacadeStub, 'loadAll').and.callThrough();
+    spyOn(configureMaterialFacadeStub, 'loadAllConfigureMaterialByEstimate').and.callThrough();
     component.selectEstimate("1");
     
     expect(component.estimates$).toBeTruthy();

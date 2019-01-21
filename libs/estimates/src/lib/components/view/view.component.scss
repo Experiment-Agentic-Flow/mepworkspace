@@ -157,3 +157,50 @@
    // color: #fff;
    color: rgb(17, 2, 2);
 }
+
+[class^="col"] {
+    padding: 0 8px 0 8px;
+
+    > .card {
+        margin: 8px 0 8px 0;
+    }
+}
+
+.controls {
+    margin-top: 22px;
+    margin-bottom: 20px;
+}
+
+.estimates-container {
+    max-width: 1184px;
+    margin: auto;
+}
+
+.estimate-item-footer {
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: #363545;
+    padding: 16px;
+}
+
+.clickable {
+    cursor: pointer;
+
+    i {
+        opacity: 0.5;
+    }
+
+    &:hover i {
+        opacity: 1;
+    }
+}
+
+i.clickable {
+    cursor: pointer;
+    opacity: 0.5;
+
+    &:hover {
+        opacity: 1;
+    }    
+}
