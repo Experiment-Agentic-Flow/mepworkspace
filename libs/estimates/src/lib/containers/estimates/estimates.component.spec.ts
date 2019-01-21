@@ -96,7 +96,7 @@ describe('EstimatesComponent', () => {
     expect(viewEstimateStub).toBeDefined();
   });
 
-  it('should NOT display the estimates list view when there are no exisiting estimates', () => {
+  it('should NOT display the estimates list view when there are no existing estimates', () => {
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
