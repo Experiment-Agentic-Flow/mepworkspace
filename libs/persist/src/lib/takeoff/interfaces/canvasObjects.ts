@@ -83,12 +83,14 @@ export interface AuditTrailRecord {
   materialJointId: string;
   materialId: string;
   itemId: string;
+  fittingEntryId: string;
   sizeId: string;
   quantity: number;
   unitPrice: number;
   unitLabor: number;
   priceTotal: number;
   laborTotal: number;
+  estimateId: string;
 }
 
 export enum CANVAS_OBJECT_TYPE {

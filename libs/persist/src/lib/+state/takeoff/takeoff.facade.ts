@@ -14,11 +14,11 @@ import { CanvasCommand } from '../../takeoff/models/canvasCommand';
 })
 export class TakeoffFacade {
 
-
   loaded$ = this.store.select(takeoffQuery.getLoaded);
   allTakeoff$ = this.store.select(takeoffQuery.getAllTakeoff);
   selectedTakeoff$ = this.store.select(takeoffQuery.getSelectedTakeoff);
   canvasCommands$ = this.store.select(takeoffQuery.getTakeoffCanvasCommands);
+  activeCommand$ = this.store.select(takeoffQuery.getActiveCanvasCommand);
 
   constructor(private store: Store<{ takeoff: TakeoffState }>) {}
 
@@ -26,7 +26,7 @@ export class TakeoffFacade {
     this.store.dispatch(new LoadTakeoff(drawingId));
   }
 
-  drawingSelected() {
+  unloadTakeoff() {
     this.store.dispatch(new UnloadTakeoff());
   }
 
@@ -42,10 +42,10 @@ export class TakeoffFacade {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
   }
 
-  deleteAllTakeoffByIds(drawingId: string, deleteIds: any) {
+  deleteTakeoff(drawingId: string, deleteId: any) {
     const data : TakeoffDeleteAll = {
       drawingId : drawingId,
-      takeoffIds: deleteIds
+      takeoffIds: deleteId
     };
     this.store.dispatch(new DeleteAllTakeoff(data));
   }

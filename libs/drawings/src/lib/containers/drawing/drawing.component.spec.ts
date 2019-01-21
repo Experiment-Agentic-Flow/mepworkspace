@@ -1,13 +1,14 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, Directive } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import { AuthState, ClearToken } from '@hcworkspace/authenticate';
+import { AuthState, ClearToken } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../models/drawing-model';
+import { hot, getTestScheduler } from 'jasmine-marbles';
 
 describe('DrawingComponent', () => {
   @Component({ selector: 'mep-file-upload', template: '' })
@@ -30,6 +31,11 @@ describe('DrawingComponent', () => {
     @Input() disabled: boolean;
   }
 
+  @Directive({ selector: '[mepBusy]' })
+  class NgBusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  }
 
   let subject: DrawingComponent;
   let fixture: ComponentFixture<DrawingComponent>;
@@ -42,6 +48,7 @@ describe('DrawingComponent', () => {
     configStub = <any>{ get drawingsURI() { return 'www.test.com'; }, get drawingsConvertURI() { return 'www.test.com' }};
 
     drawingFacadeStub = <any> {
+      get loaded$() { return of(true); },
       get allDrawings$() { return of();},
       get convertingDrawings$() { return of();},
       loadAll() { },
@@ -55,7 +62,8 @@ describe('DrawingComponent', () => {
         { provide: DrawingsConfig, useFactory: () => configStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub }
       ],
-      declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent, DxButtonStubComponent]
+      declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent,
+        DxButtonStubComponent, NgBusyStubDirective]
     }).compileComponents();
   }));
 
@@ -88,19 +96,6 @@ describe('DrawingComponent', () => {
     });
   });
 
-  describe('onInit', () => {
-    it('should request drawings to be loaded when initialised.', () => {
-       // Need to setup the spy and then construct the component locally otherwise we would miss the call.
-      const loadAllSpy = spyOn(drawingFacadeStub, 'loadAll');
-
-      const testfixture = TestBed.createComponent(DrawingComponent);
-      subject = testfixture.componentInstance;
-      testfixture.detectChanges();
-
-      expect(loadAllSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('template', () => {
     it('should bind the drawings list drawings property with a collection of drawings and currently coverting drawings', () => {
 
@@ -120,7 +115,12 @@ describe('DrawingComponent', () => {
     it('should bind the upload component httpHeaders property', () => {
 
       spyOn(storeStub, 'select').and.callFake((selector) => {
-        return of(selector({ auth: { accessToken: '-accessToken-' } }));
+        if(selector === configStub.getSelectedEstimateId) {
+          return of('estimate-id')
+        }
+        else {
+          return of(selector({ auth: { accessToken: '-accessToken-' } }));
+        }
       });
 
       const testfixture = TestBed.createComponent(DrawingComponent);
@@ -174,6 +174,38 @@ describe('DrawingComponent', () => {
       testfixture.detectChanges(); // Activates subscriptions.
 
       expect(dxButtonStub.disabled).toBe(false);
+    });
+
+    it('should show a busy indicator when drawings are being loading', () => {
+
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([{}]));
+      spyOnProperty(drawingFacadeStub, 'loaded$').and.returnValue(of(false));
+
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      
+      const busyStub: NgBusyStubDirective = testfixture.debugElement
+        .queryAll(By.directive(NgBusyStubDirective))
+        .map(e => e.injector.get(NgBusyStubDirective))[0];
+
+      testfixture.detectChanges(); // Activates subscriptions.
+  
+      expect(busyStub.mepBusy).toBe(true);
+    });
+
+    it('should disable the busy indicator when drawings have loaded', () => {
+
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([{}]));
+      spyOnProperty(drawingFacadeStub, 'loaded$').and.returnValue(of(true));
+
+      const testfixture = TestBed.createComponent(DrawingComponent);
+      
+      const busyStub: NgBusyStubDirective = testfixture.debugElement
+        .queryAll(By.directive(NgBusyStubDirective))
+        .map(e => e.injector.get(NgBusyStubDirective))[0];
+
+      testfixture.detectChanges(); // Activates subscriptions.
+
+      expect(busyStub.mepBusy).toBe(false);
     });
   });
 

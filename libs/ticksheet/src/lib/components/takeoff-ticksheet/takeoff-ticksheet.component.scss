@@ -1,0 +1,17 @@
+.edit-controls {
+  z-index:10005;
+}
+
+
+:host(mep-takeoff-ticksheet) { height:100%; }
+
+/* ::ng-deep .dx-editor-cell.dx-focused {
+  overflow: visible!important;
+}
+::ng-deep .dx-editor-cell.dx-focused > div {
+  overflow: visible!important;
+} */
+
+::ng-deep .customColor{
+  background-color: lightgreen;
+}

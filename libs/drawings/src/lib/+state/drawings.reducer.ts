@@ -10,6 +10,7 @@ export interface DrawingsState {
   uoms: UnitOfMeasure[];
   selectedId?: string; // which Drawings record has been selected
   selectedDrawingScaleId?: string; // selected drawing scale
+  calibratedDrawingScale?: Scale;
   selectedUoMId?: string;
   loaded: boolean; // has the Drawings list been loaded
   scalesLoaded: boolean;
@@ -29,7 +30,18 @@ export const initialState: DrawingsState = {
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
-    
+    // Remove any converting items when ngrx bootstraps (stale data will be restored from local storage otherwise).
+    case DrawingsActionTypes.EffectsInit: {
+      state = { ...state, convertingList: [] }
+      break;
+    }
+    case DrawingsActionTypes.LoadDrawings: {
+      state = {
+        ...state,
+        loaded: false
+      }
+      break;
+    }
     case DrawingsActionTypes.ConvertDrawing: {
       const updated = [...state.convertingList, <Drawing>{ id: action.convertId, name: action.filename, jobId: action.estimateId, isConverting: true }]
       state = {
@@ -49,6 +61,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId)
+      };
+      break;
+    }
+    case DrawingsActionTypes.LoadDrawings: { 
+      state = {
+        ...state,
+        loaded: false
       };
       break;
     }
@@ -74,7 +93,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-      
+
     case DrawingsActionTypes.DeleteDrawing: {
 
       state = {
@@ -83,7 +102,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-      
+
     case DrawingsActionTypes.EditDrawingName: {
       state = {
         ...state,
@@ -124,6 +143,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         selectedDrawingScaleId: action.scaleId
+      };
+      break;
+    }
+    case DrawingsActionTypes.SetCalibratedDrawingScale: {
+      state = {
+        ...state,
+        calibratedDrawingScale: action.calibratedScale
       };
       break;
     }

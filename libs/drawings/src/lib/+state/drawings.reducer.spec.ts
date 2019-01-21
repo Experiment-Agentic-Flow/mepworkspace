@@ -1,4 +1,4 @@
-import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -17,6 +17,13 @@ describe('Drawings Reducer', () => {
   });
 
   describe('valid Drawings actions ', () => {
+    it('EffectsInit - should remove the drawing conversion list', ()=> {
+      const state = { convertingList: [{}] }
+      const result = drawingsReducer(<any>state, new EffectsInit());
+      
+      expect(result.convertingList).toEqual([]);
+    });
+
     it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', ()=> {
       const state = { convertingList: [] }
       const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id'));
@@ -35,18 +42,25 @@ describe('Drawings Reducer', () => {
       expect(result.convertingList).toEqual([]);
     });
 
-    it('LoadDrawings - should replace the list of known drawings', () => {
+    it('LoadDrawings - should mark the drawings as not being loaded', () => {
+      const state = <any>{ loaded: true };
+
+      const action = new LoadDrawings();
+      const updatedState: DrawingsState = drawingsReducer(state, action);
+
+      expect(updatedState.loaded).toBe(false);
+    });
+
+    it('DrawingsLoaded - should replace the list of known drawings and update loaded', () => {
       const drawings = [
         createDrawings('drawing-1'),
         createDrawings('drawing-2')
       ];
       const action = new DrawingsLoaded(drawings);
       const result: DrawingsState = drawingsReducer(initialState, action);
-      const selId: string = result.drawingsList[1].id;
 
-      expect(result.loaded).toBe(true);
       expect(result.drawingsList.length).toBe(2);
-      expect(selId).toBe('drawing-2');
+      expect(result.loaded).toBe(true);
     });
 
     it('DeleteDrawing - should delete the drawing from state', () => {

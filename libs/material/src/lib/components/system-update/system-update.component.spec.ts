@@ -1,8 +1,7 @@
 import { Observable } from 'rxjs/internal/Observable';
-import { Joint } from '@hcworkspace/persist';
+import { Joint, ConfigureMaterialView } from '@hcworkspace/persist';
 import { Material } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
-import { Configure } from '@hcworkspace/persist';
 import { ColorselectorComponent } from './../colorselector/colorselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
@@ -62,8 +61,8 @@ describe('SystemUpdateComponent', () => {
   const mjList = new Array<MaterialJointView>();
   mjList.push(mj);
 
-  let configuredSystem: Configure;
-  configuredSystem = {
+  let configuredMaterial: ConfigureMaterialView;
+  configuredMaterial = {
     id: '123',
     systemName: 'water',
     systemColor: 'blue',
@@ -71,7 +70,8 @@ describe('SystemUpdateComponent', () => {
     createdDate: null,
     modifiedDate: null,
     estimateid: '123',
-    update: true 
+    update: true ,
+    context: 'TENANT'
   } 
 
   beforeEach(async(() => {
@@ -99,7 +99,7 @@ describe('SystemUpdateComponent', () => {
     fixture = TestBed.createComponent(SystemUpdateComponent);
     component = fixture.componentInstance;
     // handle inputs
-    component.configuredSystem = configuredSystem;
+    component.configuredMaterial = configuredMaterial;
     fixture.detectChanges();
   });
 
@@ -108,8 +108,8 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should save on submit', () => {
-    let saved: Configure = configuredSystem;
-    component.saveChanges.subscribe( (data: Configure) => {
+    let saved: ConfigureMaterialView = configuredMaterial;
+    component.saveChanges.subscribe( (data: ConfigureMaterialView) => {
       saved = data;
     });
     expect(saved.id).toEqual('123');
@@ -136,7 +136,7 @@ describe('SystemUpdateComponent', () => {
     }
     component.onMaterialSelected(newMaterial, 0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList[0].materialName).toEqual('copper');
+    expect(component.configuredMaterial.materialJointList[0].materialName).toEqual('copper');
   });
 
   it('should select joint', () => {
@@ -146,20 +146,20 @@ describe('SystemUpdateComponent', () => {
     };
     component.onJointSelected(newJoint, 0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList[0].jointName).toEqual('glue');
+    expect(component.configuredMaterial.materialJointList[0].jointName).toEqual('glue');
   });
 
   it('should change color', () => {
     component.onColorChange('yellow');
     fixture.detectChanges();
-    expect(component.configuredSystem.systemColor).toEqual('yellow');
+    expect(component.configuredMaterial.systemColor).toEqual('yellow');
   });
 
   it('should remove the material', () => {
     const expected = 0;
     component.onRemoveMaterialJointSelected(0);
     fixture.detectChanges();
-    expect(component.configuredSystem.materialJointList.length).toEqual(expected);
+    expect(component.configuredMaterial.materialJointList.length).toEqual(expected);
   });
 
 

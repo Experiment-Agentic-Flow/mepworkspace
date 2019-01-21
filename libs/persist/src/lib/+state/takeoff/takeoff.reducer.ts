@@ -16,13 +16,16 @@ export interface TakeoffState {
   list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
   selectedId?: string | number; // which Takeoff record has been selected
   canvasCommands?: CanvasCommand[]; // incoming canvas commands
+  activeCommand?: CanvasCommand;  // currently executing canvas command
   loaded: boolean; // has the Takeoff list been loaded
   error?: any; // last none error (if any)
 }
 
 export const initialTakeoffState: TakeoffState = {
   list: [],
-  loaded: false
+  canvasCommands: [],
+  activeCommand: null,
+  loaded: false,
 };
 
 export function takeoffReducer(
@@ -43,21 +46,36 @@ export function takeoffReducer(
         ...state,
         list: [],
         canvasCommands: [],
+        activeCommand: null,
         loaded: false
       };
       break;
     }
     case TakeoffActionTypes.AddTakeoffCanvasCommand: {
+      let activeCommand = state.activeCommand;
+      const newCommandList = [...state.canvasCommands, action.payload];
+      if(!state.activeCommand){
+        activeCommand = newCommandList[0];
+      }
       state = {
         ...state,
-        canvasCommands: [...state.canvasCommands, action.payload]}
+        canvasCommands: newCommandList,
+        activeCommand: activeCommand
+      }
       break;
     }
     case TakeoffActionTypes.ClearTakeoffCanvasCommand: {
       //removes item from array by filtering by the command id and returning all items that dont match, filter returns a new array so no mutants
+      let activeCommand = state.activeCommand;
+      const updatedCommands = state.canvasCommands.filter(item => item.id !== action.payload);
+      if(!activeCommand || (activeCommand && activeCommand.id === action.payload)){
+        activeCommand = updatedCommands[0]; // if we cleared the same command as active we need to update active to the next command in queue
+      }
       state = {
         ...state,
-        canvasCommands: state.canvasCommands.filter(item => item.id !== action.payload)}
+        canvasCommands: updatedCommands,
+        activeCommand: activeCommand
+      }
       break;
     }
     case TakeoffActionTypes.SaveTakeoff: {
@@ -71,15 +89,16 @@ export function takeoffReducer(
           ...takeoff
         };
 
-
-
         // need to create a new object for either primary or secondary payload if they don't exist on the existing takeoff
         // if they do exist need to update secondary payload (audit trail) with the quantity from action.counts
-
+        // move all this to the API, issue an update or save and then add the updated object to the array.
         updatedTakeoff.primaryPayload = action.payload.primaryPayload ? action.payload.primaryPayload.slice(0) : updatedTakeoff.primaryPayload;
         updatedTakeoff.secondaryPayload = updatedTakeoff.secondaryPayload ? updatedTakeoff.secondaryPayload : {...action.payload.secondaryPayload};
-        if(action.counts)
+        if(action.counts) {
           updatedTakeoff.secondaryPayload.quantity = action.counts.countedLength ? action.counts.countedLength : action.counts.countedCount;
+          updatedTakeoff.secondaryPayload.priceTotal = updatedTakeoff.secondaryPayload.unitPrice * updatedTakeoff.secondaryPayload.quantity;
+          updatedTakeoff.secondaryPayload.laborTotal = updatedTakeoff.secondaryPayload.unitLabor * updatedTakeoff.secondaryPayload.quantity;
+        }
         action.payload.primaryPayload = updatedTakeoff.primaryPayload;
         action.payload.secondaryPayload = updatedTakeoff.secondaryPayload;
         const list = [...state.list];
@@ -92,9 +111,17 @@ export function takeoffReducer(
         };
         break;
       } else {
+       const newlist = [...state.list];
+       //devnote: 1.  we have to unshift typescript syntax here (adds the record to the top of the array vs typescript push or the old
+       //reducer that used and now replaced below (list: [...state.list, action.payload]) which also pushes the record to the
+       //to the bottom of the array
+       //2.  this unshift allows our ticksheet grid to have its newly added rows go to the the top of the grid/zeroth row and not get
+       //lost at the bottom which made it confusing for our add new row speed of entry initiative
+       //that copies prepopulates the system with the system from the previous row
+       newlist.unshift(action.payload);
         state = {
           ...state,
-          list: [...state.list, action.payload]
+       list: newlist
         };
         break;
       }

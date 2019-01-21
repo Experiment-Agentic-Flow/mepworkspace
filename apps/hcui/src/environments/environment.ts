@@ -2,14 +2,8 @@
 // `ng build ---prod` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
-
-
 export const environment = {
-
-
-
   production: false,
-
 
   /*********************begin tpaas vars***********************/
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
@@ -27,11 +21,12 @@ export const environment = {
   // authenicationURI: 'http://localhost:5000/authentications',
   // licenseURI: 'http://localhost:5000/licenses',
   // estimateURI: 'http://localhost:49791/estimates',
+  // takeoffURI: 'http://localhost:49792/takeoffs',
   //dev
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
-  takeoffURI: 'https://dev-services.trimbleplatform.ninja/audits',
-  ticksheetURI: 'https://dev-services.trimbleplatform.ninja/audits',
+  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
+  ticksheetURI: 'deprecated',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
@@ -39,8 +34,7 @@ export const environment = {
   drawingsConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp till we find a new home for scales
   // from entitlements and used to fetch license
-  honeycombProductSKU: 'HON-LCC-PROD-D',
-  defaultLandingPage: 'estimates',
+  honeycombProductSKU: 'HON-LCC-PROD-D'
 };
 
 /*

@@ -4,8 +4,8 @@ import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { count } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { of, Observable } from 'rxjs';
-import { AuthFacade } from '@hcworkspace/authenticate';
+import { of, ReplaySubject } from 'rxjs';
+import { AuthFacade } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
 
@@ -88,6 +88,37 @@ describe('DrawingService', () => {
     //       outputFormat: "png",
     //       pageToConvert: null
     //     });
+    it('should make a single post request to the begin conversion with the correct data to convert the drawing', inject([DrawingsService], (subject: DrawingsService) => {
+
+      const storeSource = new ReplaySubject(2);
+      spyOn(store, 'select').and.returnValue(storeSource.asObservable());
+      storeSource.next('estimate-id-1');
+      storeSource.next('estimate-id-2');
+
+      const authFacadeMock = TestBed.get(AuthFacade);
+      authFacadeMock.userId$ = of('user-id');
+      
+      subject.convertDrawing('drawing-id', 'filename.pdf').subscribe();
+      
+      httpTestingController.match('http://drawings.com/takeoff/convert')[0].flush({});
+      
+      const req = httpTestingController.expectOne('http://drawings.com/conversion/convert/begin');
+
+      expect(req.request.method).toBe('POST');
+
+      expect(req.request.body).toEqual({
+        drawingId: 'drawing-id',
+        jobId: 'estimate-id-1',
+        userId: 'user-id',
+        fileName: 'filename.pdf',
+        colorize: true,
+        dpi: 150,
+        incomingFormat: "pdf",
+        outputFormat: "png",
+        pageToConvert: null
+      });
+
+    }));
 
     //     expect(req.request.method).toBe('POST');
     //   }));
