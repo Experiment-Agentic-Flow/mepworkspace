@@ -26,7 +26,6 @@ export const environment = {
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
   takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
-  ticksheetURI: 'deprecated',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',

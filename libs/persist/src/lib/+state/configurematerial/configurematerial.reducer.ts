@@ -243,7 +243,7 @@ export function configureReducer(
         ...state,
         loadedConfigureMaterialEstimate: false
       }
-    };
+    }
     break;
   }
   return state;
