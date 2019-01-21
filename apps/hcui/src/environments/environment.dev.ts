@@ -18,7 +18,6 @@ logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
   takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
-  ticksheetURI: 'deprecated',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   drawingsURI: 'https://dev-portal.mepdevelopment.com',
