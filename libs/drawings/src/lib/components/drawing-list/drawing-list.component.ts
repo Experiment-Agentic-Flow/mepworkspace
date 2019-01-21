@@ -12,7 +12,9 @@ import { Drawing } from '../../models/drawing-model';
   styleUrls: ['./drawing-list.component.scss'],
 })
 export class DrawingListComponent {
+  private drawingListModels: DrawingListModel[] = [];
   drawingsDataSource: DataSource;
+
   currentlyPreviewingDrawing: DrawingListModel;
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
@@ -24,18 +26,33 @@ export class DrawingListComponent {
 
   @Input()
   set drawings(drawings: Drawing[]) {
-    
-    const drawingModels = drawings ? drawings.map((drawing, index) => new DrawingListModel(drawing, index)) : [];
-    
+    const newModels: DrawingListModel[] = [];
+
+    for(let i = 0; i < drawings.length; i++) {
+      const oldModel = this.drawingListModels.find(model => model.drawing.id === drawings[i].id)
+
+      if(oldModel) {
+        oldModel.drawing = drawings[i];
+        newModels.push(oldModel);
+      }
+      else {
+        const newModel = new DrawingListModel(drawings[i], i)
+        newModels.push(newModel);
+      }
+    }
+
+    this.drawingListModels = newModels;
+
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
-        data: drawingModels,
+        data: newModels,
       }),
       sort: [
         { getter: "isConverting", desc: false },
         { getter: "uploadedDate", desc: true },
         { getter: "name", desc: true },
-      ]
+      ],
+      key: 'id'
     });
   }
 
@@ -90,7 +107,10 @@ export class DrawingListComponent {
     this.currentlyEditingDrawing = null;
 
     if(this.originalDrawingName.trim() !== drawing.name.trim()) {
-      this.drawingsFacade.editDrawingName(drawing.id, drawing.name, this.originalDrawingName);
+      // The state change will cause the list to recreate all it's items (by items I mean the DOM represenation of DrawingListModels).
+      // When moving from item a -> b if a is changed b will not recieve the click event and so will not enter edit mode.
+      // The delay esures that item b enters edit mode before the list is recreated. 
+      setTimeout(() => this.drawingsFacade.editDrawingName(drawing.id, drawing.name, this.originalDrawingName), 10);
     }
   }
 

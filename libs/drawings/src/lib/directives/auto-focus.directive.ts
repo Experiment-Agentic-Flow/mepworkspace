@@ -1,12 +1,12 @@
-import { Directive, ElementRef, AfterViewInit } from '@angular/core';
+import { Directive, ElementRef, AfterViewInit, AfterViewChecked } from '@angular/core';
+import { NgModel } from '@angular/forms';
+import { first } from 'rxjs/operators';
 
 @Directive({
-  selector: '[mepAutoFocus]'
+  selector: 'input[mepAutoFocus][ngModel], textarea[mepAutoFocus][ngModel]'
 })
-export class AutoFocusDirective implements AfterViewInit {
-  constructor(private elementRef: ElementRef) { }
-
-  ngAfterViewInit() {
-    this.elementRef.nativeElement.focus();
+export class AutoFocusDirective {
+  constructor(elementRef: ElementRef, ngModel: NgModel) {
+    ngModel.valueChanges.pipe(first()).subscribe(() => elementRef.nativeElement.select());
   }
 }

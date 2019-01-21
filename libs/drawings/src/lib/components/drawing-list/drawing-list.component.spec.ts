@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingListComponent } from './drawing-list.component';
 import { Input, Component, Directive, Output, EventEmitter } from '@angular/core';
@@ -9,6 +9,7 @@ import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { Drawing } from '../../models/drawing-model';
 
 describe('DrawingListComponent', () => {
 
@@ -170,7 +171,7 @@ describe('DrawingListComponent', () => {
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
-  fdescribe('drawings input property', () => {
+  describe('drawings input property', () => {
     it('should setup the drawings data source that is sorted to display converting drawings first', () => {
       // Arrange
       const dxListStub = fixture.debugElement
@@ -186,19 +187,74 @@ describe('DrawingListComponent', () => {
       expect(dxListStub.dataSource.loadOptions().sort[0]).toEqual({ getter: "isConverting", desc: false });
     });
 
-    it('replaced drawing on pre-existing drawing view models', () => {
+    it('replaced drawing on pre-existing drawing view models', async () => {
       // Arrange
       const dxListStub = fixture.debugElement
         .queryAll(By.directive(DxListStubComponent))
         .map(e => e.injector.get(DxListStubComponent))[0];
 
+      const drawingsBefore = <Drawing[]>[{ id: 'drawing-1', name: 'drawing-1' }, { id: 'drawing-2', name: 'drawing-2' }];
+      const drawingsAfter = <Drawing[]>[{ id: 'drawing-1', name: 'drawing-1' }, { id: 'drawing-2', name: 'drawing-2' }];
+
       // Act
-      subject.drawings = <any>[{}, {}]
-      fixture.detectChanges();
+      subject.drawings = <any>drawingsBefore;
+      const viewModelsBefore = await <Promise<DrawingListModel[]>>subject.drawingsDataSource.load();
+
+      subject.drawings = <any>drawingsAfter;
+      const viewModelsAfter = await <Promise<DrawingListModel[]>>subject.drawingsDataSource.load();
 
       // Assert
-      expect(dxListStub.dataSource).toBeDefined();
-      expect(dxListStub.dataSource.loadOptions().data).toEqual([]]);
+      expect(viewModelsAfter.find(vm => vm.drawing.name === 'drawing-1')).toBe(viewModelsBefore.find(vm => vm.drawing.name === 'drawing-1'));
+      expect(viewModelsAfter.find(vm => vm.drawing.name === 'drawing-1').drawing).toBe(drawingsAfter[0]);
+
+      expect(viewModelsAfter.find(vm => vm.drawing.name === 'drawing-2')).toBe(viewModelsBefore.find(vm => vm.drawing.name === 'drawing-2'));
+      expect(viewModelsAfter.find(vm => vm.drawing.name === 'drawing-2').drawing).toBe(drawingsAfter[1]);
+    });
+
+    it('delete view models for drawings that no longer exist', async () => {
+      // Arrange
+      const dxListStub = fixture.debugElement
+        .queryAll(By.directive(DxListStubComponent))
+        .map(e => e.injector.get(DxListStubComponent))[0];
+
+      const drawingsBefore = <Drawing[]>[{ id: 'drawing-1', name: 'drawing-1' }, { id: 'drawing-2', name: 'drawing-2' }];
+      const drawingsAfter = <Drawing[]>[{ id: 'drawing-1', name: 'drawing-1' }];
+
+      // Act
+      subject.drawings = <any>drawingsBefore;
+      const viewModelsBefore = await <Promise<DrawingListModel[]>>subject.drawingsDataSource.load();
+
+      subject.drawings = <any>drawingsAfter;
+      const viewModelsAfter = await <Promise<DrawingListModel[]>>subject.drawingsDataSource.load();
+
+      // Assert
+      expect(viewModelsAfter.length).toBe(1);
+      expect(viewModelsAfter.find(vm => vm.drawing.name === 'drawing-1')).toBe(viewModelsBefore.find(vm => vm.drawing.name === 'drawing-1'));
+      expect(viewModelsAfter.find(vm => vm.drawing.name === 'drawing-1').drawing).toBe(drawingsAfter[0]);
+    });
+
+    it('add view models for new drawings', async () => {
+      // Arrange
+      const dxListStub = fixture.debugElement
+        .queryAll(By.directive(DxListStubComponent))
+        .map(e => e.injector.get(DxListStubComponent))[0];
+
+      const drawingsBefore = <Drawing[]>[{ id: 'drawing-1', name: 'drawing-1' }];
+      const drawingsAfter = <Drawing[]>[{ id: 'drawing-1', name: 'drawing-1' }, { id: 'drawing-2', name: 'drawing-2' }];
+
+      // Act
+      subject.drawings = <any>drawingsBefore;
+      const viewModelsBefore = await <Promise<DrawingListModel[]>>subject.drawingsDataSource.load();
+
+      subject.drawings = <any>drawingsAfter;
+      const viewModelsAfter = await <Promise<DrawingListModel[]>>subject.drawingsDataSource.load();
+
+      // Assert
+      expect(viewModelsAfter.length).toBe(2);
+      expect(viewModelsAfter.find(vm => vm.drawing.name === 'drawing-1')).toBe(viewModelsBefore.find(vm => vm.drawing.name === 'drawing-1'));
+      expect(viewModelsAfter.find(vm => vm.drawing.name === 'drawing-1').drawing).toBe(drawingsAfter[0]);
+
+      expect(viewModelsAfter.find(vm => vm.drawing.name === 'drawing-2').drawing).toBe(drawingsAfter[1]);
     });
   });
 
@@ -305,7 +361,7 @@ describe('DrawingListComponent', () => {
       expect(subject.isEditing(drawing)).toBe(false);
     });
 
-    it('should call editDrawingName on the facade', () => {
+    it('should call editDrawingName on the facade', fakeAsync(() => {
       const facadeStub = TestBed.get(DrawingsFacade)
       const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
       const drawing = <any>{ id: 'drawing-id', name: 'drawing name' };
@@ -313,9 +369,10 @@ describe('DrawingListComponent', () => {
       subject.beginEdit(drawing);
       drawing.name = 'new drawing name';
       subject.acceptEdit(drawing);
+      tick(20);
 
       expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new drawing name', 'drawing name');
-    });
+    }));
 
     it('should NOT call editDrawingName on the facade if there are no changes', () => {
       const facadeStub = TestBed.get(DrawingsFacade)
@@ -370,7 +427,7 @@ describe('DrawingListComponent', () => {
       expect(subject.isEditing(drawing)).toBe(false);
     });
 
-    it('hitting enter when in edit mode should call editDrawingName on the facade', () => {
+    it('hitting enter when in edit mode should call editDrawingName on the facade', fakeAsync(() => {
       const facadeStub = TestBed.get(DrawingsFacade)
       const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
       const drawing = <DrawingListModel>{ id: 'drawing-1', name: 'drawing name' };
@@ -378,9 +435,10 @@ describe('DrawingListComponent', () => {
       subject.beginEdit(drawing);
       drawing.name = 'new name';
       subject.handleKeyup('Enter');
+      tick(20);
 
       expect(editDrawingSpy).toHaveBeenCalledWith('drawing-1', 'new name', 'drawing name')
-    });
+    }));
   });
 
   describe('handleMouseup', () => {
@@ -411,7 +469,7 @@ describe('DrawingListComponent', () => {
     });
 
     describe('with changes', () => {
-      it('clicking on an item without a data-save attr should cancel edit mode and save changes', () => {
+      it('clicking on an item without a data-save attr should cancel edit mode and save changes', fakeAsync(() => {
         const drawing = <DrawingListModel>{ name: 'name', id: 'drawing-id'  };
         const facadeStub = TestBed.get(DrawingsFacade)
         const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
@@ -419,12 +477,13 @@ describe('DrawingListComponent', () => {
         subject.beginEdit(drawing);
         drawing.name = 'new name';
         subject.handleMouseup(null);
+        tick(20);
   
         expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'name');
         expect(subject.isEditing(drawing)).toBe(false)
-      });
+      }));
 
-      it('clicking on an item with a data-save attribute set to true should cancel edit mode and save changes', () => {
+      it('clicking on an item with a data-save attribute set to true should cancel edit mode and save changes', fakeAsync(() => {
         const drawing = <DrawingListModel>{ name: 'name', id: 'drawing-id'  };
         const facadeStub = TestBed.get(DrawingsFacade)
         const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
@@ -432,10 +491,11 @@ describe('DrawingListComponent', () => {
         subject.beginEdit(drawing);
         drawing.name = 'new name';
         subject.handleMouseup(<Attr>{ value: 'true' });
+        tick(20);
   
         expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'name');
         expect(subject.isEditing(drawing)).toBe(false)
-      });
+      }));
     });
 
     it('clicking on an item with a data-save attribute set to false should NOT cancel the edit or save changes', () => {
