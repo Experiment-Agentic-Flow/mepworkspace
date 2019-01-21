@@ -64,7 +64,7 @@ export class ItemService {
   }
 
   getFittingPricing(id: string, key: number, size: string, estimateId: string): Observable<PricingViewModel> {
-    return this.httpClient.get<PricingViewModel>(this.config.estimateURI + '/consumer/fittingpricing/' + estimateId + '/'  + id + '/' + key + '/' + size).pipe(
+    return this.httpClient.get<PricingViewModel>(this.config.estimateURI + '/consumer/fittingpricing/' + estimateId + '/'  + id.toString() + '/' + key + '/' + size).pipe(
       catchError(this.handleError('get fitting pricing', null)
     ));
   }
