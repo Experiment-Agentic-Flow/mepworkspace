@@ -3,7 +3,7 @@ import { Drawing } from "../../models/drawing-model";
 
 export class DrawingListModel {
 
-  constructor(private drawing: Drawing, index? : number) { 
+  constructor(public drawing: Drawing, index? : number) { 
     this.index = index ? index: 0 ;
   }
 
