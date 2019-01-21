@@ -18,8 +18,6 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
   genericMaterials: Material[];
   genericJoints: Joint[];
-
-  nextTakeOffBtnDisabled = true;
   newSystemAddVisible = false;
   private alive = true;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
@@ -27,6 +25,8 @@ export class MaterialComponent implements OnInit, OnDestroy {
   configuredMaterialsForEstimate = new Array<ConfigureMaterialView>();
   configureMaterialItemTenant: ConfigureItemView[];
   
+  context: string = EnvironmentEnum.estimate;
+
   constructor(private restSystemService: RestSystemService,
     private configureMaterialFacade: ConfigureMaterialFacade,
     private estimateFacade: EstimatesFacade, private router: Router) {
@@ -39,11 +39,12 @@ export class MaterialComponent implements OnInit, OnDestroy {
         this.selectedEstimateId = estimate.id;
       }
     });
+    this.configureMaterialFacade.loadAllConfigureMaterialByEstimate(this.selectedEstimateId, this.context);
     //TODO: all reference data may be loaded from our dedicated reference library
     this.loadMaterials();
     //TODO: this needs to be data driven by material selected
     this.loadJoints();
-    this.loadSystemMaterialsForTenant();
+    this.loadConfigureMaterialsForTenant();
     this.loadConfiguredMaterialsForEstimate();
     this.decsionNextTakeoffBtn();
     this.loadConfigureItemsTenant();
@@ -67,18 +68,21 @@ export class MaterialComponent implements OnInit, OnDestroy {
       });
   }
 
-  //load reference data
-  loadSystemMaterialsForTenant() {
+  //devnote: load reference data, note that the available list of systems
+  //when adding systems for an estimate are derived ultimately from the nud (new user database)/seed context 
+  //copy of systems to the tenant context when end user logs in and has license
+  loadConfigureMaterialsForTenant() {
     this.configureMaterialFacade.loadAllConfigureMaterialByContext(EnvironmentEnum.tenant);
 
     this.configureMaterialFacade.loadedConfigureMaterialsByContext$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureMaterialContext$))
-      .subscribe(([loadedContext, allConfigureMaterialContext]) => {
+      .subscribe(([loadedContext, allConfigureMaterialContextTenant]) => {
         if (loadedContext) {
-          this.restSystemService.initSystemMaterials(allConfigureMaterialContext);
+          this.restSystemService.initSystemMaterials(allConfigureMaterialContextTenant);
         }
       });
   }
 
+  //generic reference lookup data
   loadMaterials() {
     this.restSystemService.getMaterials().subscribe(data => {
       this.genericMaterials = data;
@@ -86,6 +90,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
     });
   }
 
+  //generic reference lookup data
   loadJoints() {
     this.restSystemService.getJoints().subscribe(data => {
       this.genericJoints = data;
@@ -137,6 +142,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   addSystem() {
+    this.configuredMaterialsForEstimate.forEach(x=>x.update = false);
     this.newSystemAddVisible = true;
     this.btnAddSystem.disabled = true;
     this.btnGoBack.disabled = true;
@@ -153,7 +159,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
     this.btnGoBack.disabled = false;
-    this.nextTakeOffBtnDisabled = false;
+    this.btnBeginTakeoff.disabled = false;
     this.onSaveSystemMaterial(configuredMaterial);
   }
 
@@ -176,7 +182,12 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   onUpdating(e: boolean) {
+    if(this.newSystemAddVisible){
+      this.configuredMaterialsForEstimate.forEach(x=>x.update = false);
+    }
     this.btnGoBack.disabled = e;
+    this.btnBeginTakeoff.disabled  = e;
+    this.btnAddSystem.disabled = e;
   }
 
   isValid = (systemName: string, id: string) => {
@@ -193,6 +204,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+    this.configureMaterialFacade.reloadConfigureMaterialForEstimate();
   }
 
 }
