@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxListModule, DxPopupModule, DxFormModule, DxButtonModule } from 'devextreme-angular';
+import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxListModule, DxPopupModule, DxFormModule, DxButtonModule, DxResizableModule  } from 'devextreme-angular';
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
 import { Route, RouterModule } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
@@ -35,6 +35,7 @@ export const ticksheetRoutes: Route[] = [
     DxFormModule,
     RouterModule,
     DxButtonModule,
+    DxResizableModule,
     NgSelectModule,
     StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState }),
     EffectsModule.forFeature([LineItemsEffects])

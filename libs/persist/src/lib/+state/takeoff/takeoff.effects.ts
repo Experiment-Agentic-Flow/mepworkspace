@@ -24,14 +24,15 @@ import { CanvasObject } from '../../takeoff/interfaces/canvasObjects';
 export class TakeoffEffects {
   @Effect()
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
-    run: (action: SaveTakeoff, state: TakeoffState) => {
+    run: (action: SaveTakeoff, state: any) => {
+      action.payload.secondaryPayload.estimateId = state.estimates.selectedId;
 
       const objectToSave : TakeoffDataModel = {
         groupId: action.payload.groupId,
         itemId: action.payload.itemId,
         auditType: action.payload.auditType,
-        primaryPayload: btoa(JSON.stringify(action.payload.primaryPayload)),
-        secondaryPayload: btoa(JSON.stringify(action.payload.secondaryPayload)),
+        primaryPayload: JSON.stringify(action.payload.primaryPayload),
+        secondaryPayload: JSON.stringify(action.payload.secondaryPayload),
       };
 
       return this.takeoffService.saveTakeoff(objectToSave).pipe(
@@ -58,7 +59,7 @@ export class TakeoffEffects {
           const unpackedData: TakeoffViewModel[] = [];
           for (const obj of data) {      //unpack array of results
             const takeoffData: CanvasObject[] = [];
-            const takeoff: string[] = JSON.parse(atob(obj.primaryPayload)); //primarypayload is array of canvasObjects encoded as a base64 string. decode it with atob and json parse result to get array of strings
+            const takeoff: string[] = JSON.parse(obj.primaryPayload); //primarypayload is array of canvasObjects encoded as a base64 string. decode it with atob and json parse result to get array of strings
             if(takeoff){
             for(const tk of takeoff) {
               const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
@@ -69,7 +70,7 @@ export class TakeoffEffects {
               itemId: obj.itemId,
               auditType: 'composite',
               primaryPayload: takeoffData,
-              secondaryPayload: obj.secondaryPayload ? JSON.parse(atob(obj.secondaryPayload)) : null //audit trail entry is base64 encoded string, decode with atob and json parse to get AuditTrailRecord
+              secondaryPayload: obj.secondaryPayload ? JSON.parse(obj.secondaryPayload) : null //audit trail entry is base64 encoded string, decode with atob and json parse to get AuditTrailRecord
             });
           }
 
