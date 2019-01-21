@@ -12,7 +12,6 @@ import { Drawing } from '../../models/drawing-model';
   styleUrls: ['./drawing-list.component.scss'],
 })
 export class DrawingListComponent {
-  private drawingListModels: DrawingListModel[] = [];
   drawingsDataSource: DataSource;
 
   currentlyPreviewingDrawing: DrawingListModel;
@@ -24,26 +23,9 @@ export class DrawingListComponent {
 
   @Input()
   set drawings(drawings: Drawing[]) {
-    const newModels: DrawingListModel[] = [];
-
-    for(let i = 0; i < drawings.length; i++) {
-      const oldModel = this.drawingListModels.find(model => model.drawing.id === drawings[i].id)
-
-      if(oldModel) {
-        oldModel.drawing = drawings[i];
-        newModels.push(oldModel);
-      }
-      else {
-        const newModel = new DrawingListModel(drawings[i])
-        newModels.push(newModel);
-      }
-    }
-
-    this.drawingListModels = newModels;
-
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
-        data: newModels,
+        data: drawings.map(d => new DrawingListModel(d)),
       }),
       sort: [
         { getter: "isConverting", desc: false },
