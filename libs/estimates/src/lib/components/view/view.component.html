@@ -11,7 +11,7 @@
   <div class="row card-group">
     <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query">
 
-      <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'img:' + estimate.name">
+      <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'estimate-name:' + estimate.name">
         <div class="card-body p-0" (mouseenter)="showButtons(estimate.id)" (mouseleave)="hideButtons()">
           <img (click)="selectEstimate(estimate.id)"
             class="img-fluid mx-auto d-block w-100 clickable"
