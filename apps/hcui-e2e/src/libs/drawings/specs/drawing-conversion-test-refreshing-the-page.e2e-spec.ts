@@ -24,11 +24,11 @@ describe('Drawing Conversion Tests - Refresh Page', () => {
     it('drawing conversion should finish after drawing page is refreshed', (done) => {
         browser.waitForAngularEnabled(false);
         uploadSingleFile('E4.04 Level4 Power Plan');
-        browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem),10000).then(() => {
+        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)),10000).then(() => {
             browser.refresh();
             done();
         });
-        browser.waitForAngularEnabled(true);
+        browser.sleep(5000);
         expect(drawingsPage.isDisabledListItemDisplyed()).toBeFalsy();
     });
-});
+ });

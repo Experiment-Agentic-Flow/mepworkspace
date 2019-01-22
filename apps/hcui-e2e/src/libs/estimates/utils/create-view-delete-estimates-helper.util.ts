@@ -27,20 +27,17 @@ export function createNewEstimate(estimateName) {
 }
 
 export function deleteEstimates(estimateName): any {
-    navigateToEstimatesPage();
-
+    browser.waitForAngularEnabled(true);
     const estimatesPage = new EstimatesPage();
-    // Removed filtering via search box as the delete functionality is broken when estimates are filtered.
-    // Also as we are seraching for all estimates using the name the search filter is not necessary.
-    // estimatesPage.enterEstimateNameInSearchBox(estimateName);
 
-    const matchingEstimates = browser.element.all(by.cssContainingText("h5", '' + estimateName));
+    navigateToEstimatesPage();
+    estimatesPage.enterEstimateNameInSearchBox(estimateName);
+    const matchingEstimates = estimatesPage.getAllMathingEstimates(estimateName);
     matchingEstimates.count().then((noOfEstimates) => {
         for (let i = 1; i <= noOfEstimates; i++) {
-
-            browser.actions().mouseMove(matchingEstimates.last()).perform();
-            browserWaitUntilVisibilityOf(estimatesPage.deleteEstimateButton, 1000);
-            estimatesPage.deleteEstimateButton.click();
+            estimatesPage.clickDropDownMenuLink(estimateName);
+            browser.actions().mouseMove(estimatesPage.getDeleteEstimateButton(estimateName)).perform();
+            estimatesPage.getDeleteEstimateButton(estimateName).click();
 
             browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
             estimatesPage.deleteEstimatePopUp.click();
