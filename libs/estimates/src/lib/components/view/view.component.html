@@ -33,18 +33,18 @@
       </div>
     </div>
   </div>
-</div>
+  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [(visible)]="popupVisible">
+    <div *dxTemplate="let data of 'content'">
+      <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
+    </div>
+  </dx-popup>
 
-<dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-  [(visible)]="popupVisible">
-  <div *dxTemplate="let data of 'content'">
-    <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
-  </div>
-</dx-popup>
+  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [(visible)]="popupVisibleEdit">
+    <div *dxTemplate="let data of 'content'">
+      <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
+    </div>
+  </dx-popup>
 
-<dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-  [(visible)]="popupVisibleEdit">
-  <div *dxTemplate="let data of 'content'">
-    <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited($event)"></mep-newestimate>
-  </div>
-</dx-popup>
+
