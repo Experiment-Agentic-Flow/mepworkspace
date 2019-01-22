@@ -32,8 +32,7 @@ export class DrawingsResolverService implements Resolve<boolean> {
       mapTo(true)
     );
 
-    const error$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoadError).pipe(tap(() => {
-    }), switchMap((error)=>throwError(error))).take(1);
+    const error$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoadError).pipe( switchMap((error)=>throwError(error))).take(1);
 
     return race(success$, error$).take(1);
   }

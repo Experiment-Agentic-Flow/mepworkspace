@@ -90,6 +90,7 @@ export interface AuditTrailRecord {
   unitLabor: number;
   priceTotal: number;
   laborTotal: number;
+  estimateId: string;
 }
 
 export enum CANVAS_OBJECT_TYPE {
