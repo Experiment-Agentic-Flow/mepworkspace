@@ -12,14 +12,14 @@
       <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken" message="This is in use.  Enter a unique Estimate ID.">
       </dxi-validation-rule>
     </dxi-item>
-    <dxi-item dataField="estimatorName" [editorOptions]="{value: user, readOnly: true}" [label]="{text: 'Estimator name'}">
+    <dxi-item dataField="estimatorName" [editorOptions]="{value: estimatorName, readOnly: true}" [label]="{text: 'Estimator name'}">
       <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="dueDate" editorType="dxDateBox" [label]="{text: 'Bid date & time'}"
    [editorOptions]="{ placeholder: 'Select', type: 'datetime', reevaluate:true, width: '100%' }">
     <!-- <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate" message="Bid date is out of range."></dxi-validation-rule> -->
     </dxi-item>
-    <dxi-item dataField="systemOfMeasurement" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical', value:'Imperial (feet, inches)'}"
+    <dxi-item dataField="systemOfMeasurement" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical', value: systemOfMeasurement }"
       [label]="{text: 'Units'}">
       <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
     </dxi-item>
