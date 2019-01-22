@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter } from 'rxjs/operators'
-import { EstimatesActionTypes, EstimateSelected } from '@hcworkspace/persist';
+import { tap, filter, switchMapTo } from 'rxjs/operators'
+import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, PersistConfig, CredentialService } from '@hcworkspace/persist';
 import { LicenseActionTypes, LicenseSelected } from '@hcworkspace/license';
 
 @Injectable()
@@ -18,5 +18,16 @@ export class OrchestrationEffects {
     tap((action:LicenseSelected) => this.router.navigate(['estimates']))
   );
 
-  constructor(private actions$: Actions, private router: Router) {}
+  @Effect({ dispatch: false})
+  loggedOut$ = this.actions$.pipe(
+      ofType(AuthActionTypes.LOG_OUT_SUCCESS),
+      switchMapTo(this.authFacade.isAuthenticated$),
+      filter(authenticated => !authenticated),
+      tap(() => {
+          window.location.href = this.credentialsService.logoutUrl;
+      })
+    );
+
+  constructor(private actions$: Actions, private router: Router,  
+    private authFacade: AuthFacade, private credentialsService: CredentialService) {}
 }
