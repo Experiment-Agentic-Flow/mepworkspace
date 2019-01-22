@@ -8,13 +8,15 @@ export class EstimatesPage {
     createEstimateButton = browser.element(by.id('estimate-create-button'));
     searchBox = browser.element(by.id('estimate-filter-box')).element(by.className('dx-texteditor-input'));
     dropDownMenuLink = browser.element(by.id('dropdownMenuLink'));
-    deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete-button"]'));
+    dropDownMenuPopup = browser.element(by.css('[aria-labelledby="dropdownMenuLink"]'));
+    deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
 
-    getEstimateNameElement(estimateName): any { return browser.element(by.cssContainingText('[data-test="estimate-name"]',estimateName));}
-    getAllMathingEstimates(estimateName) : any {return browser.element.all(by.cssContainingText('[data-test="estimate-name"]',estimateName));}
-    getDropDownMenuLink(estimateName) : any { return browser.element(by.css('[data-test="img:'+estimateName+'"]')).element(by.css('[data-test="estimate-menu"]'))}
+    getEstimateNameElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
+    getAllMathingEstimates(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
+    getDropDownMenuLink(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.id('dropdownMenuLink'))}
+    getDeleteEstimateButton(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
 
     clickDropDownMenuLink(estimateName) : any {
         this.getDropDownMenuLink(estimateName).click();

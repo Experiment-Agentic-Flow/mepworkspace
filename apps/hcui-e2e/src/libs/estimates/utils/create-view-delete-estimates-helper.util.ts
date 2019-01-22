@@ -27,17 +27,17 @@ export function createNewEstimate(estimateName) {
 }
 
 export function deleteEstimates(estimateName): any {
+    browser.waitForAngularEnabled(true);
     const estimatesPage = new EstimatesPage();
 
     navigateToEstimatesPage();
+    estimatesPage.enterEstimateNameInSearchBox(estimateName);
     const matchingEstimates = estimatesPage.getAllMathingEstimates(estimateName);
     matchingEstimates.count().then((noOfEstimates) => {
         for (let i = 1; i <= noOfEstimates; i++) {
-
-            browser.actions().mouseMove(estimatesPage.getDropDownMenuLink(estimateName)).perform();
             estimatesPage.clickDropDownMenuLink(estimateName);
-            browserWaitUntilVisibilityOf(estimatesPage.deleteEstimateButton, 1000);
-            estimatesPage.deleteEstimateButton.click();
+            browser.actions().mouseMove(estimatesPage.getDeleteEstimateButton(estimateName)).perform();
+            estimatesPage.getDeleteEstimateButton(estimateName).click();
 
             browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
             estimatesPage.deleteEstimatePopUp.click();
