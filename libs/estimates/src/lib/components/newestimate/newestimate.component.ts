@@ -53,12 +53,12 @@ export class NewestimateComponent implements OnInit {
         this.user = data.token.name;
       }
     });
-
-    if (this.estimtateEditValues.id) {
+    if (this.estimtateEditValues.id) {// UPDATE
       this.newEstimate = this.estimtateEditValues;
-    } else {
+    } else { //INSERT
       this.newEstimate.estimatorName = this.user;
     }
+
   }
 
   validateCallBackEstimateIdNotTaken(e) {
@@ -83,16 +83,17 @@ export class NewestimateComponent implements OnInit {
   }
 
   onFormSubmit() {
-    this.newEstimate.estimatorName = this.user;
-    if (this.newEstimate.id === null) {
-      this.estimateService.createEstimate(this.newEstimate);
-      this.toastService.success('Estimate created');
+    // UPDATE
+    if (this.newEstimate.id) {
+      this.estimateService.editEstimate(this.newEstimate, this.newEstimate.id);
+      this.toastService.success('Estimate updated');
       this.estimateForm.instance.resetValues();
       this.saved.emit(true);
     }
+    // INSERT
     else {
-      this.estimateService.editEstimate(this.newEstimate, this.newEstimate.id);
-      this.toastService.success('Estimate updated');
+      this.estimateService.createEstimate(this.newEstimate);
+      this.toastService.success('Estimate created');
       this.estimateForm.instance.resetValues();
       this.saved.emit(true);
     }

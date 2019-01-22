@@ -1,11 +1,15 @@
-<dx-form #searchForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top">
+<dx-form #searchForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
+validationGroup="searchItemData"> 
 
   <dxi-item dataField="searchTerm">
     <dxo-label text="Search Trimble for item named"></dxo-label>
   </dxi-item>
+  <!-- <dxi-item dataField="searchTerm" [editorOptions]="{readOnly: true}" [label]="{text: 'Search Trimble for item named'}">
+    <dxi-validation-rule type="required" message="Search item name is required"></dxi-validation-rule>
+  </dxi-item> -->
 </dx-form>
 <div style="text-align: center; padding: 8px">
-  <dx-button text="Search Trimble" (onClick)="onSearch()"></dx-button>
+  <dx-button text="Search Trimble" (onClick)="onSearch()"  validationGroup="searchItemData"></dx-button>
 </div>
 <div style="text-align: center">
   <p>Results</p>
