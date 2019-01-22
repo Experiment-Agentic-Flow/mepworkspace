@@ -29,6 +29,7 @@ export class NewItemComponent implements OnInit {
 
   onCancel() {
     this.cancelItem.emit();
+    this.newItemForm.instance.resetValues();
   }
 
 }
