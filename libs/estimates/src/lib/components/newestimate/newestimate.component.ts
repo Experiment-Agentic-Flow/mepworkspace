@@ -32,6 +32,7 @@ export class NewestimateComponent implements OnInit {
   currentDate = null;
   @Input() estimtateEditValues: Estimate;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
+  @Output() canceled: EventEmitter<boolean> = new EventEmitter();
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
     private router: Router, private store: Store<{ auth: AuthState }>) {
     //devnote: neeeded so devextreme callback method can see the component properties  
@@ -97,5 +98,12 @@ export class NewestimateComponent implements OnInit {
       this.estimateForm.instance.resetValues();
       this.saved.emit(true);
     }
+  }
+
+
+  onCancel(){
+    this.estimateForm.instance.resetValues();
+    this.canceled.emit(true);
+ 
   }
 }
