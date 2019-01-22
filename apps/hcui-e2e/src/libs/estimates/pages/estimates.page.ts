@@ -7,22 +7,32 @@ export class EstimatesPage {
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
     createEstimateButton = browser.element(by.id('estimate-create-button'));
     searchBox = browser.element(by.id('estimate-filter-box')).element(by.className('dx-texteditor-input'));
-    deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete-button"]'));
+    dropDownMenuLink = browser.element(by.id('dropdownMenuLink'));
+    dropDownMenuPopup = browser.element(by.css('[aria-labelledby="dropdownMenuLink"]'));
+    deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
-    estimateName = browser.element(by.css('[data-test="estimate-name"]'));
 
+    getEstimateNameElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
+    getAllMathingEstimates(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
+    getDropDownMenuLink(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.id('dropdownMenuLink'))}
+    getDeleteEstimateButton(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
+
+    clickDropDownMenuLink(estimateName) : any {
+        this.getDropDownMenuLink(estimateName).click();
+    }
+   
     enterEstimateNameInSearchBox(estimateName): any {
         this.searchBox.click();
         this.searchBox.sendKeys(estimateName + protractor.Key.ENTER);
-        browserWaitUntilVisibilityOf(browser.element(by.cssContainingText("h5", '' + estimateName)), 250000);
+        browserWaitUntilVisibilityOf(this.getEstimateNameElement(estimateName),250000);
     }
 
     clickOnEstimate(estimateName): any {
         const indexPage = new HoneycombIndexPage();
         const until = protractor.ExpectedConditions;
 
-        browser.element(by.cssContainingText("h5", '' + estimateName)).click();
+        this.getEstimateNameElement(estimateName).click();
 
         const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
         const urlIsBlankDrawings = until.urlIs(browser.baseUrl + '/drawings#_');
@@ -38,7 +48,7 @@ export class EstimatesPage {
     }
 
     getNumberOfEstimates(estimateName): any {
-        return browser.element.all(by.cssContainingText("h5", '' + estimateName)).count();
+        return this.getEstimateNameElement(estimateName).count();
     }
 
     clickCreateYourFirstEstimateButton(): any {
