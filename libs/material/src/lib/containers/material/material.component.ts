@@ -25,6 +25,8 @@ export class MaterialComponent implements OnInit, OnDestroy {
   configuredMaterialsForEstimate = new Array<ConfigureMaterialView>();
   configureMaterialItemTenant: ConfigureItemView[];
   
+  context: string = EnvironmentEnum.estimate;
+
   constructor(private restSystemService: RestSystemService,
     private configureMaterialFacade: ConfigureMaterialFacade,
     private estimateFacade: EstimatesFacade, private router: Router) {
@@ -37,6 +39,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
         this.selectedEstimateId = estimate.id;
       }
     });
+    this.configureMaterialFacade.loadAllConfigureMaterialByEstimate(this.selectedEstimateId, this.context);
     //TODO: all reference data may be loaded from our dedicated reference library
     this.loadMaterials();
     //TODO: this needs to be data driven by material selected
@@ -201,6 +204,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+    this.configureMaterialFacade.reloadConfigureMaterialForEstimate();
   }
 
 }

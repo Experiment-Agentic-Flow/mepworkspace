@@ -35,11 +35,11 @@ describe('EstimateNameComponent', () => {
     const testfixture = TestBed.createComponent(EstimateNameComponent);
     testfixture.detectChanges();
     
-    const selectedEstimate: HTMLSpanElement = testfixture.nativeElement.querySelector("[data-test='selected-estimate']");
+    const selectedEstimate: HTMLSpanElement = testfixture.nativeElement.querySelector("[data-test='selected-estimate-name']");
     expect(selectedEstimate.innerText.trim()).toBe('My selected estimate.');
   });
   
-  it('should not display anything if current estimate is null', () => {
+  it('should not display anything, if there is no currently selected estimate', () => {
   
     const estimatesFacade = TestBed.get(EstimatesFacade);
     spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(empty());
@@ -47,7 +47,7 @@ describe('EstimateNameComponent', () => {
     const testfixture = TestBed.createComponent(EstimateNameComponent);
     testfixture.detectChanges();
   
-    const selectedEstimate: HTMLSpanElement = testfixture.nativeElement.querySelector("[data-test='selected-estimate']");
+    const selectedEstimate: HTMLSpanElement = testfixture.nativeElement.querySelector("[data-test='selected-estimate-name']");
     expect(selectedEstimate.innerText.trim()).toBe('');
   });
 });

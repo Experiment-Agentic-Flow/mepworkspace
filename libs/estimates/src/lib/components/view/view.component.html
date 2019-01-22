@@ -1,7 +1,7 @@
 <div class="estimates-container">
   <div class="row controls">
     <div class="col-sm-4">
-      <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" [showClearButton]="true"></dx-text-box>
+      <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" valueChangeEvent="keyup" [showClearButton]="true"></dx-text-box>
     </div>
     <div class="col-sm-8 text-right">
       <dx-button id="estimate-create-button" text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
