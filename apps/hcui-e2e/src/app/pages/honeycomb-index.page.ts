@@ -3,7 +3,7 @@ import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../libs/
 
 export class HoneycombIndexPage {
     drawingsLink = browser.element(by.id('Drawings'));
-    estimateLink = browser.element(by.css('a[href="/estimates"]'));
+    estimateLink = browser.element(by.id('btnBackEstimates'));
     systemsLink = browser.element(by.id('Systems'));
     ticksheetLink = browser.element(by.id('Ticksheet'));
     takeoffLink = browser.element(by.id('Takeoff'));
