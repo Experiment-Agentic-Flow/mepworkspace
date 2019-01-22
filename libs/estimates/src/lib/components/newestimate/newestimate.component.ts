@@ -54,7 +54,7 @@ export class NewestimateComponent implements OnInit {
       }
     });
 
-    if (this.estimtateEditValues !== null) {
+    if (this.estimtateEditValues.id) {
       this.newEstimate = this.estimtateEditValues;
     } else {
       this.newEstimate.estimatorName = this.user;

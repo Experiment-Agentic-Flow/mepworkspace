@@ -1,7 +1,7 @@
 <div class="estimates-container">
   <div class="row controls">
     <div class="col-sm-4">
-      <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" [showClearButton]="true"></dx-text-box>
+      <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" valueChangeEvent="keyup" [showClearButton]="true"></dx-text-box>
     </div>
     <div class="col-sm-8 text-right">
       <dx-button id="estimate-create-button" text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
@@ -11,10 +11,9 @@
   <div class="row card-group">
     <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query">
 
-      <div class="card" id="estimate{{estimate.id}}">
-        <div class="card-body p-0" (mouseenter)="showButtons(estimate.id)" (mouseleave)="hideButtons()">
+      <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'estimate-name:' + estimate.name">
+        <div class="card-body p-0">
           <img (click)="selectEstimate(estimate.id)"
-            [attr.data-test]="'img:' + estimate.name"
             class="img-fluid mx-auto d-block w-100 clickable"
             src="assets/images/jobImage.png">
 
