@@ -57,6 +57,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   searchVisible: boolean;
   currentKey = -1;
 
+  appendExistingTakeoff = true;
+
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
@@ -217,7 +219,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
 
   onRowPrepared(e) {
-    if (this.activeCommand && e.rowType === 'data' && e.data.id === this.activeCommand.commandArgs.groupId) {
+    if (e.rowType === 'data' && this.activeCommand && this.activeCommand.commandArgs && e.data.id === this.activeCommand.commandArgs.groupId) {
         e.rowElement.style.backgroundColor = '#fffae3';
     }
 }
@@ -233,8 +235,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
     if (validateResult) {
       console.log(data);
+      if(this.appendExistingTakeoff && data.data.quantity !== 0){
+        data.data.isAddition = true;
+      }
+      else{
+        data.data.isAddition = false;
+      }
       const command = this.toolsService.buildAddTakeoffCommand(data.data);
-      data.data.takeoffId = command.commandArgs.takeoffId;
+      data.data.takeoffId = data.data.takeoffId ? data.data.takeoffId : command.commandArgs.takeoffId;
 
       this.saveData();
 
@@ -281,7 +289,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
     setTimeout(() => {
       const isEditing = event.rowElement.querySelector(".dx-focused") != null;
-      if (isEditing && !event.rowElement.classList.contains("customColor")) { // a new row is editing 
+      if (isEditing && !event.rowElement.classList.contains("customColor")) { // a new row is editing
         const prevIndex = event.component.getRowIndexByKey(this.currentKey);
         event.component.getRowElement(prevIndex).forEach(el => el.classList.remove("customColor"));
         event.rowElement.classList.add("customColor");

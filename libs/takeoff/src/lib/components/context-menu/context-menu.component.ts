@@ -13,7 +13,8 @@ import {
   TOOL_TYPE,
   COMMAND,
   KEY_BINDING_ACTION,
-  TOOL_CATEGORY
+  TOOL_CATEGORY,
+  ToolsService
 } from '@hcworkspace/persist';
 
 @Component({
@@ -42,7 +43,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   linkPending = false;
   elevation = 0;
 
-  constructor() {}
+  constructor(    private toolsService: ToolsService) {}
 
   innerCtx = {};
 
@@ -98,30 +99,39 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   addToRun(contextInfo) {
     if (contextInfo.objects && contextInfo.objects.length > 0) {
       const existingRun = contextInfo.objects[0];
+      const runInfo = {
+        id: existingRun.groupId,
+        takeoffId: existingRun.takeoffId,
+        name: existingRun.type,
+        isAddition: true,
+        takeoffItem: existingRun.takeoffItem,
+        systemColor: existingRun.baseFill
+      }
       // TODO use toolsService to generate command, move to takeoff.component
-      const tool: CanvasCommand = {
-        id: '9',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        name: 'Length',
-        tool: {
-          name: existingRun.groupType,
-          isAddition: true,
-          groupId: existingRun.groupId,
-          takeoffId: existingRun.takeoffId,
-          takeoffItem: existingRun.takeoffItem,
-          hoverCursor: 'default'
-        },
-        cssIcon: 'lcc lcc-length',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.length,
-        order: 10,
-        takeoff: true
-      };
-      this.contextMenuEvent.emit(tool);
+      const command = this.toolsService.buildAddTakeoffCommand(runInfo);
+      // const tool: CanvasCommand = {
+      //   id: '9',
+      //   type: TOOL_TYPE.annotation,
+      //   command: COMMAND.drawAnnotation,
+      //   category: TOOL_CATEGORY.annotations,
+      //   name: 'Length',
+      //   tool: {
+      //     name: existingRun.groupType,
+      //     isAddition: true,
+      //     groupId: existingRun.groupId,
+      //     takeoffId: existingRun.takeoffId,
+      //     takeoffItem: existingRun.takeoffItem,
+      //     hoverCursor: 'default'
+      //   },
+      //   cssIcon: 'lcc lcc-length',
+      //   svgIcon: null,
+      //   enabled: true,
+      //   active: false,
+      //   hotkey: KEY_BINDING_ACTION.length,
+      //   order: 10,
+      //   takeoff: true
+      // };
+      this.contextMenuEvent.emit(command);
       this.display = false;
     }
   }
@@ -133,6 +143,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
       type: TOOL_TYPE.simple,
       category: TOOL_CATEGORY.commands,
       command: COMMAND.endRun,
+      executeImmediately: true,
       commandArgs: false,
       name: 'End Run',
       tool: {},

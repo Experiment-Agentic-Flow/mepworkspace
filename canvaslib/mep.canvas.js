@@ -33041,7 +33041,7 @@ var MEPCanvas = (function (self) {
 
                     let thisObject = group[obj];
                     let hasLength = !!thisObject.length && thisObject.length > 0;
-                    let addCountedLength = hasLength;
+                    let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
 
                     if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
                         addCountedLength = false;
@@ -34652,8 +34652,6 @@ var MEPCanvas = (function (self) {
             var linePixelsX = line.x1 - line.x2;
             var linePixelsY = line.y1 - line.y2;
 
-            var gregVar = linePixelsX - linePixelsY;
-
             var lineMetersX = linePixelsX;
             var lineMetersY = linePixelsY;
 
@@ -34697,6 +34695,7 @@ var MEPCanvas = (function (self) {
 
 var MEPCanvas = (function (self) {
 
+    //tool to draw a simple circle with no connecting lines, circle area and Perimeter are calculated and displayed
     self.bindToolCircle = function() {
 
 
@@ -34797,6 +34796,8 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function(self) {
+  // Tool to draw a 'run' a set of circles with lines connecting them
+  // TODO refactor, this tool has become a Frankensteinian monster of epic proportions
   self.bindToolConnectedLine = function() {
     var isConnectedLine = function() {
       return self.tool && "connectedLine" === self.tool.name;
@@ -35499,6 +35500,7 @@ var MEPCanvas = (function(self) {
 
 var MEPCanvas = (function (self) {
 
+    // tool to draw a simple polygon, once polygon is created it can be dragged around but not resized.
     self.bindToolConnectedPolygon = function () {
 
         var isConnectedPolygon = function () {
