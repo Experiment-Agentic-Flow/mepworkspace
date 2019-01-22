@@ -27,6 +27,9 @@
     <dxi-column dataField="product"></dxi-column>
     <dxi-column dataField="manufacturerName"></dxi-column>
   </dx-data-grid>
+  <div style="text-align: left">
+    <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default"></dx-button>
+  </div>
 </div>
 
 <div style="text-align: center; padding: 8px">
@@ -38,5 +41,5 @@
   <span style="padding-right: 10px">
     <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
   </span>
-  <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()"></dx-button>
+   
 </div>

@@ -33,7 +33,6 @@ describe('EstimatesFacade', () => {
   const ERROR_MSG = 'No Error Available';
   beforeEach(() => {
 
-
       createEstimates = (id: string, //uniqueid
       name: string,
       isDeleted: boolean,
@@ -45,7 +44,8 @@ describe('EstimatesFacade', () => {
       id,
       name: name || `name-${id}`, isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
-      dueDate: dueDate
+      dueDate: dueDate,
+      createdDate: new Date()
     });
   });
 
