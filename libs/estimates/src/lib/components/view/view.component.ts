@@ -100,6 +100,10 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.popupVisibleEdit = false;
   }
 
+  onEstimateSaveCanceled(){
+    this.popupVisibleEdit = false;
+    this.popupVisible = false;
+  }
   onEstimateCreated() {
     this.popupVisible = false;
   }
