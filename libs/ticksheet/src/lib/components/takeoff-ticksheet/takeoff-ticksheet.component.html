@@ -210,7 +210,7 @@
   </div>
 </dx-popup>
 
-<dx-popup [width]="900" [height]="925" [showTitle]="true" title="Let's see if the item already exists" [dragEnabled]="false"
+<dx-popup [width]="900" [height]="940" [showTitle]="true" title="Let's see if the item already exists" [dragEnabled]="false"
   [(visible)]="searchVisible">
   <div *dxTemplate="let data of 'content'">
     <mep-search-item [newItemName]="createItemName" (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)" (addNewBDItem)="onAddBDItem($event)"></mep-search-item>

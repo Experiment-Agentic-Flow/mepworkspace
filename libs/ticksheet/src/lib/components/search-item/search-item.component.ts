@@ -33,7 +33,7 @@ export class SearchItemComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.buttons.toArray()[1].instance.option('text', 'Create new item ' + this.searchItem.searchTerm);
+    this.buttons.toArray()[2].instance.option('text', 'Create new item ' + this.searchItem.searchTerm);
   }
 
   onCancel() {
@@ -89,7 +89,6 @@ export class SearchItemComponent implements OnInit, AfterViewInit {
     });
 
     this.showSearchResults = true;
-    this.buttons.toArray()[1].instance.option('text', 'Create new item ' + this.searchItem.searchTerm);
-    this.searchForm.instance.resetValues();
+    this.buttons.toArray()[2].instance.option('text', 'Create new item ' + this.searchItem.searchTerm);
   }
 }

@@ -218,10 +218,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   onRowPrepared(e) {
     if (this.activeCommand && e.rowType === 'data' && e.data.id === this.activeCommand.commandArgs.groupId) {
-        e.rowElement.style.backgroundColor = '#fffae3';
+      e.rowElement.style.backgroundColor = '#fffae3';
     }
-}
-
+  }
 
   addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
@@ -238,7 +237,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
       this.saveData();
 
-      if(!this.activeCommand){
+      if (!this.activeCommand) {
         this.activeCommand = command;
         this.tickSheetDataGrid.instance.repaint();
       }
