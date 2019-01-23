@@ -11,10 +11,12 @@ import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { materialRoutes } from '@hcworkspace/material';
 import { itemRoutes} from '@hcworkspace/item';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
+import { RedirectGuard } from './services/redirect.guard';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent }; 
 
 const appRoutes: Routes = [
+    { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
     { path: '', component: CustomersComponent, canActivate: [AuthguardService] },
     { path: 'login', component: LoginComponent},
     { path: 'login/:code', component: LoginComponent},
@@ -29,6 +31,8 @@ const appRoutes: Routes = [
 
   @NgModule({
     imports: [RouterModule.forRoot(appRoutes)],
+    providers: [RedirectGuard],
+    declarations: [RedirectGuard],
     exports: [RouterModule]
 })
 export class AppRoutingModule { }
