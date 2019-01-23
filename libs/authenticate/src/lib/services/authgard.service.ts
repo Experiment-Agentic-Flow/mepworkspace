@@ -8,7 +8,6 @@ import { AuthState } from '@hcworkspace/persist';
 })
 export class AuthguardService implements CanActivate {
 
-
   constructor(private router: Router, private store: Store<{ auth: AuthState }>) { }
 
   canActivate(next: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
@@ -17,14 +16,11 @@ export class AuthguardService implements CanActivate {
     // if we're authenticated or not
     // take 1 ensures we only take one request/element from this slice for guard activation
     // else it will run infinitely and might lead to unexpected behaviors
-    return this.store.select('auth').take(1).map((authState: AuthState) => {
-
+    return this.store.select(state => state.auth).take(1).map((authState: AuthState) => {
       if (!authState.authenticated) {
         this.router.navigate(['login']);
       }
       return authState.authenticated;
     });
   }
-
-
 }

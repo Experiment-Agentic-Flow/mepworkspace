@@ -1,30 +1,22 @@
-import { AuthActionTypes } from '../actions/actions';
+import { AuthActionTypes, Logout, ClearToken, LogoutSuccess } from '../actions/actions';
 import { Injectable } from "@angular/core";
-import { Effect, Actions } from "@ngrx/effects";
-import { map, switchMap, mergeMap } from "rxjs/operators";
-import * as AuthActions from '../actions/actions';
+import { Effect, Actions, ofType } from "@ngrx/effects";
+import { switchMap, mergeMap, tap, filter } from "rxjs/operators";
 import { CredentialService } from '../../../authenticate/services/credential.service';
 
+
 @Injectable({
-    providedIn: 'root'
-  })
-  
+  providedIn: 'root'
+})
 export class AuthEffects {
 
     @Effect()
     authLogout$ = this.actions$
-      .ofType(AuthActions.AuthActionTypes.LOG_OUT)
       .pipe(
-          map( (action: AuthActions.Logout) => action.payload ),
-          switchMap(payload => this.credentialSerivce.logout(payload)),
-          mergeMap( () => {
-              window.location.href = this.credentialSerivce.logoutUrl;
-              return [
-                  {
-                      type: AuthActionTypes.CLEAR_TOKEN
-                  }
-              ]
-          } )
+        ofType(AuthActionTypes.LOG_OUT),
+        switchMap((action: Logout) => this.credentialSerivce.logout(action.payload)),
+        filter(success => success === true),
+        mergeMap(() =>[new ClearToken(), new LogoutSuccess()]),
       );
 
     constructor(
