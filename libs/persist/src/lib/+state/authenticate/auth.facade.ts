@@ -2,15 +2,21 @@ import { Injectable } from "@angular/core";
 import { Store, select } from "@ngrx/store";
 import { SessionToken } from "../../authenticate/model/sessionToken.model";
 import { AuthState } from "./reducers/auth.reducer";
-import { tap, take } from "rxjs/operators";
+import { tap, take, filter, mapTo, map } from "rxjs/operators";
 import { Logout } from "./actions/actions";
+import { authQuery } from "./auth.selectors";
+import { Observable } from "rxjs";
 
 @Injectable({
     providedIn: 'root'
 })
 export class AuthFacade {
+    isAuthenticated$ = this.store.select(authQuery.getAuthenticated);
+    userName$: Observable<string>= this.store.select(authQuery.getSessionToken).pipe(
+        filter(Boolean), 
+        map((sessionToken: SessionToken) => sessionToken.name)
+    );
     userId$ = this.store.select(state => state.auth.token.uuid);
-    isAuthenticated$ = this.store.pipe(select(state => state ? state.auth.authenticated : false));
 
     // this role -- theron-admin -- is used to control access to the Items menu so that only users with this role can 
     // manage the New User's Database of systems, materials, and items.
@@ -22,10 +28,9 @@ export class AuthFacade {
     });
 
     logout() {
-        this.store.pipe(
-            select(state => state.auth),
-            tap((authState) => this.store.dispatch(new Logout(authState.token.uuid))),
-            take(1)
+        this.store.select(authQuery.getSessionToken).pipe(
+            take(1),
+            tap((sessionToken: SessionToken) => this.store.dispatch(new Logout(sessionToken.uuid))),
         ).subscribe();
     }
 
