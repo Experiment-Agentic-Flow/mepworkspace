@@ -32,8 +32,8 @@ import { EstimatesResolverService } from './services/estimates-resolver.service'
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
-  providates: [
-    EstimatesResolverService
+  providers: [
+    EstimatesResolverService,
   ],
   imports: [
     FormsModule,

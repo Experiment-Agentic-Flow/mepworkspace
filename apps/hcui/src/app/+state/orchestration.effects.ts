@@ -24,10 +24,12 @@ export class OrchestrationEffects {
       switchMapTo(this.authFacade.isAuthenticated$),
       filter(authenticated => !authenticated),
       tap(() => {
-          window.location.href = this.credentialsService.logoutUrl;
+          this.router.navigate(
+            ['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]
+          );
       })
     );
 
-  constructor(private actions$: Actions, private router: Router,  
+  constructor(private actions$: Actions, private router: Router,
     private authFacade: AuthFacade, private credentialsService: CredentialService) {}
 }
