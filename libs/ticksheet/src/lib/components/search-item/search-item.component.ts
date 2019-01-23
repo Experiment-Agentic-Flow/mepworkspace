@@ -1,20 +1,21 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChildren, QueryList, AfterViewInit, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChildren, QueryList, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
 import { TicksheetService, SearchViewModel, SearchResultsViewModel, TakeoffPartView } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
+//import { flatMap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-search-item',
   templateUrl: './search-item.component.html',
   styleUrls: ['./search-item.component.scss']
 })
-export class SearchItemComponent implements OnInit, AfterViewInit {
+export class SearchItemComponent implements OnInit {
 
   @Input() newItemName;
   @Output() createNewItem: EventEmitter<string> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<string> = new EventEmitter();
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
 
-  @ViewChildren(DxButtonComponent) buttons: QueryList<DxButtonComponent>
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
   @ViewChild(DxFormComponent) searchForm: DxFormComponent;
   searchItem = { searchTerm: '' };
@@ -24,18 +25,23 @@ export class SearchItemComponent implements OnInit, AfterViewInit {
   searchResults: SearchResultsViewModel[];
   currentKey = -1;
   fittingEntryId: string;
+  searchTerm$: Observable<string>;
   constructor(private ticksheetService: TicksheetService) { }
 
   ngOnInit() {
-    this.searchItem.searchTerm = this.newItemName;
-    this.createItemText = this.searchItem.searchTerm;
     this.btnSelectItem.disabled = true;
+    this.initSearchTerm();
   }
 
-  ngAfterViewInit() {
-    this.buttons.toArray()[2].instance.option('text', 'Create new item ' + this.searchItem.searchTerm);
-  }
 
+
+  initSearchTerm() {
+    this.ticksheetService.onItemToSearch.subscribe(message => {
+      this.searchItem.searchTerm = message;
+      this.createItemText = this.searchItem.searchTerm; 
+    });
+  }
+    
   onCancel() {
     this.cancelNewItem.emit();
   }
@@ -87,8 +93,7 @@ export class SearchItemComponent implements OnInit, AfterViewInit {
     this.ticksheetService.searchBuildingData(this.searchItem.searchTerm).subscribe(results => {
       this.searchResults = results.data;
     });
-
     this.showSearchResults = true;
-    this.buttons.toArray()[2].instance.option('text', 'Create new item ' + this.searchItem.searchTerm);
+  
   }
 }
