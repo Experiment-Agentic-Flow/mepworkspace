@@ -10,20 +10,17 @@ import { AuthState, Logout, AuthFacade } from '@hcworkspace/persist';
   templateUrl: './active-user.component.html',
   styleUrls: ['./active-user.component.scss']
 })
-export class ActiveUserComponent implements OnInit, OnDestroy {
+export class ActiveUserComponent {
   popupVisible: boolean;
   selectedCustomer$ = this.customerFacade.selectedCustomer$
-  authState: Observable<AuthState>;
-  alive = true;
-  constructor(private store: Store<{auth: AuthState}>, private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
+  isAuthenticated$ = this.authFacade.isAuthenticated$;
+  userName$ = this.authFacade.userName$;
+
+  constructor(private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
     this.popupVisible = false;
   }
 
-  ngOnInit() {
-    this.authState = this.store.select('auth');
-  }
-
-  async logout() {
+  logout() {
     confirm('Are you sure you want to log out? ', 'Log Out').then((result) => {
       if(result) {
         this.authFacade.logout();
@@ -40,10 +37,5 @@ export class ActiveUserComponent implements OnInit, OnDestroy {
       this.togglePopover();
     })
   }
-
-  ngOnDestroy() {
-    this.alive = false;
-  }
-
 }
 

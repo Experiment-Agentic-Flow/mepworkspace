@@ -44,7 +44,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     const clientIdQ = this.credentialService.clientIdQ;
     const clientId = this.credentialService.consumerKey;
     const productId = this.credentialService.productId;
-
+    
     if (!this.isUserAuthenticated()) {
 
       // devnote: this variable is returned from tpass
