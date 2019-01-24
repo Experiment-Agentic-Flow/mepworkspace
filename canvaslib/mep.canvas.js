@@ -29383,7 +29383,7 @@ var MEPCanvas = (function(self) {
                   objects[obj],
                   connection
                 );
-                objects[obj].updateConnections();
+                objects[obj].updateConnections(true);
               }
             }
           }
@@ -29400,7 +29400,7 @@ var MEPCanvas = (function(self) {
                     connection1
                   );
                   objects[obj].connectionIds = connectionIds;
-                  objects[obj].updateConnections();
+                  objects[obj].updateConnections(true);
                 }
               }
             }
@@ -29417,7 +29417,7 @@ var MEPCanvas = (function(self) {
                     connection2
                   );
                   objects[obj].connectionIds = connection2Ids;
-                  objects[obj].updateConnections();
+                  objects[obj].updateConnections(true);
                 }
               }
             }
@@ -31273,18 +31273,18 @@ var MEPCanvas = (function(self) {
 
         object.updateConnections =
         object.updateConnections ||
-        function(grouped) {
+        function(ignoreLength) { //ignore length calculations 
           for (var idx in object.connections) {
             var left = object.left;
             var top = object.top;
 
             if (object.connections[idx].attach === "end") object.connections[idx].line.set({ x2: left, y2: top });
             else object.connections[idx].line.set({ x1: left, y1: top });
-
+            if(!ignoreLength){
             var lineLengths = self.calculate.scaledLineLength(object.connections[idx].line);
             object.connections[idx].line.length = lineLengths.length;
             object.connections[idx].line.rawLength = lineLengths.rawLength;
-
+            }
             object.connections[idx].line.setCoords();
             
             if (object.connections[idx].line.decorations) {

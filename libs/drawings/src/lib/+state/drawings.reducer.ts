@@ -53,7 +53,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.LoadDrawings: { 
+    case DrawingsActionTypes.LoadDrawings: {
       state = {
         ...state,
         loaded: false
@@ -163,7 +163,7 @@ function setDrawingName(drawings: Drawing[], drawingId: string, name: string)  {
   return [ ...drawings ];
 }
 
-function setDrawingScale(drawings: Drawing[], drawingId: string, scale: any)  {
+function setDrawingScale(drawings: Drawing[], drawingId: string, scale: Scale)  {
   const i = drawings.findIndex(d => d.id === drawingId);
   const newDrawing = { ...drawings[i], scale: scale };
 
