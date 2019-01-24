@@ -1,34 +1,33 @@
-import { HoneycombIndexPage } from "../pages/honeycomb-index.page";
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../libs/authenticate/utils/login-helper.util";
-import { browser } from "protractor";
-import { TakeoffPage } from "../../libs/takeoff/pages/takeoff.page";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
+import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
+import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 
 describe('Secondary navigation on estimates page', () => {
-    const indexPage = new HoneycombIndexPage();
     const takeoffPage = new TakeoffPage();
+    const secondaryNavigationPage = new SecondaryNavigationPage();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
     })
 
     it('should not  display secondary navigation row', ()=>{
-        expect(indexPage.isSecondaryNavRowDisplayed()).toBeFalsy();
+        expect(secondaryNavigationPage.isSecondaryNavRowDisplayed()).toBeFalsy();
     })
 
     it('should not display drawings link on the estimates page', () => {        
-        expect(indexPage.isDrawingLinkDisplayed()).toBeFalsy();
+        expect(secondaryNavigationPage.isDrawingLinkDisplayed()).toBeFalsy();
     });
 
     it('should not display systems link on the estimates page', () => {
-        expect(indexPage.isSystemsLinkDisplayed()).toBeFalsy();
+        expect(secondaryNavigationPage.isSystemsLinkDisplayed()).toBeFalsy();
     });
 
     it('should not display ticksheet link on the estimates page', () => {
-        expect(indexPage.isTicksheetLinkDisplayed()).toBeFalsy();
+        expect(secondaryNavigationPage.isTicksheetLinkDisplayed()).toBeFalsy();
     });
 
     it('should not display takeoff link on the estimates page', () => {
-        expect(indexPage.isTakeoffLinkDisplayed()).toBeFalsy();
+        expect(secondaryNavigationPage.isTakeoffLinkDisplayed()).toBeFalsy();
     });
 
     it('should not display drop down chevron on the estimates page', () => {

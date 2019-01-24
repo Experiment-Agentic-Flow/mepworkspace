@@ -1,9 +1,9 @@
 import { browser } from 'protractor';
-import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { uploadFilesOneByOne } from '../utils/upload-helper.util';
-import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { navigateToEstimatesPage } from '../../../app/utils/navigation-helper.util';
+import { uploadFilesOneByOne } from '../../drawings/utils/upload-helper.util';
+import { EstimatesPage } from '../pages/estimates.page';
+import { navigateToEstimatesPageFromDrawingPage } from '../../drawings/utils/navigation-from-drawings-page-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -27,7 +27,7 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     it('esnure that when an estimate with drawings is opened it redirects to takeoff page', ()=>{
         browser.waitForAngularEnabled(true);
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
-        navigateToEstimatesPage();
+        navigateToEstimatesPageFromDrawingPage();
         estimatesPage.clickOnEstimate(estimateName);
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
     });

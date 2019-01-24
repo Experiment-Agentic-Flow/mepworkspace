@@ -1,8 +1,7 @@
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { navigateToEstimatesPage } from '../../../app/utils/navigation-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { browser } from 'protractor';
+import { navigateToEstimatesPageFromDrawingPage } from '../utils/navigation-from-drawings-page-helper.util';
 const dateFormat = require('dateformat');
 
 describe('Filtering estimates tests', ()=>{
@@ -16,15 +15,15 @@ describe('Filtering estimates tests', ()=>{
     beforeAll(()=>{              
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate(estimateName1);
-        navigateToEstimatesPage();
+        navigateToEstimatesPageFromDrawingPage();
         createNewEstimate(estimateName2);
-        navigateToEstimatesPage();
+        navigateToEstimatesPageFromDrawingPage();
         createNewEstimate(estimateName3);
-        navigateToEstimatesPage();
+        navigateToEstimatesPageFromDrawingPage();
         createNewEstimate(estimateName4);
-        navigateToEstimatesPage();
+        navigateToEstimatesPageFromDrawingPage();
         createNewEstimate(estimateName5);
-        navigateToEstimatesPage();
+        navigateToEstimatesPageFromDrawingPage();
     })
 
     afterAll(() => {

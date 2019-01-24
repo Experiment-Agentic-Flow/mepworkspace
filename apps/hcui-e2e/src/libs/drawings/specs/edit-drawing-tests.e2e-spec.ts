@@ -1,10 +1,10 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { navigateToEstimatesPage } from '../../../app/utils/navigation-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
+import { navigateToEstimatesPageFromDrawingPage } from '../utils/navigation-from-drawings-page-helper.util';
 const dateFormat = require('dateformat');
 
 describe('Edit drawing tests', () => {
@@ -82,7 +82,7 @@ describe('Edit drawing tests', () => {
     })
 
     it('ensure that changes are saved in estimate after drawing is edited', () => {
-        navigateToEstimatesPage();
+        navigateToEstimatesPageFromDrawingPage();
         
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();

@@ -1,8 +1,7 @@
-import { browser, by, protractor, ElementFinder, ElementArrayFinder } from 'protractor';
+import { browser, by, protractor } from 'protractor';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
-import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
-import { forEach } from '@angular/router/src/utils/collection';
+import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 
 export class EstimatesPage {
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
@@ -13,12 +12,17 @@ export class EstimatesPage {
     deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
+    allSelectedEstimates = browser.element.all(by.css('[data-test="selected-estimate-name"]')); 
    
     getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
     getEstimateNameElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getAllMatchingEstimatesElement(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
+        
+    getAllSelectedEstimatesNumber() : any {
+        return this.allSelectedEstimates.count();
+    }
 
     getDisplayedEstimateNames() : any {
         const estimatesNames : string[] =[];
@@ -68,7 +72,7 @@ export class EstimatesPage {
     }
 
     clickOnEstimate(estimateName): any {
-        const indexPage = new HoneycombIndexPage();
+        const secondaryNavigationPage = new SecondaryNavigationPage();
         const until = protractor.ExpectedConditions;
 
         this.getEstimateNameElement(estimateName).click();
@@ -78,7 +82,7 @@ export class EstimatesPage {
         const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
         browser.wait(until.or(urlIsDrawings, urlIsBlankDrawings, urlIsTakeoff), 5000);
         
-        indexPage.getSelectedEstimateName().then((selectedEstimateName)=>{
+        secondaryNavigationPage.getSelectedEstimateName().then((selectedEstimateName)=>{
             browser.wait(()=>{
                 if(selectedEstimateName === estimateName) return true;
                 else return false;

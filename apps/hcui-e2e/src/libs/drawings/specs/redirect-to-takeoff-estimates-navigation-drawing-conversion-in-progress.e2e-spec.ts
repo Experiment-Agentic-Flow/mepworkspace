@@ -2,9 +2,9 @@ import { browser, ExpectedConditions } from 'protractor';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { navigateToEstimatesPage } from '../../../app/utils/navigation-helper.util';
 import { DrawingsPage } from '../pages/drawings.page';
 import { uploadSingleFile } from '../utils/upload-helper.util';
+import { navigateToEstimatesPageFromDrawingPage } from '../utils/navigation-from-drawings-page-helper.util';
 const dateFormat = require('dateformat');
 
 describe('EstimatesNavigation-ConversionInProgress-Test:', ()=>{
@@ -28,7 +28,7 @@ describe('EstimatesNavigation-ConversionInProgress-Test:', ()=>{
             browser.refresh();
             done();
         })
-        navigateToEstimatesPage();
+        navigateToEstimatesPageFromDrawingPage();
         estimatesPage.clickOnEstimate(estimateName);
         expect(browser.getCurrentUrl()).toContain(browser.baseUrl + '/drawings');
     })
