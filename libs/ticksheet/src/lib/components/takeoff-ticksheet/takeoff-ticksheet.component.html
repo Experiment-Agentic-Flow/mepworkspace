@@ -35,9 +35,9 @@
     <div class="row align-items-start">
       <div class="col">
         <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true"
-          [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
+          [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)" (onRowPrepared)="onRowPrepared($event)"
           (onRowUpdating)="onRowUpdating($event)" (onRowClick)="rowClicked($event)" (onInitNewRow)="onInitNewRow($event)"
-          (onEditingStart)="onEditingStart($event)">
+          (onEditingStart)="onEditingStart($event)" (onRowPrepared)="rowPreparedHandler($event)">
           <dxo-search-panel [visible]="showSearch" [width]="150" placeholder="Search...">
           </dxo-search-panel>
           <dxo-paging [enabled]="true"></dxo-paging>
@@ -96,7 +96,7 @@
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
               <ng-select #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
                 [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
-                [addTag]="addTag" (search)="onSearch($event)" placeholer="Begin typing item name"> 
+                [addTag]="addTag" placeholder="Enter Item"  (search)="onSearchItemProvided($event)"> 
                 <ng-template ng-tag-tmp let-search="searchTerm"> 
                   Create new item: {{search}}
                 </ng-template>
@@ -120,14 +120,14 @@
           </dxi-column>
           <dxi-column dataField="quantity" caption="Qty/Len" cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate">
 
-            <div *dxTemplate="let data of 'quantityTemplate'">
+            <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
+            <div *dxTemplate="let data of 'quantityTemplate'" >
               <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-circle"></i>
               <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-minus"></i>
               &nbsp;<label>{{data.data.quantity}}</label>
-
-
             </div>
 
+            <!-- edit mode button and quantity input -->
             <div *dxTemplate="let data of 'quantityEditTemplate'">
 
               <div class="input-group">
@@ -210,9 +210,10 @@
   </div>
 </dx-popup>
 
-<dx-popup [width]="450" [height]="500" [showTitle]="true" title="Let's see if the item already exists" [dragEnabled]="false"
+<dx-popup [width]="900" [height]="940" [showTitle]="true" title="Let's see if the item already exists" [dragEnabled]="false"
   [(visible)]="searchVisible">
   <div *dxTemplate="let data of 'content'">
-    <mep-search-item [newItemName]="createItemName" (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)"></mep-search-item>
+    <mep-search-item [newItemName]="createItemName" (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)" (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
   </div>
+
 </dx-popup>

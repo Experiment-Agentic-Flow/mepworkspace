@@ -61,7 +61,6 @@ export class ViewComponent implements OnInit, OnDestroy {
         const estimateIndex = estimates.findIndex(x => x.id === id);
         this.selectedEstimate = estimates[estimateIndex];
         this.estimatesFacade.selectEstimate(this.selectedEstimate.id);
-        this.configureMaterialService.loadAllConfigureMaterialByEstimate(this.selectedEstimate.id, this.context);
       }
     });
   }
@@ -101,6 +100,10 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.popupVisibleEdit = false;
   }
 
+  onEstimateSaveCanceled(){
+    this.popupVisibleEdit = false;
+    this.popupVisible = false;
+  }
   onEstimateCreated() {
     this.popupVisible = false;
   }

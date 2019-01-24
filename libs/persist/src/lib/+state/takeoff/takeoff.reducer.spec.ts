@@ -1,11 +1,12 @@
-import { TakeoffLoaded } from './takeoff.actions';
+import { TakeoffLoaded, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand } from './takeoff.actions';
 import {
   TakeoffState,
   initialTakeoffState,
   takeoffReducer
 } from './takeoff.reducer';
+import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '../../takeoff/models/canvasCommand';
 
-describe('Takeoff Reducer', () => {
+fdescribe('Takeoff Reducer', () => {
   const getTakeoffId = it => it['id'];
   let createTakeoff;
 
@@ -28,9 +29,45 @@ describe('Takeoff Reducer', () => {
 
       expect(result.loaded).toBe(true);
       expect(result.list.length).toBe(2);
-      //devnote: invalid as selected Id doesn't currently apply and takeoffstate not defined
-      // expect(selId).toBe('PRODUCT-zzz');
     });
+
+    it('should clear takeoff state if UnloadTakeoff action is executed', ()=>{
+      const action = new UnloadTakeoff();
+      const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      expect(result.loaded).toBe(false);
+      expect(result.list.length).toBe(0);
+    })
+
+    it('should add a new takeoff command if addTakeoffCanvasCommand action is executed.', ()=>{
+      const newCommand: CanvasCommand = {
+        id:'1', command:COMMAND.changeTool,
+        type: TOOL_TYPE.annotation,
+        category: TOOL_CATEGORY.annotations};
+      const action = new AddTakeoffCanvasCommand(newCommand);
+      const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
+
+      expect(result.canvasCommands.length).toBe(1);
+      expect(result.activeCommand.id).toBe('1');
+    })
+
+    it('should remove a takeoff command if clearTakeoffCanvasCommand action is executed', ()=>{
+      const newCommand: CanvasCommand = {
+        id:'1', command:COMMAND.changeTool,
+        type: TOOL_TYPE.annotation,
+        category: TOOL_CATEGORY.annotations};
+      const action = new AddTakeoffCanvasCommand(newCommand);
+      const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
+
+      expect(result.canvasCommands.length).toBe(1);
+      expect(result.activeCommand.id).toBe('1');
+
+      const removeAction = new ClearTakeoffCanvasCommand('1');
+      const newState: TakeoffState = takeoffReducer(result, removeAction);
+      expect(newState.canvasCommands.length).toBe(0);
+      expect(newState.activeCommand).toBe(undefined);
+
+    })
+
   });
 
   describe('unknown action', () => {

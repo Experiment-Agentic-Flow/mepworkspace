@@ -12,7 +12,6 @@ import ArrayStore from 'devextreme/data/array_store';
 
 describe('DrawingListComponent', () => {
 
-
   @Component({
     // tslint:disable-next-line:component-selector
     selector: 'dx-list',
@@ -59,7 +58,7 @@ describe('DrawingListComponent', () => {
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
-
+  
   @Directive({
     // tslint:disable-next-line:directive-selector
     selector: 'mep-drawings-list-item',

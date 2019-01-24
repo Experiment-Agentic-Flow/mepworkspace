@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, EventEmitter, Output, OnDestroy } from '@angular/core';
-import { FittingDetail, FittingDetailCustomer } from '@hcworkspace/persist';
+import { FittingDetail} from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
  

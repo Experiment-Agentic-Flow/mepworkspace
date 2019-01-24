@@ -1,4 +1,3 @@
-import { element } from 'protractor';
 import {
   Component,
   OnInit,
@@ -10,20 +9,23 @@ import {
   OnDestroy
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile, withLatestFrom, flatMap } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { FlatConfigMaterialView, ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, ConfigureMaterialFacade, TakeoffPartView, CustomItem, CanvasCommand } from '@hcworkspace/persist';
+import { FlatConfigMaterialView, ToolsService, COMMAND, EstimatesFacade, ConfigureMaterialFacade, TakeoffPartView, CustomItem, CanvasCommand, TicksheetService } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
+
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
-  styleUrls: ['./takeoff-ticksheet.component.css']
+  styleUrls: ['./takeoff-ticksheet.component.scss']
 })
 export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   @Input() enableOST = false;
   @Input() activeDrawing: any;
   @Input() activeAuditTrail: any;
+  @Input() activeCommand: CanvasCommand;
+
   @Output() takeoffTicksheetEvent = new EventEmitter();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
   // todo type these anys after basic logic working
@@ -52,18 +54,23 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   createItemName: string;
   createItemVisible: boolean;
   searchVisible: boolean;
+  currentKey = -1;
+
+
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
-  
+
   constructor(
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
     private toolsService: ToolsService,
+    private ticksheetService: TicksheetService,
     private configureFacade: ConfigureMaterialFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+
   ) { }
 
   ngOnInit() {
@@ -77,6 +84,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   createCustomItem(itemName: string) {
     this.createItemName = itemName;
+    this.ticksheetService.searchItemProvided(itemName);
     this.searchVisible = true;
   }
 
@@ -129,13 +137,20 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       });
   }
 
+  // onloadConfigureMaterialParts() {
+  //   this.configureFacade.loadedConfigureMaterialParts$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureFacade.allConfigureMaterialParts$))
+  //     .subscribe(([isLoaded, parts]) => {
+  //       if (isLoaded) {
+  //         this.items = parts;
+  //       }
+  //     });
+  // }
+
   onloadConfigureMaterialParts() {
-    this.configureFacade.loadedConfigureMaterialParts$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureFacade.allConfigureMaterialParts$))
-      .subscribe(([isLoaded, parts]) => {
-        if (isLoaded) {
-          this.items = parts;
-        }
-      })
+    this.configureFacade.allConfigureMaterialParts$.pipe(takeWhile(() => this.alive))
+      .subscribe(parts => {
+        this.items = parts;
+      });
   }
 
   @HostListener('document:click', ['$event'])
@@ -153,23 +168,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     event.stopPropagation();
   }
 
- // onEditorPreparing(e){
- //    {
- //      if (e.parentType === 'dataRow' && e.dataField === 'materialId') {
-  //         e.editorOptions.onKeyDown = function(ev) {
-  //             if (ev.jQueryEvent.keyCode === 9) {
-  //               ev.jQueryEvent.stopPropagation();
-  //                 const nextElement = this.tickSheetDataGrid.getCellElement(NextRowIndex, 'itemId');
-  //                 this.tickSheetDataGrid.focus(nextElement);
-  //             }
-  //         }
-//       }
- //  } 
-//}
-
   onEditingStart(e) {
     this.editIndex = e.component.getRowIndexByKey(e.key);
-    this.configureFacade.selectConfigureMaterial(e.data.materialJointId);
+    this.configureFacade.selectConfigureMaterial(e.data.systemId, e.data.materialJointId);
     const target = e.data.itemId;
 
     this.configureFacade.loadedConfigureMaterialParts$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureFacade.allConfigureMaterialParts$))
@@ -196,7 +197,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     event.data.id = this.toolsService.newGuid();
     this.addRowInit = true;
     event.data.quantity = 0;
-    //to save keystrokes/speed of ticksheet, we're settting values in the next row to 
+    //to save keystrokes/speed of ticksheet, we're settting values in the next row to
     //previous row
     if (this.activeAuditTrail.length > 0) {
       event.data.systemColor = this.activeAuditTrail[0].systemColor;
@@ -205,12 +206,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       event.data.systemName = this.activeAuditTrail[0].systemName;
       event.data.styleId = this.activeAuditTrail[0].styleId;
       event.data.materialJointId = this.activeAuditTrail[0].materialJointId;
-      event.data.materialId = this.activeAuditTrail[0].materialId;
-      this.configureFacade.selectConfigureMaterial(event.data.materialJointId); 
+      event.data.materialId = this.activeAuditTrail[0].systemId;
+      this.configureFacade.selectConfigureMaterial(event.data.materialId, event.data.materialJointId);
     }
     else {
       // items and sizes need to be cleared
-      this.configureFacade.resetSelectedMaterial();     
+      this.configureFacade.resetSelectedMaterial();
+    }
+  }
+
+
+  onRowPrepared(e) {
+    if (this.activeCommand && e.rowType === 'data' && e.data.id === this.activeCommand.commandArgs.groupId) {
+      e.rowElement.style.backgroundColor = '#fffae3';
     }
   }
 
@@ -223,21 +231,62 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   startRun(data) {
     const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
     if (validateResult) {
-      console.log(data);
+      //console.log(data);
       const command = this.toolsService.buildAddTakeoffCommand(data.data);
       data.data.takeoffId = command.commandArgs.takeoffId;
 
       this.saveData();
+
+      if (!this.activeCommand) {
+        this.activeCommand = command;
+        this.tickSheetDataGrid.instance.repaint();
+      }
       this.takeoffTicksheetEvent.emit({
-        command: command,
-        message: HELP_MESSAGE.addTakeoffText
+        command: command
       });
+
+
+
     }
   }
 
+  onCellPrepared(event) {
+    if (event.data) {
+      event.data.isValid = this.isValidRecord(event.data);
+    }
+  }
+  // devnote: recent article on how to handle selected row highlight
+  // https://www.devexpress.com/Support/Center/Question/Details/T641429/datagrid-how-to-highlight-an-entire-row-on-a-cell-click-in-editing-mode-in-angular
   rowClicked(event) {
     this.isGridClicked = this.isEditing = true;
     event.component.editRow(event.rowIndex);
+    if (event.rowType !== "data")
+      return;
+    if (this.currentKey > -1 && this.currentKey !== event.key) {
+      const prevIndex = event.component.getRowIndexByKey(this.currentKey);
+      event.component.getRowElement(prevIndex).forEach(el => el.classList.remove("customColor"));
+
+    }
+    this.currentKey = event.key;
+    setTimeout(() => {
+      const index = event.component.getRowIndexByKey(this.currentKey);
+      event.component.getRowElement(index).forEach(el => el.classList.add("customColor"));
+    }, 0);
+  }
+
+  rowPreparedHandler(event) {
+    if (event.rowType !== "data")
+      return;
+
+    setTimeout(() => {
+      const isEditing = event.rowElement.querySelector(".dx-focused") != null;
+      if (isEditing && !event.rowElement.classList.contains("customColor")) { // a new row is editing 
+        const prevIndex = event.component.getRowIndexByKey(this.currentKey);
+        event.component.getRowElement(prevIndex).forEach(el => el.classList.remove("customColor"));
+        event.rowElement.classList.add("customColor");
+        this.currentKey = event.key;
+      }
+    }, 50);
   }
 
   saveData() {
@@ -260,7 +309,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdating(event) {
-    console.log(event);
+    //console.log(event);
     if (event.oldData && event.newData) {
       const newRecord = this.consolidateChanges(event.oldData, event.newData);
       this.updateRecord(newRecord);
@@ -271,9 +320,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   updateRecord(record) {
     const item = this.getItemById(record.itemId);
-    record.type = this.getItemTypeById(record.itemId);
+    //  record.type = this.getItemTypeById(record.itemId);
     record.itemName = item.itemName;
     this.saveRecord(record);
+
   }
 
   saveRecord(newRecord) {
@@ -302,12 +352,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       }
     }
     return newData;
-  }
-
-  onCellPrepared(event) {
-    if (event.data) {
-      event.data.isValid = this.isValidRecord(event.data);
-    }
   }
 
   isValidRecord(record) {
@@ -354,19 +398,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   systemChanged(event, item, setValueMethod) {
-    const material = this.getMaterialById(event.value);
-
+    const material = this.getMaterialById(event.value); //fetching configurematerial record by materialjointid
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemColor', material.color);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialIcon', material.icon);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemName', material.systemName);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'styleId', material.styleId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialJointId', material.materialJointId);
+    //setValueMethod(event.value);//materialjointid
+    setValueMethod(material.systemId);//configurematerialid
+    //console.log(event);
 
-    setValueMethod(event.value);
-    console.log(event);
-
-    this.configureFacade.selectConfigureMaterial(event.value);
+    this.configureFacade.selectConfigureMaterial(material.systemId, material.materialJointId);
   }
 
   // takeoffItemChanged(event, ekp, setValueMethod) {
@@ -379,8 +422,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   takeoffItemChanged(event, ekp, setValueMethod) {
     if (event.fittingEntryId) {
-      const itemType = this.getItemTypeById(event.fittingEntryId);
-      this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType); 
+      const itemType = event.type;
+      this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
       setValueMethod(event.fittingEntryId);
       this.configureFacade.selectTakeoffItem(event.fittingEntryId);
@@ -404,11 +447,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
-  getItemTypeById(itemId) {
-    const item: TakeoffPartView = this.getItemById(itemId);
-    return item.type;
-  }
-
   getItemById(id: string): TakeoffPartView {
     const target = this.items.find(x => x.fittingEntryId === id);
     return target;
@@ -419,6 +457,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.configureFacade.createNewItem(item);
   }
 
+  onAddBDItem(fittingEntryId: string) {
+    this.configureFacade.createNewBDItem(fittingEntryId);
+  }
+
   onCancelNewItem() {
     this.createItemVisible = false;
   }
@@ -427,8 +469,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     return { name: name, tag: true };
   }
 
-  onSearch(search) {
-    this.createItemName = search;
+  onSearchItemProvided(searchItemName) {
+   this.createItemName = searchItemName;
   }
 
   searchCancelItem(e) {
@@ -439,6 +481,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   searchCreateNewItem(e) {
     this.searchVisible = false;
     this.createItemName = e;
+   this.ticksheetService.searchItemProvided(this.createItemName);
     this.createItemVisible = true;
   }
 

@@ -16,12 +16,15 @@ export interface TakeoffState {
   list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
   selectedId?: string | number; // which Takeoff record has been selected
   canvasCommands?: CanvasCommand[]; // incoming canvas commands
+  activeCommand?: CanvasCommand;  // currently executing canvas command
   loaded: boolean; // has the Takeoff list been loaded
   error?: any; // last none error (if any)
 }
 
 export const initialTakeoffState: TakeoffState = {
   list: [],
+  canvasCommands: [],
+  activeCommand: null,
   loaded: false,
 };
 
@@ -43,21 +46,36 @@ export function takeoffReducer(
         ...state,
         list: [],
         canvasCommands: [],
+        activeCommand: null,
         loaded: false
       };
       break;
     }
     case TakeoffActionTypes.AddTakeoffCanvasCommand: {
+      let activeCommand = state.activeCommand;
+      const newCommandList = [...state.canvasCommands, action.payload];
+      if(!state.activeCommand){
+        activeCommand = newCommandList[0];
+      }
       state = {
         ...state,
-        canvasCommands: [...state.canvasCommands, action.payload]}
+        canvasCommands: newCommandList,
+        activeCommand: activeCommand
+      }
       break;
     }
     case TakeoffActionTypes.ClearTakeoffCanvasCommand: {
       //removes item from array by filtering by the command id and returning all items that dont match, filter returns a new array so no mutants
+      let activeCommand = state.activeCommand;
+      const updatedCommands = state.canvasCommands.filter(item => item.id !== action.payload);
+      if(!activeCommand || (activeCommand && activeCommand.id === action.payload)){
+        activeCommand = updatedCommands[0]; // if we cleared the same command as active we need to update active to the next command in queue
+      }
       state = {
         ...state,
-        canvasCommands: state.canvasCommands.filter(item => item.id !== action.payload)}
+        canvasCommands: updatedCommands,
+        activeCommand: activeCommand
+      }
       break;
     }
     case TakeoffActionTypes.SaveTakeoff: {
@@ -73,7 +91,7 @@ export function takeoffReducer(
 
         // need to create a new object for either primary or secondary payload if they don't exist on the existing takeoff
         // if they do exist need to update secondary payload (audit trail) with the quantity from action.counts
-
+        // move all this to the API, issue an update or save and then add the updated object to the array.
         updatedTakeoff.primaryPayload = action.payload.primaryPayload ? action.payload.primaryPayload.slice(0) : updatedTakeoff.primaryPayload;
         updatedTakeoff.secondaryPayload = updatedTakeoff.secondaryPayload ? updatedTakeoff.secondaryPayload : {...action.payload.secondaryPayload};
         if(action.counts) {

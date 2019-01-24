@@ -17,13 +17,13 @@ export class ItemService {
 
   private selectedSchedule = new Subject<string>();
   private selectedFitting = new Subject<string>();
-  private selectedFittingCustomer = new Subject<string>();
+  //private selectedFittingCustomer = new Subject<string>();
   private fittingAddedToCatalog = new Subject<FittingDetail>();
 
   onScheduleSelected = this.selectedSchedule.asObservable();
 
   onFittingSelected = this.selectedFitting.asObservable();
-  onFittingSelectedCustomer = this.selectedFittingCustomer.asObservable();
+  //onFittingSelectedCustomer = this.selectedFittingCustomer.asObservable();
 
   onFittingAddedToCatalog = this.fittingAddedToCatalog.asObservable();
 
@@ -35,9 +35,9 @@ export class ItemService {
     this.selectedFitting.next(id);
   }
 
-  fittingSelectedCustomer(id: string) {
-    this.selectedFittingCustomer.next(id);
-  }
+  // fittingSelectedCustomer(id: string) {
+  //   this.selectedFittingCustomer.next(id);
+  // }
 
   fittingAdded(fitting: FittingDetail) {
     this.fittingAddedToCatalog.next(fitting);
@@ -64,7 +64,7 @@ export class ItemService {
   }
 
   getFittingPricing(id: string, key: number, size: string, estimateId: string): Observable<PricingViewModel> {
-    return this.httpClient.get<PricingViewModel>(this.config.estimateURI + '/consumer/fittingpricing/' + estimateId + '/'  + id + '/' + key + '/' + size).pipe(
+    return this.httpClient.get<PricingViewModel>(this.config.estimateURI + '/consumer/fittingpricing/' + estimateId + '/'  + id.toString() + '/' + key + '/' + size).pipe(
       catchError(this.handleError('get fitting pricing', null)
     ));
   }

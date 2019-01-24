@@ -1,50 +1,50 @@
-<div class="row my-4">
-  <div class="col-sm-4">
-    <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" valueChangeEvent="keyup" [showClearButton]="true"></dx-text-box>
+<div class="estimates-container">
+  <div class="row controls">
+    <div class="col-sm-4">
+      <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" valueChangeEvent="keyup" [showClearButton]="true"></dx-text-box>
+    </div>
+    <div class="col-sm-8 text-right">
+      <dx-button id="estimate-create-button" text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
+    </div>
   </div>
-  <div class="col-sm-8 text-right">
-    <dx-button id="estimate-create-button" text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
-  </div>
-</div>
-<div class="row card-group">
-  <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query">
 
-    <div class="card my-2" id="estimate{{estimate.id}}">
-      <div class="card-body p-0" (mouseenter)="showButtons(estimate.id)" (mouseleave)="hideButtons()">
+  <div class="row card-group">
+    <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query">
 
-        <div (click)="selectEstimate(estimate.id)" style="cursor: pointer;">
+      <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'estimate-name:' + estimate.name">
+        <div class="card-body p-0">
+          <img (click)="selectEstimate(estimate.id)"
+            class="img-fluid mx-auto d-block w-100 clickable"
+            src="assets/images/jobImage.png">
 
-          <img class="img-fluid mx-auto d-block w-100" src="assets/images/jobImage.png">
+          <div class="d-flex estimate-item-footer">
+            <div class="estimate-name flex-fill" data-test="estimate-name">{{estimate.name}}</div>
+            <div class="dropdown">
+              <i class="fas fa-fw fa-ellipsis-v clickable" data-test="estimate-menu" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></i>
 
-          <div *ngIf="showButtonsId==estimate.id" class="hoverButtons">
-            <dx-button data-test="estimate-delete-button" icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteEstimate(estimate);">
-            </dx-button>
-            <dx-button icon="fas fa-pencil-alt" hint="Edit" (click)="$event.stopPropagation(); editEstimate(estimate);">
-            </dx-button>
-            <dx-button icon="fa fa-copy" hint="Copy" (click)="$event.stopPropagation(); copyEstimate(estimate);">
-            </dx-button>
-          </div>
-
-            <div class="p-3">
-              <h5 data-test="estimate-name">{{estimate.name}}</h5>
-              <div class="small">Due Date: {{estimate.dueDate | date :'short'}}</div>
+              <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                <a class="dropdown-item clickable" (click)="copyEstimate(estimate)" data-test="estimate-copy"><i class="fa fa-fw fa-copy"></i> Duplicate</a>
+                <a class="dropdown-item clickable" (click)="deleteEstimate(estimate)" data-test="estimate-delete"><i class="fa fa-fw fa-trash"></i> Delete</a>
+                <a class="dropdown-item clickable" (click)="editEstimate(estimate)" data-test="estimate-edit"><i class="fa fa-fw fa-pencil-alt"></i> Edit</a>
+              </div>
             </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
+  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [(visible)]="popupVisible">
+    <div *dxTemplate="let data of 'content'">
+      <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
+    </div>
+  </dx-popup>
 
-<dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-  [(visible)]="popupVisible">
-  <div *dxTemplate="let data of 'content'">
-    <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
-  </div>
-</dx-popup>
+  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [(visible)]="popupVisibleEdit">
+    <div *dxTemplate="let data of 'content'">
+      <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
+    </div>
+  </dx-popup>
 
-<dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-  [(visible)]="popupVisibleEdit">
-  <div *dxTemplate="let data of 'content'">
-    <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited($event)"></mep-newestimate>
-  </div>
-</dx-popup>
+
