@@ -173,8 +173,7 @@ export class DrawingsPage {
             }
             return drawingNames;
         })
-    }
-  
+    }  
 
     getDisplayedDrawingsNumber(): any {
         return this.getNumberOfDrawingsInTheList().then((noOfDrawings) => {

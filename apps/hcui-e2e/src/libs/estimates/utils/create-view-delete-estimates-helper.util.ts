@@ -31,13 +31,13 @@ export function deleteEstimates(estimateName): any {
     const estimatesPage = new EstimatesPage();
 
     navigateToEstimatesPage();
-    estimatesPage.enterEstimateNameInSearchBox(estimateName);
-    const matchingEstimates = estimatesPage.getAllMathingEstimates(estimateName);
+    estimatesPage.enterEstimateNameAndEnterKeyInSearchBox(estimateName);
+    const matchingEstimates = estimatesPage.getAllMatchingEstimatesElement(estimateName);
     matchingEstimates.count().then((noOfEstimates) => {
         for (let i = 1; i <= noOfEstimates; i++) {
             estimatesPage.clickDropDownMenuLink(estimateName);
-            browser.actions().mouseMove(estimatesPage.getDeleteEstimateButton(estimateName)).perform();
-            estimatesPage.getDeleteEstimateButton(estimateName).click();
+            browser.actions().mouseMove(estimatesPage.getDeleteEstimateButtonElement(estimateName)).perform();
+            estimatesPage.getDeleteEstimateButtonElement(estimateName).click();
 
             browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
             estimatesPage.deleteEstimatePopUp.click();
