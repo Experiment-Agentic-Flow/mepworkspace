@@ -1,3 +1,4 @@
+import { AuthFacade } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 import { LicenseFacade } from '../+state/license.facade';
 import { RestLicenseService } from '../services/rest-license.service';
@@ -34,6 +35,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private licenseService: LicenseFacade,
     private restLicenseService: RestLicenseService,
+    private authService: AuthFacade,
     private router: Router) {
 
     this.onValueChanged = this.onValueChanged.bind(this);
@@ -81,6 +83,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
       takeWhile(() =>  this.alive )
      ).subscribe(customer => {
       this.customerService.selectCustomer(customer.id);
+
     })
   }
 
@@ -88,6 +91,7 @@ export class CustomersComponent implements OnInit, OnDestroy {
     this.customerService.selectedCustomer$.pipe(takeWhile(() => this.alive)).subscribe(selected => {
       if (selected !== undefined) {
         this.selectedCustomerId = selected.id;
+        this.authService.setCustomer(selected.name);
         this.entitlementService.loadAll(this.selectedCustomerId);
       }
     });
