@@ -4,14 +4,17 @@ import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../commo
 
 export class TakeoffPage {
     dropDownChevron = browser.element(by.css('[data-test="drop-down-arrow"]'));
-    drawingsLink = browser.element(by.css('[data-test="drawings"]'));
-    systemsLink = browser.element(by.css('[data-test="systems"]'));
-    takeoffLink = browser.element(by.css('[data-test="takeoff"]'));
-    ticksheetLink = browser.element(by.css('[data-test="ticksheet"]'));
+    drawingsLink = browser.element(by.css('[data-test="drawings-link"]'));
+    systemsLink = browser.element(by.css('[data-test="systems-link"]'));
+    takeoffLink = browser.element(by.css('[data-test="takeoff-link"]'));
+    ticksheetLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     
     isDropDownChevronDisplayed() : any {
-        if(this.dropDownChevron.isPresent()) return true;
-        else return false;
+        this.dropDownChevron.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
     clickDropDownChevron() : any {

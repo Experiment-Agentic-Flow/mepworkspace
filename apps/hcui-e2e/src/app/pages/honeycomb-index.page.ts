@@ -3,7 +3,7 @@ import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../libs/
 
 export class HoneycombIndexPage {
     drawingsLink = browser.element(by.id('Drawings'));
-    estimateLink = browser.element(by.css('a[href="/estimates"]'));
+    estimateLink = browser.element(by.id('btnBackEstimates'));
     systemsLink = browser.element(by.id('Systems'));
     ticksheetLink = browser.element(by.id('Ticksheet'));
     takeoffLink = browser.element(by.id('Takeoff'));
@@ -52,28 +52,43 @@ export class HoneycombIndexPage {
     }
 
     isSecondaryNavRowDisplayed() : any {
-        if(this.secondaryNavRow.isDisplayed()) return true;
-        else return false;
+        this.secondaryNavRow.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
     isDrawingLinkDisplayed(): any {
-        if(this.drawingsLink.isPresent()) return true;
-        else return false;
+        this.drawingsLink.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
     isSystemsLinkDisplayed() : any {
-        if(this.systemsLink.isPresent()) return true;
-        else return false;
+        this.systemsLink.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
     isTicksheetLinkDisplayed() : any {
-        if(this.ticksheetLink.isPresent()) return true;
-        else return false;
+        this.ticksheetLink.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
     isTakeoffLinkDisplayed() : any {
-        if(this.takeoffLink.isPresent()) return true;
-        else return false;
+        this.takeoffLink.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
     }
 
 }

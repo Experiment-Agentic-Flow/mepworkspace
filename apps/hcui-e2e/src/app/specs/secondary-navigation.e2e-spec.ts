@@ -1,16 +1,17 @@
 import { HoneycombIndexPage } from "../pages/honeycomb-index.page";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../libs/authenticate/utils/login-helper.util";
 import { browser } from "protractor";
+import { TakeoffPage } from "../../libs/takeoff/pages/takeoff.page";
 
 describe('Secondary navigation on estimates page', () => {
     const indexPage = new HoneycombIndexPage();
+    const takeoffPage = new TakeoffPage();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
     })
 
-    it('should not display secondary nav row',()=>{
-        browser.get(browser.baseUrl + '/estimates');
+    it('should not  display secondary navigation row', ()=>{
         expect(indexPage.isSecondaryNavRowDisplayed()).toBeFalsy();
     })
 
@@ -31,6 +32,6 @@ describe('Secondary navigation on estimates page', () => {
     });
 
     it('should not display drop down chevron on the estimates page', () => {
-        expect(indexPage.isDropDownChevronDisplayed()).toBeFalsy();
+        expect(takeoffPage.isDropDownChevronDisplayed()).toBeFalsy();
     });  
 });
