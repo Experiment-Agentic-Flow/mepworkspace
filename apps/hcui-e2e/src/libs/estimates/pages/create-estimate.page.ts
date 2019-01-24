@@ -21,7 +21,7 @@ export class CreateEstimatePage {
         const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
         const urlIsBlankDrawings = until.urlIs(browser.baseUrl + '/drawings#_');
 
-        browser.wait(until.or(urlIsDrawings, urlIsBlankDrawings), 2000);
+        browser.wait(until.or(urlIsDrawings, urlIsBlankDrawings), 20000);
     }
 }
 
