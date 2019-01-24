@@ -2,9 +2,9 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { navigateToEstimatesPage } from '../../../app/utils/navigation-helper.util';
 import { uploadMultipleFiles } from '../utils/upload-helper.util';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
+import { navigateToEstimatesPageFromDrawingPage } from '../utils/navigation-from-drawings-page-helper.util';
 const dateFormat = require('dateformat');
 
 describe('Upload multiple files tests', ()=>{
@@ -29,7 +29,7 @@ describe('Upload multiple files tests', ()=>{
     }) 
 
     it('ensure that uploaded files are saved in estimate', ()=> {    
-        navigateToEstimatesPage();        
+        navigateToEstimatesPageFromDrawingPage();        
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);

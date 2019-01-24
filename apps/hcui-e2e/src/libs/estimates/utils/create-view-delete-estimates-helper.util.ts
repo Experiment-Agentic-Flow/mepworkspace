@@ -1,21 +1,27 @@
-import { browser, by } from 'protractor';
+import { browser, protractor } from 'protractor';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
 import { EstimatesPage } from '../pages/estimates.page';
-import { navigateToEstimatesPage } from '../../../app/utils/navigation-helper.util';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
+
+export function navigateToEstimatesPage() : any {
+    const until = protractor.ExpectedConditions;
+    const estimatesPage = new EstimatesPage();
+    
+    browser.get(browser.baseUrl + '/estimates');
+
+    const visibilityOfCreateYourFirstEstimateButton = until.visibilityOf(estimatesPage.createYourFirstEstimateButton);
+    const visibilityOfCreateEstimateButton = until.visibilityOf(estimatesPage.createEstimateButton);
+
+    browser.wait(until.or(visibilityOfCreateEstimateButton, visibilityOfCreateYourFirstEstimateButton), 8000);
+}
 
 export function createNewEstimate(estimateName) {
     const createEstimatePage = new CreateEstimatePage();
     const estimatesPage = new EstimatesPage();
 
     browser.waitForAngularEnabled(true);
-    browser.executeScript('window.scrollTo(0,0);');
-
-    browser.getCurrentUrl().then((currentUrl) => {
-        if (currentUrl !== browser.baseUrl + '/estimates') { 
-            navigateToEstimatesPage();
-        }
-    })
+    
+    this.navigateToEstimatesPage();
     
     estimatesPage.createEstimateButton.isDisplayed().then(() => {
         estimatesPage.clickCreateEstimateButton();

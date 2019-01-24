@@ -4,10 +4,10 @@ import { verifyUploadTime, uploadFilesOneByOne } from '../utils/upload-helper.ut
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { navigateToEstimatesPage }from '../../../app/utils/navigation-helper.util';
 import { browser } from 'protractor';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
+import { navigateToEstimatesPageFromDrawingPage } from '../utils/navigation-from-drawings-page-helper.util';
 const dateFormat = require('dateformat');
 
 describe('Upload multi page file tests', () => {
@@ -52,7 +52,7 @@ describe('Upload multi page file tests', () => {
     })
 
     it('ensure that uploaded files are saved in estimate', ()=> {
-        navigateToEstimatesPage(); 
+        navigateToEstimatesPageFromDrawingPage();
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
