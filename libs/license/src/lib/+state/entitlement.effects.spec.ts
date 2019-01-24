@@ -42,7 +42,7 @@ describe('EntitlementEffects', () => {
 
   describe('loadEntitlement$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadEntitlement() });
+      actions = hot('-a-|', { a: new LoadEntitlement('selected-customer-id') });
       expect(effects.loadEntitlement$).toBeObservable(
         hot('-a-|', { a: new EntitlementLoaded([]) })
       );

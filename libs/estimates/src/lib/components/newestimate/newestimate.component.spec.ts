@@ -6,35 +6,7 @@ import { Component, Input } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-
-// tslint:disable-next-line:component-selector
-@Component({ selector: 'dx-form', template: '' })
-class DxFormStubComponent {
-  @Input() formData;
-  @Input() showValidationSummary;
-  @Input() showColonAfterLabel;
-}
-
-// tslint:disable-next-line:component-selector
-@Component({ selector: 'dxi-item', template: '' })
-class DxItemStubComponent {
-  @Input() visible;
-  @Input() label;
-  @Input() editorOptions;
-  @Input() buttonOptions;
-}
-
-// tslint:disable-next-line:component-selector
-@Component({ selector: 'dxo-label', template: '' })
-class DxLabelStubComponent {
-  @Input() visible;
-}
-
-// tslint:disable-next-line:component-selector
-@Component({ selector: 'dxi-validation-rule', template: '' })
-class DxValidationRuleStubComponent {
-  @Input() validationCallback;
-}
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
@@ -51,8 +23,8 @@ describe('NewestimateComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [ NewestimateComponent, DxFormStubComponent, DxItemStubComponent, DxLabelStubComponent, DxValidationRuleStubComponent ],
+      imports: [RouterTestingModule, DevextremeTestDoublesModule],
+      declarations: [ NewestimateComponent ],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: Store, useFactory: () => storeStub }
@@ -63,6 +35,7 @@ describe('NewestimateComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(NewestimateComponent);
     component = fixture.componentInstance;
+    component.estimtateEditValues = <any>{};
     fixture.detectChanges();
   });
 

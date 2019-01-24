@@ -29,13 +29,14 @@ import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
+import { RedirectGuard } from './services/redirect.guard';
 
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
   providers: [
     DrawingsResolverService,
-    EstimatesResolverService
+    EstimatesResolverService,
   ],
   imports: [
     BrowserModule,

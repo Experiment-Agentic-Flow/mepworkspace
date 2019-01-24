@@ -5,14 +5,12 @@ import { AccountComponent } from './account.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { Store, StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-//import { AuthState, authreducer } from '@hcworkspace/authenticate';
-import { AuthState  } from '@hcworkspace/authenticate';
 import { LicenseConfigService } from '@hcworkspace/license';
 import { of } from 'rxjs';
 describe('AccountComponent', () => {
   let component: AccountComponent;
   let fixture: ComponentFixture<AccountComponent>;
-  let storeStub: Store<{ auth: AuthState }>;
+  let storeStub: Store<{ }>;
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {} };
     TestBed.configureTestingModule({
