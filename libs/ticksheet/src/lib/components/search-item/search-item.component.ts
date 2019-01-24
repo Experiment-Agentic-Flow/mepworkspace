@@ -17,7 +17,7 @@ export class SearchItemComponent implements OnInit {
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
 
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
-  @ViewChild(DxFormComponent) searchForm: DxFormComponent;
+  @ViewChild('searchForm') searchForm: DxFormComponent;
   searchItem = { searchTerm: '' };
   showSearchResults = false;
   createItemText: string;

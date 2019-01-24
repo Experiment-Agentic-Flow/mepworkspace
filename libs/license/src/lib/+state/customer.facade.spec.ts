@@ -39,7 +39,7 @@ describe('CustomerFacade', () => {
       id,
       name: name || `name-${id}`, 
       users,
-      adminUsers
+      //adminUsers
     });
   });
 

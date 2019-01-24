@@ -6,13 +6,11 @@ import { Store} from '@ngrx/store';
 import { RestLicenseService } from '@hcworkspace/license';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevExtremeModule } from 'devextreme-angular';
-//import { AuthState, authreducer } from '@hcworkspace/authenticate';
-import { AuthState } from '@hcworkspace/authenticate';
 import { of } from 'rxjs';
 describe('ViewComponent', () => {
   let component: ViewComponent;
   let fixture: ComponentFixture<ViewComponent>;
-  let storeStub: Store<{ auth: AuthState }>;
+  let storeStub: Store<{}>;
   let customerFacadeStub: CustomerFacade;
 
   beforeEach(async(() => {
