@@ -13,5 +13,8 @@ export const persistConfig: PersistConfig = {
     consumerKey: environment.consumerKey,
     authenicationURI: environment.authenicationURI,
     productId: environment.productId,
-    logoutUrl: environment.logoutUrl
+    logoutUrl: environment.logoutUrl,
+    licenseURI: environment.licenseURI,
+    productSKU: environment.honeycombProductSKU,
+
   }

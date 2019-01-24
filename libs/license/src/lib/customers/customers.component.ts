@@ -1,12 +1,8 @@
-import { AuthFacade } from '@hcworkspace/persist';
+import { AuthFacade, LineItemsFacade, CustomerFacade, Customer, RestLicenseService, LicenseFacade } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
-import { LicenseFacade } from '../+state/license.facade';
-import { RestLicenseService } from '../services/rest-license.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CustomerFacade } from '../+state/customer.facade';
 import { EntitlementFacade } from '../+state/entitlement.facade';
 import { Router } from '@angular/router';
-import { Customer } from '../+state/customer.reducer';
 import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';
 import { ConfigureMaterialView, ConfigureItemView } from '@hcworkspace/persist';
 
@@ -35,8 +31,8 @@ export class CustomersComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private licenseService: LicenseFacade,
     private restLicenseService: RestLicenseService,
-    private authService: AuthFacade,
-    private router: Router) {
+    private lineItemService: LineItemsFacade
+    ) {
 
     this.onValueChanged = this.onValueChanged.bind(this);
 
@@ -91,7 +87,9 @@ export class CustomersComponent implements OnInit, OnDestroy {
     this.customerService.selectedCustomer$.pipe(takeWhile(() => this.alive)).subscribe(selected => {
       if (selected !== undefined) {
         this.selectedCustomerId = selected.id;
-        this.authService.setCustomer(selected.name);
+        // this.authService.setCustomer(selected.name);
+        this.lineItemService.setCustomer(selected.name);
+
         this.entitlementService.loadAll(this.selectedCustomerId);
       }
     });
