@@ -1,7 +1,8 @@
-import { browser, by, protractor } from 'protractor';
+import { browser, by, protractor, ElementFinder, ElementArrayFinder } from 'protractor';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
+import { forEach } from '@angular/router/src/utils/collection';
 
 export class EstimatesPage {
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
@@ -12,20 +13,58 @@ export class EstimatesPage {
     deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
-
+   
+    getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
     getEstimateNameElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
-    getAllMathingEstimates(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
-    getDropDownMenuLink(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.id('dropdownMenuLink'))}
-    getDeleteEstimateButton(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
+    getAllMatchingEstimatesElement(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
+    getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.id('dropdownMenuLink'))}
+    getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
+
+    getDisplayedEstimateNames() : any {
+        const estimatesNames : string[] =[];
+        return this.getAllEstimateNameElements().then((estimateNameElements)=>{
+            estimateNameElements.forEach((estimate)=>{
+                if(estimate.isDisplayed()){
+                    estimate.getText().then((estimateName)=>{
+                        estimatesNames.push(estimateName);
+                    })
+                }                
+            })
+            return estimatesNames;
+        })        
+    }
+
+    getNumberOfDisplayedEstimates() : any {
+        let numberOfDisplayedEstimates = 0;
+        return this.getAllEstimateNameElements().then((allEstimateNames)=>{
+            allEstimateNames.forEach((estimateName)=>{
+                if(estimateName.isDisplayed()){
+                    numberOfDisplayedEstimates= numberOfDisplayedEstimates+1;
+                } 
+            })
+            return numberOfDisplayedEstimates;
+        })
+    }
 
     clickDropDownMenuLink(estimateName) : any {
-        this.getDropDownMenuLink(estimateName).click();
+        this.getDropDownMenuLinkElement(estimateName).click();
     }
-   
-    enterEstimateNameInSearchBox(estimateName): any {
+    
+    enterEstimateNameAndEnterKeyInSearchBox(estimateName): any {
         this.searchBox.click();
         this.searchBox.sendKeys(estimateName + protractor.Key.ENTER);
         browserWaitUntilVisibilityOf(this.getEstimateNameElement(estimateName),250000);
+    }
+
+    sendBackspaceInEstimateNameSearchBox(enteredText) : any {
+        for(let i=0; i<enteredText.length; i++){
+            this.searchBox.sendKeys(protractor.Key.BACK_SPACE);
+        }
+    }
+
+    enterPartOfEstimateNameInSearchBox(partOfEstimateName) : any {
+        this.searchBox.click();
+        this.searchBox.sendKeys(partOfEstimateName);
     }
 
     clickOnEstimate(estimateName): any {
@@ -45,10 +84,6 @@ export class EstimatesPage {
                 else return false;
             },5000)
         })
-    }
-
-    getNumberOfEstimates(estimateName): any {
-        return this.getEstimateNameElement(estimateName).count();
     }
 
     clickCreateYourFirstEstimateButton(): any {
