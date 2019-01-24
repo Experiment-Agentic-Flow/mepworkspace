@@ -6,10 +6,8 @@
       <dxi-validation-rule type="required" message="Item name is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="size" [label]="{text: 'Size'}">
-      <dxi-validation-rule type="required" message="Size is required"></dxi-validation-rule>
     </dxi-item>
-    <!-- <dxi-item dataField="price" [label]="{text: 'Price'}" valueFormat="currency" [editorOptions]="{ class: 'currencyText' }"> -->
-    <dxi-item dataField="price" [label]="{text: 'Price'}">
+    <dxi-item dataField="price" [label]="{text: 'Price'}" [editorOptions]="{  format:'$ #,##0.##;($ #,##0.##)' }">
       <dxi-validation-rule type="required" message="Price is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="labor" [label]="{text: 'Labor (hrs)'}">
