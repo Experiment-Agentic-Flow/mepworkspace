@@ -4,7 +4,8 @@ import { LineItems } from './line-items.reducer';
 export enum LineItemsActionTypes {
   LoadLineItems = '[LineItems] Load LineItems',
   LineItemsLoaded = '[LineItems] LineItems Loaded',
-  LineItemsLoadError = '[LineItems] LineItems Load Error'
+  LineItemsLoadError = '[LineItems] LineItems Load Error',
+  SetSelectedCustomer = '[Customer WIP] SetSelectedCustomer'
 }
 
 export class LoadLineItems implements Action {
@@ -21,13 +22,21 @@ export class LineItemsLoaded implements Action {
   constructor(public payload: LineItems[]) {}
 }
 
+export class SetSelectedCustomer implements Action {
+  readonly type = LineItemsActionTypes.SetSelectedCustomer;
+  constructor(public payload: string) {}
+}
+
+
 export type LineItemsAction =
   | LoadLineItems
   | LineItemsLoaded
-  | LineItemsLoadError;
+  | LineItemsLoadError
+  | SetSelectedCustomer;
 
 export const fromLineItemsActions = {
   LoadLineItems,
   LineItemsLoaded,
-  LineItemsLoadError
+  LineItemsLoadError,
+  SetSelectedCustomer
 };

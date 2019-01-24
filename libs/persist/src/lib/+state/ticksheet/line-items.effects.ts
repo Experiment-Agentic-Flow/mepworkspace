@@ -10,7 +10,10 @@ import {
   LineItemsActionTypes
 } from './line-items.actions';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
+
 export class LineItemsEffects {
   @Effect()
   loadLineItems$ = this.dataPersistence.fetch(

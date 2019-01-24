@@ -34,7 +34,7 @@ export const reducers: ActionReducerMap<AppState> = {
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
 
   return (state: State<AppState>, action: any) => {
-    const keys = ['auth', 'estimates', 'drawings', 'takeoff'];
+    const keys = ['auth', 'estimates', 'drawings', 'takeoff', 'lineItems', 'customer', 'license'];
 
     if  (action.type === STORAGE && keys.includes(action.payload)) {
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, k => k, true);

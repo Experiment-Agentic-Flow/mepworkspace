@@ -33,9 +33,16 @@ const getSelectedLineItems = createSelector(
   }
 );
 
+const getCustomerName = createSelector(
+  getLineItemsState,
+  (state: LineItemsState) => state ? state.selectedCustomer: ''
+);
+
+
 export const lineItemsQuery = {
   getLoaded,
   getError,
   getAllLineItems,
-  getSelectedLineItems
+  getSelectedLineItems,
+  getCustomerName
 };

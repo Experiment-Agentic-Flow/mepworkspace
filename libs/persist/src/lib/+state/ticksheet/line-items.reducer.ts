@@ -16,11 +16,14 @@ export interface LineItemsState {
   selectedId?: string | number; // which LineItems record has been selected
   loaded: boolean; // has the LineItems list been loaded
   error?: any; // last none error (if any)
+
+  selectedCustomer: string;
 }
 
 export const tickSheetInitialState: LineItemsState = {
   list: [],
-  loaded: false
+  loaded: false,
+  selectedCustomer: null
 };
 
 export function lineItemsReducer(
@@ -35,7 +38,15 @@ export function lineItemsReducer(
         loaded: true
       };
       break;
-    }
+    };
+
+    case LineItemsActionTypes.SetSelectedCustomer: {
+      state = {
+        ...state,
+        selectedCustomer: action.payload
+      };
+      break;
+    };
   }
   return state;
 }
