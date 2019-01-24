@@ -4,7 +4,7 @@ import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, TakeoffFacade, TakeoffViewModel, CanvasObject, AuditTrailRecord, EstimatesFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { Observable } from 'rxjs';
+
 
 @Component({
   selector: 'mep-takeoff',
@@ -365,6 +365,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command, null);
     //this.activeCommand = command;
     this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scale);
+    this.takeoffFacade.changeScale(this.activeDrawing.id, this.activeDrawing.scale);
     this.editActiveScale = false;
   }
 
