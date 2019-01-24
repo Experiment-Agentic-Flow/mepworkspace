@@ -56,7 +56,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   searchVisible: boolean;
   currentKey = -1;
 
-
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;

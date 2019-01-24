@@ -109,8 +109,11 @@ export class DrawingsPage {
     }      
     
     isDisabledListItemDisplyed() : any {
-        if(this.disabledListItem.isDisplayed()) return true;
-        else return false;
+        return this.disabledListItem.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
     }
 
     isDrawingRowDisplayed(rowNumber): any {
@@ -170,8 +173,7 @@ export class DrawingsPage {
             }
             return drawingNames;
         })
-    }
-  
+    }  
 
     getDisplayedDrawingsNumber(): any {
         return this.getNumberOfDrawingsInTheList().then((noOfDrawings) => {
