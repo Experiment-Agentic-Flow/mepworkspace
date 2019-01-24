@@ -137,6 +137,7 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: DrawingsConfig, useValue: {} }
       ]
     }).compileComponents();
+
   }));
 
   beforeEach(() => {

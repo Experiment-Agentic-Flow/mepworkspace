@@ -16,7 +16,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   alive = true;
   activeCommand: CanvasCommand = null;
   activeCommandId: string = null;
-  pendingCommands: Observable<CanvasCommand[]> = null;
+  pendingCommands: CanvasCommand[] = null;
   activeToolId: string = null;
   activeModeId: string = null;
   activeUserSettings = null;
@@ -25,7 +25,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
   drawings = null;
   activeDrawing = null;
-  activeEstimate = null;
   saved = '';
   selectedObject = null;
   contextInfo = null;
@@ -33,7 +32,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   notificationMessage = null;
   svgObjects = null;
   calculatedScale = null;
-
+  autoRunCommands = true;  //execute next pending command automatically. set to false for click driven method.
 
   styles = null;
   systems = null;
@@ -85,6 +84,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   drawingSub: any;
   takeoffSub: any;
   takeoffSubTest: any;
+  pendingCommandsSub: any;
+  activeCommandSub: any;
 
   constructor(
     private settingsService: SettingsService,
@@ -98,26 +99,25 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.activeUserSettings = this.settingsService.getDefaultUserSettings(
       'UserId'
     );
-    //this.drawings = this.drawingService.getMockDrawings();
-    this.activeEstimate = this.estimatesFacade.selectedEstimates$;
+
 
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
-      selectedDrawing => {
-        if (selectedDrawing) {
-          if (this.calculatedScale) {
-            this.calculatedScale = null;
-            this.onCancelCalibrateScaleEvent();
-          }
-          this.editActiveScale = false;
+       selectedDrawing => {
+         if(selectedDrawing){
+           if(this.calculatedScale){
+              this.calculatedScale = null;
+              this.onCancelCalibrateScaleEvent();
+           }
+           this.editActiveScale = false;
 
           this.activeDrawing = selectedDrawing;
-          this.takeoffFacade.drawingSelected();
+          this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
-          //this.loadTakeoffsForDrawing(selectedDrawing);
+          this.activeCommandId = null;
           this.clearNotificationMessage();
         }
         else {
-          this.takeoffFacade.drawingSelected();
+          this.takeoffFacade.unloadTakeoff();
           this.displayNotificationMessage('Select a drawing from the list to the left.');
         }
       }
@@ -142,7 +142,20 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.pendingCommands = this.takeoffFacade.canvasCommands$;
+    this.pendingCommandsSub = this.takeoffFacade.canvasCommands$.subscribe(
+      commands =>{
+          this.pendingCommands = commands;
+      }
+    );
+
+    this.activeCommandSub = this.takeoffFacade.activeCommand$.subscribe(
+      command =>{
+        if(command && !this.activeCommandId){
+          this.processActiveCommand(command);
+        }
+
+      }
+    )
 
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
@@ -177,8 +190,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
-    this.activeToolId = command.id;
-    this.setActiveCommand(command, 'run started');
+    this.setActiveCommand(command, null);
   }
 
   svgObjectsEvent(command: CanvasCommand) {
@@ -194,7 +206,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDrawingSelected(event: any) {
-    this.takeoffFacade.drawingSelected();
+    this.takeoffFacade.unloadTakeoff();
     this.activeAnnotations = null;
     this.activeAuditTrail = null;
     this.takeoffFacade.loadAll(event.id);
@@ -208,16 +220,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       switch (event.action) {
         case 'save':
           this.takeoffFacade.saveTakeoff(this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects), event.data.groupCount);
-          // fix for broken link to ticksheet if initial takeoff
-          if (this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0) {
-            this.takeoffFacade.drawingSelected();
+          // fix for broken link to ticksheet if initial takeoff fix is bad and causes the first object to vanish
+          if(this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0 ){
+            this.takeoffFacade.unloadTakeoff();
             this.takeoffFacade.loadAll(this.activeDrawing.id);
           }
           this.clearNotificationMessage();
 
           if (this.activeCommandId) {
-            this.takeoffFacade.clearCanvasCommand(this.activeCommandId);
-            this.activeCommandId = null;
+            this.clearActiveCommand(this.activeCommandId);
           }
 
           break;
@@ -313,11 +324,22 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         notify(event.data.message, 'error', 2000);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
+        if(this.activeCommandId){
+          this.clearActiveCommand(this.activeCommandId);
+        }
         this.clearNotificationMessage();
         notify('Run cancelled', 'info', 2000)
         break;
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
+        if(this.activeCommandId){
+          this.clearActiveCommand(this.activeCommandId);
+        }
+        break;
+      case CANVAS_CALLBACK.calibrationCompleteCallBack:
+        if(this.activeCommandId){
+          this.clearActiveCommand(this.activeCommandId);
+        }
         break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
@@ -330,7 +352,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onContextMenuEvent(event: any) {
-    this.activeCommand = event;
+    this.setActiveCommand(event, "");
+    //this.activeCommand = event;
   }
 
   onScaleChangedEvent(event: any) {
@@ -339,7 +362,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       COMMAND.setDrawingScale,
       event
     );
-    this.activeCommand = command;
+    this.setActiveCommand(command, null);
+    //this.activeCommand = command;
     this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scale);
     this.editActiveScale = false;
   }
@@ -347,20 +371,23 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onCalibrateScaleEvent(event: any) {
     this.displayNotificationMessage('Click to draw two points of a known distance.');
     const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event);
-    this.activeCommand = command;
+   // this.activeCommand = command;
+   this.setActiveCommand(command, null);
   }
 
   onCancelCalibrateScaleEvent() {
     this.clearNotificationMessage();
     this.calculatedScale = null;
     const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
-    this.activeCommand = command;
+   // this.activeCommand = command;
+   this.setActiveCommand(command, null);
     this.editActiveScale = false;
   }
 
   onCalibrateKnownLengthChangedEvent(event: any) {
     const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event);
-    this.activeCommand = command;
+    this.setActiveCommand(command, null);
+   // this.activeCommand = command;
   }
 
   // replace this with a proper event dispatcher,
@@ -370,25 +397,37 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       notify('Search started: ' + event.name, 'info', 1000);
     }
     if (event.command !== null) {
-      this.activeCommand = event;
+      this.setActiveCommand(event, "selected object event");
+     // this.activeCommand = event;
     }
   }
 
   onTicksheetEvent(event: any) {
-    this.setActiveCommand(event.command, event.message);
+    this.setActiveCommand(event.command, null);
   }
 
   onHoverPanelEvent(id) {
     this.selectDrawingById(id);
   }
 
-  private setActiveCommand(command, message) {
-    this.activeCommand = command;
-    if (message) {
-      this.displayNotificationMessage(message);
+  private setActiveCommand(command: CanvasCommand, message) {
+    if(message)
+      command.instructions = message;
+    this.takeoffFacade.addCanvasCommand(command);
+  }
+
+  private processActiveCommand(command){
+   if (command.instructions) {
+      this.displayNotificationMessage(command.instructions);
     }
-    if (command.id)
-      this.activeCommandId = command.id;
+    this.activeCommandId = command.id;
+    this.activeCommand = command
+  }
+
+  private clearActiveCommand(commandId){
+    this.activeCommandId = null;
+    this.activeCommand = null;
+    this.takeoffFacade.clearCanvasCommand(commandId);
   }
 
   private displayNotificationMessage(message) {
@@ -402,7 +441,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   private handleToolChanged(event) {
-    this.activeToolId = event.data.activeToolId;
+   // this.activeCommandId = event.data.activeToolId;
   }
 
   private handleContinueRun(event) {

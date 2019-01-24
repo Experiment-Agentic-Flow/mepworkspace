@@ -83,7 +83,7 @@ export class DrawingListComponent {
   acceptEdit(drawing: DrawingListModel) {
     this.currentlyEditingDrawing = null;
 
-    if(this.originalDrawingName.trim() !== drawing.name.trim()) {
+    if(this.originalDrawingName && this.originalDrawingName.trim() !== drawing.name.trim()) {
       this.drawingsFacade.editDrawingName(drawing.id, drawing.name, this.originalDrawingName);
     }
   }

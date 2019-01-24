@@ -3,7 +3,8 @@ import { RestConfigureService } from './rest-configure.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';;
 import { ToastService } from '@hcworkspace/toast';
 import { PersistConfigService } from './persist-config.service';
-import { ConfigureMaterial } from '../../+state/configurematerial/configurematerial.reducer';
+import { ConfigureMaterialView } from '../../+state/configurematerial/configurematerial.reducer';
+
 
 
 describe('RestConfigureService', () => {
@@ -34,7 +35,7 @@ describe('RestConfigureService', () => {
   describe('addConfigure', () => {
     it('should make a post request to the configure endpoint with the correct body', inject([RestConfigureService], (subject: RestConfigureService) => {
 
-      const configureModel: ConfigureMaterial = {
+      const configureModel: ConfigureMaterialView = {
         id: 'MOCK_CONFIGURE_ID_1',
         systemName: 'MOCK_CONFIGURE_SYSTEMNAME',
         systemColor: 'blue',
@@ -73,7 +74,7 @@ describe('RestConfigureService', () => {
     it('should return an error if getConfigurematerials fails', inject([RestConfigureService], (subject: RestConfigureService) => {
 
       const error = 'error';
-        spyOn(subject, 'getConfigureMaterials').and.throwError(error);
+        spyOn(subject, 'getConfigureMaterialsForEstimate').and.throwError(error);
         expect(error).toBeDefined();
       }));
   });

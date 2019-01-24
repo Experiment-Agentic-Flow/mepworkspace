@@ -49,7 +49,7 @@ const getAllConfigureItemByContext = createSelector(
   getConfigureMaterialState,
   getLoadedConfigureItemsByContext,
   (state: ConfigureMaterialState, isLoadedConfigureItemsByContext) => {
-    return isLoadedConfigureItemsByContext ? state.configureitemlistByContext: []
+    return isLoadedConfigureItemsByContext ? state.configureitemlistByContext: [];
   }
 );
 
@@ -70,7 +70,7 @@ const getAllConfigureMaterialParts = createSelector(
   getConfigureMaterialState,
   getLoadedConfigureMaterialParts,
   (state: ConfigureMaterialState, isLoadedConfigureMaterialParts) => {
-    return isLoadedConfigureMaterialParts ? state.configureMaterialPartsList: []
+    return isLoadedConfigureMaterialParts ? state.configureMaterialPartsList: [];
   }
 );
 

@@ -96,19 +96,6 @@ describe('DrawingComponent', () => {
     });
   });
 
-  describe('onInit', () => {
-    it('should request drawings to be loaded when initialised.', () => {
-       // Need to setup the spy and then construct the component locally otherwise we would miss the call.
-      const loadAllSpy = spyOn(drawingFacadeStub, 'loadAll');
-
-      const testfixture = TestBed.createComponent(DrawingComponent);
-      subject = testfixture.componentInstance;
-      testfixture.detectChanges();
-
-      expect(loadAllSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('template', () => {
     it('should bind the drawings list drawings property with a collection of drawings and currently coverting drawings', () => {
 

@@ -21,12 +21,11 @@ export const environment = {
   // authenicationURI: 'http://localhost:5000/authentications',
   // licenseURI: 'http://localhost:5000/licenses',
   // estimateURI: 'http://localhost:49791/estimates',
-  // takeoffURI: http://localhost:49795/audits
+  // takeoffURI: 'http://localhost:49792/takeoffs',
   //dev
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
-  takeoffURI: 'https://dev-services.trimbleplatform.ninja/audits',
-  ticksheetURI: 'https://dev-services.trimbleplatform.ninja/audits',
+  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',

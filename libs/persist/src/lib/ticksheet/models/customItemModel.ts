@@ -3,4 +3,6 @@ export interface CustomItem {
     size: string;
     price: number;
     labor: number;
+    itemType: boolean;
+    shortDescription: string;
 }
