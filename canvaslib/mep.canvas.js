@@ -29274,7 +29274,7 @@ var MEPCanvas = (function(self) {
     elevation: 0,
     isoLength: 0,
     calcLength: 0,
-    detailScale: {},
+    detailScale: null,
     linePattern: { name: "Solid", strokeDashArray: null }
   };
   self.adderValue = 0;
@@ -31521,6 +31521,7 @@ var MEPCanvas = (function (self) {
                     var object = self.data.serializeObject(objectsToSave[obj]);
 
                     objects.push(object);
+                //  objects.push(objectsToSave[obj]);
 
                     if (self.renderShadows && hasShadow)
                         objectsToSave[obj].setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
@@ -33040,7 +33041,7 @@ var MEPCanvas = (function (self) {
                 if (group.hasOwnProperty(obj)) {
 
                     let thisObject = group[obj];
-                    let hasLength = !!thisObject.length && thisObject.length > 0;
+                    let hasLength = thisObject.length && thisObject.length > 0;
                     let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
 
                     if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
@@ -33057,7 +33058,7 @@ var MEPCanvas = (function (self) {
                     }
 
 
-                    //only start counting at the second circle
+                    //only start counting elevation at the second circle
                     if (obj >= 2) {
                         if (thisObject.type === 'circle' &&
                             thisObject.groupType === 'connectedLine' &&

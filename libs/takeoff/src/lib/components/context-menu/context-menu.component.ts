@@ -107,30 +107,8 @@ export class ContextMenuComponent implements OnInit, OnChanges {
         takeoffItem: existingRun.takeoffItem,
         systemColor: existingRun.baseFill
       }
-      // TODO use toolsService to generate command, move to takeoff.component
       const command = this.toolsService.buildAddTakeoffCommand(runInfo);
-      // const tool: CanvasCommand = {
-      //   id: '9',
-      //   type: TOOL_TYPE.annotation,
-      //   command: COMMAND.drawAnnotation,
-      //   category: TOOL_CATEGORY.annotations,
-      //   name: 'Length',
-      //   tool: {
-      //     name: existingRun.groupType,
-      //     isAddition: true,
-      //     groupId: existingRun.groupId,
-      //     takeoffId: existingRun.takeoffId,
-      //     takeoffItem: existingRun.takeoffItem,
-      //     hoverCursor: 'default'
-      //   },
-      //   cssIcon: 'lcc lcc-length',
-      //   svgIcon: null,
-      //   enabled: true,
-      //   active: false,
-      //   hotkey: KEY_BINDING_ACTION.length,
-      //   order: 10,
-      //   takeoff: true
-      // };
+
       this.contextMenuEvent.emit(command);
       this.display = false;
     }
