@@ -12,10 +12,12 @@ import { materialRoutes } from '@hcworkspace/material';
 import { itemRoutes} from '@hcworkspace/item';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
+import { RedirectGuard } from './services/redirect.guard';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent }; 
 
 const appRoutes: Routes = [
+    { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
     { path: '', component: CustomersComponent, canActivate: [AuthguardService] },
     { path: 'login', component: LoginComponent},
     { path: 'login/:code', component: LoginComponent},
@@ -29,6 +31,8 @@ const appRoutes: Routes = [
   ];
 
   @NgModule({
+    providers: [RedirectGuard],
+    declarations: [RedirectGuard],
     imports: [RouterModule.forRoot(appRoutes, {scrollPositionRestoration: 'enabled'})],
     exports: [RouterModule]
 })
