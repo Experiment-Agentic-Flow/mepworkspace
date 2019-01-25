@@ -21,7 +21,7 @@ export function createNewEstimate(estimateName) {
 
     browser.waitForAngularEnabled(true);
     
-    this.navigateToEstimatesPage();
+    navigateToEstimatesPage();
     
     estimatesPage.createEstimateButton.isDisplayed().then(() => {
         estimatesPage.clickCreateEstimateButton();
