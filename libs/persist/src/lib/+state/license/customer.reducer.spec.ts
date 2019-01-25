@@ -2,7 +2,7 @@ import { CustomerLoaded } from './customer.actions';
 import {
   CustomerState,
   Customer,
-  initialState,
+  initialStateCust,
   customerReducer,
   User
 } from './customer.reducer';
@@ -35,7 +35,7 @@ describe('Customer Reducer', () => {
         createCustomer('xyz', 'Company B')
       ];
       const action = new CustomerLoaded(customers);
-      const result: CustomerState = customerReducer(initialState, action);
+      const result: CustomerState = customerReducer(initialStateCust, action);
       const selId: string = getCustomerId(result.list[1]);
 
       expect(result.loaded).toBe(true);
@@ -47,9 +47,9 @@ describe('Customer Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = customerReducer(initialState, action);
+      const result = customerReducer(initialStateCust, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toBe(initialStateCust);
     });
   });
 });

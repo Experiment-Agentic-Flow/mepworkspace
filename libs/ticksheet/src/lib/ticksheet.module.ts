@@ -5,11 +5,11 @@ import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModu
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
 import { Route, RouterModule } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
-import {tickSheetInitialState as lineItemsInitialState, lineItemsReducer } from '@hcworkspace/persist';
-import { LineItemsEffects } from '@hcworkspace/persist';
-import { LineItemsFacade } from '@hcworkspace/persist';
+// import { StoreModule } from '@ngrx/store';
+// import { EffectsModule } from '@ngrx/effects';
+// import {tickSheetInitialState as lineItemsInitialState, lineItemsReducer } from '@hcworkspace/persist';
+// import { LineItemsEffects } from '@hcworkspace/persist';
+// import { LineItemsFacade } from '@hcworkspace/persist';
 import { TicksheetComponent } from './containers/ticksheet/ticksheet.component';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { NewItemComponent } from './components/new-item/new-item.component';
@@ -37,12 +37,11 @@ export const ticksheetRoutes: Route[] = [
     DxButtonModule,
     DxResizableModule,
     NgSelectModule,
-    StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState }),
-    EffectsModule.forFeature([LineItemsEffects])
+    // StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState }),
+    // EffectsModule.forFeature([LineItemsEffects])
   ],
   declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent, NewItemComponent, SearchItemComponent],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
-  providers: [LineItemsFacade]
 })
 
 export class TicksheetModule {}

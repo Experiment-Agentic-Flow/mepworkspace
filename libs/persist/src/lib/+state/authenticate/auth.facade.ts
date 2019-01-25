@@ -3,7 +3,7 @@ import { Store, select } from "@ngrx/store";
 import { SessionToken } from "../../authenticate/model/sessionToken.model";
 import { AuthState } from "./reducers/auth.reducer";
 import { tap, take, filter, mapTo, map } from "rxjs/operators";
-import { Logout } from "./actions/actions";
+import { Logout, SetSelectedCustomer } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
 import { Observable } from "rxjs";
 
@@ -27,12 +27,18 @@ export class AuthFacade {
         return false;
     });
 
+    // selectedCustomer$ = this.store.select(authQuery.getCustomerName);
+
     logout() {
         this.store.select(authQuery.getSessionToken).pipe(
             take(1),
             tap((sessionToken: SessionToken) => this.store.dispatch(new Logout(sessionToken.uuid))),
         ).subscribe();
     }
+
+    // setCustomer(customerName: string) {
+    //     this.store.dispatch(new SetSelectedCustomer(customerName) );
+    // }
 
     constructor(private store: Store<{ auth: AuthState }>) { }
 }

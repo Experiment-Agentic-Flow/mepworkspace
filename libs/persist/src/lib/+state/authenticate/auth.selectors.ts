@@ -13,7 +13,13 @@ const getSessionToken = createSelector(
     (state: AuthState) => state ? state.token : undefined
 );
 
+const getCustomerName = createSelector(
+    getAuthState,
+    (state: AuthState) => state ? state.selectedCustomer: ''
+);
+
 export const authQuery = {
     getAuthenticated,
-    getSessionToken
+    getSessionToken,
+    getCustomerName
 }

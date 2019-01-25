@@ -36,7 +36,7 @@ export interface CustomerState {
   deletedUserIndex: -1;
 }
 
-export const initialState: CustomerState = {
+export const initialStateCust: CustomerState = {
   list: [],
   loaded: false,
   deletedUserIndex: -1,
@@ -44,7 +44,7 @@ export const initialState: CustomerState = {
 };
 
 export function customerReducer(
-  state: CustomerState = initialState,
+  state: CustomerState = initialStateCust,
   action: CustomerAction
 ): CustomerState {
   switch (action.type) {
