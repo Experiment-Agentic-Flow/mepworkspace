@@ -2,17 +2,16 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
-import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { uploadSingleFile } from '../utils/upload-helper.util';
 
 const dateFormat = require('dateformat');
 
-describe('Drawing Conversion Tests', () => {
+describe('Drawing Conversion Tests - Navigation Tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-    const estimateName1 = 'DrawingConversion1' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
-    const estimateName2 = 'DrawingConversion2' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName1 = 'DrawingConversionEstimate1' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName2 = 'DrawingConversionEstimate2' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -31,10 +30,10 @@ describe('Drawing Conversion Tests', () => {
         uploadSingleFile('E4.05 Roof Level Power Plan');
 
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(() => {
-            navigateToEstimatesPage();
+            drawingsPage.clickBackToEstimatesButton();
             estimatesPage.clickOnEstimate(estimateName1);
             browser.sleep(2000);
-            navigateToEstimatesPage();
+            drawingsPage.clickBackToEstimatesButton();
             estimatesPage.clickOnEstimate(estimateName2);
             browser.sleep(2000);
 
