@@ -22,7 +22,7 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     });
 
     it('ensure that when an empty estimate is opened it redirects to drawings page', ()=> {
-       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
+       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings#_');
     });
 
     it('esnure that when an estimate with drawings is opened it redirects to takeoff page', ()=>{
