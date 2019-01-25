@@ -3,12 +3,13 @@ import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../../drawings/utils/upload-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
-import { navigateToEstimatesPageFromDrawingPage } from '../../drawings/utils/navigation-from-drawings-page-helper.util';
+import { DrawingsPage } from '../../drawings/pages/drawings.page';
 
 const dateFormat = require('dateformat');
 
 describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     const estimatesPage = new EstimatesPage();
+    const drawingsPage = new DrawingsPage();
     const estimateName = 'RedirectToTakeoffPage-BasicTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
     
     beforeAll(()=>{
@@ -27,7 +28,7 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     it('esnure that when an estimate with drawings is opened it redirects to takeoff page', ()=>{
         browser.waitForAngularEnabled(true);
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
-        navigateToEstimatesPageFromDrawingPage();
+        drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
     });

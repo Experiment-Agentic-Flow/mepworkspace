@@ -4,7 +4,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { uploadMultipleFiles } from '../utils/upload-helper.util';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
-import { navigateToEstimatesPageFromDrawingPage } from '../utils/navigation-from-drawings-page-helper.util';
+
 const dateFormat = require('dateformat');
 
 describe('Upload multiple files tests', ()=>{
@@ -29,7 +29,7 @@ describe('Upload multiple files tests', ()=>{
     }) 
 
     it('ensure that uploaded files are saved in estimate', ()=> {    
-        navigateToEstimatesPageFromDrawingPage();        
+        drawingsPage.clickBackToEstimatesButton();        
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);

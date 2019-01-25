@@ -37,12 +37,10 @@ export function deleteEstimates(estimateName): any {
     const estimatesPage = new EstimatesPage();
 
     navigateToEstimatesPage();
-    estimatesPage.enterEstimateNameAndEnterKeyInSearchBox(estimateName);
-    const matchingEstimates = estimatesPage.getAllMatchingEstimatesElement(estimateName);
+    const matchingEstimates = estimatesPage.getAllEstimateElementsWithSameNames(estimateName);
     matchingEstimates.count().then((noOfEstimates) => {
         for (let i = 1; i <= noOfEstimates; i++) {
             estimatesPage.clickDropDownMenuLink(estimateName);
-            browser.actions().mouseMove(estimatesPage.getDeleteEstimateButtonElement(estimateName)).perform();
             estimatesPage.getDeleteEstimateButtonElement(estimateName).click();
 
             browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
@@ -55,5 +53,16 @@ export function deleteEstimates(estimateName): any {
             browser.sleep(1000);
         }
     })
+}
+
+export function inputTextInEstimateSearchBox(searchText,key) : any {
+    this.estimateFilterInput.click();
+    if(key === 'ENTER') {
+        this.estimateFilterInput.sendKeys(searchText + protractor.Key.ENTER);
+        browserWaitUntilVisibilityOf(this.getEstimateCardElement(searchText),250000);
+    }
+    else {
+        this.estimateFilterInput.sendKeys(searchText);
+    }        
 }
 
