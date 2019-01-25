@@ -45,11 +45,19 @@ const getSingleCustomer = createSelector(
   } 
 );
 
+const customerSelected = createSelector(
+  getCustomerState,
+  (state: CustomerState) => {
+    return state.selectedId != null;
+  }
+);
+
 export const customerQuery = {
   getLoaded,
   getError,
   getAllCustomer,
   getSelectedCustomer,
   getCustomerCount,
-getSingleCustomer
+  getSingleCustomer,
+  customerSelected
 };

@@ -16,10 +16,10 @@ import { LoadLicense, LicenseLoaded } from './license.actions';
 import {
   LicenseState,
   License,
-  initialState,
+  initialStateLicense,
   licenseReducer
 } from './license.reducer';
-import { RestLicenseService } from '../services/rest-license.service';
+import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
 
 interface TestSchema {
   license: LicenseState;
@@ -47,7 +47,7 @@ xdescribe('LicenseFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('license', licenseReducer, { initialState }),
+          StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
           EffectsModule.forFeature([LicenseEffects])
         ],
         providers: [LicenseFacade,

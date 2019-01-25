@@ -16,7 +16,8 @@ export const authenticateRoutes: Route[] = [];
     RouterModule,
     DevExtremeModule,
     StoreModule.forFeature('auth', authreducer),
-    EffectsModule.forFeature([AuthEffects])
+    EffectsModule.forFeature([AuthEffects]),
+
   ],
   declarations: [LoginComponent, ActiveUserComponent],
   exports: [ActiveUserComponent, LoginComponent]

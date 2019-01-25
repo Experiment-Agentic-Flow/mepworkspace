@@ -14,10 +14,10 @@ import { LoadCustomer, CustomerLoaded, UserCustomerCreated, CustomerSelected } f
 import {
   CustomerState,
   Customer,
-  initialState,
+  initialStateCust,
   customerReducer
 } from './customer.reducer';
-import { RestLicenseService } from '../services/rest-license.service';
+import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
 
 interface TestSchema {
   customer: CustomerState;
@@ -47,7 +47,7 @@ describe('CustomerFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('customer', customerReducer, { initialState }),
+          StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
           EffectsModule.forFeature([CustomerEffects])
         ],
         providers: [CustomerFacade,

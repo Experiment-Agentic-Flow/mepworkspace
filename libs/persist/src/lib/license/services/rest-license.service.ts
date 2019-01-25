@@ -1,22 +1,24 @@
-import { LicenseConfigService } from '../config/services/license-config.service';
-import { Customer, User } from '../+state/customer.reducer';
+import { PersistConfigService } from './../../config/services/persist-config.service';
 import { Injectable, Inject } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { License } from '../+state/license.reducer';
 import { of } from 'rxjs';
-import { Entitlement } from '../+state/entitlement.reducer';
-import { LicenseConfig } from '../config/models/LicenseConfig';
+import { Entitlement } from '../../../../../license/src/lib/+state/entitlement.reducer';
+import { PersistConfig } from '../../config/models/PersistConfig';
+import { User, Customer } from '../../+state/license/customer.reducer';
+import { License } from '@hcworkspace/persist';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class RestLicenseService {
 
   
 public honeycombsku: string;
 
-  constructor(@Inject(LicenseConfigService) private env: LicenseConfig, private httpClient: HttpClient, private toastService: ToastService) {
+  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) {
     this.honeycombsku = this.env.productSKU;
   }
 
