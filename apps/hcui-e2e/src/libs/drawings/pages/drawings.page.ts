@@ -1,5 +1,6 @@
 import { browser, by, protractor } from 'protractor';
 import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 
 export class DrawingsPage {
     drawingList = browser.element(by.id('drawing-list'));
@@ -24,8 +25,9 @@ export class DrawingsPage {
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
 
-    clickBrowseFilesButton() : any {
-        this.browseFilesButton.click();
+    clickBackToEstimatesButton() : any {
+        const secondaryNavigationPage = new SecondaryNavigationPage();
+        secondaryNavigationPage.clickEstimateLink();
     }
 
     clickDrawingName(rowNumber): any {

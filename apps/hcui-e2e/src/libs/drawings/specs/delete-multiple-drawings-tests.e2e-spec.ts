@@ -4,7 +4,6 @@ import { deleteAndVerifyMultipleDrawingsOneByOne } from '../utils/delete-drawing
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadMultipleFiles } from '../utils/upload-helper.util';
-import { navigateToEstimatesPageFromDrawingPage } from '../utils/navigation-from-drawings-page-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -29,7 +28,7 @@ describe('Delete multiple drawings tests', () => {
     })
 
     it('ensure that changes are saved in estimate after multiple drawings are deleted one by one', () => {
-        navigateToEstimatesPageFromDrawingPage();        
+        drawingsPage.clickBackToEstimatesButton();      
         estimatesPage.clickOnEstimate(estimateName);
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     })

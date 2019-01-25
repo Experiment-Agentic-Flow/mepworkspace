@@ -4,7 +4,6 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
-import { navigateToEstimatesPageFromDrawingPage } from '../utils/navigation-from-drawings-page-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -44,7 +43,7 @@ describe('Delete drawing tests', () => {
     });
 
     it('ensure that changes are saved in estimate after drawing is deleted', () => {
-        navigateToEstimatesPageFromDrawingPage();
+        drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     });
