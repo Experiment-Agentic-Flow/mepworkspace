@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { confirm } from 'devextreme/ui/dialog';
-import { AuthFacade, LineItemsFacade } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-active-user',
   templateUrl: './active-user.component.html',
@@ -8,13 +8,12 @@ import { AuthFacade, LineItemsFacade } from '@hcworkspace/persist';
 })
 export class ActiveUserComponent {
   popupVisible: boolean;
-  // selectedCustomer$ = this.authFacade.selectedCustomer$
-  selectedCustomer$ = this.lineItemService.selectedCustomer$
+  selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
 
   constructor(private authFacade: AuthFacade,
-    private lineItemService: LineItemsFacade
+    private customerService: CustomerFacade
     ) {
     this.popupVisible = false;
   }
