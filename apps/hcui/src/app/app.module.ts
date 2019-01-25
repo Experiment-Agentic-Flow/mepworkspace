@@ -26,12 +26,13 @@ import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
+import { DrawingsResolverService } from './services/drawings-resolver.service';
 
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
   providers: [
-    EstimatesResolverService,
+    EstimatesResolverService, DrawingsResolverService
   ],
   imports: [
     BrowserModule,
