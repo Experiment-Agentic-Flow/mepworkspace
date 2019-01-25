@@ -20,8 +20,6 @@ export class DrawingsPage {
     getDrawingUploadDateTimeElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-upload-date"]')); }
     getEditDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-begin-edit-button"]')); };
     getEditDrawingNameInputBoxElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('input[data-test="drawing-name-input"]')); };
-    getAcceptEditButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-accept-edit-button"]')); };
-    getCancelEditButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-cancel-edit-button"]')); };
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
 
@@ -52,31 +50,10 @@ export class DrawingsPage {
         })
     }    
 
-    isAcceptEditButtonDisplayed(rowNumber): any {
-        return this.getAcceptEditButtonElement(rowNumber).isDisplayed().then(() => {
-            return true;
-        }, () => {
-            return false;
-        })
-    }
-
-    isCancelEditButtonDisplayed(rowNumber): any {
-        return this.getCancelEditButtonElement(rowNumber).isDisplayed().then(() => {
-            return true;
-        }, () => {
-            return false;
-        })
-    } 
-
     enterNewDrawingName(rowNumber, newDrawingName): any {
         this.getEditDrawingNameInputBoxElement(rowNumber).click();
         this.getEditDrawingNameInputBoxElement(rowNumber).clear();
         this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(newDrawingName);
-    }
-
-    commitEditUingAcceptEditButton(rowNumber): any {
-        this.getAcceptEditButtonElement(rowNumber).click();
-        browserWaitUntilInvisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
     }
 
     commitEditUsingEnterKey(rowNumber): any {
@@ -86,11 +63,6 @@ export class DrawingsPage {
 
     cancelEditUsingEscapeKey(rowNumber): any {
         this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(protractor.Key.ESCAPE);
-        browserWaitUntilInvisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
-    }
-
-    cancelEditUsingCancelEditButton(rowNumber): any {
-        this.getCancelEditButtonElement(rowNumber).click();
         browserWaitUntilInvisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
     }
 
