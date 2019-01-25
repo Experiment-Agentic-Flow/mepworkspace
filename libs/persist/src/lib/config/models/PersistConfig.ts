@@ -11,6 +11,6 @@ export interface PersistConfig {
     logoutUrl: string;
 
     authenicationURI: string;
-    // licenseURI: string;
-
+    licenseURI: string;
+    productSKU: string;
 }

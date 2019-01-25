@@ -37,6 +37,14 @@ export function entitlementReducer(
   action: EntitlementAction
 ): EntitlementState {
   switch (action.type) {
+    case EntitlementActionTypes.LoadEntitlement: {
+      state = {
+        ...state,
+        list: [],
+        loaded: false
+      }
+      break;
+    };
     case EntitlementActionTypes.EntitlementLoaded: {
       state = {
         ...state,
