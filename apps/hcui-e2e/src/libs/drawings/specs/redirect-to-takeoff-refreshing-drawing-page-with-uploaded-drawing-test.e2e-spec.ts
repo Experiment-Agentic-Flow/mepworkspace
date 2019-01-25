@@ -7,7 +7,7 @@ import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation
 
 const dateFormat = require('dateformat');
 
-describe('RedirectToTakeoff-RefreshingDrawingPage-WithUploadedFile-Test:', () => {
+xdescribe('RedirectToTakeoff-RefreshingDrawingPage-WithUploadedFile-Test:', () => {
     const secondaryNavigationPage = new SecondaryNavigationPage();
 
     const estimateName = 'RefreshingDrawingPage-WithUploadedFile-Test' + '-' + dateFormat(Date(), "ddmmyyyy").toString();

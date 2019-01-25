@@ -33,10 +33,11 @@ describe('Search drawings tests', ()=>{
         drawingsPage.enterTextInSearchBox('E3.0', true);
         drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(3);
-        });       
-        expect(drawingsPage.isDrawingRowDisplayed(0)).toBe(true);
-        expect(drawingsPage.isDrawingRowDisplayed(1)).toBe(false);
-        expect(drawingsPage.isDrawingRowDisplayed(2)).toBe(true);
-        expect(drawingsPage.isDrawingRowDisplayed(3)).toBe(true);
+        });
+        drawingsPage.getAllDrawingNames().then((drawings) => {
+            expect(drawings).toContain('E3.01 Level 1 Lighting Plan');
+            expect(drawings).toContain('E3.02 Level 2 Lighting Plan');
+            expect(drawings).toContain('E3.03 Level 3 Lighting Plan');
+        });
     });
 })
