@@ -7,26 +7,25 @@ import { DrawingsPage } from '../pages/drawings.page';
 
 const dateFormat = require('dateformat');
 
-describe('RedirectToTakeoff-RefreshingDrawingPage-ConversionInProgress-Test:', ()=>{
+describe('RedirectToTakeoff-RefreshingDrawingPage-ConversionInProgress-Test:', () => {
     const indexPage = new HoneycombIndexPage();
     const drawingsPage = new DrawingsPage();
 
-    const estimateName = 'RefreshingDrawingPage-ConversionInProgress-Test'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
-    
-    beforeAll(()=>{
+    const estimateName = 'RefreshingDrawingPage-ConversionInProgress-Test' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+
+    beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimate(estimateName);
-        //uploadFilesOneByOne('E4.04 Level4 Power Plan.pdf');
     })
 
     afterAll(() => {
         deleteEstimates(estimateName);
     });
 
-    it('ensure that when a drawing page is refreshed while drawing conversion is in prgress does not redirect to takeoff page', (done)=> {
+    it('ensure that when a drawing page is refreshed while drawing conversion is in prgress does not redirect to takeoff page', (done) => {
         browser.waitForAngularEnabled(false);
         uploadSingleFile('E4.05 Roof Level Power Plan');
-        browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem),10000).then(() => {
+        browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem), 10000).then(() => {
             browser.refresh();
             done();
         });

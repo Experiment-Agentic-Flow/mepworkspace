@@ -1,9 +1,9 @@
 import { browser, protractor } from 'protractor';
-import { CreateEstimatePage } from '../pages/create-estimate.page';
+import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { EstimatesPage } from '../pages/estimates.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
-export function navigateToEstimatesPage() : any {
+function navigateToEstimatesPage() : any {
     const until = protractor.ExpectedConditions;
     const estimatesPage = new EstimatesPage();
     
@@ -16,7 +16,7 @@ export function navigateToEstimatesPage() : any {
 }
 
 export function createNewEstimate(estimateName) {
-    const createEstimatePage = new CreateEstimatePage();
+    const createEstimatePage = new CreateEstimatePopUpPage();
     const estimatesPage = new EstimatesPage();
 
     browser.waitForAngularEnabled(true);
@@ -53,16 +53,5 @@ export function deleteEstimates(estimateName): any {
             browser.sleep(1000);
         }
     })
-}
-
-export function inputTextInEstimateSearchBox(searchText,key) : any {
-    this.estimateFilterInput.click();
-    if(key === 'ENTER') {
-        this.estimateFilterInput.sendKeys(searchText + protractor.Key.ENTER);
-        browserWaitUntilVisibilityOf(this.getEstimateCardElement(searchText),250000);
-    }
-    else {
-        this.estimateFilterInput.sendKeys(searchText);
-    }        
 }
 
