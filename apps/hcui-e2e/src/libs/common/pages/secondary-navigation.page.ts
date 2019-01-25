@@ -2,18 +2,13 @@ import { browser, by } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../../libs/common/utils/browser-wait-helper.util';
 
 export class SecondaryNavigationPage {
-    estimateLink = browser.element(by.css('a[href="/estimates"]'));
+    estimateLink = browser.element(by.id('btnBackEstimates'));
     drawingsLink = browser.element(by.id('Drawings'));
     systemsLink = browser.element(by.id('Systems'));
     takeoffLink = browser.element(by.id('Takeoff'));
     ticksheetLink = browser.element(by.id('Ticksheet'));
     trimbleLogo = browser.element(by.id('logo_hide'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
-    selectedEstimateName = browser.element(by.css('[data-test="selected-estimate-name"]'));
-        
-    getSelectedEstimateName() : any {
-        return this.selectedEstimateName.getText();
-    }
 
     clickTrimbleLogo() : any {
         this.trimbleLogo.click();
@@ -44,7 +39,6 @@ export class SecondaryNavigationPage {
         this.takeoffLink.click();
         browserWaitUntilUrlIs(browser.baseUrl + '/takeoff', 1000);
     }
-
     
     isSecondaryNavRowDisplayed() : any {
         this.secondaryNavRow.isDisplayed().then(()=>{

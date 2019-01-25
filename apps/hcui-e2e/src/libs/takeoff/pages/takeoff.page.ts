@@ -4,10 +4,10 @@ import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../commo
 
 export class TakeoffPage {
     dropDownChevron = browser.element(by.css('[data-test="drop-down-arrow"]'));
-    drawingsLink = browser.element(by.css('[data-test="drawings-link"]'));
-    systemsLink = browser.element(by.css('[data-test="systems-link"]'));
-    takeoffLink = browser.element(by.css('[data-test="takeoff-link"]'));
-    ticksheetLink = browser.element(by.css('[data-test="ticksheet-link"]'));
+    drawingsDropDownLink = browser.element(by.css('[data-test="drawings-link"]'));
+    systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
+    takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
+    ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     
     isDropDownChevronDisplayed() : any {
         this.dropDownChevron.isDisplayed().then(()=>{
@@ -19,11 +19,11 @@ export class TakeoffPage {
 
     clickDropDownChevron() : any {
         this.dropDownChevron.click();
-        browserWaitUntilVisibilityOf(this.drawingsLink,2000);
+        browserWaitUntilVisibilityOf(this.drawingsDropDownLink,2000);
     }
 
     clickDrawingsLink() : any {
-        this.drawingsLink.click();
+        this.drawingsDropDownLink.click();
         browserWaitUntilUrlIs(browser.baseUrl + '/drawings',2000);
     }
 }
