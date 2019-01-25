@@ -4,7 +4,6 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { browser, ExpectedConditions } from 'protractor';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { uploadSingleFile } from '../utils/upload-helper.util';
-import { navigateToEstimatesPageFromDrawingPage } from '../utils/navigation-from-drawings-page-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -31,10 +30,10 @@ describe('Drawing Conversion Tests - Navigation Tests', () => {
         uploadSingleFile('E4.05 Roof Level Power Plan');
 
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(() => {
-            navigateToEstimatesPageFromDrawingPage();
+            drawingsPage.clickBackToEstimatesButton();
             estimatesPage.clickOnEstimate(estimateName1);
             browser.sleep(2000);
-            navigateToEstimatesPageFromDrawingPage();
+            drawingsPage.clickBackToEstimatesButton();
             estimatesPage.clickOnEstimate(estimateName2);
             browser.sleep(2000);
 

@@ -1,27 +1,32 @@
 import { browser, by, protractor } from 'protractor';
 import { CreateEstimatePage } from '../pages/create-estimate.page';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
-import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
+import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
 
 export class EstimatesPage {
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
     createEstimateButton = browser.element(by.id('estimate-create-button'));
-    searchBox = browser.element(by.id('estimate-filter-box')).element(by.className('dx-texteditor-input'));
+    estimateFilterBox = browser.element(by.id('estimate-filter-box'));
+    estimateFilterInput = this.estimateFilterBox.element(by.className('dx-texteditor-input'));    
     dropDownMenuLink = browser.element(by.id('dropdownMenuLink'));
     dropDownMenuPopup = browser.element(by.css('[aria-labelledby="dropdownMenuLink"]'));
     deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
-    allSelectedEstimates = browser.element.all(by.css('[data-test="selected-estimate-name"]')); 
+    selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]')); 
    
     getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
-    getEstimateNameElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
-    getAllMatchingEstimatesElement(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
-    getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.id('dropdownMenuLink'))}
-    getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateNameElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
+    getEstimateCardElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
+    getAllEstimateElementsWithSameNames(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
+    getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
+    getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
         
-    getAllSelectedEstimatesNumber() : any {
-        return this.allSelectedEstimates.count();
+    isSelectedEstimateNameDisplayed() : any {
+        this.selectedEstimateName.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
     }
 
     getDisplayedEstimateNames() : any {
@@ -53,36 +58,38 @@ export class EstimatesPage {
     clickDropDownMenuLink(estimateName) : any {
         this.getDropDownMenuLinkElement(estimateName).click();
     }
-    
-    enterEstimateNameAndEnterKeyInSearchBox(estimateName): any {
-        this.searchBox.click();
-        this.searchBox.sendKeys(estimateName + protractor.Key.ENTER);
-        browserWaitUntilVisibilityOf(this.getEstimateNameElement(estimateName),250000);
-    }
 
-    sendBackspaceInEstimateNameSearchBox(enteredText) : any {
-        for(let i=0; i<enteredText.length; i++){
-            this.searchBox.sendKeys(protractor.Key.BACK_SPACE);
+    inputTextInEstimateSearchBox(searchText,key) : any {
+        this.estimateFilterInput.click();
+        if(key === '+EnterKey') {
+            this.estimateFilterInput.sendKeys(searchText + protractor.Key.ENTER);
+            browserWaitUntilVisibilityOf(this.getEstimateCardElement(searchText),250000);
         }
+        else {
+            this.estimateFilterInput.sendKeys(searchText);
+        }        
     }
 
-    enterPartOfEstimateNameInSearchBox(partOfEstimateName) : any {
-        this.searchBox.click();
-        this.searchBox.sendKeys(partOfEstimateName);
+    sendBackspaceInEstimateNameSearchBox() : any {
+        this.estimateFilterBox.getAttribute('ng-reflect-model').then((enteredText)=>{
+            for(let i=0; i<enteredText.length; i++){            
+                this.estimateFilterInput.sendKeys(protractor.Key.BACK_SPACE);
+            }
+        })        
     }
 
     clickOnEstimate(estimateName): any {
-        const secondaryNavigationPage = new SecondaryNavigationPage();
+        const indexPage = new HoneycombIndexPage();
         const until = protractor.ExpectedConditions;
 
-        this.getEstimateNameElement(estimateName).click();
+        this.getEstimateCardElement(estimateName).click();
 
         const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
         const urlIsBlankDrawings = until.urlIs(browser.baseUrl + '/drawings#_');
         const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
         browser.wait(until.or(urlIsDrawings, urlIsBlankDrawings, urlIsTakeoff), 5000);
         
-        secondaryNavigationPage.getSelectedEstimateName().then((selectedEstimateName)=>{
+        indexPage.getSelectedEstimateName().then((selectedEstimateName)=>{
             browser.wait(()=>{
                 if(selectedEstimateName === estimateName) return true;
                 else return false;

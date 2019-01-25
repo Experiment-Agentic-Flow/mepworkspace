@@ -4,7 +4,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { DrawingsPage } from '../pages/drawings.page';
 import { uploadSingleFile } from '../utils/upload-helper.util';
-import { navigateToEstimatesPageFromDrawingPage } from '../utils/navigation-from-drawings-page-helper.util';
+
 const dateFormat = require('dateformat');
 
 describe('EstimatesNavigation-ConversionInProgress-Test:', ()=>{
@@ -25,11 +25,10 @@ describe('EstimatesNavigation-ConversionInProgress-Test:', ()=>{
         browser.waitForAngularEnabled(false);
         uploadSingleFile('E4.04 Level4 Power Plan');
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem),10000).then(()=>{
-            browser.refresh();
+            drawingsPage.clickBackToEstimatesButton();
+            estimatesPage.clickOnEstimate(estimateName);
             done();
-        })
-        navigateToEstimatesPageFromDrawingPage();
-        estimatesPage.clickOnEstimate(estimateName);
+        })        
         expect(browser.getCurrentUrl()).toContain(browser.baseUrl + '/drawings');
     })
 })
