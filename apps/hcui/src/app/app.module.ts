@@ -11,11 +11,9 @@ import { StoreModule } from '@ngrx/store';
 import { environment } from '../environments/environment';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { FormsModule } from '@angular/forms';
 import { EstimatesModule } from '@hcworkspace/estimates';
 import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
-import { licenseConfig } from './module-configs/licenseConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { MaterialModule } from '@hcworkspace/material';
@@ -54,7 +52,8 @@ import { RedirectGuard } from './services/redirect.guard';
     MaterialModule,
     ItemModule,
     PersistModule.forRoot(persistConfig),
-    LicenseModule.forRoot(licenseConfig),
+    // LicenseModule.forRoot(licenseConfig),
+    LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),

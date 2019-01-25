@@ -2,7 +2,6 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { RestLicenseService } from '../services/rest-license.service';
 import { LicenseState } from './license.reducer';
  
 import {
@@ -15,7 +14,9 @@ import {
   MaterialsAndItemsSeededTenant
 } from './license.actions';
 import { map } from 'rxjs/operators';
-import { RestConfigureService, EnvironmentEnum } from '@hcworkspace/persist';
+import { EnvironmentEnum } from '../../item/services/item.service';
+import { RestLicenseService } from '../../license/services/rest-license.service';
+import { RestConfigureService } from '../../config/services/rest-configure.service';
 
 @Injectable()
 export class LicenseEffects {

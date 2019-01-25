@@ -5,7 +5,8 @@ export enum AuthActionTypes {
   LOG_OUT = '[Auth] Logout',
   LOG_OUT_SUCCESS = '[Auth] Logout Success',
   SetToken = '[Auth] SetToken',
-  CLEAR_TOKEN = '[Auth] ClearToken'
+  CLEAR_TOKEN = '[Auth] ClearToken',
+  SetSelectedCustomer = '[Auth] Set Selected Customer'
 }
 
 export class SetToken implements Action {
@@ -15,6 +16,11 @@ export class SetToken implements Action {
 
 export class ClearToken implements Action {
   readonly type = AuthActionTypes.CLEAR_TOKEN;
+}
+
+export class SetSelectedCustomer implements Action {
+  readonly type = AuthActionTypes.SetSelectedCustomer;
+  constructor(public payload: string) {}
 }
 
 export class Logout implements Action {
@@ -30,4 +36,5 @@ export class LogoutSuccess implements Action {
 export type AuthActionsUnion =
   | Logout
   | ClearToken
-  | SetToken;
+  | SetToken
+  | SetSelectedCustomer;

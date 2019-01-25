@@ -18,7 +18,7 @@ import {
   initialState,
   entitlementReducer
 } from './entitlement.reducer';
-import { RestLicenseService } from '../services/rest-license.service';
+import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
 
 interface TestSchema {
   entitlement: EntitlementState;

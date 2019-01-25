@@ -1,7 +1,5 @@
-import { ToastService } from '@hcworkspace/toast';
-import { RestLicenseService } from '../services/rest-license.service';
-import { Injectable, Pipe } from '@angular/core';
-import { Effect, Actions, ofType } from '@ngrx/effects';
+import { Injectable } from '@angular/core';
+import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { CustomerState } from './customer.reducer';
 import { map, switchMap } from 'rxjs/operators'
@@ -21,6 +19,7 @@ import {
   CustomerSelected,
 
 } from './customer.actions';
+import { RestLicenseService } from '../../license/services/rest-license.service';
 
 
 @Injectable()
