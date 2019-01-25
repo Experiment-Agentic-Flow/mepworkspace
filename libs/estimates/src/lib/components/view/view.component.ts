@@ -1,10 +1,10 @@
-import { ConfigureMaterialFacade, AuthFacade, EnvironmentEnum } from '@hcworkspace/persist';
+import { ConfigureMaterialFacade, EnvironmentEnum } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile, withLatestFrom, map } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
 @Component({
@@ -16,39 +16,41 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   showButtonsId = null;
   query = '';
+
   popupVisible: boolean;
   popupVisibleEdit: boolean;
-  estimates$ = this.estimateService.allEstimates$;
-  estimatesLoaded$ = this.estimateService.loaded$;
+
+  estimates$ = this.estimatesFacade.allEstimates$.pipe(
+    map(estimates => estimates.sort((a, b) => a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1))
+  );
+
+  estimatesLoaded$ = this.estimatesFacade.loaded$;
   selectedEstimate: Estimate;
   selectedIndex: number;
   alive = true;
   context: string = EnvironmentEnum.estimate;
   deleteEstimateIndex: number;
-  estimtateEditFormValues: Estimate = {
+  
+  estimtateEditFormValues: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
 
-  estimtateCreateFormValues: Estimate = {
+  estimtateCreateFormValues: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
 
-  constructor(private estimateService: EstimatesFacade, private router: Router, private configureMaterialService: ConfigureMaterialFacade,
-    private toastService: ToastService, private authFacade: AuthFacade) {
+  constructor(private estimatesFacade: EstimatesFacade, private router: Router, private configureMaterialService: ConfigureMaterialFacade,
+    private toastService: ToastService) {
   }
 
   ngOnInit() {
-
-    this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$))
-      .subscribe(([isLoaded, estimates]) => {
-        if (isLoaded) {
-          this.toastService.success('Estimates Loaded');
-        }
-      });
-
-
+    this.estimatesLoaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimates$)).subscribe(([isLoaded, estimates]) => {
+      if (isLoaded) {
+        this.toastService.success('Estimates Loaded');
+      }
+    });
   }
 
   selectEstimate(id: string) {
@@ -58,13 +60,7 @@ export class ViewComponent implements OnInit, OnDestroy {
 
         const estimateIndex = estimates.findIndex(x => x.id === id);
         this.selectedEstimate = estimates[estimateIndex];
-        this.estimateService.selectEstimate(this.selectedEstimate.id);
-        //TODO: consider dispatching this action from an EstimateSelected Effect
-        // this.configureMaterialService.loadAllConfigureMaterialByEstimate(this.selectedEstimate.id, this.context);
-        //TOOO: this is where drawings should be loaded, 
-        //then they can skip the drawings page and go straight
-        //to takeoff/ticksheet
-        this.router.navigate(['drawings']);
+        this.estimatesFacade.selectEstimate(this.selectedEstimate.id);
       }
     });
   }
@@ -84,7 +80,7 @@ export class ViewComponent implements OnInit, OnDestroy {
             const estimateToDelete = estimates.find(x => x.id === estimate.id);
             if (estimateToDelete) {
               this.deleteEstimateIndex = estimates.findIndex(x => x.id === estimate.id);
-              this.estimateService.deleteEstimate(this.deleteEstimateIndex, estimate.id);
+              this.estimatesFacade.deleteEstimate(this.deleteEstimateIndex, estimate.id);
             }
           }
         });
@@ -93,14 +89,8 @@ export class ViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  editEstimate(estimate) {
-    // dispatch action via facade to set the estimate selectedId
-    this.estimtateEditFormValues.id = estimate.id;
-    this.estimtateEditFormValues.name = estimate.name;
-    this.estimtateEditFormValues.estimatorName = estimate.estimatorName;
-    this.estimtateEditFormValues.systemOfMeasurement = estimate.systemOfMeasurement
-    this.estimtateEditFormValues.estimateid = estimate.estimateid;
-    this.estimtateEditFormValues.dueDate = estimate.dueDate;
+  editEstimate(estimate: Estimate) {
+    this.estimtateEditFormValues = { ...estimate };
     this.popupVisibleEdit = true;
 
     return false;

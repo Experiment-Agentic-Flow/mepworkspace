@@ -55,6 +55,9 @@
       ],
       "@hcworkspace/item": [
         "libs/item/src/index.ts"
+      ],
+      "@hcworkspace/busy": [
+        "libs/busy/src/index.ts"
       ]
     }
   },

@@ -21,6 +21,8 @@
             <div class="col">
               <mep-drawings-list 
                 [drawings]="drawings$ | async"
+                [mepBusy]="loadDrawingsBusy$ | async"
+                mepBusySize="large"
               ></mep-drawings-list>
             </div>
           </div>
@@ -30,7 +32,7 @@
                 text="Next: Select systems"  
                 type="default" 
                 class="btn btn-primary float-right" 
-                id="btnSelectSystems"
+                id="select-systems-button"
                 routerLink="/material"
                 [disabled]="!(canSelectSystems$ | async)"
               ></dx-button>

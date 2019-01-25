@@ -49,7 +49,7 @@ describe('EditComponent', () => {
       expect(estimateFacadeStub.loaded$).toBeTruthy();
       expect(estimateFacadeStub.allEstimates$).toBeTruthy();
 
-    const newestimate = {
+    const newestimate = <any>{
       id: "123",
       name: "test",
       isDeleted: false,
