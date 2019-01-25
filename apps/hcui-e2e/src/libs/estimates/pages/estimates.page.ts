@@ -1,5 +1,5 @@
 import { browser, by, protractor } from 'protractor';
-import { CreateEstimatePage } from '../pages/create-estimate.page';
+import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
 
@@ -59,9 +59,9 @@ export class EstimatesPage {
         this.getDropDownMenuLinkElement(estimateName).click();
     }
 
-    inputTextInEstimateSearchBox(searchText,key) : any {
+    inputTextInEstimateSearchBox(searchText, sendEnterKey: boolean = false) : any {
         this.estimateFilterInput.click();
-        if(key === '+EnterKey') {
+        if(sendEnterKey) {
             this.estimateFilterInput.sendKeys(searchText + protractor.Key.ENTER);
             browserWaitUntilVisibilityOf(this.getEstimateCardElement(searchText),250000);
         }
@@ -98,14 +98,14 @@ export class EstimatesPage {
     }
 
     clickCreateYourFirstEstimateButton(): any {
-        const createEstimatePage = new CreateEstimatePage();
+        const createEstimatePage = new CreateEstimatePopUpPage();
 
         this.createYourFirstEstimateButton.click();
         browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
     }
 
     clickCreateEstimateButton(): any {
-        const createEstimatePage = new CreateEstimatePage();
+        const createEstimatePage = new CreateEstimatePopUpPage();
         this.createEstimateButton.click();
         browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
     }

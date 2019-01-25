@@ -21,7 +21,7 @@ describe('Drawing Conversion Tests - Refresh Page', () => {
         deleteEstimates(estimateName);
     });
  
-    it('drawing conversion should finish after drawing page is refreshed', (done) => {
+    it('drawing conversion is no longer displayed after drawing page is refreshed', (done) => {
         browser.waitForAngularEnabled(false);
         uploadSingleFile('E4.04 Level4 Power Plan');
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)),10000).then(() => {
