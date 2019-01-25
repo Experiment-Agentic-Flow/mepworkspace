@@ -4,36 +4,58 @@
 const { SpecReporter } = require('jasmine-spec-reporter');
 var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 
+// load params defined in .env file into environment variables for a local environment. All other environments (dev, stg, prod) will define these variables during the build.
+var result = require('dotenv').config({ path: './apps/hcui-e2e/.env', debug: true });
+if (result.error) {
+  throw result.error
+}
+
 exports.config = {
-  allScriptsTimeout: 11000,
+  allScriptsTimeout: 60000,
   specs: [
-    './src/**/drawing-link.e2e-spec.ts',
-    './src/**/drawing-list.e2e-spec.ts',
-    './src/**/upload-files.e2e-spec.ts'
+      './src/**/*.e2e-spec.ts'
+      //'./src/**/drawing-conversion-tests.e2e-spec.ts',
+      //'./src/**/drawing-conversion-tests.e2e-spec.ts'
+      //'./src/**/upload-multiple-files-tests.e2e-spec.ts',
+      //'./src/**/next-select-systems.e2e-spec.ts',
+      //'./src/**/preview-image-tests.e2e-spec.ts',
+      //'./src/**/navigation-header-estimate-name.e2e-spec.ts',
+      //'./src/**/delete-drawings-tests.e2e-spec.ts',
+      //'./src/**/delete-multiple-drawings-tests.e2e-spec.ts',
+      //'./src/**/upload-single-file-tests.e2e-spec.ts',
+      //'./src/**/edit-drawing-tests.e2e-spec.ts',
+      //'./src/**/upload-single-file-tests.e2e-spec.ts',
+      //'./src/**/preview-multi-page-file-tests.e2e-spec.ts',
+      
   ],
-  restartBrowserBetweenTests: true,
   capabilities: {
     'browserName': 'chrome',
      chromeOptions: {
       args: [
-          '--no-sandbox',
-          '--start-maximized'
       ]
     },
   },
   directConnect: true,
-  baseUrl: 'http://localhost:4200/',
+  baseUrl: process.env.E2E_BASE_URL,
   framework: 'jasmine',
   jasmineNodeOpts: {
     showColors: true,
-    defaultTimeoutInterval: 30000,
-    print: function() {}
+    defaultTimeoutInterval: 250000,
+    print: function() {
+
+    }
   },
   onPrepare() {
     require('ts-node').register({
       project: require('path').join(__dirname, './tsconfig.e2e.json')
     });
     jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
-    jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: './apps/hcui-e2e/reports/',displayStacktrace: true }));
-  }
+    jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
+  },
+  params: {
+       login: {
+         username: process.env.E2E_USER_NAME,
+         password: process.env.E2E_USER_PWD
+       }
+  },
 };

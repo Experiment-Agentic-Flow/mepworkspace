@@ -22,23 +22,10 @@
     margin: 5px 0 5px 0;
 }
 
-@mixin trimble-button($color, $hover, $active) {
+.trimble-button {
     cursor: pointer;
-    color: $color;
-    &:hover { color: $hover; }
-    &:active { color: $active; }    
-}
-
-.trimble-button-green { 
-    @include trimble-button($col_green, $col_green_light, $col_green_dark);
-}
-
-.trimble-button-red {
-    @include trimble-button($col_red, $col_red_light, $col_red_dark);
-}
-
-.trimble-button-gray {
-    @include trimble-button($col_gray, $col_gray_light, $col_gray_dark);
+    opacity: 0.5;
+    &:hover { opacity: 1; }
 }
 
 .trimble-pencil {
@@ -70,10 +57,10 @@
     }
 }
 
-.previewImage {
+.drawing-preview-thumbnail {
     cursor: pointer;
 }
 
-.loadingImage {
+.drawing-converting-indicator {
     opacity: 1.0 !important;
 }

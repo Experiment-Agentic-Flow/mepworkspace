@@ -92,7 +92,8 @@ describe('NewestimateComponent', () => {
       projectId: null,
       estimateid: "test",
       estimatorName: "test",
-      dueDate: null
+      dueDate: null,
+      createdDate: null
     };
     component.estimateForm = <any>{ instance: { resetValues() {} } };
 
@@ -113,7 +114,8 @@ describe('NewestimateComponent', () => {
       projectId: null,
       estimateid: "test",
       estimatorName: "test",
-      dueDate: null
+      dueDate: null,
+      createdDate: null
     };
     component.user = "test";
     const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
