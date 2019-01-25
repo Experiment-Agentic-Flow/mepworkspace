@@ -1,17 +1,15 @@
-import { AuthFacade, LineItemsFacade, CustomerFacade, Customer, RestLicenseService, LicenseFacade } from '@hcworkspace/persist';
+import { CustomerFacade, Customer, RestLicenseService, LicenseFacade } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EntitlementFacade } from '../+state/entitlement.facade';
-import { Router } from '@angular/router';
 import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';
-import { ConfigureMaterialView, ConfigureItemView } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-customers',
   templateUrl: './customers.component.html',
   styleUrls: ['./customers.component.scss']
 })
-export class CustomersComponent implements OnInit, OnDestroy {
+export class CustomersComponent implements OnInit, OnDestroy  {
 
   private alive = true;
   private selectedCustomerId: string;
@@ -21,24 +19,18 @@ export class CustomersComponent implements OnInit, OnDestroy {
   selectedCustomer$ = this.customerService.selectedCustomer$;
   selectedEntitlement$ = this.entitlementService.selectedEntitlement$;
   selectedLicense$ = this.licenseService.selectedLicense$;
-  configureMaterialListSeed: ConfigureMaterialView[];
-  configureMaterialListTenant: ConfigureMaterialView[];
-  configureItemListSeed: ConfigureItemView[];
-  configureItemListTenant: ConfigureItemView[];
 
   constructor(private customerService: CustomerFacade,
     private entitlementService: EntitlementFacade,
     private toastService: ToastService,
     private licenseService: LicenseFacade,
-    private restLicenseService: RestLicenseService,
-    private lineItemService: LineItemsFacade
+    private restLicenseService: RestLicenseService
     ) {
 
     this.onValueChanged = this.onValueChanged.bind(this);
 
     customerService.loadAll();
   }
-
 
   onValueChanged(e) {
     const customer: Customer = e.value;
@@ -52,8 +44,6 @@ export class CustomersComponent implements OnInit, OnDestroy {
 
     // 'if' there is only 1 customer the UI will not display because it auto-selects the zeroth
     // -- license selection needs to be made based on the sole customer
-    this.configureItemListTenant = new Array<ConfigureItemView>();
-    this.configureItemListSeed = new Array<ConfigureItemView>();
     this.checkForSingleCustomer();
     this.onCustomerSelected();
     this.onEntitlementsLoaded();
@@ -87,9 +77,6 @@ export class CustomersComponent implements OnInit, OnDestroy {
     this.customerService.selectedCustomer$.pipe(takeWhile(() => this.alive)).subscribe(selected => {
       if (selected !== undefined) {
         this.selectedCustomerId = selected.id;
-        // this.authService.setCustomer(selected.name);
-        this.lineItemService.setCustomer(selected.name);
-
         this.entitlementService.loadAll(this.selectedCustomerId);
       }
     });

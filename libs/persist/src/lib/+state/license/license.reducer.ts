@@ -37,16 +37,7 @@ export function licenseReducer(
   action: LicenseAction
 ): LicenseState {
   switch (action.type) {
-    // case LicenseActionTypes.LicenseLoaded: {
-    //   state = {
-    //     ...state,
-    //     list: action.payload,
-    //     loaded: true
-    //   };
-    //   break;
-    // }
     case LicenseActionTypes.LicenseSelected: {
-      console.log('license selected');
       state = {
         ...state,
        loaded: true,
