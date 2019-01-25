@@ -149,7 +149,7 @@ export class DrawingsPage {
         return this.allDrawings.count();
     }
 
-    getAllDrawingNames(): any {
+    getAllDrawingNames(): Promise<string[]> {
         return this.getNumberOfDrawingsInTheList().then((noOfDrawings) => {
             const drawingNames: string[] = [];
             for (let i = 0; i <= noOfDrawings - 1; i++) {
