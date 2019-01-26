@@ -14,8 +14,7 @@
               [onBeforeSavingSystem]="isValid"></mep-systemhost>
           </div>
           <mep-systemhostlist [configuredMaterials]="configuredMaterialsForEstimate" (isUpdating)="onUpdating($event)"
-            [materialList]="genericMaterials"
-            [jointList]="genericJoints"
+            [materialInstallList]="genericMaterialInstall"
             (deleteSystemMaterial)="onDeleteSystemMaterial($event)" (saveSystemMaterial)="onSaveSystemMaterial($event)">
           </mep-systemhostlist>
 

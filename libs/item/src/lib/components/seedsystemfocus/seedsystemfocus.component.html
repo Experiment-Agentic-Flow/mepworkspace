@@ -19,10 +19,9 @@
         </div>
 
         <div style="padding-top: 20px" *ngFor="let item of selectedConfigureMaterial?.materialJointList let i = index">
-            <mep-completesystemmaterial [materialsList]="material" [selectedMaterial]=item.materialId [jointsList]="joint"
-                [selectedJoint]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
-                [used]=item.used (removeMaterialJointSelected)="onRemoveMaterialJointSelected()">
-            </mep-completesystemmaterial>
+            <mep-materialinstall [materialInstallList]="materialInstall" [selectedMaterial]=item.materialId [selectedInstall]=item.jointId 
+            (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
+            [used]=item.used (removeMaterialJointSelected)="onRemoveMaterialJointSelected()"></mep-materialinstall>
         </div>
         <div style="padding-top: 10px">
             <div>
