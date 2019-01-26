@@ -10,47 +10,31 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { ConfigureItemView } from '../../material/models/configureitem.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { ConfigureMaterialView } from '@hcworkspace/persist';
+import { MaterialViewModel } from '../models/materialinstall.model';
 @Injectable({
   providedIn: 'root'
 })
 export class RestSystemService {
 
   public ConfigureMaterialList: ConfigureMaterialView[];
-  public Materials: Material[];
-  public Joints: Joint[];
+  public MaterialInstall: MaterialViewModel[];
 
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
-  initSystemMaterials(data: ConfigureMaterialView[]) {
+  initConfigureMaterials(data: ConfigureMaterialView[]) {
     this.ConfigureMaterialList = data;
   }
 
-  initMaterials(data: Material[]) {
-    this.Materials = data;
+  initMaterialInstall(data: MaterialViewModel[]) {
+    this.MaterialInstall = data;
   }
 
-  initJoints(data: Joint[]) {
-    this.Joints = data;
-  }
-
-
-  getMaterials(): Observable<Material[]> {
-    return this.httpClient.get<Material[]>(this.config.estimateURI + '/material/listallmaterials').pipe(
-      catchError(this.handleError('getMaterials', null)
+  getMaterialInstall(): Observable<MaterialViewModel[]> {
+    return this.httpClient.get<MaterialViewModel[]>(this.config.estimateURI + '/consumer/listallbdmaterial').pipe(
+      catchError(this.handleError('getMaterialInstall', null)
       ));
   }
 
-  getJoints(): Observable<Joint[]> {
-    return this.httpClient.get<Joint[]>(this.config.estimateURI + '/material/listalljoints').pipe(
-      catchError(this.handleError('getJoints', null)
-      ));
-  }
-
-  // getSystemMaterials(): Observable<SystemMaterialView[]> {
-  //   return this.httpClient.get<SystemMaterialView[]>(this.config.estimateURI + '/material/listallsystematerials').pipe(
-  //     catchError(this.handleError('getSystemMaterials', null)
-  //     ));
-  // }
 
 
   getConfigureMaterials(estimateId: string): Observable<ConfigureMaterialView[]> {
@@ -59,19 +43,6 @@ export class RestSystemService {
     );
   }
 
-  // addConfigureMaterial(configurematerialview: ConfigureMaterialView): Observable<ConfigureMaterialView> {
-  //   return this.httpClient.post<ConfigureMaterialView>(this.config.estimateURI + '/configurematerial', configurematerialview).pipe(
-  //     catchError(this.handleError('addConfigureMaterial', configurematerialview)
-  //     ));
-  // }
-
-  
-
-  // addConfigureMaterial(configure: ConfigureMaterialView): Observable<ConfigureMaterialView> {
-  //   return this.httpClient.post<ConfigureMaterialView>(this.config.estimateURI + '/configurematerial', configure).pipe(
-  //     catchError(this.handleError('addConfigureMaterial', configure)
-  //    ));  
-  // }
 
 
   addConfigureItem(configureItemView: ConfigureItemView): Observable<ConfigureItemView> {
@@ -79,25 +50,6 @@ export class RestSystemService {
       catchError(this.handleError('addConfigureItem', configureItemView)
       ));
   }
-
-  // addConfigureItemTenant(configureItemTenantView: ConfigureItemTenantView): Observable<ConfigureItemTenantView> {
-  //   return this.httpClient.post<ConfigureItemTenantView>(this.config.estimateURI + '/configureitem/saveconfigureitemtenant', configureItemTenantView).pipe(
-  //     catchError(this.handleError('addConfigureItemTenant', configureItemTenantView)
-  //    ));  
-  // }
-
-
-  // getConfigureItems(estimateId: string): Observable<ConfigureItemView[]> {
-  //   return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitems/' + estimateId).pipe(
-  //     catchError(this.handleError('getConfigureItems', null)
-  //     ));
-  // }
-
-  // getConfigureItemsTenant(): Observable<ConfigureItemTenantView[]> {
-  //   return this.httpClient.get<ConfigureItemTenantView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemstenant').pipe(
-  //     catchError(this.handleError('getConfigureItemsTenant', null)
-  //     ));
-  // }
 
   /**
 * Handle Http operation that failed.

@@ -1,4 +1,4 @@
-import { ConfigureMaterialView } from '@hcworkspace/persist';
+import { ConfigureMaterialView, MaterialViewModel, InstallType } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
 import { Material } from '@hcworkspace/persist';
@@ -101,16 +101,12 @@ describe('SystemhostComponent', () => {
   });
 
   it('should load materials', () => {
-    component.loadMaterials();
+    component.loadMaterialInstall();
     fixture.detectChanges();
-    expect(component.material.length).toBe(1);
+    expect(component.materialInstall.length).toBe(1);
   });
 
-  it('should load joints', () => {
-    component.loadJoints();
-    fixture.detectChanges();
-    expect(component.joint.length).toBe(1);
-  });
+   
 
   it('should emit on cancel', () => {
     let called = false;
@@ -133,10 +129,13 @@ describe('SystemhostComponent', () => {
   });
 
   it('should select material', () => {
-    const newMaterial : Material = {
-      materialId: 0,
+    const newMaterial : MaterialViewModel = {
+      unitsOriginID: 0,
+       unitsName: '',
+      materialID: 0,
       materialName: 'copper',
-      base64ImageMaterial: ''
+      installTypes: null
+     // base64ImageMaterial: ''
     }
     let configured: ConfigureMaterialView;
 
@@ -160,9 +159,9 @@ describe('SystemhostComponent', () => {
   });
 
   it('should select joint', () => {
-    const newJoint : Joint = {
-      jointId: 3,
-      jointName: 'glue'
+    const newJoint : InstallType = {
+      installTypeID: 3,
+      installType: 'glue' 
     };
 
     let configured: ConfigureMaterialView;
