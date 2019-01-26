@@ -5,8 +5,7 @@
     <div *dxTemplate="let item of 'item'; let i = index"> 
       <mep-system-update [configuredMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
         [onBeforeSavingSystem]="isValid"
-        [material]="materialList"
-        [joint]="jointList"
+        [materialInstallList]="materialInstallList"
         (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)">
       </mep-system-update>
       </div> 

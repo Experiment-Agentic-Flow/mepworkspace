@@ -1,4 +1,4 @@
-import { FittingView, ConfigureItemView, Fitting, Part, FittingDetailCustomer, RestConfigureService, FittingCatalog, ConfigureMaterialView, MaterialJointView, BinPart } from '@hcworkspace/persist';
+import { FittingView, ConfigureItemView, Fitting, Part, FittingDetailCustomer, RestConfigureService, FittingCatalog, ConfigureMaterialView, MaterialJointView, BinPart, MaterialViewModel } from '@hcworkspace/persist';
 import { EnvironmentEnum, AuthFacade } from '@hcworkspace/persist';
 import { flatMap, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
@@ -36,6 +36,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   configureMaterialList: ConfigureMaterialView[];
   material: Material[];
   joint: Joint[];
+  materialInstall: MaterialViewModel[];
   fitting: FittingView[];
   selectedConfigureMaterial: ConfigureMaterialView = {
     id: null,
@@ -101,9 +102,8 @@ export class ItemComponent implements OnInit, OnDestroy {
     //TODO: these calls need to consider what role the end user is and use use the itemserivce.context lookup
     //enumerator to fetch the data
     this.loadConfigureMaterials();
-    this.loadMaterials();
-    //TODO: joints needs to be data driven by material selected
-    this.loadJoints();
+    //data driven list
+    this.loadMaterialInstalls();
     this.initScheduleFittings();
     this.initFittingDetail();
     this.initCatalog();
@@ -152,23 +152,15 @@ export class ItemComponent implements OnInit, OnDestroy {
       });
   }
 
-  loadMaterials() {
-    this.restSystemService.getMaterials().pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.restSystemService.initMaterials(data);
-      this.material = this.restSystemService.Materials;
+  loadMaterialInstalls() {
+    this.restSystemService.getMaterialInstall().subscribe(data => {
+      this.materialInstall = data;
+      this.restSystemService.initMaterialInstall(data);
     });
   }
-
-  loadJoints() {
-    this.restSystemService.getJoints().pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.restSystemService.initJoints(data);
-      this.joint = this.restSystemService.Joints;
-    });
-  }
-
 
   //TODO: this will be refactored to write to ConfigureMaterial table where context === this.context
-  onSaveSystemMaterial(systemCategory: SystemCategory) {
+  onSaveConfigureMaterial(systemCategory: SystemCategory) {
     systemCategory.configurematerialview.context = EnvironmentEnum.seed; //will be SEED or TENANT only
     this.restConfigureService.addConfigureMaterial(systemCategory.configurematerialview).subscribe(
       (data: ConfigureMaterialView) => {
@@ -179,8 +171,8 @@ export class ItemComponent implements OnInit, OnDestroy {
           this.selectedConfigureMaterial.materialJointList = data.materialJointList;
         }
         this.onSystemSelected(data.id, false);
-        const sytemList = this.configureMaterialList.find(rec => rec.id === data.id);
-        sytemList.systemColor = data.systemColor;
+        const systemList = this.configureMaterialList.find(rec => rec.id === data.id);
+        systemList.systemColor = data.systemColor;
         this.toastService.success("System Saved");
       },
       (error) => {
@@ -381,7 +373,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
 
   onAddMaterial(materialJointView: MaterialJointView[]) {
-    materialJointView.push({ materialId: 0, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null, used: false });
+    materialJointView.push({ materialId: null, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null, used: false });
   }
 
   onAddFitting(selectedConfigureItem: ConfigureItemView) {

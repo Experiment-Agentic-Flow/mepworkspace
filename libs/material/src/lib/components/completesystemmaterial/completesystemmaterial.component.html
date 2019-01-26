@@ -6,8 +6,8 @@
             </span>
         </label>
         <div id="name">
-            <dx-select-box id=materialList [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'
-                (selectedItemChange)="onMaterialChanged($event)" [disabled]=used>
+            <dx-select-box id="materialList" [items]="materialsList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialId'
+                (selectedItemChange)="onMaterialChanged($event)" [disabled]=used [searchEnabled]="true">
                 <div *dxTemplate="let data of 'item'">
                     <img [src]="sanitizer.bypassSecurityTrustUrl(data.base64ImageMaterial)">
                     <div  id={{data.materialName}} style="display:inline-block">{{data.materialName}}</div>
@@ -29,8 +29,8 @@
             </span>
         </label>
         <div id="name1">
-            <dx-select-box id=jointlist [items]="jointsList" [value]=selectedJoint displayExpr='jointName' valueExpr='jointId'
-                (selectedItemChange)="onJointChanged($event)" [disabled]=used>
+            <dx-select-box id="jointlist" [items]="jointsList" [value]=selectedJoint displayExpr='jointName' valueExpr='jointId'
+                (selectedItemChange)="onJointChanged($event)" [disabled]=used [searchEnabled]="true">
                 <dx-validator>
                     <dxi-validation-rule type="required" message="Joint is required"></dxi-validation-rule>
                 </dx-validator>
