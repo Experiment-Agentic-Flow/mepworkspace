@@ -11,7 +11,6 @@ import { Observable } from 'rxjs';
 })
 export class SearchItemComponent implements OnInit {
 
-  @Input() newItemName;
   @Output() createNewItem: EventEmitter<string> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<string> = new EventEmitter();
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
@@ -32,8 +31,6 @@ export class SearchItemComponent implements OnInit {
     this.btnSelectItem.disabled = true;
     this.initSearchTerm();
   }
-
-
 
   initSearchTerm() {
     this.ticksheetService.onItemToSearch.subscribe(message => {

@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { configureReducer, ConfigureEffects, configureMaterialInitialState } from '@hcworkspace/persist';
+import { MaterialinstallComponent } from './components/materialinstall/materialinstall.component';
  
 export const materialRoutes: Route[] = [
   { path: '', component: MaterialComponent, canActivate: [AuthguardService] }
@@ -27,8 +28,8 @@ export const materialRoutes: Route[] = [
     EffectsModule.forFeature([ConfigureEffects]),
     DevExtremeModule, 
     NgSelectModule, FormsModule],   
-  declarations: [MaterialComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent],
-   exports: [ColorselectorComponent, SystemUpdateComponent, CompletesystemmaterialComponent]
+  declarations: [MaterialComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent, CompletesystemmaterialComponent, SystemhostComponent, SystemUpdateComponent, MaterialinstallComponent],
+   exports: [ColorselectorComponent, SystemUpdateComponent, CompletesystemmaterialComponent, MaterialinstallComponent]
 })
 
 export class MaterialModule  {}
