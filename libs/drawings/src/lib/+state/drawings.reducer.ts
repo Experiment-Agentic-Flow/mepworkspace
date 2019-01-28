@@ -30,7 +30,18 @@ export const initialState: DrawingsState = {
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
-
+    // Remove any converting items when ngrx bootstraps (stale data will be restored from local storage otherwise).
+    case DrawingsActionTypes.EffectsInit: {
+      state = { ...state, convertingList: [] }
+      break;
+    }
+    case DrawingsActionTypes.LoadDrawings: {
+      state = {
+        ...state,
+        loaded: false
+      }
+      break;
+    }
     case DrawingsActionTypes.ConvertDrawing: {
       const updated = [...state.convertingList, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
       state = {

@@ -12,7 +12,7 @@ export class EstimatesFacade {
 
   loaded$ = this.store.select(estimatesQuery.getLoaded);
   allEstimates$ = this.store.select(estimatesQuery.getAllEstimates);
-  selectedEstimates$ = this.store.select(estimatesQuery.getSelectedEstimates);
+  selectedEstimates$ = this.store.select(estimatesQuery.getSelectedEstimate);
 
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
@@ -24,7 +24,6 @@ export class EstimatesFacade {
     this.store.dispatch(new CreateEstimate(estimate));
   }
 
-  
   editEstimate(estimate: Estimate, id: string){
     this.store.dispatch(new EditEstimate(estimate, id));
   }

@@ -7,5 +7,7 @@ export * from './lib/models/uom-model';
 export * from './lib/drawings.module';
 export * from './lib/config/drawings.config';
 export * from './lib/components/drawing-scale/drawing-scale.component';
-export * from './lib/components/drawing-select/drawing-select.component'
+export * from './lib/components/drawing-select/drawing-select.component';
+export * from './lib/+state/drawings.facade';
+export * from './lib/+state/drawings.actions';
 

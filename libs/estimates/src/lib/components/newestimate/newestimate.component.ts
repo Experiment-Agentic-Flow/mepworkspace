@@ -23,7 +23,7 @@ export class NewestimateComponent implements OnInit {
   estimates$ = this.estimateService.allEstimates$;
   estimateList: Estimate[];
   estimateIdIsUnique: false;
-  newEstimate: Estimate = {
+  newEstimate: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
   };
@@ -32,6 +32,7 @@ export class NewestimateComponent implements OnInit {
   currentDate = null;
   @Input() estimtateEditValues: Estimate;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
+  @Output() canceled: EventEmitter<boolean> = new EventEmitter();
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
     private router: Router, private store: Store<{ auth: AuthState }>) {
     //devnote: neeeded so devextreme callback method can see the component properties  
@@ -53,12 +54,12 @@ export class NewestimateComponent implements OnInit {
         this.user = data.token.name;
       }
     });
-
-    if (this.estimtateEditValues !== null) {
+    if (this.estimtateEditValues.id) {// UPDATE
       this.newEstimate = this.estimtateEditValues;
-    } else {
+    } else { //INSERT
       this.newEstimate.estimatorName = this.user;
     }
+
   }
 
   validateCallBackEstimateIdNotTaken(e) {
@@ -83,18 +84,26 @@ export class NewestimateComponent implements OnInit {
   }
 
   onFormSubmit() {
-    this.newEstimate.estimatorName = this.user;
-    if (this.newEstimate.id === null) {
-      this.estimateService.createEstimate(this.newEstimate);
-      this.toastService.success('Estimate created');
-      this.estimateForm.instance.resetValues();
-      this.saved.emit(true);
-    }
-    else {
+    // UPDATE
+    if (this.newEstimate.id) {
       this.estimateService.editEstimate(this.newEstimate, this.newEstimate.id);
       this.toastService.success('Estimate updated');
       this.estimateForm.instance.resetValues();
       this.saved.emit(true);
     }
+    // INSERT
+    else {
+      this.estimateService.createEstimate(this.newEstimate);
+      this.toastService.success('Estimate created');
+      this.estimateForm.instance.resetValues();
+      this.saved.emit(true);
+    }
+  }
+
+
+  onCancel(){
+    this.estimateForm.instance.resetValues();
+    this.canceled.emit(true);
+ 
   }
 }

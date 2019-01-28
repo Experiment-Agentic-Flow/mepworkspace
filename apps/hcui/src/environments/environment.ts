@@ -2,14 +2,8 @@
 // `ng build ---prod` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
-
-
 export const environment = {
-
-
-
   production: false,
-
 
   /*********************begin tpaas vars***********************/
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
@@ -34,6 +28,10 @@ export const environment = {
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
   //takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
   ticksheetURI: 'deprecated',
+  // estimateURI: 'http://localhost:49791/estimates',
+  // takeoffURI: 'http://localhost:49792/takeoffs',
+  //dev
+  //takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
