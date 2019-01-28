@@ -1,12 +1,12 @@
 
-import { Material } from '@hcworkspace/persist';
+import { Material, InstallType } from '@hcworkspace/persist';
 import { Joint } from '@hcworkspace/persist';
 import { RestSystemService } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ConfigureMaterialView } from '@hcworkspace/persist'
 import { confirm } from 'devextreme/ui/dialog';
-
+import { MaterialViewModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-system-update',
@@ -15,8 +15,7 @@ import { confirm } from 'devextreme/ui/dialog';
 })
 export class SystemUpdateComponent implements OnInit {
 
-  @Input() material: Material[];
-  @Input() joint: Joint[];
+  @Input() materialInstallList: MaterialViewModel[];
   @Input() isUpdate: boolean;
   @Input() configuredMaterial: ConfigureMaterialView;
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
@@ -60,18 +59,19 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   addMaterial() {
-    this.configuredMaterial.materialJointList.push({ materialId: 0, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null, used: false });
+    this.configuredMaterial.materialJointList.push({ materialId: null, jointId: null, id: '', materialName: null, base64ImageMaterial: null, jointName: null, used: false });
   }
 
-  onMaterialSelected(material: Material, i) {
-    this.configuredMaterial.materialJointList[i].materialId = material.materialId;
+  onMaterialSelected(material: MaterialViewModel, i) {
+    this.configuredMaterial.materialJointList[i].materialId = material.materialID;
     this.configuredMaterial.materialJointList[i].materialName = material.materialName;
-    this.configuredMaterial.materialJointList[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
+    //devnote..will come from BD endpoint once provided
+    //this.configuredMaterial.materialJointList[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
   }
 
-  onJointSelected(joint: Joint, i) {
-    this.configuredMaterial.materialJointList[i].jointId = joint.jointId;
-    this.configuredMaterial.materialJointList[i].jointName = joint.jointName;
+  onJointSelected(joint: InstallType, i) {
+    this.configuredMaterial.materialJointList[i].jointId = joint.installTypeID;
+    this.configuredMaterial.materialJointList[i].jointName = joint.installType;
   }
 
   onColorChange(color: string) {

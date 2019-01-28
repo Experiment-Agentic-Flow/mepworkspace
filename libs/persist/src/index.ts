@@ -37,6 +37,7 @@ export * from './lib/material/models/materialjoint.model';
 export * from './lib/material/models/system.model';
 export * from './lib/material/models/configureitem.model';
 
+export * from './lib/material/models/materialinstall.model';
 export * from './lib/ticksheet/services/ticksheet.service';
 export * from './lib/ticksheet/models/flatConfigMaterial.model';
 export * from './lib/takeoff/interfaces/canvasObjects';

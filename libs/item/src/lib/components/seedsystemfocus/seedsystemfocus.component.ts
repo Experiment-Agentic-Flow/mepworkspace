@@ -1,6 +1,6 @@
 
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { Material, Joint, ConfigureItemView, RestSystemService, ConfigureMaterialView, MaterialJointView } from '@hcworkspace/persist';
+import { Material, Joint, ConfigureItemView, RestSystemService, ConfigureMaterialView, MaterialJointView, MaterialViewModel, InstallType } from '@hcworkspace/persist';
 
 import { SystemCategory } from '../../models/systemcategory.model';
 @Component({
@@ -11,10 +11,11 @@ import { SystemCategory } from '../../models/systemcategory.model';
 export class SeedsystemfocusComponent implements OnInit {
   @Input() material: Material[];
   @Input() joint: Joint[];
+  @Input() materialInstall: MaterialViewModel[];
   @Input() selectedConfigureMaterial: ConfigureMaterialView;
   @Input() selectedConfigureItem: ConfigureItemView;
   @Input() onBeforeSavingSystemFocused: (systemName: string, id: string) => boolean;
-  @Output() saveSystemMaterial: EventEmitter<SystemCategory> = new EventEmitter();
+  @Output() saveConfigureMaterial: EventEmitter<SystemCategory> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<string> = new EventEmitter();
   @Output() addMaterial: EventEmitter<MaterialJointView[]> = new EventEmitter();
   @Output() addFitting: EventEmitter<ConfigureItemView> = new EventEmitter();
@@ -26,6 +27,7 @@ export class SeedsystemfocusComponent implements OnInit {
   }
 
   ngOnInit() {
+   
   }
 
   onFormSubmitFocused(e) {
@@ -35,22 +37,22 @@ export class SeedsystemfocusComponent implements OnInit {
     const sysCat: SystemCategory = { configurematerialview: null, configureitemview: null };
     sysCat.configurematerialview = this.selectedConfigureMaterial;
     sysCat.configureitemview = configureItem;
-    this.saveSystemMaterial.emit(sysCat);
+    this.saveConfigureMaterial.emit(sysCat);
   }
 
   addMaterialClick() {
     this.addMaterial.emit(this.selectedConfigureMaterial.materialJointList);
   }
 
-  onMaterialSelected(material: Material, i) {
-    this.selectedConfigureMaterial.materialJointList[i].materialId = material.materialId;
-    this.selectedConfigureMaterial.materialJointList[i].materialName = material.materialName;
-    this.selectedConfigureMaterial.materialJointList[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
+  onMaterialSelected(material: MaterialViewModel, index) {
+    this.selectedConfigureMaterial.materialJointList[index].materialId = material.materialID;
+    this.selectedConfigureMaterial.materialJointList[index].materialName = material.materialName;
+    this.selectedConfigureMaterial.materialJointList[index].base64ImageMaterial = null;//don't have images with BD data yet..this.restSystemService.Materials[material.materialId].base64ImageMaterial;
   }
 
-  onJointSelected(joint: Joint, i) {
-    this.selectedConfigureMaterial.materialJointList[i].jointId = joint.jointId;
-    this.selectedConfigureMaterial.materialJointList[i].jointName = joint.jointName;
+  onJointSelected(joint: InstallType, index) {
+    this.selectedConfigureMaterial.materialJointList[index].jointId = joint.installTypeID;
+    this.selectedConfigureMaterial.materialJointList[index].jointName = joint.installType;
   }
 
   onRemoveMaterialJointSelected(index) {
