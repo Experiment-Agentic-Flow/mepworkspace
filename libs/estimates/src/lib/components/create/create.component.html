@@ -29,9 +29,9 @@
 
 
 
-<dx-popup [width]="400" [height]="520" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="true"
-  [(visible)]="popupVisible">
+<dx-popup [width]="400" [height]="520" [showTitle]="true" title="Create Estimate" [dragEnabled]="false" [closeOnOutsideClick]="false"
+  [(visible)]="popupVisible" id="popupCreateEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
-    <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)"></mep-newestimate>
+    <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>

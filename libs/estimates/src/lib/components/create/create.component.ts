@@ -24,4 +24,9 @@ export class CreateComponent implements OnInit {
   onEstimateCreated() {
     this.popupVisible = false;
   }
+
+  onEstimateSaveCanceled(){
+    this.popupVisible = false;
+  }
+  
 }
