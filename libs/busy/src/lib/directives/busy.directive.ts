@@ -20,6 +20,7 @@ export class BusyDirective implements OnChanges {
   constructor(elementRef: ElementRef, private renderer: Renderer2) {
     this.background = renderer.createElement('div');
     renderer.setAttribute(this.background, 'data-test', 'mep-busy-background');
+    
     this.setStyle(this.background, {
       position: 'absolute',
       top: '0',
@@ -74,6 +75,10 @@ export class BusyDirective implements OnChanges {
     if (changes['mepBusyPosition']) {
       this.setSpinnerPosition(changes['mepBusyPosition'].currentValue);
     }
+
+    if (changes['mep']) {
+      this.setSpinnerPosition(changes['mepBusyPosition'].currentValue);
+    }
   }
 
   private setSpinnerSize(size: 'small' | 'medium' | 'large') {
@@ -94,6 +99,13 @@ export class BusyDirective implements OnChanges {
     this.renderer.setStyle(this.spinner, 'maxHeight', maxHeight + 'px');
   }
 
+  private setCenterScreen() {
+    this.renderer.setStyle(this.spinner, 'position', 'absolute');
+    this.renderer.setStyle(this.spinner, 'top', '50%');
+    this.renderer.setStyle(this.spinner, 'left', '50%');
+    this.renderer.setStyle(this.spinner, 'transform', 'translate(-50%, -50%)');
+  }
+
   private setSpinnerPosition(position: 'centre' | 'top') {
     let backgroundPositionY: string;
 
@@ -105,7 +117,6 @@ export class BusyDirective implements OnChanges {
         backgroundPositionY = '0';
         break;
     }
-
     this.renderer.setStyle(this.spinner, 'backgroundPositionY', backgroundPositionY);
   }
 
