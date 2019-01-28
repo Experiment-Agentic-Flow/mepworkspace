@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs/internal/Observable';
-import { Joint, ConfigureMaterialView } from '@hcworkspace/persist';
+import { Joint, ConfigureMaterialView, MaterialViewModel, InstallType } from '@hcworkspace/persist';
 import { Material } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
 import { ColorselectorComponent } from './../colorselector/colorselector.component';
@@ -129,10 +129,13 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should select material', () => {
-    const newMaterial : Material = {
-      materialId: 0,
+    const newMaterial : MaterialViewModel = {
+      unitsOriginID: 0,
+       unitsName: '',
+      materialID: 0,
       materialName: 'copper',
-      base64ImageMaterial: ''
+      installTypes: null
+     // base64ImageMaterial: ''
     }
     component.onMaterialSelected(newMaterial, 0);
     fixture.detectChanges();
@@ -140,9 +143,9 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should select joint', () => {
-    const newJoint : Joint = {
-      jointId: 3,
-      jointName: 'glue'
+    const newJoint : InstallType = {
+      installTypeID: 3,
+      installType: 'glue' 
     };
     component.onJointSelected(newJoint, 0);
     fixture.detectChanges();
