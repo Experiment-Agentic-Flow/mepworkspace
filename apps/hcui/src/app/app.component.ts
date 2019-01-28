@@ -1,8 +1,9 @@
 import { Component, Renderer2, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
-import { filter } from 'rxjs/operators';
-import { NavigationEnd, Router } from '@angular/router';
+import { filter, tap, mapTo } from 'rxjs/operators';
+import { NavigationEnd, Router, RouterEvent, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
+import { Observable, merge } from 'rxjs';
 
 @Component({
   selector: 'mep-root',
@@ -13,11 +14,12 @@ export class AppComponent implements OnInit {
   hideMenu = false;
   showVerticalMenu = false;
   menuData= null;
+  showBusy$: Observable<boolean>
 
   constructor(private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>) {
-
+    
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
@@ -26,6 +28,18 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+
+    
+    const start$ = this.router.events.pipe(
+      filter((event: RouterEvent) => event instanceof NavigationStart),
+      mapTo(true));
+
+    const end$ = this.router.events.pipe(
+      filter((event: RouterEvent) => (event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError)),
+      mapTo(false));
+
+    this.showBusy$ = merge(start$, end$);
+      
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));
     });
