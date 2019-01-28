@@ -1,10 +1,11 @@
-<div [attr.id]="'drawing_' + drawing.index" class="row">
-  <div class="col-3 previewImage image-container" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
-      <img data-test="thumbnail" src="{{drawing.thumbnailPath}}" />
+<div [attr.id]="'drawing_' + index" class="row">
+  
+  <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
+      <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" />
   </div>
 
-  <div class="col-3 loadingImage image-container" *ngIf="drawing.isConverting">
-    <img data-test="loading-spinner" src="assets/images/loading-spinner-24.gif" />
+  <div class="col-3 image-container drawing-converting-indicator" *ngIf="drawing.isConverting">
+    <img data-test="drawing-converting-indicator" src="assets/images/loading-spinner-24.gif" />
   </div>
   
   <div class="col drawing-values">
@@ -32,22 +33,22 @@
   </div>
 
   <div class="col-auto icons-tray">
-    <i class="trimble-button-gray trimble-pencil"
+    <i class="trimble-button trimble-pencil"
       data-test="drawing-begin-edit-button"
       *ngIf="!isEditing"
       (click)="beginEdit.emit(drawing)"></i>
 
-    <i class="fas fa-lg fa-check fa-fw trimble-button-green"
+    <i class="fas fa-lg fa-check fa-fw trimble-button"
       data-test="drawing-accept-edit-button"
       *ngIf="isEditing"
       (click)="acceptEdit.emit(drawing)"></i>
 
-    <i class="fas fa-lg fa-times fa-fw trimble-button-red"
+    <i class="fas fa-lg fa-times fa-fw trimble-button"
       data-test="drawing-cancel-edit-button"
       *ngIf="isEditing"
       (click)="cancelEdit.emit(drawing)"></i>
 
-    <i class="fas fa-trash fa-lg fa-fw trimble-button-gray"
+    <i class="fas fa-trash fa-lg fa-fw trimble-button"
       (click)="deleteDrawing.emit(drawing.id)"
       data-test="drawing-delete-button"></i>
   </div>

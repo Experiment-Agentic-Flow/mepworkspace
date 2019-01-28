@@ -11,22 +11,13 @@ import { catchError } from 'rxjs/operators';
 })
 export class TakeoffService {
 
-
   constructor(@Inject(PersistConfigService)public env: PersistConfig, private httpClient: HttpClient) { }
 
-
   getAllTakeoffByDrawingId(drawingId): Observable<any> {
-    // return this.httpClient.get(this.env.takeoffURI + '/audit/' + drawingId).pipe(
     return this.httpClient.get(this.env.takeoffURI + '/takeoff/' + drawingId).pipe(
       catchError(this.handleError('getAllTakeoffByDrawingId', []))
     );
   }
-
-  // filterTakeoffByDrawingId(drawingId, filter): Observable<any> {
-  //   return this.httpClient.post(this.env.takeoffURI +'filter/' + drawingId, filter).pipe(
-  //     catchError(this.handleError('filterTakeoffByDrawingId', []))
-  //   );
-  // }
 
   saveTakeoff(takeoff): Observable<any> {
     // return this.httpClient.put(this.env.takeoffURI + '/audit/', takeoff).pipe(
@@ -34,13 +25,6 @@ export class TakeoffService {
       catchError(this.handleError('saveTakeoff', []))
     );
   }
-
-  //devnote: this endpoint not being used at moment
-  // deleteTakeoffById(drawingId, takeoffId): Observable<any> {
-  //   return this.httpClient.delete(this.env.takeoffURI + drawingId +'/' + takeoffId).pipe(
-  //     catchError(this.handleError('deleteTakeoffById', []))
-  //   );
-  // }
 
   deleteAllTakeoffByIds(drawingId, takeoffIds): Observable<any> {
     // return this.httpClient.delete(this.env.takeoffURI +'/audit/'+ drawingId + '/' + takeoffIds).pipe(

@@ -37,11 +37,7 @@ export * from './lib/material/models/materialjoint.model';
 export * from './lib/material/models/system.model';
 export * from './lib/material/models/configureitem.model';
 
-
-export * from './lib/+state/ticksheet/line-items.facade';
-export * from './lib/+state/ticksheet/line-items.reducer';
-export * from './lib/+state/ticksheet/line-items.selectors';
-export * from './lib/+state/ticksheet/line-items.effects';
+export * from './lib/material/models/materialinstall.model';
 export * from './lib/ticksheet/services/ticksheet.service';
 export * from './lib/ticksheet/models/flatConfigMaterial.model';
 export * from './lib/takeoff/interfaces/canvasObjects';
@@ -67,3 +63,16 @@ export * from './lib/ticksheet/models/customItemModel';
 export * from './lib/ticksheet/models/customitem-model';
 export * from './lib/ticksheet/models/searchView-model';
 
+export * from './lib/license/services/rest-license.service';
+
+export * from './lib/+state/license/customer.actions';
+export * from './lib/+state/license/customer.effects';
+export * from './lib/+state/license/customer.facade';
+export * from './lib/+state/license/customer.reducer';
+export * from './lib/+state/license/customer.selectors';
+
+export * from './lib/+state/license/license.actions';
+export * from './lib/+state/license/license.effects';
+export * from './lib/+state/license/license.facade';
+export * from './lib/+state/license/license.reducer';
+export * from './lib/+state/license/license.selectors';

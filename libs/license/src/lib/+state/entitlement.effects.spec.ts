@@ -13,7 +13,7 @@ import { of } from 'rxjs';
 
 import { EntitlementEffects } from './entitlement.effects';
 import { LoadEntitlement, EntitlementLoaded } from './entitlement.actions';
-import { RestLicenseService } from '../services/rest-license.service';
+import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
 
 describe('EntitlementEffects', () => {
   let actions: Observable<any>;

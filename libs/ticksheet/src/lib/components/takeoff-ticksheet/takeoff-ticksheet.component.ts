@@ -1,4 +1,3 @@
-import { element } from 'protractor';
 import {
   Component,
   OnInit,
@@ -12,7 +11,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, withLatestFrom, flatMap } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { FlatConfigMaterialView, ToolsService, HELP_MESSAGE, COMMAND, EstimatesFacade, ConfigureMaterialFacade, TakeoffPartView, CustomItem, CanvasCommand, FittingDetail, ItemService } from '@hcworkspace/persist';
+import { FlatConfigMaterialView, ToolsService, COMMAND, EstimatesFacade, ConfigureMaterialFacade, TakeoffPartView, CustomItem, CanvasCommand, TicksheetService } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 
 
@@ -69,9 +68,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
     private toolsService: ToolsService,
+    private ticksheetService: TicksheetService,
     private configureFacade: ConfigureMaterialFacade,
     private toastService: ToastService,
-    //private itemService: ItemService,
 
   ) { }
 
@@ -82,11 +81,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.loadConfigureMaterialParts();
     this.onloadConfigureMaterialParts();
     this.onloadPriceAndLabor();
-    //this.getSelectedMaterialPart = this.getSelectedMaterialPart.bind(this);
   }
 
   createCustomItem(itemName: string) {
     this.createItemName = itemName;
+    this.ticksheetService.searchItemProvided(itemName);
     this.searchVisible = true;
   }
 
@@ -222,8 +221,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     if (e.rowType === 'data' && this.activeCommand && this.activeCommand.commandArgs && e.data.id === this.activeCommand.commandArgs.groupId) {
         e.rowElement.style.backgroundColor = '#fffae3';
     }
-}
-
+  }
 
   addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
@@ -246,7 +244,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
       this.saveData();
 
-      if(!this.activeCommand){
+      if (!this.activeCommand) {
         this.activeCommand = command;
         this.tickSheetDataGrid.instance.repaint();
       }
@@ -318,7 +316,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdating(event) {
-    console.log(event);
+    //console.log(event);
     if (event.oldData && event.newData) {
       const newRecord = this.consolidateChanges(event.oldData, event.newData);
       this.updateRecord(newRecord);
@@ -332,16 +330,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     //  record.type = this.getItemTypeById(record.itemId);
     record.itemName = item.itemName;
     this.saveRecord(record);
-    // const item = this.getItemById(record.itemId);
-    // record.type = item.shortDescription.toLowerCase().indexOf("pipe") === -1 ? 'count' : 'length';//this.getItemTypeById(record.itemId);
-    // record.itemName = item.itemName;
-    // this.saveRecord(record);
-    // this.configureMaterialParts$.pipe(takeWhile(() => this.alive)).subscribe(takeoffPartView => {
-    //   const targetRec = takeoffPartView.find(x => x.fittingEntryId === record.itemId);
-    //   record.type = targetRec.shortDescription.toLowerCase().indexOf("pipe") === -1 ? 'count' : 'length';//this.getItemTypeById(record.itemId);
-    //   record.itemName = targetRec.itemName;
-    //   this.saveRecord(record);
-    // });
 
   }
 
@@ -426,7 +414,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialJointId', material.materialJointId);
     //setValueMethod(event.value);//materialjointid
     setValueMethod(material.systemId);//configurematerialid
-    console.log(event);
+    //console.log(event);
 
     this.configureFacade.selectConfigureMaterial(material.systemId, material.materialJointId);
   }
@@ -488,8 +476,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     return { name: name, tag: true };
   }
 
-  onSearch(search) {
-    this.createItemName = search;
+  onSearchItemProvided(searchItemName) {
+   this.createItemName = searchItemName;
   }
 
   searchCancelItem(e) {
@@ -500,6 +488,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   searchCreateNewItem(e) {
     this.searchVisible = false;
     this.createItemName = e;
+   this.ticksheetService.searchItemProvided(this.createItemName);
     this.createItemVisible = true;
   }
 

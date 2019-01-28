@@ -34,6 +34,7 @@
 
     <div class="row align-items-start">
       <div class="col">
+          <dx-resizable id="tickSheetResizable">
         <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true"
           [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)" (onRowPrepared)="onRowPrepared($event)"
           (onRowUpdating)="onRowUpdating($event)" (onRowClick)="rowClicked($event)" (onInitNewRow)="onInitNewRow($event)"
@@ -61,8 +62,10 @@
             editCellTemplate="systemsEditTemplate">
             <dxi-validation-rule type="required"></dxi-validation-rule>
             <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
-              <img [src]="sanitizer.bypassSecurityTrustUrl(sys.data.materialIcon)" class="img-thumbnail">
-            </div>
+              <!-- devnote: dummy image in place until building data provides us the real images in their endpoint-->
+                <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(sys.data.materialIcon)" class="img-thumbnail"> -->
+                <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail">
+              </div>
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
                   <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId"
                     [grouped]="true" displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
@@ -70,9 +73,10 @@
 
                     <!-- edit mode primary field -->
                     <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
-                      <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'" >
+                      <!-- <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'"> -->
+                      <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'">
                       <i class="fas fa-caret-down fa-lg"></i>
-                      <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
+                      <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box><!--dummy textbox is required here for dx requirement-->
                     </div>
                     <!-- group section header -->
                     <div *dxTemplate="let data of 'group'">
@@ -80,7 +84,8 @@
                     </div>
                     <!-- individual list item-->
                     <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
-                      <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail">
+                      <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'"> -->
+                      <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'">
                       <div style="display:inline-block">{{data.materialName}}&nbsp;({{data.jointName}})</div>
                     </div>
                   </dx-select-box>
@@ -90,13 +95,12 @@
             editCellTemplate="fooEditTemplate">
             <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
               <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
-              <label>{{pkp.data.itemName}}</label>
+              <label  title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
             </div>
-
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
               <ng-select #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
                 [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
-                [addTag]="addTag" (search)="onSearch($event)" placeholer="Begin typing item name">
+               [addTag]="addTag" placeholder="Enter Item"  (search)="onSearchItemProvided($event)" title="booya">   <!--title="ekp.data." -->
                 <ng-template ng-tag-tmp let-search="searchTerm">
                   Create new item: {{search}}
                 </ng-template>
@@ -199,6 +203,7 @@
             </div>
           </dxi-column>
         </dx-data-grid>
+      </dx-resizable>
       </div>
     </div>
   </div>
@@ -210,10 +215,10 @@
   </div>
 </dx-popup>
 
-<dx-popup [width]="900" [height]="925" [showTitle]="true" title="Let's see if the item already exists" [dragEnabled]="false"
+<dx-popup [width]="900" [height]="940" [showTitle]="true" title="Let's see if the item already exists" [dragEnabled]="false"
   [(visible)]="searchVisible">
   <div *dxTemplate="let data of 'content'">
-    <mep-search-item [newItemName]="createItemName" (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)" (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
+    <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)" (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
   </div>
 
 </dx-popup>

@@ -4,6 +4,8 @@ import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 
 export enum DrawingsActionTypes {
+  // This action is dispatched by ngrx on boostrap
+  EffectsInit = '@ngrx/effects/init',
   LoadDrawings = '[Drawings] Load Drawings',
   ConvertDrawing = '[Drawings] Convert Drawing',
   ConvertDrawingError = '[Drawings] Convert Drawing Error',
@@ -35,6 +37,11 @@ export enum DrawingsActionTypes {
   UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
   UnitsOfMeasurementLoadError = '[Drawing UoM] UoM Load Error',
   SelectUnitOfMeasurement = '[Drawing UoM] Select UoM'
+}
+
+// This action is dispatched by ngrx on boostrap
+export class EffectsInit implements Action {
+  readonly type = DrawingsActionTypes.EffectsInit;
 }
 
 export class LoadDrawings implements Action {
@@ -159,7 +166,7 @@ export class SelectUnitOfMeasurement implements Action {
 }
 
 export type DrawingsAction =
-    LoadDrawings | DrawingsLoaded | DrawingsLoadError
+  EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing
   | DeleteDrawing | DeleteDrawingSuccess // no DeleteDrawingError as we just reload the list of drawings on error
