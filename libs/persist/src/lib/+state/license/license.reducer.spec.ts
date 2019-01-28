@@ -2,7 +2,7 @@ import { LicenseLoaded, LicenseSingleLoaded } from './license.actions';
 import {
   LicenseState,
   License,
-  initialState,
+  initialStateLicense,
   licenseReducer
 } from './license.reducer';
 
@@ -24,7 +24,7 @@ describe('License Reducer', () => {
     it('should return set the list of known License', () => {
       const licenses = createLicense('PRODUCT-AAA', 'uid', 'email', 'cid', 'sku');
       const action = new LicenseSingleLoaded(licenses);
-      const result: LicenseState = licenseReducer(initialState, action);
+      const result: LicenseState = licenseReducer(initialStateLicense, action);
       const selId: string = result.single.licenseId;
 
       expect(result.loaded).toBe(true);
@@ -36,9 +36,9 @@ describe('License Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = licenseReducer(initialState, action);
+      const result = licenseReducer(initialStateLicense, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toBe(initialStateLicense);
     });
   });
 });

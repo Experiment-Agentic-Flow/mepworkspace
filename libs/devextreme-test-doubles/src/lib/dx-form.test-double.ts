@@ -28,3 +28,8 @@ export class DxiItemTestDoubleComponent {
 export class DxiValidationRuleTestDoubleComponent {
     @Input() validationCallback;
 }
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dx-validator', template: '' })
+export class DxValidatorRuleTestDoubleComponent {
+}

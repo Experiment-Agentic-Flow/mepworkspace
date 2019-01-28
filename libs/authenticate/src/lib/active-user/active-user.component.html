@@ -6,7 +6,7 @@
     <div *dxTemplate="let data = model of 'content'">
       <ul class="fa-ul">
         <li id="user"><i title="User" class="fa-li fa fa-address-book"></i>{{(userName$ | async)}}</li>
-        <li id="customer"><i title="Licensed To" class="fa-li fa fa-id-card"></i>{{(selectedCustomer$ | async)?.name}}</li>
+        <li id="customer"><i title="Licensed To" class="fa-li fa fa-id-card"></i>{{(selectedCustomer$ | async)?.name  }}</li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>

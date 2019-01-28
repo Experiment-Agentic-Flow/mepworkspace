@@ -9,14 +9,12 @@ import {
   ToolsService,
   ConfigureMaterialFacade,
   EstimatesFacade,
-  TicksheetService,
-  tickSheetInitialState as lineItemsInitialState
+  TicksheetService
 } from '@hcworkspace/persist';
-import { of, Observable } from 'rxjs';
+import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
-import { provideMockActions } from '@ngrx/effects/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
 
@@ -62,11 +60,10 @@ class ToolsStub {
 
 class ConfigureMaterialStub {}
 
-fdescribe('TakeoffTicksheetComponent', () => {
+describe('TakeoffTicksheetComponent', () => {
   let component: TakeoffTicksheetComponent;
   let fixture: ComponentFixture<TakeoffTicksheetComponent>;
   let inputEl: HTMLElement;
-  let actions: Observable<any>;
   let estimatesStub: EstimatesFacade;
   let ConfigureStub: ConfigureMaterialFacade;
 
@@ -122,7 +119,6 @@ fdescribe('TakeoffTicksheetComponent', () => {
       declarations: [TakeoffTicksheetComponent, MepNewItemTestDoubleComponent, MepSearchItemTestDoubleComponent, NgSelectTestDoubleComponent],
       providers: [
         DataPersistence,
-        provideMockActions(() => actions),
         { provide: PersistConfigService, useValue: {} },
         { provide: TicksheetService, useClass: TickSheetStub },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
@@ -147,7 +143,7 @@ fdescribe('TakeoffTicksheetComponent', () => {
 
   });
 
-  fit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 

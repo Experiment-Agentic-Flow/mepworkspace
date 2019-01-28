@@ -13,7 +13,8 @@ import { of } from 'rxjs';
 
 import { EntitlementEffects } from './entitlement.effects';
 import { LoadEntitlement, EntitlementLoaded } from './entitlement.actions';
-import { RestLicenseService } from '../services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/persist';
+
 
 describe('EntitlementEffects', () => {
   let actions: Observable<any>;

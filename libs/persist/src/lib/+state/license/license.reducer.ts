@@ -26,27 +26,18 @@ export interface LicenseState {
   error?: any; // last none error (if any)
 }
 
-export const initialState: LicenseState = {
+export const initialStateLicense: LicenseState = {
  //list: [],
   loaded: false,
   single: null
 };
 
 export function licenseReducer(
-  state: LicenseState = initialState,
+  state: LicenseState = initialStateLicense,
   action: LicenseAction
 ): LicenseState {
   switch (action.type) {
-    // case LicenseActionTypes.LicenseLoaded: {
-    //   state = {
-    //     ...state,
-    //     list: action.payload,
-    //     loaded: true
-    //   };
-    //   break;
-    // }
     case LicenseActionTypes.LicenseSelected: {
-      console.log('license selected');
       state = {
         ...state,
        loaded: true,

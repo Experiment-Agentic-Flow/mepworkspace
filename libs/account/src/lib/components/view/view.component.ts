@@ -1,9 +1,8 @@
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CustomerFacade, Customer, User, RestLicenseService } from '@hcworkspace/license';
 import { Store } from '@ngrx/store';
 import { takeWhile } from 'rxjs/operators';
-import { AuthState } from '@hcworkspace/persist';
+import { AuthState, CustomerFacade, Customer, User } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
@@ -20,7 +19,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   isAdminEndUser;
   alive = true;
   constructor(private customerService: CustomerFacade, private store: Store<{auth: AuthState}>,
-    private toastService: ToastService, private restLicenseService: RestLicenseService) {
+    private toastService: ToastService) {
 
     this.combinedUsers = new Array<User>();
     const u: User = { uuid: null, firstName: null, lastName: null, email: null, isAdmin: false };

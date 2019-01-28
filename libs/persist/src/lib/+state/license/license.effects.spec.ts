@@ -1,4 +1,4 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { Observable } from 'rxjs';
@@ -12,9 +12,9 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { LicenseEffects } from './license.effects';
-import { LoadLicense, LicenseLoaded, LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
-import { RestLicenseService } from '../services/rest-license.service';
-import { RestConfigureService } from '@hcworkspace/persist';
+import { LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
+import { RestLicenseService } from '../../license/services/rest-license.service';
+import { RestConfigureService } from '../../config/services/rest-configure.service';
 
 describe('LicenseEffects', () => {
   let actions: Observable<any>;

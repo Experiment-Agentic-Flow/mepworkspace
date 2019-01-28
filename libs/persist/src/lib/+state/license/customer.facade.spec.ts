@@ -1,37 +1,45 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
+import { of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-
 import { NxModule } from '@nrwl/nx';
+import { CustomerEffects } from './customer.effects';
+import { CustomerFacade } from './customer.facade';
 
-import { LineItemsEffects } from './line-items.effects';
-import { LineItemsFacade } from './line-items.facade';
-
-import { lineItemsQuery } from './line-items.selectors';
-import { LoadLineItems, LineItemsLoaded } from './line-items.actions';
+import { CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
 import {
-  LineItemsState,
-  LineItems,
-  tickSheetInitialState as lineItemsInitialState,
-  lineItemsReducer
-} from './line-items.reducer';
+  CustomerState,
+  Customer,
+  initialStateCust,
+  customerReducer
+} from './customer.reducer';
+import { RestLicenseService } from '../../license/services/rest-license.service';
+
 
 interface TestSchema {
-  lineItems: LineItemsState;
+  customer: CustomerState;
 }
 
-describe('LineItemsFacade', () => {
-  let facade: LineItemsFacade;
+describe('CustomerFacade', () => {
+  let facade: CustomerFacade;
   let store: Store<TestSchema>;
-  let createLineItems;
+  let createCustomer;
+
+  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['addUser', 'saveCustomer', 'getCustomers']);
+  mockRestLicenseService.addUser.and.returnValue( of( new UserCustomerCreated() ) );
+  mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected('id')) );
+  mockRestLicenseService.getCustomers.and.returnValue( of( [] ));
+
 
   beforeEach(() => {
-    createLineItems = (id: string, name = ''): LineItems => ({
+    createCustomer = (id: string, name = '', users = [], adminUsers = []): Customer => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`, 
+      users,
+      //adminUsers
     });
   });
 
@@ -39,12 +47,12 @@ describe('LineItemsFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('lineItems', lineItemsReducer, {
-            initialState: lineItemsInitialState
-          }),
-          EffectsModule.forFeature([LineItemsEffects])
+          StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
+          EffectsModule.forFeature([CustomerEffects])
         ],
-        providers: [LineItemsFacade]
+        providers: [CustomerFacade,
+          {provide: RestLicenseService, useValue: mockRestLicenseService},
+        ]
       })
       class CustomFeatureModule {}
 
@@ -60,7 +68,7 @@ describe('LineItemsFacade', () => {
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
-      facade = TestBed.get(LineItemsFacade);
+      facade = TestBed.get(CustomerFacade);
     });
 
     /**
@@ -68,7 +76,7 @@ describe('LineItemsFacade', () => {
      */
     it('loadAll() should return empty list with loaded == true', async done => {
       try {
-        let list = await readFirst(facade.allLineItems$);
+        let list = await readFirst(facade.allCustomer$);
         let isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
@@ -76,7 +84,7 @@ describe('LineItemsFacade', () => {
 
         facade.loadAll();
 
-        list = await readFirst(facade.allLineItems$);
+        list = await readFirst(facade.allCustomer$);
         isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
@@ -89,21 +97,21 @@ describe('LineItemsFacade', () => {
     });
 
     /**
-     * Use `LineItemsLoaded` to manually submit list for state management
+     * Use `CustomerLoaded` to manually submit list for state management
      */
-    it('allLineItems$ should return the loaded list; and loaded flag == true', async done => {
+    it('allCustomer$ should return the loaded list; and loaded flag == true', async done => {
       try {
-        let list = await readFirst(facade.allLineItems$);
+        let list = await readFirst(facade.allCustomer$);
         let isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
         store.dispatch(
-          new LineItemsLoaded([createLineItems('AAA'), createLineItems('BBB')])
+          new CustomerLoaded([createCustomer('AAA'), createCustomer('BBB')])
         );
 
-        list = await readFirst(facade.allLineItems$);
+        list = await readFirst(facade.allCustomer$);
         isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(2);

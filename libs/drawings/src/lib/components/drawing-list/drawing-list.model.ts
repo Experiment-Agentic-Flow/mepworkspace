@@ -2,8 +2,7 @@ import { Drawing } from "../../models/drawing-model";
 
 
 export class DrawingListModel {
-
-  constructor(private drawing: Drawing) { }
+  constructor(public drawing: Drawing) { }
 
     get id(): string {
       return this.drawing.id;
@@ -43,6 +42,4 @@ export class DrawingListModel {
     get disabled() { 
       return this.isConverting;
     }
-
-    private _index: number;
   }

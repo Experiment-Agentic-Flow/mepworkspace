@@ -59,7 +59,7 @@ class MockRestServiceStub {
 }
 
 
-fdescribe('SeedsystemfocusComponent', () => {
+describe('SeedsystemfocusComponent', () => {
   let component: SeedsystemfocusComponent;
   let fixture: ComponentFixture<SeedsystemfocusComponent>;
 
