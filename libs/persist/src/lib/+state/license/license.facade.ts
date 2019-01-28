@@ -6,7 +6,9 @@ import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
 import { LoadLicense, LicenseSelected, LoadSingleLicense } from './license.actions';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLoaded);
   allLicense$ = this.store.select(licenseQuery.getAllLicense);

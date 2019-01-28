@@ -5,7 +5,7 @@ import { NG_VALUE_ACCESSOR, DefaultValueAccessor } from "@angular/forms";
     // tslint:disable-next-line:component-selector
     selector: 'dx-text-box',
     template: '',
-    providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: DefaultValueAccessor }]
+    providers: [{ provide: NG_VALUE_ACCESSOR, useClass: DefaultValueAccessor, multi: true }]
 })
 export class DxTextBoxTestDoubleComponent {
     @Input() visible;

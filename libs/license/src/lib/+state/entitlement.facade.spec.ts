@@ -18,7 +18,8 @@ import {
   initialState,
   entitlementReducer
 } from './entitlement.reducer';
-import { RestLicenseService } from '../services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/persist';
+
 
 interface TestSchema {
   entitlement: EntitlementState;

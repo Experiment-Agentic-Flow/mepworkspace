@@ -7,4 +7,6 @@ export class DxSelectBoxTestDoubleComponent {
     @Input() width;
     @Input() grouped;
     @Input() dataSource;
+    @Input() items;
+    @Input() valueExpr;
 }

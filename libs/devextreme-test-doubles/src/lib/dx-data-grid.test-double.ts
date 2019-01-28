@@ -12,7 +12,8 @@ export class DxDataGridTestDoubleComponent {
     @Input() hoverStateEnabled;
 
     instance = {
-        cellValue: () => {}
+        cellValue: () => {},
+        addRow: () => {},
     }
 }
 

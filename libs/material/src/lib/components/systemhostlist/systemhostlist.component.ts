@@ -33,6 +33,8 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     //only update one at a time, finish updating current before
     //being permissed to edit another
     const alreadyUpdating = this.configuredMaterials.findIndex(w => w.update === true);
+    console.log(this.configuredMaterials);
+
     if (alreadyUpdating === -1) {
       //e.element.style.backgroundColor = "lightyellow";
       this.configuredMaterials.forEach(x => x.update = false);

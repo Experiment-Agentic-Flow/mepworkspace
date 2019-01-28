@@ -55,7 +55,9 @@ describe('MaterialComponent', () => {
       allConfigureItemContext$: of([]),
       editConfigureMaterial() {},
       createConfigureMaterial() {},
-      deleteConfigureMaterial() {}
+      deleteConfigureMaterial() {},
+      loadAllConfigureMaterialByEstimate() {},
+      reloadConfigureMaterialForEstimate() {}
     };
 
     estimateFacadeStub = <any> {

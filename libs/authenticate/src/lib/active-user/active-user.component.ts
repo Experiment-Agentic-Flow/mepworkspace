@@ -1,10 +1,7 @@
-import { takeWhile, filter, switchMapTo, tap, take } from 'rxjs/operators';
-import { CustomerFacade } from '@hcworkspace/license';
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Observable, from } from 'rxjs';
+import { Component } from '@angular/core';
 import { confirm } from 'devextreme/ui/dialog';
-import { Store } from '@ngrx/store';
-import { AuthState, Logout, AuthFacade } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+
 @Component({
   selector: 'mep-active-user',
   templateUrl: './active-user.component.html',
@@ -12,11 +9,13 @@ import { AuthState, Logout, AuthFacade } from '@hcworkspace/persist';
 })
 export class ActiveUserComponent {
   popupVisible: boolean;
-  selectedCustomer$ = this.customerFacade.selectedCustomer$
+  selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
 
-  constructor(private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
+  constructor(private authFacade: AuthFacade,
+    private customerService: CustomerFacade
+    ) {
     this.popupVisible = false;
   }
 
