@@ -61,14 +61,17 @@ describe('TakeoffComponent', () => {
     deleteTakeoff(id: any, ids: any) {},
     saveTakeoff(id: any, model: TakeoffDataModel) {},
     unloadTakeoff() {},
-
+    canvasCommands$: of([]),
+    activeCommand$: of({}),
+    addCanvasCommand(command: any) {},
+    changeScale(scale: any) {}
   }
 
   drawingFacadeStub = <any> {
     loaded$: of([]),
     loadAll() {},
     allDrawingScales$: of([]),
-    selectedDrawing$: of([]),
+    selectedDrawing$: of({}),
     selectedScale$: of({}),
     suggestedScale$: of({}),
     loadAllScales() {},
@@ -214,6 +217,7 @@ describe('TakeoffComponent', () => {
   });
 
   it('should set active command onToolSelected', () => {
+    spyOn(takeoffFacadeStub, 'addCanvasCommand').and.callThrough();
     const mockCommand: CanvasCommand = {
       type: TOOL_TYPE.annotation,
       id: 'mockEventId',
@@ -221,25 +225,28 @@ describe('TakeoffComponent', () => {
       category: TOOL_CATEGORY.annotations
     };
     component.onToolSelected(mockCommand);
-    expect(component.activeCommandId).toBe('mockEventId');
-    expect(component.activeCommand.command).toBe(COMMAND.drawAnnotation);
+
+    expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
+
   });
 
   it('should set active command onContextMenuEvent', () => {
+    spyOn(takeoffFacadeStub, 'addCanvasCommand').and.callThrough();
     component.onContextMenuEvent({
       id: 'mockEventId',
       name: 'mockEvent',
       command: 'mockCommand'
     });
-    expect(component.activeCommand.command).toBe('mockCommand');
+    expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
   });
 
   it('should set active command onSelectedObjectEvent', () => {
+    spyOn(takeoffFacadeStub, 'addCanvasCommand').and.callThrough();
     component.onSelectedObjectEvent({
       id: 'mockEventId',
       command: 'mockCommand'
     });
-    expect(component.activeCommand.command).toBe('mockCommand');
+    expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
   });
 
   it('should react to a data change save event', () => {
@@ -248,9 +255,9 @@ describe('TakeoffComponent', () => {
     component.onDataChanged({ action: 'save',
     data: {
       objects: [
-        { id: 1, name: 'object1' },
-        { id: 2, name: 'object2' },
-        { id: 3, name: 'object3' }
+        { id: 1, name: 'object1', rawShape: '{"im":"json"}' },
+        { id: 2, name: 'object2', rawShape: '{"im":"json"}' },
+        { id: 3, name: 'object3', rawShape: '{"im":"json"}' }
       ]
     } });
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
@@ -286,15 +293,6 @@ describe('TakeoffComponent', () => {
       const event = { name: CANVAS_CALLBACK.closeContextMenuCallBack, data: {} };
       component.onNotifyUser(event);
       expect(component.displayContext).toBeFalsy();
-    });
-
-    it('should set activeCommandId when toolChangedCallBack event is received', () => {
-      const event = {
-        name: CANVAS_CALLBACK.toolChangedCallBack,
-        data: { activeToolId: 'activeToolId' }
-      };
-      component.onNotifyUser(event);
-      expect(component.activeCommandId).toBe('activeToolId');
     });
 
     it('should display selectedObjectBar and set selected object when objectsSelectedCallBack event is received', () => {
@@ -371,8 +369,9 @@ describe('TakeoffComponent', () => {
       );
 
       component.onScaleChangedEvent(newScale);
-      expect(component.activeDrawing.scale).toBe(newScale);
-      expect(component.activeCommand).toBe(mockChangeScaleCommand);
+      expect(toolsService.buildSimpleCommand).toHaveBeenCalled();
+      // expect(component.activeDrawing.scale).toBe(newScale);
+      // expect(component.activeCommand).toBe(mockChangeScaleCommand);
     });
   });
 });
