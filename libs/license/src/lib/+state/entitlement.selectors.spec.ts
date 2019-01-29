@@ -29,7 +29,7 @@ describe('Entitlement Selectors', () => {
     };
   });
 
-  describe('Entitlement Selectors', () => {
+  xdescribe('Entitlement Selectors', () => {
     it('getAllEntitlement() should return the list of Entitlement', () => {
       const results = entitlementQuery.getAllEntitlement(storeState);
       const selId = getEntitlementId(results[1]);

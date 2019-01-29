@@ -19,7 +19,7 @@ import {
   initialStateLicense,
   licenseReducer
 } from './license.reducer';
-import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
+import { RestLicenseService } from '../../license/services/rest-license.service';
 
 interface TestSchema {
   license: LicenseState;
@@ -45,27 +45,7 @@ xdescribe('LicenseFacade', () => {
 
   describe('used in NgModule', () => {
     beforeEach(() => {
-      @NgModule({
-        imports: [
-          StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
-          EffectsModule.forFeature([LicenseEffects])
-        ],
-        providers: [LicenseFacade,
-          {provide: RestLicenseService, useValue: mockRestLicenseService},
-        ]
-      })
-      class CustomFeatureModule {}
-
-      @NgModule({
-        imports: [
-          NxModule.forRoot(),
-          StoreModule.forRoot({}),
-          EffectsModule.forRoot([]),
-          CustomFeatureModule
-        ]
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
+      TestBed.configureTestingModule({ imports: [] });
 
       store = TestBed.get(Store);
       facade = TestBed.get(LicenseFacade);

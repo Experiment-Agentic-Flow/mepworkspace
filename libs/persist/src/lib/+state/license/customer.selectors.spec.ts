@@ -14,7 +14,7 @@ describe('Customer Selectors', () => {
       id: id,
       name: name,
       users: [ ],
-      adminUsers: null
+      //adminUsers: null
     });
     storeState = {
       customer: {

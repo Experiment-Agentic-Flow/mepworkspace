@@ -58,6 +58,9 @@
       ],
       "@hcworkspace/busy": [
         "libs/busy/src/index.ts"
+      ],
+      "@hcworkspace/devextreme-test-doubles": [
+        "libs/devextreme-test-doubles/src/index.ts"
       ]
     }
   },

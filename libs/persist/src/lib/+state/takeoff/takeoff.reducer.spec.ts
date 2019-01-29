@@ -6,7 +6,7 @@ import {
 } from './takeoff.reducer';
 import { CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY } from '../../takeoff/models/canvasCommand';
 
-fdescribe('Takeoff Reducer', () => {
+describe('Takeoff Reducer', () => {
   const getTakeoffId = it => it['id'];
   let createTakeoff;
 

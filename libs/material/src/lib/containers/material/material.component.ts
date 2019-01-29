@@ -81,8 +81,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
       });
   }
 
-
-    //generic reference lookup data
+  //generic reference lookup data
   loadMaterialInstall() {
     this.restSystemService.getMaterialInstall().subscribe(data => {
       this.genericMaterialInstall = data;
