@@ -101,11 +101,12 @@ export class NewestimateComponent implements OnInit {
   }
 
 
-  onCancel(){
-    this.estimateForm.instance.resetValues();
-    //devnote: reference: https://www.devexpress.com/Support/Center/Question/Details/T463756/dxform-how-to-reset-values-but-keep-defaults
-    this.estimateForm.instance.option('formData.estimatorName', this.user);
+  onCancel() {
+    if (!this.estimtateEditValues.id) {
+      this.estimateForm.instance.resetValues();
+      //devnote: reference: https://www.devexpress.com/Support/Center/Question/Details/T463756/dxform-how-to-reset-values-but-keep-defaults
+      this.estimateForm.instance.option('formData.estimatorName', this.user);
+    }
     this.canceled.emit(true);
- 
   }
 }
