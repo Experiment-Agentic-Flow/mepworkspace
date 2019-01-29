@@ -24,6 +24,7 @@ export interface CanvasCommand {
   onEnableTools?: boolean;
   state?: boolean;
   instructions?: string;
+  executeImmediately?: boolean;
 }
 
 export interface CanvasCallback {
