@@ -20,14 +20,26 @@ export class TakeoffService {
   }
 
   saveTakeoff(takeoff): Observable<any> {
-    return this.httpClient.put(this.env.takeoffURI + '/takeoff/', takeoff).pipe(      
+    // return this.httpClient.put(this.env.takeoffURI + '/audit/', takeoff).pipe(
+    return this.httpClient.put(this.env.takeoffURI + '/takeoff/', takeoff).pipe(
       catchError(this.handleError('saveTakeoff', []))
     );
   }
 
   deleteAllTakeoffByIds(drawingId, takeoffIds): Observable<any> {
-    return this.httpClient.delete(this.env.takeoffURI +'/takeoff/'+ drawingId + '/' + takeoffIds).pipe(      
+    // return this.httpClient.delete(this.env.takeoffURI +'/audit/'+ drawingId + '/' + takeoffIds).pipe(
+    return this.httpClient.delete(this.env.takeoffURI +'/takeoff/'+ drawingId + '/' + takeoffIds).pipe(
       catchError(this.handleError('deleteTakeoffById', []))
+    );
+  }
+
+  changeTakeoffScaleByDrawingId(drawingId, scale): Observable<any> {
+    //quick hack to see if I can get this to post
+    //TODO stop treating scale length values as strings, wtf
+    scale.screenLength = parseFloat(scale.screenLength);
+    scale.drawingLength = parseFloat(scale.drawingLength);
+    return this.httpClient.post(this.env.takeoffURI + '/takeoff/scale/' + drawingId, scale).pipe(
+      catchError(this.handleError('getAllTakeoffByDrawingId', []))
     );
   }
 
