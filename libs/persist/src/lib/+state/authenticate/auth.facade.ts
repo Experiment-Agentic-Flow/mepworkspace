@@ -27,18 +27,12 @@ export class AuthFacade {
         return false;
     });
 
-    // selectedCustomer$ = this.store.select(authQuery.getCustomerName);
-
     logout() {
         this.store.select(authQuery.getSessionToken).pipe(
             take(1),
             tap((sessionToken: SessionToken) => this.store.dispatch(new Logout(sessionToken.uuid))),
         ).subscribe();
     }
-
-    // setCustomer(customerName: string) {
-    //     this.store.dispatch(new SetSelectedCustomer(customerName) );
-    // }
 
     constructor(private store: Store<{ auth: AuthState }>) { }
 }

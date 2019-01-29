@@ -9,7 +9,7 @@ describe('Auth Selectors', () => {
   beforeEach(() => {
 
     storeState = {
-      auth: {
+      auth: <any>{
         accessToken: '',
         authenticated: false,
         token: undefined
@@ -32,7 +32,7 @@ describe('Auth Selectors', () => {
       storeState.auth.token = <any>{ uuid: 'id' };
 
       const result = authQuery.getSessionToken(storeState);
-      expect(result).toEqual({ uuid: 'id' });
+      expect(result).toEqual(<any>{ uuid: 'id' });
     })
   });
 

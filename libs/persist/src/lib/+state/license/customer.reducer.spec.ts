@@ -17,14 +17,15 @@ describe('Customer Reducer', () => {
       uuid: uuid,
       firstName: firstname,
       lastName: lastname,
-      email: email
+      email: email,
+      isAdmin: false
     });
 
     createCustomer = (id: string, name: string): Customer => ({
       id: id,
       name: name,
       users: [ ],
-      adminUsers: null
+      //adminUsers: null
     });
   });
 

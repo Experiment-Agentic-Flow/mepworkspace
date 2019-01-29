@@ -25,7 +25,7 @@ export class NewestimateComponent implements OnInit {
   estimateIdIsUnique: false;
   newEstimate: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
+    dueDate: null, systemOfMeasurement: null, isDeleted: false, projectId: null
   };
   minDate = new Date(2017, 1, 1, 8);
   maxDate = new Date(2020, 1, 1, 8);

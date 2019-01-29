@@ -27,7 +27,7 @@ interface TestSchema {
   takeoff: TakeoffState;
 }
 
-fdescribe('TakeoffFacade', () => {
+describe('TakeoffFacade', () => {
 
   let facade: TakeoffFacade;
   let store: Store<TestSchema>;
