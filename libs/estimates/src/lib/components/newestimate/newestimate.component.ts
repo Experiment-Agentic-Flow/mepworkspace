@@ -1,11 +1,12 @@
 import { ToastService } from '@hcworkspace/toast';
 import { EstimatesFacade, AuthState, TextProperties } from '@hcworkspace/persist';
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent, DxTextBoxComponent } from 'devextreme-angular';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
 
 
 @Component({
@@ -13,7 +14,8 @@ import { DxFormComponent, DxTextBoxComponent } from 'devextreme-angular';
   templateUrl: './newestimate.component.html',
   styleUrls: ['./newestimate.component.scss']
 })
-export class NewestimateComponent implements OnInit {
+export class NewestimateComponent implements OnInit, OnDestroy {
+  alive = true;
   @ViewChild(DxFormComponent) estimateForm: DxFormComponent;
   authState: Observable<AuthState>;
   user: string;
@@ -64,22 +66,17 @@ export class NewestimateComponent implements OnInit {
 
   validateCallBackEstimateIdNotTaken(e) {
     e.isValid = true;
-    this.estimates$.subscribe(loaded => {
+    this.estimateService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimateService.allEstimates$))
+      .subscribe(([isLoaded, allEstimates]) => {
+        if (isLoaded) {
 
-      //devnote..when we edit an estimate, we don't care if they're using same estimateid
-      //only newly created estimates can't use an estimateid that is non-unique to the client
-      //editing an estimate infers you can't change the existing estimateid to one already used by the singed in client
-      //but the edited estimate can, of course, continue to use it's own uniquely assinged (upon create time) estimateid
-      if (loaded) {
-
-        const selectedJobIndex = loaded.findIndex(p => p.estimateid === e.value && p.id !== this.newEstimate.id);
-        if ((selectedJobIndex !== -1) && (e.value !== null)) {
-          e.isValid = false;
+          const selectedJobIndex = allEstimates.findIndex(p => p.estimateid === e.value && p.id !== this.newEstimate.id);
+          if ((selectedJobIndex !== -1) && (e.value !== null)) {
+            e.isValid = false;
+          }
+          else e.isValid = true;
         }
-        else e.isValid = true;
-      }
-    });
-
+      });
     return e.isValid
   }
 
@@ -88,14 +85,12 @@ export class NewestimateComponent implements OnInit {
     if (this.newEstimate.id) {
       this.estimateService.editEstimate(this.newEstimate, this.newEstimate.id);
       this.toastService.success('Estimate updated');
-      this.estimateForm.instance.resetValues();
       this.saved.emit(true);
     }
     // INSERT
     else {
       this.estimateService.createEstimate(this.newEstimate);
       this.toastService.success('Estimate created');
-      this.estimateForm.instance.resetValues();
       this.saved.emit(true);
     }
   }
@@ -106,7 +101,23 @@ export class NewestimateComponent implements OnInit {
       this.estimateForm.instance.resetValues();
       //devnote: reference: https://www.devexpress.com/Support/Center/Question/Details/T463756/dxform-how-to-reset-values-but-keep-defaults
       this.estimateForm.instance.option('formData.estimatorName', this.user);
+    } else {
+      //reest the values to what they are in persistence, i.e. form values prior to edit
+      this.estimateService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimateService.allEstimates$))
+        .subscribe(([isLoaded, allEstimates]) => {
+          if (isLoaded) {
+            const selectedEstimate = allEstimates.find(p => p.id === this.estimtateEditValues.id);
+            if (selectedEstimate !== null) {
+              this.newEstimate = selectedEstimate;
+            }
+          }
+        });
     }
     this.canceled.emit(true);
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
 }
