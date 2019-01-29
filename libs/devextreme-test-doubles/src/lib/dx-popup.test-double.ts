@@ -9,4 +9,12 @@ export class DxPopupTestDoubleComponent {
     @Input() visible;
     @Input() dragEnabled;
     @Input() closeOnOutsideClick;
+    @Input() resizeEnabled;
+    @Input() shading;
+    @Input() showCloseButton;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dxo-position', template: '' })
+export class DxoPositionTestDoubleComponent {
 }

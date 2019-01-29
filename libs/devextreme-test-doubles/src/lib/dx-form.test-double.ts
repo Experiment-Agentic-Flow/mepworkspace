@@ -6,6 +6,10 @@ export class DxFormTestDoubleComponent {
     @Input() formData;
     @Input() showColonAfterLabel;
     @Input() showValidationSummary;
+
+    instance = {
+        resetValues: () => {}
+    }
 }
 
 // tslint:disable-next-line:component-selector
@@ -32,4 +36,9 @@ export class DxiValidationRuleTestDoubleComponent {
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-validator', template: '' })
 export class DxValidatorRuleTestDoubleComponent {
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dx-validation-summary', template: '' })
+export class DxValidationSummaryTestDoubleComponent {
 }

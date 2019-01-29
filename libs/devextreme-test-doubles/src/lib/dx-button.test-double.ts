@@ -5,4 +5,5 @@ import { Component, Input } from "@angular/core";
 export class DxButtonTestDoubleComponent {
     @Input() useSubmitBehavior;
     @Input() text;
+    @Input() disabled;
 }

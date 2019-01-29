@@ -9,4 +9,6 @@ export class DxSelectBoxTestDoubleComponent {
     @Input() dataSource;
     @Input() items;
     @Input() valueExpr;
+    @Input() disabled;
+    @Input() searchEnabled;
 }

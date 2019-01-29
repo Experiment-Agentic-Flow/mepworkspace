@@ -1,12 +1,13 @@
-import { LicenseConfigService, CustomerFacade, Customer, User } from '@hcworkspace/license';
+
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxDataGridModule } from 'node_modules/devextreme-angular'
 import { ViewComponent } from './view.component';
 import { Store} from '@ngrx/store';
-import { RestLicenseService } from '@hcworkspace/license';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevExtremeModule } from 'devextreme-angular';
 import { of } from 'rxjs';
+import { CustomerFacade, Customer, User, RestLicenseService } from '@hcworkspace/persist';
+
 describe('ViewComponent', () => {
   let component: ViewComponent;
   let fixture: ComponentFixture<ViewComponent>;
@@ -41,7 +42,6 @@ describe('ViewComponent', () => {
       declarations: [ViewComponent],
       providers: [
       { provide: Store, useFactory: () => storeStub },
-      { provide: LicenseConfigService, useValue: { } },
       { provide: CustomerFacade, useFactory: () => customerFacadeStub },
       RestLicenseService]
     }).compileComponents();
