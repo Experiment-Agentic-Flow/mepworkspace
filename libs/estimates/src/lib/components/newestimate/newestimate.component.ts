@@ -1,11 +1,11 @@
 import { ToastService } from '@hcworkspace/toast';
-import { EstimatesFacade, AuthState } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, TextProperties } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs/internal/Observable';
-import { DxFormComponent } from 'devextreme-angular';
+import { DxFormComponent, DxTextBoxComponent } from 'devextreme-angular';
 
 
 @Component({
@@ -103,6 +103,8 @@ export class NewestimateComponent implements OnInit {
 
   onCancel(){
     this.estimateForm.instance.resetValues();
+    //devnote: reference: https://www.devexpress.com/Support/Center/Question/Details/T463756/dxform-how-to-reset-values-but-keep-defaults
+    this.estimateForm.instance.option('formData.estimatorName', this.user);
     this.canceled.emit(true);
  
   }
