@@ -14,7 +14,7 @@ import { hot } from '@nrwl/nx/testing';
 
 import { CustomerEffects } from './customer.effects';
 import { LoadCustomer, CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
-import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
+import { RestLicenseService } from '../../license/services/rest-license.service';
 
 describe('CustomerEffects', () => {
   let actions: Observable<any>;

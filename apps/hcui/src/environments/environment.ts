@@ -4,7 +4,8 @@
 
 export const environment = {
   production: false,
-
+  isUnitTestEnvironment: false,
+  
   /*********************begin tpaas vars***********************/
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
   //this redirectUrl is the registered tpass honeycomb for local, will need to register

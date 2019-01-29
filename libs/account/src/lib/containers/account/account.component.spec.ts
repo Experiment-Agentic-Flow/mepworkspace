@@ -1,32 +1,29 @@
-import { ViewComponent } from '../../components/view/view.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RestLicenseService } from '@hcworkspace/license';
 import { AccountComponent } from './account.component';
-import { DevExtremeModule } from 'devextreme-angular';
-import { Store, StoreModule } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-//import { AuthState, authreducer } from '@hcworkspace/authenticate';
-import { AuthState  } from '@hcworkspace/authenticate';
-import { LicenseConfigService } from '@hcworkspace/license';
 import { of } from 'rxjs';
+import { Component } from '@angular/core';
+
+@Component({ selector: 'mep-view', template: '' })
+class MepViewTestDoubleComponent {
+
+}
+
 describe('AccountComponent', () => {
   let component: AccountComponent;
   let fixture: ComponentFixture<AccountComponent>;
-  let storeStub: Store<{ auth: AuthState }>;
+  let storeStub: Store<{ }>;
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {} };
     TestBed.configureTestingModule({
       imports: [
-     //   StoreModule.forRoot({categories: authreducer}),
-        
-       HttpClientTestingModule, DevExtremeModule],
-      declarations: [AccountComponent, ViewComponent],
-      providers: [ { provide: Store, useFactory: () => storeStub }, RestLicenseService, 
-        { provide: LicenseConfigService,
-          useValue: {}}
-         ]
-      });
-    }));
+        HttpClientTestingModule
+      ],
+      declarations: [AccountComponent, MepViewTestDoubleComponent],
+      providers: [{ provide: Store, useFactory: () => ({ dispatch: () => {} }) }]
+    });
+  }));
   
 
   beforeEach(() => {
