@@ -4,11 +4,11 @@ import { DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent, DxoF
   DxoPagingTestDoubleComponent, DxoColumnTestDoubleComponent, DxoSearchPanelTestDoubleComponent, 
   DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent } from './dx-data-grid.test-double';
 import { DxButtonTestDoubleComponent } from './dx-button.test-double';
-import { DxFormTestDoubleComponent, DxoLabelTestDoubleComponent, DxiItemTestDoubleComponent, DxiValidationRuleTestDoubleComponent, DxValidatorRuleTestDoubleComponent } from './dx-form.test-double';
+import { DxFormTestDoubleComponent, DxoLabelTestDoubleComponent, DxiItemTestDoubleComponent, DxiValidationRuleTestDoubleComponent, DxValidatorRuleTestDoubleComponent, DxValidationSummaryTestDoubleComponent } from './dx-form.test-double';
 import { DxTemplateTestDoubleDirective } from './dx-template.test-double';
 import { DxTextBoxTestDoubleComponent } from './dx-text-box.test-double';
 import { DxSelectBoxTestDoubleComponent } from './dx-select-box.test-double';
-import { DxPopupTestDoubleComponent } from './dx-popup.test-double';
+import { DxPopupTestDoubleComponent, DxoPositionTestDoubleComponent } from './dx-popup.test-double';
 import { DxResizableTestDoubleComponent } from './dx-resizable.test-double';
 
 const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent,
@@ -18,7 +18,7 @@ const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleCompon
   DxoSearchPanelTestDoubleComponent, DxTextBoxTestDoubleComponent,
   DxSelectBoxTestDoubleComponent, DxValidatorRuleTestDoubleComponent,
   DxPopupTestDoubleComponent, DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent,
-  DxResizableTestDoubleComponent
+  DxResizableTestDoubleComponent, DxoPositionTestDoubleComponent, DxValidationSummaryTestDoubleComponent
 ];
 
 
