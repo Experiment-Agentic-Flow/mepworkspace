@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MaterialinstallComponent } from './materialinstall.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('MaterialinstallComponent', () => {
   let component: MaterialinstallComponent;
@@ -8,6 +9,7 @@ describe('MaterialinstallComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule],
       declarations: [ MaterialinstallComponent ]
     })
     .compileComponents();
