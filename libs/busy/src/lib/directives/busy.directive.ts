@@ -99,25 +99,26 @@ export class BusyDirective implements OnChanges {
     this.renderer.setStyle(this.spinner, 'maxHeight', maxHeight + 'px');
   }
 
-  private setCenterScreen() {
-    this.renderer.setStyle(this.spinner, 'position', 'absolute');
-    this.renderer.setStyle(this.spinner, 'top', '50%');
-    this.renderer.setStyle(this.spinner, 'left', '50%');
-    this.renderer.setStyle(this.spinner, 'transform', 'translate(-50%, -50%)');
-  }
-
   private setSpinnerPosition(position: 'centre' | 'top') {
-    let backgroundPositionY: string;
+    let positionY: string;
+    const positionX = '50%'
 
     switch (position) {
       case 'centre':
-        backgroundPositionY = '50%';
+        positionY = '50%';
         break;
       case 'top':
-        backgroundPositionY = '0';
+        positionY = '0';
         break;
     }
-    this.renderer.setStyle(this.spinner, 'backgroundPositionY', backgroundPositionY);
+
+   // position top left corner of the busy element in relation to the parent element
+    this.renderer.setStyle(this.spinner, 'top', positionY);
+    this.renderer.setStyle(this.spinner, 'left', positionX);
+
+    // shift the busy element center to align with center parent
+    this.renderer.setStyle(this.spinner, 'transform', `translate(-${positionX}, -${positionY})`);
+
   }
 
   private setStyle(element: Element, style: { [prop: string]: string }) {
