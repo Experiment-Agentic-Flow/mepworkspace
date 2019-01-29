@@ -2,6 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContextMenuComponent } from './context-menu.component';
 import { FormsModule } from '@angular/forms';
+import { PersistConfigService } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('ContextMenuComponent', () => {
   let component: ContextMenuComponent;
@@ -10,7 +12,8 @@ describe('ContextMenuComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ ContextMenuComponent ],
-      imports:[FormsModule]
+      imports:[FormsModule, HttpClientTestingModule],
+      providers: [ { provide: PersistConfigService, useValue: {}}]
     })
     .compileComponents();
   }));
