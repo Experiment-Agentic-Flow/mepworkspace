@@ -29,9 +29,9 @@ export class DrawingsService {
 
     
     const start = (userId) => { 
-      const conversion = { convertId, fileName, userId };
+      const conversion = { convertId,"fileName": "filename.pdf","userId": "fake-user" };
       console.log(`conv: ${JSON.stringify(conversion)}`);
-      return this.httpClient.post<{ convertId: string, fileName: string, userId: string }>(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId })
+      return this.httpClient.post<{ convertId: string, fileName: string, userId: string }>(`${this.drawingsConfig.drawingsConvertURI}/convert`,conversion)
     };
     
     const query$ = this.httpClient.get<{ completed: boolean, failed: boolean }>(`${this.drawingsConfig.drawingsConvertURI}/convert/query/${convertId}`);
@@ -40,6 +40,7 @@ export class DrawingsService {
     
     return this.auth.userId$.pipe(
       switchMap(start),
+      tap((response) => console.dir(response,`response`)),
       switchMapTo(interval(1000).pipe(concatMap(() => query$), filter((data) => data.completed === true || data.failed === true ))),
       take(1),
       switchMap((data) => data.failed === true ? throwError(new Error('drawing conversion failed')) : of(data)),

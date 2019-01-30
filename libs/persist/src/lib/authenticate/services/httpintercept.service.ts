@@ -27,7 +27,7 @@ export class HttpinterceptService implements HttpInterceptor {
         // only get this value once and unsubscribes after completing getting the one value
         return this.store.select('auth')
             .take(1)
-            // devnote: swicthmap allows us not to return an observable wrapped into a new observable; instead
+            // devnote: switchmap allows us not to return an observable wrapped into a new observable; instead
             // of wrapping the observable into a new returned observable,
             // lets us simply use the return value which already is an observable
 
