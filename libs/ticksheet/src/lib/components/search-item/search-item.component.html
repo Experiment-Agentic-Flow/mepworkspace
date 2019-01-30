@@ -1,11 +1,15 @@
-<dx-form #searchForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top">
+<dx-form #searchForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
+validationGroup="searchItemData"> 
 
   <dxi-item dataField="searchTerm">
     <dxo-label text="Search Trimble for item named"></dxo-label>
   </dxi-item>
+  <!-- <dxi-item dataField="searchTerm" [editorOptions]="{readOnly: true}" [label]="{text: 'Search Trimble for item named'}">
+    <dxi-validation-rule type="required" message="Search item name is required"></dxi-validation-rule>
+  </dxi-item> -->
 </dx-form>
 <div style="text-align: center; padding: 8px">
-  <dx-button text="Search Trimble" (onClick)="onSearch()"></dx-button>
+  <dx-button text="Search Trimble" (onClick)="onSearch()"  validationGroup="searchItemData"></dx-button>
 </div>
 <div style="text-align: center">
   <p>Results</p>
@@ -27,16 +31,19 @@
     <dxi-column dataField="product"></dxi-column>
     <dxi-column dataField="manufacturerName"></dxi-column>
   </dx-data-grid>
+  <div style="text-align: left">
+    <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default"></dx-button>
+  </div>
 </div>
 
 <div style="text-align: center; padding: 8px">
   <p style="padding: 8px; font-weight: bold">I don't see what I need above</p>
-  <dx-button #btnCreateItem text="Create Item" (onClick)="onCreateNewItem()"></dx-button>
+  <dx-button #btnCreateItem text="Create Item {{searchItem.searchTerm}}" (onClick)="onCreateNewItem()"></dx-button>
 </div>
 
 <div style="text-align: center">
   <span style="padding-right: 10px">
-    <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
+    <dx-button #btnComplete text="Cancel" (onClick)="onCancel()"></dx-button>
   </span>
-  <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()"></dx-button>
+   
 </div>

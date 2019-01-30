@@ -1,7 +1,7 @@
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
 
-fdescribe('Takeoff Selectors', () => {
+describe('Takeoff Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getTakeoffId = it => it['id'];
 

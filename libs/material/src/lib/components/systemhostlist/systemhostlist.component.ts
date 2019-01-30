@@ -4,6 +4,7 @@ import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators';
+import { MaterialViewModel } from  '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-systemhostlist',
@@ -14,9 +15,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxListComponent) list: DxListComponent;
 
-  @Input() materialList: Material[];
-  @Input() jointList: Joint[];
-
+  @Input() materialInstallList: MaterialViewModel[];
   @Input() configuredMaterials: ConfigureMaterialView[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemMaterial: EventEmitter<string> = new EventEmitter();
@@ -33,6 +32,8 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     //only update one at a time, finish updating current before
     //being permissed to edit another
     const alreadyUpdating = this.configuredMaterials.findIndex(w => w.update === true);
+    console.log(this.configuredMaterials);
+
     if (alreadyUpdating === -1) {
       //e.element.style.backgroundColor = "lightyellow";
       this.configuredMaterials.forEach(x => x.update = false);
@@ -41,8 +42,6 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
       this.isUpdating.emit(true);
     }
   }
-
- 
 
   onSaveChanges(configured: ConfigureMaterialView, i) {
     this.configuredMaterials[i].update = false;

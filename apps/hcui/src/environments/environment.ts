@@ -4,6 +4,7 @@
 
 export const environment = {
   production: false,
+  isUnitTestEnvironment: false,
 
   /*********************begin tpaas vars***********************/
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
@@ -20,13 +21,18 @@ export const environment = {
   // local
   // authenicationURI: 'http://localhost:5000/authentications',
   // licenseURI: 'http://localhost:5000/licenses',
-  // estimateURI: 'http://localhost:49791/estimates',
+  //estimateURI: 'http://localhost:49791/estimates',
   // takeoffURI: 'http://localhost:49792/takeoffs',
+
   //dev
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
-  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
+  //takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
   ticksheetURI: 'deprecated',
+  // estimateURI: 'http://localhost:49791/estimates',
+  // takeoffURI: 'http://localhost:49792/takeoffs',
+  //dev
+  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',

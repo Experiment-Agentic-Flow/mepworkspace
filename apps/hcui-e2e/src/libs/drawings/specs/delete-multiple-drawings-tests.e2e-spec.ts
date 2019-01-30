@@ -1,7 +1,6 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { deleteAndVerifyMultipleDrawingsOneByOne } from '../utils/delete-drawings.util';
-import { navigateToEstimatesPage } from '../../estimates/utils/navigation-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadMultipleFiles } from '../utils/upload-helper.util';
@@ -29,8 +28,7 @@ describe('Delete multiple drawings tests', () => {
     })
 
     it('ensure that changes are saved in estimate after multiple drawings are deleted one by one', () => {
-        navigateToEstimatesPage();
-        
+        drawingsPage.clickBackToEstimatesButton();      
         estimatesPage.clickOnEstimate(estimateName);
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     })

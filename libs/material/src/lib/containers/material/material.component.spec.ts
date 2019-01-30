@@ -6,12 +6,10 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MaterialComponent } from './material.component';
 import { of } from 'rxjs';
 import { MaterialJointView } from '@hcworkspace/persist';
-import { Router } from '@angular/router';
-import { SystemhostlistComponent } from '../../components/systemhostlist/systemhostlist.component';
-import { SystemhostComponent } from '../../components/systemhost/systemhost.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Component, Input } from '@angular/core';
 
 // IMPORTANT DEV NOTE regarding testing of the ng-select component...
 // This component is NOT jasmine friendly.  To test any mep component with ng-select within it's DOM tree 
@@ -23,8 +21,16 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 // https://github.com/ng-select/ng-select
 //
 
-class RouterStub {
-  navigate(params) { }
+@Component({ selector: 'mep-systemhost', template: '' })
+class MepSystemHostTestDoubelComponent {
+  @Input() onBeforeSavingSystem;
+}
+
+@Component({ selector: 'mep-systemhostlist', template: '' })
+class MepSystemHostListTestDoubelComponent {
+  @Input() onBeforeSavingSystem;
+  @Input() configuredMaterials;
+  @Input() materialInstallList;
 }
 
 describe('MaterialComponent', () => {
@@ -55,7 +61,9 @@ describe('MaterialComponent', () => {
       allConfigureItemContext$: of([]),
       editConfigureMaterial() {},
       createConfigureMaterial() {},
-      deleteConfigureMaterial() {}
+      deleteConfigureMaterial() {},
+      loadAllConfigureMaterialByEstimate() {},
+      reloadConfigureMaterialForEstimate() {}
     };
 
     estimateFacadeStub = <any> {
@@ -93,7 +101,9 @@ describe('MaterialComponent', () => {
     const mockRestService = jasmine.createSpyObj('RestSystemService',
       [
         'getSystemMaterials',
+        'getMaterialInstall',
         'initSystemMaterials',
+        'initConfigureMaterials',
         'getMaterials',
         'initMaterials',
         'getJoints',
@@ -116,6 +126,7 @@ describe('MaterialComponent', () => {
     joints.push(joint);
 
     mockRestService.getSystemMaterials.and.returnValue(of(configureMaterialList));
+    mockRestService.getMaterialInstall.and.returnValue(of());
     mockRestService.getMaterials.and.returnValue(of(materials));
     mockRestService.getJoints.and.returnValue(of(joints))
 
@@ -126,12 +137,11 @@ describe('MaterialComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule,
         RouterTestingModule,
         HttpClientTestingModule,
+        DevextremeTestDoublesModule
       ],
       providers: [
-        { provide: Router, useClass: RouterStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: RestSystemService, useValue: mockRestService },
         { provide: ConfigureMaterialFacade, useFactory: () => configureMaterialFacadeStub },
@@ -139,21 +149,9 @@ describe('MaterialComponent', () => {
       ],
       declarations: [
         MaterialComponent,
-        SystemhostComponent,
-        SystemhostlistComponent
-      ]
-    }).overrideComponent(SystemhostComponent, {
-      set: {
-        selector: 'mep-systemhost',
-        template: `<p>System host component</p>`
-      }
-    })
-      .overrideComponent(SystemhostlistComponent, {
-        set: {
-          selector: 'mep-systemhostlist',
-          template: `<p>System host list component</p>`
-        }
-      })
+        MepSystemHostTestDoubelComponent,
+        MepSystemHostListTestDoubelComponent
+      ]})
       .compileComponents();
   }));
 

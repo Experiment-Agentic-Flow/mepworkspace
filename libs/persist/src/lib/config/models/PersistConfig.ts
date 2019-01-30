@@ -3,7 +3,6 @@ export interface PersistConfig {
     estimateURI: string;
     toolsURI: string;
     takeoffURI: string;
-    ticksheetURI: string;
     tpassUrl: string;
     redirectUrl: string;
     clientIdQ: string;
@@ -12,6 +11,6 @@ export interface PersistConfig {
     logoutUrl: string;
 
     authenicationURI: string;
-    // licenseURI: string;
-
+    licenseURI: string;
+    productSKU: string;
 }

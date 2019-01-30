@@ -11,11 +11,9 @@ import { StoreModule } from '@ngrx/store';
 import { environment } from '../environments/environment';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { FormsModule } from '@angular/forms';
 import { EstimatesModule } from '@hcworkspace/estimates';
 import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
-import { licenseConfig } from './module-configs/licenseConfig';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { MaterialModule } from '@hcworkspace/material';
@@ -27,16 +25,18 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
+import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
+import { RedirectGuard } from './services/redirect.guard';
 
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
   providers: [
-    DrawingsResolverService
+    DrawingsResolverService,
+    EstimatesResolverService,
   ],
   imports: [
-    FormsModule,
     BrowserModule,
     HttpClientModule,
     DevExtremeModule,
@@ -52,7 +52,8 @@ import { DrawingsResolverService } from './services/drawings-resolver.service';
     MaterialModule,
     ItemModule,
     PersistModule.forRoot(persistConfig),
-    LicenseModule.forRoot(licenseConfig),
+    // LicenseModule.forRoot(licenseConfig),
+    LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),

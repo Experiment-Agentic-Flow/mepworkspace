@@ -5,7 +5,8 @@ import { PersistConfigService } from './config/services/persist-config.service';
 
 @NgModule({
   imports: [
-    CommonModule
+    CommonModule,
+
   ]
 })
 export class PersistModule {

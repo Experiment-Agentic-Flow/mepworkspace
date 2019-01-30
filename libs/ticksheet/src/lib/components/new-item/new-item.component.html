@@ -1,17 +1,25 @@
 <form (submit)="onFormSubmit()">
-  <dx-form #newItemForm [formData]="newItem" [showColonAfterLabel]="false" labelLocation="top">
+  <dx-form #newItemForm [formData]="newItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
+    validationGroup="newItemData">
 
-    <dxi-item dataField="name"></dxi-item>
-    <dxi-item dataField="size"></dxi-item>
-    <dxi-item dataField="price"></dxi-item>
-    <dxi-item dataField="labor"></dxi-item>
-    <dxi-item dataField="itemType" editorType="dxCheckBox"  [label]="{text: 'Is Pipe'}"></dxi-item>
+    <dxi-item dataField="name" [label]="{text: 'Name'}">
+      <dxi-validation-rule type="required" message="Item name is required"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item dataField="size" [label]="{text: 'Size'}">
+    </dxi-item>
+    <dxi-item dataField="price" [label]="{text: 'Price'}" [editorOptions]="{  format:'$ #,##0.##;($ #,##0.##)' }">
+      <dxi-validation-rule type="required" message="Price is required"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item dataField="labor" [label]="{text: 'Labor (hrs)'}">
+      <dxi-validation-rule type="required" message="Labor is required"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item dataField="itemType" editorType="dxCheckBox" [label]="{text: 'Is Pipe'}"></dxi-item>
   </dx-form>
 
   <div style="text-align: center; padding: 8px">
     <span style="padding-right: 10px">
-      <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>  
+      <dx-button text="Cancel" (onClick)="onCancel()" id="buttonCancelNewtemSave"></dx-button>
     </span>
-    <dx-button [useSubmitBehavior]="true" text="Submit"></dx-button>
+    <dx-button [useSubmitBehavior]="true" text="Submit" type="default" id="buttonNewItemSave" validationGroup="newItemData"></dx-button>
   </div>
 </form>

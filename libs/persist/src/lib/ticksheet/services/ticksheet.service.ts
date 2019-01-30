@@ -1,5 +1,5 @@
 import { catchError } from 'rxjs/operators';
-import { Observable, of } from 'rxjs';
+import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
@@ -13,8 +13,17 @@ import { SearchViewModel } from '../models/searchView-model';
   providedIn: 'root'
 })
 export class TicksheetService {
-
+  // devnote: need behavior subject so we can intialize it which allows
+  // first time call from app to get that first value
+  private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
+  onItemToSearch = this.itemToSearch.asObservable();
+  
   constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+
+  searchItemProvided(id: string) {
+    console.log("id:" +id);
+    this.itemToSearch.next(id);
+  }
 
   getConfiguredMaterials(estimateId : string) : Observable<FlatConfigMaterialView[]> {
     return this.httpClient.get<FlatConfigMaterialView[]>(this.env.estimateURI + '/configurematerial/listflatconfigurematerial/' + estimateId).pipe(

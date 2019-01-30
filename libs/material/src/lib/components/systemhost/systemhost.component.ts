@@ -1,4 +1,4 @@
-import { ConfigureMaterialView, EnvironmentEnum } from '@hcworkspace/persist';
+import { ConfigureMaterialView, EnvironmentEnum, MaterialViewModel, InstallType } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { RestSystemService } from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
@@ -21,8 +21,7 @@ export class SystemhostComponent implements OnInit {
   configuredMaterialSystem: ConfigureMaterialView;
   systemSelected = false;
 
-  material: Material[];
-  joint: Joint[];
+  materialInstall: MaterialViewModel[];
   context: string = EnvironmentEnum.estimate;
   constructor(private restSystemService: RestSystemService) {
     //devnote: neeeded so devextreme callback method can see the component properties  
@@ -41,16 +40,11 @@ export class SystemhostComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.loadMaterials();
-    this.loadJoints();
+    this.loadMaterialInstall();
   }
 
-  loadMaterials() {
-    this.material = this.restSystemService.Materials;
-  }
-
-  loadJoints() {
-    this.joint = this.restSystemService.Joints;
+  loadMaterialInstall() {
+    this.materialInstall = this.restSystemService.MaterialInstall;
   }
 
   onCancel() {
@@ -66,9 +60,10 @@ export class SystemhostComponent implements OnInit {
     if (target !== undefined) {
       this.configuredMaterialSystem.systemColor = system.color;
       this.configuredMaterialSystem.materialJointList = target.materialJointList;
-      this.configuredMaterialSystem.materialJointList.forEach(x => {
-        x.base64ImageMaterial = this.restSystemService.Materials[x.materialId].base64ImageMaterial;
-      })
+      //devnote: waiting for image to come from scott maness endpoint
+      // this.configuredMaterialSystem.materialJointList.forEach(x => {
+      //   x.base64ImageMaterial = this.restSystemService.Materials[x.materialId].base64ImageMaterial;
+      // });
     }
     else {
       this.configuredMaterialSystem.materialJointList = new Array<MaterialJointView>();
@@ -76,15 +71,15 @@ export class SystemhostComponent implements OnInit {
     this.systemSelected = true;
   }
 
-  onMaterialSelected(material: Material, index) {
-    this.configuredMaterialSystem.materialJointList[index].materialId = material.materialId;
+  onMaterialSelected(material: MaterialViewModel, index) {
+    this.configuredMaterialSystem.materialJointList[index].materialId = material.materialID;
     this.configuredMaterialSystem.materialJointList[index].materialName = material.materialName;
-    this.configuredMaterialSystem.materialJointList[index].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
+   // this.configuredMaterialSystem.materialJointList[index].base64ImageMaterial = null;////don't have images with BD data yet..this.restSystemService.Materials[material.materialId].base64ImageMaterial;
   }
 
-  onJointSelected(joint: Joint, index) {
-    this.configuredMaterialSystem.materialJointList[index].jointId = joint.jointId;
-    this.configuredMaterialSystem.materialJointList[index].jointName = joint.jointName;
+  onJointSelected(joint: InstallType, index) {
+    this.configuredMaterialSystem.materialJointList[index].jointId = joint.installTypeID;
+    this.configuredMaterialSystem.materialJointList[index].jointName = joint.installType;
   }
 
   onColorChange(color: string) {
@@ -92,7 +87,7 @@ export class SystemhostComponent implements OnInit {
   }
 
   addMaterial() {
-    this.configuredMaterialSystem.materialJointList.push({ materialId: 0, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null, used: false });
+    this.configuredMaterialSystem.materialJointList.push({ materialId: null, jointId: null, id: null, materialName: null, base64ImageMaterial: null, jointName: null, used: false });
   }
 
   removeSystemMaterial() {
