@@ -9,10 +9,12 @@ import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { materialRoutes } from '@hcworkspace/material';
+import { picklistRoutes } from '@hcworkspace/picklist';
 import { itemRoutes} from '@hcworkspace/item';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
+import { adminpicklistRoutes } from '@hcworkspace/adminpicklist';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent }; 
 
@@ -27,7 +29,9 @@ const appRoutes: Routes = [
     { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
+    { path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
+    { path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard] },
   ];
 
   @NgModule({

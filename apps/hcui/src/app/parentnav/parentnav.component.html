@@ -12,6 +12,9 @@
       <a [routerLink]="['/item']" routerLinkActive="active" class="btn btn-link" *ngIf=" (showItems$ | async) === true">
         Items
       </a>
+      <a [routerLink]="['/adminpicklist']" routerLinkActive="active" class="btn btn-link" *ngIf=" (showItems$ | async) === true">
+        Admin Picklist
+      </a>
     </div>
     <div class="col-2"></div>
   </div>

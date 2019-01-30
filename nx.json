@@ -49,6 +49,12 @@
     },
     "busy": {
       "tags": []
+    },
+    "adminpicklist": {
+      "tags": []
+    },
+    "picklist": {
+      "tags": []
     }
   }
 }
