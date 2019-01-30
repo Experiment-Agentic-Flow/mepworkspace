@@ -42,13 +42,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   }
 
-  buttonOptionsCreate: any = {
-    text: 'Save',
-    type: 'default',
+  buttonSaveOptions: any = {
+    text: "Save",
+    type: "default",
     useSubmitBehavior: true,
     width: '100%',
-    elementAttr: { id: "btnSave" }
-  };
+    elementAttr: { id: "btnSaveEstimate" }
+}
 
   ngOnInit() {
     this.store.select('auth').subscribe(data => {
