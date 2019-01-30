@@ -21,14 +21,18 @@ export class DrawingsService {
     return this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
       filter(estimateId => estimateId !== undefined),
       take(1),
-      concatMap(selectedEstimateId => this.httpClient.get<{ data: Drawing[] }>(`${this.drawingsConfig.drawingsURI}/drawing/list/${selectedEstimateId}`)),
-      map(response => response.data.filter(drawing => !(Boolean(drawing.deleted))))
-    )
+      concatMap(selectedEstimateId =>
+        this.httpClient.get< Drawing[] >(`${this.drawingsConfig.drawingsURI}/drawing/list/${selectedEstimateId}`)))
   };
 
   convertDrawing(convertId: string, fileName: string, estimateId: string) {
 
-    const start = (userId) => this.httpClient.post(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId });
+    
+    const start = (userId) => { 
+      const conversion = { convertId, fileName, userId };
+      console.log(`conv: ${JSON.stringify(conversion)}`);
+      return this.httpClient.post<{ convertId: string, fileName: string, userId: string }>(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId })
+    };
     
     const query$ = this.httpClient.get<{ completed: boolean, failed: boolean }>(`${this.drawingsConfig.drawingsConvertURI}/convert/query/${convertId}`);
     
