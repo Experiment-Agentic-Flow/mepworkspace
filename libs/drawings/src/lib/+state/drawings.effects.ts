@@ -52,14 +52,14 @@ export class DrawingsEffects {
   @Effect()
   convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
-      return this.drawingService.convertDrawing(action.drawingId, action.filename)
-        .pipe(mergeMap(() => [new LoadDrawings(), new ConvertDrawingSuccess(action.drawingId)]))
+      return this.drawingService.convertDrawing(action.convertId, action.filename, action.estimateId)
+        .pipe(mergeMap(() => [new LoadDrawings(), new ConvertDrawingSuccess(action.convertId)]))
     },
     onError: (action: ConvertDrawing, error) => {
       this.toastService.error('Failed to process drawing' + action.filename);
-      return new ConvertDrawingError(error, action.drawingId);
+      return new ConvertDrawingError(error, action.convertId);
     }
-  );
+  });
 
   @Effect()
   deleteDrawing$ = this.actions$.pipe(

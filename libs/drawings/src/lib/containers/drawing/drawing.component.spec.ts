@@ -41,11 +41,10 @@ describe('DrawingComponent', () => {
   let fixture: ComponentFixture<DrawingComponent>;
   let storeStub: Store<{ auth: AuthState }>;
   let drawingFacadeStub: DrawingsFacade;
-  let configStub: DrawingsConfig;
-
+  
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {} };
-    configStub = <any>{ get drawingsURI() { return 'www.test.com'; }, get drawingsConvertURI() { return 'www.test.com' }};
+    const configStub = <any>{ get drawingsURI() { return 'www.test.com'; }, get drawingsConvertURI() { return 'www.test.com' }};
 
     drawingFacadeStub = <any> {
       get loaded$() { return of(true); },
@@ -114,6 +113,7 @@ describe('DrawingComponent', () => {
 
     it('should bind the upload component httpHeaders property', () => {
 
+      const configStub = TestBed.get(DrawingsConfig);
       spyOn(storeStub, 'select').and.callFake((selector) => {
         if(selector === configStub.getSelectedEstimateId) {
           return of('estimate-id')
@@ -135,6 +135,7 @@ describe('DrawingComponent', () => {
 
     it('should bind the file upload components upload url property with an upload url based on the drawings URI', () => {
 
+      const configStub = TestBed.get(DrawingsConfig);
       spyOnProperty(configStub, 'drawingsConvertURI').and.returnValue('www.convert.com')
 
       const testfixture = TestBed.createComponent(DrawingComponent);
