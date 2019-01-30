@@ -29,13 +29,13 @@ describe('Drawings Reducer', () => {
       const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id'));
       
       expect(result.convertingList).toEqual(jasmine.arrayContaining(<Drawing[]>[
-        { id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: true }
+        { id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true }
       ]));
     });
 
     it('DrawingConvertSuccess - should remove the drawing from the conversion list', ()=> {
       const state = { convertingList: [
-        <Drawing>{ id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: false }
+        <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false }
       ]};
       
       const result = drawingsReducer(<any>state, new ConvertDrawingSuccess('drawing-id'));

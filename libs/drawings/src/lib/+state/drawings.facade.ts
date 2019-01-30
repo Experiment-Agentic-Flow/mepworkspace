@@ -34,7 +34,7 @@ export class DrawingsFacade {
         // drawings for the current estimate are returned from the server.
         // Filtering to the current estimate so we never see drawings for that previously selected estimate.
         // TODO look into better ways to clear state after cascading actions that may affect a different stores state
-        return drawings.filter(d => d.jobId === estimateId);
+        return drawings.filter(drawing => drawing.estimateId === estimateId);
       })
     ))
   );
@@ -43,7 +43,7 @@ export class DrawingsFacade {
     switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
       map(conversions => {
         if(conversions)
-          return conversions.filter(drawing => drawing.jobId === estimateId);
+          return conversions.filter(drawing => drawing.estimateId === estimateId);
          else
           return [];
       })
