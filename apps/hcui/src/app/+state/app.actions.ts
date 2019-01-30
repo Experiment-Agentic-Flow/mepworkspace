@@ -1,7 +1,6 @@
 import { Action } from "@ngrx/store";
 
 export enum AppActionTypes {
-    // This action is dispatched by ngrx on boostrap
     Busy = '[App] Busy'
 }
 export class AppBusy implements Action {
