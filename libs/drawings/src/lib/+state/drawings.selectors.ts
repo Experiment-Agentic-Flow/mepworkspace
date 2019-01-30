@@ -97,10 +97,11 @@ const getSuggestedScale = createSelector(
   (scales, calibratedScale) => {
 
     let closest = null;
+    if(calibratedScale){
     closest = scales.reduce(function(prev, curr) {
       return (curr.drawingUoM.isMetric === calibratedScale.drawingUoM.isMetric && Math.abs(curr.drawingLength - calibratedScale.drawingLength) < Math.abs(prev.drawingLength - calibratedScale.drawingLength) ? curr : prev);
     });
-
+    }
     return closest;
   }
 );

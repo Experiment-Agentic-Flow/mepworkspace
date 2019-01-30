@@ -1,15 +1,15 @@
-export interface LicenseConfig {
-    /*********************begin tpaas vars***********************/
-    production: boolean;
-    tpassUrl: string;
-    redirectUrl: string;
-    clientIdQ: string;
-    consumerKey: string;
+// export interface LicenseConfig {
+//     /*********************begin tpaas vars***********************/
+//     production: boolean;
+//     tpassUrl: string;
+//     redirectUrl: string;
+//     clientIdQ: string;
+//     consumerKey: string;
 
-    /*********************end tpaas vars***********************/
+//     /*********************end tpaas vars***********************/
 
-    authenicationURI: string;
-    licenseURI: string;
-    productSKU: string;
+//     authenicationURI: string;
+//     licenseURI: string;
+//     productSKU: string;
 
-}
+//  }

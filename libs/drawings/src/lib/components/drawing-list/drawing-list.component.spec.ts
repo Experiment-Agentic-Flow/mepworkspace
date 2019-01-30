@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingListComponent } from './drawing-list.component';
 import { Input, Component, Directive, Output, EventEmitter } from '@angular/core';
@@ -9,6 +9,7 @@ import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { Drawing } from '../../models/drawing-model';
 
 describe('DrawingListComponent', () => {
 
@@ -184,7 +185,7 @@ describe('DrawingListComponent', () => {
       // Assert
       expect(dxListStub.dataSource).toBeDefined();
       expect(dxListStub.dataSource.loadOptions().sort[0]).toEqual({ getter: "isConverting", desc: false });
-    })
+    });
   });
 
   describe('delete drawing', () => {
@@ -216,18 +217,18 @@ describe('DrawingListComponent', () => {
   });
 
   describe('isEditing', () => {
-    it('should return true if the drawing argument matches the current drawing', () => {
-      const drawing = <any>{ name: 'drawing-1' };
+    it('should return true if the drawing argument has an id that matches the current drawing', () => {
+      const drawing = <any>{ name: 'drawing-1', id: '1' };
       subject.beginEdit(drawing);
 
-      expect(subject.isEditing(drawing)).toBe(true);
+      expect(subject.isEditing(<any>{ name: 'drawing-1', id: '1' })).toBe(true);
     });
 
     it('should return false if the drawing argument does NOT match the current drawing', () => {
-      const drawing = <any>{ name: 'drawing-1' };
+      const drawing = <any>{ name: 'drawing-1', id: '1' };
       subject.beginEdit(drawing);
 
-      expect(subject.isEditing(<any>{ name: 'drawing-2' })).toBe(false);
+      expect(subject.isEditing(<any>{ name: 'drawing-2', id: '2' })).toBe(false);
     });
 
     it('should return false if the current drawing is null', () => {
@@ -290,7 +291,7 @@ describe('DrawingListComponent', () => {
       expect(subject.isEditing(drawing)).toBe(false);
     });
 
-    it('should call editDrawingName on the facade', () => {
+    it('should call editDrawingName on the facade', fakeAsync(() => {
       const facadeStub = TestBed.get(DrawingsFacade)
       const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
       const drawing = <any>{ id: 'drawing-id', name: 'drawing name' };
@@ -298,9 +299,10 @@ describe('DrawingListComponent', () => {
       subject.beginEdit(drawing);
       drawing.name = 'new drawing name';
       subject.acceptEdit(drawing);
+      tick(20);
 
       expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new drawing name', 'drawing name');
-    });
+    }));
 
     it('should NOT call editDrawingName on the facade if there are no changes', () => {
       const facadeStub = TestBed.get(DrawingsFacade)
@@ -355,7 +357,7 @@ describe('DrawingListComponent', () => {
       expect(subject.isEditing(drawing)).toBe(false);
     });
 
-    it('hitting enter when in edit mode should call editDrawingName on the facade', () => {
+    it('hitting enter when in edit mode should call editDrawingName on the facade', fakeAsync(() => {
       const facadeStub = TestBed.get(DrawingsFacade)
       const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
       const drawing = <DrawingListModel>{ id: 'drawing-1', name: 'drawing name' };
@@ -363,8 +365,80 @@ describe('DrawingListComponent', () => {
       subject.beginEdit(drawing);
       drawing.name = 'new name';
       subject.handleKeyup('Enter');
+      tick(20);
 
       expect(editDrawingSpy).toHaveBeenCalledWith('drawing-1', 'new name', 'drawing name')
+    }));
+  });
+
+  describe('handleMouseup', () => {
+    describe('no changes', () => {
+      it('clicking on an item without a data-save attr should cancel the edit and not save changes', () => {
+        const drawing = <DrawingListModel>{ name: 'name' };
+        const facadeStub = TestBed.get(DrawingsFacade)
+        const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+  
+        subject.beginEdit(drawing);
+        subject.handleMouseup(null);
+  
+        expect(editDrawingSpy).not.toHaveBeenCalled();
+        expect(subject.isEditing(drawing)).toBe(false)
+      });
+
+      it('clicking on an item with a data-save attribute set to true should cancel the edit and not save changes', () => {
+        const drawing = <DrawingListModel>{ name: 'name' };
+        const facadeStub = TestBed.get(DrawingsFacade)
+        const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+
+        subject.beginEdit(drawing);
+        subject.handleMouseup(<Attr>{ value: 'true' });
+  
+        expect(editDrawingSpy).not.toHaveBeenCalled();
+        expect(subject.isEditing(drawing)).toBe(false)
+      });
+    });
+
+    describe('with changes', () => {
+      it('clicking on an item without a data-save attr should cancel edit mode and save changes', fakeAsync(() => {
+        const drawing = <DrawingListModel>{ name: 'name', id: 'drawing-id'  };
+        const facadeStub = TestBed.get(DrawingsFacade)
+        const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+  
+        subject.beginEdit(drawing);
+        drawing.name = 'new name';
+        subject.handleMouseup(null);
+        tick(20);
+  
+        expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'name');
+        expect(subject.isEditing(drawing)).toBe(false)
+      }));
+
+      it('clicking on an item with a data-save attribute set to true should cancel edit mode and save changes', fakeAsync(() => {
+        const drawing = <DrawingListModel>{ name: 'name', id: 'drawing-id'  };
+        const facadeStub = TestBed.get(DrawingsFacade)
+        const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+
+        subject.beginEdit(drawing);
+        drawing.name = 'new name';
+        subject.handleMouseup(<Attr>{ value: 'true' });
+        tick(20);
+  
+        expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'name');
+        expect(subject.isEditing(drawing)).toBe(false)
+      }));
+    });
+
+    it('clicking on an item with a data-save attribute set to false should NOT cancel the edit or save changes', () => {
+      const drawing = <DrawingListModel>{};
+      const facadeStub = TestBed.get(DrawingsFacade)
+      const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+
+      subject.beginEdit(drawing);
+      drawing.name = 'new name'
+      subject.handleMouseup(<Attr>{ value: 'false' });
+
+      expect(editDrawingSpy).not.toHaveBeenCalled();
+      expect(subject.isEditing(drawing)).toBe(true)
     });
   });
 });

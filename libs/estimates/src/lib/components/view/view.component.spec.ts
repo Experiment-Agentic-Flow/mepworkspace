@@ -11,6 +11,8 @@ import { of, empty } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
 import { hot } from 'jasmine-marbles';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -48,7 +50,12 @@ describe('ViewComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, StoreModule.forRoot({}), HttpClientModule, RouterTestingModule],
+      imports: [
+        FormsModule,
+        HttpClientTestingModule,
+        RouterTestingModule,
+        DevextremeTestDoublesModule
+      ],
       declarations: [ViewComponent, StartsWithPipe, NewEstimateStubComponent],
       providers: [
         { provide: Store, useFactory: () => storeStub },
@@ -116,17 +123,6 @@ describe('ViewComponent', () => {
     component.onEstimateEdited();
     expect(component.popupVisibleEdit).toEqual(false);
 
-  });
-
-  it('showButtons should equal id when called', () => {
-    component.showButtonsId = null;
-    component.showButtons(1);
-    expect(component.showButtonsId).toEqual(1);
-  });
-
-  it('hideButtons should equal null when called', () => {
-    component.hideButtons();
-    expect(component.showButtonsId).toBeNull();
   });
 
   it('it should select an Estimate when called', () => {

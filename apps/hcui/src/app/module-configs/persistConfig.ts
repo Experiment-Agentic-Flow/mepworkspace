@@ -6,12 +6,14 @@ export const persistConfig: PersistConfig = {
     estimateURI: environment.estimateURI,
     toolsURI: environment.toolsURI,
     takeoffURI: environment.takeoffURI,
-    ticksheetURI: environment.ticksheetURI,
     tpassUrl: environment.tpassUrl,
     redirectUrl: environment.redirectUrl,
     clientIdQ: environment.clientIdQ,
     consumerKey: environment.consumerKey,
     authenicationURI: environment.authenicationURI,
     productId: environment.productId,
-    logoutUrl: environment.logoutUrl
+    logoutUrl: environment.logoutUrl,
+    licenseURI: environment.licenseURI,
+    productSKU: environment.honeycombProductSKU,
+
   }

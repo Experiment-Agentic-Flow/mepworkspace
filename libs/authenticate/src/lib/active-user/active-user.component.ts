@@ -1,39 +1,28 @@
-import { takeWhile } from 'rxjs/operators';
-import { CustomerFacade } from '@hcworkspace/license';
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Component } from '@angular/core';
 import { confirm } from 'devextreme/ui/dialog';
-import { Store } from '@ngrx/store';
-import { AuthState, Logout } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+
 @Component({
   selector: 'mep-active-user',
   templateUrl: './active-user.component.html',
   styleUrls: ['./active-user.component.scss']
 })
-export class ActiveUserComponent implements OnInit, OnDestroy {
+export class ActiveUserComponent {
   popupVisible: boolean;
-  selectedCustomer$ = this.customerFacade.selectedCustomer$
-  // are we auththenicated?
-  authState: Observable<AuthState>;
-  alive = true;
-  constructor(private store: Store<{auth: AuthState}>, private customerFacade: CustomerFacade) {
+  selectedCustomer$ = this.customerService.selectedCustomer$
+  isAuthenticated$ = this.authFacade.isAuthenticated$;
+  userName$ = this.authFacade.userName$;
+
+  constructor(private authFacade: AuthFacade,
+    private customerService: CustomerFacade
+    ) {
     this.popupVisible = false;
   }
 
-  ngOnInit() {
-    this.authState = this.store.select('auth');
-  }
-
   logout() {
-    const result = confirm('Are you sure you want to log out? ', 'Log Out');
-    result.then((dialogResult: any) => {
-
-      if (dialogResult) {
-        this.authState.pipe( 
-          takeWhile( () => this.alive)          ,
-        ).subscribe( user => {
-          this.store.dispatch(new Logout( user.token.uuid ));
-        })
+    confirm('Are you sure you want to log out? ', 'Log Out').then((result) => {
+      if(result) {
+        this.authFacade.logout();
       }
     });
   }
@@ -47,10 +36,5 @@ export class ActiveUserComponent implements OnInit, OnDestroy {
       this.togglePopover();
     })
   }
-
-  ngOnDestroy() {
-    this.alive = false;
-  }
-
 }
 

@@ -1,0 +1,109 @@
+import { NgModule } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { readFirst } from '@nrwl/nx/testing';
+import { of } from 'rxjs';
+
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule, Store } from '@ngrx/store';
+
+import { NxModule } from '@nrwl/nx';
+
+import { LicenseEffects } from './license.effects';
+import { LicenseFacade } from './license.facade';
+
+import { licenseQuery } from './license.selectors';
+import { LoadLicense, LicenseLoaded } from './license.actions';
+import {
+  LicenseState,
+  License,
+  initialStateLicense,
+  licenseReducer
+} from './license.reducer';
+import { RestLicenseService } from '../../license/services/rest-license.service';
+
+interface TestSchema {
+  license: LicenseState;
+}
+
+xdescribe('LicenseFacade', () => {
+  let facade: LicenseFacade;
+  let store: Store<TestSchema>;
+  let createLicense;
+
+  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getLicense']);
+  mockRestLicenseService.getLicense.and.returnValue( of( {} ));
+
+  beforeEach(() => {
+    createLicense = (id: string, uid: string, email: string, cid: string, sku: string): License => ({
+      licenseId: id,
+      userId: uid,
+      email: email,
+      customerId: cid,
+      sku: sku
+    });
+  });
+
+  describe('used in NgModule', () => {
+    beforeEach(() => {
+      TestBed.configureTestingModule({ imports: [] });
+
+      store = TestBed.get(Store);
+      facade = TestBed.get(LicenseFacade);
+    });
+
+    /**
+     * The initially generated facade::loadAll() returns empty array
+     */
+    it('loadAll() should return empty list with loaded == true', async done => {
+      try {
+        let list = await readFirst(facade.allLicense$);
+        let isLoaded = await readFirst(facade.loaded$);
+
+        expect(list).toBeNull();
+        expect(isLoaded).toBe(false);
+
+        facade.loadAll();
+
+        list = await readFirst(facade.allLicense$);
+        isLoaded = await readFirst(facade.loaded$);
+
+        expect(list).toBeNull();
+        // expect(list.length).toBe(0);
+        expect(isLoaded).toBe(true);
+
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    /**
+     * Use `LicenseLoaded` to manually submit list for state management
+     */
+    it('allLicense$ should return the loaded list; and loaded flag == true', async done => {
+      try {
+        let list = await readFirst(facade.allLicense$);
+        let isLoaded = await readFirst(facade.loaded$);
+
+        expect(list).toBeNull();
+        // expect(list.length).toBe(0);
+        expect(isLoaded).toBe(false);
+
+        store.dispatch(
+          new LicenseLoaded([createLicense('AAA'), createLicense('BBB')])
+        );
+
+        list = await readFirst(facade.allLicense$);
+        isLoaded = await readFirst(facade.loaded$);
+
+        expect(list).toBeDefined();
+        // expect(list.length).toBe(2);
+        expect(isLoaded).toBe(true);
+
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+  });
+});

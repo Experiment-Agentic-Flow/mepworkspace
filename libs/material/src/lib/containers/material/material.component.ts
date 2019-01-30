@@ -5,6 +5,7 @@ import { RestSystemService } from '@hcworkspace/persist';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DxButtonComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
+import { MaterialViewModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-material',
@@ -16,8 +17,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
 
-  genericMaterials: Material[];
-  genericJoints: Joint[];
+  genericMaterialInstall: MaterialViewModel[];
   newSystemAddVisible = false;
   private alive = true;
   selectedEstimates$ = this.estimateFacade.selectedEstimates$
@@ -41,9 +41,8 @@ export class MaterialComponent implements OnInit, OnDestroy {
     });
     this.configureMaterialFacade.loadAllConfigureMaterialByEstimate(this.selectedEstimateId, this.context);
     //TODO: all reference data may be loaded from our dedicated reference library
-    this.loadMaterials();
-    //TODO: this needs to be data driven by material selected
-    this.loadJoints();
+    //ref: https://alligator.io/angular/route-resolvers/ to accomplish
+    this.loadMaterialInstall();
     this.loadConfigureMaterialsForTenant();
     this.loadConfiguredMaterialsForEstimate();
     this.decsionNextTakeoffBtn();
@@ -77,27 +76,19 @@ export class MaterialComponent implements OnInit, OnDestroy {
     this.configureMaterialFacade.loadedConfigureMaterialsByContext$.pipe(takeWhile(() => this.alive), withLatestFrom(this.configureMaterialFacade.allConfigureMaterialContext$))
       .subscribe(([loadedContext, allConfigureMaterialContextTenant]) => {
         if (loadedContext) {
-          this.restSystemService.initSystemMaterials(allConfigureMaterialContextTenant);
+          this.restSystemService.initConfigureMaterials(allConfigureMaterialContextTenant);
         }
       });
   }
 
   //generic reference lookup data
-  loadMaterials() {
-    this.restSystemService.getMaterials().subscribe(data => {
-      this.genericMaterials = data;
-      this.restSystemService.initMaterials(data);
+  loadMaterialInstall() {
+    this.restSystemService.getMaterialInstall().subscribe(data => {
+      this.genericMaterialInstall = data;
+      this.restSystemService.initMaterialInstall(data);
+      //this.genericMaterialInstall = this.restSystemService.MaterialInstall;
     });
   }
-
-  //generic reference lookup data
-  loadJoints() {
-    this.restSystemService.getJoints().subscribe(data => {
-      this.genericJoints = data;
-      this.restSystemService.initJoints(data);
-    });
-  }
-
 
   private decsionNextTakeoffBtn() {
     this.configureMaterialFacade.allConfigureMaterialByEstimate$.pipe(takeWhile(() => this.alive))
