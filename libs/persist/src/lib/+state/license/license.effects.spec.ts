@@ -1,7 +1,5 @@
 import { TestBed, async } from '@angular/core/testing';
-import { of } from 'rxjs';
-
-import { Observable } from 'rxjs';
+import { of ,  Observable } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';

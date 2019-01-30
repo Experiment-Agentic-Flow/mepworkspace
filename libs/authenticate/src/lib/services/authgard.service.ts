@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
-import { Store } from '@ngrx/store';
-import 'rxjs/add/operator/map';
+import { Store, select } from '@ngrx/store';
+
 import { AuthState } from '@hcworkspace/persist';
+import { take, map } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'
 })
@@ -16,11 +17,10 @@ export class AuthguardService implements CanActivate {
     // if we're authenticated or not
     // take 1 ensures we only take one request/element from this slice for guard activation
     // else it will run infinitely and might lead to unexpected behaviors
-    return this.store.select(state => state.auth).take(1).map((authState: AuthState) => {
-      if (!authState.authenticated) {
+    return this.store.pipe(select(state => state.auth), take(1), map((authState: AuthState)=> {if (!authState.authenticated) {
         this.router.navigate(['login']);
       }
       return authState.authenticated;
-    });
+    }) );
   }
 }
