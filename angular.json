@@ -141,7 +141,6 @@
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
             "protractorConfig": "apps/hcui-e2e/protractor.conf.js"
-            
           },
           "configurations": {
             "production": {
@@ -150,7 +149,7 @@
               "webdriverUpdate": false
             },
             "e2e-ci": {
-              "protractorConfig": "./protractor.conf.js",  
+              "protractorConfig": "./protractor.conf.js",
               "baseUrl": ""
             }
           }
@@ -641,6 +640,62 @@
             "tsConfig": [
               "libs/busy/tsconfig.lib.json",
               "libs/busy/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
+    },
+    "adminpicklist": {
+      "root": "libs/adminpicklist",
+      "sourceRoot": "libs/adminpicklist/src",
+      "projectType": "library",
+      "prefix": "hcworkspace",
+      "architect": {
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/adminpicklist/src/test.ts",
+            "tsConfig": "libs/adminpicklist/tsconfig.spec.json",
+            "karmaConfig": "libs/adminpicklist/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/adminpicklist/tsconfig.lib.json",
+              "libs/adminpicklist/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
+    },
+    "picklist": {
+      "root": "libs/picklist",
+      "sourceRoot": "libs/picklist/src",
+      "projectType": "library",
+      "prefix": "hcworkspace",
+      "architect": {
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/picklist/src/test.ts",
+            "tsConfig": "libs/picklist/tsconfig.spec.json",
+            "karmaConfig": "libs/picklist/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/picklist/tsconfig.lib.json",
+              "libs/picklist/tsconfig.spec.json"
             ],
             "exclude": [
               "**/node_modules/**"

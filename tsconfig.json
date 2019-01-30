@@ -58,6 +58,12 @@
       ],
       "@hcworkspace/busy": [
         "libs/busy/src/index.ts"
+      ],
+      "@hcworkspace/adminpicklist": [
+        "libs/adminpicklist/src/index.ts"
+      ],
+      "@hcworkspace/picklist": [
+        "libs/picklist/src/index.ts"
       ]
     }
   },
