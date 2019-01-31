@@ -2,14 +2,14 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TicksheetComponent } from './ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxPopupModule, DxFormModule, DxButtonModule, DxListModule } from 'devextreme-angular';
+import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxPopupModule, DxFormModule, DxButtonModule, DxListModule, DxResizableModule } from 'devextreme-angular';
 import { DrawingsModule, DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { NewItemComponent } from '../../components/new-item/new-item.component';
 import { SearchItemComponent } from '../../components/search-item/search-item.component';
-import { PersistConfigService, TicksheetService, EstimatesFacade, ToolsService, ConfigureMaterialFacade, lineItemsReducer, tickSheetInitialState as lineItemsInitialState, TakeoffFacade, TakeoffDataModel } from '@hcworkspace/persist';
+import { PersistConfigService, TicksheetService, EstimatesFacade, ToolsService, ConfigureMaterialFacade, TakeoffFacade, TakeoffDataModel } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { of, Observable } from 'rxjs';
 import { StoreModule } from '@ngrx/store';
@@ -99,9 +99,9 @@ describe('TicksheetComponent', () => {
         DxFormModule,
         DxButtonModule,
         DxListModule,
+        DxResizableModule,
         StoreModule.forRoot({}),
-        EffectsModule.forRoot([]),
-        StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState })
+        EffectsModule.forRoot([])
       ],
       declarations: [TicksheetComponent, TakeoffTicksheetComponent, TicksheetTotalsComponent, NewItemComponent, SearchItemComponent],
       providers: [

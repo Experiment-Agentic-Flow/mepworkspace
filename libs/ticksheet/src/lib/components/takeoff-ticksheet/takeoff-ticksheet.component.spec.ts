@@ -9,7 +9,8 @@ import {
   DxPopupModule,
   DxFormModule,
   DxButtonModule,
-  DxListModule
+  DxListModule,
+  DxResizableModule
 } from 'devextreme-angular';
 
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -21,9 +22,7 @@ import {
   ToolsService,
   ConfigureMaterialFacade,
   EstimatesFacade,
-  TicksheetService,
-  lineItemsReducer,
-  tickSheetInitialState as lineItemsInitialState
+  TicksheetService
 } from '@hcworkspace/persist';
 import { of, Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -119,10 +118,10 @@ describe('TakeoffTicksheetComponent', () => {
         FormsModule,
         DxFormModule,
         DxButtonModule,
+        DxResizableModule,
         DxListModule,
         StoreModule.forRoot({}),
-        EffectsModule.forRoot([]),
-        StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState })
+        EffectsModule.forRoot([])
       ],
       declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, NewItemComponent, SearchItemComponent],
       providers: [

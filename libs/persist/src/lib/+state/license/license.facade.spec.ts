@@ -19,7 +19,8 @@ import {
   initialStateLicense,
   licenseReducer
 } from './license.reducer';
-import { RestLicenseService } from '@hcworkspace/persist';
+import { RestLicenseService, PersistConfigService } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 
 interface TestSchema {
@@ -48,11 +49,13 @@ describe('LicenseFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
+          HttpClientTestingModule,
           StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
           EffectsModule.forFeature([LicenseEffects])
         ],
         providers: [LicenseFacade,
           {provide: RestLicenseService, useValue: mockRestLicenseService},
+          {provide: PersistConfigService, useValue: {}},
         ]
       })
       class CustomFeatureModule {}

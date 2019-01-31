@@ -1,11 +1,14 @@
 import { TestBed, inject } from '@angular/core/testing';
 
 import { TicksheetService } from './ticksheet.service';
+import { PersistConfigService } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('TicksheetService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [TicksheetService]
+      imports: [HttpClientTestingModule],
+      providers: [TicksheetService, {provide: PersistConfigService, useValue: {}}]
     });
   });
 

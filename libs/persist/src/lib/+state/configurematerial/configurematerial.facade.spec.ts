@@ -20,6 +20,7 @@ import {
 } from './configurematerial.reducer';
 import { ConfigureMaterialLoadedByEstimate } from './configurematerial.actions';
 import { PersistConfigService } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 interface TestSchema {
   configure: ConfigureMaterialState;
@@ -48,6 +49,7 @@ describe('ConfigureMaterialFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
+          HttpClientTestingModule,
           StoreModule.forFeature('configurematerial', configureReducer, { initialState: configureMaterialInitialState }),
           EffectsModule.forFeature([ConfigureEffects])
         ],
