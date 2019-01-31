@@ -9,7 +9,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 })
 export class PicklistUpdateComponent implements OnInit {
   @Input() system: SystemViewModel;
-  @Output() picklistUpdateVisible: EventEmitter<boolean> = new EventEmitter();
+  @Output() picklistUpdateVisible: EventEmitter<SystemViewModel> = new EventEmitter();
   constructor(public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
@@ -19,7 +19,7 @@ export class PicklistUpdateComponent implements OnInit {
   editSystem(id: string){
     const x = "hello1";
     //todo: have boolean set to true to show the 2nd screen mep-systemedit
-    this.picklistUpdateVisible.emit(true);
+    this.picklistUpdateVisible.emit(this.system);
   }
 
   deleteSystem(id: string){
