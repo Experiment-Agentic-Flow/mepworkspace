@@ -77,7 +77,7 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
   }
 
-  editDrawingOrder(drawingId: string, newOrder: string, oldOrder: string) {
+  editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
     this.store.dispatch(new EditDrawingOrder(drawingId, newOrder, oldOrder));
   }
 

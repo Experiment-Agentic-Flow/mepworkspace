@@ -107,12 +107,12 @@ export class EditDrawingNameError implements Action {
 
 export class EditDrawingOrder implements Action {
   readonly type = DrawingsActionTypes.EditDrawingOrder;
-  constructor(public id: string, public newValue: string, public oldValue: string) {}
+  constructor(public id: string, public newValue: number, public oldValue: number) {}
 }
 
 export class EditDrawingOrderError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingOrderError;
-  constructor(public id: string, public oldValue: string) {}
+  constructor(public id: string, public oldValue: number) {}
 }
 
 
