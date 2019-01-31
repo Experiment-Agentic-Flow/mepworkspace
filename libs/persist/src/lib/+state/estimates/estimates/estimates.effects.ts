@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { map, switchMap, mergeMap, mapTo, tap } from 'rxjs/operators'
+import { map, switchMap, mergeMap, mapTo, tap, merge } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
@@ -38,7 +38,8 @@ export class EstimatesEffects {
       run: (a: LoadEstimates, state: EstimatesState) => {
 
         return this.restestimateService.getEstimates().pipe(
-          map(data => new EstimatesLoaded(data))
+          map(data => new EstimatesLoaded(data)),
+          merge()
         );
       },
       onError: (action: LoadEstimates, error) => {
