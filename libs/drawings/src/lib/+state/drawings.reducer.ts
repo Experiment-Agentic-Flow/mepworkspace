@@ -35,15 +35,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = { ...state, convertingList: [] }
       break;
     }
-    case DrawingsActionTypes.LoadDrawings: {
-      state = {
-        ...state,
-        loaded: false
-      }
-      break;
-    }
     case DrawingsActionTypes.ConvertDrawing: {
-      const updated = [...state.convertingList, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
+      const updated = [...state.convertingList, <Drawing>{ id: action.convertId, name: action.filename, estimateId: action.estimateId, isConverting: true }]
       state = {
         ...state,
         convertingList: updated
@@ -53,14 +46,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.ConvertDrawingSuccess: {
       state = {
         ...state,
-        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId)
       };
       break;
     }
     case DrawingsActionTypes.ConvertDrawingError: {
       state = {
         ...state,
-        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId)
       };
       break;
     }
