@@ -12,7 +12,8 @@ describe('Auth Selectors', () => {
       auth: {
         accessToken: '',
         authenticated: false,
-        token: undefined
+        token: undefined,
+        selectedCustomer: null
       }
     };
   });

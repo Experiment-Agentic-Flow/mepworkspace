@@ -12,7 +12,8 @@ import { hot } from '@nrwl/nx/testing';
 
 import { CustomerEffects } from './customer.effects';
 import { LoadCustomer, CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
-import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/persist';
+
 
 describe('CustomerEffects', () => {
   let actions: Observable<any>;
@@ -28,7 +29,7 @@ describe('CustomerEffects', () => {
       imports: [
         NxModule.forRoot(),
         StoreModule.forRoot({}),
-        EffectsModule.forRoot([])  
+        EffectsModule.forRoot([])
       ],
       providers: [
         CustomerEffects,
@@ -45,7 +46,7 @@ describe('CustomerEffects', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new LoadCustomer() });
       expect(effects.loadCustomer$).toBeObservable(
-        hot('-a-|', { a: new CustomerLoaded([]) })        
+        hot('-a-|', { a: new CustomerLoaded([]) })
       );
     });
   });

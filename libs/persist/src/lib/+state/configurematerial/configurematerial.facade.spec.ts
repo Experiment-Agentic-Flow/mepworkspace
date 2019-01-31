@@ -19,6 +19,7 @@ import {
   configureReducer
 } from './configurematerial.reducer';
 import { ConfigureMaterialLoadedByEstimate } from './configurematerial.actions';
+import { PersistConfigService } from '@hcworkspace/persist';
 
 interface TestSchema {
   configure: ConfigureMaterialState;
@@ -50,7 +51,7 @@ describe('ConfigureMaterialFacade', () => {
           StoreModule.forFeature('configurematerial', configureReducer, { initialState: configureMaterialInitialState }),
           EffectsModule.forFeature([ConfigureEffects])
         ],
-        providers: [ConfigureMaterialFacade]
+        providers: [ConfigureMaterialFacade, { provide: PersistConfigService, useValue: {}}]
       })
       class CustomFeatureModule {}
 
