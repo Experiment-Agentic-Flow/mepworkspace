@@ -96,20 +96,20 @@ describe('DrawingsEffects', () => {
   describe('convertDrawing$', () => {
 
     it('should emit LoadDrawings and ConvertDrawingSuccess actions with the payload of the converted drawing Id ', () => {
-
-      actions$ = hot('-a', { a: new ConvertDrawing('drawing-Id', 'filename', 'estimate-id') });
+      
+      actions$ = hot('-a', { a: new ConvertDrawing('convert-id', 'filename', 'estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('-b|', { b: 'estimate-id' }));
 
       expect(subject.convertDrawing$).toBeObservable(
-        hot('--(ab)', { a: new LoadDrawings(), b: new ConvertDrawingSuccess('drawing-Id') })
+        hot('--(ab)', { a: new LoadDrawings(), b: new ConvertDrawingSuccess('convert-id') })
       );
     });
 
     it('should provide a message to the user when an error occurs', () => {
-
-      actions$ = hot('a', { a: new ConvertDrawing('drawing-id', 'filename.pdf') });
+      
+      actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
@@ -118,20 +118,20 @@ describe('DrawingsEffects', () => {
       const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
 
       expect(subject.convertDrawing$).toBeObservable(
-        hot('a', { a: new ConvertDrawingError('error!', 'drawing-id') })
+        hot('a', { a: new ConvertDrawingError('error!', 'convert-id') })
       );
 
       expect(toastSpy).toHaveBeenCalled();
     });
 
     it('should emit a ConvertDrawingError when an error occurs', () => {
-      actions$ = hot('a', { a: new ConvertDrawing('drawing-id', 'filename.pdf') });
+      actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf','estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.convertDrawing$).toBeObservable(
-        hot('a', { a: new ConvertDrawingError('error!', 'drawing-id') })
+        hot('a', { a: new ConvertDrawingError('error!', 'convert-id') })
       );
     });
   });
