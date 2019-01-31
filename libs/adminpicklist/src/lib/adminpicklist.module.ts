@@ -11,6 +11,8 @@ import { PicklistUpdateComponent } from './components/picklist-update/picklist-u
 import { SystemComponent } from './components/system/system.component';
 import { ShareModule } from '@hcworkspace/share';
 import { PicklistPartComponent } from './components/picklist-part/picklist-part.component';
+import { ManagePicklistComponent } from './components/manage-picklist/manage-picklist.component';
+import { ManagePartsComponent } from './components/manage-parts/manage-parts.component';
 
 export const adminpicklistRoutes: Route[] = [
   { path: '', component: AdminpicklistComponent, canActivate: [AuthguardService] }
@@ -22,7 +24,7 @@ export const adminpicklistRoutes: Route[] = [
     DevExtremeModule,
     NgSelectModule, FormsModule, ShareModule
   ],
-  declarations: [AdminpicklistComponent, PicklistComponent, PicklistUpdateComponent, SystemComponent, PicklistPartComponent]
+  declarations: [AdminpicklistComponent, PicklistComponent, PicklistUpdateComponent, SystemComponent, PicklistPartComponent, ManagePicklistComponent, ManagePartsComponent]
 })
 
 export class AdminpicklistModule {}

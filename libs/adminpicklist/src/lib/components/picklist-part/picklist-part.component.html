@@ -1,14 +1,13 @@
-<!-- <p>
-  picklist-part works!
-</p> -->
-<p>{{system.name}}</p>
+<p>Picklists for {{system.name}}</p>
 <div class="row">
     <div class="row">
-        <div class="col-lg-2">
-             <p>Pick List and add and back button go here</p>
+        <div class="col-lg-4">
+             <!-- <p>Pick Lists for System and add and back button go here</p> -->
+             <mep-manage-picklist [picklists]="system.pickLists" (selectedPicklist)="onSelectedPicklist($event)"></mep-manage-picklist>
         </div>
-        <div class="col-lg-10">
-            <p>Pick list tiles go here</p>
+        <div class="col-lg-6" *ngIf="showManagedParts">
+            <!-- <p>Pick list tiles go here</p> -->
+            <mep-manage-parts [selectedPicklist]="selectedPicklist"></mep-manage-parts>
         </div>
     </div>
 </div>
