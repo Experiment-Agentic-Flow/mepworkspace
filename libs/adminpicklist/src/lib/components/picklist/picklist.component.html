@@ -1,24 +1,35 @@
-<!-- <p>
-  picklist works!
-</p> -->
-
 <div *ngIf="picklistUpdateVisible">
-<dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;"
-  noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">
+  <div class="row">
+    <div class="col"  style="padding:20px;">
+      <div class="container my-5">
+        <div class="card mx-auto">
+          <div class="card-body">
 
-  <div *dxTemplate="let item of 'item'; let i = index">
-    <!-- <mep-picklist-update [configuredMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
-        [onBeforeSavingSystem]="isValid"
-        [materialInstallList]="materialInstallList"
-        (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)">
-      </mep-picklist-update> -->
+            <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
+              <dx-button (onClick)="onCreateSystem()" text="Create New System" type="default" id="btnAddSystem"></dx-button>
+            </div>
+            <dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;"
+              noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">
 
-      <mep-picklist-update [system]=item (picklistUpdateVisible)="onPicklistUpdateVisible($event)">
-      </mep-picklist-update>
+              <div *dxTemplate="let item of 'item'; let i = index">
+                <!-- <mep-picklist-update [configuredMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
+                          [onBeforeSavingSystem]="isValid"
+                          [materialInstallList]="materialInstallList"
+                          (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)">
+                        </mep-picklist-update> -->
+
+                <mep-picklist-update [system]=item (picklistUpdateVisible)="onPicklistUpdateVisible($event)">
+                </mep-picklist-update>
+              </div>
+            </dx-list>
+          </div>
+        </div>
+      </div>
     </div>
-  
-</dx-list>
+  </div>
 </div>
+
+
 <div *ngIf="picklistPartVisible">
   <mep-picklist-part [system]="selectedSytem"></mep-picklist-part>
 </div>

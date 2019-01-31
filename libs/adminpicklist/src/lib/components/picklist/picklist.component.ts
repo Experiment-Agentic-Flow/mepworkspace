@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 import { PickListViewModel, Part, SystemViewModel } from '../../models/picklist.model';
 
+
 @Component({
   selector: 'mep-picklist',
   templateUrl: './picklist.component.html',
@@ -9,6 +10,8 @@ import { PickListViewModel, Part, SystemViewModel } from '../../models/picklist.
 export class PicklistComponent implements OnInit {
   @Input() systems:SystemViewModel[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
+  @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
+  @Output() newSystemPopupVisible: EventEmitter<boolean> = new EventEmitter();
   picklistUpdateVisible: boolean;
   picklistPartVisible: boolean;
   selectedSytem: SystemViewModel;
@@ -49,5 +52,12 @@ export class PicklistComponent implements OnInit {
     this.selectedSytem = e;
     this.picklistUpdateVisible = false;
     this.picklistPartVisible = true;
+    this.picklistPartShown.emit(true);
+  }
+
+  onCreateSystem() {
+    //need to emit this to parent container
+   // this.popupVisible = true;
+   this.newSystemPopupVisible.emit(true);
   }
 }

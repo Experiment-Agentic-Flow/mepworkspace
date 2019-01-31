@@ -1,0 +1,28 @@
+
+
+  <div style="background-color:white; padding:20px;">
+  <div class="row" style="padding:20px;">
+      <div class="col-md-6">
+        <!-- <dx-button #btnGoBack text="< Back" (onClick)=naviagateDrawing() class="btn float-left" id="btnGoBack"></dx-button> -->
+        <dx-button #btnGoBack text="< Back" class="btn float-left" id="btnGoBack"></dx-button>
+      </div>
+      <div class="col-md-6 text-right">
+        <!-- <dx-button #btnBeginTakeoff text="Add Picklist" (onClick)=naviagateTakeoff() type="default" class="btn float-right"
+          id="btnBeginTakeoff"></dx-button> -->
+          <dx-button #btnBeginTakeoff text="Add Picklist" type="default" class="btn float-right"
+          id="btnBeginTakeoff"></dx-button>
+      </div>
+    </div>
+     
+<dx-list [items]="picklists" itemTemplate="item" labelLocation="top" selectionMode="single" noDataText=""
+  [focusStateEnabled]="false" [activeStateEnabled]="false">
+
+  <div *dxTemplate="let item of 'item'; let i = index">
+   <!--devnote: placeholder image unitl BD endpoint provides us images-->
+  <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(item.base64ImageMaterial)" class="img-thumbnail"> -->
+  <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail"> {{item.name}}
+  <span class="fas fa-arrow-alt-circle-right" (click)="selectParts(item)"></span>
+</div>
+
+</dx-list>
+</div>
