@@ -11,21 +11,22 @@ import { NxModule } from '@nrwl/nx';
 import { LicenseEffects } from './license.effects';
 import { LicenseFacade } from './license.facade';
 
-import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseLoaded } from './license.actions';
+
+import { LicenseLoaded } from './license.actions';
 import {
   LicenseState,
   License,
   initialStateLicense,
   licenseReducer
 } from './license.reducer';
-import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/persist';
+
 
 interface TestSchema {
   license: LicenseState;
 }
 
-xdescribe('LicenseFacade', () => {
+describe('LicenseFacade', () => {
   let facade: LicenseFacade;
   let store: Store<TestSchema>;
   let createLicense;

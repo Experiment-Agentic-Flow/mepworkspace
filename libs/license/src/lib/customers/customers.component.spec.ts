@@ -1,11 +1,10 @@
-import { RestLicenseService } from '@hcworkspace/license';
+import { RestLicenseService, CustomerState, customerReducer } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CustomersComponent } from './customers.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { Router } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
-import { customerReducer, CustomerState } from '../+state/customer.reducer';
 
 class RouterStub {
   navigate(params) {  }
@@ -28,7 +27,7 @@ describe('CustomersComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ CustomersComponent ],
-      providers: [ 
+      providers: [
         {provide: Router, useClass: RouterStub },
         {provide: RestLicenseService, useClass: MockLicenseStub}
     ],
