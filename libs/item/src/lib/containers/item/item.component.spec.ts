@@ -3,7 +3,7 @@ import { SeedsystemsComponent  } from '../../components/seedsystems/seedsystems.
 import { FittingDetailComponent } from '../../components/fitting-detail/fitting-detail.component'
 import { ItemsCatalogComponent } from '../../components/items-catalog/items-catalog.component'
 import { NextgenContentBrowserComponent } from '../../components/nextgen-content-browser/nextgen-content-browser.component'
-import { CompletesystemmaterialComponent, ColorselectorComponent } from '@hcworkspace/material'
+import { CompletesystemmaterialComponent, ColorselectorComponent, MaterialinstallComponent } from '@hcworkspace/material'
 import { ItemComponent } from './item.component';
 import { MaterialJointView, ConfigureMaterialView, Material, Joint, RestSystemService } from '@hcworkspace/persist';
 import { of } from 'rxjs';
@@ -14,6 +14,8 @@ import { Store } from 'node_modules/@ngrx/store';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { PicklistCatalogComponent } from '../../components/picklist-catalog/picklist-catalog.component';
 import { MockComponent } from 'ng-mocks';
+import { SeedsystemfocusComponent } from '../../components/seedsystemfocus/seedsystemfocus.component';
+import { FittingComponent } from '../../components/fitting/fitting.component';
 describe('ItemComponent', () => {
   let component: ItemComponent;
   let fixture: ComponentFixture<ItemComponent>;
@@ -33,7 +35,7 @@ describe('ItemComponent', () => {
     }
     mj.push(mji);
 
- 
+
 
     const systems = new Array<ConfigureMaterialView>();
 
@@ -60,7 +62,7 @@ describe('ItemComponent', () => {
         'getJoints',
         'initJoints'
       ]);
-   
+
     const material = new Array<Material>();
     const mat: Material = {
       materialId: 3,
@@ -87,15 +89,18 @@ describe('ItemComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-      declarations: [ 
-        ItemComponent, 
-        SeedsystemsComponent, 
-        FittingDetailComponent, 
+      declarations: [
+        ItemComponent,
+        SeedsystemsComponent,
+        SeedsystemfocusComponent,
+        FittingComponent,
+        FittingDetailComponent,
         NextgenContentBrowserComponent,
-        CompletesystemmaterialComponent, 
-        ColorselectorComponent, 
+        CompletesystemmaterialComponent,
+        ColorselectorComponent,
         MockComponent(ItemsCatalogComponent),
-        MockComponent(PicklistCatalogComponent)
+        MockComponent(PicklistCatalogComponent),
+        MockComponent(MaterialinstallComponent)
       ],
       providers: [  { provide: RestSystemService, useValue: mockRestService },Store, { provide: PersistConfigService, useValue: {}}]
     })
