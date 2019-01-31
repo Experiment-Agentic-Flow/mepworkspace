@@ -28,6 +28,11 @@ export class RestEstimateService {
     // );
   }
 
+  getFirstDrawingForEstimate(estimateId: string) {
+    return this.httpClient.get(`${this.env.drawingsURI}/drawings/drawing/${estimateId}/1`);
+  }
+
+
   createEstimate(estimate: Estimate): Observable<Estimate> {
    return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate',estimate).pipe(
      

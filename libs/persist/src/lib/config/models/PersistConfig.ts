@@ -13,4 +13,5 @@ export interface PersistConfig {
     authenicationURI: string;
     licenseURI: string;
     productSKU: string;
+    drawingsURI: string;
 }

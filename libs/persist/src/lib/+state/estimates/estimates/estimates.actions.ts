@@ -6,6 +6,7 @@ export enum EstimatesActionTypes {
   CreateEstimate = '[Estimates] Create Estimate',
   EstimateCreated = '[Estimates] Estimate Created',
   EstimatesLoaded = '[Estimates] Estimates Loaded',
+  EstimateFirstDrawingLoaded = '[Estimates] Estimate First Drawing Loaded',
   EstimateSelected = '[Estimates] Estimate Selected',
   EstimateDelete = '[Estimates] Estimate Delete',
   EstimateDeleted = '[Estimates] Estimate Deleted',
@@ -30,6 +31,11 @@ export class LoadEstimates implements Action {
 export class EstimatesLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoaded;
   constructor(public payload: Estimate[]) {}
+}
+
+export class EstimateFirstDrawingLoaded implements Action {
+  readonly type = EstimatesActionTypes.EstimateFirstDrawingLoaded;
+  constructor(public drawing: {}) {}  
 }
 
 export class EstimatesLoadError implements Action {
@@ -65,8 +71,6 @@ export class EstimateDelete implements Action {
 export class EstimateDeleted implements Action {
   readonly type = EstimatesActionTypes.EstimateDeleted; 
 }
-
-
 
 export class EstimateSelectedError implements Action {
   readonly type = EstimatesActionTypes.EstimateSelectedError;
@@ -126,6 +130,7 @@ export type EstimatesAction =
   | EstimateDelete
   | EstimateDeleted
   | EstimatesLoaded
+  | EstimateFirstDrawingLoaded
   | EstimatesLoadError
   | EstimateCreateError
   | EstimateSelectedError
@@ -146,6 +151,7 @@ export const fromEstimatesActions = {
   EstimateDelete,
   EstimateDeleted,
   EstimatesLoaded,
+  EstimateFirstDrawingLoaded,
   EstimatesLoadError,
   EstimateCreateError,
   EstimateSelectedError,
