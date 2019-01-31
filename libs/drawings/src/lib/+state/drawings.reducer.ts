@@ -125,14 +125,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.EditDrawingScale: {
       state = {
         ...state,
-        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scale', action.newScale)
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.newScale)
       }
       break;
     }
     case DrawingsActionTypes.EditDrawingScaleError: {
       state = {
         ...state,
-        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scale', action.oldScale)
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.oldScale)
       }
       break;
     }

@@ -23,13 +23,15 @@ export class DrawingListComponent {
 
   @Input()
   set drawings(drawings: Drawing[]) {
+
+    drawings.forEach((x)=> console.dir(x))
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
         data: drawings.map(d => new DrawingListModel(d)),
       }),
       sort: [
         { getter: "isConverting", desc: false },
-        { getter: "name", desc: false }
+        { getter: "pageNumber", desc: false }
       ]
     });
   }
@@ -115,9 +117,19 @@ export class DrawingListComponent {
     return true;
   }
 
-  itemReordered(e: { itemData: DrawingListModel}) {
-    console.log(e.itemData)
-    //this.drawingsFacade.editDrawingOrder(e.itemData.id, e.itemData.type, e.itemData.type);
+  itemReordered(e: { fromIndex: number, toIndex: number, itemData: DrawingListModel}) {
+    console.log(e);
+    let newOrder = 0;
+    if(e.toIndex === 0) {
+      newOrder = 1;
+    }
+    else {
+      const itemAboveOrder = this.drawings[e.toIndex -1].order
+      const itemBelowOrder = this.drawings[e.toIndex + 1].order;
+      newOrder = ((itemBelowOrder - itemAboveOrder) / 2) + itemAboveOrder;
+    }
+
+    this.drawingsFacade.editDrawingOrder(e.itemData.id, newOrder , e.itemData.drawing.order)
   }
 }
 
