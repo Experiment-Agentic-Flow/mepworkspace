@@ -1,19 +1,15 @@
 import { TestBed, inject } from '@angular/core/testing';
 
 import { RestLicenseService } from './rest-license.service';
-import { LicenseConfigService } from '../../../../../license/src/lib/config/services/license-config.service';
+
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { PersistConfigService } from '@hcworkspace/persist';
 
 describe('RestLicenseService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule
-      ],
-      providers: [RestLicenseService,
-      { provide: LicenseConfigService,
-        useValue: {}}
-       ]
+      imports: [HttpClientTestingModule],
+      providers: [RestLicenseService, { provide: PersistConfigService, useValue: { }}]
     });
   });
 

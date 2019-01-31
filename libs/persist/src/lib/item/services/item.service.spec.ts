@@ -1,11 +1,14 @@
 import { TestBed, inject } from '@angular/core/testing';
 
 import { ItemService } from './item.service';
+import { PersistConfigService } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('ItemService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ItemService]
+      imports:[HttpClientTestingModule],
+      providers: [ItemService, {provide: PersistConfigService, useValue: {}}]
     });
   });
 

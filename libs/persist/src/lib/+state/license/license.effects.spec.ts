@@ -12,6 +12,8 @@ import { hot } from '@nrwl/nx/testing';
 import { LicenseEffects } from './license.effects';
 import { LoadLicense, LicenseLoaded, LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
 import { RestLicenseService } from '@hcworkspace/persist';
+import { PersistConfigService } from '../../config/services/persist-config.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('LicenseEffects', () => {
   let actions: Observable<any>;
@@ -26,11 +28,13 @@ describe('LicenseEffects', () => {
       imports: [
         NxModule.forRoot(),
         StoreModule.forRoot({}),
-        EffectsModule.forRoot([])
+        EffectsModule.forRoot([]),
+        HttpClientTestingModule
       ],
       providers: [
         LicenseEffects,
         DataPersistence,
+        {provide: PersistConfigService, useValue: {}},
         {provide: RestLicenseService, useValue: mockRestLicenseService},
         provideMockActions(() => actions)
       ]

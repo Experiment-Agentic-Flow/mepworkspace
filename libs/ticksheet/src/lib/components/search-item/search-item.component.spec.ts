@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SearchItemComponent } from './search-item.component';
-import { DxButtonModule, DxFormModule, DxListModule } from 'devextreme-angular';
+import { DxButtonModule, DxFormModule, DxListModule, DxDataGridModule } from 'devextreme-angular';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
@@ -15,7 +15,8 @@ describe('SearchItemComponent', () => {
         HttpClientTestingModule,
         DxFormModule,
         DxButtonModule,
-        DxListModule
+        DxListModule,
+        DxDataGridModule
       ],
       declarations: [ SearchItemComponent ],
       providers: [
