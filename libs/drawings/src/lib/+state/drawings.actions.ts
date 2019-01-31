@@ -3,18 +3,6 @@ import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 
-export abstract class EditAction<T> implements Action
-{
-  abstract readonly type: string;
-  constructor(public id: string, public newValue: T, public oldValue: T) {}
-}
-
-export abstract class EditActionError<T> implements Action
-{
-  abstract readonly type: string;
-  constructor(public id: string, public oldValue: T) {}
-}
-
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
   EffectsInit = '@ngrx/effects/init',
@@ -116,12 +104,14 @@ export class EditDrawingNameError implements Action {
   constructor(public drawingId: string, public oldName: string) {}
 }
 
-export class EditDrawingOrder extends EditAction<string> {
+export class EditDrawingOrder implements Action {
   readonly type = DrawingsActionTypes.EditDrawingOrder;
+  constructor(public id: string, public newValue: string, public oldValue: string) {}
 }
 
-export class EditDrawingOrderError extends EditActionError<string> {
+export class EditDrawingOrderError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingOrderError;
+  constructor(public id: string, public oldValue: string) {}
 }
 
 
