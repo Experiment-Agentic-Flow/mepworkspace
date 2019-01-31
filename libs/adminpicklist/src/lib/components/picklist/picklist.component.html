@@ -20,6 +20,5 @@
 </dx-list>
 </div>
 <div *ngIf="picklistPartVisible">
-  <!--todo..pass selected system for edit vs list of systems; can emit selected system from mep-picklist-update-->
-  <mep-picklist-part [systems]="systems"></mep-picklist-part>
+  <mep-picklist-part [system]="selectedSytem"></mep-picklist-part>
 </div>

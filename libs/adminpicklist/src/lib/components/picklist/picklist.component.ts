@@ -11,6 +11,7 @@ export class PicklistComponent implements OnInit {
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   picklistUpdateVisible: boolean;
   picklistPartVisible: boolean;
+  selectedSytem: SystemViewModel;
   selected: PickListViewModel;
   constructor() { }
 
@@ -45,6 +46,7 @@ export class PicklistComponent implements OnInit {
   }
 
   onPicklistUpdateVisible(e){
+    this.selectedSytem = e;
     this.picklistUpdateVisible = false;
     this.picklistPartVisible = true;
   }

@@ -7,7 +7,7 @@ import { SystemViewModel } from '../../models/picklist.model';
   styleUrls: ['./picklist-part.component.scss']
 })
 export class PicklistPartComponent implements OnInit {
-  @Input() systems:SystemViewModel[];
+  @Input() system: SystemViewModel;
   constructor() { }
 
   ngOnInit() {
