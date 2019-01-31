@@ -64,6 +64,9 @@
       ],
       "@hcworkspace/picklist": [
         "libs/picklist/src/index.ts"
+      ],
+      "@hcworkspace/share": [
+        "libs/share/src/index.ts"
       ]
     }
   },

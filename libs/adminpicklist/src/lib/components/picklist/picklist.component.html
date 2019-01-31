@@ -1,0 +1,25 @@
+<!-- <p>
+  picklist works!
+</p> -->
+
+<div *ngIf="picklistUpdateVisible">
+<dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;"
+  noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">
+
+  <div *dxTemplate="let item of 'item'; let i = index">
+    <!-- <mep-picklist-update [configuredMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
+        [onBeforeSavingSystem]="isValid"
+        [materialInstallList]="materialInstallList"
+        (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)">
+      </mep-picklist-update> -->
+
+      <mep-picklist-update [system]=item (picklistUpdateVisible)="onPicklistUpdateVisible($event)">
+      </mep-picklist-update>
+    </div>
+  
+</dx-list>
+</div>
+<div *ngIf="picklistPartVisible">
+  <!--todo..pass selected system for edit vs list of systems; can emit selected system from mep-picklist-update-->
+  <mep-picklist-part [systems]="systems"></mep-picklist-part>
+</div>
