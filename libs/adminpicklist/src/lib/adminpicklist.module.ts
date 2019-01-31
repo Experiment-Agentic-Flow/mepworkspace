@@ -6,6 +6,11 @@ import { AdminpicklistComponent } from './containers/adminpicklist/adminpicklist
 import { DevExtremeModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
+import { PicklistComponent } from './components/picklist/picklist.component';
+import { PicklistUpdateComponent } from './components/picklist-update/picklist-update.component';
+import { SystemComponent } from './components/system/system.component';
+import { ShareModule } from '@hcworkspace/share';
+import { PicklistPartComponent } from './components/picklist-part/picklist-part.component';
 
 export const adminpicklistRoutes: Route[] = [
   { path: '', component: AdminpicklistComponent, canActivate: [AuthguardService] }
@@ -15,9 +20,9 @@ export const adminpicklistRoutes: Route[] = [
   imports: [CommonModule,
     RouterModule,
     DevExtremeModule,
-    NgSelectModule, FormsModule 
+    NgSelectModule, FormsModule, ShareModule
   ],
-  declarations: [AdminpicklistComponent]
+  declarations: [AdminpicklistComponent, PicklistComponent, PicklistUpdateComponent, SystemComponent, PicklistPartComponent]
 })
 
 export class AdminpicklistModule {}

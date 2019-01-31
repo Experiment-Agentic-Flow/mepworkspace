@@ -1,0 +1,22 @@
+<!-- <p>
+  picklist-update works!
+</p> -->
+
+<!-- <div *ngIf="system.UOM === 'Imperial (feet, inches)'">Imperial -->
+<div [ngStyle]="{'background-color': system.color, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
+<div style="float: left; padding-left: 20px; font-weight: bold"> {{system.name}} {{system.UOM.indexOf('Imperial') ?
+  '(imperial)' : '(metric)'}} </div>
+
+<p style="float: right; padding-right: 20px;">
+  <span (click)="editSystem(system.id)"><img src="assets/images/pencil_icon.svg" id="editImage">&nbsp;&nbsp;Edit&nbsp;&nbsp;</span>
+  <span (click)="deleteSystem(system.id)"><img src="assets/images/delete_icon.png" id="deleteImage">&nbsp;&nbsp;Delete</span>
+</p>
+
+<br><br>
+<div *ngFor="let p of system.pickLists">
+  <!--devnote: placeholder image unitl BD endpoint provides us images-->
+  <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail"> -->
+  <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail">
+  {{p.name}}
+</div>
+ 
