@@ -3,9 +3,11 @@ import { TestBed, inject } from '@angular/core/testing';
 import { DrawingsResolverService } from './drawings-resolver.service';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { Observable } from 'rxjs';
-import { hot } from 'jasmine-marbles';
+import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError } from '@hcworkspace/drawings';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { Store } from '@ngrx/store';
+import { AppBusy } from '../+state/app.actions';
 
 describe('DrawingsResolverService', () => {
 
@@ -16,6 +18,9 @@ describe('DrawingsResolverService', () => {
 
     const drawingsFacade: DrawingsFacade = <any>{ loadAll() { }, get allDrawings$() { return; }, get loaded$() { return;  } };
     const router: Router = <any>{ navigate() { } };
+    const storeStub = {
+      dispatch() {}
+    }
 
     TestBed.configureTestingModule({
       
@@ -23,6 +28,7 @@ describe('DrawingsResolverService', () => {
         DrawingsResolverService,
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: Router, useFactory: () => router },
+        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$)
       ]
     });
@@ -162,4 +168,40 @@ describe('DrawingsResolverService', () => {
 
   });
 
+  it('should toggle the app busy state when fetching data was successful', (done)=> {
+    const storeStub = TestBed.get(Store);
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+    spyOn(drawingsFacade, 'loadAll').and.callThrough();
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(cold('a', { a: true }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(cold('a', { a:[] } ));
+
+    actions$ = hot('a', { a: new DrawingsLoaded([]) });
+   
+    subject.resolve(<any>{fragment: '_' }, <any>{}).subscribe(() => {
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new AppBusy(true));
+      expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(new AppBusy(false));
+      done();
+    });
+    getTestScheduler().flush();
+  });
+
+  it('should toggle the app busy state when fetching data was NOT successful', (done)=> {
+    const storeStub = TestBed.get(Store);
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+    spyOn(drawingsFacade, 'loadAll').and.callThrough();
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('-'));
+
+    actions$ = hot('a', { a: new DrawingsLoadError('error') });
+    
+    subject.resolve(<any>{fragment: '_' }, <any>{}).subscribe(null, () => {
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new AppBusy(true));
+      expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(new AppBusy(false));
+      done();
+    });
+    getTestScheduler().flush();
+  });
 });
