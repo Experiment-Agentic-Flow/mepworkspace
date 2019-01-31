@@ -8,11 +8,7 @@ export abstract class EditAction<T> implements Action
   abstract readonly type: string;
   constructor(public id: string, public newValue: T, public oldValue: T) {}
 }
-export abstract class EditActionSuccess implements Action
-{
-  abstract readonly type: string;
-  constructor(public id: string) {}
-}
+
 export abstract class EditActionError<T> implements Action
 {
   abstract readonly type: string;
