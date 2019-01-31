@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map } from 'rxjs/operators';
-import { Observable, combineLatest } from 'rxjs';
+import { map, tap } from 'rxjs/operators';
+import { Observable, combineLatest, of } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
@@ -32,7 +32,8 @@ export class DrawingComponent implements OnInit {
   }
 
   get canSelectSystems$(): Observable<boolean> {
-    return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings.length > 0));
+    return this.drawingsFacade.allDrawings$.pipe(
+      map(drawings => drawings.length > 0));
   }
 
   get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload` }
@@ -48,7 +49,6 @@ export class DrawingComponent implements OnInit {
   }
 
   ngOnInit() {
-
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
       map(([all, converting]) => [...all, ...converting])
     );

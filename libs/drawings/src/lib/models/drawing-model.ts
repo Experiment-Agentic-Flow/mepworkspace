@@ -10,5 +10,6 @@ export interface Drawing {
   revisions: any[];
   jobId: string;
   isConverting: boolean;
-  deleted: boolean
+  deleted: boolean;
+  order: string;
 }

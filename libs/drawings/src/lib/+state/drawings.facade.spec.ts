@@ -1,5 +1,5 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
 import { of, empty } from 'rxjs';
 import { Store } from '@ngrx/store';
@@ -128,6 +128,17 @@ describe('DrawingsFacade', () => {
       subject.editDrawingName('drawing-id', 'new name', 'old name');
 
       expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
+    });
+  });
+
+  describe('editDrawingOrder', () => {
+    it('should dispatch an EditDrawingOrder action', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new DrawingsFacade(storeStub, drawingsConfigStub);
+    
+      subject.editDrawingOrder('drawing-id', '2', '1');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingOrder('drawing-id', '2', '1'));
     });
   });
 });

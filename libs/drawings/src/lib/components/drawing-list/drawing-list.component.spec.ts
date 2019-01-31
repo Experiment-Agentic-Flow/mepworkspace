@@ -76,14 +76,14 @@ describe('DrawingListComponent', () => {
 
   let fixture: ComponentFixture<DrawingListComponent>;
   let subject: DrawingListComponent;
-  let drawingsFacadeStub: DrawingsFacade;
 
   beforeEach(async(() => {
 
-    drawingsFacadeStub = <any>{
+    const drawingsFacadeStub = <any>{
       deleteDrawing(drawingId: string) { },
       editDrawingName: () => { }
     };
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, CommonModule],
       declarations: [
@@ -440,5 +440,27 @@ describe('DrawingListComponent', () => {
       expect(editDrawingSpy).not.toHaveBeenCalled();
       expect(subject.isEditing(drawing)).toBe(true)
     });
+  });
+
+  describe('re-ordering', ()=> {
+    it('should update the drawing order to have an order value less than the drawing below it when the drawing is moved upwards', ()=>{
+      const drawingFacadeStub = TestBed.get(DrawingsFacade);
+      const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
+      const reOrderEventData = <any>{ };
+      
+      subject.itemReordered(reOrderEventData);
+
+      expect(reOrderSpy).toHaveBeenCalledWith('drawing-id', '1', '2')
+    })
+
+    it('should update the drawing order to have an order value greater than the drawing above it when the drawing is moved downwards', ()=>{
+      const drawingFacadeStub = TestBed.get(DrawingsFacade);
+      const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
+      const reOrderEventData = <any>{ };
+      
+      subject.itemReordered(reOrderEventData);
+
+      expect(reOrderSpy).toHaveBeenCalledWith('drawing-id', '2', '1')
+    })
   });
 });

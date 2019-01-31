@@ -114,6 +114,11 @@ export class DrawingListComponent {
 
     return true;
   }
+
+  itemReordered(e: { itemData: DrawingListModel}) {
+    console.log(e.itemData)
+    //this.drawingsFacade.editDrawingOrder(e.itemData.id, e.itemData.type, e.itemData.type);
+  }
 }
 
 

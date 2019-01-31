@@ -93,7 +93,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
     case DrawingsActionTypes.DeleteDrawing: {
 
       state = {
@@ -102,32 +101,45 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-
     case DrawingsActionTypes.EditDrawingName: {
       state = {
         ...state,
-        drawingsList: setDrawingName(state.drawingsList, action.drawingId, action.newName)
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.newName)
       }
       break;
     }
     case DrawingsActionTypes.EditDrawingNameError: {
       state = {
         ...state,
-        drawingsList: setDrawingName(state.drawingsList, action.drawingId, action.oldName)
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.oldName)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingOrder: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.id, 'order', action.newValue)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingOrderError: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.id, 'order', action.oldValue)
       }
       break;
     }
     case DrawingsActionTypes.EditDrawingScale: {
       state = {
         ...state,
-        drawingsList: setDrawingScale(state.drawingsList, action.drawingId, action.newScale)
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scale', action.newScale)
       }
       break;
     }
     case DrawingsActionTypes.EditDrawingScaleError: {
       state = {
         ...state,
-        drawingsList: setDrawingScale(state.drawingsList, action.drawingId, action.oldScale)
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scale', action.oldScale)
       }
       break;
     }
@@ -164,21 +176,12 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
   }
   return state;
 }
+interface Identifiable { id: string }
+function setProperty<T extends Identifiable, k extends keyof T>(items: T[], id: string, property: k, value: T[k]) {
+  const i = items.findIndex(d => d.id === id);
+  const newItem = { ...items[i] };
+  newItem[property] = value;
+  items[i] = newItem;
 
-function setDrawingName(drawings: Drawing[], drawingId: string, name: string)  {
-  const i = drawings.findIndex(d => d.id === drawingId);
-  const newDrawing = { ...drawings[i], name: name };
-
-  drawings[i] = newDrawing;
-
-  return [ ...drawings ];
-}
-
-function setDrawingScale(drawings: Drawing[], drawingId: string, scale: Scale)  {
-  const i = drawings.findIndex(d => d.id === drawingId);
-  const newDrawing = { ...drawings[i], scale: scale };
-
-  drawings[i] = newDrawing;
-
-  return [ ...drawings ];
+  return [ ...items ];
 }

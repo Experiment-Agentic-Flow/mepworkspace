@@ -3,6 +3,22 @@ import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 
+export abstract class EditAction<T> implements Action
+{
+  abstract readonly type: string;
+  constructor(public id: string, public newValue: T, public oldValue: T) {}
+}
+export abstract class EditActionSuccess implements Action
+{
+  abstract readonly type: string;
+  constructor(public id: string) {}
+}
+export abstract class EditActionError<T> implements Action
+{
+  abstract readonly type: string;
+  constructor(public id: string, public oldValue: T) {}
+}
+
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
   EffectsInit = '@ngrx/effects/init',
@@ -20,10 +36,11 @@ export enum DrawingsActionTypes {
   DeleteDrawingError = '[Drawings] Delete Drawing Error',
   DeleteDrawingSuccess = '[Drawings] Delete Drawing Success',
   EditDrawingName = '[Drawings] Edit Drawing Name',
-  EditDrawingNameSuccess= '[Drawings] Edit Drawing Name Success',
   EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
   EditDrawingScale = '[Drawings] Edit Drawing Scale',
   EditDrawingScaleError = '[Drawings] Revert Drawing Scale Error',
+  EditDrawingOrder = '[Drawings] Edit Drawing Order',
+  EditDrawingOrderError = '[Drawings] Edit Drawing Order Error',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -103,10 +120,16 @@ export class EditDrawingNameError implements Action {
   constructor(public drawingId: string, public oldName: string) {}
 }
 
-export class EditDrawingNameSuccess implements Action {
-  readonly type= DrawingsActionTypes.EditDrawingNameSuccess;
+export class EditDrawingOrder extends EditAction<string> {
+  readonly type = DrawingsActionTypes.EditDrawingOrder;
 }
 
+export class EditDrawingOrderError extends EditActionError<string> {
+  readonly type = DrawingsActionTypes.EditDrawingOrderError;
+}
+
+
+//TODO verify that drawing scales should be included with drawings or placed somewhere else...
 export class EditDrawingScale implements Action {
   readonly type = DrawingsActionTypes.EditDrawingScale;
   constructor(public drawingId: string, public newScale: any, public oldScale: any) {}
@@ -117,8 +140,6 @@ export class EditDrawingScaleError implements Action {
   constructor(public drawingId: string, public oldScale: any) {}
 }
 
-
-//TODO verify that drawing scales should be included with drawings or placed somewhere else...
 export class LoadDrawingScales implements Action {
   readonly type = DrawingsActionTypes.LoadDrawingScales;
   constructor() {}
@@ -169,8 +190,9 @@ export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing
-  | DeleteDrawing | DeleteDrawingSuccess // no DeleteDrawingError as we just reload the list of drawings on error
-  | EditDrawingName | EditDrawingNameError | EditDrawingNameSuccess
+  | DeleteDrawing | DeleteDrawingSuccess
+  | EditDrawingName | EditDrawingNameError
+  | EditDrawingOrder | EditDrawingOrderError
   | EditDrawingScale | EditDrawingScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement | SetCalibratedDrawingScale;
@@ -193,8 +215,10 @@ export const fromDrawingsActions = {
 
   EditDrawingName,
   EditDrawingNameError,
-  EditDrawingNameSuccess,
 
+  EditDrawingOrder,
+  EditDrawingOrderError,
+  
   EditDrawingScale,
   EditDrawingScaleError,
   LoadDrawingScales,
