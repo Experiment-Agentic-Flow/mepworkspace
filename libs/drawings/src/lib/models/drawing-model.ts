@@ -14,4 +14,5 @@ export interface Drawing {
   order: number;
   isConverting: boolean;
   createdDate: string;
+  scale: Scale;
 }

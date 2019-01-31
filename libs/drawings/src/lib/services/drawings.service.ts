@@ -29,7 +29,7 @@ export class DrawingsService {
 
     
     const start = (userId) => { 
-      const conversion = { convertId,"fileName": "filename.pdf","userId": "fake-user" };
+      const conversion = { convertId, fileName, userId };
       console.log(`conv: ${JSON.stringify(conversion)}`);
       return this.httpClient.post<{ convertId: string, fileName: string, userId: string }>(`${this.drawingsConfig.drawingsConvertURI}/convert`,conversion)
     };
@@ -39,9 +39,12 @@ export class DrawingsService {
     const createDocument$ = this.httpClient.put(`${this.drawingsConfig.drawingsURI}/document`, { documentId: convertId, estimateId, scaleId: '' });
     
     return this.auth.userId$.pipe(
+      tap(()=>console.log('auth id emitted')),
       switchMap(start),
-      tap((response) => console.dir(response,`response`)),
-      switchMapTo(interval(1000).pipe(concatMap(() => query$), filter((data) => data.completed === true || data.failed === true ))),
+      tap((response) => console.dir(response, `response`)),
+      switchMapTo(interval(1000).pipe(
+        tap(()=>console.log(`querying with convert id ${convertId}`)),
+        concatMap(() => query$), filter((data) => data.completed === true || data.failed === true))),
       take(1),
       switchMap((data) => data.failed === true ? throwError(new Error('drawing conversion failed')) : of(data)),
       switchMapTo(createDocument$));
