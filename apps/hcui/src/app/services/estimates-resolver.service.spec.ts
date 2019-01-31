@@ -38,7 +38,7 @@ describe('Estimates Resolver Service', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should toggle the app busy state when retreiving data was successful', (done)=>{
+  it('should toggle the app busy state when retreiving data was successful', (done)=> {
     const storeStub = TestBed.get(Store);
     const dispatchSpy = spyOn(storeStub, 'dispatch');
     
@@ -56,6 +56,7 @@ describe('Estimates Resolver Service', () => {
     getTestScheduler().flush();
   });
 
+
   it('should toggle the app busy state when retreiving data was NOT successful', (done)=>{
     const storeStub = TestBed.get(Store);
     const dispatchSpy = spyOn(storeStub, 'dispatch');
@@ -66,7 +67,8 @@ describe('Estimates Resolver Service', () => {
     spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(hot('-'));
 
     actions$ = hot('a', { a: new EstimatesLoadError('error') });
-    subject.resolve(<any>{}, <any>{}).subscribe(() => { console.log("subs") }, () => {
+    
+    subject.resolve(<any>{}, <any>{}).subscribe(() => { }, () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new AppBusy(true));
       expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(new AppBusy(false));
       done();
