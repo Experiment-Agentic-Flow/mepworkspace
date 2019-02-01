@@ -20,7 +20,7 @@ export const environment = {
   // local
   // authenicationURI: 'http://localhost:5000/authentications',
   // licenseURI: 'http://localhost:5000/licenses',
-  // estimateURI: 'http://localhost:49791/estimates',
+  estimateURI: 'http://localhost:49791/estimates',
   // takeoffURI: 'http://localhost:49792/takeoffs',
   //dev
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
@@ -28,7 +28,7 @@ export const environment = {
   takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
-  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
+  // estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
   drawingsURI: 'https://dev-portal.mepdevelopment.com',
   drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp till we find a new home for scales
   // from entitlements and used to fetch license

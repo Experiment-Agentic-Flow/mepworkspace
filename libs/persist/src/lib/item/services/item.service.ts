@@ -1,3 +1,4 @@
+import { SystemViewModel } from './../../../../../adminpicklist/src/lib/models/picklist.model';
 import { Observable, of, Subject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { PersistConfigService } from '../../config/services/persist-config.service';
@@ -75,6 +76,17 @@ export class ItemService {
     ));
   }
 
+  getSeedSystems(): Observable<SystemViewModel[]> {
+    return this.httpClient.get<SystemViewModel[]>(this.config.estimateURI + '/system/seed').pipe(
+      catchError(this.handleError('get fitting detail', null)
+    ));
+  }
+
+  saveSeedSystems(systems: SystemViewModel[]): Observable<any> {
+    return this.httpClient.post<any>(this.config.estimateURI + '/system', systems).pipe(
+      catchError(this.handleError('get fitting detail', null))
+    );
+  }
 
   /**
 * Handle Http operation that failed.

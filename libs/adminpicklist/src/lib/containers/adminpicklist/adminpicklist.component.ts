@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit } from '@angular/core';
 import { PickListViewModel, Part, SystemViewModel } from '../../models/picklist.model';
 import { Fitting, FittingDetail } from '@hcworkspace/persist';
@@ -24,15 +25,23 @@ export class AdminpicklistComponent implements OnInit {
   singleSystem3: SystemViewModel;
   picklistPartVisible: boolean;
  
-  constructor() { }
+  constructor(private route: ActivatedRoute) { }
 
   ngOnInit() {
+    const systemsData: SystemViewModel[] = this.route.snapshot.data['systems'];
+    this.systems = systemsData;
+
+
 
     //create dummy array of SystemViewModel
-    this.createDummySystemData();
+    // this.createDummySystemData();
   }
   onpicklistPartShown(e){
     this.picklistPartVisible = true;
+  }
+
+  showNewSystem(e) {
+    this.createNewSystemPopupVisible = true;
   }
 
   private createDummySystemData() {

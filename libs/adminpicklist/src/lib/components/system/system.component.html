@@ -1,6 +1,7 @@
 <dx-popup #newSystemPopup [width]="350" [height]="450" [showTitle]="true" title="Create New System"  [dragEnabled]="true"
-    (onShown)="onShown()" [closeOnOutsideClick]="false" [(visible)]="popupVisible" [resizeEnabled]="true" [shading]="false"
+    (onShown)="onShown()" [closeOnOutsideClick]="false" [visible]="isVisible" [resizeEnabled]="true" [shading]="false"
     [showCloseButton]="false">
+
     <dxo-position my="top" at="top" of="#newSystemButton">
     </dxo-position>
     <div *dxTemplate="let data of 'content'">
@@ -11,8 +12,7 @@
 
 
                 <dxi-item [label]="{text: 'System Color'}">
-                    <!-- <dxo-label [visible]="false"></dxo-label> -->
-                    <div *ngIf="popupVisible">
+                    <div>
                         <mep-colorselector #colorSelector [systemColor]="newSystem.color" (selectedColor)="onColorChange($event)"></mep-colorselector>
                     </div>
                 </dxi-item>
