@@ -36,7 +36,7 @@ export interface SystemViewModel
     estimateId: string;
     name: string;
     color: string;
-    UOM: string;
+    uom: string;
     pickLists: PickListViewModel[];
     createdDate: Date | string | null;
 }

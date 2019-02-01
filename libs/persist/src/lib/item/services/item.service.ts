@@ -82,8 +82,8 @@ export class ItemService {
     ));
   }
 
-  saveSeedSystems(systems: SystemViewModel[]): Observable<any> {
-    return this.httpClient.post<any>(this.config.estimateURI + '/system', systems).pipe(
+  saveSeedSystems(systems: SystemViewModel[]): Observable<SystemViewModel[]> {
+    return this.httpClient.post<SystemViewModel[]>(this.config.estimateURI + '/system', systems).pipe(
       catchError(this.handleError('get fitting detail', null))
     );
   }

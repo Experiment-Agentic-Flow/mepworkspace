@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { PickListViewModel, SystemViewModel } from '../../models/picklist.model';
+import { SystemViewModel } from '../../models/picklist.model';
 import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
