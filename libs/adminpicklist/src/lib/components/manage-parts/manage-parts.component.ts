@@ -8,12 +8,15 @@ import { Fitting, BinPart } from '@hcworkspace/persist';
   styleUrls: ['./manage-parts.component.scss']
 })
 export class ManagePartsComponent implements OnInit {
- @Input() selectedPicklist: PickListViewModel;
- @Output() fittingSelectedCustomer: EventEmitter<Fitting> = new EventEmitter();
- @Output() deleteSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
- @Output() addSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
- fittings: Fitting[];
- showButtonsId = null;
+  @Input() selectedPicklist: PickListViewModel;
+  @Output() fittingSelectedCustomer: EventEmitter<Fitting> = new EventEmitter();
+  @Output() deleteSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
+  @Output() addSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
+
+  fittings: Fitting[];
+  showButtonsId = null;
+  searchVisible: boolean;
+
   constructor() { }
 
   ngOnInit() {
@@ -23,9 +26,11 @@ export class ManagePartsComponent implements OnInit {
       this.fittings.push(element.fittingMetaData);
     });
 
-    const addItem: Fitting = {fittingEntryId: '-1',
-    fittingIDNumber:'', longDescription: 'Add new item',
-    imageBase64:'../assets/images/AddItemPlus.png' } //'../assets/images/AddItemPlus.png'
+    const addItem: Fitting = {
+      fittingEntryId: '-1',
+      fittingIDNumber: '', longDescription: 'Add new item',
+      imageBase64: '../assets/images/AddItemPlus.png'
+    }
     this.fittings.unshift(addItem);
   }
 
@@ -41,7 +46,7 @@ export class ManagePartsComponent implements OnInit {
     this.deleteSelectedFitting.emit(data);
   }
 
-  addItem(e){
-
+  addItem(e) {
+    this.searchVisible = true;
   }
 }
