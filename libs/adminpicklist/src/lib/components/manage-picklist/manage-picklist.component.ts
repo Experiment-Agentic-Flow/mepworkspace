@@ -11,7 +11,8 @@ import { Fitting } from '@hcworkspace/persist';
 export class ManagePicklistComponent implements OnInit {
 @Input() picklists: PickListViewModel[];
 @Output() selectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
-  //fittings: Fitting[];
+@Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
+
   constructor(public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
@@ -20,5 +21,9 @@ export class ManagePicklistComponent implements OnInit {
   
   selectParts(picklist: PickListViewModel){
     this.selectedPicklist.emit(picklist);
+  }
+
+  navigateManageParts(){
+    this.backButtonClicked.emit(true);
   }
 }
