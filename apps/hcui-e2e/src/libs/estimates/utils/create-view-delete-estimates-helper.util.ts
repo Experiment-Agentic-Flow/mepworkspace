@@ -29,6 +29,7 @@ export function createNewEstimate(estimateName) {
         estimatesPage.clickCreateYourFirstEstimateButton();
     })
     createEstimatePage.enterEstimateName(estimateName);
+    createEstimatePage.selectImperialUnit();
     createEstimatePage.saveEstimate();
 }
 
