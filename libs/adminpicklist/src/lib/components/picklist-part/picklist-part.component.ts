@@ -1,5 +1,5 @@
 import { PickListViewModel } from './../../models/picklist.model';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { SystemViewModel } from '../../models/picklist.model';
 import { Fitting } from '@hcworkspace/persist';
 
@@ -10,7 +10,8 @@ import { Fitting } from '@hcworkspace/persist';
 })
 export class PicklistPartComponent implements OnInit {
   @Input() system: SystemViewModel;
-
+  @Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
+  
  selectedPicklist: PickListViewModel;
  showManagedParts: boolean;
   constructor() { }
@@ -21,5 +22,9 @@ export class PicklistPartComponent implements OnInit {
   onSelectedPicklist(e) {
     this.selectedPicklist = e;
     this.showManagedParts = true;
+  }
+
+  onBackButtonClicked(e){
+    this.backButtonClicked.emit(true);
   }
 }

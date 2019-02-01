@@ -60,4 +60,13 @@ export class PicklistComponent implements OnInit {
   onCreateSystem() {
     this.showCreateNewSystem = true;
   }
+
+  onBackButtonClicked(e){
+    this.picklistPartVisible = false;
+     this.picklistUpdateVisible = true;
+  }
+
+  onSaveSystems(){
+    //save all systems back to Mongo, take a ticket winner!
+  }
 }
