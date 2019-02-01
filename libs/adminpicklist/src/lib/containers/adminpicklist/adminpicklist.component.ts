@@ -1,7 +1,7 @@
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit } from '@angular/core';
 import { PickListViewModel, Part, SystemViewModel } from '../../models/picklist.model';
-import { Fitting, FittingDetail } from '@hcworkspace/persist';
+import { Fitting, FittingDetail, ItemService } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-adminpicklist',
@@ -25,7 +25,7 @@ export class AdminpicklistComponent implements OnInit {
   singleSystem3: SystemViewModel;
   picklistPartVisible: boolean;
  
-  constructor(private route: ActivatedRoute) { }
+  constructor(private route: ActivatedRoute, private picklistService: ItemService) { }
 
   ngOnInit() {
     const systemsData: SystemViewModel[] = this.route.snapshot.data['systems'];
@@ -42,6 +42,16 @@ export class AdminpicklistComponent implements OnInit {
 
   showNewSystem(e) {
     this.createNewSystemPopupVisible = true;
+  }
+
+  onSystemCreated(newSystem: SystemViewModel) {
+    this.systems.push(newSystem);
+  }
+
+  onSaveSystems(e) {
+    this.picklistService.saveSeedSystems(this.systems).subscribe( data => {
+      this.systems = data;
+    });
   }
 
   private createDummySystemData() {
@@ -139,19 +149,19 @@ export class AdminpicklistComponent implements OnInit {
     this.parts.push(this.singlePicklist1);
     //color: mint green
     this.singleSystem1 = {
-      id: '123', name: 'My First System', color: '#DEF5AA', UOM: 'Imperial (feet, inches)', context: 'SEED',
+      id: '123', name: 'My First System', color: '#DEF5AA', uom: 'Imperial (feet, inches)', context: 'SEED',
       estimateId: '123', pickLists: this.parts, createdDate: null
     };
     this.parts.push(this.singlePicklist2);
     //color: blue
     this.singleSystem2 = {
-      id: '456', name: 'My Second System', color: '#0000ff', UOM: 'Metric (centimeters, meters)', context: 'SEED',
+      id: '456', name: 'My Second System', color: '#0000ff', uom: 'Metric (centimeters, meters)', context: 'SEED',
       estimateId: '456', pickLists: this.parts, createdDate: null
     };
     this.parts.push(this.singlePicklist3);
     //color: red
     this.singleSystem3 = {
-      id: '789', name: 'My Thrid System', color: '#ff0000', UOM: 'Metric (centimeters, meters)', context: 'SEED',
+      id: '789', name: 'My Thrid System', color: '#ff0000', uom: 'Metric (centimeters, meters)', context: 'SEED',
       estimateId: '789', pickLists: this.parts, createdDate: null
     };
     this.systems.push(this.singleSystem1);

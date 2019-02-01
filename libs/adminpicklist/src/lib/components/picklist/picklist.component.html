@@ -9,7 +9,7 @@
               <span style="padding-right: 10px">
                 <dx-button (onClick)="onSaveSystems()" text="Save Systems" type="default" id="btnSaveSystems"></dx-button>
               </span>
-              <dx-button (onClick)="onCreateSystem()" text="Create New System" type="default" id="btnAddSystem"></dx-button>
+              <dx-button #newSystemButton (onClick)="onCreateSystem()" text="Create New System" type="default" id="btnAddSystem"></dx-button>
             </div>
             <dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;"
               noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">
@@ -37,5 +37,56 @@
   <mep-picklist-part [system]="selectedSytem" (backButtonClicked)="onBackButtonClicked($event)"></mep-picklist-part>
 </div>
 
+<dx-popup #newSystemPopup [width]="350" [height]="450" [showTitle]="true" title="Create New System" [dragEnabled]="true"
+  [closeOnOutsideClick]="false" [(visible)]="isPopupVisible" [resizeEnabled]="false" [shading]="true" [showCloseButton]="false">
+
+  <dxo-position my="top" at="top" of="#newSystemButton">
+  </dxo-position>
+
+  <div *dxTemplate="let data of 'content'">
+    <form (submit)="onFormSubmit($event)">
+
+      <dx-form #newSystemForm [showValidationSummary]="true" validationGroup="newSystemData" [showColonAfterLabel]="false"
+        labelLocation="left" [formData]="newSystem" colspan="4" labelLocation="top">
+
+        <dxi-item [label]="{text: 'System Color'}">
+            <div>
+                <mep-colorselector #colorSelector [systemColor]="newSystem.color" (selectedColor)="onColorChange($event)"></mep-colorselector>
+            </div>
+        </dxi-item>
+
+        <dxi-item #tbSystemName dataField="name" id="txtNewSystemName" [label]="{text: 'System Name'}">
+          <!-- <dxo-label [visible]="false"></dxo-label> -->
+          <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
+          <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken" message="This System is in use.  Enter a unique System.">
+          </dxi-validation-rule>
+        </dxi-item>
+        <dxi-item dataField="uom" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}"
+          [label]="{text: 'Unit types'}">
+          <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
+        </dxi-item>
+
+        <dxi-item>
+          <div style="text-align: center;">
+            <dx-button text="Cancel" (onClick)="onCancel()" id="estimateCancelButton" width='100px'></dx-button>
+          </div>
+        </dxi-item>
+
+        <dxi-item itemType="button" [buttonOptions]="buttonOptionsCreateNewSystem" colspan="1" horizontalAlignment="center"></dxi-item>
+
+        <dx-validation-summary id="summary"></dx-validation-summary>
+      </dx-form>
+
+
+
+
+    </form>
+
+  </div>
+
+
+
+
+</dx-popup>
 <!--popup for creating a new system-->
 <mep-system [isVisible]="showCreateNewSystem"></mep-system>

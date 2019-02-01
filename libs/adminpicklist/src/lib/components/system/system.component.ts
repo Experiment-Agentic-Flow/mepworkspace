@@ -16,7 +16,7 @@ export class SystemComponent implements OnInit {
     context: null,
     name: null,
     color: "#ffc0cb",
-    UOM: null,
+    uom: null,
     pickLists: null,
     createdDate: null,
   }
