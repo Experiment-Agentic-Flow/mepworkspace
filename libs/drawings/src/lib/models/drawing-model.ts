@@ -1,3 +1,4 @@
+import { Scale } from "./scale-model";
 
 export interface Drawing {
   id: string;
