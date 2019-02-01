@@ -1,18 +1,17 @@
-<!-- <h5 style="display: inline-flex;">Picklist for {{selectedPicklist.name}}</h5> -->
 <div style="overflow-x: hidden; height: 800px; width: 1080px;">
-  <div class="row card-group" style="padding-right: 20px;">
-    <div class="col-3" *ngFor="let data of fittings; let i=index">
-
-      <div class="card my-2" id="data{{data.fittingEntryId}}">
-        <div class="card-body p-0">
-
-          <div style="cursor: pointer;">
-            <img [src]="data.imageBase64"> 
-            <div>
-              <dx-button icon="fa fa-plus" hint="Add">
+    <div class="row card-group">
+      <div class="col-3" *ngFor="let data of fittings; let i=index">
+        <div class="card my-2" id="data{{data.fittingEntryId}}">
+          <!-- dev note: place holder commented out here to save old path when we get data wired in-->
+          <!-- <div class="card-body p-0" (mouseenter)="showButtons(data.fittingMetaData.fittingEntryId)" (mouseleave)="hideButtons()"> -->
+          <div class="card-body p-0" (mouseenter)="showButtons(data.fittingEntryId)" (mouseleave)="hideButtons()">
+            <!-- <img [src]="data.fittingMetaData.imageBase64">  -->
+            <img [src]="data.imageBase64">
+            <!-- <div *ngIf="showButtonsId==data.fittingMetaData.fittingEntryId" class="hoverButtons"> -->
+            <div *ngIf="showButtonsId===data.fittingEntryId" class="hoverButtons">
+              <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteItem(data);">
               </dx-button>
             </div>
-
             <div class="p-3">
               <p>{{data.longDescription}}</p>
             </div>
@@ -21,4 +20,3 @@
       </div>
     </div>
   </div>
-</div>
