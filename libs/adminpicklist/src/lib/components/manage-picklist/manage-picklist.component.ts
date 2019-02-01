@@ -1,7 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { PickListViewModel } from '../../models/picklist.model';
 import { DomSanitizer } from '@angular/platform-browser';
-import { Fitting } from '@hcworkspace/persist';
+import { Fitting, PickListViewModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-manage-picklist',

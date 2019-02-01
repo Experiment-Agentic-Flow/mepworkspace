@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { SystemViewModel } from '../../models/picklist.model';
+import { SystemViewModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-system',

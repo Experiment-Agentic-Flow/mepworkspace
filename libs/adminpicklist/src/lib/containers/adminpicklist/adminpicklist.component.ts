@@ -1,7 +1,6 @@
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit } from '@angular/core';
-import { PickListViewModel, Part, SystemViewModel } from '../../models/picklist.model';
-import { Fitting, FittingDetail, ItemService } from '@hcworkspace/persist';
+import { Fitting, FittingDetail, ItemService, PickListViewModel, Part, SystemViewModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-adminpicklist',

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { PickListViewModel, Part, SystemViewModel } from '../../models/picklist.model';
+import { SystemViewModel, PickListViewModel } from '@hcworkspace/persist';
 
 
 class SystemData implements SystemViewModel {

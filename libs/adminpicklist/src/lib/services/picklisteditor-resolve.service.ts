@@ -1,7 +1,6 @@
-import { SystemViewModel } from './../models/picklist.model';
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
-import { ItemService } from '@hcworkspace/persist';
+import { ItemService, SystemViewModel } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
