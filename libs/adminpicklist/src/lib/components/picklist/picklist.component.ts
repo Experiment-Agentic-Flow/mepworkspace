@@ -1,6 +1,16 @@
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { PickListViewModel, Part, SystemViewModel } from '../../models/picklist.model';
+import { SystemViewModel, PickListViewModel } from '@hcworkspace/persist';
 
+
+class SystemData implements SystemViewModel {
+  id: string;  context: string;
+  estimateId: string;
+  name: string;
+  color: string;
+  uom: string;
+  pickLists: PickListViewModel[];
+  createdDate: string | Date;
+}
 
 @Component({
   selector: 'mep-picklist',
@@ -11,7 +21,34 @@ export class PicklistComponent implements OnInit {
   @Input() systems:SystemViewModel[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
-  @Output() newSystemPopupVisible: EventEmitter<boolean> = new EventEmitter();
+  @Output() systemCreated: EventEmitter<SystemViewModel> = new EventEmitter();
+  @Output() saveSystems: EventEmitter<any> = new EventEmitter();
+
+  currentColor = "#ffc0cb";
+
+  uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
+  newSystem: SystemViewModel = {
+    id: null,
+    estimateId: null,
+    context: null,
+    name: null,
+    color: this.currentColor,
+    uom: null,
+    pickLists: null,
+    createdDate: null,
+  }
+
+  buttonOptionsCreateNewSystem: any = {
+    text: 'Save',
+    type: 'default',
+    useSubmitBehavior: true,
+    elementAttr: { id: "btnSaveNewSystem" },
+    width: '100px'
+  };
+
+  showCreateNewSystem = false;
+  isPopupVisible = false;
+
   picklistUpdateVisible: boolean;
   picklistPartVisible: boolean;
   selectedSytem: SystemViewModel;
@@ -21,8 +58,6 @@ export class PicklistComponent implements OnInit {
   ngOnInit() {
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
-    //for debugging
-    //const systeminput = this.systems;
   }
   onItemSelected(e) {
     
@@ -56,9 +91,12 @@ export class PicklistComponent implements OnInit {
   }
 
   onCreateSystem() {
-    //need to emit this to parent container
-   // this.popupVisible = true;
-   this.newSystemPopupVisible.emit(true);
+    // this.showCreateNewSystem = true;
+    this.isPopupVisible = true;
+  }
+
+  onCancel(e) {
+    this.isPopupVisible = false;
   }
 
   onBackButtonClicked(e){
@@ -68,5 +106,34 @@ export class PicklistComponent implements OnInit {
 
   onSaveSystems(){
     //save all systems back to Mongo, take a ticket winner!
+    this.saveSystems.emit();
+    // 2 legit -- 2 legit 2 emit
+  }
+
+  onFormSubmit(e) {
+    const data: SystemData = new SystemData();
+    data.color = this.currentColor;
+    data.name = this.newSystem.name;
+    data.uom = this.newSystem.uom;
+    data.context = 'SEED';
+
+    this.newSystem.name = '';
+    this.newSystem.uom = '';
+
+
+    this.isPopupVisible = false;
+    this.systemCreated.emit(data);
+  }
+
+  onColorChange(e) {
+    this.currentColor = e;
+
+  }
+
+  validateCallBackSystemNotTaken(e) {
+    //const result = this.onBeforeSavingSystem(e.value, this.newSystemMaterial.id);
+    // e.isValid = result;
+    return true;
+    // return e.isValid;
   }
 }

@@ -1,6 +1,6 @@
 <div [ngStyle]="{'background-color': system.color, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
-<div style="float: left; padding-left: 20px; font-weight: bold"> {{system.name}} {{system.UOM.indexOf('Imperial') ?
-  '(imperial)' : '(metric)'}} </div>
+<div style="float: left; padding-left: 20px; font-weight: bold"> {{system.name}} {{system.uom.indexOf('Imperial') ?
+  '(metric)' : '(imperial)'}} </div>
 
 <p style="float: right; padding-right: 20px;">
   <span (click)="editSystem(system.id)"><img src="assets/images/pencil_icon.svg" id="editImage">&nbsp;&nbsp;Edit&nbsp;&nbsp;</span>
