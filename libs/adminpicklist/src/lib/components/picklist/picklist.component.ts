@@ -11,7 +11,9 @@ export class PicklistComponent implements OnInit {
   @Input() systems:SystemViewModel[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
-  @Output() newSystemPopupVisible: EventEmitter<boolean> = new EventEmitter();
+
+  showCreateNewSystem = false;
+
   picklistUpdateVisible: boolean;
   picklistPartVisible: boolean;
   selectedSytem: SystemViewModel;
@@ -56,8 +58,6 @@ export class PicklistComponent implements OnInit {
   }
 
   onCreateSystem() {
-    //need to emit this to parent container
-   // this.popupVisible = true;
-   this.newSystemPopupVisible.emit(true);
+    this.showCreateNewSystem = true;
   }
 }

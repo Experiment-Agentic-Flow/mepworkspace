@@ -29,7 +29,7 @@ import { FittingDetail, Fitting } from "@hcworkspace/persist";
 //     modifiedDate: Date | string | null;   
 // }
 
-export class SystemViewModel
+export interface SystemViewModel
 {
     id: string;
     context: string;
@@ -42,7 +42,7 @@ export class SystemViewModel
 }
 
 
-export class PickListViewModel
+export interface PickListViewModel
 {
     id: string;
     context: string;
@@ -55,7 +55,7 @@ export class PickListViewModel
     modifiedDate: Date | string | null;
 }
 
-export class Part //partviewmodel matches up to hardware domain object
+export interface Part //partviewmodel matches up to hardware domain object
 {
     id: string;
     fittingDetail: FittingDetail;
