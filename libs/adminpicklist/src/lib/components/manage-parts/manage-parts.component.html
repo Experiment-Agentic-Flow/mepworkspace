@@ -34,9 +34,17 @@
             </div>
           </div>
         </div>
-        <!--end our dummy add item-->
+        <!--end our mongo BD items-->
       </div>
       
     </div>
   </div>
 </div>
+
+<dx-popup [width]="900" [height]="940" [showTitle]="true" title="Manage Pick List" [dragEnabled]="false"
+  [(visible)]="searchVisible">
+  <div *dxTemplate="let data of 'content'">
+    <!--devnote: to do wire these events-->
+    <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)" (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
+  </div>
+</dx-popup>
