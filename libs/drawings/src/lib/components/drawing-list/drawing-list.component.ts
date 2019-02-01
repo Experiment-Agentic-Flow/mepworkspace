@@ -1,11 +1,10 @@
-import { Component, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, HostListener } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
 import { confirm } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
-import { log } from 'util';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -14,18 +13,17 @@ import { log } from 'util';
 })
 export class DrawingListComponent {
   drawingsDataSource: DataSource;
-
   currentlyPreviewingDrawing: DrawingListModel;
+  hasImageLoaded = false;
+
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
-  hasImageLoaded = false;
 
   constructor(private drawingsFacade: DrawingsFacade) { }
 
   @Input()
   set drawings(drawings: Drawing[]) {
 
-    drawings.forEach((x)=> console.dir(x))
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
         data: drawings.map(d => new DrawingListModel(d)),
