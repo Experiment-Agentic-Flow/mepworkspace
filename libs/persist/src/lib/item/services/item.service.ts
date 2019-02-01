@@ -1,4 +1,3 @@
-import { SystemViewModel } from './../../../../../adminpicklist/src/lib/models/picklist.model';
 import { Observable, of, Subject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { PersistConfigService } from '../../config/services/persist-config.service';
@@ -11,6 +10,7 @@ import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
+import { SystemViewModel } from '@hcworkspace/persist';
 @Injectable({
   providedIn: 'root'
 })

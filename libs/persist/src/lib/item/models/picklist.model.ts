@@ -1,4 +1,4 @@
-import { FittingDetail, Fitting } from "@hcworkspace/persist";
+import { Part } from "../../material/models/configureitem.model";
 
 
 // export class PartView {
@@ -55,9 +55,9 @@ export interface PickListViewModel
     modifiedDate: Date | string | null;
 }
 
-export interface Part //partviewmodel matches up to hardware domain object
-{
-    id: string;
-    fittingDetail: FittingDetail;
-    fittingMetaData: Fitting;
-}	
+// export interface Part //partviewmodel matches up to hardware domain object
+// {
+//     id: string;
+//     fittingDetail: FittingDetail;
+//     fittingMetaData: Fitting;
+// }	
