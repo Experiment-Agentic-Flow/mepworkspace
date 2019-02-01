@@ -14,12 +14,21 @@ export class EstimatesPage {
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
     selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]')); 
+    busyIndicatorOnEstimatesPage = browser.element.all(by.css('[data-test="mep-busy-spinner"]')).first();
    
     getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
     getEstimateCardElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getAllEstimateElementsWithSameNames(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
+
+    isBusyIndicatorDisplayed() : any {
+        return this.busyIndicatorOnEstimatesPage.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
         
     isSelectedEstimateNameDisplayed() : any {
         this.selectedEstimateName.isDisplayed().then(()=>{
