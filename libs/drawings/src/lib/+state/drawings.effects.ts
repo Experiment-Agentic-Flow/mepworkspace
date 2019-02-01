@@ -3,7 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
-import { concatMap, skip, catchError, mergeMap, mapTo, filter, switchMapTo, switchMap } from 'rxjs/operators';
+import { concatMap, skip, catchError, mergeMap, mapTo, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/toast';
 import {
@@ -41,8 +41,8 @@ export class DrawingsEffects {
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
     run: (action: LoadDrawings, state: DrawingsState) => {
       return this.drawingService
-        .getDrawingsForEstimate()
-        .map(data => new DrawingsLoaded(data));
+        .getDrawingsForEstimate().pipe(
+        map(data => new DrawingsLoaded(data)));
     },
     onError: (action: LoadDrawings, error) => {
       this.toastService.error('Error loading drawings');
@@ -53,12 +53,12 @@ export class DrawingsEffects {
   @Effect()
   convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
-      return this.drawingService.convertDrawing(action.drawingId, action.filename)
-        .pipe(mergeMap(() => [new LoadDrawings(), new ConvertDrawingSuccess(action.drawingId)]))
+      return this.drawingService.convertDrawing(action.convertId, action.filename, action.estimateId)
+        .pipe(mergeMap(() => [new LoadDrawings(), new ConvertDrawingSuccess(action.convertId)]))
     },
     onError: (action: ConvertDrawing, error) => {
       this.toastService.error('Failed to process drawing' + action.filename);
-      return new ConvertDrawingError(error, action.drawingId);
+      return new ConvertDrawingError(error, action.convertId);
     }
   });
 

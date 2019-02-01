@@ -9,11 +9,15 @@ export class DrawingListModel {
     }
 
     get thumbnailPath(): string {
-      return this.drawing.revisions.length > 0 ? this.drawing.revisions[this.drawing.revisions.length -1].thumbPath : ''
+      return this.drawing.thumbnailPath;
     }
 
     get imagePath(): string {
-      return this.drawing.revisions.length > 0 ? this.drawing.revisions[this.drawing.revisions.length -1].path : ''
+      return this.drawing.imagePath;
+    }
+
+    get order(): number {
+      return this.drawing.order;
     }
 
     get name(): string {
@@ -23,16 +27,12 @@ export class DrawingListModel {
       this.drawing.name = name;
     }
 
-    get type(): string {
-      return this.drawing.drawingType;
-    }
-
     get scale(): string {
-      return this.drawing.scale ? this.drawing.scale.name : "Not set";
+      return this.drawing.scaleId ? this.drawing.scaleId : "Not set";
     }
 
-    get uploadedDate(): string {
-      return (this.drawing.revisions && this.drawing.revisions.length > 0) ? this.drawing.revisions[this.drawing.revisions.length -1].uploadedDate : ""
+    get createdDate(): string {
+      return this.drawing.createdDate;
     }
 
     get isConverting() {

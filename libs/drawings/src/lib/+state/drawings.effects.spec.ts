@@ -96,20 +96,20 @@ describe('DrawingsEffects', () => {
   describe('convertDrawing$', () => {
 
     it('should emit LoadDrawings and ConvertDrawingSuccess actions with the payload of the converted drawing Id ', () => {
-
-      actions$ = hot('-a', { a: new ConvertDrawing('drawing-Id', 'filename', 'estimate-id') });
+      
+      actions$ = hot('-a', { a: new ConvertDrawing('convert-id', 'filename', 'estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('-b|', { b: 'estimate-id' }));
 
       expect(subject.convertDrawing$).toBeObservable(
-        hot('--(ab)', { a: new LoadDrawings(), b: new ConvertDrawingSuccess('drawing-Id') })
+        hot('--(ab)', { a: new LoadDrawings(), b: new ConvertDrawingSuccess('convert-id') })
       );
     });
 
     it('should provide a message to the user when an error occurs', () => {
-
-      actions$ = hot('a', { a: new ConvertDrawing('drawing-id', 'filename.pdf') });
+      
+      actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
@@ -118,20 +118,20 @@ describe('DrawingsEffects', () => {
       const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
 
       expect(subject.convertDrawing$).toBeObservable(
-        hot('a', { a: new ConvertDrawingError('error!', 'drawing-id') })
+        hot('a', { a: new ConvertDrawingError('error!', 'convert-id') })
       );
 
       expect(toastSpy).toHaveBeenCalled();
     });
 
     it('should emit a ConvertDrawingError when an error occurs', () => {
-      actions$ = hot('a', { a: new ConvertDrawing('drawing-id', 'filename.pdf') });
+      actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf','estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.convertDrawing$).toBeObservable(
-        hot('a', { a: new ConvertDrawingError('error!', 'drawing-id') })
+        hot('a', { a: new ConvertDrawingError('error!', 'convert-id') })
       );
     });
   });
@@ -229,18 +229,18 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingOrder$', () => {
 
-    it('it should call drawings service to update the order with the correct values', () => {
-      actions$ = hot('a', { a: new EditDrawingOrder('drawing-id', 'index-2', 'index-1') });
+    it('it should call the drawings service to update the order with the correct values', () => {
+      actions$ = hot('a', { a: new EditDrawingOrder('drawing-a', 2, 1) });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingOrder').and.returnValue(cold('a|', {}));
 
       expect(subject.editDrawingOrder$).toBeObservable(hot('-'));
-      expect(updateSpy).toHaveBeenCalledWith('drawing-id', 'index-2');
+      expect(updateSpy).toHaveBeenCalledWith('drawing-a', 2);
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', () => {
-      actions$ = hot('a', { a: new EditDrawingOrder('drawing-id', 'index-2', 'index-1') });
+      actions$ = hot('a', { a: new EditDrawingOrder('drawing-a', 2, 1) });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingOrder').and.returnValue(cold('#', {}));
@@ -248,7 +248,7 @@ describe('DrawingsEffects', () => {
       const toastServiceStub = TestBed.get(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      expect(subject.editDrawingOrder$).toBeObservable(hot('a', { a: new EditDrawingOrderError('drawing-id', 'index-1') }));
+      expect(subject.editDrawingOrder$).toBeObservable(hot('a', { a: new EditDrawingOrderError('drawing-a', 1) }));
       expect(toastSpy).toHaveBeenCalled();
     });
   });

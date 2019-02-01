@@ -36,10 +36,10 @@ export class DrawingComponent implements OnInit {
       map(drawings => drawings.length > 0));
   }
 
-  get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload` }
+  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
-  fileUploadComplete(event: FileUploadedEvent<{ drawingId: string }>) {
-    this.drawingsFacade.convertDrawing(event.response.drawingId, event.file.name);
+  fileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
+    this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name);
   }
 
   fileUploadError(event: FileUploadErrorEvent) {

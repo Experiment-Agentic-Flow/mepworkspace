@@ -5,6 +5,7 @@ import { DrawingListModel } from './drawing-list.model';
 import { confirm } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
+import { log } from 'util';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -23,13 +24,15 @@ export class DrawingListComponent {
 
   @Input()
   set drawings(drawings: Drawing[]) {
+
+    drawings.forEach((x)=> console.dir(x))
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
         data: drawings.map(d => new DrawingListModel(d)),
       }),
       sort: [
         { getter: "isConverting", desc: false },
-        { getter: "name", desc: false }
+        { getter: "pageNumber", desc: false }
       ]
     });
   }
@@ -116,12 +119,23 @@ export class DrawingListComponent {
   }
 
   itemReordered(e: { toIndex: number, itemData: DrawingListModel}) {
-    console.log(e.itemData)
-    const itemAboveOrder = this.drawingsDataSource.items()[e.toIndex-1].order;
-    const itemBelowOrder = this.drawingsDataSource.items()[e.toIndex-1].order;
-
-    const newOrder = ((itemBelowOrder - itemAboveOrder) / 2 ) + itemAboveOrder;
-    this.drawingsFacade.editDrawingOrder(e.itemData.id, newOrder, e.itemData.drawing.order);
+    
+    const sortedDrawings = this.drawingsDataSource.items();
+   
+    let newOrder = 0;
+    if(e.toIndex === 0) { //top
+      newOrder = sortedDrawings[e.toIndex + 1].order - 1
+    }
+    else if(e.toIndex === sortedDrawings.length -1) { // bottom
+      newOrder = sortedDrawings[e.toIndex -1].order + 1;
+    }
+    else { // middle
+      const orderAbove = sortedDrawings[e.toIndex -1].order;
+      const orderBelow = sortedDrawings[e.toIndex + 1].order;
+      newOrder = ((orderBelow - orderAbove) / 2 ) + orderAbove;
+    }
+    
+    this.drawingsFacade.editDrawingOrder(e.itemData.id, newOrder, e.itemData.order);
   }
 }
 
