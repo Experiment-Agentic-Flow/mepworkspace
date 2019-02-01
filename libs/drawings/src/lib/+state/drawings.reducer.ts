@@ -176,8 +176,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
   }
   return state;
 }
-interface Identifiable { id: string }
-function setProperty<T extends Identifiable, k extends keyof T>(items: T[], id: string, property: k, value: T[k]) {
+function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, property: k, value: Drawing[k]) {
   const i = items.findIndex(d => d.id === id);
   const newItem = { ...items[i] };
   newItem[property] = value;

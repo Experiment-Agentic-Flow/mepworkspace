@@ -115,9 +115,13 @@ export class DrawingListComponent {
     return true;
   }
 
-  itemReordered(e: { itemData: DrawingListModel}) {
+  itemReordered(e: { toIndex: number, itemData: DrawingListModel}) {
     console.log(e.itemData)
-    //this.drawingsFacade.editDrawingOrder(e.itemData.id, e.itemData.type, e.itemData.type);
+    const itemAboveOrder = this.drawingsDataSource.items()[e.toIndex-1].order;
+    const itemBelowOrder = this.drawingsDataSource.items()[e.toIndex-1].order;
+
+    const newOrder = ((itemBelowOrder - itemAboveOrder) / 2 ) + itemAboveOrder;
+    this.drawingsFacade.editDrawingOrder(e.itemData.id, newOrder, e.itemData.drawing.order);
   }
 }
 
