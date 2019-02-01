@@ -1,11 +1,14 @@
 <div *ngIf="picklistUpdateVisible">
   <div class="row">
-    <div class="col"  style="padding:20px;">
+    <div class="col" style="padding:20px;">
       <div class="container my-5">
         <div class="card mx-auto">
           <div class="card-body">
 
             <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
+              <span style="padding-right: 10px">
+                <dx-button (onClick)="onSaveSystems()" text="Save Systems" type="default" id="btnSaveSystems"></dx-button>
+              </span>
               <dx-button (onClick)="onCreateSystem()" text="Create New System" type="default" id="btnAddSystem"></dx-button>
             </div>
             <dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;"
@@ -31,5 +34,5 @@
 
 
 <div *ngIf="picklistPartVisible">
-  <mep-picklist-part [system]="selectedSytem"></mep-picklist-part>
+  <mep-picklist-part [system]="selectedSytem" (backButtonClicked)="onBackButtonClicked($event)"></mep-picklist-part>
 </div>
