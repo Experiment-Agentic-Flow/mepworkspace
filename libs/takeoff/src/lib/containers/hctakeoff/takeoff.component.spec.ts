@@ -61,16 +61,17 @@ describe('TakeoffComponent', () => {
     deleteTakeoff(id: any, ids: any) {},
     saveTakeoff(id: any, model: TakeoffDataModel) {},
     unloadTakeoff() {},
-    canvasCommands$: of(),
-    activeCommand$: of(),
-    addCanvasCommand() {}
+    canvasCommands$: of([]),
+    activeCommand$: of({}),
+    addCanvasCommand(command: any) {},
+    changeScale(scale: any) {}
   }
 
   drawingFacadeStub = <any> {
     loaded$: of([]),
     loadAll() {},
     allDrawingScales$: of([]),
-    selectedDrawing$: of([]),
+    selectedDrawing$: of({}),
     selectedScale$: of({}),
     suggestedScale$: of({}),
     loadAllScales() {},
@@ -215,37 +216,38 @@ describe('TakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  // TODO: Fix this test
-  // it('should set active command onToolSelected', () => {
-  //   const mockCommand: CanvasCommand = {
-  //     type: TOOL_TYPE.annotation,
-  //     id: 'mockEventId',
-  //     command: COMMAND.drawAnnotation,
-  //     category: TOOL_CATEGORY.annotations
-  //   };
-  //   component.onToolSelected(mockCommand);
-  //   expect(component.activeCommandId).toBe('mockEventId');
-  //   expect(component.activeCommand.command).toBe(COMMAND.drawAnnotation);
-  // });
+  it('should set active command onToolSelected', () => {
+    spyOn(takeoffFacadeStub, 'addCanvasCommand').and.callThrough();
+    const mockCommand: CanvasCommand = {
+      type: TOOL_TYPE.annotation,
+      id: 'mockEventId',
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations
+    };
+    component.onToolSelected(mockCommand);
 
-  // TODO: Fix this test
-  // it('should set active command onContextMenuEvent', () => {
-  //   component.onContextMenuEvent({
-  //     id: 'mockEventId',
-  //     name: 'mockEvent',
-  //     command: 'mockCommand'
-  //   });
-  //   expect(component.activeCommand.command).toBe('mockCommand');
-  // });
+    expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
 
-  // TODO: Fix this test
-  // it('should set active command onSelectedObjectEvent', () => {
-  //   component.onSelectedObjectEvent({
-  //     id: 'mockEventId',
-  //     command: 'mockCommand'
-  //   });
-  //   expect(component.activeCommand.command).toBe('mockCommand');
-  // });
+  });
+
+  it('should set active command onContextMenuEvent', () => {
+    spyOn(takeoffFacadeStub, 'addCanvasCommand').and.callThrough();
+    component.onContextMenuEvent({
+      id: 'mockEventId',
+      name: 'mockEvent',
+      command: 'mockCommand'
+    });
+    expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
+  });
+
+  it('should set active command onSelectedObjectEvent', () => {
+    spyOn(takeoffFacadeStub, 'addCanvasCommand').and.callThrough();
+    component.onSelectedObjectEvent({
+      id: 'mockEventId',
+      command: 'mockCommand'
+    });
+    expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
+  });
 
   it('should react to a data change save event', () => {
     spyOn(takeoffFacadeStub, 'saveTakeoff').and.callThrough();
@@ -253,9 +255,9 @@ describe('TakeoffComponent', () => {
     component.onDataChanged({ action: 'save',
     data: {
       objects: [
-        { id: 1, name: 'object1' },
-        { id: 2, name: 'object2' },
-        { id: 3, name: 'object3' }
+        { id: 1, name: 'object1', rawShape: '{"im":"json"}' },
+        { id: 2, name: 'object2', rawShape: '{"im":"json"}' },
+        { id: 3, name: 'object3', rawShape: '{"im":"json"}' }
       ]
     } });
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
@@ -292,16 +294,6 @@ describe('TakeoffComponent', () => {
       component.onNotifyUser(event);
       expect(component.displayContext).toBeFalsy();
     });
-
-    // TODO: Fix this test
-    // it('should set activeCommandId when toolChangedCallBack event is received', () => {
-    //   const event = {
-    //     name: CANVAS_CALLBACK.toolChangedCallBack,
-    //     data: { activeToolId: 'activeToolId' }
-    //   };
-    //   component.onNotifyUser(event);
-    //   expect(component.activeCommandId).toBe('activeToolId');
-    // });
 
     it('should display selectedObjectBar and set selected object when objectsSelectedCallBack event is received', () => {
       const data = { clickPoint: { x: 1, y: 1 }, object: 'myobject' };
@@ -340,46 +332,46 @@ describe('TakeoffComponent', () => {
       expect(component.displayHoverPanel).toBeFalsy();
     });
 
-    // TODO: Fix this test
-    // it('should set active drawing scale and create a change scale canvas command', () => {
-    //   component.activeDrawing = mockDrawings[0];
+    it('should set active drawing scale and create a change scale canvas command', () => {
+      component.activeDrawing = mockDrawings[0];
 
-    //   const newScale = {
-    //     id: 'scale2',
-    //     name: "1' = 20 feet",
-    //     screenLength: 1.0,
-    //     scaleType: 'Engineering',
-    //     screenUoM: {
-    //       id: '5786b056abcf3357ba547080',
-    //       name: 'Inches',
-    //       abbreviation: 'In',
-    //       isMetric: false
-    //     },
-    //     drawingLength: 20.0,
-    //     drawingUoM: {
-    //       id: '57868145abcf3357ba547073',
-    //       name: 'Feet',
-    //       abbreviation: 'ft',
-    //       isMetric: false
-    //     },
-    //     order: 201
-    //   };
-    //   const mockChangeScaleCommand: CanvasCommand = {
-    //     type: TOOL_TYPE.simple,
-    //     command: COMMAND.setDrawingScale,
-    //     commandArgs: newScale,
-    //     category: TOOL_CATEGORY.commands,
-    //     name: 'setDrawingScale',
-    //     cssIcon: 'far fa-meh'
-    //   };
-    //   toolsService = TestBed.get(ToolsService);
-    //   spyOn(toolsService, 'buildSimpleCommand').and.returnValue(
-    //     mockChangeScaleCommand
-    //   );
+      const newScale = {
+        id: 'scale2',
+        name: "1' = 20 feet",
+        screenLength: 1.0,
+        scaleType: 'Engineering',
+        screenUoM: {
+          id: '5786b056abcf3357ba547080',
+          name: 'Inches',
+          abbreviation: 'In',
+          isMetric: false
+        },
+        drawingLength: 20.0,
+        drawingUoM: {
+          id: '57868145abcf3357ba547073',
+          name: 'Feet',
+          abbreviation: 'ft',
+          isMetric: false
+        },
+        order: 201
+      };
+      const mockChangeScaleCommand: CanvasCommand = {
+        type: TOOL_TYPE.simple,
+        command: COMMAND.setDrawingScale,
+        commandArgs: newScale,
+        category: TOOL_CATEGORY.commands,
+        name: 'setDrawingScale',
+        cssIcon: 'far fa-meh'
+      };
+      toolsService = TestBed.get(ToolsService);
+      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(
+        mockChangeScaleCommand
+      );
 
-    //   component.onScaleChangedEvent(newScale);
-    //   expect(component.activeDrawing.scale).toBe(newScale);
-    //   expect(component.activeCommand).toBe(mockChangeScaleCommand);
-    // });
+      component.onScaleChangedEvent(newScale);
+      expect(toolsService.buildSimpleCommand).toHaveBeenCalled();
+      // expect(component.activeDrawing.scale).toBe(newScale);
+      // expect(component.activeCommand).toBe(mockChangeScaleCommand);
+    });
   });
 });
