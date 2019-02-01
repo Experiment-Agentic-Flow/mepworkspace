@@ -3,22 +3,6 @@ import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 
-export abstract class EditAction<T> implements Action
-{
-  abstract readonly type: string;
-  constructor(public id: string, public newValue: T, public oldValue: T) {}
-}
-export abstract class EditActionSuccess implements Action
-{
-  abstract readonly type: string;
-  constructor(public id: string) {}
-}
-export abstract class EditActionError<T> implements Action
-{
-  abstract readonly type: string;
-  constructor(public id: string, public oldValue: T) {}
-}
-
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
   EffectsInit = '@ngrx/effects/init',
@@ -67,17 +51,18 @@ export class LoadDrawings implements Action {
 
 export class ConvertDrawing implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawing;
-  constructor(public drawingId: string, public filename: string, public estimateId?: string) {}
-}
-
-export class ConvertDrawingSuccess implements Action {
-  readonly type = DrawingsActionTypes.ConvertDrawingSuccess;
-  constructor(public drawingId) {}
+  constructor(public convertId: string, public filename: string, public estimateId: string) {}
 }
 
 export class ConvertDrawingError implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawingError;
-  constructor(public error, public drawingId) {}
+  constructor(public error, public convertId) {}
+}
+
+export class ConvertDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.ConvertDrawingSuccess;
+
+  constructor(public convertId) { }
 }
 
 export class DrawingsLoadError implements Action {
@@ -120,12 +105,14 @@ export class EditDrawingNameError implements Action {
   constructor(public drawingId: string, public oldName: string) {}
 }
 
-export class EditDrawingOrder extends EditAction<string> {
+export class EditDrawingOrder implements Action {
   readonly type = DrawingsActionTypes.EditDrawingOrder;
+  constructor(public id: string, public newValue: number, public oldValue: number) {}
 }
 
-export class EditDrawingOrderError extends EditActionError<string> {
+export class EditDrawingOrderError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingOrderError;
+  constructor(public id: string, public oldValue: number) {}
 }
 
 

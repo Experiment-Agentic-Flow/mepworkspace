@@ -1,4 +1,4 @@
-import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit, EditDrawingOrder, EditDrawingOrderError } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -29,13 +29,13 @@ describe('Drawings Reducer', () => {
       const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id'));
       
       expect(result.convertingList).toEqual(jasmine.arrayContaining(<Drawing[]>[
-        { id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: true }
+        { id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true }
       ]));
     });
 
     it('DrawingConvertSuccess - should remove the drawing from the conversion list', ()=> {
       const state = { convertingList: [
-        <Drawing>{ id: 'drawing-id', name: 'drawing-name', jobId: 'estimate-id', isConverting: false }
+        <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false }
       ]};
       
       const result = drawingsReducer(<any>state, new ConvertDrawingSuccess('drawing-id'));
@@ -107,6 +107,39 @@ describe('Drawings Reducer', () => {
         { id: 'drawing-1', name: 'drawing one' },
         { id: 'drawing-2', name: 'drawing two' },
         { id: 'drawing-3', name: 'drawing three' }
+      ]));
+    });
+
+    it('EditDrawingOrder - should set drawing order to the specified new order, for the correct drawing', () => {
+      const drawings = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 }
+      ];
+
+      const result = drawingsReducer(<DrawingsState>{ drawingsList: drawings }, new EditDrawingOrder('drawing-2', 0.5, 2));
+
+      expect(result.drawingsList.length).toBe(3);
+      expect(result.drawingsList).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 0.5 },
+        { id: 'drawing-3', order: 3 }
+      ]));
+    });
+
+    it('RevertDrawingOrder - should set the drawing order to the specified previous value, for the correct drawing', () => {
+      const drawings = [
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 0.5 },
+        { id: 'drawing-3', order: 3 }
+      ];
+
+      const result = drawingsReducer(<DrawingsState>{ drawingsList: drawings }, new EditDrawingOrderError('drawing-2', 2));
+
+      expect(result.drawingsList).toEqual(jasmine.arrayContaining(<Drawing[]>[
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 }
       ]));
     });
   });

@@ -35,15 +35,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = { ...state, convertingList: [] }
       break;
     }
-    case DrawingsActionTypes.LoadDrawings: {
-      state = {
-        ...state,
-        loaded: false
-      }
-      break;
-    }
     case DrawingsActionTypes.ConvertDrawing: {
-      const updated = [...state.convertingList, <Drawing>{ id: action.drawingId, name: action.filename, jobId: action.estimateId, isConverting: true }]
+      const updated = [...state.convertingList, <Drawing>{ id: action.convertId, name: action.filename, estimateId: action.estimateId, isConverting: true }]
       state = {
         ...state,
         convertingList: updated
@@ -53,14 +46,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.ConvertDrawingSuccess: {
       state = {
         ...state,
-        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId)
       };
       break;
     }
     case DrawingsActionTypes.ConvertDrawingError: {
       state = {
         ...state,
-        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId)
+        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId)
       };
       break;
     }
@@ -132,14 +125,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.EditDrawingScale: {
       state = {
         ...state,
-        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scale', action.newScale)
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.newScale)
       }
       break;
     }
     case DrawingsActionTypes.EditDrawingScaleError: {
       state = {
         ...state,
-        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scale', action.oldScale)
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.oldScale)
       }
       break;
     }
@@ -176,6 +169,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
   }
   return state;
 }
+
 function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, property: k, value: Drawing[k]) {
   const i = items.findIndex(d => d.id === id);
   const newItem = { ...items[i] };

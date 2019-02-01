@@ -73,21 +73,14 @@ describe('DrawingListModel', () => {
         const drawing = { revisions: [{ uploadedDate: '2000-01-01' }, { uploadedDate: '2000-01-02' }] }
         const subject = new DrawingListModel(<any>drawing);
 
-        expect(subject.uploadedDate).toEqual('2000-01-02')
+        expect(subject.createdDate).toEqual('2000-01-02')
     });
 
     it('should provide an empty drawing upload date when the drawing has no revisions', () => {
         const drawing = { revisions: [] }
         const subject = new DrawingListModel(<any>drawing);
 
-        expect(subject.uploadedDate).toBe('');
-    });
-
-    it('should provide the drawing type', () => {
-        const drawing = { drawingType: 'Scaled' }
-        const subject = new DrawingListModel(<any>drawing);
-
-        expect(subject.type).toBe(drawing.drawingType);
+        expect(subject.createdDate).toBe('');
     });
 
     it('should provide the drawing converting status', () => {
@@ -95,6 +88,13 @@ describe('DrawingListModel', () => {
         const subject = new DrawingListModel(<any>drawing);
 
         expect(subject.isConverting).toBe(true);
+    });
+
+    it('should provide the drawing order', () => {
+        const drawing = { order: 1 }
+        const subject = new DrawingListModel(<any>drawing);
+
+        expect(subject.order).toBe(1);
     });
 
     describe('Property: disabled', () => {

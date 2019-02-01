@@ -34,7 +34,7 @@ export class DrawingsFacade {
         // drawings for the current estimate are returned from the server.
         // Filtering to the current estimate so we never see drawings for that previously selected estimate.
         // TODO look into better ways to clear state after cascading actions that may affect a different stores state
-        return drawings.filter(d => d.jobId === estimateId);
+        return drawings.filter(drawing => drawing.estimateId === estimateId);
       })
     ))
   );
@@ -43,7 +43,7 @@ export class DrawingsFacade {
     switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
       map(conversions => {
         if(conversions)
-          return conversions.filter(drawing => drawing.jobId === estimateId);
+          return conversions.filter(drawing => drawing.estimateId === estimateId);
          else
           return [];
       })
@@ -55,10 +55,10 @@ export class DrawingsFacade {
     this.store.dispatch(new LoadDrawings());
   }
 
-  convertDrawing(drawingId: string, filename: string) {
+  convertDrawing(convertId: string, filename: string) {
     this.store.select(this.drawingsConfig.getSelectedEstimateId)
       .pipe((take(1)))
-      .subscribe(estimateId => this.store.dispatch(new ConvertDrawing(drawingId, filename, estimateId)));
+      .subscribe(estimateId => this.store.dispatch(new ConvertDrawing(convertId, filename, estimateId)));
   }
 
   selectDrawing(drawingId: string) {
@@ -77,7 +77,7 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
   }
 
-  editDrawingOrder(drawingId: string, newOrder: string, oldOrder: string) {
+  editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
     this.store.dispatch(new EditDrawingOrder(drawingId, newOrder, oldOrder));
   }
 
