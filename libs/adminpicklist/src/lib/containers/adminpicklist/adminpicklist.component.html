@@ -1,3 +1,3 @@
-<mep-picklist [systems]="systems" (picklistPartShown)="onpicklistPartShown($event)"></mep-picklist>
+<mep-picklist [systems]="systems" (picklistPartShown)="onpicklistPartShown($event)"  (newSystemPopupVisible)="onCreateNewSystemVisible($event)"></mep-picklist>
 <!--popup for creating a new system-->
-<mep-system [popupVisible]="createNewSystemPopupVisible" (newSystemPopupVisible)="onCreateNewSystemVisible($event)"></mep-system>
+<mep-system [popupVisible]="createNewSystemPopupVisible"></mep-system>
