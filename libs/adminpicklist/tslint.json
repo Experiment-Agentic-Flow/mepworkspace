@@ -4,13 +4,13 @@
     "directive-selector": [
       true,
       "attribute",
-      "hcworkspace",
+      "mep",
       "camelCase"
     ],
     "component-selector": [
       true,
       "element",
-      "hcworkspace",
+      "mep",
       "kebab-case"
     ]
   }

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { SystemViewModel } from '../../models/picklist.model';
+import { SystemViewModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-system',
@@ -7,7 +7,8 @@ import { SystemViewModel } from '../../models/picklist.model';
   styleUrls: ['./system.component.scss']
 })
 export class SystemComponent implements OnInit {
-  @Input() popupVisible: boolean;
+  @Input() isVisible: boolean;
+
   uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
   newSystem: SystemViewModel = {
     id: null,
@@ -15,11 +16,11 @@ export class SystemComponent implements OnInit {
     context: null,
     name: null,
     color: "#ffc0cb",
-    UOM: null,
-    pickLists:   null,
+    uom: null,
+    pickLists: null,
     createdDate: null,
   }
-  
+
   buttonOptionsCreateNewSystem: any = {
     text: 'Save',
     type: 'default',
@@ -33,19 +34,24 @@ export class SystemComponent implements OnInit {
 
   ngOnInit() {
   }
-  onFormSubmit(){
+
+  onColorChange(e) {
 
   }
- onShown(){
 
- }
- onCancel(){
+  onFormSubmit() {
 
- }
- 
- validateCallBackSystemNotTaken(e) {
-  //const result = this.onBeforeSavingSystem(e.value, this.newSystemMaterial.id);
- // e.isValid = result;
-  return e.isValid;
-}
+  }
+  onShown() {
+
+  }
+  onCancel() {
+    this.isVisible = false;
+  }
+
+  validateCallBackSystemNotTaken(e) {
+    //const result = this.onBeforeSavingSystem(e.value, this.newSystemMaterial.id);
+    // e.isValid = result;
+    return e.isValid;
+  }
 }

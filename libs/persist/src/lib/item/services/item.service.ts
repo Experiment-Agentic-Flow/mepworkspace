@@ -10,6 +10,7 @@ import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
+import { SystemViewModel } from '@hcworkspace/persist';
 @Injectable({
   providedIn: 'root'
 })
@@ -75,6 +76,17 @@ export class ItemService {
     ));
   }
 
+  getSeedSystems(): Observable<SystemViewModel[]> {
+    return this.httpClient.get<SystemViewModel[]>(this.config.estimateURI + '/system/seed').pipe(
+      catchError(this.handleError('get fitting detail', null)
+    ));
+  }
+
+  saveSeedSystems(systems: SystemViewModel[]): Observable<SystemViewModel[]> {
+    return this.httpClient.post<SystemViewModel[]>(this.config.estimateURI + '/system', systems).pipe(
+      catchError(this.handleError('get fitting detail', null))
+    );
+  }
 
   /**
 * Handle Http operation that failed.

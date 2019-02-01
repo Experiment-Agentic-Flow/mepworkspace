@@ -1,7 +1,5 @@
-import { PickListViewModel } from './../../models/picklist.model';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { SystemViewModel } from '../../models/picklist.model';
-import { Fitting } from '@hcworkspace/persist';
+import { Fitting, PickListViewModel, SystemViewModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-picklist-part',
