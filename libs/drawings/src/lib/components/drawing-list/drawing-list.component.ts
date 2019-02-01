@@ -119,7 +119,7 @@ export class DrawingListComponent {
   itemReordered(e: { toIndex: number, itemData: DrawingListModel}) {
     
     const sortedDrawings = this.drawingsDataSource.items();
-   
+    
     let newOrder = 0;
     if(e.toIndex === 0) { //top
       newOrder = sortedDrawings[e.toIndex + 1].order - 1
