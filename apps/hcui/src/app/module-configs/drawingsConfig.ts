@@ -12,6 +12,7 @@ export const drawingsConfig: DrawingsConfig = {
     production : environment.production,
     drawingsURI: environment.drawingsURI,
     drawingsConvertURI: environment.drawingsConvertURI,
+    drawingsConvertURI1: environment.drawingsConvertURI1,
     getSelectedEstimateId,
     drawingScalesURI: environment.drawingScalesURI
   }
