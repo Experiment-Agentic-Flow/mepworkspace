@@ -27,26 +27,26 @@ export class DrawingsService {
 
   convertDrawing(convertId: string, fileName: string, estimateId: string) {
 
+    // tslint:disable-next-line:interface-over-type-literal
+    type beginConversion = { convertId: string, fileName: string, userId: string };
+    // tslint:disable-next-line:interface-over-type-literal
+    type queryConversion = { completed: boolean, failed: boolean };
+    // tslint:disable-next-line:interface-over-type-literal
+    type uploadDocument = { documentId: string, estimateId: string, scaleId: string };
+
+    const start = (userId) => this.httpClient.post<beginConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId }); 
     
-    const start = (userId) => { 
-      const conversion = { convertId, fileName, userId };
-      console.log(`conv: ${JSON.stringify(conversion)}`);
-      return this.httpClient.post<{ convertId: string, fileName: string, userId: string }>(`${this.drawingsConfig.drawingsConvertURI}/convert`,conversion)
-    };
+    const query$ = this.httpClient.get<queryConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert/query/${convertId}`);
     
-    const query$ = this.httpClient.get<{ completed: boolean, failed: boolean }>(`${this.drawingsConfig.drawingsConvertURI}/convert/query/${convertId}`);
-    
-    const createDocument$ = this.httpClient.put(`${this.drawingsConfig.drawingsURI}/document`, { documentId: convertId, estimateId, scaleId: '' });
+    const createDocument$ = this.httpClient.put<uploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, { documentId: convertId, estimateId, scaleId: 'fake-scale-id' });
     
     return this.auth.userId$.pipe(
-      tap(()=>console.log('auth id emitted')),
       switchMap(start),
-      tap((response) => console.dir(response, `response`)),
       switchMapTo(interval(1000).pipe(
-        tap(()=>console.log(`querying with convert id ${convertId}`)),
-        concatMap(() => query$), filter((data) => data.completed === true || data.failed === true))),
+        concatMap(() => query$), filter((data) => data.completed !== null || data.failed === true))),
       take(1),
       switchMap((data) => data.failed === true ? throwError(new Error('drawing conversion failed')) : of(data)),
+      tap((data)=>console.dir(data)),
       switchMapTo(createDocument$));
   }
 
