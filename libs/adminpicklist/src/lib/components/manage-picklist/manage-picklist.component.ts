@@ -20,6 +20,7 @@ newPicklist: PickListViewModel = {
   id: null,
   context: 'SEED',//todo: need to look at item module and use the determime seed or tenant
   name: null,
+  used: false,
   imageBase64: null,
   estimateId:  null,
   parts: null,
