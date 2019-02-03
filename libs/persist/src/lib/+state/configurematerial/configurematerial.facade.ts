@@ -83,6 +83,7 @@ export class ConfigureMaterialFacade {
   createNewItem(item: CustomItem) {
     this.store.dispatch(new CreateNewItem(item));
   }
+  
   createNewBDItem(fittingEntryId: string){
     this.store.dispatch(new CreateNewBDItem(fittingEntryId));
   }

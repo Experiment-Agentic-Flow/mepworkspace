@@ -7,9 +7,9 @@
 
             <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
               <span style="padding-right: 10px">
-                <dx-button (onClick)="onSaveSystems()" text="Save Systems" type="default" id="btnSaveSystems"></dx-button>
+                <dx-button (onClick)="onSaveSystems()" text="Save Systems" type="default" id="btnSaveSystems" hint="Save systems"></dx-button>
               </span>
-              <dx-button #newSystemButton (onClick)="onCreateSystem()" text="Create New System" type="default" id="btnAddSystem"></dx-button>
+              <dx-button #newSystemButton (onClick)="onCreateSystem()" text="+ New System" type="default" id="btnAddSystem" hint="Add new system"></dx-button>
             </div>
             <dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;"
               noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">
@@ -34,7 +34,7 @@
 
 
 <div *ngIf="picklistPartVisible">
-  <mep-picklist-part [system]="selectedSytem" (backButtonClicked)="onBackButtonClicked($event)"></mep-picklist-part>
+  <mep-picklist-part [system]="selectedSytem" (backButtonClicked)="onBackButtonClicked($event)" (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)"></mep-picklist-part>
 </div>
 
 <dx-popup #newSystemPopup [width]="350" [height]="450" [showTitle]="true" title="Create New System" [dragEnabled]="true"
