@@ -14,6 +14,7 @@ export class SystemComponent implements OnInit {
     id: null,
     estimateId: null,
     context: null,
+    publish: false,
     name: null,
     color: "#ffc0cb",
     uom: null,

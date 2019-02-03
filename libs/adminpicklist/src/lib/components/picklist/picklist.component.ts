@@ -6,6 +6,7 @@ class SystemData implements SystemViewModel {
   id: string;  context: string;
   estimateId: string;
   name: string;
+  publish: boolean;
   color: string;
   uom: string;
   pickLists: PickListViewModel[];
@@ -32,6 +33,7 @@ export class PicklistComponent implements OnInit {
     estimateId: null,
     context: null,
     name: null,
+    publish: false,
     color: this.currentColor,
     uom: null,
     pickLists: null,
