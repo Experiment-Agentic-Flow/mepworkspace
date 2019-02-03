@@ -9,7 +9,8 @@ import { Fitting, PickListViewModel, SystemViewModel } from '@hcworkspace/persis
 export class PicklistPartComponent implements OnInit {
   @Input() system: SystemViewModel;
   @Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
-  
+  @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
+
  selectedPicklist: PickListViewModel;
  showManagedParts: boolean;
   constructor() { }
@@ -17,12 +18,17 @@ export class PicklistPartComponent implements OnInit {
   ngOnInit() {
   }
 
+  //this metthod may be garbage..not doing anything
   onSelectedPicklist(e) {
     this.selectedPicklist = e;
-    this.showManagedParts = true;
+    this.showManagedParts = true;//do we even need this? can show always even if empty
   }
 
   onBackButtonClicked(e){
     this.backButtonClicked.emit(true);
+  }
+
+  onSaveSystemWithPicklist(e){
+    this.saveSystemWithPicklist.emit(e);
   }
 }

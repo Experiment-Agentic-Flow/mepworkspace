@@ -18,7 +18,7 @@ export class PicklistUpdateComponent implements OnInit {
 
   editSystem(id: string){
     const x = "hello1";
-    //todo: have boolean set to true to show the 2nd screen mep-systemedit
+    //todo: have boolean set to true to show the 2nd screen mep-picklistpart
     this.picklistUpdateVisible.emit(this.system);
   }
 

@@ -1,28 +1,75 @@
+<p style="padding-bottom:15px;padding-top:10px;white-space: nowrap"> Picklists for: {{system.name}} {{system.UOM.indexOf('Imperial') ?
+    '(imperial)' : '(metric)'}} </p>
+<div class="row" style="padding-bottom:15px;">
+
+  <div class="col-md-6">
+    <dx-button #btnGoBack text="< Back" (onClick)="navigateManageParts()" class="btn float-left" id="btnGoBack" hint="Back to Systems"
+      style="width:200px"></dx-button>
+  </div>
+  <div class="col-md-6  text-right">
+    <dx-button #btnBeginTakeoff text="+ New Picklist" type="default" class="btn float-right" id="btnNewPicklist" hint="Add Picklist"
+      style="width:200px" (onClick)="addPicklistVisible = true"></dx-button>
+  </div>
+</div>
 
 
-  <div style="background-color:white; padding:20px;">
-  <div class="row" style="padding:20px;">
-      <div class="col-md-6">
-        <!-- <dx-button #btnGoBack text="< Back" (onClick)=naviagateDrawing() class="btn float-left" id="btnGoBack"></dx-button> -->
-        <dx-button #btnGoBack text="< Back" (onClick)="navigateManageParts()" class="btn float-left" id="btnGoBack"></dx-button>
-      </div>
-      <div class="col-md-6 text-right">
-        <!-- <dx-button #btnBeginTakeoff text="Add Picklist" (onClick)=naviagateTakeoff() type="default" class="btn float-right"
-          id="btnBeginTakeoff"></dx-button> -->
-          <dx-button #btnBeginTakeoff text="Add Picklist" type="default" class="btn float-right"
-          id="btnBeginTakeoff"></dx-button>
-      </div>
+
+<div class="row">
+  <div class="col-md-12">
+
+    <p *ngIf="picklistsForSystem.length === 0 || !picklistsForSystem" style="padding-bottom:15px;padding-top:15px;white-space: nowrap">No
+      Picklists Created</p>
+    <div *ngIf="picklistsForSystem.length > 0" style="background-color:white;">
+      <dx-list [items]="picklistsForSystem" itemTemplate="item" labelLocation="top" selectionMode="single" noDataText=""
+        [focusStateEnabled]="false" [activeStateEnabled]="false">
+
+        <div *dxTemplate="let item of 'item'; let i = index">
+          <!--devnote: placeholder image unitl BD endpoint provides us images-->
+          <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(item.base64ImageMaterial)" class="img-thumbnail"> -->
+          <img style="padding-left:15px;padding-right:15px;" [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')"
+            class="img-thumbnail">
+          {{item.name}}
+          <span style="padding-left:15px;" class="fas fa-arrow-alt-circle-right fa-2x" (click)="selectParts(item)"></span>
+        </div>
+
+      </dx-list>
     </div>
-     
-<dx-list [items]="picklists" itemTemplate="item" labelLocation="top" selectionMode="single" noDataText=""
-  [focusStateEnabled]="false" [activeStateEnabled]="false">
-
-  <div *dxTemplate="let item of 'item'; let i = index">
-   <!--devnote: placeholder image unitl BD endpoint provides us images-->
-  <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(item.base64ImageMaterial)" class="img-thumbnail"> -->
-  <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail"> {{item.name}}
-  <span class="fas fa-arrow-alt-circle-right fa-2x" (click)="selectParts(item)"></span>
+  </div>
 </div>
 
-</dx-list>
-</div>
+
+
+<!-- add a new picklist-->
+<dx-popup #newSystemPopup [width]="350" [height]="450" [showTitle]="true" title="Create New System"  [dragEnabled]="true"
+    [closeOnOutsideClick]="false" [(visible)]="addPicklistVisible" [resizeEnabled]="true" [shading]="false"
+    [showCloseButton]="false">
+   
+    <div *dxTemplate="let data of 'content'">
+        
+        <form (submit)="onFormSubmit()">
+            <dx-form #newSystemForm [showValidationSummary]="true" validationGroup="newSystemData"
+                [showColonAfterLabel]="false" labelLocation="left" [formData]="newPicklist" colspan="4" labelLocation="top">
+
+                <dxi-item #tbPickListName dataField="name" id="txtNewPicklistName" [label]="{text: 'Picklist Name'}">
+                    <!-- <dxo-label [visible]="false"></dxo-label> -->
+                    <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
+                    <dxi-validation-rule type="custom" [validationCallback]="validateCallBackPicklistNotTaken()" message="This Picklist is in use.  Enter a unique Picklist.">
+                    </dxi-validation-rule>
+                </dxi-item>
+
+                <dxi-item>
+                        <div style="text-align: center;">
+                                <span>
+                                    <dx-button text="Cancel" (onClick)="onCancel()" id="estimateCancelButton"  width='100px'></dx-button>
+                                </span>
+                            </div>
+                </dxi-item>
+                <dxi-item itemType="button" [buttonOptions]="buttonOptionsCreateNewPicklist" colspan="1"
+                    horizontalAlignment="center"></dxi-item>
+                <dx-validation-summary id="summary"></dx-validation-summary>
+
+            </dx-form>
+        </form>
+       
+    </div>
+</dx-popup>
