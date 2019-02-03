@@ -1,10 +1,10 @@
 import { EntitlementLoaded } from './entitlement.actions';
 import {
   EntitlementState,
-  Entitlement,
   initialState,
   entitlementReducer
 } from './entitlement.reducer';
+import { Entitlement } from '@hcworkspace/persist';
 
 describe('Entitlement Reducer', () => {
   const getEntitlementId = it => it['id'];
