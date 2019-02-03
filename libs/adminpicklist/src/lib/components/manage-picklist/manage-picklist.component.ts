@@ -1,7 +1,8 @@
 import { SystemViewModel, Part } from '@hcworkspace/persist';
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Fitting, PickListViewModel } from '@hcworkspace/persist';
+import { DxFormComponent } from 'devextreme-angular';
 
 class PicklistData implements PickListViewModel {
     id: string;
@@ -10,7 +11,7 @@ class PicklistData implements PickListViewModel {
     imageBase64: string;
     estimateId: string;
     parts: Part[];
-    //update: boolean; // used in app to indicate if this object is in update mode
+    used: boolean;
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
 }
@@ -24,7 +25,7 @@ export class ManagePicklistComponent implements OnInit {
 @Output() selectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
 @Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
 @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
-
+@ViewChild(DxFormComponent) newPicklistForm: DxFormComponent;
 addPicklistPopupVisible: boolean;
 
 newPicklist: PickListViewModel = {
@@ -66,18 +67,11 @@ buttonOptionsCreateNewPicklist: any = {
     this.backButtonClicked.emit(true);
   }
 
-  onFormSubmit(e){
-    // const sysCat: SystemCategory = { configurematerialview: null, configureitemview: null };
-    // sysCat.configurematerialview = this.newSystemMaterial;
-    // sysCat.configureitemview = null;
-    // this.saveSystemMaterial.emit(sysCat);
-    // this.newSystemForm.instance.resetValues();
-    // this.popupVisible = false;
-
+  onFormSubmit(e){ 
     const data: PicklistData = new PicklistData();
     data.name =  this.newPicklist.name; //picklistname
     data.context = 'SEED';
-    this.newPicklist.name = ''; //clear from for next time around..maybe better to use form.reset()
+    this.newPicklistForm.instance.resetValues(); //clear from for next time around
     this.addPicklistPopupVisible=false;
     this.system.pickLists.unshift(data);
     this.saveSystemWithPicklist.emit(this.system);
