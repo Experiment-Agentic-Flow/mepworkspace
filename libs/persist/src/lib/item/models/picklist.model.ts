@@ -33,6 +33,7 @@ export interface SystemViewModel
 {
     id: string;
     context: string;
+    publish: boolean;
     estimateId: string;
     name: string;
     color: string;
@@ -47,6 +48,7 @@ export interface PickListViewModel
     id: string;
     context: string;
     name: string;
+    used: boolean;
     imageBase64: string;
     estimateId: string;
     parts: Part[];
