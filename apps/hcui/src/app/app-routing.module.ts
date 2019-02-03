@@ -3,7 +3,7 @@ import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
 import { accountRoutes } from '@hcworkspace/account';
 
-import { CustomersComponent } from '@hcworkspace/license';
+import { CustomersComponent, CustomerGuard } from '@hcworkspace/license';
 import { LoginComponent, AuthguardService, TheronGuard } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
@@ -18,7 +18,7 @@ const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: Es
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-    { path: '', component: CustomersComponent, canActivate: [AuthguardService] },
+    { path: '', component: CustomersComponent, canActivate: [AuthguardService, CustomerGuard] },
     { path: 'login', component: LoginComponent},
     { path: 'login/:code', component: LoginComponent},
     { path: 'estimates', children: [...estimatesRoutes] , canActivate: [AuthguardService] , resolve: [EstimatesResolverService]},
