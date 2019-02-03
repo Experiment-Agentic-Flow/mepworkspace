@@ -116,6 +116,7 @@ export class AdminpicklistComponent implements OnInit {
       id: '123',
       context: 'SEED',
       name: 'my first picklist',
+      used: false,
       imageBase64: null,
       estimateId: null,
       parts: this.partView,
@@ -127,6 +128,7 @@ export class AdminpicklistComponent implements OnInit {
       id: '456',
       context: 'SEED',
       name: 'my second picklist',
+      used: false,
       imageBase64: null,
       estimateId: null,
       parts: this.partView,
@@ -138,6 +140,7 @@ export class AdminpicklistComponent implements OnInit {
       id: '789',
       context: 'SEED',
       name: 'my third picklist',
+      used: false,
       imageBase64: null,
       estimateId: null,
       parts: this.partView,
@@ -148,19 +151,19 @@ export class AdminpicklistComponent implements OnInit {
     this.parts.push(this.singlePicklist1);
     //color: mint green
     this.singleSystem1 = {
-      id: '123', name: 'My First System', color: '#DEF5AA', uom: 'Imperial (feet, inches)', context: 'SEED',
+      id: '123', name: 'My First System', color: '#DEF5AA', uom: 'Imperial (feet, inches)', context: 'SEED', publish: false,
       estimateId: '123', pickLists: this.parts, createdDate: null
     };
     this.parts.push(this.singlePicklist2);
     //color: blue
     this.singleSystem2 = {
-      id: '456', name: 'My Second System', color: '#0000ff', uom: 'Metric (centimeters, meters)', context: 'SEED',
+      id: '456', name: 'My Second System', color: '#0000ff', uom: 'Metric (centimeters, meters)', context: 'SEED', publish: false,
       estimateId: '456', pickLists: this.parts, createdDate: null
     };
     this.parts.push(this.singlePicklist3);
     //color: red
     this.singleSystem3 = {
-      id: '789', name: 'My Thrid System', color: '#ff0000', uom: 'Metric (centimeters, meters)', context: 'SEED',
+      id: '789', name: 'My Thrid System', color: '#ff0000', uom: 'Metric (centimeters, meters)', context: 'SEED', publish: false,
       estimateId: '789', pickLists: this.parts, createdDate: null
     };
     this.systems.push(this.singleSystem1);
