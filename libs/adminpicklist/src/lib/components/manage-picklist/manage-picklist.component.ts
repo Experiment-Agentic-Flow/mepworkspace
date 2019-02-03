@@ -1,8 +1,19 @@
-import { SystemViewModel } from '@hcworkspace/persist';
+import { SystemViewModel, Part } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Fitting, PickListViewModel } from '@hcworkspace/persist';
 
+class PicklistData implements PickListViewModel {
+    id: string;
+    context: string;
+    name: string;
+    imageBase64: string;
+    estimateId: string;
+    parts: Part[];
+    //update: boolean; // used in app to indicate if this object is in update mode
+    createdDate: Date | string | null;
+    modifiedDate: Date | string | null;
+}
 @Component({
   selector: 'mep-manage-picklist',
   templateUrl: './manage-picklist.component.html',
@@ -14,7 +25,7 @@ export class ManagePicklistComponent implements OnInit {
 @Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
 @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
 
-addPicklistVisible: boolean;
+addPicklistPopupVisible: boolean;
 
 newPicklist: PickListViewModel = {
   id: null,
@@ -24,7 +35,7 @@ newPicklist: PickListViewModel = {
   imageBase64: null,
   estimateId:  null,
   parts: null,
-  update: true, // used in app to indicate if this object is in update mode
+ // update: true, // used in app to indicate if this object is in update mode
   createdDate: null,
   modifiedDate: null
 }
@@ -55,11 +66,7 @@ buttonOptionsCreateNewPicklist: any = {
     this.backButtonClicked.emit(true);
   }
 
-  showFormAddNewPicklist(){
-  this.addPicklistVisible=true;
-}
-
-  onFormSubmit(){
+  onFormSubmit(e){
     // const sysCat: SystemCategory = { configurematerialview: null, configureitemview: null };
     // sysCat.configurematerialview = this.newSystemMaterial;
     // sysCat.configureitemview = null;
@@ -67,17 +74,26 @@ buttonOptionsCreateNewPicklist: any = {
     // this.newSystemForm.instance.resetValues();
     // this.popupVisible = false;
 
-    this.system.pickLists.unshift(this.newPicklist);
+    const data: PicklistData = new PicklistData();
+    data.name =  this.newPicklist.name; //picklistname
+    data.context = 'SEED';
+    this.newPicklist.name = ''; //clear from for next time around..maybe better to use form.reset()
+    this.addPicklistPopupVisible=false;
+    this.system.pickLists.unshift(data);
     this.saveSystemWithPicklist.emit(this.system);
-    this.addPicklistVisible=false;
+  
     //do we need to reset the form..maybe we can since it's a create vs edit
   }
 
-  validateCallBackPicklistNotTaken(){
 
+ 
+
+  validateCallBackPicklistNotTaken(e){
+    //todo: plumb this
+   return true;
   }
 
   onCancel(){
-    this.addPicklistVisible=false;
+    this.addPicklistPopupVisible=false;
   }
 }
