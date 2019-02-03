@@ -50,7 +50,7 @@ export interface PickListViewModel
     imageBase64: string;
     estimateId: string;
     parts: Part[];
-    update: boolean; // used in app to indicate if this object is in update mode
+    //update: boolean; // used in app to indicate if this object is in update mode
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
 }
