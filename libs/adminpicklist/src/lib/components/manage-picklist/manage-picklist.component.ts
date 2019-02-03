@@ -1,4 +1,4 @@
-import { SystemViewModel } from './../../models/picklist.model';
+import { SystemViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Fitting, PickListViewModel } from '@hcworkspace/persist';
