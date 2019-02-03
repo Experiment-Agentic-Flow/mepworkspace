@@ -31,4 +31,5 @@ export class PicklistPartComponent implements OnInit {
   onSaveSystemWithPicklist(e){
     this.saveSystemWithPicklist.emit(e);
   }
+ 
 }

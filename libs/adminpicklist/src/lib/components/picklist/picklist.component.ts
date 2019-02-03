@@ -23,7 +23,8 @@ export class PicklistComponent implements OnInit {
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
   @Output() systemCreated: EventEmitter<SystemViewModel> = new EventEmitter();
   @Output() saveSystems: EventEmitter<any> = new EventEmitter();
-
+  @Output() newSystemPopupVisible: EventEmitter<boolean> = new EventEmitter();
+  @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
   currentColor = "#ffc0cb";
 
   uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
@@ -48,10 +49,6 @@ export class PicklistComponent implements OnInit {
 
   showCreateNewSystem = false;
   isPopupVisible = false;
-
-  @Output() newSystemPopupVisible: EventEmitter<boolean> = new EventEmitter();
-  @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
-  
   picklistUpdateVisible: boolean;
   picklistPartVisible: boolean;
   selectedSytem: SystemViewModel;
@@ -107,13 +104,44 @@ export class PicklistComponent implements OnInit {
      this.picklistUpdateVisible = true;
   }
 
+  onSaveSystemWithPicklist(e){
+    this.saveSystemWithPicklist.emit(e);
+  }
+
+
   onSaveSystems(){
     //save all systems back to Mongo, take a ticket winner!
     this.saveSystems.emit();
     // 2 legit -- 2 legit 2 emit
   }
 
-  onSaveSystemWithPicklist(e){
-    this.saveSystemWithPicklist.emit(e);
+
+
+  onFormSubmit(e) {
+    const data: SystemData = new SystemData();
+    data.color = this.currentColor;
+    data.name = this.newSystem.name;
+    data.uom = this.newSystem.uom;
+    data.context = 'SEED';
+
+    this.newSystem.name = '';
+    this.newSystem.uom = '';
+
+
+    this.isPopupVisible = false;
+    this.systemCreated.emit(data);
+  }
+
+
+  onColorChange(e) {
+    this.currentColor = e;
+
+  }
+
+  validateCallBackSystemNotTaken(e) {
+    //const result = this.onBeforeSavingSystem(e.value, this.newSystemMaterial.id);
+    // e.isValid = result;
+    return true;
+    // return e.isValid;
   }
 }
