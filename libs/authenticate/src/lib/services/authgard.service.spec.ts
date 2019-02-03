@@ -12,7 +12,8 @@ describe('AuthgardService', () => {
   const authState : AuthState = {
     token: null,
     accessToken: null,
-    authenticated: true
+    authenticated: true,
+    selectedCustomer: null
   };
 
 
