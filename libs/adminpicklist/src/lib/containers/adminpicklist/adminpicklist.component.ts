@@ -154,5 +154,10 @@ export class AdminpicklistComponent implements OnInit {
   onCreateNewSystemVisible(e){
     this.createNewSystemPopupVisible = true;
   }
+
+  onSaveSystemWithPicklist(e){
+    const x = "test";
+    //todo: save the darn system (with a picklist)
+  }
   
 }

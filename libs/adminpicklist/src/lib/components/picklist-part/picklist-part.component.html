@@ -1,13 +1,15 @@
-<p>Picklists for {{system.name}}</p>
 <div class="row">
     <div class="row">
-        <div class="col-lg-4">
+        <div class="col-lg-3" style="padding-left: 75px">
              <!-- <p>Pick Lists for System and add and back button go here</p> -->
-             <mep-manage-picklist [picklists]="system.pickLists" (selectedPicklist)="onSelectedPicklist($event)" (backButtonClicked)="onBackButtonClicked($event)"></mep-manage-picklist>
+             <mep-manage-picklist [system]="system" (selectedPicklist)="onSelectedPicklist($event)" (backButtonClicked)="onBackButtonClicked($event)" (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)"></mep-manage-picklist>
         </div>
-        <div class="col-lg-6" *ngIf="showManagedParts">
+        <div class="col-lg-9">
+        <!-- <div class="col-lg-9" *ngIf="showManagedParts"> -->
             <!-- <p>Pick list tiles go here</p> -->
+             
             <mep-manage-parts [selectedPicklist]="selectedPicklist"></mep-manage-parts>
+         
         </div>
     </div>
 </div>

@@ -12,6 +12,8 @@ export class PicklistComponent implements OnInit {
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
   @Output() newSystemPopupVisible: EventEmitter<boolean> = new EventEmitter();
+  @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
+  
   picklistUpdateVisible: boolean;
   picklistPartVisible: boolean;
   selectedSytem: SystemViewModel;
@@ -68,5 +70,9 @@ export class PicklistComponent implements OnInit {
 
   onSaveSystems(){
     //save all systems back to Mongo, take a ticket winner!
+  }
+
+  onSaveSystemWithPicklist(e){
+    this.saveSystemWithPicklist.emit(e);
   }
 }
