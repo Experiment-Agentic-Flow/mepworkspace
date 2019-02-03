@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { CustomerFacade } from '@hcworkspace/persist';
-import { EntitlementFacade } from '../+state/entitlement.facade';
 import { LicenseAcquisitionService } from './license-aquistion.service';
 
 @Injectable({
@@ -10,7 +9,7 @@ import { LicenseAcquisitionService } from './license-aquistion.service';
 })
 export class CustomerGuard implements CanActivate {
 
-  constructor(private router: Router, private customerService: CustomerFacade, private entitlementService: EntitlementFacade,     private licenseAcquistionService: LicenseAcquisitionService) {}
+  constructor(private customerService: CustomerFacade, private licenseAcquistionService: LicenseAcquisitionService) {}
 
   canActivate(next: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> | Promise<boolean> | boolean {
     let result = false;

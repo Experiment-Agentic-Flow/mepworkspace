@@ -14,11 +14,10 @@ import { entitlementQuery } from './entitlement.selectors';
 import { LoadEntitlement, EntitlementLoaded } from './entitlement.actions';
 import {
   EntitlementState,
-  Entitlement,
   initialState,
   entitlementReducer
 } from './entitlement.reducer';
-import { RestLicenseService } from '@hcworkspace/persist';
+import { RestLicenseService, Entitlement } from '@hcworkspace/persist';
 
 
 interface TestSchema {
