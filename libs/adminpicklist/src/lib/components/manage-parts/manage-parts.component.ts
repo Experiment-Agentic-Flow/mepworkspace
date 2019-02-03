@@ -20,12 +20,17 @@ export class ManagePartsComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
+    //for debugging
     //const myselectedPicklist = this.selectedPicklist;
     this.fittings = new Array<Fitting>();
-    this.selectedPicklist.parts.forEach(element => {
-      this.fittings.push(element.fittingMetaData);
-    });
 
+    if (this.selectedPicklist) {
+      if (this.selectedPicklist.parts) {
+        this.selectedPicklist.parts.forEach(element => {
+          this.fittings.push(element.fittingMetaData);
+        });
+      }
+    }
     const addItem: Fitting = {
       fittingEntryId: '-1',
       fittingIDNumber: '', longDescription: 'Add new item',
@@ -49,4 +54,6 @@ export class ManagePartsComponent implements OnInit {
   addItem(e) {
     this.searchVisible = true;
   }
+
+  
 }
