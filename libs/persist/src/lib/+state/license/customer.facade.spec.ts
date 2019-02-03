@@ -17,7 +17,7 @@ import {
   initialStateCust,
   customerReducer
 } from './customer.reducer';
-import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/persist';
 
 interface TestSchema {
   customer: CustomerState;
@@ -38,8 +38,7 @@ describe('CustomerFacade', () => {
     createCustomer = (id: string, name = '', users = [], adminUsers = []): Customer => ({
       id,
       name: name || `name-${id}`, 
-      users,
-      adminUsers
+      users
     });
   });
 

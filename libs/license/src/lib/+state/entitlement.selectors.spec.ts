@@ -1,5 +1,5 @@
-import { Entitlement, EntitlementState } from './entitlement.reducer';
 import { entitlementQuery } from './entitlement.selectors';
+import { Entitlement } from '@hcworkspace/persist';
 
 describe('Entitlement Selectors', () => {
   const ERROR_MSG = 'No Error Available';

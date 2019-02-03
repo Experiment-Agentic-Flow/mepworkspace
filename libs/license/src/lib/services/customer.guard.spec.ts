@@ -1,11 +1,28 @@
-import { TestBed, async, inject } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 
 import { CustomerGuard } from './customer.guard';
+import { LicenseAcquisitionService } from './license-aquistion.service';
+import { CustomerFacade } from '@hcworkspace/persist';
+import { of } from 'rxjs';
 
 describe('CustomerGuard', () => {
+
+  const licenseAcquisitionMock: LicenseAcquisitionService = <any> {
+    acquireLicense() {}
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [CustomerGuard]
+      providers: [CustomerGuard,
+        {provide: LicenseAcquisitionService, useFactory: () => licenseAcquisitionMock},
+        {provide: CustomerFacade, useFactory: () => ({
+          loadAll() {},
+          loaded$: of(),
+          customerCount$: of(),
+          selectedCustomer$: of()
+        })},
+
+      ]
     });
   });
 
