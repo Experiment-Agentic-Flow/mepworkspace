@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Fitting, BinPart, PickListViewModel } from '@hcworkspace/persist';
+import { Fitting,  PickListViewModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-manage-parts',
