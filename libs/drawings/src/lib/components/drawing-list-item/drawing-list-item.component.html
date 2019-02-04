@@ -1,7 +1,7 @@
 <div [attr.id]="'drawing_' + index" class="row">
   
   <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
-    <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" />
+    <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" class="w-100 img-fluid"/>
   </div>
 
   <div class="col-3 image-container drawing-converting-indicator" *ngIf="drawing.isConverting">
