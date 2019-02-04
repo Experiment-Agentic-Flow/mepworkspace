@@ -46,64 +46,64 @@ xdescribe('RestConfigureService', () => {
 
 
 
-  describe('getMaterials', () => {
-    it('should make a get request to the /material/listallmaterials endpoint', inject([RestSystemService], (subject: RestSystemService) => {
+  // describe('getMaterials', () => {
+  //   it('should make a get request to the /material/listallmaterials endpoint', inject([RestSystemService], (subject: RestSystemService) => {
 
-      subject.getMaterials().subscribe(result => {
-        expect(result).toBeDefined();
-      });
+  //     subject.getMaterials().subscribe(result => {
+  //       expect(result).toBeDefined();
+  //     });
 
-      const req = httpTestingController.expectOne('http://estimates.com/material/listallmaterials');
-      expect(req.request.method).toEqual('GET');
-    }));
-
-
-    it('should return an error if getMaterials fails', inject([RestSystemService], (subject: RestSystemService) => {
-
-      const error = 'error';
-        spyOn(subject, 'getMaterials').and.throwError(error);
-        //expect(()=> { subject.getMaterials(); }).toThrow('Error: error');
-        expect(error).toBeDefined();
-      }));
-
-  });
-
-describe('getJoints', () => {
-    it('should make a get request to the /material/listalljoints endpoint', inject([RestSystemService], (subject: RestSystemService) => {
-
-      subject.getJoints().subscribe(result => {
-        expect(result).toBeDefined();
-      });
-
-      const req = httpTestingController.expectOne('http://estimates.com/material/listalljoints');
-      expect(req.request.method).toEqual('GET');
-    }));
-
-    it('should return an error if getMaterials fails', inject([RestSystemService], (subject: RestSystemService) => {
-
-      const error = 'error';
-        spyOn(subject, 'getJoints').and.throwError(error);
-        expect(error).toBeDefined();
-      }));
-  });
+  //     const req = httpTestingController.expectOne('http://estimates.com/material/listallmaterials');
+  //     expect(req.request.method).toEqual('GET');
+  //   }));
 
 
-  describe('getMaterials', () => {
-    it('should make a get request to the /material/listallmaterials endpoint', inject([RestSystemService], (subject: RestSystemService) => {
+  //   it('should return an error if getMaterials fails', inject([RestSystemService], (subject: RestSystemService) => {
 
-      subject.getMaterials().subscribe(result => {
-        expect(result).toBeDefined();
-      });
+  //     const error = 'error';
+  //       spyOn(subject, 'getMaterials').and.throwError(error);
+  //       //expect(()=> { subject.getMaterials(); }).toThrow('Error: error');
+  //       expect(error).toBeDefined();
+  //     }));
 
-      const req = httpTestingController.expectOne('http://estimates.com/material/listallmaterials');
-      expect(req.request.method).toEqual('GET');
-    }));
+  // });
 
-    it('should return an error if getSystemMaterials fails', inject([RestSystemService], (subject: RestSystemService) => {
+// describe('getJoints', () => {
+//     it('should make a get request to the /material/listalljoints endpoint', inject([RestSystemService], (subject: RestSystemService) => {
 
-      const error = 'error';
-        spyOn(subject, 'getConfigureMaterials').and.throwError(error);
-        expect(error).toBeDefined();
-      }));
-  });
+//       subject.getJoints().subscribe(result => {
+//         expect(result).toBeDefined();
+//       });
+
+//       const req = httpTestingController.expectOne('http://estimates.com/material/listalljoints');
+//       expect(req.request.method).toEqual('GET');
+//     }));
+
+//     it('should return an error if getMaterials fails', inject([RestSystemService], (subject: RestSystemService) => {
+
+//       const error = 'error';
+//         spyOn(subject, 'getJoints').and.throwError(error);
+//         expect(error).toBeDefined();
+//       }));
+//   });
+
+
+  // describe('getMaterials', () => {
+  //   it('should make a get request to the /material/listallmaterials endpoint', inject([RestSystemService], (subject: RestSystemService) => {
+
+  //     subject.getMaterials().subscribe(result => {
+  //       expect(result).toBeDefined();
+  //     });
+
+  //     const req = httpTestingController.expectOne('http://estimates.com/material/listallmaterials');
+  //     expect(req.request.method).toEqual('GET');
+  //   }));
+
+  //   it('should return an error if getSystemMaterials fails', inject([RestSystemService], (subject: RestSystemService) => {
+
+  //     const error = 'error';
+  //       spyOn(subject, 'getConfigureMaterials').and.throwError(error);
+  //       expect(error).toBeDefined();
+  //     }));
+  // });
 });
