@@ -17,7 +17,6 @@ export class EstimatesPage {
    
     getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
     getEstimateCardElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
-    getAllEstimateElementsWithSameNames(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
         
