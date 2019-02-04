@@ -13,7 +13,7 @@ import { hot } from '@nrwl/nx/testing';
 
 import { LicenseEffects } from './license.effects';
 import { LoadLicense, LicenseLoaded, LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
-import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/persist';
 
 describe('LicenseEffects', () => {
   let actions: Observable<any>;
@@ -43,7 +43,7 @@ describe('LicenseEffects', () => {
 
   describe('loadLicense$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadSingleLicense() });
+      actions = hot('-a-|', { a: new LoadSingleLicense('a', 's') });
       expect(effects.loadLicense$).toBeObservable(
          hot('-a-|', { a: new LicenseSingleLoaded( {licenseId: '', userId: '', email: '', customerId: '', sku: ''}) })
       );

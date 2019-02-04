@@ -4,6 +4,7 @@ export * from './lib/+state/entitlement.selectors';
 export * from './lib/license.module';
 // export { LicenseGuard} from './lib/services/license-guard.guard';
 export { CustomersComponent} from './lib/customers/customers.component';
+export * from './lib/services/customer.guard';
 
  
  
