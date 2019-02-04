@@ -5,10 +5,9 @@ import { ToastService } from '@hcworkspace/toast';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
-import { Entitlement } from '../../../../../license/src/lib/+state/entitlement.reducer';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { User, Customer } from '../../+state/license/customer.reducer';
-import { License } from '@hcworkspace/persist';
+import { License, Entitlement } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
