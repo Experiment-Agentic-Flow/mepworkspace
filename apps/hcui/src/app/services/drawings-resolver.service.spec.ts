@@ -179,12 +179,12 @@ describe('DrawingsResolverService', () => {
 
     actions$ = hot('a', { a: new DrawingsLoaded([]) });
    
-    subject.resolve(<any>{fragment: '_' }, <any>{}).subscribe(() => {
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new AppBusy(true));
-      expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(new AppBusy(false));
-      done();
-    });
+    subject.resolve(<any>{fragment: '_' }, <any>{}).subscribe();
+
     getTestScheduler().flush();
+    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new AppBusy(true));
+    expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(new AppBusy(false));
+    done();
   });
 
   it('should toggle the app busy state when fetching data was NOT successful', (done)=> {
@@ -197,11 +197,12 @@ describe('DrawingsResolverService', () => {
 
     actions$ = hot('a', { a: new DrawingsLoadError('error') });
     
-    subject.resolve(<any>{fragment: '_' }, <any>{}).subscribe(null, () => {
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new AppBusy(true));
-      expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(new AppBusy(false));
-      done();
-    });
+    subject.resolve(<any>{fragment: '_' }, <any>{}).subscribe(null, ()=>{});
+
     getTestScheduler().flush();
+
+    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new AppBusy(true));
+    expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(new AppBusy(false));
+    done();
   });
 });
