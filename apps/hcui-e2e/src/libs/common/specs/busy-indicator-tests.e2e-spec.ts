@@ -1,8 +1,8 @@
 import { browser } from 'protractor';
-import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util'
+import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadMultipleFiles } from '../../drawings/utils/upload-helper.util';
-import { EstimatesPage } from '../pages/estimates.page';
+import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
 
@@ -24,32 +24,32 @@ describe('BusyIndicatorOnEstimatePageTests :', () => {
 
     it('ensure that when navigating back to estimates from drawings page with no drawings, busy indicator is displayed', () => {
         drawingsPage.clickBackToEstimatesButton();
-        expect(estimatesPage.isBusyIndicatorDisplayed()).toBe(true);
+        expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
     it('ensure that when an empty estimate is opened busy indicator is displayed', () => {
         estimatesPage.clickOnEstimate(estimateName);
-        expect(estimatesPage.isBusyIndicatorDisplayed()).toBe(true);
+        expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
     it('ensure that busy indicator is displayed when navigating back to estimates from drawings page with couple of drawings', () => {
         uploadMultipleFiles(2, '4PagePDF.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
         drawingsPage.clickBackToEstimatesButton();
-        expect(estimatesPage.isBusyIndicatorDisplayed()).toBe(true);
+        expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
     it('ensure that busy indicator is displayed when estimate with drawings is opened', () => {
         estimatesPage.clickOnEstimate(estimateName);
-        expect(estimatesPage.isBusyIndicatorDisplayed()).toBe(true);
+        expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
     it('ensure that busy indicator is displayed when navigating to drawings page from takeoff page', () => {
         navigateToDrawingsPageFromTakeoffPage();
-        expect(estimatesPage.isBusyIndicatorDisplayed()).toBe(true);
+        expect(drawingsPage.isBusyIndicatorDisplayedOnDrawingsPage()).toBe(true);
     });
 
     it('ensure that busy indicator is displayed when user is redirected to estimates page and while estimates are loading', () => {
         browser.get(browser.baseUrl);
-        expect(estimatesPage.isBusyIndicatorDisplayed()).toBe(true);
+        expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 })

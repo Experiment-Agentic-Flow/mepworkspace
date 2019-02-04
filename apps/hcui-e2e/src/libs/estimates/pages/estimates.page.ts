@@ -2,6 +2,7 @@ import { browser, by, protractor } from 'protractor';
 import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
+import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
 
 export class EstimatesPage {
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
@@ -13,21 +14,17 @@ export class EstimatesPage {
     deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
-    selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]')); 
-    busyIndicatorOnEstimatesPage = browser.element.all(by.css('[data-test="mep-busy-spinner"]')).first();
-   
+    selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]'));
+       
     getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
     getEstimateCardElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getAllEstimateElementsWithSameNames(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
 
-    isBusyIndicatorDisplayed() : any {
-        return this.busyIndicatorOnEstimatesPage.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false;
-        })
+    isBusyIndicatorDisplayedOnEstimatesPage() : any {
+        const busyIndicatorPage = new BusyIndicatorPage();
+        return busyIndicatorPage.isBusyIndicatorDisplayed();
     }
         
     isSelectedEstimateNameDisplayed() : any {
