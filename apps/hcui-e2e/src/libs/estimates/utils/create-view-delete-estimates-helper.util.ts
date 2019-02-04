@@ -55,26 +55,5 @@ export function deleteAllEstimates(): any {
     })
 }
 
-/*export function deleteEstimates(estimateName): any {
-    browser.waitForAngularEnabled(true);
-    const estimatesPage = new EstimatesPage();
 
-    navigateToEstimatesPage();
-    const matchingEstimates = estimatesPage.getAllEstimateElementsWithSameNames(estimateName);
-    matchingEstimates.count().then((noOfEstimates) => {
-        for (let i = 1; i <= noOfEstimates; i++) {
-            estimatesPage.clickDropDownMenuLink(estimateName);
-            estimatesPage.getDeleteEstimateButtonElement(estimateName).click();
-
-            browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
-            estimatesPage.deleteEstimatePopUp.click();
-
-            browser.actions().mouseMove(estimatesPage.yesButtonOnDeleteEstimateDialogue).perform();
-            estimatesPage.yesButtonOnDeleteEstimateDialogue.click();
-            browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
-
-            browser.sleep(1000);
-        }
-    })
-}*/
 
