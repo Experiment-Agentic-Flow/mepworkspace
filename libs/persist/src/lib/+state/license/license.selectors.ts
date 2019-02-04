@@ -33,9 +33,17 @@ const getSelectedLicense = createSelector(
   }
 );
 
+const licenseSelected = createSelector(
+  getLicenseState,
+  (state: LicenseState) => {
+    return state.selectedId != null ? true : false;
+  }
+);
+
 export const licenseQuery = {
   getLoaded,
   getError,
   getAllLicense,
-  getSelectedLicense
+  getSelectedLicense,
+  licenseSelected
 };
