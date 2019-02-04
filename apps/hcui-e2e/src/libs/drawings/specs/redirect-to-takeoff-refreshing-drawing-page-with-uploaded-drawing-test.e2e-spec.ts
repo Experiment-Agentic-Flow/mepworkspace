@@ -1,5 +1,5 @@
 import { browser } from 'protractor';
-import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
@@ -14,14 +14,14 @@ xdescribe('RedirectToTakeoff-RefreshingDrawingPage-WithUploadedFile-Test:', () =
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
     })
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
 
-    it('ensure that when the drawings page that has a drawing is refreshed it does not redirect to takeoff page', () => {
+    it('Test 1 - ensure that when the drawings page that has a drawing is refreshed it does not redirect to takeoff page', () => {
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
         browser.refresh();
         browserWaitUntilElementIsClickable(secondaryNavigationPage.trimbleLogo, 5000);
