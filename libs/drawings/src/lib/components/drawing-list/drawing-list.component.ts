@@ -126,10 +126,10 @@ export class DrawingListComponent {
     
     let newOrder = 0;
     if(referenceDrawingIndex === 0) { // moved to the very top
-      newOrder = orderedDrawings[referenceDrawingIndex].order - 0.15
+      newOrder = orderedDrawings[referenceDrawingIndex].order - 0.001;
     }
     else if(referenceDrawingIndex === orderedDrawings.length -1) { // moved to very bottom
-      newOrder = orderedDrawings[referenceDrawingIndex].order + 0.15
+      newOrder = orderedDrawings[referenceDrawingIndex].order + 0.001
     }
     else { // moved somewhere in the middle either above or below the reference drawing.
       let drawingOrderBelow;

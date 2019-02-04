@@ -443,7 +443,7 @@ describe('DrawingListComponent', () => {
     });
   });
 
-  describe('re-ordering', () => {
+  fdescribe('re-ordering', () => {
     
     it('between - should update the drawing order value to be less than the drawing below it and greater than the drawing above it', () => {
       const drawingFacadeStub = TestBed.get(DrawingsFacade);
@@ -516,7 +516,7 @@ describe('DrawingListComponent', () => {
       const reorderEventData = <any>{ fromIndex: 2, toIndex: 0, itemData: { id: 'drawing-b-page-1', order: 1.0 } };
       subject.itemReordered(reorderEventData);
 
-      expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-1', -0.15, 1.0)
+      expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-1', -0.001, 1.0)
     })
 
     it('top when filtered - should update the drawing order value to be less than the second drawing in the filtered list but higher than the drawing above it overall', () => {
@@ -565,7 +565,7 @@ describe('DrawingListComponent', () => {
       const reorderEventData = <any>{ fromIndex: 0, toIndex: 2, itemData: { id: 'drawing-a-page-1', order: 1.0 } };
       subject.itemReordered(reorderEventData);
 
-      expect(reOrderSpy).toHaveBeenCalledWith('drawing-a-page-1', 2.15, 1.0)
+      expect(reOrderSpy).toHaveBeenCalledWith('drawing-a-page-1', 2.001, 1.0)
     })
 
     it('bottom when filtered - should update the drawing order value to be greater than the drawing above it in the filtered list but lower than the drawing below it overall', () => {
