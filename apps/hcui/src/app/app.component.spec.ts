@@ -3,10 +3,9 @@ import { AppComponent } from './app.component';
 import { Component, Input, Directive } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
-import { EstimatesFacade } from '@hcworkspace/persist';
 import { of, empty } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { cold, getTestScheduler } from 'jasmine-marbles';
+import { getTestScheduler } from 'jasmine-marbles';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })

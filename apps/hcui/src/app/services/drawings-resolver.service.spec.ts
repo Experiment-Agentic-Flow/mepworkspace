@@ -1,4 +1,4 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { DrawingsResolverService } from './drawings-resolver.service';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';

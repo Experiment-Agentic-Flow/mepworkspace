@@ -3,7 +3,6 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo } from 'rxjs/operators'
 import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, LicenseActionTypes, LicenseSelected } from '@hcworkspace/persist';
-import { from } from 'rxjs';
 
 @Injectable()
 export class OrchestrationEffects {

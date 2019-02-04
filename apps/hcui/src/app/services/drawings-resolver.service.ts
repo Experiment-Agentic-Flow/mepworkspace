@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot, ActivatedRoute } from '@angular/router';
-import { of, race, merge, throwError } from 'rxjs';
+import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import { of, race, throwError } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
 import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, switchMapTo, tap, filter, switchMap, map, take } from 'rxjs/operators';
