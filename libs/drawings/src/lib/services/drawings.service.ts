@@ -64,7 +64,7 @@ export class DrawingsService {
 
   updateDrawingOrder(drawingId: string, newOrder: number) {
     return this.httpClient.patch(
-      `${this.drawingsConfig.drawingsURI}/takeoff/drawing/${drawingId}`,
+      `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
       [{ op: 'replace', path: '/order', value: newOrder }]);
   }
 
