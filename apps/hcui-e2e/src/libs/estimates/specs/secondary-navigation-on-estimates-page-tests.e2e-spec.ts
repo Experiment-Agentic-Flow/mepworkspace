@@ -10,27 +10,27 @@ describe('Secondary navigation on estimates page', () => {
         loginIfUserIsNotAlreadyLoggedIn();
     })
 
-    it('should not  display secondary navigation row', ()=>{
+    it('Test 1 - should not  display secondary navigation row', ()=>{
         expect(secondaryNavigationPage.isSecondaryNavRowDisplayed()).toBeFalsy();
     })
 
-    it('should not display drawings link on the estimates page', () => {        
+    it('Test 2 - should not display drawings link on the estimates page', () => {        
         expect(secondaryNavigationPage.isDrawingLinkDisplayed()).toBeFalsy();
     });
 
-    it('should not display systems link on the estimates page', () => {
+    it('Test 3 - should not display systems link on the estimates page', () => {
         expect(secondaryNavigationPage.isSystemsLinkDisplayed()).toBeFalsy();
     });
 
-    it('should not display ticksheet link on the estimates page', () => {
+    it('Test 4 - should not display ticksheet link on the estimates page', () => {
         expect(secondaryNavigationPage.isTicksheetLinkDisplayed()).toBeFalsy();
     });
 
-    it('should not display takeoff link on the estimates page', () => {
+    it('Test 5 - should not display takeoff link on the estimates page', () => {
         expect(secondaryNavigationPage.isTakeoffLinkDisplayed()).toBeFalsy();
     });
 
-    it('should not display drop down chevron on the estimates page', () => {
+    it('Test 6 - should not display drop down chevron on the estimates page', () => {
         expect(takeoffPage.isDropDownChevronDisplayed()).toBeFalsy();
     });  
 });

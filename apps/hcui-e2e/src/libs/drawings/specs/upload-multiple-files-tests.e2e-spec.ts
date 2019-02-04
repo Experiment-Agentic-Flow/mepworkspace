@@ -1,5 +1,5 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { uploadMultipleFiles } from '../utils/upload-helper.util';
@@ -14,21 +14,21 @@ describe('Upload multiple files tests', ()=>{
 
     beforeAll(()=>{        
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
         uploadMultipleFiles(2,'E3.03 Level 3 Lighting Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
     })
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
 
-    it('ensure that correct number of rows are displayed and enusre that drawing names are correct', ()=> {
+    it('Test 1 - ensure that correct number of rows are displayed and enusre that drawing names are correct', ()=> {
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
         expect(drawingsPage.getAllDrawingNames()).toContain('E3.03 Level 3 Lighting Plan');
         expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan');        
     }) 
 
-    it('ensure that uploaded files are saved in estimate', ()=> {    
+    it('Test 2 - ensure that uploaded files are saved in estimate', ()=> {    
         drawingsPage.clickBackToEstimatesButton();        
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
