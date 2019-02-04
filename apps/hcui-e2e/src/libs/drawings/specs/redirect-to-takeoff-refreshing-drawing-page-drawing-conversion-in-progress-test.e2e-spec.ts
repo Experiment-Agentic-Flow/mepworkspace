@@ -1,7 +1,7 @@
 import { browser, ExpectedConditions } from 'protractor';
-import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { uploadSingleFile, uploadFilesOneByOne } from '../utils/upload-helper.util';
+import { uploadSingleFile } from '../utils/upload-helper.util';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
 import { DrawingsPage } from '../pages/drawings.page';
 
@@ -15,14 +15,14 @@ describe('RedirectToTakeoff-RefreshingDrawingPage-ConversionInProgress-Test:', (
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
     })
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
 
-    it('ensure that when a drawing page is refreshed while drawing conversion is in prgress does not redirect to takeoff page', (done) => {
+    it('Test 1 - ensure that when a drawing page is refreshed while drawing conversion is in prgress does not redirect to takeoff page', (done) => {
         browser.waitForAngularEnabled(false);
         uploadSingleFile('E4.05 Roof Level Power Plan');
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem), 10000).then(() => {
