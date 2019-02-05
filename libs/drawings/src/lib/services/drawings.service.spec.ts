@@ -51,7 +51,7 @@ describe('DrawingService', () => {
   });
 
   describe('convertDrawing', () => {
-    
+   
     it('should make periodic get requests to the query endpoint with the convert id until the response includes completed!==null', (fakeAsync(() => {
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
@@ -67,7 +67,7 @@ describe('DrawingService', () => {
       subject.convertDrawing('convert-id', 'filename.pdf', 'estimate-id').subscribe();
 
       const req = httpTestingController.expectOne({ method: 'POST', url: 'http://service/conversions/convert' }, 'begin query')
-      expect(req.request.body).toEqual({ convertId: 'convert-id', fileName: 'filename.pdf', userId: 'user-id' });
+      expect(req.request.body).toEqual({ convertId: 'convert-id', fileName: 'filename', userId: 'user-id' });
       expect(req.request.method).toBe('POST');
       req.flush({});
       tick(1000);
