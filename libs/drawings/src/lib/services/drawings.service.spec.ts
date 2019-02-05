@@ -51,7 +51,7 @@ describe('DrawingService', () => {
 
   describe('convertDrawing', () => {
     
-    it('should make periodic get requests to the query endpoint with the convert id until the response includes completed=true', (fakeAsync(() => {
+    it('should make periodic get requests to the query endpoint with the convert id until the response includes completed!==null', (fakeAsync(() => {
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -74,7 +74,7 @@ describe('DrawingService', () => {
       tick(1000);
       httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 2').flush({ id: 'convert-id', completed: null, failed: false });
       tick(1000)
-      httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 3').flush({ id: 'convert-id', completed: true, failed: false });
+      httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 3').flush({ id: 'convert-id', completed: "2019-02-01T09:54:34.265Z", failed: false });
       tick(1000);
       httpTestingController.expectOne({ method: 'PUT', url: 'http://service/drawings/document' }, 'put document').flush({});
 
@@ -161,62 +161,43 @@ describe('DrawingService', () => {
       });
 
       const req = httpTestingController.expectOne('http://service/drawings/drawing/list/estimate-id');
-      req.flush({ data: [{ name: 'drawing' }] });
+      req.flush([{ name: 'drawing' }]);
     });
 
-    it('should not return drawings where deleted is true', () => {
-      const store = TestBed.get(Store);
-      spyOn(store, 'select').and.returnValue(of('estimate-id'));
+    describe('updateDrawingName', () => {
+      it('should send a patch request to replace drawing name', () => {
 
-      const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+        const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+        const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
-      const subject: DrawingsService = TestBed.get(DrawingsService);
-      subject.getDrawingsForEstimate().subscribe((drawings: Drawing[]) => {
-        expect(drawings.length).toEqual(0);
+        const subject: DrawingsService = TestBed.get(DrawingsService);
+        subject.updateDrawingName('drawing-1', 'new name').subscribe(drawings => { });
+
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/name', value: 'new name' }]);
+
+        req.flush([]);
       });
-
-      const req = httpTestingController.expectOne('http://service/drawings/drawing/list/estimate-id');
-      req.flush({ data: [{ name: 'drawing', deleted: true }] });
     });
-  });
 
-  describe('updateDrawingName', () => {
-    it('should send a patch request to replace drawing name', () => {
+    describe('deleteDrawing', () => {
+      it('should call the delete drawing endpoint using the DELETE request method', () => {
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+        const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+        const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
-      const subject: DrawingsService = TestBed.get(DrawingsService);
-      subject.updateDrawingName('drawing-1', 'new name').subscribe(drawings => { });
+        const subject: DrawingsService = TestBed.get(DrawingsService);
+        subject.deleteDrawing('drawing-1').subscribe();
 
-      const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
-      expect(req.request.method).toEqual('PATCH');
-      expect(req.request.body).toEqual([{ op: 'replace', path: '/name', value: 'new name' }]);
-
-      req.flush([]);
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        expect(req.request.method).toEqual('DELETE');
+        expect(req.request.url).toEqual('http://service/drawings/drawing/drawing-1');
+      });
     });
-  });
-
-  describe('deleteDrawing', () => {
-    it('should call the delete drawing endpoint using the DELETE request method', () => {
-
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-
-      const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
-      const subject: DrawingsService = TestBed.get(DrawingsService);
-      subject.deleteDrawing('drawing-1').subscribe();
-
-      const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
-      expect(req.request.method).toEqual('DELETE');
-      expect(req.request.url).toEqual('http://service/drawings/drawing/drawing-1');
-    });
-  });
+  })
 })
-

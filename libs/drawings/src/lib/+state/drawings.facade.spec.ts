@@ -41,7 +41,7 @@ describe('DrawingsFacade', () => {
     it('should provide a list of drawings being converted for the selected estimate', (done) => {
       spyOn(storeStub, 'select').and.callFake((selector) => {
         if(selector === drawingsConfigStub.getSelectedEstimateId) { return of('estimate-id-1'); };
-        if(selector === drawingsQuery.getConvertingDrawings) { return of([{ jobId: 'estimate-id-1' }, { jobId: 'estimate-id-2' }]) };
+        if(selector === drawingsQuery.getConvertingDrawings) { return of([{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]) };
 
         return empty();
       });
@@ -49,7 +49,7 @@ describe('DrawingsFacade', () => {
       const subject = new DrawingsFacade(storeStub, drawingsConfigStub);
       
       subject.convertingDrawings$.subscribe(drawings => {
-        expect(drawings).toEqual(<Drawing[]>[<any>{ jobId: 'estimate-id-1' }]);
+        expect(drawings).toEqual(<Drawing[]>[<any>{ estimateId: 'estimate-id-1' }]);
         done();
       });
     });
@@ -61,7 +61,7 @@ describe('DrawingsFacade', () => {
       spyOn(storeStub, 'select').and.callFake((selector) => {
         if(selector === drawingsConfigStub.getSelectedEstimateId) { return of('estimate-id-1'); };
         if(selector === drawingsQuery.getAllDrawings) {
-          return of([{ jobId: 'estimate-id-1' }, { jobId: 'estimate-id-2' } ]) 
+          return of([{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' } ]) 
         }
 
         return empty();
@@ -70,7 +70,7 @@ describe('DrawingsFacade', () => {
       const subject = new DrawingsFacade(storeStub, drawingsConfigStub);
 
       subject.allDrawings$.subscribe(drawings => {
-        expect(drawings).toEqual(<Drawing[]>[<any>{ jobId: 'estimate-id-1' }]);
+        expect(drawings).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
         done()
       });
     });

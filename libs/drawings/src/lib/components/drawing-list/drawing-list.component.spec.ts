@@ -443,7 +443,7 @@ describe('DrawingListComponent', () => {
     });
   });
 
-  fdescribe('re-ordering', () => {
+  describe('re-ordering', () => {
     
     it('between - should update the drawing order value to be less than the drawing below it and greater than the drawing above it', () => {
       const drawingFacadeStub = TestBed.get(DrawingsFacade);
