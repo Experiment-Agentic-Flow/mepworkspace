@@ -20,6 +20,7 @@
   [activeStateEnabled]="false"
   [hoverStateEnabled]="false"
   [allowItemReordering]="true"
+  (onItemReordered)="itemReordered($event)"
   [searchEnabled]="true"
   searchExpr="name">
 

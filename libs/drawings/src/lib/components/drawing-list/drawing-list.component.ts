@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, HostListener } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
@@ -13,23 +13,26 @@ import { Drawing } from '../../models/drawing-model';
 })
 export class DrawingListComponent {
   drawingsDataSource: DataSource;
-
   currentlyPreviewingDrawing: DrawingListModel;
+  hasImageLoaded = false;
+
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
-  hasImageLoaded = false;
+  private drawingModels: DrawingListModel[];
 
   constructor(private drawingsFacade: DrawingsFacade) { }
 
   @Input()
   set drawings(drawings: Drawing[]) {
+    this.drawingModels = drawings.map(d => new DrawingListModel(d));
+
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
-        data: drawings.map(d => new DrawingListModel(d)),
+        data: this.drawingModels,
       }),
       sort: [
         { getter: "isConverting", desc: false },
-        { getter: "name", desc: false }
+        { getter: "order", desc: false }
       ]
     });
   }
@@ -111,8 +114,38 @@ export class DrawingListComponent {
     if(!save || save.value !== 'false') {
       this.acceptEdit(this.currentlyEditingDrawing);
     }
-
     return true;
+  }
+
+  itemReordered(e: { fromIndex:number, toIndex: number, itemData: DrawingListModel}) {
+
+    // Get a reference point so we can determine where the drawing has moved in relation to the overall list of ordered drawings.
+    const listDrawings = this.drawingsDataSource.items();
+    const orderedDrawings = this.drawingModels.sort((a: DrawingListModel, b: DrawingListModel) => a.order - b.order);
+    const referenceDrawingIndex = orderedDrawings.findIndex((d)=> d.id === listDrawings[e.toIndex].id);
+    
+    let newOrder = 0;
+    if(referenceDrawingIndex === 0) { // moved to the very top
+      newOrder = orderedDrawings[referenceDrawingIndex].order - 0.001;
+    }
+    else if(referenceDrawingIndex === orderedDrawings.length -1) { // moved to very bottom
+      newOrder = orderedDrawings[referenceDrawingIndex].order + 0.001
+    }
+    else { // moved somewhere in the middle either above or below the reference drawing.
+      let drawingOrderBelow;
+      let drawingOrderAbove;
+      if(e.toIndex > e.fromIndex) { // moved downwards, the ref drawing is above.
+        drawingOrderAbove = orderedDrawings[referenceDrawingIndex].order;
+        drawingOrderBelow = orderedDrawings[referenceDrawingIndex + 1].order;
+      }
+      else { // moved upwards, the ref drawing is below.
+        drawingOrderAbove = orderedDrawings[referenceDrawingIndex - 1].order;
+        drawingOrderBelow = orderedDrawings[referenceDrawingIndex].order;
+      }
+      newOrder = ((drawingOrderBelow - drawingOrderAbove) / 2 ) + drawingOrderAbove;
+    }
+
+    this.drawingsFacade.editDrawingOrder(e.itemData.id, parseFloat(newOrder.toFixed(10)), e.itemData.order);
   }
 }
 

@@ -20,10 +20,11 @@ export enum DrawingsActionTypes {
   DeleteDrawingError = '[Drawings] Delete Drawing Error',
   DeleteDrawingSuccess = '[Drawings] Delete Drawing Success',
   EditDrawingName = '[Drawings] Edit Drawing Name',
-  EditDrawingNameSuccess= '[Drawings] Edit Drawing Name Success',
   EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
   EditDrawingScale = '[Drawings] Edit Drawing Scale',
   EditDrawingScaleError = '[Drawings] Revert Drawing Scale Error',
+  EditDrawingOrder = '[Drawings] Edit Drawing Order',
+  EditDrawingOrderError = '[Drawings] Edit Drawing Order Error',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -104,10 +105,18 @@ export class EditDrawingNameError implements Action {
   constructor(public drawingId: string, public oldName: string) {}
 }
 
-export class EditDrawingNameSuccess implements Action {
-  readonly type= DrawingsActionTypes.EditDrawingNameSuccess;
+export class EditDrawingOrder implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingOrder;
+  constructor(public id: string, public newValue: number, public oldValue: number) {}
 }
 
+export class EditDrawingOrderError implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingOrderError;
+  constructor(public id: string, public oldValue: number) {}
+}
+
+
+//TODO verify that drawing scales should be included with drawings or placed somewhere else...
 export class EditDrawingScale implements Action {
   readonly type = DrawingsActionTypes.EditDrawingScale;
   constructor(public drawingId: string, public newScale: any, public oldScale: any) {}
@@ -118,8 +127,6 @@ export class EditDrawingScaleError implements Action {
   constructor(public drawingId: string, public oldScale: any) {}
 }
 
-
-//TODO verify that drawing scales should be included with drawings or placed somewhere else...
 export class LoadDrawingScales implements Action {
   readonly type = DrawingsActionTypes.LoadDrawingScales;
   constructor() {}
@@ -170,8 +177,9 @@ export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing
-  | DeleteDrawing | DeleteDrawingSuccess // no DeleteDrawingError as we just reload the list of drawings on error
-  | EditDrawingName | EditDrawingNameError | EditDrawingNameSuccess
+  | DeleteDrawing | DeleteDrawingSuccess
+  | EditDrawingName | EditDrawingNameError
+  | EditDrawingOrder | EditDrawingOrderError
   | EditDrawingScale | EditDrawingScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement | SetCalibratedDrawingScale;
@@ -194,8 +202,10 @@ export const fromDrawingsActions = {
 
   EditDrawingName,
   EditDrawingNameError,
-  EditDrawingNameSuccess,
 
+  EditDrawingOrder,
+  EditDrawingOrderError,
+  
   EditDrawingScale,
   EditDrawingScaleError,
   LoadDrawingScales,
