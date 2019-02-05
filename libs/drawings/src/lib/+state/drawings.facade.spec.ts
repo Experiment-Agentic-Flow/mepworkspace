@@ -102,7 +102,7 @@ describe('DrawingsFacade', () => {
       expect(action).toEqual(jasmine.any(ConvertDrawing));
       expect((<ConvertDrawing>action).convertId).toEqual('convert-id');
       expect((<ConvertDrawing>action).filename).toEqual('filename.pdf');
-      //expect((<ConvertDrawing>action).estimateId).toEqual('estimate-id-1');
+      expect((<ConvertDrawing>action).estimateId).toEqual('estimate-id-1');
     });
 
     describe('deleteDrawing', () => {
