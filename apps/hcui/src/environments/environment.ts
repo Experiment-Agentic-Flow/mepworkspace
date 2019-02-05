@@ -38,7 +38,6 @@ export const environment = {
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingsConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
-  drawingsConvertURI1: 'http://127.0.0.1:49798/conversions',
   drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp till we find a new home for scales
   // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D'
