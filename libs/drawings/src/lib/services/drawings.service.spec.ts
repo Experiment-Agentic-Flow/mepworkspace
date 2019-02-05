@@ -13,19 +13,18 @@ import { cold, getTestScheduler } from 'jasmine-marbles';
 
 describe('DrawingService', () => {
   beforeEach(() => {
-
     const store: Store<any> = <any>{
       select: () => { }
     };
 
     const configStub = <any>{
+      get getSelectedEstimateId() { return null; },
       get drawingsURI() {
-        return;
+        return '';
       },
       get drawingsConvertURI() {
-        return;
+        return '';
       },
-      getSelectedEstimateId: null
     };
 
     TestBed.configureTestingModule({
@@ -56,7 +55,7 @@ describe('DrawingService', () => {
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
+      const configStub = TestBed.get(DrawingsConfig);
       spyOnProperty(configStub, 'drawingsConvertURI').and.returnValue('http://service/conversions');
       spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
@@ -85,7 +84,7 @@ describe('DrawingService', () => {
       
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
+      const configStub = TestBed.get(DrawingsConfig);
       spyOnProperty(configStub, 'drawingsConvertURI').and.returnValue('http://service/conversions');
       
       const authFacadeMock: AuthFacade = TestBed.get(AuthFacade);
@@ -148,8 +147,7 @@ describe('DrawingService', () => {
     });
 
     it('should return drawings', () => {
-
-      const store: Store<any> = TestBed.get(Store);
+      const store = TestBed.get(Store);
       spyOn(store, 'select').and.returnValue(of('estimate-id'));
 
       const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
