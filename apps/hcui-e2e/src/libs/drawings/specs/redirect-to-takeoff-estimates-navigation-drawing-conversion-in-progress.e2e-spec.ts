@@ -1,5 +1,5 @@
 import { browser, ExpectedConditions } from 'protractor';
-import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { DrawingsPage } from '../pages/drawings.page';
@@ -14,14 +14,14 @@ describe('EstimatesNavigation-ConversionInProgress-Test:', ()=>{
     
     beforeAll(()=>{
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
     })
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
 
-    it('ensure that navigating away and to estimate while drawing conversion is in progress does not redirect to takeoff page', (done)=>{
+    it('Test 1 - ensure that navigating away and to estimate while drawing conversion is in progress does not redirect to takeoff page', (done)=>{
         browser.waitForAngularEnabled(false);
         uploadSingleFile('E4.04 Level4 Power Plan');
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem),10000).then(()=>{

@@ -13,6 +13,7 @@ export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLoaded);
   allLicense$ = this.store.select(licenseQuery.getAllLicense);
   selectedLicense$ = this.store.select(licenseQuery.getSelectedLicense);
+  licenseSelected$ = this.store.select(licenseQuery.licenseSelected);
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 
