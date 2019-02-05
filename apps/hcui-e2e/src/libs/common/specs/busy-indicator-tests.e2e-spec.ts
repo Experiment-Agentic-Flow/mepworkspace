@@ -1,5 +1,5 @@
 import { browser } from 'protractor';
-import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadMultipleFiles } from '../../drawings/utils/upload-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
@@ -15,15 +15,16 @@ describe('BusyIndicatorOnEstimatePageTests :', () => {
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
     })
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
 
     it('ensure that when navigating back to estimates from drawings page with no drawings, busy indicator is displayed', () => {
         drawingsPage.clickBackToEstimatesButton();
+        
         expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
