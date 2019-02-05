@@ -25,13 +25,7 @@ describe('DrawingListModel', () => {
         const subject = new DrawingListModel(<any>{ name: 'drawing-name' });
         
         expect(subject.name).toEqual('drawing-name')
-    });
-
-    it('should exclude the .pdf file extension on the drawing name', () => {
-        const subject = new DrawingListModel(<any>{ name: 'drawing-name.pdf' });
-        
-        expect(subject.name).toEqual('drawing-name')
-    });    
+    });   
 
     it('should set the drawing name', () => {
         const subject = new DrawingListModel(<any>{ name: 'drawing-name' });
