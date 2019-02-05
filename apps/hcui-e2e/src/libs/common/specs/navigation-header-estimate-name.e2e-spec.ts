@@ -1,4 +1,4 @@
-import { createNewEstimate, deleteEstimates } from "../../estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimates, deleteAllEstimates } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
 import { navigateToDrawingsPageFromTakeoffPage } from "../../takeoff/utils/navigation-from-takeoff-page-helper.util";
 import { SecondaryNavigationPage } from "../pages/secondary-navigation.page";
@@ -16,35 +16,35 @@ describe('Navigation header displays selected estimate name tests', () => {
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
     })
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
 
-    it('Should display the selected estimate name in the central navigation header when the systems/materials route is active', () => {
+    it('Test 1 - Should display the selected estimate name in the central navigation header when the systems/materials route is active', () => {
         secondaryNavigationPage.clickSystemsLink();
         expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });
 
-    it('Should display the selected estimate name in the central navigation header when the drawings route is active', () => {
+    it('Test 2 - Should display the selected estimate name in the central navigation header when the drawings route is active', () => {
         secondaryNavigationPage.clickDrawingsLink();
         expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });    
 
-    it('Should display the selected estimate name in the central navigation header when the ticksheet route is active', () => {
+    it('Test 3 - Should display the selected estimate name in the central navigation header when the ticksheet route is active', () => {
         secondaryNavigationPage.clickTicksheetLink();
         expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });
 
-    it('Should display the selected estimate name in the central navigation header when the takeoff route is active', () => {
+    it('Test 4 - Should display the selected estimate name in the central navigation header when the takeoff route is active', () => {
         secondaryNavigationPage.clickTakeoffLink();
         expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
     });
 
-    it('Should NOT display the selected estimate name in the central navigation header when the estimates route is active', () => {
+    it('Test 5 - Should NOT display the selected estimate name in the central navigation header when the estimates route is active', () => {
         drawingsPage.clickBackToEstimatesButton();
         expect(estimatesPage.isSelectedEstimateNameDisplayed()).toBeFalsy();
     });    

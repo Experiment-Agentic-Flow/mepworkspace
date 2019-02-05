@@ -1,7 +1,7 @@
 <form (submit)="onFormSubmit()">
   <dx-form #estimateForm [formData]="newEstimate" 
   [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true">
-    <dxi-item dataField="id" [visible]="false">
+    <dxi-item dataField="id" [visible]="false" validationGroup="estimateData">
       <dxo-label [visible]="false"></dxo-label>
     </dxi-item>
     <dxi-item dataField="name" [label]="{text: 'Estimate name'}" id="txtEstimateName">
@@ -23,11 +23,17 @@
       [label]="{text: 'Units'}">
       <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
     </dxi-item>
-    <dxi-item id="estimateSubmitButton" itemType="button" [buttonOptions]="buttonOptionsCreate"></dxi-item>
+    <dxi-item 
+    itemType="button"
+    horizontalAlignment="left"
+    [buttonOptions]="buttonSaveOptions">
+</dxi-item>
+    <dx-validation-summary id="summary"></dx-validation-summary>
   </dx-form>
+</form>
   <div style="text-align: center; padding: 8px">
     <span style="padding-right: 10px">
       <dx-button text="Cancel" (onClick)="onCancel()" id="estimateCancelButton"></dx-button>
     </span>
   </div>
-</form>
+

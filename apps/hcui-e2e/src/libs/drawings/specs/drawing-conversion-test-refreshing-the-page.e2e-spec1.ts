@@ -1,10 +1,8 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates,deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
 import { uploadSingleFile } from '../utils/upload-helper.util';
-import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
-import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -14,14 +12,14 @@ describe('Drawing Conversion Tests - Refresh Page', () => {
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
     });
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
  
-    it('drawing conversion is no longer displayed after drawing page is refreshed', (done) => {
+    it('Test 1 - drawing conversion is no longer displayed after drawing page is refreshed', (done) => {
         browser.waitForAngularEnabled(false);
         uploadSingleFile('E4.04 Level4 Power Plan');
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)),10000).then(() => {
