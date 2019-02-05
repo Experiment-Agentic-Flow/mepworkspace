@@ -1,5 +1,5 @@
-import { Entitlement, EntitlementState } from './entitlement.reducer';
 import { entitlementQuery } from './entitlement.selectors';
+import { Entitlement } from '@hcworkspace/persist';
 
 describe('Entitlement Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -29,7 +29,7 @@ describe('Entitlement Selectors', () => {
     };
   });
 
-  xdescribe('Entitlement Selectors', () => {
+  describe('Entitlement Selectors', () => {
     it('getAllEntitlement() should return the list of Entitlement', () => {
       const results = entitlementQuery.getAllEntitlement(storeState);
       const selId = getEntitlementId(results[1]);
