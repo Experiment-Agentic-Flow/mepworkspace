@@ -24,10 +24,13 @@ export interface CloseoutState {
   generalExpenses: GeneralExpense[];
   subContractors: SubContractors[];
   finalPricing: FinalPricing;
-  list: Entity[]; // list of Closeout; analogous to a sql normalized table
-  selectedLaborTotalId?: string | number; // which Closeout record has been selected
-  laborTotalsLoaded: boolean; // has the Closeout list been loaded
-  error?: any; // last none error (if any)
+  selectedLaborTotalId?: string | number;
+  laborTotalsLoaded: boolean;
+  equipmentLoaded: boolean;
+  generalExpensesLoaded: boolean;
+  subContractorsLoaded: boolean;
+  finalPricingLoaded: boolean;
+  error?: any; // last error (if any)
 }
 
 export interface CloseoutPartialState {
@@ -40,8 +43,11 @@ export const initialState: CloseoutState = {
   generalExpenses: [],
   subContractors: [],
   finalPricing: null,
-  list: [],
-  laborTotalsLoaded: false
+  laborTotalsLoaded: false,
+  equipmentLoaded: false,
+  generalExpensesLoaded: false,
+  subContractorsLoaded: false,
+  finalPricingLoaded: false
 };
 
 export function closeoutReducer(state: CloseoutState = initialState, action: CloseoutAction): CloseoutState {
@@ -51,6 +57,14 @@ export function closeoutReducer(state: CloseoutState = initialState, action: Clo
         ...state,
         laborTotals: action.payload,
         laborTotalsLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.EquipmentLoaded: {
+      state = {
+        ...state,
+        equipment: action.payload,
+        equipmentLoaded: true
       };
       break;
     }
