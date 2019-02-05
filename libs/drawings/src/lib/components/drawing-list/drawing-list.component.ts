@@ -24,12 +24,13 @@ export class DrawingListComponent {
   @Input()
   set drawings(drawings: Drawing[]) {
 
+
     const drawingModels = drawings ? drawings.map(drawing => {
       if(this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id) {
-        return this.currentlyEditingDrawing 
+        return this.currentlyEditingDrawing;
       }
       else {
-        return new DrawingListModel(drawing)
+        return new DrawingListModel(drawing);
       }
     }) : [];
 
