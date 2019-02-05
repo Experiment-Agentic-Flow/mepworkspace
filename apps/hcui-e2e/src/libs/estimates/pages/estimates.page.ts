@@ -14,12 +14,21 @@ export class EstimatesPage {
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
     selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]')); 
+    tileThumbnail = browser.element(by.css('[data-test=""]'))
    
     getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
     getEstimateCardElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getAllEstimateElementsWithSameNames(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
+
+    isTileThumbnailDisplayed() : any {
+        return this.tileThumbnail.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
         
     isSelectedEstimateNameDisplayed() : any {
         this.selectedEstimateName.isDisplayed().then(()=>{
