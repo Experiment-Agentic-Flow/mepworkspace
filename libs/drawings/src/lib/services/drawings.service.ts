@@ -26,6 +26,8 @@ export class DrawingsService {
 
   convertDrawing(convertId: string, fileName: string, estimateId: string) {
 
+    fileName = fileName.replace(/\.pdf$/i, '');
+    
     // tslint:disable-next-line:interface-over-type-literal
     type beginConversion = { convertId: string, fileName: string, userId: string };
     // tslint:disable-next-line:interface-over-type-literal
