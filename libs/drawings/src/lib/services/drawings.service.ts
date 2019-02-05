@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
-import { map, withLatestFrom, switchMap, switchMapTo, mapTo, last, takeWhile, take, concatMap, filter, tap, retryWhen, repeatWhen, repeat, delay, takeUntil, catchError, takeLast } from 'rxjs/operators';
+import { switchMap, switchMapTo, take, concatMap, filter, tap } from 'rxjs/operators';
 import { Observable, interval, of, throwError } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
-import { Conversion } from '../models/conversion-model';
 import { AuthFacade } from '@hcworkspace/persist';
 
 @Injectable()
