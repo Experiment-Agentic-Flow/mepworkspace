@@ -34,7 +34,7 @@ export class CloseoutService {
     //   .get(this.env.closeoutUrl + '/labortype/' + estimateId)
     //   .pipe(catchError(this.handleError('getLaborTotals', [])));
 
-    return of({});
+    return of({id:'NotImplemented'});
   }
 
   getEquipment(estimateId): Observable<Equipment[]> {
@@ -45,7 +45,7 @@ export class CloseoutService {
     return of(this.getMockEquipment());
   }
 
-  getGeneralExpense(estimateId): Observable<GeneralExpense[]> {
+  getGeneralExpenses(estimateId): Observable<GeneralExpense[]> {
     // return this.httpClient
     //   .get(this.env.closeoutUrl + '/general' + estimateId)
     //   .pipe(catchError(this.handleError('getLaborTotals', [])));
@@ -91,6 +91,7 @@ export class CloseoutService {
   // should make it easier to switch out when we have real data
   private getMockLaborTotals() {
     const laborTotals: LaborTotals = {
+      id: 'mock',
       totalHours: 240,
       total: 34112,
       correctionFactoring: 112,

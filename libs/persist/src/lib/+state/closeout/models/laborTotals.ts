@@ -1,4 +1,5 @@
 export interface LaborTotals {
+  id: string;
   totalHours?: number;
   total?: number;
   correctionFactoring?: number;
