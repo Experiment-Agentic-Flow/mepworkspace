@@ -1,8 +1,9 @@
-import { CustomerFacade, Customer, RestLicenseService, LicenseFacade } from '@hcworkspace/persist';
+import { CustomerFacade, Customer, LicenseFacade } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EntitlementFacade } from '../+state/entitlement.facade';
 import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';
+import { LicenseAcquisitionService } from '../services/license-aquistion.service';
 
 @Component({
   selector: 'mep-customers',
@@ -12,11 +13,10 @@ import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';
 export class CustomersComponent implements OnInit, OnDestroy  {
 
   private alive = true;
-  private selectedCustomerId: string;
-  private honeycombProductSKU = this.restLicenseService.honeycombsku;
 
   customers$ = this.customerService.allCustomer$;
   selectedCustomer$ = this.customerService.selectedCustomer$;
+  customerSelected$ = this.customerService.customerSelected$;
   selectedEntitlement$ = this.entitlementService.selectedEntitlement$;
   selectedLicense$ = this.licenseService.selectedLicense$;
 
@@ -24,7 +24,7 @@ export class CustomersComponent implements OnInit, OnDestroy  {
     private entitlementService: EntitlementFacade,
     private toastService: ToastService,
     private licenseService: LicenseFacade,
-    private restLicenseService: RestLicenseService
+    private licenseAcquistionService: LicenseAcquisitionService
     ) {
 
     this.onValueChanged = this.onValueChanged.bind(this);
@@ -46,9 +46,6 @@ export class CustomersComponent implements OnInit, OnDestroy  {
     // -- license selection needs to be made based on the sole customer
     this.checkForSingleCustomer();
     this.onCustomerSelected();
-    this.onEntitlementsLoaded();
-    this.onEntitlementSelected();
-    this.onLicenseLoaded();
   }
 
   private checkForSingleCustomer() {
@@ -74,44 +71,7 @@ export class CustomersComponent implements OnInit, OnDestroy  {
   }
 
   private onCustomerSelected() {
-    this.customerService.selectedCustomer$.pipe(takeWhile(() => this.alive)).subscribe(selected => {
-      if (selected !== undefined) {
-        this.selectedCustomerId = selected.id;
-        this.entitlementService.loadAll(this.selectedCustomerId);
-      }
-    });
-  }
-
-  private onEntitlementsLoaded() {
-    this.entitlementService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.entitlementService.allEntitlement$))
-      .subscribe(([isLoaded, allEntitlements]) => {
-        if (isLoaded) {
-          const target = allEntitlements.find(x => x.sku === this.honeycombProductSKU);
-          if (target !== undefined) {
-            this.entitlementService.selectEntitlement(target.id);
-          }
-          else {
-            this.toastService.error('Not licensed for Honeycomb');
-          }
-        }
-      });
-  }
-
-  private onEntitlementSelected() {
-    this.entitlementService.selectedEntitlement$.pipe().subscribe(selected => {
-      if (selected !== undefined) {
-        this.licenseService.loadSingle(this.selectedCustomerId, selected.sku);
-      }
-    });
-  }
-
-  private onLicenseLoaded() {
-    this.licenseService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.licenseService.allLicense$))
-      .subscribe(([isLoaded, license]) => {
-        if (isLoaded && license !== undefined) {
-          this.licenseService.selectLicense(license.licenseId);
-        }
-      });
+    this.licenseAcquistionService.acquireLicense();
   }
 
   ngOnDestroy() {
