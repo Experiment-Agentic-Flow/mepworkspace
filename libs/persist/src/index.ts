@@ -82,3 +82,4 @@ export * from './lib/+state/closeout/closeout.effects';
 export * from './lib/+state/closeout/closeout.facade';
 export * from './lib/+state/closeout/closeout.selectors';
 export * from './lib/+state/closeout/closeout.reducer';
+export * from './lib/license/models/entitlement-model';

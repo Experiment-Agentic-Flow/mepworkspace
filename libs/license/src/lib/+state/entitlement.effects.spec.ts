@@ -12,7 +12,7 @@ import { hot } from '@nrwl/nx/testing';
 
 import { EntitlementEffects } from './entitlement.effects';
 import { LoadEntitlement, EntitlementLoaded } from './entitlement.actions';
-import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/persist';
 
 describe('EntitlementEffects', () => {
   let actions: Observable<any>;
@@ -41,7 +41,7 @@ describe('EntitlementEffects', () => {
 
   describe('loadEntitlement$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadEntitlement("myEntitlement") });
+      actions = hot('-a-|', { a: new LoadEntitlement('a') });
       expect(effects.loadEntitlement$).toBeObservable(
         hot('-a-|', { a: new EntitlementLoaded([]) })
       );
