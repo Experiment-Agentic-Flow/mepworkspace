@@ -1,75 +1,81 @@
-<p style="padding-bottom:15px;padding-top:10px;white-space: nowrap"> Picklists for: {{system.name}} {{system.uom.indexOf('Imperial') ?
-    '(imperial)' : '(metric)'}} </p>
+<p style="padding-bottom:15px;padding-top:10px;white-space: nowrap"> Picklists for: {{system.name}}
+  {{system.uom.indexOf('Imperial') === 0 ?
+  '(imperial)' : '(metric)'}} </p>
 <div class="row" style="padding-bottom:15px;">
 
-  <div class="col-md-6">
-    <dx-button #btnGoBack text="< Back" (onClick)="navigateManageParts()" class="btn float-left" id="btnGoBack" hint="Back to Systems"
-      style="width:200px"></dx-button>
+  <div class="col-md-4 text-left">
+    <dx-button #btnGoBack text="< Back" (onClick)="navigateManageParts()" class="btn float-left" id="btnGoBack" hint="Back to Systems"></dx-button>
   </div>
-  <div class="col-md-6  text-right">
-    <dx-button #btnBeginTakeoff text="+ New Picklist" type="default" class="btn float-right" id="btnNewPicklist" hint="Add Picklist"
-      style="width:200px" (onClick)="addPicklistPopupVisible = true"></dx-button>
+  <div class="col-md-8 pull-right">
+    <dx-button #btnNewPicklist text="+ New" type="default" class="btn float-right btn-space" id="btnNewPicklist" hint="Add Picklist"
+      (onClick)="addPicklistPopupVisible=true"></dx-button>
+    <dx-button #btnExistingPicklist text="+ Import" class="btn float-right btn-space" id="btnNewPicklist" hint="Add Picklist"
+      (onClick)="importPicklistPopupVisible=true"></dx-button>
   </div>
 </div>
 
-
-
-<div class="row">
-  <div class="col-md-12">
-
-    <p *ngIf="picklistsForSystem.length === 0 || !picklistsForSystem" style="padding-bottom:15px;padding-top:15px;white-space: nowrap">No
-      Picklists Created</p>
-    <div *ngIf="picklistsForSystem.length > 0" style="background-color:white;">
-      <dx-list [items]="picklistsForSystem" itemTemplate="item" labelLocation="top" selectionMode="single" noDataText=""
-        [focusStateEnabled]="false" [activeStateEnabled]="false">
-
-        <div *dxTemplate="let item of 'item'; let i = index">
+<p *ngIf="picklistsForSystem.length === 0 || !picklistsForSystem" style="padding-bottom:15px;padding-top:15px;white-space: nowrap">No
+  Picklists Created</p>
+<div *ngIf="picklistsForSystem.length > 0" style="background-color:white;">
+  <dx-list [items]="picklistsForSystem" itemTemplate="item" labelLocation="top" selectionMode="single" noDataText=""
+    [focusStateEnabled]="false" [activeStateEnabled]="false">
+    <div *dxTemplate="let item of 'item'; let i = index">
+      <div class="row">
+        <div class="col-md-4 pull-left">
           <!--devnote: placeholder image unitl BD endpoint provides us images-->
           <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(item.base64ImageMaterial)" class="img-thumbnail"> -->
           <img style="padding-left:15px;padding-right:15px;" [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')"
             class="img-thumbnail">
           {{item.name}}
-          <span style="padding-left:15px;" class="fas fa-arrow-alt-circle-right fa-2x" (click)="selectParts(item)"></span>
+        </div>
+        <div class=" col-md-8 fas fa-arrow-alt-circle-right fa-2x text-right" (click)="selectParts(item)">
         </div>
 
-      </dx-list>
+
+      </div>
+
     </div>
-  </div>
+  </dx-list>
 </div>
 
-
-
 <!-- add a new picklist-->
-<dx-popup #newPicklistPopup [width]="350" [height]="450" [showTitle]="true" title="Create New Picklist"  [dragEnabled]="true"
-    [closeOnOutsideClick]="false" [(visible)]="addPicklistPopupVisible" [resizeEnabled]="true" [shading]="false"
-    [showCloseButton]="false">
-   
-    <div *dxTemplate="let data of 'content'">
-        
-        <form (submit)="onFormSubmit($event)">
-            <dx-form #newPicklistForm [showValidationSummary]="true" validationGroup="newPicklistData"
-                [showColonAfterLabel]="false" labelLocation="left" [formData]="newPicklist" colspan="4" labelLocation="top">
+<dx-popup #newPicklistPopup [width]="350" [height]="450" [showTitle]="true" title="Create New Picklist" [dragEnabled]="true"
+  [closeOnOutsideClick]="false" [(visible)]="addPicklistPopupVisible" [resizeEnabled]="true" [shading]="false"
+  [showCloseButton]="false">
 
-                <dxi-item #tbPickListName dataField="name" id="txtNewPicklistName" [label]="{text: 'Picklist Name'}">
-                    <!-- <dxo-label [visible]="false"></dxo-label> -->
-                    <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
-                    <dxi-validation-rule type="custom" [validationCallback]="validateCallBackPicklistNotTaken" message="This Picklist is in use.  Enter a unique Picklist.">
-                    </dxi-validation-rule>
-                </dxi-item>
+  <div *dxTemplate="let data of 'content'">
 
-                <dxi-item>
-                        <div style="text-align: center;">
-                                <span>
-                                    <dx-button text="Cancel" (onClick)="onCancel()" id="estimateCancelButton"  width='100px'></dx-button>
-                                </span>
-                            </div>
-                </dxi-item>
-                <dxi-item itemType="button" [buttonOptions]="buttonOptionsCreateNewPicklist" colspan="1"
-                    horizontalAlignment="center"></dxi-item>
-                <dx-validation-summary id="summary"></dx-validation-summary>
+    <form (submit)="onFormSubmit($event)">
+      <dx-form #newPicklistForm [showValidationSummary]="true" validationGroup="newPicklistData" [showColonAfterLabel]="false"
+        labelLocation="left" [formData]="newPicklist" colspan="4" labelLocation="top">
 
-            </dx-form>
-        </form>
-       
-    </div>
+        <dxi-item #tbPickListName dataField="name" id="txtNewPicklistName" [label]="{text: 'Picklist Name'}">
+          <!-- <dxo-label [visible]="false"></dxo-label> -->
+          <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
+          <dxi-validation-rule type="custom" [validationCallback]="validateCallBackPicklistNotTaken" message="This Picklist is in use.  Enter a unique Picklist.">
+          </dxi-validation-rule>
+        </dxi-item>
+
+        <dxi-item>
+          <div style="text-align: center;">
+            <span>
+              <dx-button text="Cancel" (onClick)="onCancel()" id="picklistCancelButton" width='100px'></dx-button>
+            </span>
+          </div>
+        </dxi-item>
+        <dxi-item itemType="button" [buttonOptions]="buttonOptionsCreateNewPicklist" colspan="1" horizontalAlignment="center"></dxi-item>
+        <dx-validation-summary id="summary"></dx-validation-summary>
+
+      </dx-form>
+    </form>
+
+  </div>
+</dx-popup>
+
+
+<dx-popup #importPicklistPopup [width]="350" [height]="450" [showTitle]="true" title="Select Existing Picklist"
+  [dragEnabled]="true" [closeOnOutsideClick]="false" [(visible)]="importPicklistPopupVisible" [resizeEnabled]="true"
+  [shading]="false" [showCloseButton]="false">
+  <p>form pending with dropown of existing picklists to choose from</p>
+  <!--form content goes here-->
 </dx-popup>

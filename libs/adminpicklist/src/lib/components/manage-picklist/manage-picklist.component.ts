@@ -27,6 +27,7 @@ export class ManagePicklistComponent implements OnInit {
 @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
 @ViewChild(DxFormComponent) newPicklistForm: DxFormComponent;
 addPicklistPopupVisible: boolean;
+importPicklistPopupVisible: boolean;
 
 newPicklist: PickListViewModel = {
   id: null,
@@ -71,7 +72,7 @@ buttonOptionsCreateNewPicklist: any = {
     const data: PicklistData = new PicklistData();
     data.name =  this.newPicklist.name; //picklistname
     data.context = 'SEED';
-    this.newPicklistForm.instance.resetValues(); //clear from for next time around
+    this.newPicklistForm.instance.resetValues(); //clear form for next time around
     this.addPicklistPopupVisible=false;
     this.system.pickLists.unshift(data);
     this.saveSystemWithPicklist.emit(this.system);

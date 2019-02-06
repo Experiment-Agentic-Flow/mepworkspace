@@ -1,5 +1,6 @@
+import { AddPartModel } from './../../model/addPart.model';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { SystemViewModel, PickListViewModel } from '@hcworkspace/persist';
+import { SystemViewModel, PickListViewModel, ManufacturerViewModel } from '@hcworkspace/persist';
 
 
 class SystemData implements SystemViewModel {
@@ -20,12 +21,14 @@ class SystemData implements SystemViewModel {
 })
 export class PicklistComponent implements OnInit {
   @Input() systems:SystemViewModel[];
+  @Input() manufacturers:ManufacturerViewModel[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
   @Output() systemCreated: EventEmitter<SystemViewModel> = new EventEmitter();
   @Output() saveSystems: EventEmitter<any> = new EventEmitter();
   @Output() newSystemPopupVisible: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
+  @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   currentColor = "#ffc0cb";
 
   uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
@@ -103,9 +106,13 @@ export class PicklistComponent implements OnInit {
 
   onBackButtonClicked(e){
     this.picklistPartVisible = false;
-     this.picklistUpdateVisible = true;
+    this.picklistUpdateVisible = true;
   }
 
+
+  onAddNewBDItem(e){
+    this.addNewBDItem.emit(e);
+  }
   onSaveSystemWithPicklist(e){
     this.saveSystemWithPicklist.emit(e);
   }
