@@ -28,11 +28,6 @@ export class DrawingsPage {
         this.clearSearchDrawingFilterButton.click();
     }
 
-    enterBackspaceInSearchBox() : any {
-        this.searchBox.click();
-        this.searchBox.sendKeys(protractor.Key.BACK_SPACE);
-    }
-
     clickBackToEstimatesButton() : any {
         const secondaryNavigationPage = new SecondaryNavigationPage();
         secondaryNavigationPage.clickEstimateLink();
@@ -115,12 +110,15 @@ export class DrawingsPage {
 
     clickDeleteDrawingButton(rowNumber): any {
         this.getDeleteDrawingButtonElement(rowNumber).click();
+    }
+
+    clearSearchBox() {
+        this.searchBox.click();
+        this.searchBox.clear();
     }           
 
-    enterTextInSearchBox(text, sendEnterKey: boolean = false, clearText: boolean = true): any {
+    enterTextInSearchBox(text, sendEnterKey: boolean = false): any {
         this.searchBox.click();
-        if (clearText) { this.searchBox.clear() } 
-        else { }
  
         if (sendEnterKey) {
             this.searchBox.sendKeys(text + protractor.Key.ENTER);
