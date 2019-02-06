@@ -2,6 +2,7 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
+import { protractor } from 'protractor/built/ptor';
 const dateFormat = require('dateformat');
 
 describe('Search drawings tests', ()=>{
@@ -32,7 +33,7 @@ describe('Search drawings tests', ()=>{
     });
 
     it('Test 3 - ensure that further real time filter is applied and correct number of drawings are displayed', ()=> {
-        drawingsPage.enterTextInSearchBox('.0', true, false);
+        drawingsPage.enterTextInSearchBox('.0', true);
         drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(3);
         });
@@ -45,7 +46,7 @@ describe('Search drawings tests', ()=>{
     })
 
     it('Test 5 - ensure that clearing filter is applied automatically and displayed drawing number is correct', ()=> {
-        drawingsPage.enterBackspaceInSearchBox();  
+        drawingsPage.enterTextInSearchBox(protractor.Key.BACK_SPACE, false) 
         drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(4);
         });
@@ -71,7 +72,8 @@ describe('Search drawings tests', ()=>{
     });
 
     it('Test 9 - ensure that correct drawings are displayed in the list', ()=> {
-        drawingsPage.enterTextInSearchBox('.1', true, true);
+        drawingsPage.clearSearchBox();
+        drawingsPage.enterTextInSearchBox('.1', true);
         drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed) => {
             expect(numberOfDrawingsDisplayed).toEqual(2);
         });
