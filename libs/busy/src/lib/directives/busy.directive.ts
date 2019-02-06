@@ -20,6 +20,7 @@ export class BusyDirective implements OnChanges {
   constructor(elementRef: ElementRef, private renderer: Renderer2) {
     this.background = renderer.createElement('div');
     renderer.setAttribute(this.background, 'data-test', 'mep-busy-background');
+    
     this.setStyle(this.background, {
       position: 'absolute',
       top: '0',
@@ -36,9 +37,9 @@ export class BusyDirective implements OnChanges {
     this.setStyle(this.spinner, {
       position: 'absolute',
       top: '5px',
-      right: '5px',
-      bottom: '5px',
       left: '5px',
+      bottom: '5px',
+      right: '5px',
       zIndex: '10001',
       backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`,
       backgroundRepeat: 'no-repeat',
@@ -92,21 +93,28 @@ export class BusyDirective implements OnChanges {
     }
 
     this.renderer.setStyle(this.spinner, 'maxHeight', maxHeight + 'px');
+    this.renderer.setStyle(this.spinner, 'maxWidth', maxHeight + 'px');
   }
 
   private setSpinnerPosition(position: 'centre' | 'top') {
-    let backgroundPositionY: string;
+    let positionY: string;
+    const positionX = '50%'
 
     switch (position) {
       case 'centre':
-        backgroundPositionY = '50%';
+        positionY = '50%';
         break;
       case 'top':
-        backgroundPositionY = '0';
+        positionY = '0';
         break;
     }
 
-    this.renderer.setStyle(this.spinner, 'backgroundPositionY', backgroundPositionY);
+    // position top left corner of the busy element in relation to the parent element
+    this.renderer.setStyle(this.spinner, 'top', positionY);
+    this.renderer.setStyle(this.spinner, 'left', positionX);
+
+    // shift the busy element center to align with center parent
+    this.renderer.setStyle(this.spinner, 'transform', `translate(-${positionX}, -${positionY})`);
   }
 
   private setStyle(element: Element, style: { [prop: string]: string }) {

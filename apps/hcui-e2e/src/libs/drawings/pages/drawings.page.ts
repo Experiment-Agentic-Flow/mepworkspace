@@ -1,6 +1,7 @@
 import { browser, by, protractor } from 'protractor';
 import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
+import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
 
 export class DrawingsPage {
     drawingList = browser.element(by.id('drawing-list'));
@@ -24,6 +25,11 @@ export class DrawingsPage {
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
 
+    isBusyIndicatorDisplayedOnDrawingsPage(): any {
+      const busyIndicatorPage = new BusyIndicatorPage();
+      return busyIndicatorPage.isBusyIndicatorDisplayed();
+    }
+  
     clickClearSearchDrawingFilterButton() : any {
         this.clearSearchDrawingFilterButton.click();
     }
