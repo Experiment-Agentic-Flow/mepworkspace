@@ -1,7 +1,8 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChildren, QueryList, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService, SearchViewModel, SearchResultsViewModel, TakeoffPartView } from '@hcworkspace/persist';
+import { TicksheetService, SearchViewModel, SearchResultsViewModel, TakeoffPartView, ManufacturerViewModel, SystemViewModel, PickListViewModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { AddPartModel } from '../../model/addPart.model';
 //import { flatMap } from 'rxjs/operators';
 
 @Component({
@@ -10,14 +11,16 @@ import { Observable } from 'rxjs';
   styleUrls: ['./search-item.component.scss']
 })
 export class SearchItemComponent implements OnInit {
-
- // @Output() createNewItem: EventEmitter<string> = new EventEmitter();
-  @Output() addNewBDItem: EventEmitter<string> = new EventEmitter();
+  @Input() system: SystemViewModel;
+  @Input() selectedPicklist: PickListViewModel;
+  @Input() manufacturers: ManufacturerViewModel[];
+  // @Output() createNewItem: EventEmitter<string> = new EventEmitter();
+  @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
 
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
   @ViewChild(DxFormComponent) searchForm: DxFormComponent;
-  searchItem = { searchTerm: '' };
+  searchItem = { searchTerm: '', manufacturer: '' };
   showSearchResults = false;
   createItemText: string;
 
@@ -25,11 +28,20 @@ export class SearchItemComponent implements OnInit {
   currentKey = -1;
   fittingEntryId: string;
   searchTerm$: Observable<string>;
+  fittingUnitsName: string;
+  @ViewChild(DxFormComponent) searchBDForm: DxFormComponent;
+   
   constructor(private ticksheetService: TicksheetService) { }
 
   ngOnInit() {
-    this.btnSelectItem.disabled = true;
-   // this.initSearchTerm();
+    this.fittingUnitsName = this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric";
+    //for debugging
+    //const manufacturersList = this.manufacturers;
+    
+    const allManufacturers: ManufacturerViewModel = { manufacturerID: -1,
+      manufacturerName: 'All Manufacturers'}
+    this.manufacturers.unshift(allManufacturers);
+    // this.initSearchTerm();
   }
 
   // initSearchTerm() {
@@ -38,14 +50,20 @@ export class SearchItemComponent implements OnInit {
   //     this.createItemText = this.searchItem.searchTerm; 
   //   });
   // }
-    
+
   onCancel() {
+    this.searchBDForm.instance.resetValues(); //clear form for next time around
     this.cancelNewItem.emit();
   }
 
   onSelectItem() {
-    this.addNewBDItem.emit(this.fittingEntryId);
+    const picklistSelected = this.system.pickLists.find(x=>x.id === this.selectedPicklist.id);
+    const addPartModel: AddPartModel = {systemid: this.system.id, picklistid: picklistSelected.id, fittingentryid:  this.fittingEntryId}
+    // 
+    // picklistSelected.parts.push()
+    this.addNewBDItem.emit(addPartModel);
   }
+
   rowClicked(event) {
 
     if (event.rowType !== "data")
@@ -87,10 +105,21 @@ export class SearchItemComponent implements OnInit {
   // }
 
   onSearch() {
+
+    const formvals = this.searchItem;
     this.ticksheetService.searchBuildingData(this.searchItem.searchTerm).subscribe(results => {
-      this.searchResults = results.data;
+
+      if  (this.searchItem.manufacturer.length > 0 && this.searchItem.manufacturer !== "All Manufacturers") {
+        this.searchResults = results.data.filter(x => x.manufacturerName === this.searchItem.manufacturer && x.fittingUnitsName.indexOf(this.fittingUnitsName));
+
+       //todo: filter by fittingUnitsName Imperial or Metric
+      }
+      else {
+        this.searchResults = results.data.filter(x =>x.fittingUnitsName.indexOf(this.fittingUnitsName));
+      }
+
     });
     this.showSearchResults = true;
-  
+
   }
 }

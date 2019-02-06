@@ -9,7 +9,8 @@
               <span style="padding-right: 10px">
                 <dx-button (onClick)="onSaveSystems()" text="Save Systems" type="default" id="btnSaveSystems" hint="Save systems"></dx-button>
               </span>
-              <dx-button #newSystemButton (onClick)="onCreateSystem()" text="+ New System" type="default" id="btnAddSystem" hint="Add new system"></dx-button>
+              <dx-button #newSystemButton (onClick)="onCreateSystem()" text="+ New System" type="default" id="btnAddSystem"
+                hint="Add new system"></dx-button>
             </div>
             <dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;"
               noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">
@@ -34,7 +35,8 @@
 
 
 <div *ngIf="picklistPartVisible">
-  <mep-picklist-part [system]="selectedSytem" (backButtonClicked)="onBackButtonClicked($event)" (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)"></mep-picklist-part>
+  <mep-picklist-part [system]="selectedSytem" [manufacturers]="manufacturers" (backButtonClicked)="onBackButtonClicked($event)"
+    (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" (addNewBDItem)="onAddNewBDItem($event)"></mep-picklist-part>
 </div>
 
 <dx-popup #newSystemPopup [width]="350" [height]="450" [showTitle]="true" title="Create New System" [dragEnabled]="true"
@@ -50,9 +52,9 @@
         labelLocation="left" [formData]="newSystem" colspan="4" labelLocation="top">
 
         <dxi-item [label]="{text: 'System Color'}">
-            <div>
-                <mep-colorselector #colorSelector [systemColor]="newSystem.color" (selectedColor)="onColorChange($event)"></mep-colorselector>
-            </div>
+          <div>
+            <mep-colorselector #colorSelector [systemColor]="newSystem.color" (selectedColor)="onColorChange($event)"></mep-colorselector>
+          </div>
         </dxi-item>
 
         <dxi-item #tbSystemName dataField="name" id="txtNewSystemName" [label]="{text: 'System Name'}">
@@ -61,8 +63,7 @@
           <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken" message="This System is in use.  Enter a unique System.">
           </dxi-validation-rule>
         </dxi-item>
-        <dxi-item dataField="uom" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}"
-          [label]="{text: 'Unit types'}">
+        <dxi-item dataField="uom" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}" [label]="{text: 'Unit types'}">
           <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
         </dxi-item>
 
@@ -76,12 +77,7 @@
 
         <dx-validation-summary id="summary"></dx-validation-summary>
       </dx-form>
-
-
-
-
     </form>
-
   </div>
 
 

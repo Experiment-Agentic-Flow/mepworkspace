@@ -28,7 +28,6 @@ export * from './lib/takeoff/interfaces/canvasObjects';
 export * from './lib/takeoff/models/takeoff-model';
 export * from './lib/config/services/persist-config.service';
 
-
 export * from './lib/material/services/rest-system.service';
 export * from './lib/material/models/completematerial.model';
 export * from './lib/material/models/joint.model';
@@ -50,6 +49,7 @@ export * from './lib/item/models/scheduleFittings-model';
 export * from './lib/item/models/fittingDetail-model';
 export * from './lib/item/models/fittingDetailCustomer-model';
 export * from './lib/item/models/partsbin-model';
+export * from './lib/item/models/manufacturer.model';
 
 export * from './lib/+state/authenticate/effects/auth.effects';
 export * from './lib/+state/authenticate/reducers/auth.reducer';

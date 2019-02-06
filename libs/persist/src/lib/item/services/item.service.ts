@@ -1,4 +1,5 @@
-import { Observable, of, Subject } from 'rxjs';
+import { ManufacturerViewModel } from './../models/manufacturer.model';
+import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
@@ -15,6 +16,11 @@ import { SystemViewModel } from '@hcworkspace/persist';
   providedIn: 'root'
 })
 export class ItemService {
+
+  // devnote: need behavior subject so we can intialize it which allows
+  // first time call from app to get that first value
+  private systemToUpdate: BehaviorSubject<SystemViewModel> = new BehaviorSubject(null);
+  onSystemToUpdate = this.systemToUpdate.asObservable();
 
   private selectedSchedule = new Subject<string>();
   private selectedFitting = new Subject<string>();
@@ -45,6 +51,12 @@ export class ItemService {
   }
 
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+
+
+  systemSentToUpdate(system: SystemViewModel) {
+    //console.log("id:" +id);
+    this.systemToUpdate.next(system);
+  }
 
   getNextGenCatalog(): Observable<CatalogFolder[]> {
     return this.httpClient.get<CatalogFolder[]>(this.config.estimateURI + '/consumer').pipe(
@@ -79,6 +91,12 @@ export class ItemService {
   getSeedSystems(): Observable<SystemViewModel[]> {
     return this.httpClient.get<SystemViewModel[]>(this.config.estimateURI + '/system/seed').pipe(
       catchError(this.handleError('get fitting detail', null)
+    ));
+  }
+
+  getManufacturers(): Observable<ManufacturerViewModel[]> {
+    return this.httpClient.get<SystemViewModel[]>(this.config.estimateURI + '/consumer/listallbdmanufacturer').pipe(
+      catchError(this.handleError('get manufacturer list', null)
     ));
   }
 
