@@ -12,7 +12,8 @@ export class DrawingsPage {
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text','Browse files'));
     disabledListItem = this.drawingList.element(by.className('dx-state-disabled dx-item dx-list-item'));
-
+    allReorderDrawingIcons = browser.element.all(by.className('dx-list-reorder-handle'));
+    
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
     getDrawingNameElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-name"]')); };
@@ -23,6 +24,10 @@ export class DrawingsPage {
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
 
+    dragAndDropFromTo(sourceRowNo, destinationRowNo): any {
+        browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();
+    }
+    
     clickBackToEstimatesButton() : any {
         const secondaryNavigationPage = new SecondaryNavigationPage();
         secondaryNavigationPage.clickEstimateLink();
