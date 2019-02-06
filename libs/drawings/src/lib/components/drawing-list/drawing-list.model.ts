@@ -16,6 +16,10 @@ export class DrawingListModel {
       return this.drawing.imagePath;
     }
 
+    get order(): number {
+      return this.drawing.order;
+    }
+
     get name(): string {
       return this.drawing.name;
     }

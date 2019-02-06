@@ -49,6 +49,13 @@ describe('DrawingListModel', () => {
         expect(subject.isConverting).toBe(true);
     });
 
+    it('should provide the drawing order', () => {
+        const drawing = { order: 1 }
+        const subject = new DrawingListModel(<any>drawing);
+
+        expect(subject.order).toBe(1);
+    });
+
     describe('Property: disabled', () => {
         it('should be flagged as disabled when the drawing is converting', () => {
             const drawing = { isConverting: true }
