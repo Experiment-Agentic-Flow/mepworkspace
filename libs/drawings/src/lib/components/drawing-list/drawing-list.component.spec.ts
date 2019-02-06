@@ -74,6 +74,12 @@ describe('DrawingListComponent', () => {
     @Output() acceptEditClick = new EventEmitter<DrawingListModel>();
   }
 
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  }
+
   let fixture: ComponentFixture<DrawingListComponent>;
   let subject: DrawingListComponent;
 
@@ -93,7 +99,8 @@ describe('DrawingListComponent', () => {
         DxListStubComponent,
         DxTemplateStubDirective,
         DxPopupStubComponent,
-        DxLoadIndicatorStubComponent
+        DxLoadIndicatorStubComponent,
+        BusyStubDirective
       ],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }
@@ -153,7 +160,7 @@ describe('DrawingListComponent', () => {
 
     // Act
     subject.previewDrawing(drawingModel);
-    fixture.detectChanges();
+    fixture.detectChanges()
 
     // Assert
     expect(subject.hasImageLoaded).toBeFalsy();
@@ -164,11 +171,9 @@ describe('DrawingListComponent', () => {
     const itemClickEventData = <any>{ imagePath: 'drawing-img-path' };
 
     // Act
-    //subject.itemSelected(itemClickEventData);
-    subject.imageLoad();
+    subject.imageLoaded();
     fixture.detectChanges();
 
-    // Assert
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
