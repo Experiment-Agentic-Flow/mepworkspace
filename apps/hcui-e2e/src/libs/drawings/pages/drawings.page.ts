@@ -13,7 +13,8 @@ export class DrawingsPage {
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text','Browse files'));
     disabledListItem = this.drawingList.element(by.className('dx-state-disabled dx-item dx-list-item'));
-
+    clearSearchDrawingFilterButton = this.drawingList.element(by.className('dx-icon dx-icon-clear'));
+    
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
     getDrawingNameElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-name"]')); };
@@ -24,9 +25,13 @@ export class DrawingsPage {
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
 
-    isBusyIndicatorDisplayedOnDrawingsPage() : any {
-        const busyIndicatorPage = new BusyIndicatorPage();
-        return busyIndicatorPage.isBusyIndicatorDisplayed();
+    isBusyIndicatorDisplayedOnDrawingsPage(): any {
+      const busyIndicatorPage = new BusyIndicatorPage();
+      return busyIndicatorPage.isBusyIndicatorDisplayed();
+    }
+  
+    clickClearSearchDrawingFilterButton() : any {
+        this.clearSearchDrawingFilterButton.click();
     }
 
     clickBackToEstimatesButton() : any {
@@ -111,11 +116,16 @@ export class DrawingsPage {
 
     clickDeleteDrawingButton(rowNumber): any {
         this.getDeleteDrawingButtonElement(rowNumber).click();
+    }
+
+    clearSearchBox() {
+        this.searchBox.click();
+        this.searchBox.clear();
     }           
 
     enterTextInSearchBox(text, sendEnterKey: boolean = false): any {
         this.searchBox.click();
-        this.searchBox.clear();
+ 
         if (sendEnterKey) {
             this.searchBox.sendKeys(text + protractor.Key.ENTER);
         } else {
