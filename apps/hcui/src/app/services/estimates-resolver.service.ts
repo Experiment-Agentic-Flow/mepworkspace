@@ -1,11 +1,9 @@
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from "@angular/router";
-import { of, throwError, race } from "rxjs";
+import { of, throwError } from "rxjs";
 import { Injectable } from "@angular/core";
 import { EstimatesFacade, EstimatesActionTypes } from "@hcworkspace/persist";
-import { mapTo, filter, switchMapTo, tap, switchMap, take } from "rxjs/operators";
+import { mapTo, filter, switchMapTo, tap, switchMap, take, race } from "rxjs/operators";
 import { Actions, ofType } from "@ngrx/effects";
-
-
 
 @Injectable()
 export class EstimatesResolverService implements Resolve<boolean> {
@@ -21,12 +19,12 @@ export class EstimatesResolverService implements Resolve<boolean> {
     const success$ = this.actions$.pipe(
       ofType(EstimatesActionTypes.EstimatesLoaded),
       switchMapTo(this.estimatesFacade.loaded$),
-      filter(loaded => loaded === true)
+      filter(loaded => loaded === true),
     );
 
     const error$ = this.actions$.pipe(ofType(EstimatesActionTypes.EstimatesLoadError), switchMap((error) => throwError(error)));
 
-    return race(success$,error$);
+    return success$.pipe(race(error$), take(1));
   }
 
 }
