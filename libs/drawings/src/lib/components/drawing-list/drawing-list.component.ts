@@ -13,19 +13,30 @@ import { Drawing } from '../../models/drawing-model';
 })
 export class DrawingListComponent {
   drawingsDataSource: DataSource;
-
+  hasImageLoaded = false;
   currentlyPreviewingDrawing: DrawingListModel;
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
-  hasImageLoaded = false;
+  
 
   constructor(private drawingsFacade: DrawingsFacade) { }
 
   @Input()
   set drawings(drawings: Drawing[]) {
+
+
+    const drawingModels = drawings ? drawings.map(drawing => {
+      if(this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id) {
+        return this.currentlyEditingDrawing;
+      }
+      else {
+        return new DrawingListModel(drawing);
+      }
+    }) : [];
+
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
-        data: drawings.map(d => new DrawingListModel(d)),
+        data: drawingModels,
       }),
       sort: [
         { getter: "isConverting", desc: false },
@@ -33,6 +44,7 @@ export class DrawingListComponent {
       ]
     });
   }
+  
 
   public previewDrawing(drawingModel: DrawingListModel)
   {
