@@ -35,19 +35,6 @@ describe('DrawingListModel', () => {
         expect(subject.name).toEqual('drawing-name-edit');
     });
 
-    it('should provide the drawing scale name when a drawing has a scale', () => {
-      const drawing = { scaleId: 'drawing-scale-name' };
-      const subject = new DrawingListModel(<any>drawing);
-      expect(subject.scale).toEqual(drawing.scaleId);
-    });
-
-    it('should provide a appropriate scale name when a drawing has no scale', () => {
-        const drawing = { scaleId: undefined }
-        const subject = new DrawingListModel(<any>drawing);
-
-        expect(subject.scale).toEqual('Not set')
-    });
-
     it('should provide the drawing create date', () => {
       const drawing = { createdDate: '2000-01-01' };
         const subject = new DrawingListModel(<any>drawing);
