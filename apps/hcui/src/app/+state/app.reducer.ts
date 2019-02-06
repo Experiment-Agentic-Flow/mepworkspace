@@ -17,7 +17,7 @@ export const reducers: ActionReducerMap<AppState> = {
   isBusy: busyReducer
 };
 
-function busyReducer(state: boolean = false, action: AppAction): boolean {
+export function busyReducer(state: boolean = false, action: AppAction): boolean {
   switch(action.type) {
     case(AppActionTypes.Busy):
       return action.isBusy;
