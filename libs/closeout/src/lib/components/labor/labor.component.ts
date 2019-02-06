@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-labor',
+  selector: 'mep-labor',
   templateUrl: './labor.component.html',
   styleUrls: ['./labor.component.css']
 })

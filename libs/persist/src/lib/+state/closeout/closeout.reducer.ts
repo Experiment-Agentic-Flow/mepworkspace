@@ -7,17 +7,6 @@ import { FinalPricing } from './models/finalPricing';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 
-/**
- * Interface for the 'Closeout' data used in
- *  - CloseoutState, and
- *  - closeoutReducer
- *
- *  Note: replace if already defined in another module
- */
-
-/* tslint:disable:no-empty-interface */
-export interface Entity {}
-
 export interface CloseoutState {
   laborTotals: LaborTotals;
   equipment: Equipment[];
@@ -37,7 +26,7 @@ export interface CloseoutPartialState {
   readonly [CLOSEOUT_FEATURE_KEY]: CloseoutState;
 }
 
-export const initialState: CloseoutState = {
+export const initialCloseoutState: CloseoutState = {
   laborTotals: null,
   equipment: [],
   generalExpenses: [],
@@ -50,7 +39,7 @@ export const initialState: CloseoutState = {
   finalPricingLoaded: false
 };
 
-export function closeoutReducer(state: CloseoutState = initialState, action: CloseoutAction): CloseoutState {
+export function closeoutReducer(state: CloseoutState = initialCloseoutState, action: CloseoutAction): CloseoutState {
   switch (action.type) {
     case CloseoutActionTypes.AllLaborTotalsLoaded: {
       state = {
@@ -65,6 +54,30 @@ export function closeoutReducer(state: CloseoutState = initialState, action: Clo
         ...state,
         equipment: action.payload,
         equipmentLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.GeneralExpensesLoaded: {
+      state = {
+        ...state,
+        generalExpenses: action.payload,
+        generalExpensesLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.SubContractorsLoaded: {
+      state = {
+        ...state,
+        subContractors: action.payload,
+        subContractorsLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.FinalPricingLoaded: {
+      state = {
+        ...state,
+        finalPricing: action.payload,
+        finalPricingLoaded: true
       };
       break;
     }

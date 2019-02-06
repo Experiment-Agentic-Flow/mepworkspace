@@ -1,5 +1,5 @@
 import { AllLaborTotalsLoaded } from './closeout.actions';
-import { CloseoutState, Entity, initialState, closeoutReducer } from './closeout.reducer';
+import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { LaborTotals } from './models/laborTotals';
 
 describe('Closeout Reducer', () => {
@@ -16,7 +16,7 @@ describe('Closeout Reducer', () => {
     it('should return set the list of known Closeout', () => {
       const closeouts = createCloseout('PRODUCT-zzz');
       const action = new AllLaborTotalsLoaded(closeouts);
-      const result: CloseoutState = closeoutReducer(initialState, action);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
 
       expect(result.laborTotalsLoaded).toBe(true);
       expect(result.laborTotals).toBeTruthy();
@@ -27,9 +27,9 @@ describe('Closeout Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = closeoutReducer(initialState, action);
+      const result = closeoutReducer(initialCloseoutState, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toBe(initialCloseoutState);
     });
   });
 });

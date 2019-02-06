@@ -1,6 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { PersistConfig, PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfig } from '../../../config/models/PersistConfig';
+import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { LaborTotals } from '../models/laborTotals';

@@ -27,6 +27,7 @@ import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
+import { CloseoutModule } from '@hcworkspace/closeout';
 
 
 @NgModule({
@@ -49,6 +50,7 @@ import { DrawingsResolverService } from './services/drawings-resolver.service';
     AccountModule,
     MaterialModule,
     ItemModule,
+    CloseoutModule,
     PersistModule.forRoot(persistConfig),
     // LicenseModule.forRoot(licenseConfig),
     LicenseModule,

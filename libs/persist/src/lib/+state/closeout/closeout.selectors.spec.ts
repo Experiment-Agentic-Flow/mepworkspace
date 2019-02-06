@@ -1,5 +1,6 @@
-import { Entity, CloseoutState } from './closeout.reducer';
+import { CloseoutState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
+import { LaborTotals } from './models/laborTotals';
 
 describe('Closeout Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -8,38 +9,29 @@ describe('Closeout Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createCloseout = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
+    const createCloseout = (id: string): LaborTotals => ({
+      id
     });
     storeState = {
       closeout: {
-        list: [createCloseout('PRODUCT-AAA'), createCloseout('PRODUCT-BBB'), createCloseout('PRODUCT-CCC')],
+        laborTotals: createCloseout('PRODUCT-AAA'),
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
-        loaded: true
+        laborTotalsLoaded: true
       }
     };
   });
 
   describe('Closeout Selectors', () => {
     it('getAllCloseout() should return the list of Closeout', () => {
-      const results = closeoutQuery.getAllCloseout(storeState);
-      const selId = getCloseoutId(results[1]);
+      const results = closeoutQuery.getAllLaborTotals(storeState);
 
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(results.id).toBe('PRODUCT-AAA');
     });
 
-    it('getSelectedCloseout() should return the selected Entity', () => {
-      const result = closeoutQuery.getSelectedCloseout(storeState);
-      const selId = getCloseoutId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
-    });
 
     it("getLoaded() should return the current 'loaded' status", () => {
-      const result = closeoutQuery.getLoaded(storeState);
+      const result = closeoutQuery.getLoadedLaborTotals(storeState);
 
       expect(result).toBe(true);
     });
