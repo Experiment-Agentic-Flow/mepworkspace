@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
-import { switchMap, switchMapTo, take, concatMap, filter, tap } from 'rxjs/operators';
+import { switchMap, switchMapTo, take, concatMap, filter, tap, concatMapTo } from 'rxjs/operators';
 import { Observable, interval, of, throwError } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
@@ -39,16 +39,16 @@ export class DrawingsService {
     
     const query$ = this.httpClient.get<queryConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert/query/${convertId}`);
     
-    const createDocument$ = this.httpClient.put<uploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, { documentId: convertId, estimateId, scaleId: 'fake-scale-id' });
+    const createDocument$ = this.httpClient.put<uploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, { documentId: convertId, estimateId, scaleId: 'Not Set' });
     
     return this.auth.userId$.pipe(
       switchMap(start),
       switchMapTo(interval(1000).pipe(
-        concatMap(() => query$), filter((data) => data.completed !== null || data.failed === true))),
+        concatMapTo(query$), 
+        filter((data) => data.completed !== null || data.failed === true)
+      )),
       take(1),
-      switchMap((data) => data.failed === true ? throwError(new Error('drawing conversion failed')) : of(data)),
-      tap((data)=>console.dir(data)),
-      switchMapTo(createDocument$));
+      switchMap((data) => data.failed === true ? throwError(new Error('drawing conversion failed')) : createDocument$))
   }
 
 
@@ -61,6 +61,12 @@ export class DrawingsService {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
       [{ op: 'replace', path: '/name', value: newName }]);
+  }
+
+  updateDrawingOrder(drawingId: string, newOrder: number) {
+    return this.httpClient.patch(
+      `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
+      [{ op: 'replace', path: '/order', value: newOrder }]);
   }
 
   updateDrawingScale(drawingId: string, newScale: any) {
