@@ -12,7 +12,8 @@ import { CloseoutFacade } from './closeout.facade';
 
 import { closeoutQuery } from './closeout.selectors';
 import { LoadAllLaborTotals, AllLaborTotalsLoaded } from './closeout.actions';
-import { CloseoutState, Entity, initialState, closeoutReducer } from './closeout.reducer';
+import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
+import { LaborTotals } from './models/laborTotals';
 
 interface TestSchema {
   closeout: CloseoutState;
@@ -24,9 +25,8 @@ describe('CloseoutFacade', () => {
   let createCloseout;
 
   beforeEach(() => {
-    createCloseout = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
+    createCloseout = (id: string): LaborTotals => ({
+      id
     });
   });
 
@@ -34,7 +34,7 @@ describe('CloseoutFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('closeout', closeoutReducer, { initialState }),
+          StoreModule.forFeature('closeout', closeoutReducer, {  initialState: initialCloseoutState  }),
           EffectsModule.forFeature([CloseoutEffects])
         ],
         providers: [CloseoutFacade]
@@ -54,20 +54,20 @@ describe('CloseoutFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    it('loadAll() should return empty list with loaded == true', async done => {
+    it('loadAll() should return empty object with loaded == true', async done => {
       try {
-        let list = await readFirst(facade.allCloseout$);
-        let isLoaded = await readFirst(facade.loaded$);
+        let laborTotals = await readFirst(facade.allLaborTotals$);
+        let isLoaded = await readFirst(facade.loadedLaborTotals$);
 
-        expect(list.length).toBe(0);
+        expect(laborTotals).toBeFalsy();
         expect(isLoaded).toBe(false);
 
-        facade.loadAll();
+        facade.loadAllLaborTotals("estimateId");
 
-        list = await readFirst(facade.allCloseout$);
-        isLoaded = await readFirst(facade.loaded$);
+        laborTotals = await readFirst(facade.allLaborTotals$);
+        isLoaded = await readFirst(facade.loadedLaborTotals$);
 
-        expect(list.length).toBe(0);
+        expect(laborTotals).toBeTruthy();
         expect(isLoaded).toBe(true);
 
         done();
@@ -81,18 +81,18 @@ describe('CloseoutFacade', () => {
      */
     it('allCloseout$ should return the loaded list; and loaded flag == true', async done => {
       try {
-        let list = await readFirst(facade.allCloseout$);
-        let isLoaded = await readFirst(facade.loaded$);
+        let laborTotals = await readFirst(facade.allLaborTotals$);
+        let isLoaded = await readFirst(facade.loadedLaborTotals$);
 
-        expect(list.length).toBe(0);
+        expect(laborTotals).toBeFalsy();
         expect(isLoaded).toBe(false);
 
-        store.dispatch(new AllLaborTotalsLoaded([createCloseout('AAA'), createCloseout('BBB')]));
+        store.dispatch(new AllLaborTotalsLoaded(createCloseout('AAA')));
 
-        list = await readFirst(facade.allCloseout$);
-        isLoaded = await readFirst(facade.loaded$);
+        laborTotals = await readFirst(facade.allLaborTotals$);
+        isLoaded = await readFirst(facade.loadedLaborTotals$);
 
-        expect(list.length).toBe(2);
+        expect(laborTotals.id).toBe('AAA');
         expect(isLoaded).toBe(true);
 
         done();

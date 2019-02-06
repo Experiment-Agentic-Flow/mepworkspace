@@ -11,8 +11,34 @@ import { EquipmentComponent } from './components/equipment/equipment.component';
 import { GnaComponent } from './components/gna/gna.component';
 import { SubContractorsComponent } from './components/sub-contractors/sub-contractors.component';
 import { FinalPricingComponent } from './components/final-pricing/final-pricing.component';
+import { Route } from '@angular/router';
+import { AuthguardService } from '@hcworkspace/authenticate';
+import { StoreModule } from '@ngrx/store';
+import { closeoutReducer, initialCloseoutState, CloseoutEffects } from '@hcworkspace/persist';
+import { EffectsModule } from '@ngrx/effects';
+
+export const closeoutRoutes: Route[] = [
+  {path: '', component: CloseoutComponent, canActivate: [AuthguardService]}
+];
+
 @NgModule({
-  imports: [CommonModule],
-  declarations: [CloseoutComponent, LaborComponent, CorrectionFactoringComponent, PerformanceFactoringComponent, LaborRatesComponent, IncidentalLaborComponent, IndirectLaborComponent, EquipmentComponent, GnaComponent, SubContractorsComponent, FinalPricingComponent]
+  imports: [
+    CommonModule,
+    StoreModule.forFeature('closeout', closeoutReducer, { initialState: initialCloseoutState }),
+    EffectsModule.forFeature([CloseoutEffects]),
+  ],
+  declarations: [
+    CloseoutComponent,
+    LaborComponent,
+    CorrectionFactoringComponent,
+    PerformanceFactoringComponent,
+    LaborRatesComponent,
+    IncidentalLaborComponent,
+    IndirectLaborComponent,
+    EquipmentComponent,
+    GnaComponent,
+    SubContractorsComponent,
+    FinalPricingComponent
+  ]
 })
 export class CloseoutModule {}
