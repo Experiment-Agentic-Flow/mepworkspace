@@ -23,10 +23,6 @@ export class DrawingListModel {
       this.drawing.name = name;
     }
 
-    get scale(): string {
-      return this.drawing.scaleId ? this.drawing.scaleId : "Not set";
-    }
-
     get createdDate(): string {
       return this.drawing.createdDate;
     }
