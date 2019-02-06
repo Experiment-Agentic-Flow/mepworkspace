@@ -1,7 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 
 import { RestLicenseService } from './rest-license.service';
-
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService } from '@hcworkspace/persist';
 

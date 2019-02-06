@@ -19,7 +19,6 @@ import {
 } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/persist';
 
-
 interface TestSchema {
   customer: CustomerState;
 }
@@ -40,7 +39,6 @@ describe('CustomerFacade', () => {
       id,
       name: name || `name-${id}`,
       users
-
     });
   });
 

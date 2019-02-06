@@ -14,7 +14,6 @@ import { CustomerEffects } from './customer.effects';
 import { LoadCustomer, CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/persist';
 
-
 describe('CustomerEffects', () => {
   let actions: Observable<any>;
   let effects: CustomerEffects;
