@@ -8,8 +8,6 @@ import { DrawingListModel } from './drawing-list.model';
 import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
-import { Drawing } from '../../models/drawing-model';
 
 describe('DrawingListComponent', () => {
 
@@ -190,6 +188,28 @@ describe('DrawingListComponent', () => {
       // Assert
       expect(dxListStub.dataSource).toBeDefined();
       expect(dxListStub.dataSource.loadOptions().sort[0]).toEqual({ getter: "isConverting", desc: false });
+    });
+
+    it('should not replace the currently editing drawing when the drawing input receives new drawings', ()=> {
+      const dxListStub = fixture.debugElement
+        .queryAll(By.directive(DxListStubComponent))
+        .map(e => e.injector.get(DxListStubComponent))[0];
+
+      subject.drawings = <any>[
+        { id: 'drawing-id-a', name: 'drawing-a' }, 
+        { id: 'drawing-id-b', name: 'drawing-b' }
+      ]
+      fixture.detectChanges();
+      
+      subject.beginEdit(new DrawingListModel(<any>{ id: 'drawing-id-a', name: 'drawing-a-edited' }));
+      fixture.detectChanges();
+
+      // Act
+      subject.drawings = <any>[{ id: 'drawing-id-a', name: 'drawing-a' }, { id: 'drawing-id-b', name: 'drawing-b' }]
+      fixture.detectChanges();
+      
+      // Assert
+      expect(dxListStub.dataSource.store()._array).toContain(new DrawingListModel(<any>{ id: 'drawing-id-a', name: 'drawing-a-edited' }))
     });
   });
 
