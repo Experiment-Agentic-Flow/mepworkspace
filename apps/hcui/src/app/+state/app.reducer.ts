@@ -2,28 +2,28 @@ import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from "@ng
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from "ngrx-store-localstorage";
 import { AuthActionTypes } from "@hcworkspace/persist";
-
-
+import { AppBusy, AppAction, AppActionTypes } from "./app.actions";
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
 
-// actions.ts
-const STORAGE = '@ngrx/store/storage';
-
-export class Storage implements Action {
-  readonly type = STORAGE;
-  constructor(readonly payload: string) {}
-}
-
-// tslint:disable-next-line:no-empty-interface
 export interface AppState {
-    router: fromRouter.RouterReducerState;
+  router: fromRouter.RouterReducerState;
+  isBusy: boolean
 }
 
 export const reducers: ActionReducerMap<AppState> = {
-    router: fromRouter.routerReducer,
+  router: fromRouter.routerReducer,
+  isBusy: busyReducer
 };
+
+function busyReducer(state: boolean = false, action: AppAction): boolean {
+  switch(action.type) {
+    case(AppActionTypes.Busy):
+      return action.isBusy;
+  }
+  return state;
+}
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -31,12 +31,18 @@ export const reducers: ActionReducerMap<AppState> = {
 // a middleware which should achieve what we are wanting:
 // https://github.com/btroncone/ngrx-store-localstorage
 // usage npm install ngrx-store-localstorage --save
+const STORAGE = '@ngrx/store/storage';
+
+export class Storage implements Action {
+  readonly type = STORAGE;
+  constructor(readonly payload: string) {}
+}
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
 
   return (state: State<AppState>, action: any) => {
     const keys = ['auth', 'estimates', 'drawings', 'takeoff', 'customer', 'license'];
 
-    if  (action.type === STORAGE && keys.includes(action.payload)) {
+    if (action.type === STORAGE && keys.includes(action.payload)) {
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, k => k, true);
       return { ...state, ...rehydratedState };
     }

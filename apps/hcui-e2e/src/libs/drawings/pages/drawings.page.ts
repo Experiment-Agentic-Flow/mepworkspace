@@ -1,6 +1,7 @@
 import { browser, by, protractor } from 'protractor';
 import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
+import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
 
 export class DrawingsPage {
     drawingList = browser.element(by.id('drawing-list'));
@@ -13,6 +14,7 @@ export class DrawingsPage {
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text','Browse files'));
     disabledListItem = this.drawingList.element(by.className('dx-state-disabled dx-item dx-list-item'));
     allReorderDrawingIcons = browser.element.all(by.className('dx-list-reorder-handle'));
+    clearSearchDrawingFilterButton = this.drawingList.element(by.className('dx-icon dx-icon-clear'));
     
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
@@ -28,6 +30,15 @@ export class DrawingsPage {
         browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();
     }
     
+    isBusyIndicatorDisplayedOnDrawingsPage(): any {
+      const busyIndicatorPage = new BusyIndicatorPage();
+      return busyIndicatorPage.isBusyIndicatorDisplayed();
+    }
+  
+    clickClearSearchDrawingFilterButton() : any {
+        this.clearSearchDrawingFilterButton.click();
+    }
+
     clickBackToEstimatesButton() : any {
         const secondaryNavigationPage = new SecondaryNavigationPage();
         secondaryNavigationPage.clickEstimateLink();
@@ -110,11 +121,16 @@ export class DrawingsPage {
 
     clickDeleteDrawingButton(rowNumber): any {
         this.getDeleteDrawingButtonElement(rowNumber).click();
+    }
+
+    clearSearchBox() {
+        this.searchBox.click();
+        this.searchBox.clear();
     }           
 
     enterTextInSearchBox(text, sendEnterKey: boolean = false): any {
         this.searchBox.click();
-        this.searchBox.clear();
+ 
         if (sendEnterKey) {
             this.searchBox.sendKeys(text + protractor.Key.ENTER);
         } else {
