@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot, ActivatedRoute } from '@angular/router';
-import { of, race, merge, throwError, pipe } from 'rxjs';
+import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+//import { race } from 'rxjs/observable/race';
+import { of, throwError, empty, merge } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
 import { Actions, ofType } from '@ngrx/effects';
-import { mapTo, switchMapTo, tap, filter, switchMap, map, take } from 'rxjs/operators';
+import { mapTo, switchMapTo, tap, filter, switchMap, take, race } from 'rxjs/operators';
 
 @Injectable()
 export class DrawingsResolverService implements Resolve<boolean> {
@@ -33,9 +34,8 @@ export class DrawingsResolverService implements Resolve<boolean> {
       mapTo(true)
     );
 
-    const error$ = this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError), switchMap((error)=>throwError(error)));
-
-    return race(success$, error$);
+    const error$ = this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError), switchMap((error) => throwError(error)))
+    
+    return success$.pipe(race(error$), take(1));
   }
-
 }
