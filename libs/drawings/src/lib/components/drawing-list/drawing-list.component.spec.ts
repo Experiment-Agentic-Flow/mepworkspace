@@ -11,7 +11,7 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Drawing } from '../../models/drawing-model';
 
-fdescribe('DrawingListComponent', () => {
+describe('DrawingListComponent', () => {
 
   @Component({
     // tslint:disable-next-line:component-selector
