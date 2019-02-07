@@ -26,7 +26,7 @@ export class DrawingListComponent {
   @Input()
   set drawings(drawings: Drawing[]) {
 
-    const drawingModels = drawings ? drawings.map(drawing => {
+    this.drawingModels = drawings ? drawings.map(drawing => {
       if(this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id) {
         return this.currentlyEditingDrawing;
       }
@@ -39,7 +39,7 @@ export class DrawingListComponent {
     
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
-        data: drawingModels,
+        data: this.drawingModels,
       }),
       sort: [
         { getter: "isConverting", desc: false },
