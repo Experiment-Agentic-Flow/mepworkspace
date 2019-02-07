@@ -3,7 +3,7 @@ import { SeedsystemsComponent  } from '../../components/seedsystems/seedsystems.
 import { FittingDetailComponent } from '../../components/fitting-detail/fitting-detail.component'
 import { ItemsCatalogComponent } from '../../components/items-catalog/items-catalog.component'
 import { NextgenContentBrowserComponent } from '../../components/nextgen-content-browser/nextgen-content-browser.component'
-import { CompletesystemmaterialComponent, ColorselectorComponent } from '@hcworkspace/material'
+import { CompletesystemmaterialComponent, ColorselectorComponent, MaterialinstallComponent } from '@hcworkspace/material'
 import { ItemComponent } from './item.component';
 import { MaterialJointView, ConfigureMaterialView, Material, Joint, RestSystemService } from '@hcworkspace/persist';
 import { of } from 'rxjs';
@@ -47,7 +47,7 @@ describe('ItemComponent', () => {
     }
     mj.push(mji);
 
- 
+
 
     const systems = new Array<ConfigureMaterialView>();
 
@@ -75,7 +75,7 @@ describe('ItemComponent', () => {
         'getJoints',
         'initJoints'
       ]);
-   
+
     const material = new Array<Material>();
     const mat: Material = {
       materialId: 3,
@@ -103,16 +103,31 @@ describe('ItemComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-      declarations: [ 
-        ItemComponent, 
-        MockComponent(SeedsystemsComponent), 
-        MockComponent(FittingDetailComponent), 
+<<<<<<< HEAD
+      declarations: [
+        ItemComponent,
+        MockComponent(SeedsystemsComponent),
+        MockComponent(FittingDetailComponent),
         MockComponent(NextgenContentBrowserComponent),
-        MockComponent(CompletesystemmaterialComponent), 
-        MockComponent(ColorselectorComponent), 
+        MockComponent(CompletesystemmaterialComponent),
+        MockComponent(ColorselectorComponent),
         MockComponent(ItemsCatalogComponent),
         MockComponent(PicklistCatalogComponent),
         SeedsystemfocusTestDoubleComponent
+=======
+      declarations: [
+        ItemComponent,
+        SeedsystemsComponent,
+        SeedsystemfocusComponent,
+        FittingComponent,
+        FittingDetailComponent,
+        NextgenContentBrowserComponent,
+        CompletesystemmaterialComponent,
+        ColorselectorComponent,
+        MockComponent(ItemsCatalogComponent),
+        MockComponent(PicklistCatalogComponent),
+        MockComponent(MaterialinstallComponent)
+>>>>>>> HON-786
       ],
       providers: [
         { provide: RestSystemService, useValue: mockRestService },

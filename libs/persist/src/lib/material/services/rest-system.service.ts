@@ -1,8 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable ,  of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
-import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Material } from '../models/material.model';
 import { Joint } from '../models/joint.model';

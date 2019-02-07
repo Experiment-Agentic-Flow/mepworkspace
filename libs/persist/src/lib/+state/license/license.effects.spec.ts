@@ -1,7 +1,5 @@
-import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-
-import { Observable } from 'rxjs';
+import { TestBed, async } from '@angular/core/testing';
+import { of ,  Observable } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -12,9 +10,10 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { LicenseEffects } from './license.effects';
-import { LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
-import { RestLicenseService } from '../../license/services/rest-license.service';
-import { RestConfigureService } from '../../config/services/rest-configure.service';
+import { LoadLicense, LicenseLoaded, LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
+import { RestLicenseService, RestConfigureService } from '@hcworkspace/persist';
+import { PersistConfigService } from '../../config/services/persist-config.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('LicenseEffects', () => {
   let actions: Observable<any>;
@@ -34,11 +33,13 @@ describe('LicenseEffects', () => {
       imports: [
         NxModule.forRoot(),
         StoreModule.forRoot({}),
-        EffectsModule.forRoot([])
+        EffectsModule.forRoot([]),
+        HttpClientTestingModule
       ],
       providers: [
         LicenseEffects,
         DataPersistence,
+        {provide: PersistConfigService, useValue: {}},
         {provide: RestLicenseService, useValue: mockRestLicenseService},
         {provide: RestConfigureService, useValue: mockRestConfigService},
         provideMockActions(() => actions)
@@ -50,7 +51,7 @@ describe('LicenseEffects', () => {
 
   describe('loadLicense$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadSingleLicense('customer-id', 'sku') });
+      actions = hot('-a-|', { a: new LoadSingleLicense("custId", "sku") });
       expect(effects.loadLicense$).toBeObservable(
          hot('-a-|', { a: new LicenseSingleLoaded( {licenseId: '', userId: '', email: '', customerId: '', sku: ''}) })
       );

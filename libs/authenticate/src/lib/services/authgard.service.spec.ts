@@ -12,14 +12,15 @@ describe('AuthgardService', () => {
   const authState : AuthState = <any>{
     token: null,
     accessToken: null,
-    authenticated: true
+    authenticated: true,
+    selectedCustomer: null
   };
 
 
   beforeEach(() => {
 
     storeStub = <any>{ select() { return of(authState); }, dispatch() { } };
-    
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [AuthguardService,

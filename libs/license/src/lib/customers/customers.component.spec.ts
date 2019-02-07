@@ -28,7 +28,7 @@ describe('CustomersComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ CustomersComponent ],
-      providers: [ 
+      providers: [
         {provide: LicenseAcquisitionService, useFactory: () => licenseAcquisitionMock},
         {provide: LicenseFacade, useFactory: () => licenseFacadeMock},
         {provide: ToastService, useFactory: () => ({})},
