@@ -36,14 +36,14 @@
       </div>
     </div>
   </div>
-  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
+  <dx-popup [width]="400" [height]="800" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
     [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="popupCreateEstimate" [showCloseButton]="false">
     <div *dxTemplate="let data of 'content'">
       <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
     </div>
   </dx-popup>
 
-  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
+  <dx-popup [width]="400" [height]="800" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
     [closeOnOutsideClick]="false" [(visible)]="popupVisibleEdit" id="popupEditEstimate"  [showCloseButton]="false">
     <div *dxTemplate="let data of 'content'">
       <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>

@@ -22,10 +22,10 @@ class SystemData implements SystemViewModel {
 export class PicklistComponent implements OnInit {
   @Input() systems:SystemViewModel[];
   @Input() manufacturers:ManufacturerViewModel[];
+  @Input() allpicklists:PickListViewModel[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
-  @Output() systemCreated: EventEmitter<SystemViewModel> = new EventEmitter();
-  @Output() saveSystems: EventEmitter<any> = new EventEmitter();
+  @Output() saveSystems: EventEmitter<SystemViewModel[]> = new EventEmitter();
   @Output() newSystemPopupVisible: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
@@ -61,6 +61,7 @@ export class PicklistComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
+    const myPicklist = this.allpicklists;
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
   }
@@ -117,15 +118,6 @@ export class PicklistComponent implements OnInit {
     this.saveSystemWithPicklist.emit(e);
   }
 
-
-  onSaveSystems(){
-    //save all systems back to Mongo, take a ticket winner!
-    this.saveSystems.emit();
-    // 2 legit -- 2 legit 2 emit
-  }
-
-
-
   onFormSubmit(e) {
     const data: SystemData = new SystemData();
     data.color = this.currentColor;
@@ -138,7 +130,9 @@ export class PicklistComponent implements OnInit {
 
 
     this.isPopupVisible = false;
-    this.systemCreated.emit(data);
+    this.systems.push(data);
+    this.saveSystems.emit(this.systems);
+    //this.systemCreated.emit(data);
   }
 
 

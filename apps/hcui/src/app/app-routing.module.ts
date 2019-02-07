@@ -14,7 +14,8 @@ import { itemRoutes} from '@hcworkspace/item';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
-import { adminpicklistRoutes, PicklistEditorResolverService, ManufacturersResolveService } from '@hcworkspace/adminpicklist';
+import { adminpicklistRoutes, PicklistEditorResolverService, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
+
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent }; 
 
@@ -31,7 +32,8 @@ const appRoutes: Routes = [
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
-    { path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard], resolve: {systems: PicklistEditorResolverService, manufacturers: ManufacturersResolveService} }
+    { path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard], resolve: {systems: PicklistEditorResolverService, 
+      manufacturers: ManufacturersResolveService, allpicklists: AllpicklistsResolveService} }
   ];
 
   @NgModule({
