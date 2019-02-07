@@ -1,29 +1,31 @@
-<div class="row nav fixed-top p-2">
-  <div class="col">
-    <a *ngIf="!hideMenu" href="/"><img id="logo" src="../assets/images/honeycomb-logo.png"></a>
-    <a *ngIf="hideMenu" id="verticalMenu" (click)="showVerticalMenu = !showVerticalMenu" >
-      <img id="logo_hide" src="../assets/images/honeycomb-logo-sm.png">
-      <i class="fas fa-chevron-down" data-test="drop-down-arrow"></i>
-    </a>
+<div [mepBusy]="showBusy$ | async" mepBusySize="large">
+  <div class="row nav fixed-top p-2">
+    <div class="col">
+      <a *ngIf="!hideMenu" href="/"><img id="logo" src="../assets/images/honeycomb-logo.png"></a>
+      <a *ngIf="hideMenu" id="verticalMenu" (click)="showVerticalMenu = !showVerticalMenu" >
+        <img id="logo_hide" src="../assets/images/honeycomb-logo-sm.png">
+        <i class="fas fa-chevron-down" data-test="drop-down-arrow"></i>
+      </a>
 
-    <dx-popover target="#verticalMenu" position="top" [(visible)]="showVerticalMenu" [closeOnOutsideClick]="true" width="225px" data-test="drop-down-menu">
-      <div *dxTemplate="let data = model of 'content'">
-          <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" class="btn btn-link" [attr.data-test]="item.dataTest">
-            {{item.text}}
-          </a>
-      </div>
-    </dx-popover>
+      <dx-popover target="#verticalMenu" position="top" [(visible)]="showVerticalMenu" [closeOnOutsideClick]="true" width="225px" data-test="drop-down-menu">
+        <div *dxTemplate="let data = model of 'content'">
+            <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" class="btn btn-link" [attr.data-test]="item.dataTest">
+              {{item.text}}
+            </a>
+        </div>
+      </dx-popover>
+    </div>
+    <div class="col-auto">
+      <router-outlet name="nav-center"></router-outlet>
+    </div>
+    <div class="col text-right">
+      <mep-active-user></mep-active-user>
+    </div>
   </div>
-  <div class="col-auto">
-    <router-outlet name="nav-center"></router-outlet>
-  </div>
-  <div class="col text-right">
-    <mep-active-user></mep-active-user>
-  </div>
-</div>
 
-<mep-parentnav [menuData]="menuData" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
+  <mep-parentnav [menuData]="menuData" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
 
-<div id="main-content" class="h-100" [ngStyle]="{ 'margin-top': hideMenu ? '50px' : '100px' }" >
-  <router-outlet></router-outlet>
+  <div id="main-content" class="h-100" [ngStyle]="{ 'margin-top': hideMenu ? '50px' : '100px' }" >
+    <router-outlet ></router-outlet>
+  </div>
 </div>

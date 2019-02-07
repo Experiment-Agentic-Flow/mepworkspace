@@ -21,7 +21,7 @@ export class DrawingListModel {
     }
 
     get name(): string {
-      return this.drawing.name.replace(/\.pdf$/i, '');
+      return this.drawing.name;
     }
     set name(name: string) {
       this.drawing.name = name;

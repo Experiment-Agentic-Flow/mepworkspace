@@ -7,45 +7,25 @@ describe('DrawingListModel', () => {
         expect(subject).toBeTruthy();
     });
 
-    it('should provide the latest drawing image path when there are one or more revisions', () => {
-        const drawing = { revisions: [{ path: 'image-path-1' }, { path: 'image-path-2' }] }
+    it('should provide the drawing image path ', () => {
+        const drawing = { imagePath: "image-path" }
         const subject = new DrawingListModel(<any>drawing);
 
-        expect(subject.imagePath).toEqual('image-path-2')
+        expect(subject.imagePath).toEqual('image-path')
     });
 
-    it('should provide an empty drawing image path when the drawing has no revisions', () => {
-        const drawing = { revisions: [] }
+    it('should provide the drawing thumbnail path ', () => {
+        const drawing = { thumbnailPath: "thumbnail-path" }
         const subject = new DrawingListModel(<any>drawing);
 
-        expect(subject.imagePath).toBe('');
-    });
-
-    it('should provide the latest drawing thumbnail path when there are one or more revisions', () => {
-        const drawing = { revisions: [{ thumbPath: 'thumbpath-1' }, { thumbPath: 'thumbpath-2' }] }
-        const subject = new DrawingListModel(<any>drawing);
-
-        expect(subject.thumbnailPath).toEqual('thumbpath-2')
-    });
-
-    it('should provide an empty drawing thumbnail path when the drawing has no revisions', () => {
-        const drawing = { revisions: [] }
-        const subject = new DrawingListModel(<any>drawing);
-
-        expect(subject.thumbnailPath).toBe('');
+        expect(subject.thumbnailPath).toEqual('thumbnail-path')
     });
 
     it('should provide the drawing name', () => {
         const subject = new DrawingListModel(<any>{ name: 'drawing-name' });
         
         expect(subject.name).toEqual('drawing-name')
-    });
-
-    it('should exclude the .pdf file extension on the drawing name', () => {
-        const subject = new DrawingListModel(<any>{ name: 'drawing-name.pdf' });
-        
-        expect(subject.name).toEqual('drawing-name')
-    });    
+    });   
 
     it('should set the drawing name', () => {
         const subject = new DrawingListModel(<any>{ name: 'drawing-name' });
@@ -56,33 +36,25 @@ describe('DrawingListModel', () => {
     });
 
     it('should provide the drawing scale name when a drawing has a scale', () => {
-        const drawing = { scale: { name: 'drawing-scale-name' } }
-        const subject = new DrawingListModel(<any>drawing);
-
-        expect(subject.scale).toEqual(drawing.scale.name)
+      const drawing = { scaleId: 'drawing-scale-name' };
+      const subject = new DrawingListModel(<any>drawing);
+      expect(subject.scale).toEqual(drawing.scaleId);
     });
 
     it('should provide a appropriate scale name when a drawing has no scale', () => {
-        const drawing = { scale: undefined }
+        const drawing = { scaleId: undefined }
         const subject = new DrawingListModel(<any>drawing);
 
         expect(subject.scale).toEqual('Not set')
     });
 
-    it('should provide the latest drawing upload date when there are one or more revisions', () => {
-        const drawing = { revisions: [{ uploadedDate: '2000-01-01' }, { uploadedDate: '2000-01-02' }] }
+    it('should provide the drawing create date', () => {
+      const drawing = { createdDate: '2000-01-01' };
         const subject = new DrawingListModel(<any>drawing);
 
-        expect(subject.createdDate).toEqual('2000-01-02')
+        expect(subject.createdDate).toEqual('2000-01-01')
     });
-
-    it('should provide an empty drawing upload date when the drawing has no revisions', () => {
-        const drawing = { revisions: [] }
-        const subject = new DrawingListModel(<any>drawing);
-
-        expect(subject.createdDate).toBe('');
-    });
-
+   
     it('should provide the drawing converting status', () => {
         const drawing = { isConverting: true }
         const subject = new DrawingListModel(<any>drawing);
