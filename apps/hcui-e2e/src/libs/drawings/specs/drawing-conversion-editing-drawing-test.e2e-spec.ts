@@ -21,44 +21,44 @@ describe('Drawing Conversion Tests - Edit Drawing Test', () => {
         deleteAllEstimates();
     });
  
-    it('Test 1 - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', (done) => {
-        browser.waitForAngularEnabled(false);
-        uploadSingleFile('E4.04 Level4 Power Plan');
-        browser.wait(ExpectedConditions.presenceOf(
-            drawingsPage.getDrawingConvertingIndicatorElement(0)
-        ), 10000).then(() => {
-            drawingsPage.clickEditDrawingButton(1);
-            drawingsPage.clearDrawingNameInEditDrawingBox(1);
-            drawingsPage.enterNewDrawingName(1,'A TEST');
-
-            browser.wait(ExpectedConditions.presenceOf(
-                drawingsPage.getDrawingConvertingIndicatorElement(0)
-            ), 10000).then(() => {
-                expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBeTruthy();
-                done();
-            });
-        });
-    });
-
-    // it('Test 1 using async - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', async(done) => {
+    // it('Test 1 - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', (done) => {
     //     browser.waitForAngularEnabled(false);
     //     uploadSingleFile('E4.04 Level4 Power Plan');
-
-    //     await browser.wait(ExpectedConditions.presenceOf(
+    //     browser.wait(ExpectedConditions.presenceOf(
     //         drawingsPage.getDrawingConvertingIndicatorElement(0)
-    //     ), 10000);
+    //     ), 10000).then(() => {
+    //         drawingsPage.clickEditDrawingButton(1);
+    //         drawingsPage.clearDrawingNameInEditDrawingBox(1);
+    //         drawingsPage.enterNewDrawingName(1,'A TEST');
 
-    //     drawingsPage.clickEditDrawingButton(1);
-    //     drawingsPage.clearDrawingNameInEditDrawingBox(1);
-    //     drawingsPage.enterNewDrawingName(1,'A TEST');
-
-    //     await browser.wait(ExpectedConditions.presenceOf(
+    //         browser.wait(ExpectedConditions.presenceOf(
     //             drawingsPage.getDrawingConvertingIndicatorElement(0)
-    //     ), 10000);
-
-    //     expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBeTruthy();
-    //     done();
+    //         ), 10000).then(() => {
+    //             expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBeTruthy();
+    //             done();
+    //         });
+    //     });
     // });
+
+    it('Test 1 using async - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', async(done) => {
+        browser.waitForAngularEnabled(false);
+        uploadSingleFile('E4.04 Level4 Power Plan');
+
+        await browser.wait(ExpectedConditions.presenceOf(
+            drawingsPage.getDrawingConvertingIndicatorElement(0)
+        ), 10000);
+
+        drawingsPage.clickEditDrawingButton(1);
+        drawingsPage.clearDrawingNameInEditDrawingBox(1);
+        drawingsPage.enterNewDrawingName(1,'A TEST');
+
+        await browser.wait(ExpectedConditions.presenceOf(
+                drawingsPage.getDrawingConvertingIndicatorElement(0)
+        ), 10000);
+
+        expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBeTruthy();
+        done();
+    });
 
     it('Test 2 - ensure that edited drawing name is saved', () => {
         browser.waitForAngularEnabled(true);
