@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { CustomerState } from './customer.reducer';
 import { map, switchMap } from 'rxjs/operators'
@@ -81,8 +81,7 @@ export class CustomerEffects {
 
   @Effect()
   customerClaim$ = this.actions$
-    .ofType(CustomerActionTypes.CustomerSelected)
-    .pipe(map((action: CustomerSelected) => action.customerId),
+    .pipe(ofType(CustomerActionTypes.CustomerSelected), map((action: CustomerSelected) => action.customerId),
       switchMap(customerId => this.restlicenseService.addCustomerClaim(customerId).pipe(map(data => {
         return new UserCustomerCreated();
     })))

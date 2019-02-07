@@ -37,9 +37,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
     private router: Router, private store: Store<{ auth: AuthState }>, private restestimateservice: RestEstimateService) {
-    //devnote: neeeded so devextreme callback method can see the component properties  
+    //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
-    
+
   }
 
   buttonSaveOptions: any = {
@@ -56,7 +56,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         this.user = data.token.name;
       }
     });
-    if (this.estimtateEditValues.id) {// UPDATE
+    if (this.estimtateEditValues && this.estimtateEditValues.id) {// UPDATE
       this.newEstimate = this.estimtateEditValues;
     } else { //INSERT
       this.newEstimate.estimatorName = this.user;
@@ -104,7 +104,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     } else {
       //const isEstimateFormValid = this.estimateForm.instance.validate();
       //if (isEstimateFormValid.isValid) {
-       
+
         //reset the values to what they are in persistence, i.e. form values prior to edit
         // this.estimateService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimateService.allEstimates$))
         //   .subscribe(([isLoaded, allEstimates]) => {
@@ -117,7 +117,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         //   });
         //can't do above per found relegated to go back to rest estimate endpoint here per persisted allEstimates$ will have incorrect value on multpile cancels
         //can convert this to emit to parent container
-        this.restestimateservice.getEstimates().subscribe(x=>{ 
+        this.restestimateservice.getEstimates().subscribe(x=>{
           const selectedEstimate = x.find(p => p.id === this.estimtateEditValues.id);
                  if (selectedEstimate !== null) {
                   this.newEstimate = selectedEstimate;

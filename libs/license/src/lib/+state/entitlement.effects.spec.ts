@@ -1,6 +1,6 @@
 import { TestBed, async } from '@angular/core/testing';
 
-import { Observable } from 'rxjs';
+import { Observable ,  of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -9,12 +9,10 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
-import { of } from 'rxjs';
 
 import { EntitlementEffects } from './entitlement.effects';
 import { LoadEntitlement, EntitlementLoaded } from './entitlement.actions';
 import { RestLicenseService } from '@hcworkspace/persist';
-
 
 describe('EntitlementEffects', () => {
   let actions: Observable<any>;
@@ -43,7 +41,7 @@ describe('EntitlementEffects', () => {
 
   describe('loadEntitlement$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadEntitlement('selected-customer-id') });
+      actions = hot('-a-|', { a: new LoadEntitlement('a') });
       expect(effects.loadEntitlement$).toBeObservable(
         hot('-a-|', { a: new EntitlementLoaded([]) })
       );

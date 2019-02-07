@@ -22,6 +22,7 @@ export const environment = {
   settingsURI: 'settingsuri-goes-here',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingsConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
-  drawingScalesURI: 'https://stg-portal.mepdevelopment.com'
+  drawingScalesURI: 'https://stg-portal.mepdevelopment.com',
+  closeoutURI: 'TBD'
 };
 

@@ -12,8 +12,8 @@ import { NxModule } from '@nrwl/nx';
 import { LicenseEffects } from './license.effects';
 import { LicenseFacade } from './license.facade';
 
-import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseLoaded } from './license.actions';
+
+import { LicenseLoaded } from './license.actions';
 import {
   LicenseState,
   License,
@@ -54,6 +54,7 @@ describe('LicenseFacade', () => {
 
       @NgModule({
         imports: [
+          HttpClientTestingModule,
           StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
           EffectsModule.forFeature([LicenseEffects]),
           HttpClientTestingModule
@@ -77,8 +78,8 @@ describe('LicenseFacade', () => {
           HttpClientTestingModule
         ],
         providers: [
-          {provide: RestLicenseService, useValue: mockRestLicenseService},      
-          {provide: RestEstimateService, useValue: mockRestEstimateService}    
+          {provide: RestLicenseService, useValue: mockRestLicenseService},
+          {provide: RestEstimateService, useValue: mockRestEstimateService}
         ]
       })
       class RootModule {}
