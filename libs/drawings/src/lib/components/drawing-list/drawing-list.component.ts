@@ -16,7 +16,7 @@ export class DrawingListComponent {
   drawingsDataSource: DataSource;
   hasImageLoaded = false;
   currentlyPreviewingDrawing: DrawingListModel;
-  
+  allowReordering = false;
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
   private drawingModels: DrawingListModel[];
@@ -35,6 +35,8 @@ export class DrawingListComponent {
       }
     }) : [];
 
+    this.allowReordering = this.drawingModels.findIndex(x=> x.isConverting) === -1;
+    
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
         data: drawingModels,
@@ -46,7 +48,6 @@ export class DrawingListComponent {
     });
   }
   
-
   public previewDrawing(drawingModel: DrawingListModel)
   {
     this.currentlyPreviewingDrawing = drawingModel;
@@ -78,19 +79,17 @@ export class DrawingListComponent {
   }
 
   beginEdit(drawing: DrawingListModel) {
-    if(!!this.currentlyEditingDrawing) { 
-      this.cancelEdit(this.currentlyEditingDrawing);
-    }
-
+    this.allowReordering = false;
     this.currentlyEditingDrawing = drawing;
     this.originalDrawingName = drawing.name;
   }
 
   cancelEdit(drawing: DrawingListModel) {
     if(!this.currentlyEditingDrawing) { return; }
-    
+  
     this.currentlyEditingDrawing = null;
     drawing.name = this.originalDrawingName;
+    this.allowReordering = true;
   }
 
   acceptEdit(drawing: DrawingListModel) {
@@ -101,8 +100,11 @@ export class DrawingListComponent {
       // The state change will cause the list to recreate all it's items (by items I mean the DOM represenation of DrawingListModels).
       // When moving from item a -> b if a is changed b will not recieve the click event and so will not enter edit mode.
       // The delay esures that item b enters edit mode before the list is recreated. 
-      setTimeout(() => this.drawingsFacade.editDrawingName(drawing.id, drawing.name, this.originalDrawingName), 10);
+      setTimeout(() => {
+        this.drawingsFacade.editDrawingName(drawing.id, drawing.name, this.originalDrawingName)
+       }, 10);
     }
+    this.allowReordering = true;
   }
 
   @HostListener('document:keyup', ['$event.key'])
@@ -128,10 +130,10 @@ export class DrawingListComponent {
   }
 
   itemReordered(e: { fromIndex:number, toIndex: number, itemData: DrawingListModel}) {
-
+    
     // Get a reference point so we can determine where the drawing has moved in relation to the overall list of ordered drawings.
-    const listDrawings = this.drawingsDataSource.items();
-    const orderedDrawings = this.drawingModels.sort((a: DrawingListModel, b: DrawingListModel) => a.order - b.order);
+    const listDrawings: DrawingListModel[] = this.drawingsDataSource.items();
+    const orderedDrawings = this.drawingModels.filter(x => !x.isConverting).sort((a: DrawingListModel, b: DrawingListModel) => a.order - b.order);
     const referenceDrawingIndex = orderedDrawings.findIndex((d)=> d.id === listDrawings[e.toIndex].id);
     
     let newOrder = 0;
