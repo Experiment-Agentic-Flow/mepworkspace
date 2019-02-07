@@ -3,6 +3,7 @@ import { createNewEstimates,deleteAllEstimates } from '../../estimates/utils/cre
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
 import { uploadSingleFile, uploadFilesOneByOne } from '../utils/upload-helper.util';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -13,7 +14,7 @@ describe('Drawing Conversion Tests - Edit Drawing Test', () => {
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
-        uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf','E1.1 - Trimble WCO.pdf')
+        uploadFilesOneByOne('E1.1 - Trimble WCO.pdf')
     });
 
     afterAll(() => {
@@ -29,6 +30,7 @@ describe('Drawing Conversion Tests - Edit Drawing Test', () => {
             drawingsPage.enterNewDrawingName(1,'A TEST');
             done();
         });
+        browser.sleep(5000);
         expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBeTruthy();
     });
 
