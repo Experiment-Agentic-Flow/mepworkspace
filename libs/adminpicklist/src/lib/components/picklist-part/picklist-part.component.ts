@@ -10,6 +10,7 @@ import { AddPartModel } from '../../model/addPart.model';
 export class PicklistPartComponent implements OnInit {
   @Input() system: SystemViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
+  @Input() allpicklists: PickListViewModel[];
   @Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
@@ -21,7 +22,9 @@ export class PicklistPartComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-
+    
+    //for debugging
+    const picklists = this.allpicklists;
 
   }
   
