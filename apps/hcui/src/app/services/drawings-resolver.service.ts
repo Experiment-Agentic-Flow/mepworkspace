@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { of, race, throwError } from 'rxjs';
+//import { race } from 'rxjs/observable/race';
+import { of, throwError, empty, merge } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
 import { Actions, ofType } from '@ngrx/effects';
-import { mapTo, switchMapTo, tap, filter, switchMap, map, take, finalize } from 'rxjs/operators';
-import { AppState } from '../+state/app.reducer';
+import { mapTo, switchMapTo, tap, filter, switchMap, take, race } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
-import { AppBusy } from '../+state/app.actions';
+import { AppState } from '../+state/app.reducer';
 
 @Injectable()
 export class DrawingsResolverService implements Resolve<boolean> {
@@ -16,14 +16,12 @@ export class DrawingsResolverService implements Resolve<boolean> {
   }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    
+
     this.drawingsFacade.loadAll();
-    
+
     if (route.fragment !== "_") {
       return of(true);
     }
-
-    this.store.dispatch(new AppBusy(true));
 
     const success$ = this.actions$.pipe(
       ofType(DrawingsActionTypes.DrawingsLoaded),
@@ -36,15 +34,8 @@ export class DrawingsResolverService implements Resolve<boolean> {
       mapTo(true),
     );
 
-    const error$ = this.actions$.pipe(
-      ofType(DrawingsActionTypes.DrawingsLoadError),
-      switchMap((error)=> throwError(error).pipe(take(1)))
-    )
+    const error$ = this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError), switchMap((error) => throwError(error)))
 
-    return race(success$, error$).pipe(
-      take(1), 
-      finalize (() => this.store.dispatch(new AppBusy(false)))
-    )
+    return success$.pipe(race(error$), take(1));
   }
-  
 }

@@ -2,9 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NewItemComponent } from './new-item.component';
 import { DxButtonModule, DxFormModule, DxListModule } from 'devextreme-angular';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TicksheetService } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { PersistConfigService } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('NewItemComponent', () => {
   let component: NewItemComponent;
@@ -13,9 +12,11 @@ describe('NewItemComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule
+        DxFormModule,
+        DxButtonModule,
+        HttpClientTestingModule
       ],
-      providers: [ { provide: TicksheetService, useFactory: () => ({ onItemToSearch: of() }) } ],
+      providers: [{ provide: PersistConfigService, useValue: {} }],
       declarations: [ NewItemComponent ]
     })
     .compileComponents();
