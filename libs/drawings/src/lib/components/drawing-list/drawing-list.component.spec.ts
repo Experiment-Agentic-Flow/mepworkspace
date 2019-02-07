@@ -11,7 +11,7 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Drawing } from '../../models/drawing-model';
 
-describe('DrawingListComponent', () => {
+fdescribe('DrawingListComponent', () => {
 
   @Component({
     // tslint:disable-next-line:component-selector
@@ -74,6 +74,12 @@ describe('DrawingListComponent', () => {
     @Output() acceptEditClick = new EventEmitter<DrawingListModel>();
   }
 
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  }
+
   let fixture: ComponentFixture<DrawingListComponent>;
   let subject: DrawingListComponent;
 
@@ -93,7 +99,8 @@ describe('DrawingListComponent', () => {
         DxListStubComponent,
         DxTemplateStubDirective,
         DxPopupStubComponent,
-        DxLoadIndicatorStubComponent
+        DxLoadIndicatorStubComponent,
+        BusyStubDirective
       ],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }
@@ -153,7 +160,7 @@ describe('DrawingListComponent', () => {
 
     // Act
     subject.previewDrawing(drawingModel);
-    fixture.detectChanges();
+    fixture.detectChanges()
 
     // Assert
     expect(subject.hasImageLoaded).toBeFalsy();
@@ -164,11 +171,9 @@ describe('DrawingListComponent', () => {
     const itemClickEventData = <any>{ imagePath: 'drawing-img-path' };
 
     // Act
-    //subject.itemSelected(itemClickEventData);
-    subject.imageLoad();
+    subject.imageLoaded();
     fixture.detectChanges();
 
-    // Assert
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
@@ -246,18 +251,6 @@ describe('DrawingListComponent', () => {
       subject.beginEdit(drawing);
 
       expect(subject.isEditing(drawing)).toBe(true);
-    });
-
-    it('should revert any changes to the name of the current editingDrawing when changing the currently edited drawing', () => {
-      const drawing: DrawingListModel = <any>{ name: 'original drawing name' };
-
-      subject.beginEdit(drawing);
-
-      drawing.name = 'new drawing name';
-
-      subject.beginEdit(<any>{ name: 'other drawing' });
-
-      expect(drawing.name).toBe('original drawing name');
     });
   });
 
@@ -443,7 +436,79 @@ describe('DrawingListComponent', () => {
     });
   });
 
-  fdescribe('re-ordering', () => {
+  describe('re-ordering', () => {
+
+    it('should be disabled while there are drawings currently being converted', ()=>{
+
+      // Arrange
+      const dxListStub = fixture.debugElement
+      .queryAll(By.directive(DxListStubComponent))
+      .map(e => e.injector.get(DxListStubComponent))[0];
+
+      // Act
+      subject.drawings = <any>[{ isConverting: true}]
+      fixture.detectChanges();
+
+      // Assert
+      expect(dxListStub.allowItemReordering).toBeFalsy();
+
+      // Act
+      subject.drawings = <any>[{ isConverting: false}]
+      fixture.detectChanges();
+
+      // Assert
+      expect(dxListStub.allowItemReordering).toBeTruthy();
+    });
+
+    it('should be disabled when editing a drawing', ()=>{
+
+      // Arrange
+      const dxListStub = fixture.debugElement
+      .queryAll(By.directive(DxListStubComponent))
+      .map(e => e.injector.get(DxListStubComponent))[0];
+
+      // Act
+      subject.beginEdit(<any>{name: 'editing'})
+      
+      // Assert
+      fixture.detectChanges();
+      
+      expect(dxListStub.allowItemReordering).toBeFalsy();
+    });
+
+    it('should be enabled when editing a drawing is cancelled', ()=>{
+      //Arrange
+      const dxListStub = fixture.debugElement
+      .queryAll(By.directive(DxListStubComponent))
+      .map(e => e.injector.get(DxListStubComponent))[0];
+
+      const drawing = <any>{name: 'editing'};
+      subject.beginEdit(drawing)
+      
+      // Act
+      subject.cancelEdit(drawing)
+      fixture.detectChanges();
+      
+      // Assert
+      expect(dxListStub.allowItemReordering).toBeTruthy();
+    });
+
+    it('should be enabled when editing a drawing is accepted', ()=>{
+      // Arrange
+      const dxListStub = fixture.debugElement
+      .queryAll(By.directive(DxListStubComponent))
+      .map(e => e.injector.get(DxListStubComponent))[0];
+
+      const drawing = <any>{name: 'editing'};
+      subject.beginEdit(drawing)
+      
+      // Act
+      subject.acceptEdit(drawing)
+      fixture.detectChanges();
+
+      // Assert
+      expect(dxListStub.allowItemReordering).toBeTruthy();
+    });
     
     it('between - should update the drawing order value to be less than the drawing below it and greater than the drawing above it', () => {
       const drawingFacadeStub = TestBed.get(DrawingsFacade);
@@ -592,6 +657,30 @@ describe('DrawingListComponent', () => {
       subject.itemReordered(reorderEventData);
 
       expect(reOrderSpy).toHaveBeenCalledWith('drawing-a-page-1', 1.65, 1.1)
+    })
+
+    it('between - should ignore converting drawings when determing a new order', () => {
+      const drawingFacadeStub = TestBed.get(DrawingsFacade);
+      const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
+      subject.drawings = <any>[
+        { id: 'drawing-a-page-1', order: 1.0 },
+        { id: 'drawing-a-page-2', order: 1.1 },
+        { id: 'drawing-b-page-1', order: 2.0 },
+      ]
+
+      subject.drawingsDataSource = <any>{ // dx datasource after rendering
+        _items: [ 
+          { id: 'drawing-a-page-1', order: 1.0 },
+          { id: 'drawing-a-page-2', order: 1.1 },
+          { id: 'drawing-b-page-1', order: 2.0 },
+        ],
+        items() { return this._items }
+      }
+
+      const reorderEventData = <any>{ fromIndex: 2, toIndex: 1, itemData: { id: 'drawing-b-page-1', order: 2.0 } };
+      subject.itemReordered(reorderEventData);
+
+      expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-1', 1.05, 2.0)
     })
   });
 });
