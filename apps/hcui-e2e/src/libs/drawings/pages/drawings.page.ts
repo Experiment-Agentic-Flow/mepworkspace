@@ -50,9 +50,17 @@ export class DrawingsPage {
         })
     }    
 
-    enterNewDrawingName(rowNumber, newDrawingName): any {
+    getTextFromEditDrawingNameBox(rowNumber) : any {
+        return this.getEditDrawingNameInputBoxElement(rowNumber).getAttribute('ng-reflect-model');
+    }
+
+    clearDrawingNameInEditDrawingBox(rowNumber) : any {
         this.getEditDrawingNameInputBoxElement(rowNumber).click();
         this.getEditDrawingNameInputBoxElement(rowNumber).clear();
+    }
+
+    enterNewDrawingName(rowNumber, newDrawingName): any {
+        this.getEditDrawingNameInputBoxElement(rowNumber).click();
         this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(newDrawingName);
     }
 
