@@ -120,7 +120,7 @@ export class DrawingsEffects {
   loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
     run: (action: LoadDrawingScales, state: DrawingsState) => {
         return this.scalesService.getScalesForTenant()
-                                  .map(data => new DrawingScalesLoaded(data));
+                                  .pipe(map(data => new DrawingScalesLoaded(data)));
     },
     onError: (action: LoadDrawingScales, error) => {
       console.error('Error', error);

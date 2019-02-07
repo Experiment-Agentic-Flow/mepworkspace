@@ -19,7 +19,6 @@ import {
 } from './entitlement.reducer';
 import { RestLicenseService, Entitlement } from '@hcworkspace/persist';
 
-
 interface TestSchema {
   entitlement: EntitlementState;
 }
@@ -82,7 +81,7 @@ describe('EntitlementFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        facade.loadAll('selected-customer-id');
+        facade.loadAll('abc');
 
         list = await readFirst(facade.allEntitlement$);
         isLoaded = await readFirst(facade.loaded$);

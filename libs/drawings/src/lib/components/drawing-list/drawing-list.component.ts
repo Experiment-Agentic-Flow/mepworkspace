@@ -12,23 +12,32 @@ import { Drawing } from '../../models/drawing-model';
   styleUrls: ['./drawing-list.component.scss'],
 })
 export class DrawingListComponent {
+  
   drawingsDataSource: DataSource;
-  currentlyPreviewingDrawing: DrawingListModel;
   hasImageLoaded = false;
-
+  currentlyPreviewingDrawing: DrawingListModel;
+  
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
   private drawingModels: DrawingListModel[];
-
+  
   constructor(private drawingsFacade: DrawingsFacade) { }
 
   @Input()
   set drawings(drawings: Drawing[]) {
-    this.drawingModels = drawings.map(d => new DrawingListModel(d));
+
+    const drawingModels = drawings ? drawings.map(drawing => {
+      if(this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id) {
+        return this.currentlyEditingDrawing;
+      }
+      else {
+        return new DrawingListModel(drawing);
+      }
+    }) : [];
 
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
-        data: this.drawingModels,
+        data: drawingModels,
       }),
       sort: [
         { getter: "isConverting", desc: false },
@@ -36,6 +45,7 @@ export class DrawingListComponent {
       ]
     });
   }
+  
 
   public previewDrawing(drawingModel: DrawingListModel)
   {
@@ -48,7 +58,7 @@ export class DrawingListComponent {
     this.currentlyPreviewingDrawing = null;
   }
 
-  public imageLoad() {
+  public imageLoaded() {
     this.hasImageLoaded = true;
   }
 

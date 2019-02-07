@@ -15,7 +15,7 @@ describe('HeaderComponent', () => {
       get isAuthenticated$() { return empty(); },
       get userName$() { return empty(); }
     };
-    const customerFacadeStub = { 
+    const customerFacadeStub = {
       get selectedCustomer$() { return empty(); }
     };
 

@@ -13,21 +13,23 @@ import { itemRoutes} from '@hcworkspace/item';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
+import { closeoutRoutes } from '@hcworkspace/closeout';
 
-const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent }; 
+const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
     { path: '', component: CustomersComponent, canActivate: [AuthguardService, CustomerGuard] },
     { path: 'login', component: LoginComponent},
     { path: 'login/:code', component: LoginComponent},
-    { path: 'estimates', children: [...estimatesRoutes] , canActivate: [AuthguardService] , resolve: [EstimatesResolverService]},
+    { path: 'estimates', children: [...estimatesRoutes] , canActivate: [AuthguardService], resolve: [EstimatesResolverService] },
     { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
     { path: 'takeoff', children: [ ...takeoffRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
+    { path: 'closeout', children: [ ...closeoutRoutes, estimateNameRoute ], canActivate: [AuthguardService] }
   ];
 
   @NgModule({
