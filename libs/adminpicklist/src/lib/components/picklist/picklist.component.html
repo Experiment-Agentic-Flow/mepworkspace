@@ -6,9 +6,9 @@
           <div class="card-body">
 
             <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
-              <span style="padding-right: 10px">
+              <!-- <span style="padding-right: 10px">
                 <dx-button (onClick)="onSaveSystems()" text="Save Systems" type="default" id="btnSaveSystems" hint="Save systems"></dx-button>
-              </span>
+              </span> -->
               <dx-button #newSystemButton (onClick)="onCreateSystem()" text="+ New System" type="default" id="btnAddSystem"
                 hint="Add new system"></dx-button>
             </div>
@@ -35,7 +35,7 @@
 
 
 <div *ngIf="picklistPartVisible">
-  <mep-picklist-part [system]="selectedSytem" [manufacturers]="manufacturers" (backButtonClicked)="onBackButtonClicked($event)"
+  <mep-picklist-part [system]="selectedSytem" [manufacturers]="manufacturers" [allpicklists]="allpicklists" (backButtonClicked)="onBackButtonClicked($event)"
     (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" (addNewBDItem)="onAddNewBDItem($event)"></mep-picklist-part>
 </div>
 

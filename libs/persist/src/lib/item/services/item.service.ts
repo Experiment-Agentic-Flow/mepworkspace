@@ -11,7 +11,7 @@ import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
-import { SystemViewModel } from '@hcworkspace/persist';
+import { SystemViewModel, PickListViewModel } from '@hcworkspace/persist';
 @Injectable({
   providedIn: 'root'
 })
@@ -100,9 +100,16 @@ export class ItemService {
     ));
   }
 
+
+  getSeedPicklists(): Observable<PickListViewModel[]> {
+    return this.httpClient.get<SystemViewModel[]>(this.config.estimateURI + '/system/seedpicklists').pipe(
+      catchError(this.handleError('get seed picklists', null)
+    ));
+  }
+
   saveSeedSystems(systems: SystemViewModel[]): Observable<SystemViewModel[]> {
     return this.httpClient.post<SystemViewModel[]>(this.config.estimateURI + '/system', systems).pipe(
-      catchError(this.handleError('get fitting detail', null))
+      catchError(this.handleError('save seeed systems', null))
     );
   }
 

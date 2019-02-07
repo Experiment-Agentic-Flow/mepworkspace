@@ -59,7 +59,7 @@
         <dxi-item>
           <div style="text-align: center;">
             <span>
-              <dx-button text="Cancel" (onClick)="onCancel()" id="picklistCancelButton" width='100px'></dx-button>
+              <dx-button text="Cancel" (onClick)="addPicklistPopupVisible=false" id="picklistCancelBtn" width='100px'></dx-button>
             </span>
           </div>
         </dxi-item>
@@ -76,6 +76,27 @@
 <dx-popup #importPicklistPopup [width]="350" [height]="450" [showTitle]="true" title="Select Existing Picklist"
   [dragEnabled]="true" [closeOnOutsideClick]="false" [(visible)]="importPicklistPopupVisible" [resizeEnabled]="true"
   [shading]="false" [showCloseButton]="false">
-  <p>form pending with dropown of existing picklists to choose from</p>
-  <!--form content goes here-->
+
+  <form (submit)="onExistingPicklistFormSubmit($event)">
+    <dx-form #importPicklistForm [formData]="picklistItem" [showColonAfterLabel]="false" labelLocation="top"
+      [showValidationSummary]="true" validationGroup="importPicklistData">
+      <dxi-item dataField="id" editorType="dxSelectBox" [editorOptions]="{ items: allpicklists, value: allpicklists[0].name, 
+  displayExpr:'name', valueExpr:'id'}"
+        [label]="{text: 'Picklist'}">
+      </dxi-item>
+      <dxi-item>
+        <div style="text-align: center;">
+          <span>
+            <dx-button text="Cancel" (onClick)="importPicklistPopupVisible=false" id="importCancelBtn"></dx-button>
+          </span>
+        </div>
+      </dxi-item>
+      <dxi-item>
+        <div style="text-align: center">
+          <dx-button #btnSearchBD id="btnImportPickllist" text="Import" [useSubmitBehavior]="true" type="default"
+            validationGroup="importPicklistData"></dx-button>
+        </div>
+      </dxi-item>
+    </dx-form>
+  </form>
 </dx-popup>

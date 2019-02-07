@@ -9,8 +9,10 @@ import { AddPartModel } from '../../model/addPart.model';
 })
 export class ManagePartsComponent implements OnInit {
   @Input() selectedPicklist: PickListViewModel;
+ 
   @Input() system: SystemViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
+  @Input() picklists:PickListViewModel[];
   @Output() deleteSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
   //@Output() addSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
@@ -26,7 +28,7 @@ export class ManagePartsComponent implements OnInit {
     //for debugging
     //const myselectedPicklist = this.selectedPicklist;
     //const manufacturersList = this.manufacturers;
-
+    const myPicklist = this.picklists;
     this.fittings = new Array<Fitting>();
 
     //get fittings first time selecting the picklist
@@ -66,7 +68,12 @@ export class ManagePartsComponent implements OnInit {
       }
       }
     });
-
+  }
+  editPicklist(id: string){
+    alert('work in progreses!')
+    //inprogress create the edit piclist poup form
+    //wire up to parent container to save the edited/renamed picklist
+    const picklistId = id;
   }
 
   showButtons(id) {
