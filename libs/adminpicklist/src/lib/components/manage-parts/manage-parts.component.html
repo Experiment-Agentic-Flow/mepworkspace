@@ -1,10 +1,14 @@
-<p *ngIf="selectedPicklist" style="padding-bottom:15px;padding-top:10px;white-space: nowrap"> Manage Picklist for:
-  {{selectedPicklist.name}}</p>
+<div *ngIf="selectedPicklist"> 
+  <p style="float: left; padding-right: 20px;"> Manage Picklist for:
+    {{selectedPicklist.name}}</p>
+    <span class="pointer" (click)="editPicklist(selectedPicklist.id)"><img src="assets/images/pencil_icon.svg" id="editImage">&nbsp;&nbsp;Edit&nbsp;&nbsp;</span>
+</div>
+ 
 <div style="overflow-x: hidden; height: 800px; width: 1080px;">
   <div class="row card-group">
     <div class="col-3" *ngFor="let data of fittings; let i=index">
       <div class="card my-2" id="data{{data.fittingEntryId}}">
-
+      
         <!--begin our dummy add item-->
         <div *ngIf="data.fittingEntryId === '-1' && selectedPicklist">
           <div class="card-body p-0" (mouseenter)="showButtons(data.fittingEntryId)" (mouseleave)="hideButtons()">
@@ -12,8 +16,6 @@
             <div *ngIf="showButtonsId===data.fittingEntryId" class="hoverButtons">
               <dx-button icon="fa fa-search-plus" hint="Search by Term" (click)="$event.stopPropagation(); addItem(data);">
               </dx-button>
-              <!-- <dx-button icon="fa fa-filter" hint="Filter Results" (click)="$event.stopPropagation(); filterItem(data);">
-              </dx-button> -->
             </div>
             <div class="p-3">
               <p>{{data.longDescription}}</p>

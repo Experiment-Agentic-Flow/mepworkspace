@@ -3,7 +3,7 @@
         <div class="col-lg-4" style="padding-left: 75px">
              <!-- <p>Picklists for System and add and back button go here</p> -->
              <mep-manage-picklist [system]="system" (selectedPicklist)="onSelectedPicklist($event)" (backButtonClicked)="onBackButtonClicked($event)" 
-             (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" ></mep-manage-picklist>
+             (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" [allpicklists]="allpicklists"></mep-manage-picklist>
         </div>
         <div class="col-lg-8">
         <div class="col-lg-9" *ngIf="showManagedParts">

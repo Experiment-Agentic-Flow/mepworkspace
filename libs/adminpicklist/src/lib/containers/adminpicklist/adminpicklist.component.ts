@@ -18,6 +18,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   createNewSystemPopupVisible: boolean;
   systems: SystemViewModel[];
   manufacturers: ManufacturerViewModel[];
+  allpicklists: PickListViewModel[];
   picklistPartVisible: boolean;
   fittingDetail$: Observable<FittingDetail>;
   selectedFitting: Fitting;
@@ -37,6 +38,8 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     const manufacturersData: ManufacturerViewModel[] = this.route.snapshot.data['manufacturers'];
     this.manufacturers = manufacturersData;
 
+    const picklistsData: PickListViewModel[] = this.route.snapshot.data['allpicklists'];
+    this.allpicklists = picklistsData;
   }
 
   onpicklistPartShown(e) {
@@ -47,14 +50,13 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.createNewSystemPopupVisible = true;
   }
 
-  onSystemCreated(newSystem: SystemViewModel) {
-    this.systems.push(newSystem);
-  }
-
-  onSaveSystems(e) {
-    this.picklistService.saveSeedSystems(this.systems).subscribe(data => {
-      this.systems = data;
-    });
+  onSaveSystems(systems: SystemViewModel[]) {
+    this.picklistService.saveSeedSystems(this.systems).subscribe(succ => {
+      this.systems = succ;
+    },
+      err => {
+        console.log(err);
+      });
   }
 
   onCreateNewSystemVisible(e) {
@@ -62,7 +64,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onSaveSystemWithPicklist(e) {
-    //devnote: we aren't saving a single system;
+    //devnote: we aren't saving a single system back at mongo at least;
     //rather the system collection is saved, 
     //so update the system in the existing collection
     //and save the systems collection
@@ -115,7 +117,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
 
     //i.e. from itemRoutes.Component
-     // this.partDuplicateIndex = targetTab.parts.findIndex(x => x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId);
+    // this.partDuplicateIndex = targetTab.parts.findIndex(x => x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId);
     // if (this.partDuplicateIndex !== -1) {
     //   this.toastService.warning("Item already exists in catalog.")
     //   return;
@@ -130,7 +132,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
     this.onSaveSystems(this.systems);
     this.picklistService.systemSentToUpdate(this.selectedSystem);
-   
+
 
   }
 
