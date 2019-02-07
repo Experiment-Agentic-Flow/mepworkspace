@@ -40,7 +40,7 @@ describe('Drawing Conversion Tests - Edit Drawing Test', () => {
     //     });
     // });
 
-    it('Test 1 using async - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', async(done) => {
+    it('Test 1 - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', async(done) => {
         browser.waitForAngularEnabled(false);
         uploadSingleFile('E4.04 Level4 Power Plan');
 
