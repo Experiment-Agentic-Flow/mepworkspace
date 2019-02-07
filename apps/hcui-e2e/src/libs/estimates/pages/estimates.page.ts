@@ -75,8 +75,12 @@ export class EstimatesPage {
         }        
     }
 
+    getEstimatesSearchBoxAttribute() : any {
+        return this.estimateFilterBox.getAttribute('ng-reflect-model');
+    }
+
     sendBackspaceInEstimateNameSearchBox() : any {
-        this.estimateFilterBox.getAttribute('ng-reflect-model').then((enteredText)=>{
+        this.getEstimatesSearchBoxAttribute().then((enteredText)=>{
             for(let i=0; i<enteredText.length; i++){            
                 this.estimateFilterInput.sendKeys(protractor.Key.BACK_SPACE);
             }
