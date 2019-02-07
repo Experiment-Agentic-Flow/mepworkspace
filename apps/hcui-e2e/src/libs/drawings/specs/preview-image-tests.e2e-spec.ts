@@ -36,7 +36,7 @@ describe('Preview image tests', ()=>{
     });
 
     it('Test 3 - Should display the drawing name as the preview title', ()=> {
-        expect(previewImagePopUpPage.getPreviewImageTitle()).toMatch('E4.05 Roof Level Power Plan');
+        expect(previewImagePopUpPage.getPreviewImageTitle()).toEqual('E4.05 Roof Level Power Plan');
         previewImagePopUpPage.closePreviewImage();
     });
 })

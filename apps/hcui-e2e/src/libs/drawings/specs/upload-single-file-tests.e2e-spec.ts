@@ -38,8 +38,7 @@ describe('Upload single file tests', () => {
             });
     });
 
-    it('Test 2 - Should no longer display the placeholder drawing in the list after the conversion has completed', (done) => {
-        
+    it('Test 2 - Should no longer display the placeholder drawing in the list after the conversion has completed', (done) => {        
         const isPresentPromise = ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0))();
         isPresentPromise.then((isLoadingIndicatorPresent) => {
             expect(isLoadingIndicatorPresent).toBeFalsy();
@@ -56,6 +55,6 @@ describe('Upload single file tests', () => {
         expect(drawingsPage.getDrawingName(0)).toMatch('E4.05 Roof Level Power Plan');
         expect(drawingsPage.getDrawingUploadDate(0)).toEqual(getCurrentDate());
         expect(verifyUploadTime(0)).toBeTruthy();
-        expect(drawingsPage.getDrawingScale(0)).toMatch('Not set');
+        expect(drawingsPage.getDrawingScale(0)).toMatch('Not Set');
     });
 });
