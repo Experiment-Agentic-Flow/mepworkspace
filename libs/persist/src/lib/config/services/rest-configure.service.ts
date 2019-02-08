@@ -40,7 +40,7 @@ export class RestConfigureService {
     //fromContextVal should be "SEED" toContextVal should be "TENANT"
     const param: Context = { fromContext: fromContextVal, toContext: toContextVal};
  
-    return this.httpClient.post(this.config.estimateURI + '/configureitem', param).pipe(
+    return this.httpClient.get(this.config.estimateURI + '/system/setupTenantSystems').pipe(
       catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null)
       ));
   }

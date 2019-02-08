@@ -14,7 +14,8 @@ import { itemRoutes} from '@hcworkspace/item';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
-import { adminpicklistRoutes, PicklistEditorResolverService, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
+import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
+import { SystemsResolverService } from '@hcworkspace/share';
 
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent }; 
@@ -30,10 +31,17 @@ const appRoutes: Routes = [
     { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
-    { path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService] },
+    { path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        resolve: {systems: SystemsResolverService},
+        data: {context: 'TENANT'}
+    },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
-    { path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard], resolve: {systems: PicklistEditorResolverService, 
-      manufacturers: ManufacturersResolveService, allpicklists: AllpicklistsResolveService} }
+    { path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard], 
+        resolve: {systems: SystemsResolverService, 
+                  manufacturers: ManufacturersResolveService, 
+                  allpicklists: AllpicklistsResolveService},
+                  data: {context: 'SEED'}
+        }
   ];
 
   @NgModule({
