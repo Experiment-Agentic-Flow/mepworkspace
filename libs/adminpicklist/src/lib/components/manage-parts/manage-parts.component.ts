@@ -9,18 +9,28 @@ import { AddPartModel } from '../../model/addPart.model';
 })
 export class ManagePartsComponent implements OnInit {
   @Input() selectedPicklist: PickListViewModel;
- 
   @Input() system: SystemViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
   @Input() allpicklists:PickListViewModel[];
   @Output() deleteSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
   //@Output() addSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
+  @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
   fittings: Fitting[];
   showButtonsId = null;
   searchVisible: boolean;
   searchFilterVisible: boolean;
   systempicklists: PickListViewModel[];
+  editPicklistPopupVisible: boolean;
+  editPicklist = {name: null};
+  
+  buttonOptionsEditPicklist: any = {
+    text: 'Save',
+    type: 'default',
+    useSubmitBehavior: true,
+    elementAttr: { id: "btnEditNewPicklist" },
+    width: '100px'
+  };
 
   constructor(private picklistService: ItemService) {  this.initSystemUpdate = this.initSystemUpdate.bind(this); }
  
@@ -71,11 +81,17 @@ export class ManagePartsComponent implements OnInit {
       }
     });
   }
-  editPicklist(id: string){
-    alert('work in progreses!')
-    //inprogress create the edit piclist poup form
-    //wire up to parent container to save the edited/renamed picklist
-    const picklistId = id;
+
+  onFormSubmit(){
+    const picklistEdited = this.selectedPicklist;
+    picklistEdited.name = this.editPicklist.name;
+    this.editSelectedPicklist.emit(picklistEdited);
+    this.editPicklistPopupVisible = false;
+  }
+
+  validateCallBackPicklistNotTaken(e) {
+    //todo: plumb this
+    return true;
   }
 
   showButtons(id) {
