@@ -88,9 +88,20 @@ export class ItemService {
     ));
   }
 
-  getSeedSystems(): Observable<SystemViewModel[]> {
-    return this.httpClient.get<SystemViewModel[]>(this.config.estimateURI + '/system/seed').pipe(
-      catchError(this.handleError('get fitting detail', null)
+  getSystems(context: string): Observable<SystemViewModel[]> {
+    let url = this.config.estimateURI;
+    switch(context) {
+      case 'SEED':
+        url = url + '/system/seed';
+        break;
+      case 'TENANT':
+        url = url + '/system/tenant';
+        break;
+      default:
+      break;
+    }
+    return this.httpClient.get<SystemViewModel[]>(url).pipe(
+      catchError(this.handleError('get systems ' + context, null)
     ));
   }
 
