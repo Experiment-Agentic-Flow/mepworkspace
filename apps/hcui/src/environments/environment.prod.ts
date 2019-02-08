@@ -17,5 +17,6 @@ export const environment = {
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   drawingsURI: 'drawinguri-goes-here',
-  drawingScalesURI: 'drawinguri-goes-here'
+  drawingScalesURI: 'drawinguri-goes-here',
+  closeoutURI: 'TBD'
 };

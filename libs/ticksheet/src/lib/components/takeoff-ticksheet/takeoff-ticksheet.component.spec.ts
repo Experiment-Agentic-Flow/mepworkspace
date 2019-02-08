@@ -24,13 +24,13 @@ class MepNewItemTestDoubleComponent {
 }
 
 @Component({ selector: 'mep-search-item', template: '' })
-class MepSearchItemTestDoubleComponent { 
+class MepSearchItemTestDoubleComponent {
   @Input() newItemName;
 }
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'ng-select', template: '' })
-class NgSelectTestDoubleComponent { 
+class NgSelectTestDoubleComponent {
   @Input() items;
   @Input() addTag;
 

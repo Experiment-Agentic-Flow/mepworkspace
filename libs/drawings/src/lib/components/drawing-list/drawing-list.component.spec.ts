@@ -57,7 +57,7 @@ describe('DrawingListComponent', () => {
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
-  
+
   @Directive({
     // tslint:disable-next-line:directive-selector
     selector: 'mep-drawings-list-item',
@@ -70,6 +70,12 @@ describe('DrawingListComponent', () => {
     @Output() beginEditClick = new EventEmitter<DrawingListModel>();
     @Output() cancelEditClick = new EventEmitter<DrawingListModel>();
     @Output() acceptEditClick = new EventEmitter<DrawingListModel>();
+  }
+
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
   }
 
   let fixture: ComponentFixture<DrawingListComponent>;
@@ -90,7 +96,8 @@ describe('DrawingListComponent', () => {
         DxListStubComponent,
         DxTemplateStubDirective,
         DxPopupStubComponent,
-        DxLoadIndicatorStubComponent
+        DxLoadIndicatorStubComponent,
+        BusyStubDirective
       ],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }
@@ -150,7 +157,7 @@ describe('DrawingListComponent', () => {
 
     // Act
     subject.previewDrawing(drawingModel);
-    fixture.detectChanges();
+    fixture.detectChanges()
 
     // Assert
     expect(subject.hasImageLoaded).toBeFalsy();
@@ -161,11 +168,9 @@ describe('DrawingListComponent', () => {
     const itemClickEventData = <any>{ imagePath: 'drawing-img-path' };
 
     // Act
-    //subject.itemSelected(itemClickEventData);
-    subject.imageLoad();
+    subject.imageLoaded();
     fixture.detectChanges();
 
-    // Assert
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
@@ -397,10 +402,10 @@ describe('DrawingListComponent', () => {
         const drawing = <DrawingListModel>{ name: 'name' };
         const facadeStub = TestBed.get(DrawingsFacade)
         const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
-  
+
         subject.beginEdit(drawing);
         subject.handleMouseup(null);
-  
+
         expect(editDrawingSpy).not.toHaveBeenCalled();
         expect(subject.isEditing(drawing)).toBe(false)
       });
@@ -412,7 +417,7 @@ describe('DrawingListComponent', () => {
 
         subject.beginEdit(drawing);
         subject.handleMouseup(<Attr>{ value: 'true' });
-  
+
         expect(editDrawingSpy).not.toHaveBeenCalled();
         expect(subject.isEditing(drawing)).toBe(false)
       });
@@ -420,21 +425,21 @@ describe('DrawingListComponent', () => {
 
     describe('with changes', () => {
       it('clicking on an item without a data-save attr should cancel edit mode and save changes', fakeAsync(() => {
-        const drawing = <DrawingListModel>{ name: 'name', id: 'drawing-id'  };
+        const drawing = <DrawingListModel>{ name: 'name', id: 'drawing-id' };
         const facadeStub = TestBed.get(DrawingsFacade)
         const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
-  
+
         subject.beginEdit(drawing);
         drawing.name = 'new name';
         subject.handleMouseup(null);
         tick(20);
-  
+
         expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'name');
         expect(subject.isEditing(drawing)).toBe(false)
       }));
 
       it('clicking on an item with a data-save attribute set to true should cancel edit mode and save changes', fakeAsync(() => {
-        const drawing = <DrawingListModel>{ name: 'name', id: 'drawing-id'  };
+        const drawing = <DrawingListModel>{ name: 'name', id: 'drawing-id' };
         const facadeStub = TestBed.get(DrawingsFacade)
         const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
 
@@ -442,7 +447,7 @@ describe('DrawingListComponent', () => {
         drawing.name = 'new name';
         subject.handleMouseup(<Attr>{ value: 'true' });
         tick(20);
-  
+
         expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'name');
         expect(subject.isEditing(drawing)).toBe(false)
       }));

@@ -3,7 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
-import { concatMap, skip, catchError, mergeMap, mapTo } from 'rxjs/operators';
+import { concatMap, skip, catchError, mergeMap, mapTo, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/toast';
 import {
@@ -40,8 +40,7 @@ export class DrawingsEffects {
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
     run: (action: LoadDrawings, state: DrawingsState) => {
       return this.drawingService
-        .getDrawingsForEstimate()
-        .map(data => new DrawingsLoaded(data));
+        .getDrawingsForEstimate().pipe(map(data => new DrawingsLoaded(data)));
     },
     onError: (action: LoadDrawings, error) => {
       this.toastService.error('Error loading drawings');
@@ -109,7 +108,7 @@ export class DrawingsEffects {
   loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
     run: (action: LoadDrawingScales, state: DrawingsState) => {
         return this.scalesService.getScalesForTenant()
-                                  .map(data => new DrawingScalesLoaded(data));
+                                  .pipe(map(data => new DrawingScalesLoaded(data)));
     },
     onError: (action: LoadDrawingScales, error) => {
       console.error('Error', error);
