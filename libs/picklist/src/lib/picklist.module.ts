@@ -1,3 +1,4 @@
+
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PicklistComponent } from './containers/picklist/picklist.component';
@@ -9,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { SystemhostlistComponent } from './components/systemhostlist/systemhostlist.component';
 import { SystemhostComponent } from './components/systemhost/systemhost.component';
 import { SystemselectorComponent } from './components/systemselector/systemselector.component';
-import { ColorselectorComponent } from './components/colorselector/colorselector.component';
+import { ShareModule } from '@hcworkspace/share';
 
 export const picklistRoutes: Route[] = [
   { path: '', component: PicklistComponent, canActivate: [AuthguardService] }
@@ -21,8 +22,9 @@ export const picklistRoutes: Route[] = [
     RouterModule, 
     DevExtremeModule,  
     NgSelectModule,
-    FormsModule],
-  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, ColorselectorComponent]//,  
+    FormsModule,
+    ShareModule],
+  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent ]//,  
  // exports: [ColorselectorComponent]
 })
  
