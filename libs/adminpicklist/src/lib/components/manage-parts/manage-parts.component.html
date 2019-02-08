@@ -54,13 +54,7 @@
     [dragEnabled]="false" [(visible)]="searchVisible">
     <div *dxTemplate="let data of 'content'">
       <!--devnote: to do wire these events-->
-      <mep-search-item [manufacturers]="manufacturers" [system]="system" (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="selectedPicklist"></mep-search-item>
+      <mep-search-item [manufacturers]="manufacturers" [system]="system" (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists"></mep-search-item>
     </div>
   </dx-popup>
 </div>
-
-<!-- <dx-popup [width]="900" [height]="940" [showTitle]="true" title="Manage Picklist" [dragEnabled]="false" [(visible)]="searchFilterVisible">
-  <div *dxTemplate="let data of 'content'">
-    <mep-searchfilter-item (cancelNewItem)="searchFilterCancelItem($event)" (addNewBDSearchItem)="onAddBDSearchItem($event)"></mep-searchfilter-item>
-  </div>
-</dx-popup> -->

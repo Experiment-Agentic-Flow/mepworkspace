@@ -4,14 +4,15 @@ import { SystemViewModel, PickListViewModel, ManufacturerViewModel } from '@hcwo
 
 
 class SystemData implements SystemViewModel {
-  id: string;  context: string;
+  id: string;  
+  context: string;
+  publish: boolean;
   estimateId: string;
   name: string;
-  publish: boolean;
   color: string;
   uom: string;
-  pickLists: PickListViewModel[];
   createdDate: string | Date;
+  modifiedDate: string | Date;
 }
 
 @Component({
@@ -27,7 +28,7 @@ export class PicklistComponent implements OnInit {
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystems: EventEmitter<SystemViewModel[]> = new EventEmitter();
   @Output() newSystemPopupVisible: EventEmitter<boolean> = new EventEmitter();
-  @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
+  @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   currentColor = "#ffc0cb";
 
@@ -40,8 +41,8 @@ export class PicklistComponent implements OnInit {
     publish: false,
     color: this.currentColor,
     uom: null,
-    pickLists: null,
     createdDate: null,
+    modifiedDate: null
   }
 
   buttonOptionsCreateNewSystem: any = {
@@ -61,7 +62,8 @@ export class PicklistComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    const myPicklist = this.allpicklists;
+    //for debugging
+    //const myPicklist = this.allpicklists;
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
   }
@@ -128,11 +130,9 @@ export class PicklistComponent implements OnInit {
     this.newSystem.name = '';
     this.newSystem.uom = '';
 
-
     this.isPopupVisible = false;
     this.systems.push(data);
     this.saveSystems.emit(this.systems);
-    //this.systemCreated.emit(data);
   }
 
 

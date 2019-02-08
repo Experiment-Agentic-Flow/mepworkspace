@@ -19,8 +19,8 @@ export class ItemService {
 
   // devnote: need behavior subject so we can intialize it which allows
   // first time call from app to get that first value
-  private systemToUpdate: BehaviorSubject<SystemViewModel> = new BehaviorSubject(null);
-  onSystemToUpdate = this.systemToUpdate.asObservable();
+  private picklistToUpdate: BehaviorSubject<PickListViewModel> = new BehaviorSubject(null);
+  onPicklistToUpdate = this.picklistToUpdate.asObservable();
 
   private selectedSchedule = new Subject<string>();
   private selectedFitting = new Subject<string>();
@@ -53,9 +53,9 @@ export class ItemService {
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
 
-  systemSentToUpdate(system: SystemViewModel) {
+  picklistSentToUpdate(picklist: PickListViewModel) {
     //console.log("id:" +id);
-    this.systemToUpdate.next(system);
+    this.picklistToUpdate.next(picklist);
   }
 
   getNextGenCatalog(): Observable<CatalogFolder[]> {
@@ -94,15 +94,15 @@ export class ItemService {
     ));
   }
 
+
   getManufacturers(): Observable<ManufacturerViewModel[]> {
-    return this.httpClient.get<SystemViewModel[]>(this.config.estimateURI + '/consumer/listallbdmanufacturer').pipe(
+    return this.httpClient.get<ManufacturerViewModel[]>(this.config.estimateURI + '/consumer/listallbdmanufacturer').pipe(
       catchError(this.handleError('get manufacturer list', null)
     ));
   }
 
-
   getSeedPicklists(): Observable<PickListViewModel[]> {
-    return this.httpClient.get<SystemViewModel[]>(this.config.estimateURI + '/system/seedpicklists').pipe(
+    return this.httpClient.get<PickListViewModel[]>(this.config.estimateURI + '/picklist/seed').pipe(
       catchError(this.handleError('get seed picklists', null)
     ));
   }
@@ -110,6 +110,12 @@ export class ItemService {
   saveSeedSystems(systems: SystemViewModel[]): Observable<SystemViewModel[]> {
     return this.httpClient.post<SystemViewModel[]>(this.config.estimateURI + '/system', systems).pipe(
       catchError(this.handleError('save seeed systems', null))
+    );
+  }
+
+  saveSeedPicklists(picklists: PickListViewModel[]): Observable<PickListViewModel[]> {
+    return this.httpClient.post<PickListViewModel[]>(this.config.estimateURI + '/picklist/seed', picklists).pipe(
+      catchError(this.handleError('save seeed picklists', null))
     );
   }
 
