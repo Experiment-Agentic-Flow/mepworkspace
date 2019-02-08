@@ -53,8 +53,7 @@ export class ManagePicklistComponent implements OnInit {
     elementAttr: { id: "btnSaveNewPicklist" },
     width: '100px'
   };
-
-
+  
   buttonOptionsImportNewPicklist: any = {
     text: 'Save',
     type: 'default',
