@@ -57,7 +57,7 @@ export class DrawingListComponent {
     this.currentlyPreviewingDrawing = null;
   }
 
-  public imageLoad() {
+  public imageLoaded() {
     this.hasImageLoaded = true;
   }
 

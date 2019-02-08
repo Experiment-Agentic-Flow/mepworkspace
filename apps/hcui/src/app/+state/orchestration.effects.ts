@@ -7,13 +7,15 @@ import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, Cr
 @Injectable()
 export class OrchestrationEffects {
   @Effect({ dispatch: false })
-  navigateToDrawings$ = this.actions$.ofType(EstimatesActionTypes.EstimateSelected).pipe(
+  navigateToDrawings$ = this.actions$.pipe(
+    ofType(EstimatesActionTypes.EstimateSelected),
     filter(Boolean),
     tap((action: EstimateSelected) => this.router.navigate(['drawings'], { fragment: '_' })) // TODO: use state parameter for NavigationExtras when using Angular >=7.2 to avoid url change issue
   );
 
   @Effect({ dispatch: false})
-  navigateToEstimates$ = this.actions$.ofType(LicenseActionTypes.LicenseSelected).pipe(
+  navigateToEstimates$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.LicenseSelected),
     filter(Boolean),
     tap((action:LicenseSelected) => this.router.navigate(['estimates']))
   );
