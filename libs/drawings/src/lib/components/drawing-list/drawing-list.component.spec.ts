@@ -394,6 +394,23 @@ describe('DrawingListComponent', () => {
 
       expect(editDrawingSpy).toHaveBeenCalledWith('drawing-1', 'new name', 'drawing name')
     }));
+
+    it('hitting enter when in edit mode when there are invalid edits should not save changes and remain in edit mode', ()=>{
+      const drawing = <DrawingListModel>{id:'drawing-a', name: 'name' };
+      const facadeStub = TestBed.get(DrawingsFacade)
+      const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+      event = <any>{ stopPropagation() {} }
+      const stopSpy = spyOn(event, 'stopPropagation');
+
+      subject.beginEdit(drawing);
+      drawing.name = ' ';
+      subject.handleKeyup('Enter');
+      
+      expect(editDrawingSpy).not.toHaveBeenCalled();
+      expect(stopSpy).toHaveBeenCalled();
+      expect(subject.isEditing(drawing)).toBe(true)
+    });
+    
   });
 
   describe('handleMouseup', () => {
@@ -451,6 +468,24 @@ describe('DrawingListComponent', () => {
         expect(editDrawingSpy).toHaveBeenCalledWith('drawing-id', 'new name', 'name');
         expect(subject.isEditing(drawing)).toBe(false)
       }));
+    });
+
+    describe('invalid changes', () => {
+      it('should not try to save changes and remain in edit mode', ()=>{
+        const drawing = <DrawingListModel>{id:'drawing-a', name: 'name' };
+        const facadeStub = TestBed.get(DrawingsFacade)
+        const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
+        event = <any>{ stopPropagation() {} }
+        const stopSpy = spyOn(event, 'stopPropagation');
+
+        subject.beginEdit(drawing);
+        drawing.name = ' ';
+        subject.handleMouseup(null);
+        
+        expect(editDrawingSpy).not.toHaveBeenCalled();
+        expect(stopSpy).toHaveBeenCalled();
+        expect(subject.isEditing(drawing)).toBe(true)
+      });
     });
 
     it('clicking on an item with a data-save attribute set to false should NOT cancel the edit or save changes', () => {

@@ -12,14 +12,18 @@
     <div class="row">
       <div class="col-2 font-weight-bold">Name:</div>
       <div class="col drawing-name">
-        <div data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
-          {{drawing.name}}
-        </div>
-        <input
-          data-test="drawing-name-input"
-          data-save="false"
-          mepAutoFocus
-          *ngIf="isEditing" [(ngModel)]="drawing.name">
+          <div data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
+            {{drawing.name}}
+          </div>
+          <div *ngIf="isEditing">
+            <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid"
+                data-test="drawing-name-input" data-save="false"
+                required pattern=".*\S+.*"
+                mepAutoFocus
+                [(ngModel)]="drawing.name" #nameEdit="ngModel"
+            >
+            <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">Name is required.</div>
+          </div>
       </div>
     </div>
     <div class="row">
