@@ -10,15 +10,17 @@
                 hint="Add new system"></dx-button>
             </div>
             <dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;"
-              noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">
-
+              noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">   
+              <!-- [scrollByContent]="true" 
+              [scrollByThumb]="true" [useNativeScrolling]="true"
+              showScrollbar="always" -->
               <div *dxTemplate="let item of 'item'; let i = index">
                 <!-- <mep-picklist-update [configuredMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
                           [onBeforeSavingSystem]="isValid"
                           [materialInstallList]="materialInstallList"
                           (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)">
                         </mep-picklist-update> -->
-                <mep-picklist-update [system]=item (picklistUpdateVisible)="onPicklistUpdateVisible($event)" [allpicklists]="allpicklists">
+                <mep-picklist-update [system]=item (picklistUpdateVisible)="onPicklistUpdateVisible($event)" [allpicklists]="allpicklists" (deleteSystemSelected)="onDeleteSystemSelected($event)">
                 </mep-picklist-update>
               </div>
             </dx-list>
@@ -32,7 +34,7 @@
 
 <div *ngIf="picklistPartVisible">
   <mep-picklist-part [system]="selectedSytem" [manufacturers]="manufacturers" [allpicklists]="allpicklists" (backButtonClicked)="onBackButtonClicked($event)"
-    (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" (addNewBDItem)="onAddNewBDItem($event)"></mep-picklist-part>
+    (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" (addNewBDItem)="onAddNewBDItem($event)" (editSelectedPicklist)="onEditSelectedPicklist($event)"></mep-picklist-part>
 </div>
 
 <dx-popup #newSystemPopup [width]="350" [height]="450" [showTitle]="true" title="Create New System" [dragEnabled]="true"

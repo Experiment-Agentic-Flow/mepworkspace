@@ -11,7 +11,7 @@ export class PicklistUpdateComponent implements OnInit {
   @Input() system: SystemViewModel;
   @Input() allpicklists:PickListViewModel[];
   @Output() picklistUpdateVisible: EventEmitter<SystemViewModel> = new EventEmitter();
-
+  @Output() deleteSystemSelected: EventEmitter<string> = new EventEmitter();
   systempicklists: PickListViewModel[];
   constructor(public sanitizer: DomSanitizer) { }
 
@@ -27,8 +27,7 @@ export class PicklistUpdateComponent implements OnInit {
     this.picklistUpdateVisible.emit(this.system);
   }
 
-  deleteSystem(id: string){
-    //TODOD: wire this
-const x = "hello";
+  deleteSystem(id: string){  
+   this.deleteSystemSelected.emit(id);
   }
 }

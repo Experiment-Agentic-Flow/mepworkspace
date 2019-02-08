@@ -9,7 +9,7 @@
         <div class="col-lg-9" *ngIf="showManagedParts">
             <!-- <p>Picklist tiles go here</p> --> 
             <mep-manage-parts [selectedPicklist]="selectedPicklist" [manufacturers]="manufacturers" [system]="system" 
-            (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists"></mep-manage-parts>
+            (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists" (editSelectedPicklist)="onEditSelectedPicklist($event)"></mep-manage-parts>
          
         </div>
     </div>
