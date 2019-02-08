@@ -30,9 +30,8 @@ describe('Drawing Conversion Tests - Edit Drawing Test', () => {
         drawingsPage.clearDrawingNameInEditDrawingBox(1);
         drawingsPage.enterNewDrawingName(1,'A TEST');
 
-        await browser.wait(ExpectedConditions.invisibilityOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 15000);
+        await browser.wait(ExpectedConditions.elementToBeClickable(drawingsPage.getDrawingThumbnailElement(0)), 15000);
         
-        browser.waitForAngularEnabled(true);
         expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBeTruthy();
     });
 
