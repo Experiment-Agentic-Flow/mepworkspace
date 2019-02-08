@@ -18,8 +18,8 @@ export class SystemComponent implements OnInit {
     name: null,
     color: "#ffc0cb",
     uom: null,
-    pickLists: null,
     createdDate: null,
+    modifiedDate: null
   }
 
   buttonOptionsCreateNewSystem: any = {

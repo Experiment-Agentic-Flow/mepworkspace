@@ -6,9 +6,6 @@
           <div class="card-body">
 
             <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
-              <!-- <span style="padding-right: 10px">
-                <dx-button (onClick)="onSaveSystems()" text="Save Systems" type="default" id="btnSaveSystems" hint="Save systems"></dx-button>
-              </span> -->
               <dx-button #newSystemButton (onClick)="onCreateSystem()" text="+ New System" type="default" id="btnAddSystem"
                 hint="Add new system"></dx-button>
             </div>
@@ -21,8 +18,7 @@
                           [materialInstallList]="materialInstallList"
                           (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)">
                         </mep-picklist-update> -->
-
-                <mep-picklist-update [system]=item (picklistUpdateVisible)="onPicklistUpdateVisible($event)">
+                <mep-picklist-update [system]=item (picklistUpdateVisible)="onPicklistUpdateVisible($event)" [allpicklists]="allpicklists">
                 </mep-picklist-update>
               </div>
             </dx-list>

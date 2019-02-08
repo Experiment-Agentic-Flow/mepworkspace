@@ -1,21 +1,21 @@
 <p style="padding-bottom:15px;padding-top:10px;white-space: nowrap"> Picklists for: {{system.name}}
   {{system.uom.indexOf('Imperial') === 0 ?
   '(imperial)' : '(metric)'}} </p>
-<div class="row" style="padding-bottom:15px;">
 
-  <div class="col-md-4 text-left">
-    <dx-button #btnGoBack text="< Back" (onClick)="navigateManageParts()" class="btn float-left" id="btnGoBack" hint="Back to Systems"></dx-button>
-  </div>
-  <div class="col-md-8 pull-right">
-    <dx-button #btnNewPicklist text="+ New" type="default" class="btn float-right btn-space" id="btnNewPicklist" hint="Add Picklist"
-      (onClick)="addPicklistPopupVisible=true"></dx-button>
-    <dx-button #btnExistingPicklist text="+ Import" class="btn float-right btn-space" id="btnNewPicklist" hint="Add Picklist"
-      (onClick)="importPicklistPopupVisible=true"></dx-button>
-  </div>
+
+<div class="btn-group" style="padding-bottom: 10px">
+  <dx-button #btnGoBack text="< Back" (onClick)="navigateManageParts()" class="btn btn-space" id="btnGoBack" hint="Back to Systems"></dx-button>
+  <dx-button #btnExistingPicklist text="+ Import" class="btn btn-space" id="btnImportPicklist" hint="Add Picklist"
+    (onClick)="importPicklistPopupVisible=true"></dx-button>
+  <dx-button #btnNewPicklist text="+ New" type="default" id="btnNewPicklist" class="btn btn-space" hint="Add Picklist"
+    (onClick)="addPicklistPopupVisible=true"></dx-button>
 </div>
+<br>
 
 <p *ngIf="picklistsForSystem.length === 0 || !picklistsForSystem" style="padding-bottom:15px;padding-top:15px;white-space: nowrap">No
   Picklists Created</p>
+
+
 <div *ngIf="picklistsForSystem.length > 0" style="background-color:white;">
   <dx-list [items]="picklistsForSystem" itemTemplate="item" labelLocation="top" selectionMode="single" noDataText=""
     [focusStateEnabled]="false" [activeStateEnabled]="false">
@@ -30,10 +30,7 @@
         </div>
         <div class=" col-md-8 fas fa-arrow-alt-circle-right fa-2x text-right" (click)="selectParts(item)">
         </div>
-
-
       </div>
-
     </div>
   </dx-list>
 </div>
@@ -44,18 +41,14 @@
   [showCloseButton]="false">
 
   <div *dxTemplate="let data of 'content'">
-
     <form (submit)="onFormSubmit($event)">
       <dx-form #newPicklistForm [showValidationSummary]="true" validationGroup="newPicklistData" [showColonAfterLabel]="false"
         labelLocation="left" [formData]="newPicklist" colspan="4" labelLocation="top">
-
         <dxi-item #tbPickListName dataField="name" id="txtNewPicklistName" [label]="{text: 'Picklist Name'}">
-          <!-- <dxo-label [visible]="false"></dxo-label> -->
           <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
           <dxi-validation-rule type="custom" [validationCallback]="validateCallBackPicklistNotTaken" message="This Picklist is in use.  Enter a unique Picklist.">
           </dxi-validation-rule>
         </dxi-item>
-
         <dxi-item>
           <div style="text-align: center;">
             <span>
@@ -64,39 +57,36 @@
           </div>
         </dxi-item>
         <dxi-item itemType="button" [buttonOptions]="buttonOptionsCreateNewPicklist" colspan="1" horizontalAlignment="center"></dxi-item>
-        <dx-validation-summary id="summary"></dx-validation-summary>
-
+        <dx-validation-summary id="summaryNewPickListValidation"></dx-validation-summary>
       </dx-form>
     </form>
-
   </div>
 </dx-popup>
 
+<!-- import a new picklist-->
+<dx-popup #importPicklistPopup [width]="350" [height]="450" [showTitle]="true" title="Import New Picklist" [dragEnabled]="true"
+  [closeOnOutsideClick]="false" [(visible)]="importPicklistPopupVisible" [resizeEnabled]="true" [shading]="false"
+  [showCloseButton]="false">
 
-<dx-popup #importPicklistPopup [width]="350" [height]="450" [showTitle]="true" title="Select Existing Picklist"
-  [dragEnabled]="true" [closeOnOutsideClick]="false" [(visible)]="importPicklistPopupVisible" [resizeEnabled]="true"
-  [shading]="false" [showCloseButton]="false">
-
-  <form (submit)="onExistingPicklistFormSubmit($event)">
-    <dx-form #importPicklistForm [formData]="picklistItem" [showColonAfterLabel]="false" labelLocation="top"
-      [showValidationSummary]="true" validationGroup="importPicklistData">
-      <dxi-item dataField="id" editorType="dxSelectBox" [editorOptions]="{ items: allpicklists, value: allpicklists[0].name, 
-  displayExpr:'name', valueExpr:'id'}"
-        [label]="{text: 'Picklist'}">
-      </dxi-item>
-      <dxi-item>
-        <div style="text-align: center;">
-          <span>
-            <dx-button text="Cancel" (onClick)="importPicklistPopupVisible=false" id="importCancelBtn"></dx-button>
-          </span>
-        </div>
-      </dxi-item>
-      <dxi-item>
-        <div style="text-align: center">
-          <dx-button #btnSearchBD id="btnImportPickllist" text="Import" [useSubmitBehavior]="true" type="default"
-            validationGroup="importPicklistData"></dx-button>
-        </div>
-      </dxi-item>
-    </dx-form>
-  </form>
+  <div *dxTemplate="let data of 'content'">
+    <form (submit)="onExistingPicklistFormSubmit($event)">
+      <dx-form #newPicklistForm [showValidationSummary]="true" validationGroup="importPicklistData" [showColonAfterLabel]="false"
+        labelLocation="left" [formData]="picklistItem" colspan="4" labelLocation="top">
+        <dxi-item dataField="id" editorType="dxSelectBox" [editorOptions]="{ items: picklistsForImport, displayExpr:'name', valueExpr:'id'}"
+                [label]="{text: 'Picklist'}">
+          <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
+          
+        </dxi-item>
+        <dxi-item>
+          <div style="text-align: center;">
+            <span>
+              <dx-button text="Cancel" (onClick)="importPicklistPopupVisible=false" id="importPicklistCancelBtn" width='100px'></dx-button>
+            </span>
+          </div>
+        </dxi-item>
+        <dxi-item itemType="button" [buttonOptions]="buttonOptionsImportNewPicklist" colspan="1" horizontalAlignment="center"></dxi-item>
+        <dx-validation-summary id="summaryImportValidation"></dx-validation-summary>
+      </dx-form>
+    </form>
+  </div>
 </dx-popup>

@@ -12,7 +12,7 @@ export class PicklistPartComponent implements OnInit {
   @Input() manufacturers: ManufacturerViewModel[];
   @Input() allpicklists: PickListViewModel[];
   @Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
-  @Output() saveSystemWithPicklist: EventEmitter<SystemViewModel> = new EventEmitter();
+  @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
  selectedPicklist: PickListViewModel;
