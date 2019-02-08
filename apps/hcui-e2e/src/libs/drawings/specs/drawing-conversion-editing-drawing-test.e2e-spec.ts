@@ -3,7 +3,6 @@ import { createNewEstimates,deleteAllEstimates } from '../../estimates/utils/cre
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
 import { uploadSingleFile, uploadFilesOneByOne } from '../utils/upload-helper.util';
-import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -20,44 +19,21 @@ describe('Drawing Conversion Tests - Edit Drawing Test', () => {
     afterAll(() => {
         deleteAllEstimates();
     });
- 
-    // it('Test 1 - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', (done) => {
-    //     browser.waitForAngularEnabled(false);
-    //     uploadSingleFile('E4.04 Level4 Power Plan');
-    //     browser.wait(ExpectedConditions.presenceOf(
-    //         drawingsPage.getDrawingConvertingIndicatorElement(0)
-    //     ), 10000).then(() => {
-    //         drawingsPage.clickEditDrawingButton(1);
-    //         drawingsPage.clearDrawingNameInEditDrawingBox(1);
-    //         drawingsPage.enterNewDrawingName(1,'A TEST');
 
-    //         browser.wait(ExpectedConditions.presenceOf(
-    //             drawingsPage.getDrawingConvertingIndicatorElement(0)
-    //         ), 10000).then(() => {
-    //             expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBeTruthy();
-    //             done();
-    //         });
-    //     });
-    // });
-
-    it('Test 1 - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', async(done) => {
+    it('Test 1 - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', async() => {
         browser.waitForAngularEnabled(false);
         uploadSingleFile('E4.04 Level4 Power Plan');
 
-        await browser.wait(ExpectedConditions.presenceOf(
-            drawingsPage.getDrawingConvertingIndicatorElement(0)
-        ), 10000);
+        await browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000);
 
         drawingsPage.clickEditDrawingButton(1);
         drawingsPage.clearDrawingNameInEditDrawingBox(1);
         drawingsPage.enterNewDrawingName(1,'A TEST');
 
-        await browser.wait(ExpectedConditions.presenceOf(
-                drawingsPage.getDrawingConvertingIndicatorElement(0)
-        ), 10000);
-
-        expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBeTruthy();
-        done();
+        await browser.wait(ExpectedConditions.invisibilityOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 15000);
+        
+        browser.waitForAngularEnabled(true);
+        expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBeTruthy();
     });
 
     it('Test 2 - ensure that edited drawing name is saved', () => {
