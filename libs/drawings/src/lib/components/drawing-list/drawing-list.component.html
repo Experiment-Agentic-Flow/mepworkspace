@@ -18,7 +18,7 @@
   [focusStateEnabled]="false"
   [activeStateEnabled]="false"
   [hoverStateEnabled]="false"
-  [(allowItemReordering)]="allowReordering"
+  [allowItemReordering]="allowReordering$ | async"
   (onItemReordered)="itemReordered($event)"
   [searchEnabled]="true"
   searchExpr="name">
