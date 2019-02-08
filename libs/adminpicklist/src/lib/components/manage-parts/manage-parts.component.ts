@@ -12,7 +12,7 @@ export class ManagePartsComponent implements OnInit {
  
   @Input() system: SystemViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
-  @Input() picklists:PickListViewModel[];
+  @Input() allpicklists:PickListViewModel[];
   @Output() deleteSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
   //@Output() addSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
@@ -20,6 +20,7 @@ export class ManagePartsComponent implements OnInit {
   showButtonsId = null;
   searchVisible: boolean;
   searchFilterVisible: boolean;
+  systempicklists: PickListViewModel[];
 
   constructor(private picklistService: ItemService) {  this.initSystemUpdate = this.initSystemUpdate.bind(this); }
  
@@ -28,7 +29,7 @@ export class ManagePartsComponent implements OnInit {
     //for debugging
     //const myselectedPicklist = this.selectedPicklist;
     //const manufacturersList = this.manufacturers;
-    const myPicklist = this.picklists;
+    //const myPicklist = this.allpicklists;
     this.fittings = new Array<Fitting>();
 
     //get fittings first time selecting the picklist
@@ -46,23 +47,24 @@ export class ManagePartsComponent implements OnInit {
     }
 
     this.fittings.unshift(addItem);
-    
-    //start the stream to listen for updates to the system
-    //fired from parent call after we add a BD item via beh subject
+    this.systempicklists = this.allpicklists.filter(x=>x.systems.indexOf(this.system.id) !== -1);
+    //start the stream to listen for updates to the parts that roll up to a picklist
+    //fired from parent call after we add a BD item via behavior subject
     this.initSystemUpdate();
   }
 
 
   initSystemUpdate() {
     const selectedPickListVar = this.selectedPicklist;
-    this.picklistService.onSystemToUpdate.subscribe(system => {
-      if (system) {
-        if (system.pickLists) {
-          const picklist = system.pickLists.find(v => v.id === selectedPickListVar.id);
+    this.picklistService.onPicklistToUpdate.subscribe(pickllist => {
+      if (pickllist) {
+        if (this.systempicklists ) {
+          const picklist = this.systempicklists.find(v => v.id === selectedPickListVar.id);
           if(picklist.parts){
           picklist.parts.forEach(w => {
             if (this.fittings.findIndex(part => part.fittingEntryId === w.fittingMetaData.fittingEntryId) === -1)
               this.fittings.push(w.fittingMetaData);
+              this.searchVisible = false;
           });
         }
       }
@@ -109,8 +111,4 @@ export class ManagePartsComponent implements OnInit {
     this.addNewBDItem.emit(e);
   }
 
-
-  // onAddBDSearchItem(fittingEntryId: string) {
-  //   //this.configureFacade.createNewBDSearchItem(fittingEntryId);
-  // }
 }
