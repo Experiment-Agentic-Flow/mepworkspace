@@ -1,10 +1,10 @@
 
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Fitting, FittingDetail, ItemService, PickListViewModel, Part, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/persist';
+import { Fitting, FittingDetail, ItemService, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { flatMap, takeWhile } from 'rxjs/operators';
-import { itemRoutes } from '@hcworkspace/item';
+import { takeWhile } from 'rxjs/operators';
+
 
 
 
@@ -17,6 +17,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   createNewSystemPopupVisible: boolean;
   systems: SystemViewModel[];
+  systemspicklist: PickListViewModel[];
   manufacturers: ManufacturerViewModel[];
   allpicklists: PickListViewModel[];
   picklistPartVisible: boolean;
@@ -35,11 +36,14 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     const systemsData: SystemViewModel[] = this.route.snapshot.data['systems'];
     this.systems = systemsData;
 
+    const systempicklistsData: PickListViewModel[] = this.route.snapshot.data['systempicklists'];
+    this.systemspicklist = systempicklistsData;
+
     const manufacturersData: ManufacturerViewModel[] = this.route.snapshot.data['manufacturers'];
     this.manufacturers = manufacturersData;
 
-    const picklistsData: PickListViewModel[] = this.route.snapshot.data['allpicklists'];
-    this.allpicklists = picklistsData;
+    const allpicklistsData: PickListViewModel[] = this.route.snapshot.data['allpicklists'];
+    this.allpicklists = allpicklistsData;
   }
 
   onpicklistPartShown(e) {
@@ -50,7 +54,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.createNewSystemPopupVisible = true;
   }
 
-  onSaveSystems(systems: SystemViewModel[]) {
+  onSaveSystems(e) {
     this.picklistService.saveSeedSystems(this.systems).subscribe(succ => {
       this.systems = succ;
     },
@@ -63,7 +67,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.createNewSystemPopupVisible = true;
   }
 
-  onSaveSystemWithPicklist(e) {
+  /*onSaveSystemWithPicklist(e) {
     //devnote: we aren't saving a single system back at mongo at least;
     //rather the system collection is saved, 
     //so update the system in the existing collection
@@ -71,12 +75,23 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     const picklistToSave = e.pickLists;
     this.systems.forEach(rec => {
       if (rec.id === e.id) {
-        rec.pickLists = picklistToSave;
+        //TODO: come back to this, will have to come from allpicklists
+        //rec.pickLists = picklistToSave;
       }
     });
 
     this.onSaveSystems(this.systems);
     //consider a toast success message, picklist saved
+  }*/
+
+
+  onSaveSystemWithPicklist(e) {
+    this.picklistService.saveSeedPicklists(e).subscribe(succ => {
+      this.allpicklists = succ;
+    },
+      err => {
+        console.log(err);
+      });
   }
 
   onAddNewBDItem(e) {
@@ -106,9 +121,11 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
 
 
-    const targetPart: Part = {
+    const targetPart: Hardware = {
+      id: null,
       fittingMetaData: fittingMeta,
-      fittingDetail: fittingDetail
+      fittingDetail: fittingDetail,
+      createdDate: null
     }
 
     //snag the correct system and the correct picklist in that system
@@ -122,9 +139,10 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     //   this.toastService.warning("Item already exists in catalog.")
     //   return;
     //}
-    this.systems.forEach(rec => {
+    /*this.systems.forEach(rec => {
       if (rec.id === this.selectedSystemId) {
         this.selectedSystem = rec;
+        //TODO: come back to this, will have to come from allpicklists
         const selectedPicklistRec = rec.pickLists.find(y => y.id === this.selectedPicklistId);
         selectedPicklistRec.parts.push(targetPart);
       }
@@ -132,8 +150,23 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
     this.onSaveSystems(this.systems);
     this.picklistService.systemSentToUpdate(this.selectedSystem);
+   */
 
+    //find the single picklist that we want to add the part to
+    const picklistToAddPart = this.allpicklists.find(x => x.id === this.selectedPicklistId);
+    picklistToAddPart.parts.push(targetPart);
 
+    //assign the picklist its parts with the new part we just added
+    this.allpicklists.forEach(apl => {
+      if (apl.id === this.selectedPicklistId) {
+        apl = picklistToAddPart;
+      }
+    }
+    );
+
+    this.onSaveSystemWithPicklist(this.allpicklists);
+    //TODO: this should probably change to picklistSentToUpdate behavior subject
+    this.picklistService.picklistSentToUpdate(picklistToAddPart);
   }
 
   ngOnDestroy() {

@@ -12,6 +12,7 @@ import { AddPartModel } from '../../model/addPart.model';
 })
 export class SearchItemComponent implements OnInit {
   @Input() system: SystemViewModel;
+  @Input() allpicklists:PickListViewModel[];
   @Input() selectedPicklist: PickListViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
   // @Output() createNewItem: EventEmitter<string> = new EventEmitter();
@@ -57,10 +58,8 @@ export class SearchItemComponent implements OnInit {
   }
 
   onSelectItem() {
-    const picklistSelected = this.system.pickLists.find(x=>x.id === this.selectedPicklist.id);
-    const addPartModel: AddPartModel = {systemid: this.system.id, picklistid: picklistSelected.id, fittingentryid:  this.fittingEntryId}
-    // 
-    // picklistSelected.parts.push()
+    const picklistSelected = this.allpicklists.find(x=>x.id === this.selectedPicklist.id);
+    const addPartModel: AddPartModel = {systemid: this.system.id, picklistid: picklistSelected.id, fittingentryid: this.fittingEntryId}
     this.addNewBDItem.emit(addPartModel);
   }
 
@@ -100,13 +99,10 @@ export class SearchItemComponent implements OnInit {
     }, 50);
   }
 
-  // onCreateNewItem() {
-  //   this.createNewItem.emit(this.searchItem.searchTerm);
-  // }
 
   onSearch() {
-
-    const formvals = this.searchItem;
+    //for debugging
+    //const formvals = this.searchItem;
     this.ticksheetService.searchBuildingData(this.searchItem.searchTerm).subscribe(results => {
 
       if  (this.searchItem.manufacturer.length > 0 && this.searchItem.manufacturer !== "All Manufacturers") {
