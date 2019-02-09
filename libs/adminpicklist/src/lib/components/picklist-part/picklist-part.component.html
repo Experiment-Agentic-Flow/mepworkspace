@@ -5,8 +5,8 @@
              (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" [allpicklists]="allpicklists"></mep-manage-picklist>
         </div>
         <div class="col-lg-8" *ngIf="showManagedParts">
+            <!-- <p>show parts here</p> -->
             <mep-manage-parts [selectedPicklist]="selectedPicklist" [manufacturers]="manufacturers" [system]="system" 
             (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="SelectedPicklist" [allpicklists]="allpicklists" (editSelectedPicklist)="onEditSelectedPicklist($event)"></mep-manage-parts>
-         
         </div>
     </div>

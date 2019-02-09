@@ -67,24 +67,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.createNewSystemPopupVisible = true;
   }
 
-  /*onSaveSystemWithPicklist(e) {
-    //devnote: we aren't saving a single system back at mongo at least;
-    //rather the system collection is saved, 
-    //so update the system in the existing collection
-    //and save the systems collection
-    const picklistToSave = e.pickLists;
-    this.systems.forEach(rec => {
-      if (rec.id === e.id) {
-        //TODO: come back to this, will have to come from allpicklists
-        //rec.pickLists = picklistToSave;
-      }
-    });
-
-    this.onSaveSystems(this.systems);
-    //consider a toast success message, picklist saved
-  }*/
-
-
+ 
   onSaveSystemWithPicklist(e) {
     this.picklistService.saveSeedPicklists(e).subscribe(succ => {
       this.allpicklists = succ;
@@ -144,8 +127,15 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.picklistService.picklistSentToUpdate(picklistToAddPart);
   }
 
+  //devnote: turns out we can likely get rid of this all the way 
+  //from it's origin
   onSelectedPicklistEmit(e){
-    this.picklistService.picklistSentToUpdate(e);
+    const myvar = 'hello';
+    // const picklistWithParts = this.picklistService.getSeedPicklists();
+    // picklistWithParts.subscribe(x=> {
+    // const selected = x.find(y=>y.id === e.id);
+    // this.picklistService.picklistSentToUpdate(selected);
+    // });
   }
 
   onDeleteSystemSelected(e) {
