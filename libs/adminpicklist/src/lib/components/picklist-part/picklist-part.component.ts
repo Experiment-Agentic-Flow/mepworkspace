@@ -31,7 +31,7 @@ export class PicklistPartComponent implements OnInit {
   
   onSelectedPicklistEmit(e) {
     this.selectedPicklist = e;
-    this.selectedPicklistEmit.emit(this.selectedPicklist);
+    this.selectedPicklistEmit.emit(e);
     this.showManagedParts = true;//do we even need this? can show always even if empty
   }
 
