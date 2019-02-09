@@ -22,7 +22,7 @@ export class ManagePartsComponent implements OnInit {
   systempicklists: PickListViewModel[];
   editPicklistPopupVisible: boolean;
   editPicklist = { name: null };
-
+  newPart: Hardware;
   buttonOptionsEditPicklist: any = {
     text: 'Save',
     type: 'default',
@@ -52,16 +52,9 @@ export class ManagePartsComponent implements OnInit {
   initSystemUpdate() {
     this.picklistService.onPicklistToUpdate.subscribe(picklist => {
       if (picklist) {
-        this.selectedPicklist = picklist;
-        if (picklist.parts) {
-          picklist.parts.forEach(w => {
-            if (this.fittings.findIndex(part => part.fittingEntryId === w.fittingMetaData.fittingEntryId) === -1)//not found yet
-              if (this.fittings.length === 0) {
-                this.selectedPicklist.parts[0].fittingMetaData = w.fittingMetaData;
-              }
-            this.fittings.push(w.fittingMetaData);
+        if (picklist) {
+          this.selectedPicklist = picklist;
             this.searchVisible = false;
-          });
         }
       }
     });
