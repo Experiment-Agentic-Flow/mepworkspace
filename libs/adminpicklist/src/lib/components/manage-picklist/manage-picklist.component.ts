@@ -1,4 +1,4 @@
-import { SystemViewModel, Hardware } from '@hcworkspace/persist';
+import { SystemViewModel, Hardware, ItemService } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Fitting, PickListViewModel } from '@hcworkspace/persist';
@@ -32,6 +32,7 @@ export class ManagePicklistComponent implements OnInit {
   importPicklistPopupVisible: boolean;
   systempicklists: PickListViewModel[];
   picklistsForImport: PickListViewModel[];
+  picklistsForSystem: PickListViewModel[];
   picklistItem = { id: null, name: null };
   newPicklist: PickListViewModel = {
     id: null,
@@ -53,7 +54,7 @@ export class ManagePicklistComponent implements OnInit {
     elementAttr: { id: "btnSaveNewPicklist" },
     width: '100px'
   };
-  
+
   buttonOptionsImportNewPicklist: any = {
     text: 'Save',
     type: 'default',
@@ -61,9 +62,11 @@ export class ManagePicklistComponent implements OnInit {
     elementAttr: { id: "btnImportNewPicklist" },
     width: '100px'
   };
-  constructor(public sanitizer: DomSanitizer) { }
-  picklistsForSystem: PickListViewModel[];
+  constructor(public sanitizer: DomSanitizer, private picklistService: ItemService) { this.initSystemUpdate = this.initSystemUpdate.bind(this); }
+
   ngOnInit() {
+
+    this.initSystemUpdate();
     // for debugging/testing
     //const myPicklist = this.allpicklists;
     //get the picklists that are found for the selected system
@@ -78,6 +81,22 @@ export class ManagePicklistComponent implements OnInit {
     //get the picklist that don't already roll to the selected system
     this.picklistsForImport = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) === -1);
   }
+
+  //make sure we get the parts as they are added to picklists
+  initSystemUpdate() {
+    this.picklistService.onPicklistToUpdate.subscribe(picklist => {
+      if (picklist) {
+        if (picklist) {
+          this.picklistsForSystem.forEach(x => {
+            if (x.name === picklist.name && x.id === null) { //todo: gotta do better than name here but it's not avialalbe yet
+              x.parts = picklist.parts;
+            }
+          });
+        }
+      }
+    });
+  }
+
 
   selectParts(picklist: PickListViewModel) {
     this.selectedPicklistEmit.emit(picklist);
@@ -96,7 +115,7 @@ export class ManagePicklistComponent implements OnInit {
     //from ui, when you add a picklist, you have to add the systemid to the picklists>systems string array
     //so create a new picklist and put the system.id in the picklist.systems array
 
-    const stringOfSystem: string [] = [];
+    const stringOfSystem: string[] = [];
     stringOfSystem.push(this.system.id);
     const newPicklist: PickListViewModel = {
       id: null,
