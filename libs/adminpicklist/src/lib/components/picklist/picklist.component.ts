@@ -24,14 +24,14 @@ export class PicklistComponent implements OnInit {
   @Input() systems:SystemViewModel[];
   @Input() manufacturers:ManufacturerViewModel[];
   @Input() allpicklists:PickListViewModel[];
-  @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystems: EventEmitter<SystemViewModel[]> = new EventEmitter();
-  @Output() newSystemPopupVisible: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() deleteSystemSelected: EventEmitter<string> = new EventEmitter();
   @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
+ 
   currentColor = "#ffc0cb";
 
   uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
@@ -157,4 +157,10 @@ export class PicklistComponent implements OnInit {
   onEditSelectedPicklist(e: PickListViewModel){
     this.editSelectedPicklist.emit(e);
   }
+
+  onSelectedPicklistEmit(e)
+  {
+     this.selectedPicklistEmit.emit(e);
+  }
+
 }

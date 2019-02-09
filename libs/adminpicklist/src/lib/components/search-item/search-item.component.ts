@@ -15,7 +15,6 @@ export class SearchItemComponent implements OnInit {
   @Input() allpicklists:PickListViewModel[];
   @Input() selectedPicklist: PickListViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
-  // @Output() createNewItem: EventEmitter<string> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
 
@@ -42,15 +41,8 @@ export class SearchItemComponent implements OnInit {
     const allManufacturers: ManufacturerViewModel = { manufacturerID: -1,
       manufacturerName: 'All Manufacturers'}
     this.manufacturers.unshift(allManufacturers);
-    // this.initSearchTerm();
   }
 
-  // initSearchTerm() {
-  //   this.ticksheetService.onItemToSearch.subscribe(message => {
-  //     this.searchItem.searchTerm = message;
-  //     this.createItemText = this.searchItem.searchTerm; 
-  //   });
-  // }
 
   onCancel() {
     this.searchBDForm.instance.resetValues(); //clear form for next time around
@@ -58,7 +50,7 @@ export class SearchItemComponent implements OnInit {
   }
 
   onSelectItem() {
-    const picklistSelected = this.allpicklists.find(x=>x.id === this.selectedPicklist.id);
+    const picklistSelected = this.allpicklists.find(x=>x.name === this.selectedPicklist.name);//by name because when adding a new picklist, the id isn't here yet
     const addPartModel: AddPartModel = {systemid: this.system.id, picklistid: picklistSelected.id, fittingentryid: this.fittingEntryId}
     this.addNewBDItem.emit(addPartModel);
   }

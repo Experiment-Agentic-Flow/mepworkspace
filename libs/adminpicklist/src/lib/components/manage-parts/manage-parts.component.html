@@ -1,42 +1,37 @@
-<div *ngIf="selectedPicklist"> 
-  <p style="float: left; padding-right: 20px;"> Manage Picklist for:
-    {{selectedPicklist.name}}</p>
-    <span class="pointer" (click)="editPicklistPopupVisible=true"><img src="assets/images/pencil_icon.svg" id="editImage">&nbsp;&nbsp;Edit&nbsp;&nbsp;</span>
-</div>
+<div *ngIf="selectedPicklist" class="row"> 
+    <div class="col-md-12 pull-left">
+    <span class="pointer" (click)="editPicklistPopupVisible=true"><img src="assets/images/pencil_icon.svg" id="editImage">  Manage Picklist for:{{selectedPicklist.name}} &nbsp;&nbsp;&nbsp;&nbsp;</span>
+    
+    <dx-button #btnNewPart
+             text="+ Item"
+             (onClick)="searchVisible=true" 
+             id="btnNewPicklist" 
+             hint="Add Picklist" 
+             class="btn btn-primary btn-space" 
+             style="width: 105px;" 
+             type="default"></dx-button>
+  </div></div> 
+ 
  
 <div style="overflow-x: hidden; height: 800px; width: 1080px;">
   <div class="row card-group">
-    <div class="col-3" *ngFor="let data of fittings; let i=index">
-      <div class="card my-2" id="data{{data.fittingEntryId}}">
-      
-        <!--begin our dummy add item-->
-        <div *ngIf="data.fittingEntryId === '-1' && selectedPicklist">
-          <div class="card-body p-0" (mouseenter)="showButtons(data.fittingEntryId)" (mouseleave)="hideButtons()">
-            <img [src]="data.imageBase64" height="128">
-            <div *ngIf="showButtonsId===data.fittingEntryId" class="hoverButtons">
-              <dx-button icon="fa fa-search-plus" hint="Search by Term" (click)="$event.stopPropagation(); addItem(data);">
-              </dx-button>
-            </div>
-            <div class="p-3">
-              <p>{{data.longDescription}}</p>
-            </div>
-          </div>
-        </div>
-        <!--end our dummy add item-->
+    <div class="col-3" *ngFor="let data of selectedPicklist.parts; let i=index">
+      <div class="card my-2" id="data{data.fittingMetaData.fittingEntryId}">
+            
         <!--begin our mongo BD items-->
-        <div *ngIf="data.fittingEntryId !== '-1'">
+        <div *ngIf="data.fittingMetaData.fittingEntryId !== '-1'">
           <!-- dev note: place holder commented out here to save old path when we get data wired in-->
           <!-- <div class="card-body p-0" (mouseenter)="showButtons(data.fittingMetaData.fittingEntryId)" (mouseleave)="hideButtons()"> -->
-          <div class="card-body p-0" (mouseenter)="showButtons(data.fittingEntryId)" (mouseleave)="hideButtons()">
+          <div class="card-body p-0" (mouseenter)="showButtons(data.fittingMetaData.fittingEntryId)" (mouseleave)="hideButtons()">
             <!-- <img [src]="data.fittingMetaData.imageBase64">  -->
-            <img [src]="data.imageBase64">
+            <img [src]="data.fittingMetaData.imageBase64">
            <!--<div *ngIf="showButtonsId==data.fittingMetaData.fittingEntryId" class="hoverButtons"> -->
-            <div *ngIf="showButtonsId===data.fittingEntryId" class="hoverButtons">
+            <div *ngIf="showButtonsId===data.fittingMetaData.fittingEntryId" class="hoverButtons">
               <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteItem(data);">
               </dx-button>
             </div>
             <div class="p-3">
-              <p>{{data.longDescription}}</p>
+              <p>{{data.fittingMetaData.longDescription}}</p>
             </div>
           </div>
         </div>

@@ -34,7 +34,8 @@
 
 <div *ngIf="picklistPartVisible">
   <mep-picklist-part [system]="selectedSytem" [manufacturers]="manufacturers" [allpicklists]="allpicklists" (backButtonClicked)="onBackButtonClicked($event)"
-    (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" (addNewBDItem)="onAddNewBDItem($event)" (editSelectedPicklist)="onEditSelectedPicklist($event)"></mep-picklist-part>
+    (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" (addNewBDItem)="onAddNewBDItem($event)" (editSelectedPicklist)="onEditSelectedPicklist($event)"
+    (selectedPicklistEmit)="onSelectedPicklistEmit($event)"></mep-picklist-part>
 </div>
 
 <dx-popup #newSystemPopup [width]="350" [height]="450" [showTitle]="true" title="Create New System" [dragEnabled]="true"

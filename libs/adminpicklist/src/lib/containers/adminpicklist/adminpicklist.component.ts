@@ -54,8 +54,8 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.createNewSystemPopupVisible = true;
   }
 
-  onSaveSystems(e) {
-    this.picklistService.saveSeedSystems(this.systems).subscribe(succ => {
+  onSaveSystems(e: SystemViewModel[]) {
+    this.picklistService.saveSeedSystems(e).subscribe(succ => {
       this.systems = succ;
     },
       err => {
@@ -119,8 +119,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       imageBase64: null
     }
 
-
-
     const targetPart: Hardware = {
       id: null,
       fittingMetaData: fittingMeta,
@@ -128,29 +126,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       createdDate: null
     }
 
-    //snag the correct system and the correct picklist in that system
-    //to save the part to
-    //TODO: Check for duplicates and throw a toast and return when dup found
-
-
-    //i.e. from itemRoutes.Component
-    // this.partDuplicateIndex = targetTab.parts.findIndex(x => x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId);
-    // if (this.partDuplicateIndex !== -1) {
-    //   this.toastService.warning("Item already exists in catalog.")
-    //   return;
-    //}
-    /*this.systems.forEach(rec => {
-      if (rec.id === this.selectedSystemId) {
-        this.selectedSystem = rec;
-        //TODO: come back to this, will have to come from allpicklists
-        const selectedPicklistRec = rec.pickLists.find(y => y.id === this.selectedPicklistId);
-        selectedPicklistRec.parts.push(targetPart);
-      }
-    });
-
-    this.onSaveSystems(this.systems);
-    this.picklistService.systemSentToUpdate(this.selectedSystem);
-   */
 
     //find the single picklist that we want to add the part to
     const picklistToAddPart = this.allpicklists.find(x => x.id === this.selectedPicklistId);
@@ -169,6 +144,10 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.picklistService.picklistSentToUpdate(picklistToAddPart);
   }
 
+  onSelectedPicklistEmit(e){
+    this.picklistService.picklistSentToUpdate(e);
+  }
+
   onDeleteSystemSelected(e) {
     const deleteSystemIndex = this.systems.findIndex(x => x.id === e);
     this.systems.splice(deleteSystemIndex, 1);
@@ -176,8 +155,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onEditSelectedPicklist(e: PickListViewModel){
-    let picklistEditRec = this.allpicklists.find(x=>x.id === e.id);
-    picklistEditRec = e;
 
     this.allpicklists.forEach(y=>{
       if (y.id === e.id){
