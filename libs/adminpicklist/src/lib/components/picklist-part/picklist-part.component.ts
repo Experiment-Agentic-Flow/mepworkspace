@@ -25,12 +25,11 @@ export class PicklistPartComponent implements OnInit {
   ngOnInit() {
     
     //for debugging
-    const picklists = this.allpicklists;
+    //const picklists = this.allpicklists;
 
   }
   
-  //this metthod may be garbage..not doing anything
-  onSelectedPicklist(e) {
+  onSelectedPicklistEmit(e) {
     this.selectedPicklist = e;
     this.selectedPicklistEmit.emit(this.selectedPicklist);
     this.showManagedParts = true;//do we even need this? can show always even if empty

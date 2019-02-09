@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Fitting, PickListViewModel, ManufacturerViewModel, SystemViewModel, ItemService } from '@hcworkspace/persist';
+import { Fitting, PickListViewModel, ManufacturerViewModel, SystemViewModel, ItemService, Hardware } from '@hcworkspace/persist';
 import { AddPartModel } from '../../model/addPart.model';
 
 @Component({
@@ -11,9 +11,8 @@ export class ManagePartsComponent implements OnInit {
   @Input() selectedPicklist: PickListViewModel;
   @Input() system: SystemViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
-  @Input() allpicklists:PickListViewModel[];
-  @Output() deleteSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
-  //@Output() addSelectedFitting: EventEmitter<Fitting> = new EventEmitter();
+  @Input() allpicklists: PickListViewModel[];
+  @Output() deleteSelectedFitting: EventEmitter<Hardware> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
   fittings: Fitting[];
@@ -22,8 +21,8 @@ export class ManagePartsComponent implements OnInit {
   searchFilterVisible: boolean;
   systempicklists: PickListViewModel[];
   editPicklistPopupVisible: boolean;
-  editPicklist = {name: null};
-  
+  editPicklist = { name: null };
+
   buttonOptionsEditPicklist: any = {
     text: 'Save',
     type: 'default',
@@ -32,32 +31,18 @@ export class ManagePartsComponent implements OnInit {
     width: '100px'
   };
 
-  constructor(private picklistService: ItemService) {  this.initSystemUpdate = this.initSystemUpdate.bind(this); }
- 
+  constructor(private picklistService: ItemService) { this.initSystemUpdate = this.initSystemUpdate.bind(this); }
+
 
   ngOnInit() {
     //for debugging
-    //const myselectedPicklist = this.selectedPicklist;
+    const myselectedPicklist = this.selectedPicklist;
     //const manufacturersList = this.manufacturers;
     //const myPicklist = this.allpicklists;
     this.fittings = new Array<Fitting>();
+   
 
-    //get fittings first time selecting the picklist
-    if (this.selectedPicklist) {
-      if (this.selectedPicklist.parts) {
-        this.selectedPicklist.parts.forEach(element => {
-          this.fittings.push(element.fittingMetaData);
-        });
-      }
-    }
-    const addItem: Fitting = {
-      fittingEntryId: '-1',
-      fittingIDNumber: '', longDescription: 'Add new item',
-      imageBase64: '../assets/images/AddItemPlus.png'
-    }
-
-    this.fittings.unshift(addItem);
-    this.systempicklists = this.allpicklists.filter(x=>x.systems.indexOf(this.system.id) !== -1);
+    this.systempicklists = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
     //start the stream to listen for updates to the parts that roll up to a picklist
     //fired from parent call after we add a BD item via behavior subject
     this.initSystemUpdate();
@@ -65,24 +50,24 @@ export class ManagePartsComponent implements OnInit {
 
 
   initSystemUpdate() {
-    const selectedPickListVar = this.selectedPicklist;
-    this.picklistService.onPicklistToUpdate.subscribe(pickllist => {
-      if (pickllist) {
-        if (this.systempicklists ) {
-          const picklist = this.systempicklists.find(v => v.id === selectedPickListVar.id);
-          if(picklist.parts){
+    this.picklistService.onPicklistToUpdate.subscribe(picklist => {
+      if (picklist) {
+        this.selectedPicklist = picklist;
+        if (picklist.parts) {
           picklist.parts.forEach(w => {
-            if (this.fittings.findIndex(part => part.fittingEntryId === w.fittingMetaData.fittingEntryId) === -1)
-              this.fittings.push(w.fittingMetaData);
-              this.searchVisible = false;
+            if (this.fittings.findIndex(part => part.fittingEntryId === w.fittingMetaData.fittingEntryId) === -1)//not found yet
+              if (this.fittings.length === 0) {
+                this.selectedPicklist.parts[0].fittingMetaData = w.fittingMetaData;
+              }
+            this.fittings.push(w.fittingMetaData);
+            this.searchVisible = false;
           });
         }
-      }
       }
     });
   }
 
-  onFormSubmit(){
+  onFormSubmit() {
     const picklistEdited = this.selectedPicklist;
     picklistEdited.name = this.editPicklist.name;
     this.editSelectedPicklist.emit(picklistEdited);
@@ -102,26 +87,22 @@ export class ManagePartsComponent implements OnInit {
     this.showButtonsId = null;
   }
 
-  deleteItem(data: Fitting) {
-    this.deleteSelectedFitting.emit(data);
+
+  deleteItem(data: Hardware) {
+    this.selectedPicklist.parts.splice(0, 1);//get the dummy add item out before we save up in smart container
+    const hardwareIndex = this.selectedPicklist.parts.findIndex(x => x.id === data.id);
+    this.selectedPicklist.parts.splice(hardwareIndex, 1);
+
+    //we have the hardware
+    //find it in the selected picklikst, splice it out
+    //and save picklist
+    this.editSelectedPicklist.emit(this.selectedPicklist);
   }
 
   addItem(e) {
     this.searchVisible = true;
   }
 
-  filterItem(e) {
-    this.searchFilterVisible = true;
-  }
-
-  searchCancelItem(e) {
-    this.searchVisible = false;
-  }
-
-  searchFilterCancelItem(e) {
-    this.searchFilterVisible = false;
-
-  }
 
   onAddNewBDItem(e) {
     this.addNewBDItem.emit(e);
