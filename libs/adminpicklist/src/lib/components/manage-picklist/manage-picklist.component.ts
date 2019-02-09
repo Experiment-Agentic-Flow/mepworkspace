@@ -24,7 +24,7 @@ class PicklistData implements PickListViewModel {
 export class ManagePicklistComponent implements OnInit {
   @Input() system: SystemViewModel;
   @Input() allpicklists: PickListViewModel[];
-  @Output() selectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
   @ViewChild(DxFormComponent) newPicklistForm: DxFormComponent;
@@ -80,10 +80,10 @@ export class ManagePicklistComponent implements OnInit {
   }
 
   selectParts(picklist: PickListViewModel) {
-    this.selectedPicklist.emit(picklist);
+    this.selectedPicklistEmit.emit(picklist);
   }
 
-  navigateManageParts() {
+  navigateManageParts(e) {
     this.backButtonClicked.emit(true);
   }
 
@@ -110,9 +110,9 @@ export class ManagePicklistComponent implements OnInit {
       createdDate: null,
       modifiedDate: null
     }
-    this.picklistsForSystem.push(newPicklist);//for the UI to show
     this.allpicklists.push(newPicklist); //for saving new back to database
     this.saveSystemWithPicklist.emit(this.allpicklists);
+    this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1)
   }
 
   validateCallBackPicklistNotTaken(e) {
@@ -120,9 +120,6 @@ export class ManagePicklistComponent implements OnInit {
     return true;
   }
 
-  // onCancel() {
-  //   this.addPicklistPopupVisible = false;
-  // }
 
   onExistingPicklistFormSubmit(e) {
     //for debugging
@@ -133,4 +130,6 @@ export class ManagePicklistComponent implements OnInit {
     this.saveSystemWithPicklist.emit(this.allpicklists);
     this.importPicklistPopupVisible = false;
   }
+
+
 }

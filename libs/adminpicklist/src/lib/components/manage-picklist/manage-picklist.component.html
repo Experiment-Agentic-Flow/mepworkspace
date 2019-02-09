@@ -1,24 +1,39 @@
+
 <p style="padding-bottom:15px;padding-top:10px;white-space: nowrap"> Picklists for System: {{system.name}}
   {{system.uom.indexOf('Imperial') === 0 ?
   '(imperial)' : '(metric)'}} </p>
 
-
-<div class="btn-group" style="padding-bottom: 10px">
-  <dx-button #btnGoBack text="< Back" (onClick)="navigateManageParts()" class="btn btn-space" id="btnGoBack" hint="Back to Systems"></dx-button>
-  <dx-button #btnExistingPicklist text="+ Import" class="btn btn-space" id="btnImportPicklist" hint="Add Picklist"
-    (onClick)="importPicklistPopupVisible=true"></dx-button>
-  <dx-button #btnNewPicklist text="+ New" type="default" id="btnNewPicklist" class="btn btn-space" hint="Add Picklist"
-    (onClick)="addPicklistPopupVisible=true"></dx-button>
-</div>
-<br>
-
+  <div class="btn-group-horizontal" style="padding-bottom: 10px">
+ 
+  <dx-button #btnGoBack 
+             text="< Back" 
+             (onClick)="navigateManageParts($event)" 
+             id="btnGoBack" hint="Back to Systems" 
+             class="btn btn-primary btn-space" 
+             style="width: 105x;"></dx-button>
+  <dx-button #btnExistingPicklist 
+             text="+ Import"  
+             (onClick)="importPicklistPopupVisible=true" 
+             id="btnImportPicklist" hint="Import Picklist" 
+             class="btn btn-primary btn-space" 
+             style="width: 105px;"
+             type="default"></dx-button>
+  <dx-button #btnNewPicklist 
+             text="+ New" 
+             (onClick)="addPicklistPopupVisible=true" 
+             id="btnNewPicklist" 
+             hint="+ Picklist" 
+             class="btn btn-primary btn-space" 
+             style="width: 105px;" 
+             type="default"></dx-button>
+  </div>  
+ 
+ 
 <p *ngIf="picklistsForSystem.length === 0 || !picklistsForSystem" style="padding-bottom:15px;padding-top:15px;white-space: nowrap">No
-  Picklists Created</p>
-
-
-<div *ngIf="picklistsForSystem.length > 0" style="background-color:white;">
+  Picklists Created</p>  
+  <div style="background-color:white;">
   <dx-list [items]="picklistsForSystem" itemTemplate="item" labelLocation="top" selectionMode="single" noDataText=""
-    [focusStateEnabled]="false" [activeStateEnabled]="false">
+    [focusStateEnabled]="false" [activeStateEnabled]="false" [visible]="picklistsForSystem.length > 0" >
     <div *dxTemplate="let item of 'item'; let i = index">
       <div class="row">
         <div class="col-md-4 pull-left">
@@ -52,7 +67,7 @@
         <dxi-item>
           <div style="text-align: center;">
             <span>
-              <dx-button text="Cancel" (onClick)="addPicklistPopupVisible=false" id="picklistCancelBtn" width='100px'></dx-button>
+              <dx-button text="Cancel" (onClick)="addPicklistPopupVisible = false" id="picklistCancelBtn" width='100px'></dx-button>
             </span>
           </div>
         </dxi-item>
@@ -80,7 +95,7 @@
         <dxi-item>
           <div style="text-align: center;">
             <span>
-              <dx-button text="Cancel" (onClick)="importPicklistPopupVisible=false" id="importPicklistCancelBtn" width='100px'></dx-button>
+              <dx-button text="Cancel" (onClick)="importPicklistPopupVisible = false" id="importPicklistCancelBtn" width='100px'></dx-button>
             </span>
           </div>
         </dxi-item>
