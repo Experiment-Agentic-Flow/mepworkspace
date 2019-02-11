@@ -4,7 +4,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
-import { takeWhile, withLatestFrom, map } from 'rxjs/operators';
+import { takeWhile, withLatestFrom, map, tap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 
 @Component({
@@ -13,13 +13,19 @@ import { ToastService } from '@hcworkspace/toast';
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit, OnDestroy {
-  query = '';
+
+  searchTerm = ''
+  estimatesFilter:  { name: string}
 
   popupVisible: boolean;
   popupVisibleEdit: boolean;
 
   estimates$ = this.estimatesFacade.allEstimates$.pipe(
-    map(estimates => estimates.sort((a, b) => a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1))
+    map(estimates =>
+      estimates.sort((a, b) => { 
+        return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1
+      })
+    ),
   );
 
   estimatesLoaded$ = this.estimatesFacade.loaded$;
@@ -114,9 +120,8 @@ export class ViewComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-  //devnote: keep per may turn back up later if we want a place to see all jobs and
-  //edit them in a grid
-  // manangeEstimates() {
-  //   this.router.navigate(['estimates/edit']);
-  // }
+  
+  onFilterChanged(searchTerm: string) {
+    this.estimatesFilter = { name: searchTerm };
+  }
 }
