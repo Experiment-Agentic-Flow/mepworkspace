@@ -25,6 +25,6 @@ xdescribe('RedirectToTakeoff-RefreshingDrawingPage-WithUploadedFile-Test:', () =
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
         browser.refresh();
         browserWaitUntilElementIsClickable(secondaryNavigationPage.trimbleLogo, 5000);
-        expect(browser.getCurrentUrl()).toContain(browser.baseUrl + '/drawings');
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
     });
 })
