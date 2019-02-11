@@ -3,7 +3,7 @@ import { Store, select } from "@ngrx/store";
 import { SessionToken } from "../../authenticate/model/sessionToken.model";
 import { AuthState } from "./reducers/auth.reducer";
 import { tap, take, filter, mapTo, map } from "rxjs/operators";
-import { Logout } from "./actions/actions";
+import { Logout, SetSelectedCustomer } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
 import { Observable } from "rxjs";
 

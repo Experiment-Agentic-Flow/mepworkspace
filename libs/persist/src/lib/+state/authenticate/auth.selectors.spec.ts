@@ -10,7 +10,7 @@ describe('Auth Selectors', () => {
   beforeEach(() => {
 
     storeState = {
-      auth: {
+      auth: <any>{
         accessToken: '',
         authenticated: false,
         token: undefined,

@@ -2,14 +2,25 @@ import { Observable } from 'rxjs/internal/Observable';
 import { Joint, ConfigureMaterialView, MaterialViewModel, InstallType } from '@hcworkspace/persist';
 import { Material } from '@hcworkspace/persist';
 import { MaterialJointView } from '@hcworkspace/persist';
-import { ColorselectorComponent } from './../colorselector/colorselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { CompletesystemmaterialComponent } from '../completesystemmaterial/completesystemmaterial.component';
 import { RestSystemService } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { BehaviorSubject } from 'rxjs';
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'mep-materialinstall', template: '' })
+class MepMaterialInstallTestDoubleComponent {
+  @Input() materialInstallList;
+  @Input() selectedMaterial; 
+  @Input() selectedInstall; 
+}
+
+@Component({ selector: 'mep-colorselector', template: '' })
+class MepColorSelectorTestDoubleComponent {
+  @Input() systemColor;
+}
 
 class MockRestServiceStub {
   public Materials: Material[];
@@ -81,8 +92,8 @@ describe('SystemUpdateComponent', () => {
       imports: [DevExtremeModule],
       declarations: [ 
         SystemUpdateComponent,
-        ColorselectorComponent,
-        CompletesystemmaterialComponent
+        MepMaterialInstallTestDoubleComponent,
+        MepColorSelectorTestDoubleComponent
        ],
        providers: [
          {provide: RestSystemService, useValue: mockRestService},

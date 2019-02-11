@@ -9,7 +9,7 @@ describe('AuthgardService', () => {
 
   let storeStub: Store<{ auth: AuthState }>;
 
-  const authState : AuthState = {
+  const authState : AuthState = <any>{
     token: null,
     accessToken: null,
     authenticated: true,

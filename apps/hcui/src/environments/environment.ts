@@ -4,6 +4,7 @@
 
 export const environment = {
   production: false,
+  isUnitTestEnvironment: false,
 
   /*********************begin tpaas vars***********************/
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',

@@ -10,9 +10,9 @@ import { drawingRoutes } from '@hcworkspace/drawings';
 import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { materialRoutes } from '@hcworkspace/material';
 import { itemRoutes} from '@hcworkspace/item';
+import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
-import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { closeoutRoutes } from '@hcworkspace/closeout';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
@@ -22,7 +22,7 @@ const appRoutes: Routes = [
     { path: '', component: CustomersComponent, canActivate: [AuthguardService, CustomerGuard] },
     { path: 'login', component: LoginComponent},
     { path: 'login/:code', component: LoginComponent},
-    { path: 'estimates', children: [...estimatesRoutes] , canActivate: [AuthguardService] , resolve: [EstimatesResolverService]},
+    { path: 'estimates', children: [...estimatesRoutes] , canActivate: [AuthguardService], resolve: [EstimatesResolverService] },
     { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
     { path: 'takeoff', children: [ ...takeoffRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
@@ -33,9 +33,9 @@ const appRoutes: Routes = [
   ];
 
   @NgModule({
-    imports: [RouterModule.forRoot(appRoutes)],
     providers: [RedirectGuard],
     declarations: [RedirectGuard],
+    imports: [RouterModule.forRoot(appRoutes, {scrollPositionRestoration: 'enabled'})],
     exports: [RouterModule]
 })
 export class AppRoutingModule { }

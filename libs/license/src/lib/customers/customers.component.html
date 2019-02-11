@@ -1,4 +1,4 @@
-<div *ngIf=" (customers$ | async).length > 1">
+<div *ngIf=" (customers$ | async)?.length > 1">
     <h2> Customer selected: {{(selectedCustomer$ | async)?.name}} </h2> 
     <h2> Entitlement selected: {{(selectedEntitlement$ | async)?.name}}</h2>
     <h2> License sku selected: {{(selectedLicense$ | async)?.sku}}</h2>

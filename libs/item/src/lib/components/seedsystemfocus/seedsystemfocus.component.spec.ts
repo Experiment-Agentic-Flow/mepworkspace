@@ -5,6 +5,15 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { FittingComponent } from '../fitting/fitting.component';
 import { MockComponent } from 'ng-mocks';
 import { Material, Joint, ConfigureMaterialView, MaterialJointView, RestSystemService } from '@hcworkspace/persist';
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'mep-materialinstall', template: ''})
+class MepMaterialOnstallTestDoubleComponent {
+  @Input() materialInstallList;
+  @Input() selectedMaterial;
+  @Input() selectedInstall;
+  @Input() used;
+}
 
 class MockRestServiceStub {
   public Materials: Material[];

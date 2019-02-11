@@ -4,13 +4,9 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CustomersComponent } from './customers.component';
 import { of } from 'rxjs';
 import { LicenseFacade, RestLicenseService, CustomerFacade } from '@hcworkspace/persist';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ToastService } from '@hcworkspace/toast';
 import { EntitlementFacade } from '../+state/entitlement.facade';
-import { DevExtremeModule } from 'devextreme-angular';
-
-class RouterStub {
-  navigate(params) {  }
-}
 
 class MockLicenseStub {
   hcSKU = jasmine.createSpy('honeycombsku');
@@ -48,6 +44,7 @@ describe('CustomersComponent', () => {
           selectedCustomer$: of()
         })},
       ],
+      imports: [DevextremeTestDoublesModule]
     })
     .compileComponents();
   }));

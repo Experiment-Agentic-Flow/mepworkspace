@@ -1,0 +1,70 @@
+import { Component, Input } from "@angular/core";
+
+// tslint:disable-next-line:component-selector
+@Component({selector: 'dx-data-grid', template: ''})
+export class DxDataGridTestDoubleComponent {
+    @Input() dataSource;
+    @Input() allowColumnReordering;
+    @Input() allowColumnResizing;
+    @Input() rowAlternationEnabled;
+    @Input() filterSyncEnabled;
+    @Input() columnAutoWidth;
+    @Input() hoverStateEnabled;
+
+    instance = {
+        cellValue: () => {},
+        addRow: () => {},
+    }
+}
+
+// tslint:disable-next-line:component-selector
+@Component({selector: 'dxo-header-filter', template: ''})
+export class DxoHeaderFilterTestDoubleComponent {
+    @Input() visible;
+    @Input() allowSearch;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({selector: 'dxo-search-panel', template: ''})
+export class DxoSearchPanelTestDoubleComponent {
+    @Input() visible;
+    @Input() width;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({selector: 'dxo-filter-panel', template: ''})
+export class DxoFilterPanelTestDoubleComponent {
+    @Input() visible;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({selector: 'dxo-paging', template: ''})
+export class DxoPagingTestDoubleComponent {
+    @Input() enabled;
+    @Input() pageSize;
+    @Input() pageIndex;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({selector: 'dxo-editing', template: ''})
+export class DxoEditingTestDoubleComponent {
+    @Input() allowUpdating;
+    @Input() allowDeleting;
+    @Input() allowAdding;
+    @Input() useIcons;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({selector: 'dxo-texts', template: ''})
+export class DxoTextsTestDoubleComponent {
+    @Input() confirmDeleteMessage;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({selector: 'dxi-column', template: ''})
+export class DxoColumnTestDoubleComponent {
+    @Input() visible;
+    @Input() setCellValue;
+    @Input() allowFiltering;
+    @Input() allowSorting;
+}

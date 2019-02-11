@@ -2,20 +2,28 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TicksheetComponent } from './ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxPopupModule, DxFormModule, DxButtonModule, DxListModule, DxResizableModule } from 'devextreme-angular';
-import { DrawingsModule, DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule } from '@angular/forms';
-import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
-import { NewItemComponent } from '../../components/new-item/new-item.component';
-import { SearchItemComponent } from '../../components/search-item/search-item.component';
+import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { PersistConfigService, TicksheetService, EstimatesFacade, ToolsService, ConfigureMaterialFacade, TakeoffFacade, TakeoffDataModel } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
-import { of, Observable } from 'rxjs';
-import { StoreModule } from '@ngrx/store';
+import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EffectsModule } from '@ngrx/effects';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'mep-drawing-select', template: '' })
+class MepDrawingSelectTestDoubleComponent {}
+
+@Component({ selector: 'mep-ticksheet-totals', template: '' })
+class MepTicksheetTotalsTestDoubleComponent {
+  @Input() align;
+}
+
+@Component({ selector: 'mep-takeoff-ticksheet', template: '' })
+class MepTakeoffTicksheetTestDoubleComponent {
+  @Input() activeDrawing;
+  @Input() activeAuditTrail;
+  @Input() enableOST;
+}
 
 class TickSheetStub {
   getMockItems() {
@@ -46,7 +54,7 @@ describe('TicksheetComponent', () => {
   let drawingFacadeStub: DrawingsFacade;
   let estimatesStub: EstimatesFacade;
   let ConfigureStub: ConfigureMaterialFacade;
-  let actions: Observable<any>;
+
   estimatesStub = <any> {
     selectedEstimates$: of(['123']),
 
@@ -65,7 +73,7 @@ describe('TicksheetComponent', () => {
     loaded$: of([]),
     loadAll() {},
     allDrawingScales$: of([]),
-    selectedDrawings$: of([]),
+    selectedDrawing$: of([]),
     selectedScale$: of({}),
     suggestedScale$: of({}),
     loadAllScales() {},
@@ -89,24 +97,12 @@ describe('TicksheetComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        DxDataGridModule,
-        DxSelectBoxModule,
-        DrawingsModule,
-        DxTextBoxModule,
-        NgSelectModule,
-        DxPopupModule,
-        FormsModule,
-        DxFormModule,
-        DxButtonModule,
-        DxListModule,
-        DxResizableModule,
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([])
+        DevextremeTestDoublesModule
       ],
-      declarations: [TicksheetComponent, TakeoffTicksheetComponent, TicksheetTotalsComponent, NewItemComponent, SearchItemComponent],
+      declarations: [TicksheetComponent, MepDrawingSelectTestDoubleComponent,
+        MepTicksheetTotalsTestDoubleComponent, MepTakeoffTicksheetTestDoubleComponent],
       providers: [
         DataPersistence,
-        provideMockActions(() => actions),
         { provide: PersistConfigService, useValue: {} },
         { provide: TicksheetService, useClass: TickSheetStub},
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},

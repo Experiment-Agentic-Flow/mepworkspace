@@ -12,7 +12,7 @@ describe('ItemService', () => {
     });
   });
 
-  it('should be created', inject([ItemService], (service: ItemService) => {
-    expect(service).toBeTruthy();
-  }));
+//   it('should be created', inject([ItemService], (service: ItemService) => {
+//     expect(service).toBeTruthy();
+//   }));
 });

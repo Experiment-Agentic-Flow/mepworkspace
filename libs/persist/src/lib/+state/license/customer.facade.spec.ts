@@ -9,8 +9,7 @@ import { NxModule } from '@nrwl/nx';
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
-import { customerQuery } from './customer.selectors';
-import { LoadCustomer, CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
+import { CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
 import {
   CustomerState,
   Customer,

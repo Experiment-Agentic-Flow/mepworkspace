@@ -13,8 +13,6 @@ import { ToastService } from '@hcworkspace/toast';
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit, OnDestroy {
-
-  showButtonsId = null;
   query = '';
 
   popupVisible: boolean;
@@ -111,14 +109,6 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   copyEstimate(estimate) {
     alert('Copy Clicked for Estimate:' + estimate.name);
-  }
-
-  showButtons(id) {
-    this.showButtonsId = id;
-  }
-
-  hideButtons() {
-    this.showButtonsId = null;
   }
 
   ngOnDestroy() {

@@ -12,7 +12,7 @@
       <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken" message="This is in use.  Enter a unique Estimate ID.">
       </dxi-validation-rule>
     </dxi-item>
-    <dxi-item dataField="estimatorName" [editorOptions]="{readOnly: true}" [label]="{text: 'Estimator name'}">
+    <dxi-item dataField="estimatorName" [editorOptions]="{ readOnly: true }" [label]="{text: 'Estimator name'}">
       <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="dueDate" editorType="dxDateBox" [label]="{text: 'Bid date & time'}"

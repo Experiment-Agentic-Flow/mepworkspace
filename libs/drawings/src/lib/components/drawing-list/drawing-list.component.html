@@ -7,9 +7,8 @@
     (onHidden)="imagePopupHidden()"
     [title]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.name : ''"
     [dragEnabled]="false">
-    <div id="preview-container" class="image-container" *dxTemplate="let data of 'content'">
-        <img id="preview-loading-indicator" *ngIf="!hasImageLoaded" src="assets/images/loading-spinner-48.gif" />
-        <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''" (load)="imageLoad()"/>
+    <div id="preview-container" class="image-container" [mepBusy]="!hasImageLoaded" mepBusySize="medium" *dxTemplate="let data of 'content'">
+        <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''" (load)="imageLoaded()"/>
     </div>
 </dx-popup>
 
@@ -31,7 +30,6 @@
         (previewDrawing) = "previewDrawing($event)"
         (deleteDrawing) = "deleteDrawing($event)"
         (beginEdit)="beginEdit($event)"
-        (cancelEdit)="cancelEdit($event)"
         (acceptEdit)="acceptEdit($event)">
     </mep-drawings-list-item>
   </div>

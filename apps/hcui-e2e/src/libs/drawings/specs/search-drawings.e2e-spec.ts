@@ -1,7 +1,8 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
+import { protractor } from 'protractor/built/ptor';
 const dateFormat = require('dateformat');
 
 describe('Search drawings tests', ()=>{
@@ -10,33 +11,77 @@ describe('Search drawings tests', ()=>{
 
     beforeAll(()=>{              
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
-        uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
+        createNewEstimates(estimateName);
+        uploadFilesOneByOne('E1.1 - Trimble WCO.pdf','E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
     })
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
 
-    it('ensure that real time filter is applied', ()=> {
+    it('Test 1 - ensure that real time filter is applied and correct number of drawings are displayed', ()=> {
         drawingsPage.enterTextInSearchBox('E3');
         drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(4);
         });        
-        expect(drawingsPage.isDrawingRowDisplayed(0)).toBe(true);
-        expect(drawingsPage.isDrawingRowDisplayed(1)).toBe(true);
-        expect(drawingsPage.isDrawingRowDisplayed(2)).toBe(true);
-        expect(drawingsPage.isDrawingRowDisplayed(3)).toBe(true);
     });
 
-    it('ensure that correct drawings are displayed in the list', ()=> {
-        drawingsPage.enterTextInSearchBox('E3.0', true);
+    it('Test 2 - ensure that real time filter is applied and displayed drawing names are correct', ()=> {
+        drawingsPage.getAllDrawingNames().then((drawings) => {
+            expect(drawings).toEqual(['E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan','E3.1 - Trimble WCO']);
+        });      
+    });
+
+    it('Test 3 - ensure that further real time filter is applied and correct number of drawings are displayed', ()=> {
+        drawingsPage.enterTextInSearchBox('.0', true);
         drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
             expect(numberOfDrawingsDisplayed).toEqual(3);
-        });       
-        expect(drawingsPage.isDrawingRowDisplayed(0)).toBe(true);
-        expect(drawingsPage.isDrawingRowDisplayed(1)).toBe(false);
-        expect(drawingsPage.isDrawingRowDisplayed(2)).toBe(true);
-        expect(drawingsPage.isDrawingRowDisplayed(3)).toBe(true);
+        });
+    });
+
+    it('Test 4 - ensure that further real time filter is applied and displayed drawing names are correct', ()=> {
+        drawingsPage.getAllDrawingNames().then((drawings) => {
+            expect(drawings).toEqual(['E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan']);
+        });
+    })
+
+    it('Test 5 - ensure that clearing filter is applied automatically and displayed drawing number is correct', ()=> {
+        drawingsPage.enterTextInSearchBox(protractor.Key.BACK_SPACE, false) 
+        drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed)=>{
+            expect(numberOfDrawingsDisplayed).toEqual(4);
+        });
+    });
+
+    it('Test 6 - ensure that clearing filter is applied automatically and displayed drawing names are correct', ()=> {     
+        drawingsPage.getAllDrawingNames().then((drawings) => {
+            expect(drawings).toEqual(['E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan','E3.1 - Trimble WCO']);
+        });
+    });
+
+    it('Test 7 - ensure that clearing filter is applied automatically and displayed drawing number is correct', () => {
+        drawingsPage.clickClearSearchDrawingFilterButton();
+        drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed) => {
+            expect(numberOfDrawingsDisplayed).toEqual(5);
+        });
+    });
+
+    it('Test 8 - ensure that clear filter is applied automatically and displyed drawing names are correct', () => {        
+        drawingsPage.getAllDrawingNames().then((drawings) => {
+            expect(drawings).toEqual(['E1.1 - Trimble WCO','E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan','E3.1 - Trimble WCO']);
+        });
+    });
+
+    it('Test 9 - ensure that correct drawings are displayed in the list', ()=> {
+        drawingsPage.clearSearchBox();
+        drawingsPage.enterTextInSearchBox('.1', true);
+        drawingsPage.getDisplayedDrawingsNumber().then((numberOfDrawingsDisplayed) => {
+            expect(numberOfDrawingsDisplayed).toEqual(2);
+        });
+    });
+
+    it('Test 10 - ensure that correct drawings are displayed in the list', ()=> {
+        drawingsPage.getAllDrawingNames().then((drawings) => {
+            expect(drawings).toEqual(['E1.1 - Trimble WCO','E3.1 - Trimble WCO']);
+        });
     });
 })

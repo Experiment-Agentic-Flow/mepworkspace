@@ -13,20 +13,27 @@ import { Drawing } from '../../models/drawing-model';
 })
 export class DrawingListComponent {
   drawingsDataSource: DataSource;
+  hasImageLoaded = false;
   currentlyPreviewingDrawing: DrawingListModel;
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
-  hasImageLoaded = false;
-
-  constructor(private drawingsFacade: DrawingsFacade) {
   
-  }
+
+  constructor(private drawingsFacade: DrawingsFacade) { }
 
   @Input()
   set drawings(drawings: Drawing[]) {
-    
-    const drawingModels = drawings ? drawings.map(drawing => new DrawingListModel(drawing)) : [];
-    
+
+
+    const drawingModels = drawings ? drawings.map(drawing => {
+      if(this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id) {
+        return this.currentlyEditingDrawing;
+      }
+      else {
+        return new DrawingListModel(drawing);
+      }
+    }) : [];
+
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
         data: drawingModels,
@@ -37,6 +44,7 @@ export class DrawingListComponent {
       ]
     });
   }
+  
 
   public previewDrawing(drawingModel: DrawingListModel)
   {
@@ -49,7 +57,7 @@ export class DrawingListComponent {
     this.currentlyPreviewingDrawing = null;
   }
 
-  public imageLoad() {
+  public imageLoaded() {
     this.hasImageLoaded = true;
   }
 
@@ -63,7 +71,9 @@ export class DrawingListComponent {
   }
 
   isEditing(drawing: DrawingListModel) {
-    return drawing === this.currentlyEditingDrawing;
+    if(!this.currentlyEditingDrawing) { return false; }
+
+    return drawing.id === this.currentlyEditingDrawing.id;
   }
 
   beginEdit(drawing: DrawingListModel) {
@@ -76,15 +86,21 @@ export class DrawingListComponent {
   }
 
   cancelEdit(drawing: DrawingListModel) {
+    if(!this.currentlyEditingDrawing) { return; }
+    
     this.currentlyEditingDrawing = null;
     drawing.name = this.originalDrawingName;
   }
 
   acceptEdit(drawing: DrawingListModel) {
+    if(!this.currentlyEditingDrawing) { return; }
     this.currentlyEditingDrawing = null;
 
     if(this.originalDrawingName && this.originalDrawingName.trim() !== drawing.name.trim()) {
-      this.drawingsFacade.editDrawingName(drawing.id, drawing.name, this.originalDrawingName);
+      // The state change will cause the list to recreate all it's items (by items I mean the DOM represenation of DrawingListModels).
+      // When moving from item a -> b if a is changed b will not recieve the click event and so will not enter edit mode.
+      // The delay esures that item b enters edit mode before the list is recreated. 
+      setTimeout(() => this.drawingsFacade.editDrawingName(drawing.id, drawing.name, this.originalDrawingName), 10);
     }
   }
 
@@ -93,11 +109,22 @@ export class DrawingListComponent {
     switch(key) {
       case 'Enter': 
         this.acceptEdit(this.currentlyEditingDrawing);
-        return;
+        break;
       case 'Escape':
         this.cancelEdit(this.currentlyEditingDrawing);
-        return;
+        break;
     }
+
+    return true; 
+  }
+
+  @HostListener('document:mouseup', ["$event.target.attributes.getNamedItem('data-save')"])
+  handleMouseup(save: Attr) {
+    if(!save || save.value !== 'false') {
+      this.acceptEdit(this.currentlyEditingDrawing);
+    }
+
+    return true;
   }
 }
 
