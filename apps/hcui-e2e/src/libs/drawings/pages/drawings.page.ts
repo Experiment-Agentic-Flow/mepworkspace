@@ -29,19 +29,9 @@ export class DrawingsPage {
     dragAndDropFromTo(sourceRowNo, destinationRowNo): any {
         browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();
     }
-
-    areReorderDrawingIconsDisplayed() : any {
-        return this.getDisplayedDrawingsNumber().then((numberOfDrawings)=>{
-            const displayedReorderDrawingIcons : boolean[] = [];
-            for(let i=0; i<numberOfDrawings; i++){
-                this.allReorderDrawingIcons.get(i).isDisplayed().then(()=>{
-                    displayedReorderDrawingIcons.push(true);
-                },()=>{
-                    displayedReorderDrawingIcons.push(false);
-                })
-            }
-            return displayedReorderDrawingIcons;
-        })
+    
+    getNumberOfDisplayedReorderDrawingIcons() : any {
+        return this.allReorderDrawingIcons.count();
     }
     
     isBusyIndicatorDisplayedOnDrawingsPage(): any {

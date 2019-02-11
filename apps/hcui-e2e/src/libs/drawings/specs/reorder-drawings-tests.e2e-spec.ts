@@ -5,6 +5,7 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { uploadFilesOneByOne, uploadSingleFile } from '../utils/upload-helper.util';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
 import { protractor, browser, ExpectedConditions } from 'protractor';
+import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -50,25 +51,25 @@ describe('ReorderDrawingsTests', ()=>{
     it('Test 5 - ensure that all reorder drawing icons are not available when one of the drawings is in edit mode', ()=> {  
         drawingsPage.clickEditDrawingButton(1);
         drawingsPage.enterNewDrawingName(1,'TEST');
-        expect(drawingsPage.areReorderDrawingIconsDisplayed()).toEqual([false,false,false,false]);        
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(0);        
     });
 
     it('Test 6 - ensure that all reorder drawing icons become available as soon as edit is cancelled', ()=> {  
         drawingsPage.cancelEditUsingEscapeKey(1);
-        expect(drawingsPage.areReorderDrawingIconsDisplayed()).toEqual([true,true,true,true]);        
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(4);        
     });
 
     it('Test 7 - ensure that all reorder drawing icons become available as soon as edit is commited', ()=> { 
         drawingsPage.clickEditDrawingButton(1);
         drawingsPage.enterNewDrawingName(1,'TEST'); 
         drawingsPage.commitEditUsingEnterKey(1);
-        expect(drawingsPage.areReorderDrawingIconsDisplayed()).toEqual([true,true,true,true]);        
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(4);        
     });
 
     it('Test 8 - ensure that all reorder drawing icons become available as soon as clicked outside of the edit box', ()=> { 
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.searchBox.click();
-        expect(drawingsPage.areReorderDrawingIconsDisplayed()).toEqual([true,true,true,true]);        
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(4);        
     });
 
     it('Test 9 - ensure that all reorder drawing icons are not available while drawing conversion is in progress', (done)=> {  
@@ -76,7 +77,7 @@ describe('ReorderDrawingsTests', ()=>{
         uploadSingleFile('E4.05 Roof Level Power Plan');
         browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem), 10000).then(
             () => {
-                expect(drawingsPage.areReorderDrawingIconsDisplayed()).toEqual([false,false,false,false,false]);
+                expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(0);
                 done();
             },
             () => {
@@ -87,7 +88,7 @@ describe('ReorderDrawingsTests', ()=>{
 
     it('Test 10 - ensure that all reorder drawing icons become available as soon as drawing conversion is complete', ()=> {  
         browser.waitForAngularEnabled(true);
-        browser.sleep(5000);
-        expect(drawingsPage.areReorderDrawingIconsDisplayed()).toEqual([true,true,true,true,true]);   
+        browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(0),15000);
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(5);   
     });
 })
