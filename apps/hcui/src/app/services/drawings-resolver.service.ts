@@ -4,9 +4,10 @@ import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@a
 import { of, throwError, empty, merge } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
 import { Actions, ofType } from '@ngrx/effects';
-import { mapTo, switchMapTo, tap, filter, switchMap, take, race } from 'rxjs/operators';
+import { mapTo, switchMapTo, tap, filter, switchMap, take, race, finalize } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 import { AppState } from '../+state/app.reducer';
+import { AppBusy } from '../+state/app.actions';
 
 @Injectable()
 export class DrawingsResolverService implements Resolve<boolean> {
@@ -18,10 +19,14 @@ export class DrawingsResolverService implements Resolve<boolean> {
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
 
     this.drawingsFacade.loadAll();
-
-    if (route.fragment !== "_") {
-      return of(true);
+    
+    const { extras: { state: { from } = { from: '' } } = {} }  = this.router.getCurrentNavigation();
+    
+    if (from !== 'estimates') {
+        return of(true);
     }
+
+    this.store.dispatch(new AppBusy(true));
 
     const success$ = this.actions$.pipe(
       ofType(DrawingsActionTypes.DrawingsLoaded),
@@ -36,6 +41,9 @@ export class DrawingsResolverService implements Resolve<boolean> {
 
     const error$ = this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError), switchMap((error) => throwError(error)))
 
-    return success$.pipe(race(error$), take(1));
+    return success$.pipe(
+      race(error$),
+      take(1),
+      finalize(() => this.store.dispatch(new AppBusy(false))));
   }
 }

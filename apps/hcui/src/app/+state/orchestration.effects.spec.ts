@@ -50,7 +50,7 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: estimateSelected });
     
     expect(subject.navigateToDrawings$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['drawings'], { fragment: '_' });
+    expect(routerSpy).toHaveBeenCalledWith(['drawings'],{ state: { from : 'estimates'} });
   }); 
 
   it('should redirect to the logout page when LogoutSuccess action is dispatched', (done) => {
