@@ -23,7 +23,7 @@ export class StartsWithPipe implements PipeTransform {
 export class ContainsPipe implements PipeTransform {
   transform(list: any[], filterMap: { [key: string]: any }): any[] {
     return applyFilter(list, filterMap, (itemValue, filterValue) => {
-      return itemValue.toLocaleLowerCase().indexOf(filterValue.toLocaleLowerCase()) !== -1
+      return itemValue.toLowerCase().indexOf(filterValue.toLowerCase()) !== -1
     });
   }
 }
