@@ -13,7 +13,7 @@ export class LaborComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-
+    const test = this.laborTotals;
   }
 
 }
