@@ -14,7 +14,7 @@ import { FinalPricingComponent } from './components/final-pricing/final-pricing.
 import { Route } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
-import { closeoutReducer, initialCloseoutState, CloseoutEffects } from '@hcworkspace/persist';
+import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
 
 export const closeoutRoutes: Route[] = [
@@ -24,6 +24,7 @@ export const closeoutRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
+    PersistModule,
     StoreModule.forFeature('closeout', closeoutReducer, { initialState: initialCloseoutState }),
     EffectsModule.forFeature([CloseoutEffects]),
   ],
