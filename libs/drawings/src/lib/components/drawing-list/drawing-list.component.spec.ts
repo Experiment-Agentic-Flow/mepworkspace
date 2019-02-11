@@ -399,15 +399,12 @@ describe('DrawingListComponent', () => {
       const drawing = <DrawingListModel>{id:'drawing-a', name: 'name' };
       const facadeStub = TestBed.get(DrawingsFacade)
       const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
-      event = <any>{ stopPropagation() {} }
-      const stopSpy = spyOn(event, 'stopPropagation');
-
+      
       subject.beginEdit(drawing);
       drawing.name = ' ';
       subject.handleKeyup('Enter');
       
       expect(editDrawingSpy).not.toHaveBeenCalled();
-      expect(stopSpy).toHaveBeenCalled();
       expect(subject.isEditing(drawing)).toBe(true)
     });
     
@@ -471,20 +468,18 @@ describe('DrawingListComponent', () => {
     });
 
     describe('invalid changes', () => {
-      it('should not try to save changes and remain in edit mode', ()=>{
-        const drawing = <DrawingListModel>{id:'drawing-a', name: 'name' };
+      it('should leave editing mode and revert changes without calling save', ()=>{
+        const drawing = <DrawingListModel>{id:'drawing-a', name: 'drawing-a' };
         const facadeStub = TestBed.get(DrawingsFacade)
         const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
-        event = <any>{ stopPropagation() {} }
-        const stopSpy = spyOn(event, 'stopPropagation');
 
         subject.beginEdit(drawing);
         drawing.name = ' ';
         subject.handleMouseup(null);
         
+        expect(drawing.name).toEqual('drawing-a')
+        expect(subject.isEditing(drawing)).toBe(false)
         expect(editDrawingSpy).not.toHaveBeenCalled();
-        expect(stopSpy).toHaveBeenCalled();
-        expect(subject.isEditing(drawing)).toBe(true)
       });
     });
 

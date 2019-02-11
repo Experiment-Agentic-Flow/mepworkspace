@@ -28,6 +28,11 @@
     &:hover { opacity: 1; }
 }
 
+.trimble-button-disabled {
+    pointer-events: none;
+    &:hover { opacity: 0.5; }
+}
+
 .trimble-pencil {
     background-image: url("/assets/images/pencil_icon.svg");
     background-repeat: no-repeat;
@@ -50,6 +55,10 @@
             width: 100%;
         }
 
+        input.error {
+            outline-color: red;
+        }
+
         div {
             margin-top: 3px;
             margin-left: 2px;
@@ -65,7 +74,3 @@
     opacity: 1.0 !important;
 }
 
-.error {
-    border: 1px solid red;
-    outline-color: red;
-}

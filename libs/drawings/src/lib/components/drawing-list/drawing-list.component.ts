@@ -106,7 +106,6 @@ export class DrawingListComponent {
     switch(key) {
       case 'Enter': 
         if(!this.isDrawingEditValid()){
-          event.stopPropagation();
           return;
         }
         this.acceptEdit(this.currentlyEditingDrawing);
@@ -121,12 +120,13 @@ export class DrawingListComponent {
 
   @HostListener('document:mouseup', ["$event.target.attributes.getNamedItem('data-save')"])
   handleMouseup(save: Attr) {
-    if(!this.isDrawingEditValid()){
-      event.stopPropagation();
+
+    if(!this.isDrawingEditValid())
+    {
+      this.cancelEdit(this.currentlyEditingDrawing);
       return false;
     }
-
-    if(!save || save.value !== 'false') {
+    else if(!save || save.value !== 'false') {
       this.acceptEdit(this.currentlyEditingDrawing);
     }
     return true;

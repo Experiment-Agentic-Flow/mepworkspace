@@ -41,12 +41,16 @@
   </div>
 
   <div class="col-auto icons-tray">
+
     <i class="trimble-button trimble-pencil"
+      [ngClass]="{'trimble-button-disabled': isEditing }"
       data-test="drawing-begin-edit-button"
-      (click)="beginEdit.emit(drawing)"></i>
+      (click)="beginEdit.emit(drawing)">
+    </i>
 
     <i class="fas fa-trash fa-lg fa-fw trimble-button"
       (click)="deleteDrawing.emit(drawing.id)"
-      data-test="drawing-delete-button"></i>
+      data-test="drawing-delete-button">
+    </i>
   </div>
 </div>
