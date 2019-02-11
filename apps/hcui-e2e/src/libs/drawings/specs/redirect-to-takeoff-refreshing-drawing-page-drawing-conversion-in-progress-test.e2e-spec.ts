@@ -30,6 +30,6 @@ describe('RedirectToTakeoff-RefreshingDrawingPage-ConversionInProgress-Test:', (
             done();
         });
         browser.sleep(5000);
-        expect(browser.getCurrentUrl()).toContain(browser.baseUrl + '/drawings');
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
     });
 })
