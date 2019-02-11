@@ -1,25 +1,22 @@
-import { Store, StoreModule } from 'node_modules/@ngrx/store';
+import { Store } from 'node_modules/@ngrx/store';
 import { PersistConfigService, Estimate, ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Component, Input, Pipe } from '@angular/core';
+import { Component, Input, Pipe, PipeTransform } from '@angular/core';
 import { hot } from 'jasmine-marbles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { StartsWithPipe, ContainsPipe } from './list-filters.pipe';
-import { By } from '@angular/platform-browser';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
   @Input() estimtateEditValues;
 }
 @Pipe({ name: 'contains' })
-class ContainsPipeStub  {
+class ContainsPipeStub implements PipeTransform {
   transform(list: any[], filter: any) {}
 }
 
