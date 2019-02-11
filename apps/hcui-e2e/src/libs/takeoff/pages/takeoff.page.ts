@@ -1,0 +1,30 @@
+import{ browser, by } from 'protractor';
+import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+
+
+export class TakeoffPage {
+    dropDownChevron = browser.element(by.css('[data-test="drop-down-arrow"]'));
+    drawingsDropDownLink = browser.element(by.css('[data-test="drawings-link"]'));
+    systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
+    takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
+    ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
+    
+    isDropDownChevronDisplayed() : any {
+        this.dropDownChevron.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false
+        })
+    }
+
+    clickDropDownChevron() : any {
+        this.dropDownChevron.click();
+        browserWaitUntilVisibilityOf(this.drawingsDropDownLink,2000);
+    }
+
+    clickDrawingsLink() : any {
+        this.drawingsDropDownLink.click();
+        browserWaitUntilUrlIs(browser.baseUrl + '/drawings',2000);
+    }
+}
+

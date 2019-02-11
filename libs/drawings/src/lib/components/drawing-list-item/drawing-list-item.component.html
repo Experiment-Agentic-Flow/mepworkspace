@@ -1,7 +1,7 @@
 <div [attr.id]="'drawing_' + index" class="row">
   
   <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
-      <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" />
+    <img data-test="drawing-thumbnail" src="{{drawing.thumbnailPath}}" />
   </div>
 
   <div class="col-3 image-container drawing-converting-indicator" *ngIf="drawing.isConverting">
@@ -15,7 +15,11 @@
         <div data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
           {{drawing.name}}
         </div>
-        <input data-test="drawing-name-input" *ngIf="isEditing" [(ngModel)]="drawing.name">
+        <input
+          data-test="drawing-name-input"
+          data-save="false"
+          mepAutoFocus
+          *ngIf="isEditing" [(ngModel)]="drawing.name">
       </div>
     </div>
     <div class="row">
@@ -35,18 +39,7 @@
   <div class="col-auto icons-tray">
     <i class="trimble-button trimble-pencil"
       data-test="drawing-begin-edit-button"
-      *ngIf="!isEditing"
       (click)="beginEdit.emit(drawing)"></i>
-
-    <i class="fas fa-lg fa-check fa-fw trimble-button"
-      data-test="drawing-accept-edit-button"
-      *ngIf="isEditing"
-      (click)="acceptEdit.emit(drawing)"></i>
-
-    <i class="fas fa-lg fa-times fa-fw trimble-button"
-      data-test="drawing-cancel-edit-button"
-      *ngIf="isEditing"
-      (click)="cancelEdit.emit(drawing)"></i>
 
     <i class="fas fa-trash fa-lg fa-fw trimble-button"
       (click)="deleteDrawing.emit(drawing.id)"

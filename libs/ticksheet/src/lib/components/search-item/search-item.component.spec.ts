@@ -1,9 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SearchItemComponent } from './search-item.component';
-import { DxButtonModule, DxFormModule, DxListModule, DxDataGridModule } from 'devextreme-angular';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
@@ -13,10 +13,7 @@ describe('SearchItemComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        DxFormModule,
-        DxButtonModule,
-        DxListModule,
-        DxDataGridModule
+        DevextremeTestDoublesModule
       ],
       declarations: [ SearchItemComponent ],
       providers: [

@@ -19,7 +19,7 @@ export class HttpinterceptService implements HttpInterceptor {
         private toastService: ToastService) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-        console.log('Intercepted', request);
+        //console.log('Intercepted', request);
 
         // devnote: store.select sets up an ongoing subscription to our store and whenever we change the state store.select
         // will fire and then it will extact a token in request.clone and send the request in the next.handle
