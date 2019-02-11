@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
+import { CloseoutFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-labor',
@@ -7,9 +8,12 @@ import { Component, OnInit } from '@angular/core';
 })
 export class LaborComponent implements OnInit {
 
+ @Input() laborTotals: any;
+
   constructor() { }
 
   ngOnInit() {
+
   }
 
 }

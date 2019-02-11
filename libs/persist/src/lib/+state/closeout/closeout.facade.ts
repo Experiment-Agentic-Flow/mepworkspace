@@ -6,7 +6,9 @@ import { CloseoutPartialState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
 import { LoadAllLaborTotals, LoadEquipment } from './closeout.actions';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class CloseoutFacade {
   loadedLaborTotals$ = this.store.pipe(select(closeoutQuery.getLoadedLaborTotals));
   allLaborTotals$ = this.store.pipe(select(closeoutQuery.getAllLaborTotals));
