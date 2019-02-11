@@ -6,8 +6,8 @@ describe('list-filters', () => {
 
     describe('applyFilter', () => {
         it('should include all items when the filter is not defined', () => {
-            const result = applyFilter([{}], null, null);
-            expect(result).toEqual([{}]);
+            const result = applyFilter(['item 1', 'item 2'], null, null);
+            expect(result).toEqual(['item 1', 'item 2']);
         });
 
         it('should include all items when there is a single filter criteria and the value is blank, null or undefined', () => {
@@ -16,10 +16,10 @@ describe('list-filters', () => {
         });
 
         it('should run the match function on those items where the filter criteria is not blank, null or undefined', () => {
-            const matcher = (a, b) => { return true; }
+            const matcher = (a, b) => true
             
             const result = applyFilter(
-                [{ name: 'item-a', isActive: false }],
+                [{ name: 'item-a', isActive: false}],
                 { isActive: false },
                 matcher
             );
@@ -27,7 +27,7 @@ describe('list-filters', () => {
         });
 
         it('should exclude an item if any one of the filter criteria do not match', () => {
-            const matcher = (a, b) => { return a === b; }
+            const matcher = (a, b) => a === b
             const result = applyFilter(
                 [{ name: 'item-a', isActive: false }, { name: 'item-b', isActive: true }],
                 { name: '', isActive: true },
@@ -37,7 +37,7 @@ describe('list-filters', () => {
         });
 
         it('should include an item if all the filter criteria match', () => {
-            const matcher = (a, b) => { return true; }
+            const matcher = (a, b) => true
             const result = applyFilter(
                 [{ name: 'item-a', isActive: true }],
                 { name: '', isActive: true },
