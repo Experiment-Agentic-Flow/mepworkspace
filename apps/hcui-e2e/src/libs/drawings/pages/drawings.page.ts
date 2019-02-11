@@ -27,7 +27,7 @@ export class DrawingsPage {
     getBlankDrawingNameErrorMessageElement(rowNumber) {return this.getDrawingRowElement(rowNumber).element(by.className('text-danger')); }
 
     getTextDisplayedInDrawingNameInputBox(rowNumber) : any {
-       return this.getEditDrawingNameInputBoxElement(rowNumber).getAttribute('ng-reflect-model'); 
+       return this.getEditDrawingNameInputBoxElement(rowNumber).getAttribute('value'); 
     }
 
     sendBackspaceInDrawingNameInputBox(rowNumber) : any {
