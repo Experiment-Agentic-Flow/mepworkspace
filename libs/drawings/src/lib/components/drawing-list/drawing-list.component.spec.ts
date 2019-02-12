@@ -211,6 +211,28 @@ describe('DrawingListComponent', () => {
       // Assert
       expect(dxListStub.dataSource.store()._array).toContain(new DrawingListModel(<any>{ id: 'drawing-id-a', name: 'drawing-a-edited' }))
     });
+
+    fit('should replace the currently editing drawing when the drawing input receives new drawings and the edit is invalid', ()=> {
+      const dxListStub = fixture.debugElement
+        .queryAll(By.directive(DxListStubComponent))
+        .map(e => e.injector.get(DxListStubComponent))[0];
+
+      subject.drawings = <any>[
+        { id: 'drawing-id-a', name: 'drawing-a' }, 
+        { id: 'drawing-id-b', name: 'drawing-b' }
+      ]
+      fixture.detectChanges();
+      
+      subject.beginEdit(new DrawingListModel(<any>{ id: 'drawing-id-a', name: '' }));
+      fixture.detectChanges();
+
+      // Act
+      subject.drawings = <any>[{ id: 'drawing-id-a', name: 'drawing-a' }, { id: 'drawing-id-b', name: 'drawing-b' }]
+      fixture.detectChanges();
+      
+      // Assert
+      expect(dxListStub.dataSource.store()._array).toContain(new DrawingListModel(<any>{ id: 'drawing-id-a', name: 'drawing-a' }))
+    });
   });
 
   describe('delete drawing', () => {
