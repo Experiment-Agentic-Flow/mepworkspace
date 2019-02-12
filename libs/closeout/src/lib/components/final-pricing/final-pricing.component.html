@@ -1,3 +1,12 @@
-<p>
-  final-pricing works!
-</p>
+<div *ngFor="let summary of finalPricing.summaries" class="card w-50">
+  <div class="card-body">
+    <h5 class="card-title">{{summary.name}}</h5>
+    <p class="card-text">
+      {{summary.tax}}
+      {{summary.markup}}
+      {{summary.overhead}}
+      {{summary.preAdjustTotal}}
+      {{summary.total}}
+    </p>
+  </div>
+</div>
