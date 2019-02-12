@@ -51,14 +51,9 @@ displayExpr:'manufacturerName', valueExpr:'manufacturerName'}">
     <dxi-column dataField="manufacturerName"></dxi-column>
   </dx-data-grid>
   <div style="text-align: left">
-    <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default"></dx-button>
+    <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default" [(disabled)]="!resultPartUnique"></dx-button>
   </div>
 </div>
-
-<!-- <div style="text-align: center; padding: 8px">
-  <p style="padding: 8px; font-weight: bold">I don't see what I need above</p>
-  <dx-button #btnCreateItem text="Create Item {{searchItem.searchTerm}}" (onClick)="onCreateNewItem()"></dx-button>
-</div> -->
 
 <div style="text-align: center">
   <span style="padding-right: 10px">

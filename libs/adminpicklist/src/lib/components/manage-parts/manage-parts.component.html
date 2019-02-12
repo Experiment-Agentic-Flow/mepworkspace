@@ -1,6 +1,6 @@
 <div *ngIf="selectedPicklist" class="row"> 
     <div class="col-md-12 pull-left">
-    <span class="pointer" (click)="editPicklistPopupVisible=true"><img src="assets/images/pencil_icon.svg" id="editImage">  Manage Picklist for:{{selectedPicklist.name}} &nbsp;&nbsp;&nbsp;&nbsp;</span>
+    <span class="pointer" (click)="editPicklistPopupVisible=true"><img src="assets/images/pencil_icon.svg" id="editImage">  Manage Picklist for: {{selectedPicklist.name}} &nbsp;&nbsp;&nbsp;&nbsp;</span>
     
     <dx-button #btnNewPart
              text="+ Item"
@@ -49,7 +49,8 @@
     [dragEnabled]="false" [(visible)]="searchVisible">
     <div *dxTemplate="let data of 'content'">
       <!--devnote: to do wire these events-->
-      <mep-search-item [manufacturers]="manufacturers" [system]="system" (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists"></mep-search-item>
+      <mep-search-item [manufacturers]="manufacturers" [system]="system" (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists"
+      (BDPartUniqueEmit)="onBDPartUniqueEmit($event)"></mep-search-item>
     </div>
   </dx-popup>
 </div>

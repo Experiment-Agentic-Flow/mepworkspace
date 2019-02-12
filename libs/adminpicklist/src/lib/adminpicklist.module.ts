@@ -9,7 +9,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { PicklistComponent } from './components/picklist/picklist.component';
 import { PicklistUpdateComponent } from './components/picklist-update/picklist-update.component';
-import { SystemComponent } from './components/system/system.component';
 import { ShareModule } from '@hcworkspace/share';
 import { PicklistPartComponent } from './components/picklist-part/picklist-part.component';
 import { ManagePicklistComponent } from './components/manage-picklist/manage-picklist.component';
@@ -26,7 +25,7 @@ export const adminpicklistRoutes: Route[] = [
     DevExtremeModule,
     NgSelectModule, FormsModule, ShareModule
   ],
-  declarations: [AdminpicklistComponent, PicklistComponent, PicklistUpdateComponent, SystemComponent, PicklistPartComponent, ManagePicklistComponent, ManagePartsComponent, SearchItemComponent]
+  declarations: [AdminpicklistComponent, PicklistComponent, PicklistUpdateComponent, PicklistPartComponent, ManagePicklistComponent, ManagePartsComponent, SearchItemComponent]
 })
 
 export class AdminpicklistModule {}
