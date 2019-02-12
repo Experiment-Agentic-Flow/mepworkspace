@@ -1,7 +1,9 @@
 import { browser, by, protractor } from 'protractor';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
+import { DeleteDrawingPopUpPage } from './delete-drawing-pop-up.page';
+import { PreviewImagePopUpPage } from './preview-image-pop-up.page';
 
 export class DrawingsPage {
     drawingList = browser.element(by.id('drawing-list'));
@@ -51,6 +53,34 @@ export class DrawingsPage {
         })
     }
 
+    isEditDrawingIconClickable(rowNumber): any {
+        return this.getEditDrawingButtonElement(rowNumber).click().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
+
+    isDeleteDrawingIconClickable(rowNumber) : any {
+        const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
+        return this.getDeleteDrawingButtonElement(rowNumber).click().then(()=>{
+            deleteDrawingPopUpPage.clickNoOnDeleteDrawingDialogue();
+            return true;
+        },()=>{
+            return false;
+        })
+    }
+
+    isDrawingThumbnailClickable(rowNumber) : any {
+        const previewImagePopUpPage = new PreviewImagePopUpPage();
+        const busyIndicatorPage = new BusyIndicatorPage();
+        return this.getDrawingThumbnailElement(rowNumber).click().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
+    
     dragAndDropFromTo(sourceRowNo, destinationRowNo): any {
         browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();
     }
