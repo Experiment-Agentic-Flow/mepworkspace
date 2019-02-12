@@ -8,24 +8,23 @@ const busyIndicatorPage = new BusyIndicatorPage();
 
 export class PreviewImagePopUpPage {
     previewPopup = browser.element(by.id('preview-popup'));
-    //previewLoadingIndicator = browser.element(by.css('[data-test="mep-busy-spinner"]'));
     previewImage = browser.element(by.id('preview-image'));
     previewImageCloseButton = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
 
-    isBusyIndicatorDisplayedOnPreviewImagePopUp() : any {
+    isBusyIndicatorDisplayedOnPreviewImagePopUp() : Promise<boolean> {
         return busyIndicatorPage.isBusyIndicatorDisplayed();
     }
 
-    closePreviewImage(): any {
+    closePreviewImage() {
         this.previewImageCloseButton.click();
         browserWaitUntilInvisibilityOf(this.previewPopup, 1000);
     }    
 
-    getPreviewImageTitle(): any {
+    getPreviewImageTitle() {
         return this.previewPopup.getAttribute('ng-reflect-title');
     };
 
-    getAllPreviewImageTitles(): any {
+    getAllPreviewImageTitles(): Promise<string[]> {
         return drawingsPage.getNumberOfDrawingsInTheList().then((noOfDrawings) => {
             const previewImageTitles: string[] = [];
             for (let i = 0; i <= noOfDrawings - 1; i++) {
