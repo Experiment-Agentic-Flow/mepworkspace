@@ -29,6 +29,6 @@ describe('EstimatesNavigation-ConversionInProgress-Test:', ()=>{
             estimatesPage.clickOnEstimate(estimateName);
             done();
         })        
-        expect(browser.getCurrentUrl()).toContain(browser.baseUrl + '/drawings');
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
     })
 })

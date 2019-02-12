@@ -94,9 +94,8 @@ export class EstimatesPage {
         this.getEstimateCardElement(estimateName).click();
 
         const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
-        const urlIsBlankDrawings = until.urlIs(browser.baseUrl + '/drawings#_');
         const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
-        browser.wait(until.or(urlIsDrawings, urlIsBlankDrawings, urlIsTakeoff), 5000);
+        browser.wait(until.or(urlIsDrawings, urlIsTakeoff), 5000);
         
         indexPage.getSelectedEstimateName().then((selectedEstimateName)=>{
             browser.wait(()=>{
