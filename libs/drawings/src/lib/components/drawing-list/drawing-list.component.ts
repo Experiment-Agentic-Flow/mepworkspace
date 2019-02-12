@@ -23,8 +23,10 @@ export class DrawingListComponent {
   @Input()
   set drawings(drawings: Drawing[]) {
 
+    if(!this.isDrawingEditValid()) this.cancelEdit(this.currentlyEditingDrawing);
+
     const drawingModels = drawings ? drawings.map(drawing => {
-      if(this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id && this.isDrawingEditValid()) {
+      if(this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id) {
         return this.currentlyEditingDrawing;
       }
       else {
