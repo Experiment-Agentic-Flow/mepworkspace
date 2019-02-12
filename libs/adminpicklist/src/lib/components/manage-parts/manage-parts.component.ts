@@ -15,6 +15,7 @@ export class ManagePartsComponent implements OnInit {
   @Output() deleteSelectedFitting: EventEmitter<Hardware> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() BDPartUniqueEmit: EventEmitter<{fittingEntryIdVal: string}> = new EventEmitter();
   fittings: Fitting[];
   showButtonsId = null;
   searchVisible: boolean;
@@ -36,7 +37,7 @@ export class ManagePartsComponent implements OnInit {
 
   ngOnInit() {
     //for debugging
-    const myselectedPicklist = this.selectedPicklist;
+    //const myselectedPicklist = this.selectedPicklist;
     //const manufacturersList = this.manufacturers;
     //const myPicklist = this.allpicklists;
     this.fittings = new Array<Fitting>();
@@ -51,12 +52,10 @@ export class ManagePartsComponent implements OnInit {
 
   initSystemUpdate() {
     this.picklistService.onPicklistToUpdate.subscribe(picklist => {
-      if (picklist) {
         if (picklist) {
           this.selectedPicklist = picklist;
-            this.searchVisible = false;
-        }
-      }
+          this.searchVisible = false;
+        }     
     });
   }
 
@@ -82,7 +81,6 @@ export class ManagePartsComponent implements OnInit {
 
 
   deleteItem(data: Hardware) {
-    this.selectedPicklist.parts.splice(0, 1);//get the dummy add item out before we save up in smart container
     const hardwareIndex = this.selectedPicklist.parts.findIndex(x => x.id === data.id);
     this.selectedPicklist.parts.splice(hardwareIndex, 1);
 
@@ -99,6 +97,11 @@ export class ManagePartsComponent implements OnInit {
 
   onAddNewBDItem(e) {
     this.addNewBDItem.emit(e);
+  }
+
+  onBDPartUniqueEmit(e)//partUniqueModel
+  {
+    this.BDPartUniqueEmit.emit(e);
   }
 
 }

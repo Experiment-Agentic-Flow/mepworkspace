@@ -11,7 +11,7 @@ export class PicklistUpdateComponent implements OnInit {
   @Input() system: SystemViewModel;
   @Input() allpicklists:PickListViewModel[];
   @Output() picklistUpdateVisible: EventEmitter<SystemViewModel> = new EventEmitter();
-  @Output() deleteSystemSelected: EventEmitter<string> = new EventEmitter();
+  @Output() deleteSystemSelected: EventEmitter<SystemViewModel> = new EventEmitter();
   systempicklists: PickListViewModel[];
   constructor(public sanitizer: DomSanitizer) { }
 
@@ -22,12 +22,12 @@ export class PicklistUpdateComponent implements OnInit {
 
   }
 
-  editSystem(id: string){
-    //todo: have boolean set to true to show the 2nd screen mep-picklistpart
-    this.picklistUpdateVisible.emit(this.system);
+  editSystem(system: SystemViewModel){
+    this.picklistUpdateVisible.emit(system);
   }
 
-  deleteSystem(id: string){  
-   this.deleteSystemSelected.emit(id);
+  deleteSystem(system: SystemViewModel){  
+    system.delete = true;
+   this.deleteSystemSelected.emit(system);
   }
 }
