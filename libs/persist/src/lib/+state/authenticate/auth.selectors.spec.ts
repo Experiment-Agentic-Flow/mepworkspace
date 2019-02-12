@@ -1,5 +1,6 @@
 import { AuthState } from "./reducers/auth.reducer";
 import { authQuery } from "./auth.selectors";
+import { SessionToken } from "@hcworkspace/persist";
 
 describe('Auth Selectors', () => {
   let storeState: {
@@ -9,10 +10,11 @@ describe('Auth Selectors', () => {
   beforeEach(() => {
 
     storeState = {
-      auth: {
+      auth: <any>{
         accessToken: '',
         authenticated: false,
-        token: undefined
+        token: undefined,
+        selectedCustomer: null
       }
     };
   });
@@ -29,10 +31,10 @@ describe('Auth Selectors', () => {
   describe('getSessionToken()', () => {
 
     it('should return the session token', () => {
-      storeState.auth.token = <any>{ uuid: 'id' };
+      storeState.auth.token = <SessionToken>{ uuid: 'id', expires: null, accessToken: null, idToken: null, name: null, email: null, roles: null, jwt:  null };
 
       const result = authQuery.getSessionToken(storeState);
-      expect(result).toEqual({ uuid: 'id' });
+      expect(result).toEqual({ uuid: 'id', expires: null, accessToken: null, idToken: null, name: null, email: null, roles: null, jwt:  null });
     })
   });
 

@@ -34,8 +34,8 @@
 
 <ng-template #takeoffSelectedTemplate let-contextInfo="selection">
   <div>Takeoff SELECTED: {{selection.objects[0]}}</div>
-  <button class="btn btn-link" (click)="addToRun(selection)" [hidden]="!supportsAddToRun || linkPending">
+  <!-- <button class="btn btn-link" (click)="addToRun(selection)" [hidden]="!supportsAddToRun || linkPending">
     Add to run
-    <!-- <img id="addToRunClick" src="/img/icon-add-to-run.svg" /> -->
-  </button>
+    <img id="addToRunClick" src="/img/icon-add-to-run.svg" />
+  </button> -->
 </ng-template>

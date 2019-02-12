@@ -5,18 +5,15 @@ import { ToastService } from '@hcworkspace/toast';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
-import { Entitlement } from '../../../../../license/src/lib/+state/entitlement.reducer';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { User, Customer } from '../../+state/license/customer.reducer';
-import { License } from '@hcworkspace/persist';
+import { License, Entitlement } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RestLicenseService {
-
-  
-public honeycombsku: string;
+  public honeycombsku: string;
 
   constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) {
     this.honeycombsku = this.env.productSKU;
@@ -26,32 +23,31 @@ public honeycombsku: string;
     return this.httpClient.get<Customer[]>(this.env.licenseURI + '/customer/list').pipe(
       catchError(this.handleError('getCustomers', []))
     );
-
   }
 
   addUserCustomer(customerId: string, email: string, adminEmail: string): Observable<User> {
     const data = { 'emails': email, 'adminEmails': adminEmail };
     return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/add', data).pipe(
       catchError(this.handleError('addUserCustomer', null)
-     ));
+    ));
   }
 
   addUser(user: User): Observable<User> {
     return this.httpClient.put<User>(this.env.licenseURI + '/user', user).pipe(
-         catchError(this.handleError('addUser', null)
-        ));
+      catchError(this.handleError('addUser', null)
+    ));
   }
 
   getUsers(customerId: string): Observable<User[]> {
     return this.httpClient.get<User[]>(this.env.licenseURI + '/user/list/'+ customerId).pipe(
-         catchError(this.handleError('getUsers', null)
-        ));
+      catchError(this.handleError('getUsers', null)
+    ));
   }
 
   saveCustomer(customer: Customer): Observable<Customer> {
     return this.httpClient.put<Customer>(this.env.licenseURI + '/customer', customer).pipe(
-         catchError(this.handleError('saveCustomer', null)
-        ));
+      catchError(this.handleError('saveCustomer', null)
+    ));
   }
 
   getEntitlements(customerid): Observable<Entitlement[]> {
@@ -68,9 +64,10 @@ public honeycombsku: string;
 
   deleteUserCustomer(customerId, email, adminEmail){
     const data = { 'emails': email, 'adminEmails': adminEmail };
-        return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/remove', data).pipe(
-          catchError(this.handleError('getLicense', null))
-        );
+    
+    return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/remove', data).pipe(
+      catchError(this.handleError('getLicense', null))
+    );
   }
 
   addCustomerClaim(customerId: string): Observable<any> {

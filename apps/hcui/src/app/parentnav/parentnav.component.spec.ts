@@ -5,6 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { Routes, Router } from '@angular/router';
 import { Component } from '@angular/core';
+import { AuthFacade } from '@hcworkspace/persist';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -25,6 +26,7 @@ describe('ParentnavComponent', () => {
       declarations: [ ParentnavComponent, FakeComponent ],
       providers: [
         { provide: Store, useFactory: () => ({ select() {}  }) },
+        { provide: AuthFacade, useFactory: () => ({ }) },
       ]
     })
     .compileComponents();

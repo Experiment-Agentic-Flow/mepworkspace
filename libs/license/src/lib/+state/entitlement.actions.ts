@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Entitlement } from './entitlement.reducer';
+import { Entitlement } from '@hcworkspace/persist';
 
 export enum EntitlementActionTypes {
   LoadEntitlement = '[Entitlement] Load Entitlement',

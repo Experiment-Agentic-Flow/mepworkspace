@@ -1,5 +1,5 @@
 import { ToastService } from '@hcworkspace/toast';
-import { EstimatesFacade, AuthState, TextProperties } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, TextProperties, RestEstimateService } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/persist';
@@ -36,19 +36,19 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
   constructor(private estimateService: EstimatesFacade, private toastService: ToastService,
-    private router: Router, private store: Store<{ auth: AuthState }>) {
-    //devnote: neeeded so devextreme callback method can see the component properties  
+    private router: Router, private store: Store<{ auth: AuthState }>, private restestimateservice: RestEstimateService) {
+    //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 
   }
 
-  buttonOptionsCreate: any = {
-    text: 'Save',
-    type: 'default',
+  buttonSaveOptions: any = {
+    text: "Save",
+    type: "default",
     useSubmitBehavior: true,
     width: '100%',
-    elementAttr: { id: "btnSave" }
-  };
+    elementAttr: { id: "btnSaveEstimate" }
+  }
 
   ngOnInit() {
     this.store.select('auth').subscribe(data => {
@@ -56,7 +56,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         this.user = data.token.name;
       }
     });
-    if (this.estimtateEditValues.id) {// UPDATE
+    if (this.estimtateEditValues && this.estimtateEditValues.id) {// UPDATE
       this.newEstimate = this.estimtateEditValues;
     } else { //INSERT
       this.newEstimate.estimatorName = this.user;
@@ -102,16 +102,27 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       //devnote: reference: https://www.devexpress.com/Support/Center/Question/Details/T463756/dxform-how-to-reset-values-but-keep-defaults
       this.estimateForm.instance.option('formData.estimatorName', this.user);
     } else {
-      //reest the values to what they are in persistence, i.e. form values prior to edit
-      this.estimateService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimateService.allEstimates$))
-        .subscribe(([isLoaded, allEstimates]) => {
-          if (isLoaded) {
-            const selectedEstimate = allEstimates.find(p => p.id === this.estimtateEditValues.id);
-            if (selectedEstimate !== null) {
-              this.newEstimate = selectedEstimate;
-            }
-          }
-        });
+      //const isEstimateFormValid = this.estimateForm.instance.validate();
+      //if (isEstimateFormValid.isValid) {
+
+        //reset the values to what they are in persistence, i.e. form values prior to edit
+        // this.estimateService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimateService.allEstimates$))
+        //   .subscribe(([isLoaded, allEstimates]) => {
+        //     if (isLoaded) {
+        //       const selectedEstimate = allEstimates.find(p => p.id === this.estimtateEditValues.id);
+        //       if (selectedEstimate !== null) {
+        //         this.newEstimate = selectedEstimate;
+        //       }
+        //     }
+        //   });
+        //can't do above per found relegated to go back to rest estimate endpoint here per persisted allEstimates$ will have incorrect value on multpile cancels
+        //can convert this to emit to parent container
+        this.restestimateservice.getEstimates().subscribe(x=>{
+          const selectedEstimate = x.find(p => p.id === this.estimtateEditValues.id);
+                 if (selectedEstimate !== null) {
+                  this.newEstimate = selectedEstimate;
+        }
+      });
     }
     this.canceled.emit(true);
   }

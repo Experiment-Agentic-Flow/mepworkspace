@@ -29,14 +29,19 @@ import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
+import { RedirectGuard } from './services/redirect.guard';
+import { BusyModule } from '@hcworkspace/busy';
+import { CloseoutModule } from '@hcworkspace/closeout';
 
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
   providers: [
-    EstimatesResolverService, DrawingsResolverService
+    DrawingsResolverService,
+    EstimatesResolverService,
   ],
   imports: [
+    BusyModule,
     BrowserModule,
     HttpClientModule,
     DevExtremeModule,
@@ -52,9 +57,9 @@ import { DrawingsResolverService } from './services/drawings-resolver.service';
     MaterialModule,
     AdminpicklistModule,
     ItemModule,
+    CloseoutModule,
     PicklistModule,
     PersistModule.forRoot(persistConfig),
-    // LicenseModule.forRoot(licenseConfig),
     LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),

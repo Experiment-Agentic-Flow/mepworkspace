@@ -1,18 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
-import { TicksheetTotalsComponent } from '../ticksheet-totals/ticksheet-totals.component';
-import {
-  DxDataGridModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxPopupModule,
-  DxFormModule,
-  DxButtonModule,
-  DxListModule
-} from 'devextreme-angular';
-
-import { NgSelectModule } from '@ng-select/ng-select';
 
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
@@ -21,19 +9,32 @@ import {
   ToolsService,
   ConfigureMaterialFacade,
   EstimatesFacade,
-  TicksheetService,
-  lineItemsReducer,
-  tickSheetInitialState as lineItemsInitialState
+  TicksheetService
 } from '@hcworkspace/persist';
-import { of, Observable } from 'rxjs';
+import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { NewItemComponent } from '../new-item/new-item.component';
-import { SearchItemComponent } from '../search-item/search-item.component';
-import { DrawingsModule, DrawingsConfig } from '@hcworkspace/drawings';
-import { StoreModule } from '@ngrx/store';
+import { DrawingsConfig } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EffectsModule } from '@ngrx/effects';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'mep-new-item', template: '' })
+class MepNewItemTestDoubleComponent {
+  @Input() newItemName;
+}
+
+@Component({ selector: 'mep-search-item', template: '' })
+class MepSearchItemTestDoubleComponent {
+  @Input() newItemName;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'ng-select', template: '' })
+class NgSelectTestDoubleComponent {
+  @Input() items;
+  @Input() addTag;
+
+}
 
 class TickSheetStub {
   getMockItems() {
@@ -63,12 +64,13 @@ describe('TakeoffTicksheetComponent', () => {
   let component: TakeoffTicksheetComponent;
   let fixture: ComponentFixture<TakeoffTicksheetComponent>;
   let inputEl: HTMLElement;
-  let actions: Observable<any>;
   let estimatesStub: EstimatesFacade;
   let ConfigureStub: ConfigureMaterialFacade;
+
   estimatesStub = <any>{
     selectedEstimates$: of(['123'])
   };
+
   const mockAuditTrail = [
     {
       id: 'mockId',
@@ -106,28 +108,17 @@ describe('TakeoffTicksheetComponent', () => {
     loadConfigureMaterialParts() {},
     resetSelectedMaterial() {}
   };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        DxDataGridModule,
-        DxSelectBoxModule,
-        DrawingsModule,
-        DxTextBoxModule,
-        NgSelectModule,
-        DxPopupModule,
         FormsModule,
-        DxFormModule,
-        DxButtonModule,
-        DxListModule,
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([]),
-        StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState })
+        DevextremeTestDoublesModule
       ],
-      declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, NewItemComponent, SearchItemComponent],
+      declarations: [TakeoffTicksheetComponent, MepNewItemTestDoubleComponent, MepSearchItemTestDoubleComponent, NgSelectTestDoubleComponent],
       providers: [
         DataPersistence,
-        provideMockActions(() => actions),
         { provide: PersistConfigService, useValue: {} },
         { provide: TicksheetService, useClass: TickSheetStub },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
@@ -146,6 +137,10 @@ describe('TakeoffTicksheetComponent', () => {
     component.activeAuditTrail = mockAuditTrail;
     inputEl = fixture.debugElement.query(By.css('.card-body')).nativeElement;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+
   });
 
   it('should create', () => {

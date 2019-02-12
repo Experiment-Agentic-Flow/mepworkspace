@@ -17,7 +17,7 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { TakeoffService } from '../../takeoff/services/takeoff.service';
 import { TakeoffDataModel } from '../../takeoff/models/takeoff-model';
 
-fdescribe('TakeoffEffects', () => {
+describe('TakeoffEffects', () => {
   let actions: Observable<any>;
   let effects: TakeoffEffects;
 

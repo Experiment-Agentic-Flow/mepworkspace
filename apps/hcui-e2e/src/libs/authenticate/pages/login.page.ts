@@ -1,5 +1,6 @@
 import { browser, by } from 'protractor';
-import { HoneycombIndexPage } from './honeycomb-index.page'
+import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page'
+import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 
 export class LoginPage {
     username = browser.driver.findElement(by.id('user'));
@@ -18,8 +19,6 @@ export class LoginPage {
         this.password.sendKeys(password);
 
         this.signInButton.click();
-        browser.driver.wait(result=>{
-            return honeycombIndexPage.estimateLink.isDisplayed();
-        }, 100000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/estimates',10000);
     }
 }

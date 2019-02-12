@@ -2,6 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NewItemComponent } from './new-item.component';
 import { DxButtonModule, DxFormModule, DxListModule } from 'devextreme-angular';
+import { PersistConfigService } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('NewItemComponent', () => {
   let component: NewItemComponent;
@@ -11,8 +13,10 @@ describe('NewItemComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         DxFormModule,
-        DxButtonModule
+        DxButtonModule,
+        HttpClientTestingModule
       ],
+      providers: [{ provide: PersistConfigService, useValue: {} }],
       declarations: [ NewItemComponent ]
     })
     .compileComponents();

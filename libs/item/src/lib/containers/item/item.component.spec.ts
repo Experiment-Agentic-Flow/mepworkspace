@@ -3,7 +3,7 @@ import { SeedsystemsComponent  } from '../../components/seedsystems/seedsystems.
 import { FittingDetailComponent } from '../../components/fitting-detail/fitting-detail.component'
 import { ItemsCatalogComponent } from '../../components/items-catalog/items-catalog.component'
 import { NextgenContentBrowserComponent } from '../../components/nextgen-content-browser/nextgen-content-browser.component'
-import { CompletesystemmaterialComponent, ColorselectorComponent } from '@hcworkspace/material'
+import { CompletesystemmaterialComponent, ColorselectorComponent, MaterialinstallComponent } from '@hcworkspace/material'
 import { ItemComponent } from './item.component';
 import { MaterialJointView, ConfigureMaterialView, Material, Joint, RestSystemService } from '@hcworkspace/persist';
 import { of } from 'rxjs';
@@ -14,6 +14,20 @@ import { Store } from 'node_modules/@ngrx/store';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { PicklistCatalogComponent } from '../../components/picklist-catalog/picklist-catalog.component';
 import { MockComponent } from 'ng-mocks';
+import { SeedsystemfocusComponent } from '../../components/seedsystemfocus/seedsystemfocus.component';
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'mep-seedsystemfocus', template: '' })
+class SeedsystemfocusTestDoubleComponent {
+  @Input() onBeforeSavingSystemFocused;
+  @Input() material;
+  @Input() joint;
+  @Input() materialInstall;
+  @Input() selectedConfigureMaterial;
+  @Input() selectedConfigureItem;
+}
+
+
 describe('ItemComponent', () => {
   let component: ItemComponent;
   let fixture: ComponentFixture<ItemComponent>;
@@ -33,7 +47,7 @@ describe('ItemComponent', () => {
     }
     mj.push(mji);
 
- 
+
 
     const systems = new Array<ConfigureMaterialView>();
 
@@ -54,13 +68,14 @@ describe('ItemComponent', () => {
     const mockRestService = jasmine.createSpyObj('RestSystemService',
       [
         'getSystemMaterials',
+        'getMaterialInstall',
         'initSystemMaterials',
         'getMaterials',
         'initMaterials',
         'getJoints',
         'initJoints'
       ]);
-   
+
     const material = new Array<Material>();
     const mat: Material = {
       materialId: 3,
@@ -77,6 +92,7 @@ describe('ItemComponent', () => {
     joint.push(jointOne);
 
     mockRestService.getSystemMaterials.and.returnValue(of(systems));
+    mockRestService.getMaterialInstall.and.returnValue(of());
     mockRestService.getMaterials.and.returnValue(of(material));
     mockRestService.getJoints.and.returnValue(of(joint))
 
@@ -87,17 +103,37 @@ describe('ItemComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-      declarations: [ 
-        ItemComponent, 
-        SeedsystemsComponent, 
-        FittingDetailComponent, 
-        NextgenContentBrowserComponent,
-        CompletesystemmaterialComponent, 
-        ColorselectorComponent, 
+<<<<<<< HEAD
+      declarations: [
+        ItemComponent,
+        MockComponent(SeedsystemsComponent),
+        MockComponent(FittingDetailComponent),
+        MockComponent(NextgenContentBrowserComponent),
+        MockComponent(CompletesystemmaterialComponent),
+        MockComponent(ColorselectorComponent),
         MockComponent(ItemsCatalogComponent),
-        MockComponent(PicklistCatalogComponent)
+        MockComponent(PicklistCatalogComponent),
+        SeedsystemfocusTestDoubleComponent
+=======
+      declarations: [
+        ItemComponent,
+        SeedsystemsComponent,
+        SeedsystemfocusComponent,
+        FittingComponent,
+        FittingDetailComponent,
+        NextgenContentBrowserComponent,
+        CompletesystemmaterialComponent,
+        ColorselectorComponent,
+        MockComponent(ItemsCatalogComponent),
+        MockComponent(PicklistCatalogComponent),
+        MockComponent(MaterialinstallComponent)
+>>>>>>> HON-786
       ],
-      providers: [  { provide: RestSystemService, useValue: mockRestService },Store, { provide: PersistConfigService, useValue: {}}]
+      providers: [
+        { provide: RestSystemService, useValue: mockRestService },
+        { provide: PersistConfigService, useValue: {}},
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {} }) },
+      ]
     })
     .compileComponents();
   }));
@@ -109,6 +145,7 @@ describe('ItemComponent', () => {
   });
 
   it('should create', () => {
+
     expect(component).toBeTruthy();
   });
 });
