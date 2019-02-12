@@ -12,6 +12,7 @@ export interface SystemViewModel
     uom: string;
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
+    delete: boolean;
 }
 
 export interface Hardware

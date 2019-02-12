@@ -1,10 +1,11 @@
 import { AddPartModel } from './../../model/addPart.model';
-import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, ViewChild } from '@angular/core';
 import { SystemViewModel, PickListViewModel, ManufacturerViewModel } from '@hcworkspace/persist';
+import { DxFormComponent } from 'devextreme-angular';
 
 
 class SystemData implements SystemViewModel {
-  id: string;  
+  id: string;
   context: string;
   publish: boolean;
   estimateId: string;
@@ -13,6 +14,7 @@ class SystemData implements SystemViewModel {
   uom: string;
   createdDate: string | Date;
   modifiedDate: string | Date;
+  delete: boolean;
 }
 
 @Component({
@@ -21,9 +23,12 @@ class SystemData implements SystemViewModel {
   styleUrls: ['./picklist.component.scss']
 })
 export class PicklistComponent implements OnInit {
-  @Input() systems:SystemViewModel[];
-  @Input() manufacturers:ManufacturerViewModel[];
-  @Input() allpicklists:PickListViewModel[];
+  @Input() systems: SystemViewModel[];
+  @Input() manufacturers: ManufacturerViewModel[];
+  @Input() allpicklists: PickListViewModel[];
+  @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
+  @Output() beforeSavingPicklist: EventEmitter<{picklistName: string, id: string}> = new EventEmitter();
+  @Output() beforeSavingPart: EventEmitter<{fittingEntryIdVal: string, selectedPicklistId: string}> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystems: EventEmitter<SystemViewModel[]> = new EventEmitter();
   @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
@@ -31,20 +36,22 @@ export class PicklistComponent implements OnInit {
   @Output() deleteSystemSelected: EventEmitter<string> = new EventEmitter();
   @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
- 
+  @ViewChild(DxFormComponent) newSystemForm: DxFormComponent;
   currentColor = "#ffc0cb";
-
+  picklistUniqueModel = {picklistName: '', id: ''};
+  partUniqueModel = { fittingEntryIdVal: '', selectedPicklistId: '' };
   uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
   newSystem: SystemViewModel = {
-    id: null,
-    estimateId: null,
-    context: null,
-    name: null,
-    publish: false,
+    id: '',
+    estimateId: '',
+    context: '',
+    name: '',
+    publish: true,//devnote:  akkiws for cloning of the NUD/New User Database System(s) to the Tenant on Tenant login
     color: this.currentColor,
-    uom: null,
+    uom: '',
     createdDate: null,
-    modifiedDate: null
+    modifiedDate: null,
+    delete: false
   }
 
   buttonOptionsCreateNewSystem: any = {
@@ -61,29 +68,32 @@ export class PicklistComponent implements OnInit {
   picklistPartVisible: boolean;
   selectedSytem: SystemViewModel;
   selected: PickListViewModel;
-  constructor() { }
+  picklistNameUniqueVal: boolean;
+  constructor() { this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this); }
 
   ngOnInit() {
     //for debugging
     //const myPicklist = this.allpicklists;
+    //const systemllistValid = this.onBeforeSavingSystem;
+    //const pickllistValid = this.onBeforeSavingPicklist;
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
   }
   onItemSelected(e) {
-    
+
     //only update one at a time, finish updating current before
     //being permissed to edit another
-   // const alreadyUpdating = this.systems.findIndex(w => w.update === true);
-   // if (alreadyUpdating === -1) {
-      //e.element.style.backgroundColor = "lightyellow";
-     // this.systems.forEach(x => x.update = false);
-     // this.selected = e.itemData;
-     // this.selected.update = true;
-     // this.isUpdating.emit(true);
-  //  }
+    // const alreadyUpdating = this.systems.findIndex(w => w.update === true);
+    // if (alreadyUpdating === -1) {
+    //e.element.style.backgroundColor = "lightyellow";
+    // this.systems.forEach(x => x.update = false);
+    // this.selected = e.itemData;
+    // this.selected.update = true;
+    // this.isUpdating.emit(true);
+    //  }
   }
 
-  onItemRendered(e){
+  onItemRendered(e) {
     const c = e;
     e.itemElement.style.border = "solid"
     e.itemElement.style.borderColor = "black"
@@ -93,7 +103,7 @@ export class PicklistComponent implements OnInit {
     return e.itemData;
   }
 
-  onPicklistUpdateVisible(e){
+  onPicklistUpdateVisible(e) {
     this.selectedSytem = e;
     this.picklistUpdateVisible = false;
     this.picklistPartVisible = true;
@@ -106,19 +116,20 @@ export class PicklistComponent implements OnInit {
   }
 
   onCancel(e) {
+    this.newSystemForm.instance.resetValues();
     this.isPopupVisible = false;
   }
 
-  onBackButtonClicked(e){
+  onBackButtonClicked(e) {
     this.picklistPartVisible = false;
     this.picklistUpdateVisible = true;
   }
 
 
-  onAddNewBDItem(e){
+  onAddNewBDItem(e) {
     this.addNewBDItem.emit(e);
   }
-  onSaveSystemWithPicklist(e){
+  onSaveSystemWithPicklist(e) {
     this.saveSystemWithPicklist.emit(e);
   }
 
@@ -128,11 +139,16 @@ export class PicklistComponent implements OnInit {
     data.name = this.newSystem.name;
     data.uom = this.newSystem.uom;
     data.context = 'SEED';
+    data.delete = false;
 
     this.newSystem.name = '';
     this.newSystem.uom = '';
 
     this.isPopupVisible = false;
+    if (!this.systems) {
+      this.systems = new Array<SystemViewModel>();
+    }
+
     this.systems.push(data);
     this.saveSystems.emit(this.systems);
   }
@@ -144,23 +160,36 @@ export class PicklistComponent implements OnInit {
   }
 
   validateCallBackSystemNotTaken(e) {
-    //const result = this.onBeforeSavingSystem(e.value, this.newSystemMaterial.id);
-    // e.isValid = result;
-    return true;
-    // return e.isValid;
+    const result = this.onBeforeSavingSystem(e.value, this.newSystem.id);
+    e.isValid = result;
+    return e.isValid;
   }
 
-  onDeleteSystemSelected(e){
+  onPicklistNameUniqueEmit(e) //pickListUniqueModel
+  {
+    this.picklistUniqueModel = {picklistName: e.picklistName, id: e.id};
+    this.beforeSavingPicklist.emit(this.picklistUniqueModel);
+  }
+
+  onBDPartUniqueEmit(e) //partUniqueModel
+  {
+    this.partUniqueModel = {fittingEntryIdVal: e.fittingEntryIdVal, selectedPicklistId: e.selectedPicklistId};
+    this.beforeSavingPart.emit(this.partUniqueModel);
+  }
+
+
+  onDeleteSystemSelected(e) {
     this.deleteSystemSelected.emit(e);
   }
 
-  onEditSelectedPicklist(e: PickListViewModel){
+  onEditSelectedPicklist(e: PickListViewModel) {
     this.editSelectedPicklist.emit(e);
   }
 
-  onSelectedPicklistEmit(e)
-  {
-     this.selectedPicklistEmit.emit(e);
+  onSelectedPicklistEmit(e) {
+    this.selectedPicklistEmit.emit(e);
   }
+
+
 
 }

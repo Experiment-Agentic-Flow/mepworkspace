@@ -31,9 +31,9 @@
  
 <p *ngIf="picklistsForSystem.length === 0 || !picklistsForSystem" style="padding-bottom:15px;padding-top:15px;white-space: nowrap">No
   Picklists Created</p>  
-  <div style="background-color:white;">
+  <div *ngIf="picklistsForSystem"  style="background-color:white;">
   <dx-list [items]="picklistsForSystem" itemTemplate="item" labelLocation="top" selectionMode="single" noDataText=""
-    [focusStateEnabled]="false" [activeStateEnabled]="false" [visible]="picklistsForSystem.length > 0" >
+    [focusStateEnabled]="false" [activeStateEnabled]="false" [visible]="picklistsForSystem.length > 0">
     <div *dxTemplate="let item of 'item'; let i = index">
       <div class="row">
         <div class="col-md-4 pull-left">
@@ -67,7 +67,7 @@
         <dxi-item>
           <div style="text-align: center;">
             <span>
-              <dx-button text="Cancel" (onClick)="addPicklistPopupVisible = false" id="picklistCancelBtn" width='100px'></dx-button>
+              <dx-button text="Cancel" (onClick)="onCancel($event)" id="picklistCancelBtn" width='100px'></dx-button>
             </span>
           </div>
         </dxi-item>
@@ -85,7 +85,7 @@
 
   <div *dxTemplate="let data of 'content'">
     <form (submit)="onExistingPicklistFormSubmit($event)">
-      <dx-form #newPicklistForm [showValidationSummary]="true" validationGroup="importPicklistData" [showColonAfterLabel]="false"
+      <dx-form #importPicklistForm [showValidationSummary]="true" validationGroup="importPicklistData" [showColonAfterLabel]="false"
         labelLocation="left" [formData]="picklistItem" colspan="4" labelLocation="top">
         <dxi-item dataField="id" editorType="dxSelectBox" [editorOptions]="{ items: picklistsForImport, displayExpr:'name', valueExpr:'id'}"
                 [label]="{text: 'Picklist'}">
@@ -95,7 +95,7 @@
         <dxi-item>
           <div style="text-align: center;">
             <span>
-              <dx-button text="Cancel" (onClick)="importPicklistPopupVisible = false" id="importPicklistCancelBtn" width='100px'></dx-button>
+              <dx-button text="Cancel" (onClick)="onCancelImport($event)" id="importPicklistCancelBtn" width='100px'></dx-button>
             </span>
           </div>
         </dxi-item>
