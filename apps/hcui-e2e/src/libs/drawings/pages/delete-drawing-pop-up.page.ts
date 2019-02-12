@@ -6,14 +6,14 @@ export class DeleteDrawingPopUpPage {
     yesButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
     noButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'No'));
 
-    clickYesOnDeleteDrawingDialogue(): any {
+    clickYesOnDeleteDrawingDialogue() {
         this.deleteDrawingPopUp.click();
         browser.actions().mouseMove(this.yesButtonOnDeleteDrawingDialogue).perform();
         this.yesButtonOnDeleteDrawingDialogue.click();
         browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
     }
 
-    clickNoOnDeleteDrawingDialogue(): any {
+    clickNoOnDeleteDrawingDialogue() {
         this.deleteDrawingPopUp.click();
         this.noButtonOnDeleteDrawingDialogue.click();
         browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
