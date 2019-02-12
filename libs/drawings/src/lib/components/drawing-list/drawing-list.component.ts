@@ -35,7 +35,7 @@ export class DrawingListComponent implements OnInit {
     const isEditing$ = this.isEditingDrawingSource.pipe(
       switchMap((drawing) => of(Boolean(drawing)))
     );
-    this.isEditingDrawingSource.next(null); // Provide an initial value which will equate to true.
+    this.isEditingDrawingSource.next(null); // Need to provide an initial value so that there is already a value on the stream upon subscription.
 
     const isConverting$ = this.isConvertingSource.pipe(
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
