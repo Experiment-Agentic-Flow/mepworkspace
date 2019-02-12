@@ -14,7 +14,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { ToastModule } from '@hcworkspace/toast';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
 import { EditComponent } from './components/edit/edit.component';
-import { StartsWithPipe } from './components/view/customstart.pipes';
+import { StartsWithPipe, ContainsPipe } from './components/view/list-filters.pipe';
 import { StoreModule } from '@ngrx/store';
 import { estimatesReducer, initialStateEst, EstimatesEffects } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
@@ -39,6 +39,10 @@ export const estimatesRoutes: Route[] = [
     DevExtremeModule,
     ToastModule
   ],
-  declarations: [EstimatesComponent, CreateComponent, EstimatesnavComponent, ViewComponent, NewestimateComponent, EditComponent, StartsWithPipe, EstimateNameComponent]
+  declarations: [
+    EstimatesComponent, CreateComponent, EstimatesnavComponent, 
+    ViewComponent, NewestimateComponent, EditComponent, StartsWithPipe, ContainsPipe, 
+    EstimateNameComponent
+  ]
 })
 export class EstimatesModule {  }
