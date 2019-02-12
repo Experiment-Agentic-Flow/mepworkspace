@@ -173,65 +173,65 @@ export class CloseoutService {
           {
             id: 'sum1',
             name: 'Shop Labor',
-            tax: 0,
-            markup: 0,
-            overhead: 0,
-            preAdjustTotal: 0,
-            total: 0
+            tax: 10,
+            markup: 20,
+            overhead: 60,
+            preAdjustTotal: 70,
+            total: 7770
           },
           {
             id: 'sum2',
             name: 'Field Labor',
-            tax: 0,
-            markup: 0,
-            overhead: 0,
-            preAdjustTotal: 0,
-            total: 0
+            tax: 5,
+            markup: 2,
+            overhead: 87,
+            preAdjustTotal: 2,
+            total: 45654
           },
           {
             id: 'sum3',
             name: 'Incidental Labor',
-            tax: 0,
-            markup: 0,
-            overhead: 0,
-            preAdjustTotal: 0,
-            total: 0
+            tax: 20,
+            markup: 5,
+            overhead: 20,
+            preAdjustTotal: 70,
+            total: 345754360
           },
           {
             id: 'sum4',
             name: 'Indirect Labor',
-            tax: 0,
-            markup: 0,
-            overhead: 0,
-            preAdjustTotal: 0,
-            total: 0
+            tax: 50,
+            markup: 80,
+            overhead: 20,
+            preAdjustTotal: 20,
+            total: 346540
           },
           {
             id: 'sum5',
             name: 'Equipment',
-            tax: 0,
-            markup: 0,
-            overhead: 0,
-            preAdjustTotal: 0,
-            total: 0
+            tax: 20,
+            markup: 50,
+            overhead: 60,
+            preAdjustTotal: 20,
+            total: 70
           },
           {
             id: 'sum6',
             name: 'Sub-contractors',
-            tax: 0,
-            markup: 0,
-            overhead: 0,
-            preAdjustTotal: 0,
-            total: 0
+            tax: 70,
+            markup: 20,
+            overhead: 50,
+            preAdjustTotal: 80,
+            total: 880
           },
           {
             id: 'sum7',
             name: 'G + A',
-            tax: 0,
-            markup: 0,
-            overhead: 0,
-            preAdjustTotal: 0,
-            total: 0
+            tax: 60,
+            markup: 40,
+            overhead: 60,
+            preAdjustTotal: 20,
+            total: 23540
           }
         ],
         totalLaborHours: 20,
