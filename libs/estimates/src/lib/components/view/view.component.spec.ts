@@ -1,15 +1,12 @@
-import { Store, StoreModule } from 'node_modules/@ngrx/store';
+import { Store } from 'node_modules/@ngrx/store';
 import { PersistConfigService, Estimate, ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
-import { StartsWithPipe } from './customstart.pipes'
-import { HttpClientModule } from '@angular/common/http';
-import { of, empty } from 'rxjs';
+import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Component, Input } from '@angular/core';
+import { Component, Input, Pipe, PipeTransform } from '@angular/core';
 import { hot } from 'jasmine-marbles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -17,6 +14,10 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
   @Input() estimtateEditValues;
+}
+@Pipe({ name: 'contains' })
+class ContainsPipeStub implements PipeTransform {
+  transform(list: any[], filter: any) {}
 }
 
 describe('ViewComponent', () => {
@@ -55,13 +56,15 @@ describe('ViewComponent', () => {
         HttpClientTestingModule,
         RouterTestingModule,
         DevextremeTestDoublesModule
+
       ],
-      declarations: [ViewComponent, StartsWithPipe, NewEstimateStubComponent],
+      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: ConfigureMaterialFacade, useFactory: () => configureMaterialFacadeStub }]
+        { provide: ConfigureMaterialFacade, useFactory: () => configureMaterialFacadeStub },
+      ]
     }).compileComponents();
   }));
 
@@ -113,6 +116,21 @@ describe('ViewComponent', () => {
     });
   });
 
+ 
+  it('should provide a filter that filters on estimate name set to the search search term', () => {
+
+    // Arrange
+    const containsSpy= spyOn(ContainsPipeStub.prototype, 'transform').and.returnValue([]);
+    const subject = fixture.componentInstance;
+    
+    // Act
+    subject.onFilterChanged('filter');
+    fixture.detectChanges();
+
+    // Assert
+    expect(containsSpy).toHaveBeenCalledWith([], { name: 'filter'})
+  });
+  
   it('should set popup visible to true when onEstimateCreated is called', () => {
     component.createEstimate();
     expect(component.popupVisible).toEqual(true);
