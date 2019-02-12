@@ -25,6 +25,31 @@ export class DrawingsPage {
     getEditDrawingNameInputBoxElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('input[data-test="drawing-name-input"]')); };
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
+    getBlankDrawingNameErrorMessageElement(rowNumber) {return this.getDrawingRowElement(rowNumber).element(by.className('text-danger')); }
+
+    getTextDisplayedInDrawingNameInputBox(rowNumber) : any {
+       return this.getEditDrawingNameInputBoxElement(rowNumber).getAttribute('value'); 
+    }
+
+    sendBackspaceInDrawingNameInputBox(rowNumber) : any {
+        this.getTextDisplayedInDrawingNameInputBox(rowNumber).then((enteredText)=>{
+            for(let i=0; i<enteredText.length; i++){            
+                this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(protractor.Key.BACK_SPACE);
+            }
+        })        
+    }
+
+    getBlankDrawingNameErrorMessageText(rowNumber) : any {
+        return this.getBlankDrawingNameErrorMessageElement(rowNumber).getText();
+    }
+
+    isBlankDrawingErrorMessageDisplayed(rowNumber) : any {
+        return this.getBlankDrawingNameErrorMessageElement(rowNumber).isDisplayed().then(()=>{
+            return true;
+        }, ()=>{
+            return false;
+        })
+    }
 
     dragAndDropFromTo(sourceRowNo, destinationRowNo): any {
         browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();

@@ -54,9 +54,11 @@ export class DrawingListComponent implements OnInit {
 
   @Input()
   set drawings(drawings: Drawing[]) {
+    
+    if(!this.isDrawingEditValid()) this.cancelEdit(this.currentlyEditingDrawing);
 
     this.drawingModels = drawings ? drawings.map(drawing => {
-      // Don't replace the currently editing drawing if the list of drawings is refreshed.
+      // Don't replace the currently editing drawing when the list of drawings is refreshed
       return this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id ? this.currentlyEditingDrawing : new DrawingListModel(drawing)
     }) : [];
 
@@ -131,8 +133,11 @@ export class DrawingListComponent implements OnInit {
 
   @HostListener('document:keyup', ['$event.key'])
   handleKeyup(key: string) {
-    switch (key) {
-      case 'Enter':
+    switch(key) {
+      case 'Enter': 
+        if(!this.isDrawingEditValid()){
+          return;
+        }
         this.acceptEdit(this.currentlyEditingDrawing);
         break;
       case 'Escape':
@@ -145,7 +150,12 @@ export class DrawingListComponent implements OnInit {
   @HostListener('document:mouseup', ["$event.target.attributes.getNamedItem('data-save')"])
   handleMouseup(save: Attr) {
 
-    if (!save || save.value !== 'false') { // Save on the click of any element unless it is explicitly marked not to save.
+    if(!this.isDrawingEditValid())
+    {
+      this.cancelEdit(this.currentlyEditingDrawing);
+      return false;
+    }
+    else if(!save || save.value !== 'false') {
       this.acceptEdit(this.currentlyEditingDrawing);
     }
     return true;
@@ -180,6 +190,10 @@ export class DrawingListComponent implements OnInit {
     }
 
     this.drawingsFacade.editDrawingOrder(e.itemData.id, parseFloat(newOrder.toFixed(10)), e.itemData.order);
+  }
+
+  private isDrawingEditValid() {
+    return this.currentlyEditingDrawing && this.currentlyEditingDrawing.name.trim() !== ''
   }
 }
 
