@@ -24,10 +24,13 @@ class PicklistData implements PickListViewModel {
 export class ManagePicklistComponent implements OnInit {
   @Input() system: SystemViewModel;
   @Input() allpicklists: PickListViewModel[];
+  @Output() picklistNameUniqueEmit: EventEmitter<{ picklistName: string, id: string, systemId: string }> = new EventEmitter();
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
-  @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
+  @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
   @ViewChild(DxFormComponent) newPicklistForm: DxFormComponent;
+  @ViewChild(DxFormComponent) importPicklistForm: DxFormComponent;
+  pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
   addPicklistPopupVisible: boolean;
   importPicklistPopupVisible: boolean;
   systempicklists: PickListViewModel[];
@@ -62,37 +65,41 @@ export class ManagePicklistComponent implements OnInit {
     elementAttr: { id: "btnImportNewPicklist" },
     width: '100px'
   };
-  constructor(public sanitizer: DomSanitizer, private picklistService: ItemService) { this.initSystemUpdate = this.initSystemUpdate.bind(this); }
+
+  constructor(public sanitizer: DomSanitizer, private picklistService: ItemService) {
+    this.initSystemUpdate = this.initSystemUpdate.bind(this);
+    this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this);
+  }
 
   ngOnInit() {
-
     this.initSystemUpdate();
     // for debugging/testing
     //const myPicklist = this.allpicklists;
     //get the picklists that are found for the selected system
-    this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);//this.system.pickLists;
 
-    //filter out the picklists that roll up the selected system
-    //as they are not valid candidates
-    // this.allpicklists.forEach(systemPickListRecs=>{
-    //   this.allpicklists = this.allpicklists.filter(pl=>pl.id !== systemPickListRecs.id)
-    // });
+    if (this.allpicklists) {
+      this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);//this.system.pickLists;
 
-    //get the picklist that don't already roll to the selected system
-    this.picklistsForImport = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) === -1);
+      //filter out the picklists that roll up the selected system
+      //as they are not valid candidates
+      // this.allpicklists.forEach(systemPickListRecs=>{
+      //   this.allpicklists = this.allpicklists.filter(pl=>pl.id !== systemPickListRecs.id)
+      // });
+
+      //get the picklist that don't already roll to the selected system
+      this.picklistsForImport = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) === -1);
+    }
   }
 
   //make sure we get the parts as they are added to picklists
   initSystemUpdate() {
     this.picklistService.onPicklistToUpdate.subscribe(picklist => {
       if (picklist) {
-        if (picklist) {
-          this.picklistsForSystem.forEach(x => {
-            if (x.name === picklist.name && x.id === null) { //todo: gotta do better than name here but it's not avialalbe yet
-              x.parts = picklist.parts;
-            }
-          });
-        }
+        this.picklistsForSystem.forEach(x => {
+          if (x.name === picklist.name && x.id === null) { //todo: gotta do better than name here but it's not avialalbe yet
+            x.parts = picklist.parts;
+          }
+        });
       }
     });
   }
@@ -129,24 +136,41 @@ export class ManagePicklistComponent implements OnInit {
       createdDate: null,
       modifiedDate: null
     }
-    this.allpicklists.push(newPicklist); //for saving new back to database
-    this.saveSystemWithPicklist.emit(this.allpicklists);
+
+    //for saving new back to database
+    this.saveSystemWithPicklist.emit(newPicklist);
     this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1)
   }
 
   validateCallBackPicklistNotTaken(e) {
-    //todo: plumb this
-    return true;
+    let result: boolean;
+    this.pickListUniqueModel = { picklistName: e.value, id: this.newPicklist.id, systemId: this.system.id };
+    this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
+    this.picklistService.onPicklistNameUnique.subscribe(picklist => {
+        result = picklist;
+        e.isValid = result;
+    });
+    return e.isValid;
   }
 
+  onCancel(e) {
+    this.newPicklistForm.instance.resetValues();
+    this.addPicklistPopupVisible = false;
+  }
 
+  onCancelImport(e){
+    this.importPicklistForm.instance.resetValues();
+    this.importPicklistPopupVisible = false;
+  }
+
+  //for importing a pikclist
   onExistingPicklistFormSubmit(e) {
     //for debugging
     //const formVals = this.picklistItem;
     const picklistToImport = this.allpicklists.find(importPickList => importPickList.id === this.picklistItem.id); //this will get the parts collection already belonging to the system
     this.picklistsForSystem.push(picklistToImport);//for the UI to show
-    this.allpicklists.push(picklistToImport); //for saving new back to database
-    this.saveSystemWithPicklist.emit(this.allpicklists);
+    //for saving new back to database
+    this.saveSystemWithPicklist.emit(picklistToImport);
     this.importPicklistPopupVisible = false;
   }
 

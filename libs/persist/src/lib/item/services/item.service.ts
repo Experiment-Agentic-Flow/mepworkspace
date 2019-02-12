@@ -22,6 +22,13 @@ export class ItemService {
   private picklistToUpdate: BehaviorSubject<PickListViewModel> = new BehaviorSubject(null);
   onPicklistToUpdate = this.picklistToUpdate.asObservable();
 
+
+  private picklistNameUnique: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onPicklistNameUnique = this.picklistNameUnique.asObservable();
+
+  private  partUnique:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onPartUnique = this.partUnique.asObservable();
+
   private selectedSchedule = new Subject<string>();
   private selectedFitting = new Subject<string>();
   //private selectedFittingCustomer = new Subject<string>();
@@ -58,6 +65,15 @@ export class ItemService {
     this.picklistToUpdate.next(picklist);
   }
 
+
+  picklistNameCheckUnique(isUnique: boolean) {
+    //console.log("id:" +id);
+    this.picklistNameUnique.next(isUnique);
+  }
+
+  partCheckUnique(isUnique: boolean){
+    this.partUnique.next(isUnique);
+  }
   getNextGenCatalog(): Observable<CatalogFolder[]> {
     return this.httpClient.get<CatalogFolder[]>(this.config.estimateURI + '/consumer').pipe(
       catchError(this.handleError('consumer', null)
@@ -129,6 +145,7 @@ export class ItemService {
       catchError(this.handleError('save seeed picklists', null))
     );
   }
+ 
 
   /**
 * Handle Http operation that failed.

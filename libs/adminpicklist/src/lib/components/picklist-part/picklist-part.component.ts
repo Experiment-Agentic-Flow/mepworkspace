@@ -16,6 +16,9 @@ export class PicklistPartComponent implements OnInit {
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() picklistNameUniqueEmit: EventEmitter<{picklistName: string, id: string}> = new EventEmitter();
+  @Output() BDPartUniqueEmit: EventEmitter<{fittingEntryIdVal: string}> = new EventEmitter();
+
  selectedPicklist: PickListViewModel;
  showManagedParts: boolean;
  fittings: Fitting[];
@@ -26,7 +29,6 @@ export class PicklistPartComponent implements OnInit {
     
     //for debugging
     //const picklists = this.allpicklists;
-
   }
   
   onSelectedPicklistEmit(e) {
@@ -51,5 +53,15 @@ export class PicklistPartComponent implements OnInit {
   {
     this.editSelectedPicklist.emit(e);
   }
- 
+
+  onPicklistNameUniqueEmit(e)//pickListUniqueModel
+  {
+    this.picklistNameUniqueEmit.emit(e);
+  }
+
+  onBDPartUniqueEmit(e)//partUniqueModel
+  {
+    this.BDPartUniqueEmit.emit(e);
+  }
+
 }
