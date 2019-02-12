@@ -2,7 +2,7 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates  } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne, uploadSingleFile } from '../utils/upload-helper.util';
-import { browser } from 'protractor';
+import { browser, protractor } from 'protractor';
 
 const dateFormat = require('dateformat');
 
@@ -35,15 +35,16 @@ describe('Blank drawing name tests', () => {
         expect(drawingsPage.getBlankDrawingNameErrorMessageText(0)).toEqual('Name is required.');
     });
 
-    it('Test 4 - ensure that drawing name is reverted back to original name when clicked on edit pencil icon', () => {
-        drawingsPage.clickEditDrawingButton(0);
-        expect(drawingsPage.getTextDisplayedInDrawingNameInputBox(0)).toEqual('E3.05 Roof Level Lighting Plan');
+    it('Test 4 - ensure that drawing name is reverted back to original name when clicked outside of edit box', () => {
+        drawingsPage.searchBox.click();
+        expect(drawingsPage.getDrawingName(0)).toEqual('E3.05 Roof Level Lighting Plan');
     });
 
-    it('Test 5 - ensure that no error message is displayed when clicked on edit pencil icon', () => {
-        expect(drawingsPage.isBlankDrawingErrorMessageDisplayed(0)).toBeFalsy();
+    it('Test 5 - ensure that blank drawing name cannot be accepted using ENTER key', () => {
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.sendBackspaceInDrawingNameInputBox(0);
+        drawingsPage.getEditDrawingNameInputBoxElement(0).sendKeys(protractor.Key.ENTER)
+        expect(drawingsPage.isBlankDrawingErrorMessageDisplayed(0)).toBeTruthy();
     });
 
     it('Test 6 - ensure that no blank drawing name error message is displayed after a new file upload is requested', () => {
