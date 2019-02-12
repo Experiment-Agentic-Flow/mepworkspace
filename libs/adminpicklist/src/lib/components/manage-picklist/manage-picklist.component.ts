@@ -96,8 +96,12 @@ export class ManagePicklistComponent implements OnInit {
     this.picklistService.onPicklistToUpdate.subscribe(picklist => {
       if (picklist) {
         this.picklistsForSystem.forEach(x => {
-          if (x.name === picklist.name && x.id === null) { //todo: gotta do better than name here but it's not avialalbe yet
-            x.parts = picklist.parts;
+          //picklist.name won't match on edit of the picklist name
+          if (x.id === null) { //todo: gotta do better than name here but it's not avialalbe yet
+            x = picklist; //should pick up parts too
+          }
+          else if (x.id === picklist.id) {
+            x = picklist;
           }
         });
       }
@@ -147,8 +151,8 @@ export class ManagePicklistComponent implements OnInit {
     this.pickListUniqueModel = { picklistName: e.value, id: this.newPicklist.id, systemId: this.system.id };
     this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
     this.picklistService.onPicklistNameUnique.subscribe(picklist => {
-        result = picklist;
-        e.isValid = result;
+      result = picklist;
+      e.isValid = result;
     });
     return e.isValid;
   }
@@ -158,7 +162,7 @@ export class ManagePicklistComponent implements OnInit {
     this.addPicklistPopupVisible = false;
   }
 
-  onCancelImport(e){
+  onCancelImport(e) {
     this.importPicklistForm.instance.resetValues();
     this.importPicklistPopupVisible = false;
   }
