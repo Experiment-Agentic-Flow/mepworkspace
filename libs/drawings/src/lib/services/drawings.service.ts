@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DrawingsConfig } from '../config/drawings.config';
 import { switchMap, switchMapTo, take, concatMap, filter, tap, concatMapTo } from 'rxjs/operators';
-import { Observable, interval, of, throwError } from 'rxjs';
+import { Observable, interval, of, throwError, empty } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
 import { AuthFacade } from '@hcworkspace/persist';
@@ -25,7 +25,7 @@ export class DrawingsService {
   };
 
   convertDrawing(convertId: string, fileName: string, estimateId: string) {
-
+    
     fileName = fileName.replace(/\.pdf$/i, '');
     
     // tslint:disable-next-line:interface-over-type-literal
@@ -35,20 +35,21 @@ export class DrawingsService {
     // tslint:disable-next-line:interface-over-type-literal
     type uploadDocument = { documentId: string, estimateId: string, scaleId: string };
 
-    const start = (userId) => this.httpClient.post<beginConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId }); 
+    const createDocument$ = this.httpClient.put<uploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, { documentId: convertId, estimateId, scaleId: 'Not Set' });
+
+    const beginConvert = (userId) => this.httpClient.post<beginConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId }); 
     
     const query$ = this.httpClient.get<queryConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert/query/${convertId}`);
-    
-    const createDocument$ = this.httpClient.put<uploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, { documentId: convertId, estimateId, scaleId: 'Not Set' });
-    
-    return this.auth.userId$.pipe(
-      switchMap(start),
+  
+    return createDocument$.pipe(
+      switchMapTo(this.auth.userId$),
+      switchMap(beginConvert),
       switchMapTo(interval(1000).pipe(
         concatMapTo(query$), 
         filter((data) => data.completed !== null || data.failed === true)
       )),
       take(1),
-      switchMap((data) => data.failed === true ? throwError(new Error('drawing conversion failed')) : createDocument$))
+      switchMap((data) => data.failed === true ? throwError(new Error('drawing conversion failed')) : of(true)))
   }
 
 
