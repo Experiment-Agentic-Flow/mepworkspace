@@ -30,6 +30,10 @@ export class DrawingsPage {
         browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();
     }
     
+    getNumberOfDisplayedReorderDrawingIcons() : any {
+        return this.allReorderDrawingIcons.count();
+    }
+    
     isBusyIndicatorDisplayedOnDrawingsPage(): any {
       const busyIndicatorPage = new BusyIndicatorPage();
       return busyIndicatorPage.isBusyIndicatorDisplayed();

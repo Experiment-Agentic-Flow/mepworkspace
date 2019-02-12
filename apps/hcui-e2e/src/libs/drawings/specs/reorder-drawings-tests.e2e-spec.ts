@@ -2,11 +2,10 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { uploadMultipleFiles, uploadFilesOneByOne, uploadSingleFile } from '../utils/upload-helper.util';
+import { uploadFilesOneByOne, uploadSingleFile } from '../utils/upload-helper.util';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
 import { protractor, browser, ExpectedConditions } from 'protractor';
-import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
-
+import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -49,28 +48,47 @@ describe('ReorderDrawingsTests', ()=>{
         drawingsPage.clickClearSearchDrawingFilterButton();
     });
 
-    it('Test 5 - ensure that drawings can be reordered while in edit mode', ()=> {  
+    it('Test 5 - ensure that all reorder drawing icons are not available when one of the drawings is in edit mode', ()=> {  
         drawingsPage.clickEditDrawingButton(1);
         drawingsPage.enterNewDrawingName(1,'TEST');
-        drawingsPage.dragAndDropFromTo(1,0);
-        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan Page 1','TEST','E3.02 Level 2 Lighting Plan Page 1','E3.1 - Trimble WCO Page 1'])
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(0);        
     });
 
-    it('Test 6 - ensure that drawings can be reordered while drawing conversion is in progress', (done)=> {  
+    it('Test 6 - ensure that all reorder drawing icons become available as soon as edit is cancelled', ()=> {  
+        drawingsPage.cancelEditUsingEscapeKey(1);
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(4);        
+    });
+
+    it('Test 7 - ensure that all reorder drawing icons become available as soon as edit is commited', ()=> { 
+        drawingsPage.clickEditDrawingButton(1);
+        drawingsPage.enterNewDrawingName(1,'TEST'); 
+        drawingsPage.commitEditUsingEnterKey(1);
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(4);        
+    });
+
+    it('Test 8 - ensure that all reorder drawing icons become available as soon as clicked outside of the edit box', ()=> { 
+        drawingsPage.clickEditDrawingButton(0);
+        drawingsPage.searchBox.click();
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(4);        
+    });
+
+    it('Test 9 - ensure that all reorder drawing icons are not available while drawing conversion is in progress', (done)=> {  
         browser.waitForAngularEnabled(false);
         uploadSingleFile('E4.05 Roof Level Power Plan');
-        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(
+        browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem), 10000).then(
             () => {
-                drawingsPage.dragAndDropFromTo(1,0);
-                browser.waitForAngularEnabled(true);
+                expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(0);
                 done();
             },
             () => {
                 expect(false).toEqual(true, 'drawing placeholder not found');
-                browser.waitForAngularEnabled(true);
                 done();
-            }); 
-        browser.sleep(10000) 
-        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan Page 1','TEST','E3.02 Level 2 Lighting Plan Page 1','E3.1 - Trimble WCO Page 1','E4.05 Roof Level Power Plan Page 1'])
+            });            
+    });
+
+    it('Test 10 - ensure that all reorder drawing icons become available as soon as drawing conversion is complete', ()=> {  
+        browser.waitForAngularEnabled(true);
+        browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(0),15000);
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(5);   
     });
 })

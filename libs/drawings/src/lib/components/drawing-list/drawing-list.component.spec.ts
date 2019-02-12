@@ -458,77 +458,100 @@ describe('DrawingListComponent', () => {
 
   describe('re-ordering', () => {
 
-    it('should be disabled while there are drawings currently being converted', ()=>{
-
-      // Arrange
-      const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
-
-      // Act
-      subject.drawings = <any>[{ isConverting: true}]
-      fixture.detectChanges();
-
-      // Assert
-      expect(dxListStub.allowItemReordering).toBeFalsy();
-
-      // Act
-      subject.drawings = <any>[{ isConverting: false}]
-      fixture.detectChanges();
-
-      // Assert
-      expect(dxListStub.allowItemReordering).toBeTruthy();
-    });
-
     it('should be disabled when editing a drawing', ()=>{
 
       // Arrange
       const dxListStub = fixture.debugElement
       .queryAll(By.directive(DxListStubComponent))
       .map(e => e.injector.get(DxListStubComponent))[0];
+      subject.drawings = <any>[];
 
       // Act
       subject.beginEdit(<any>{name: 'editing'})
-      
-      // Assert
       fixture.detectChanges();
-      
+
+      // Assert
       expect(dxListStub.allowItemReordering).toBeFalsy();
     });
 
-    it('should be enabled when editing a drawing is cancelled', ()=>{
+    it('should remain disabled when editing a drawing and the list is refreshed', ()=>{
+
+      // Arrange
+      const dxListStub = fixture.debugElement
+      .queryAll(By.directive(DxListStubComponent))
+      .map(e => e.injector.get(DxListStubComponent))[0];
+      subject.drawings = <any>[{ name: 'drawing-a'}]
+
+      // Act
+      subject.beginEdit(<any>{name: 'drawing-a-editing'})
+      subject.drawings = <any>[{ name: 'drawing-a'}, { name: 'drawing-b'}]
+      fixture.detectChanges();
+
+      // Assert
+      expect(dxListStub.allowItemReordering).toBeFalsy();
+    });
+
+    it('should be enabled when editing a drawing is cancelled', fakeAsync(()=>{
       //Arrange
       const dxListStub = fixture.debugElement
       .queryAll(By.directive(DxListStubComponent))
       .map(e => e.injector.get(DxListStubComponent))[0];
 
       const drawing = <any>{name: 'editing'};
+      subject.drawings = [drawing];
       subject.beginEdit(drawing)
       
       // Act
       subject.cancelEdit(drawing)
+      tick(15);
       fixture.detectChanges();
       
       // Assert
       expect(dxListStub.allowItemReordering).toBeTruthy();
-    });
+    }));
 
-    it('should be enabled when editing a drawing is accepted', ()=>{
+    it('should be enabled when editing a drawing is accepted', fakeAsync(()=>{
       // Arrange
       const dxListStub = fixture.debugElement
       .queryAll(By.directive(DxListStubComponent))
       .map(e => e.injector.get(DxListStubComponent))[0];
 
       const drawing = <any>{name: 'editing'};
+      subject.drawings = [drawing];
       subject.beginEdit(drawing)
       
       // Act
-      subject.acceptEdit(drawing)
+      subject.acceptEdit(drawing);
+      tick(15);
       fixture.detectChanges();
 
       // Assert
       expect(dxListStub.allowItemReordering).toBeTruthy();
-    });
+    }));
+
+    it('should remain disabled while there are drawings currently being converted', fakeAsync(()=>{
+
+      // Arrange
+      const dxListStub = fixture.debugElement
+      .queryAll(By.directive(DxListStubComponent))
+      .map(e => e.injector.get(DxListStubComponent))[0];
+
+      // Act  (Conversion Started)
+      subject.drawings = <any>[{ isConverting: true}];
+      tick(15);
+      fixture.detectChanges();
+
+      // Assert
+      expect(dxListStub.allowItemReordering).toBeFalsy();
+
+      // Act (Conversion Finished)
+      subject.drawings = <any>[{ isConverting: false}];
+      tick(15);
+      fixture.detectChanges();
+
+      // Assert
+      expect(dxListStub.allowItemReordering).toBeTruthy();
+    }));
     
     it('between - should update the drawing order value to be less than the drawing below it and greater than the drawing above it', () => {
       const drawingFacadeStub = TestBed.get(DrawingsFacade);
