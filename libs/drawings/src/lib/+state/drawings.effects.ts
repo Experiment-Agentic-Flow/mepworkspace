@@ -41,8 +41,7 @@ export class DrawingsEffects {
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
     run: (action: LoadDrawings, state: DrawingsState) => {
       return this.drawingService
-        .getDrawingsForEstimate().pipe(
-        map(data => new DrawingsLoaded(data)));
+        .getDrawingsForEstimate().pipe(map(data => new DrawingsLoaded(data)));
     },
     onError: (action: LoadDrawings, error) => {
       this.toastService.error('Error loading drawings');

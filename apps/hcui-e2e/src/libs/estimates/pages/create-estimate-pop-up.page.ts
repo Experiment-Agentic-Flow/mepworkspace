@@ -25,7 +25,7 @@ export class CreateEstimatePopUpPage {
 
     saveEstimate(): any {
         this.saveEstimateButton.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/drawings#_', 20000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 20000);
     }
 }
 
