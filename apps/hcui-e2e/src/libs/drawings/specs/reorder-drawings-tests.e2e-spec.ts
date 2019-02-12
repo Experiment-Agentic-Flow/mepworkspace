@@ -5,13 +5,17 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { uploadFilesOneByOne, uploadSingleFile } from '../utils/upload-helper.util';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
 import { protractor, browser, ExpectedConditions } from 'protractor';
-import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
+import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 
 const dateFormat = require('dateformat');
 
 describe('ReorderDrawingsTests', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
+    const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
+    const previewImagePopUpPage = new PreviewImagePopUpPage();
     const estimateName = 'ReorderDrawingsTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(()=>{        
@@ -89,6 +93,27 @@ describe('ReorderDrawingsTests', ()=>{
     it('Test 10 - ensure that all reorder drawing icons become available as soon as drawing conversion is complete', ()=> {  
         browser.waitForAngularEnabled(true);
         browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(0),15000);
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(5);   
+    });    
+
+    it('Test 11 - ensure that while a drawing is being edited and reorder drawing is disabled, when other drawing is clicked for editing, reorder drawing icons are still unavilable', ()=> {  
+        drawingsPage.clickEditDrawingButton(0);
+        drawingsPage.enterNewDrawingName(0,'A1 Drawing');
+        drawingsPage.clickEditDrawingButton(1);
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(0);   
+    });    
+
+    it('Test 12 - ensure that while a drawing is being edited and reorder drawing is disabled, when other drawing is clicked for deletion, reorder drawing icons become avilable', ()=> {  
+        drawingsPage.clickDeleteDrawingButton(0);
+        deleteDrawingPopUpPage.clickNoOnDeleteDrawingDialogue();
+        expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(5);   
+    });
+
+    it('Test 13 - ensure that while a drawing is being edited and reorder drawing is disabled, when preview image is displayed for a drawing, reorder drawing icons become avilable', ()=> {  
+        drawingsPage.clickEditDrawingButton(0);
+        drawingsPage.clickDrawingThumbnail(1);
+        browserWaitUntilVisibilityOf(previewImagePopUpPage.previewImage, 15000);
+        previewImagePopUpPage.closePreviewImage();
         expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(5);   
     });
 })

@@ -1,7 +1,7 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
@@ -31,7 +31,7 @@ describe('Preview image tests', ()=>{
     });
 
     it('Test 2 - Should display the preview image once loaded', ()=> {
-        browserWaitUntilVisibilityOf(previewImagePopUpPage.previewImage, 5000);
+        browserWaitUntilInvisibilityOf(busyIndicatorPage.busyIndicator,10000)
         expect(previewImagePopUpPage.previewImage.isDisplayed()).toBe(true);
     });
 
