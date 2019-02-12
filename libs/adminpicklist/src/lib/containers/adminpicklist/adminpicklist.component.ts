@@ -191,7 +191,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       const target = this.allpicklists.find(p => p.name.toLowerCase() === e.picklistName.toLowerCase() && p.id !== e.id && p.systems.indexOf(e.systemId) !== -1);
       if (!target) {
         this.picklistNameUnique = true;
-
       }
       else {
         this.picklistNameUnique = false;

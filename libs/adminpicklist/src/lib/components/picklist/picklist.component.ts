@@ -38,8 +38,7 @@ export class PicklistComponent implements OnInit {
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
   @ViewChild(DxFormComponent) newSystemForm: DxFormComponent;
   currentColor = "#ffc0cb";
-  picklistUniqueModel = {picklistName: '', id: ''};
-  partUniqueModel = { fittingEntryIdVal: '', selectedPicklistId: '' };
+
   uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
   newSystem: SystemViewModel = {
     id: '',
@@ -111,7 +110,6 @@ export class PicklistComponent implements OnInit {
   }
 
   onCreateSystem() {
-    // this.showCreateNewSystem = true;
     this.isPopupVisible = true;
   }
 
@@ -167,14 +165,12 @@ export class PicklistComponent implements OnInit {
 
   onPicklistNameUniqueEmit(e) //pickListUniqueModel
   {
-    this.picklistUniqueModel = {picklistName: e.picklistName, id: e.id};
-    this.beforeSavingPicklist.emit(this.picklistUniqueModel);
+    this.beforeSavingPicklist.emit(e);
   }
 
   onBDPartUniqueEmit(e) //partUniqueModel
   {
-    this.partUniqueModel = {fittingEntryIdVal: e.fittingEntryIdVal, selectedPicklistId: e.selectedPicklistId};
-    this.beforeSavingPart.emit(this.partUniqueModel);
+    this.beforeSavingPart.emit(e);
   }
 
 
