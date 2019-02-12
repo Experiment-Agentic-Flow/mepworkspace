@@ -1,11 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-final-pricing',
+  selector: 'mep-final-pricing',
   templateUrl: './final-pricing.component.html',
   styleUrls: ['./final-pricing.component.css']
 })
 export class FinalPricingComponent implements OnInit {
+
+  @Input() finalPricing;
 
   constructor() { }
 
