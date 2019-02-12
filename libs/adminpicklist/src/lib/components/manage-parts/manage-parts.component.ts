@@ -1,6 +1,7 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { Fitting, PickListViewModel, ManufacturerViewModel, SystemViewModel, ItemService, Hardware } from '@hcworkspace/persist';
 import { AddPartModel } from '../../model/addPart.model';
+import { DxFormComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-manage-parts',
@@ -16,6 +17,9 @@ export class ManagePartsComponent implements OnInit {
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{fittingEntryIdVal: string}> = new EventEmitter();
+  @Output() picklistNameUniqueEmit: EventEmitter<{ picklistName: string, id: string, systemId: string }> = new EventEmitter();
+  @ViewChild(DxFormComponent) editPicklistForm: DxFormComponent;
+  pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
   fittings: Fitting[];
   showButtonsId = null;
   searchVisible: boolean;
@@ -32,7 +36,8 @@ export class ManagePartsComponent implements OnInit {
     width: '100px'
   };
 
-  constructor(private picklistService: ItemService) { this.initSystemUpdate = this.initSystemUpdate.bind(this); }
+  constructor(private picklistService: ItemService) { this.initSystemUpdate = this.initSystemUpdate.bind(this);  
+    this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this);}
 
 
   ngOnInit() {
@@ -65,10 +70,20 @@ export class ManagePartsComponent implements OnInit {
     this.editSelectedPicklist.emit(picklistEdited);
     this.editPicklistPopupVisible = false;
   }
+ cancelEditPicklistName(e){
+  this.editPicklistForm.instance.resetValues();
+  this.editPicklistPopupVisible=false;
+ }
 
   validateCallBackPicklistNotTaken(e) {
-    //todo: plumb this
-    return true;
+    let result: boolean;
+    this.pickListUniqueModel = { picklistName: e.value, id: this.selectedPicklist.id, systemId: this.system.id };
+    this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
+    this.picklistService.onPicklistNameUnique.subscribe(picklist => {
+        result = picklist;
+        e.isValid = result;
+    });
+    return e.isValid;
   }
 
   showButtons(id) {
