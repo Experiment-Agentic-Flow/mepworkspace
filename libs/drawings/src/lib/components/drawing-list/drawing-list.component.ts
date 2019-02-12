@@ -40,7 +40,6 @@ export class DrawingListComponent implements OnInit {
       );
     
     this.allowReordering$ = isConverting$.pipe(
-      tap(()=> { console.log("convert emitted")}),
       combineLatest(isEditing$),
       switchMap(([isConverting, isEditing])=> of(!isConverting && !isEditing)),
       // This following relates to a user clicking on an actionable element whilst being in edit mode.
