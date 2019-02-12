@@ -2,6 +2,7 @@ import {
   EntitlementAction,
   EntitlementActionTypes
 } from './entitlement.actions';
+import { Entitlement } from '@hcworkspace/persist';
 
 /**
  * Interface for the 'Entitlement' data used in
@@ -12,13 +13,6 @@ import {
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entitlement {
-  id: string;
-  name: string;
-  sku: string;
-  expiresDate: string;
-  startDate: string;
-}
 
 export interface EntitlementState {
   list: Entitlement[]; // list of Entitlement; analogous to a sql normalized table

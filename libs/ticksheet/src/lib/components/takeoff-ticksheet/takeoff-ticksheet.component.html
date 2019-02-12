@@ -70,7 +70,7 @@
                   <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId"
                     [grouped]="true" displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
                     (onValueChanged)="systemChanged($event, sys, sys.setValue)"><!--sys.setValue sets the materialId column value!!-->
-    
+
                     <!-- edit mode primary field -->
                     <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
                       <!-- <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'"> -->
@@ -88,20 +88,20 @@
                       <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'">
                       <div style="display:inline-block">{{data.materialName}}&nbsp;({{data.jointName}})</div>
                     </div>
-                  </dx-select-box>     
+                  </dx-select-box>
             </div>
           </dxi-column>
           <dxi-column dataField="itemId" caption="Description" [setCellValue]="setItemValue" cellTemplate="fooTemplate"
-            editCellTemplate="fooEditTemplate">        
+            editCellTemplate="fooEditTemplate">
             <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
               <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
               <label  title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
-            </div>  
+            </div>
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
               <ng-select #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
                 [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
                [addTag]="addTag" placeholder="Enter Item"  (search)="onSearchItemProvided($event)" title="booya">   <!--title="ekp.data." -->
-                <ng-template ng-tag-tmp let-search="searchTerm"> 
+                <ng-template ng-tag-tmp let-search="searchTerm">
                   Create new item: {{search}}
                 </ng-template>
                 <ng-template ng-option-tmp let-item="item">
@@ -109,7 +109,7 @@
                 </ng-template>
               </ng-select>
             </div>
-          </dxi-column>  
+          </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
             editCellTemplate="barEditTemplate">
             <dxi-validation-rule type="required"></dxi-validation-rule>
@@ -128,7 +128,7 @@
             <div *dxTemplate="let data of 'quantityTemplate'" >
               <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-circle"></i>
               <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}" class="fas fa-minus"></i>
-              &nbsp;<label>{{data.data.quantity}}</label>
+              &nbsp;<label>{{data.data.quantity | number}}</label>
             </div>
 
             <!-- edit mode button and quantity input -->

@@ -3,6 +3,7 @@ import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
 import { filter } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-root',
@@ -13,10 +14,13 @@ export class AppComponent implements OnInit {
   hideMenu = false;
   showVerticalMenu = false;
   menuData= null;
+  showBusy$: Observable<boolean>
 
-  constructor(private router: Router,
+  constructor(
+    private router: Router,
     private readonly renderer: Renderer2,
-    private readonly store: Store<AppState>) {
+    private readonly store: Store<AppState>
+    ) {
 
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
@@ -26,6 +30,9 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+
+    this.showBusy$ = this.store.select(state => state.isBusy);
+      
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));
     });
@@ -37,7 +44,6 @@ export class AppComponent implements OnInit {
       { text: 'Takeoff', link: '/takeoff' , dataTest : 'takeoff-link'},
       { text: 'Ticksheet', link: '/ticksheet' ,dataTest : 'ticksheet-link'},
       { text: 'Closeout', link: '/closeout' , dataTest : 'closeout-link'},
-      // { text: "Account", link: "/account"  } 
     ];
   }
 

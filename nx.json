@@ -50,6 +50,12 @@
     "busy": {
       "tags": []
     },
+    "devextreme-test-doubles": {
+      "tags": []
+    },
+    "closeout": {
+      "tags": []
+    },
     "adminpicklist": {
       "tags": []
     },

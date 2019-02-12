@@ -119,10 +119,9 @@ describe('SystemhostlistComponent', () => {
     });
 
   it('should emit when item selected', () => {
-      
       let called = false;
 
-     component.isUpdating.subscribe((result: boolean) => {
+      component.isUpdating.subscribe((result: boolean) => {
         called = true;
       });
        
@@ -137,24 +136,24 @@ describe('SystemhostlistComponent', () => {
         update: false,
         context: null
       };
-     
-      
-        component.onItemSelected({itemData: { id: null,
-          systemName: "test",
-          systemColor: null,
-          materialJointList: null,
-          createdDate: null,
-          modifiedDate: null,
-          estimateid: null,
-          update: false,
-          context: null}});
-          fixture.detectChanges();
 
-          component.configuredMaterials.forEach(x=>x.update = false)
-          expect(component.configuredMaterials[0].update).toEqual(false);
+      component.configuredMaterials.forEach(x=>x.update = false)
+      component.onItemSelected({itemData: { id: null,
+        systemName: "test",
+        systemColor: null,
+        materialJointList: null,
+        createdDate: null,
+        modifiedDate: null,
+        estimateid: null,
+        update: false,
+        context: null}});
 
-       expect(component.selected.systemName).toEqual("test");
-       expect(component.selected.update).toEqual(true);
+      fixture.detectChanges();
+
+      expect(component.configuredMaterials[0].update).toEqual(false);
+
+      expect(component.selected.systemName).toEqual("test");
+      expect(component.selected.update).toEqual(true);
 
       expect(called).toBe(true);
     });

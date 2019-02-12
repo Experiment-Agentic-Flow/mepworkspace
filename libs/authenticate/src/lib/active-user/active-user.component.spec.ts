@@ -4,8 +4,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ActiveUserComponent } from './active-user.component';
 import { of, empty } from 'rxjs';
-import { AuthState, AuthFacade } from '@hcworkspace/persist';
-import { CustomerFacade } from '@hcworkspace/license';
+import { AuthState, AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 
 describe('HeaderComponent', () => {
   let component: ActiveUserComponent;
@@ -16,7 +15,7 @@ describe('HeaderComponent', () => {
       get isAuthenticated$() { return empty(); },
       get userName$() { return empty(); }
     };
-    const customerFacadeStub = { 
+    const customerFacadeStub = {
       get selectedCustomer$() { return empty(); }
     };
 

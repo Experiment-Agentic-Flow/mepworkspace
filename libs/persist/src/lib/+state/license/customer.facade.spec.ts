@@ -9,15 +9,14 @@ import { NxModule } from '@nrwl/nx';
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
-import { customerQuery } from './customer.selectors';
-import { LoadCustomer, CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
+import { CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
 import {
   CustomerState,
   Customer,
   initialStateCust,
   customerReducer
 } from './customer.reducer';
-import { RestLicenseService } from '../../../../persist/src/lib/license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/persist';
 
 interface TestSchema {
   customer: CustomerState;
@@ -37,9 +36,8 @@ describe('CustomerFacade', () => {
   beforeEach(() => {
     createCustomer = (id: string, name = '', users = [], adminUsers = []): Customer => ({
       id,
-      name: name || `name-${id}`, 
-      users,
-      adminUsers
+      name: name || `name-${id}`,
+      users
     });
   });
 

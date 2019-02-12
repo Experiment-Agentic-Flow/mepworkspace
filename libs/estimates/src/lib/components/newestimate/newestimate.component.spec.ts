@@ -6,6 +6,7 @@ import { Component, Input } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { DxButtonModule } from 'devextreme-angular';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-form', template: '' })
@@ -41,8 +42,8 @@ describe('NewestimateComponent', () => {
   let fixture: ComponentFixture<NewestimateComponent>;
 
   beforeEach(async(() => {
-    const storeStub = { 
-      select() { return of(); } 
+    const storeStub = {
+      select() { return of(); }
     }
     const estimateFacadeStub = {
       allEstimates$: of([]),
@@ -51,7 +52,7 @@ describe('NewestimateComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [RouterTestingModule, DxButtonModule],
       declarations: [ NewestimateComponent, DxFormStubComponent, DxItemStubComponent, DxLabelStubComponent, DxValidationRuleStubComponent ],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
@@ -99,7 +100,7 @@ describe('NewestimateComponent', () => {
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
-  
+
     component.onFormSubmit();
 
     //expect(newEstimateSpy).toHaveBeenCalled();

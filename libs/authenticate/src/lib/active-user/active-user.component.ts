@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { confirm } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+
 @Component({
   selector: 'mep-active-user',
   templateUrl: './active-user.component.html',

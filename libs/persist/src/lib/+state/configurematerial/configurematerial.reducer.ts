@@ -236,7 +236,7 @@ export function configureReducer(
         ...state, 
         loadedConfigureMaterialParts: true,
       };
-    }
+    };
     break;
     case ConfigureMaterialActionTypes.ReloadConfigureMaterialForEstimate: {
       state = {

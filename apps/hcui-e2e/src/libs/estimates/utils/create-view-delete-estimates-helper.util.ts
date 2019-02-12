@@ -1,56 +1,59 @@
-import { browser, by } from 'protractor';
-import { CreateEstimatePage } from '../pages/create-estimate.page';
+import { browser, protractor } from 'protractor';
+import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { EstimatesPage } from '../pages/estimates.page';
-import { navigateToEstimatesPage } from '../utils/navigation-helper.util';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
-export function createNewEstimate(estimateName) {
-    const createEstimatePage = new CreateEstimatePage();
+function navigateToEstimatesPage(): any {
+    const until = protractor.ExpectedConditions;
+    const estimatesPage = new EstimatesPage();
+
+    browser.get(browser.baseUrl + '/estimates');
+
+    const visibilityOfCreateYourFirstEstimateButton = until.visibilityOf(estimatesPage.createYourFirstEstimateButton);
+    const visibilityOfCreateEstimateButton = until.visibilityOf(estimatesPage.createEstimateButton);
+
+    browser.wait(until.or(visibilityOfCreateEstimateButton, visibilityOfCreateYourFirstEstimateButton), 8000);
+}
+
+export function createNewEstimates(...estimateNames) {
+    const createEstimatePage = new CreateEstimatePopUpPage();
     const estimatesPage = new EstimatesPage();
 
     browser.waitForAngularEnabled(true);
-    browser.executeScript('window.scrollTo(0,0);');
 
-    browser.getCurrentUrl().then((currentUrl) => {
-        if (currentUrl !== browser.baseUrl + '/estimates') { 
-            navigateToEstimatesPage();
-        }
-    })
-    
-    estimatesPage.createEstimateButton.isDisplayed().then(() => {
-        estimatesPage.clickCreateEstimateButton();
-    }, () => {
-        estimatesPage.clickCreateYourFirstEstimateButton();
-    })
-    createEstimatePage.enterEstimateName(estimateName);
-    createEstimatePage.saveEstimate();
+    estimateNames.forEach((estimateName)=>{
+        navigateToEstimatesPage();  
+        estimatesPage.createEstimateButton.isDisplayed().then(() => {
+            estimatesPage.clickCreateEstimateButton();
+        }, () => {
+            estimatesPage.clickCreateYourFirstEstimateButton();
+        })
+        createEstimatePage.enterEstimateName(estimateName);
+        createEstimatePage.selectImperialUnit();
+        createEstimatePage.saveEstimate();
+    })    
 }
 
-export function deleteEstimates(estimateName): any {
-    navigateToEstimatesPage();
-
+export function deleteAllEstimates(): any {
     const estimatesPage = new EstimatesPage();
-    // Removed filtering via search box as the delete functionality is broken when estimates are filtered.
-    // Also as we are seraching for all estimates using the name the search filter is not necessary.
-    // estimatesPage.enterEstimateNameInSearchBox(estimateName);
 
-    const matchingEstimates = browser.element.all(by.cssContainingText("h5", '' + estimateName));
-    matchingEstimates.count().then((noOfEstimates) => {
-        for (let i = 1; i <= noOfEstimates; i++) {
+    navigateToEstimatesPage();
+    estimatesPage.getAllEstimateNameElements().then((allEstimates) => {
+        allEstimates.forEach((estimate) => {
+            estimate.getText().then((estimateName) => {
+                estimatesPage.clickDropDownMenuLink(estimateName);
+                estimatesPage.getDeleteEstimateButtonElement(estimateName).click();
 
-            browser.actions().mouseMove(matchingEstimates.last()).perform();
-            browserWaitUntilVisibilityOf(estimatesPage.deleteEstimateButton, 1000);
-            estimatesPage.deleteEstimateButton.click();
+                browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
+                estimatesPage.deleteEstimatePopUp.click();
 
-            browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
-            estimatesPage.deleteEstimatePopUp.click();
-
-            browser.actions().mouseMove(estimatesPage.yesButtonOnDeleteEstimateDialogue).perform();
-            estimatesPage.yesButtonOnDeleteEstimateDialogue.click();
-            browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
-
-            browser.sleep(1000);
-        }
+                browser.actions().mouseMove(estimatesPage.yesButtonOnDeleteEstimateDialogue).perform();
+                estimatesPage.yesButtonOnDeleteEstimateDialogue.click();
+                browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
+            })
+        })
     })
 }
+
+
 
