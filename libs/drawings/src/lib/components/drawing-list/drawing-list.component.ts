@@ -24,7 +24,7 @@ export class DrawingListComponent {
   set drawings(drawings: Drawing[]) {
 
     const drawingModels = drawings ? drawings.map(drawing => {
-      if(this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id) {
+      if(this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id && this.isDrawingEditValid()) {
         return this.currentlyEditingDrawing;
       }
       else {
