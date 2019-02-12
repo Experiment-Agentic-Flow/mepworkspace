@@ -36,7 +36,7 @@ const appRoutes: Routes = [
         data: {context: 'TENANT'}
     },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
-    { path: 'closeout', children: [ ...closeoutRoutes, estimateNameRoute ], canActivate: [AuthguardService] }
+    { path: 'closeout', children: [ ...closeoutRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard], 
         resolve: {systems: SystemsResolverService, 
                   manufacturers: ManufacturersResolveService, 
