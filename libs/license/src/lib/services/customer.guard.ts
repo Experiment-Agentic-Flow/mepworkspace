@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
+import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Observable } from 'rxjs';
 import { CustomerFacade } from '@hcworkspace/persist';
 import { LicenseAcquisitionService } from './license-aquistion.service';
@@ -19,8 +19,12 @@ export class CustomerGuard implements CanActivate {
         result = true;
       }
       else {
-        // customer selected acquire license
-        this.licenseAcquistionService.acquireLicense();
+        // customer selected event has to fire to acquire customer id claim
+        this.customerService.selectedCustomer$.subscribe(data => {
+          this.customerService.selectCustomer(data.id);
+          // customer selected acquire license
+          this.licenseAcquistionService.acquireLicense();
+        })
       }
     })
     return result;
