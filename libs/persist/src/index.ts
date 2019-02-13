@@ -85,3 +85,8 @@ export * from './lib/+state/closeout/closeout.reducer';
 export * from './lib/license/models/entitlement-model';
 
 export * from './lib/item/models/picklist.model';
+export * from './lib/+state/picklist/picklists.facade';
+export * from './lib/+state/picklist/picklists.reducer';
+export * from './lib/+state/picklist/picklists.selectors';
+export * from './lib/+state/picklist/picklists.actions';
+export * from './lib/+state/picklist/picklists.effects';
