@@ -138,7 +138,7 @@ export class PicklistComponent implements OnInit {
     data.uom = this.newSystem.uom;
     data.context = 'SEED';
     data.delete = false;
-
+    data.publish = true; 
     this.newSystem.name = '';
     this.newSystem.uom = '';
 
