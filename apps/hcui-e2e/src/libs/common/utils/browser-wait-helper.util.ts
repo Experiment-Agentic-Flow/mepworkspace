@@ -41,14 +41,4 @@ export function browserWaitUntiTitleIs(title, timeout):any {
     browser.wait(until.titleIs(title), timeout);
 }
 
-export function browserWaitUntilUrlRedirectionIsComplete(timeout) : any {
-    browser.wait(()=>{
-        return browser.getCurrentUrl().then((currentUrl)=>{
-            const urlLength = currentUrl.toString().length;
-            if(urlLength<=40 && urlLength>20) return true;
-            else return false;
-        })
-    },timeout)
-}
-
 
