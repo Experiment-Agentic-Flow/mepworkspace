@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClient } from '@angular/common/http';
-import { EstimatesFacade } from '@hcworkspace/persist';
 import { Observable, of } from 'rxjs';
 import { Scale } from '../models/scale-model';
 import { map, catchError } from 'rxjs/operators';
@@ -17,13 +16,13 @@ export class ScalesService {
   ) { }
 
   getScalesForTenant() : Observable<Scale[]> {
-    return this.httpClient.get<{ data: Scale[] }>(this.config.drawingsURI + "/takeoff/scale/list")
+    return this.httpClient.get<{ data: Scale[] }>(this.config.drawingScalesURI + "/takeoff/scale/list")
                           .pipe(map(response => response.data));
   }
 
 
   saveScale(scale: Scale): Observable<any> {
-    return this.httpClient.put(this.config.drawingsURI+ '/takeoff/scale/', scale).pipe(
+    return this.httpClient.put(this.config.drawingScalesURI+ '/takeoff/scale/', scale).pipe(
       catchError(this.handleError('saveScale', []))
     );
   }

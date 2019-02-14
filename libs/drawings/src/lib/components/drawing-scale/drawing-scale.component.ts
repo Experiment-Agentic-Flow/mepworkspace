@@ -37,6 +37,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   scaleSub: any;
   suggestedSub: any;
   activeScale: Scale;
+  selectedScale: Scale;
   calibrationStarted = false;
 
   knownLength= {
@@ -54,16 +55,17 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
     this.scales$ = drawingsFacade.allScales$;
     this.allDrawingScales$ = drawingsFacade.allDrawingScales$;
     this.suggestedScale$ = drawingsFacade.suggestedScale$;
+ //   this.activeScale$ = drawingsFacade.activeDrawingScale$;
   }
 
   ngOnInit() {
     this.drawingsFacade.loadAllScales();
-    this.activeScale = this.activeDrawing && this.activeDrawing.scale ? this.activeDrawing.scale : null;
+  //  this.activeScale = this.activeDrawing && this.activeDrawing.scale ? this.activeDrawing.scale : null;
 
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(
       selectedScale => {
         if(selectedScale){
-         this.activeScale = selectedScale;
+         this.selectedScale = selectedScale;
        }
      }
     );
@@ -123,8 +125,9 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   setScale() {
     //active scale is set by redux when scale drop down is changed, setScale just emits that value to the parent container (takeoff)
-    if(this.activeScale){
-      this.scaleChangedEvent.emit(this.activeScale);
+    this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.selectedScale.id, this.activeDrawing.scaleId);
+    if(this.selectedScale){
+      this.scaleChangedEvent.emit(this.selectedScale);
     }
   }
 
@@ -149,6 +152,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   setCalibratedScale() {
     if(this.calculatedScale){
       this.calculatedScale.name = 'Custom';
+      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.calculatedScale.id, this.activeDrawing.scaleId);
       this.scaleChangedEvent.emit(this.calculatedScale);
       this.cancelCalibrate();
     }
@@ -156,6 +160,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   setSuggestedScale() {
       if(this.suggestedScale && this.suggestedScale.name){
+        this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.suggestedScale.id, this.activeDrawing.scaleId);
         this.scaleChangedEvent.emit(this.suggestedScale);
         this.cancelCalibrate();
       }

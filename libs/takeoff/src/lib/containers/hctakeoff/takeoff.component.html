@@ -10,15 +10,15 @@
             </mep-drawing-select>
           </div>
           <div class="col text-white">
-            <strong>{{ activeDrawing?.scale?.name }}</strong>
+            <strong>{{ activeScale?.name }}</strong>
             <button
-              *ngIf="activeDrawing?.scale && !editActiveScale"
+              *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale"
               class="btn btn-link btn-link-header"
               (click)="editActiveScale = true">
               Edit scale
             </button>
             <button
-              *ngIf="activeDrawing?.scale && editActiveScale"
+              *ngIf="activeDrawing?.scaleId && editActiveScale"
               class="btn btn-link btn-link-header"
               (click)="editActiveScale = false">
               Cancel
@@ -80,7 +80,7 @@
       <div *ngIf="showTicksheet && activeDrawing" class="card shadow h-100 fixed-left-panel">
 
         <!-- Scale -->
-        <div *ngIf="!activeDrawing?.scale" class="card-body h-100 p-0">
+        <div *ngIf="activeDrawing?.scaleId == 'Not Set'" class="card-body h-100 p-0">
           <div class="container h-100" style="max-width: 100%;">
             <div class="row py-5">
               <div class="col text-center"><img src="../../assets/images/scale.png" /></div>
@@ -99,7 +99,7 @@
 
         <!-- Ticksheet -->
         <mep-takeoff-ticksheet
-          *ngIf="activeDrawing?.scale"
+          *ngIf="activeDrawing?.scaleId != 'Not Set'"
           [activeDrawing]="activeDrawing"
           [activeAuditTrail]="activeAuditTrail"
           [activeCommand]="activeCommand"
@@ -160,7 +160,7 @@
 </mep-notification-panel>
 
 <!-- Edit Scale -->
-<div *ngIf="activeDrawing?.scale && editActiveScale" class="card shadow fixed-bottom-left-panel">
+<div *ngIf="activeDrawing?.scaleId && activeDrawing?.scaleId != 'Not Set' && editActiveScale" class="card shadow fixed-bottom-left-panel">
   <div class="card-body">
     <div class="row">
       <div class="col text-right">

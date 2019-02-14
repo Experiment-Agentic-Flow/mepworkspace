@@ -25,9 +25,9 @@ export class DrawingsService {
   };
 
   convertDrawing(convertId: string, fileName: string, estimateId: string) {
-    
+
     fileName = fileName.replace(/\.pdf$/i, '');
-    
+
     // tslint:disable-next-line:interface-over-type-literal
     type beginConversion = { convertId: string, fileName: string, userId: string };
     // tslint:disable-next-line:interface-over-type-literal
@@ -37,15 +37,15 @@ export class DrawingsService {
 
     const createDocument$ = this.httpClient.put<uploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, { documentId: convertId, estimateId, scaleId: 'Not Set' });
 
-    const beginConvert = (userId) => this.httpClient.post<beginConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId }); 
-    
+    const beginConvert = (userId) => this.httpClient.post<beginConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId });
+
     const query$ = this.httpClient.get<queryConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert/query/${convertId}`);
-  
+
     return createDocument$.pipe(
       switchMapTo(this.auth.userId$),
       switchMap(beginConvert),
       switchMapTo(interval(1000).pipe(
-        concatMapTo(query$), 
+        concatMapTo(query$),
         filter((data) => data.completed !== null || data.failed === true)
       )),
       take(1),
@@ -73,6 +73,6 @@ export class DrawingsService {
   updateDrawingScale(drawingId: string, newScale: any) {
     return this.httpClient.patch(
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
-      [{ op: 'replace', path: '/scale', value: newScale }]);
+      [{ op: 'replace', path: '/scaleId', value: newScale }]);
   }
 }
