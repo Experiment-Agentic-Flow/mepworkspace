@@ -6,8 +6,7 @@ export const SUMMARY_FEATURE_KEY = 'summary';
 
 export interface SummaryState {
   pipingItems: PipingItem[]; 
-  selectedId?: string | number; // which Summary record has been selected
-  loaded: boolean; // has the Summary list been loaded
+  pipingItemsLoaded: boolean; // has the Summary list been loaded
   error?: any; // last none error (if any)
 }
 
@@ -17,7 +16,7 @@ export interface SummaryPartialState {
 
 export const initialState: SummaryState = {
   pipingItems: [],
-  loaded: false
+  pipingItemsLoaded: false
 };
 
 export function summaryReducer(state: SummaryState = initialState, action: SummaryAction): SummaryState {
@@ -26,7 +25,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       state = {
         ...state,
         pipingItems: action.payload,
-        loaded: true
+        pipingItemsLoaded: true
       };
       break;
     }

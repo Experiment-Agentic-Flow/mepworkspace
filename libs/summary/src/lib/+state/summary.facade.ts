@@ -8,13 +8,13 @@ import { LoadPipingItems } from './summary.actions';
 
 @Injectable()
 export class SummaryFacade {
-  
-  loaded$ = this.store.pipe(select(summaryQuery.getLoaded));
+
+  pipingItemsLoaded$ = this.store.pipe(select(summaryQuery.getPipingItemsLoaded));
   pipingItems$ = this.store.pipe(select(summaryQuery.getPipingItems));
 
   constructor(private store: Store<SummaryPartialState>) {}
 
-  loadAll() {
+  loadPipingItems() {
     this.store.dispatch(new LoadPipingItems());
   }
 }

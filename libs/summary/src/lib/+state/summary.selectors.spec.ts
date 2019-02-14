@@ -17,7 +17,7 @@ describe('Summary Selectors', () => {
         pipingItems: [createPipingItem('item-1'), createPipingItem('item-2'), createPipingItem('item-3')],
         selectedId: 'item-2',
         error: ERROR_MSG,
-        loaded: true
+        pipingItemsLoaded: true
       }
     };
   });
@@ -32,7 +32,7 @@ describe('Summary Selectors', () => {
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
-      const result = summaryQuery.getLoaded(storeState);
+      const result = summaryQuery.getPipingItemsLoaded(storeState);
 
       expect(result).toBe(true);
     });

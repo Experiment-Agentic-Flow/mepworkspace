@@ -20,7 +20,7 @@ describe('Summary Reducer', () => {
       const result: SummaryState = summaryReducer(initialState, action);
       const selId: string = getPipingItemId(result.pipingItems[1]);
 
-      expect(result.loaded).toBe(true);
+      expect(result.pipingItemsLoaded).toBe(true);
       expect(result.pipingItems.length).toBe(2);
       expect(selId).toBe('item-2');
     });
