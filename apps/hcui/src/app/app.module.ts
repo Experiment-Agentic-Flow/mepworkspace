@@ -30,6 +30,7 @@ import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
 import { BusyModule } from '@hcworkspace/busy';
 import { CloseoutModule } from '@hcworkspace/closeout';
+import { SummaryModule } from '@hcworkspace/summary';
 
 
 @NgModule({
@@ -54,6 +55,7 @@ import { CloseoutModule } from '@hcworkspace/closeout';
     AccountModule,
     MaterialModule,
     ItemModule,
+    SummaryModule,
     CloseoutModule,
     PersistModule.forRoot(persistConfig),
     LicenseModule,

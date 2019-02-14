@@ -23,6 +23,7 @@ logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type
   closeoutURI: 'TBD',
   drawingsURI: 'https://dev-portal.mepdevelopment.com',
   drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp
+  summaryURI: 'tbd',
   // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D'
 };

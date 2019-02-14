@@ -1,27 +1,28 @@
-import { SummaryLoaded } from './summary.actions';
-import { SummaryState, Entity, initialState, summaryReducer } from './summary.reducer';
+import { PipingItemsLoaded } from './summary.actions';
+import { SummaryState, initialState, summaryReducer } from './summary.reducer';
 
 describe('Summary Reducer', () => {
-  const getSummaryId = it => it['id'];
-  let createSummary;
+  
+  const getPipingItemId = it => it['id'];
+  let createPipingItem;
 
   beforeEach(() => {
-    createSummary = (id: string, name = ''): Entity => ({
+    createPipingItem = (id: string, name = '') => ({
       id,
       name: name || `name-${id}`
     });
   });
 
-  describe('valid Summary actions ', () => {
-    it('should return set the list of known Summary', () => {
-      const summarys = [createSummary('PRODUCT-AAA'), createSummary('PRODUCT-zzz')];
-      const action = new SummaryLoaded(summarys);
+  describe('valid piping item actions ', () => {
+    it('should return set the list of piping items', () => {
+      const pipingItems = [createPipingItem('item-1'), createPipingItem('item-2')];
+      const action = new PipingItemsLoaded(pipingItems);
       const result: SummaryState = summaryReducer(initialState, action);
-      const selId: string = getSummaryId(result.list[1]);
+      const selId: string = getPipingItemId(result.pipingItems[1]);
 
       expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
-      expect(selId).toBe('PRODUCT-zzz');
+      expect(result.pipingItems.length).toBe(2);
+      expect(selId).toBe('item-2');
     });
   });
 

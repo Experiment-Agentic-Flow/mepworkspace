@@ -1,30 +1,30 @@
 import { Action } from '@ngrx/store';
-import { Entity } from './summary.reducer';
+import { PipingItem } from '../models/piping-item.model';
 
 export enum SummaryActionTypes {
-  LoadSummary = '[Summary] Load Summary',
-  SummaryLoaded = '[Summary] Summary Loaded',
-  SummaryLoadError = '[Summary] Summary Load Error'
+  LoadPipingItems = '[Summary] Load Piping Items',
+  PipingItemsLoaded = '[Summary] Piping Items Loaded',
+  PipingItemsLoadError = '[Summary] Piping Items Load Error'
 }
 
-export class LoadSummary implements Action {
-  readonly type = SummaryActionTypes.LoadSummary;
+export class LoadPipingItems implements Action {
+  readonly type = SummaryActionTypes.LoadPipingItems;
 }
 
-export class SummaryLoadError implements Action {
-  readonly type = SummaryActionTypes.SummaryLoadError;
+export class PipingItemsLoadError implements Action {
+  readonly type = SummaryActionTypes.PipingItemsLoadError;
   constructor(public payload: any) {}
 }
 
-export class SummaryLoaded implements Action {
-  readonly type = SummaryActionTypes.SummaryLoaded;
-  constructor(public payload: Entity[]) {}
+export class PipingItemsLoaded implements Action {
+  readonly type = SummaryActionTypes.PipingItemsLoaded;
+  constructor(public payload: PipingItem[]) {}
 }
 
-export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError;
+export type SummaryAction = LoadPipingItems | PipingItemsLoaded | PipingItemsLoadError;
 
 export const fromSummaryActions = {
-  LoadSummary,
-  SummaryLoaded,
-  SummaryLoadError
+  LoadPipingItems,
+  PipingItemsLoaded,
+  PipingItemsLoadError
 };

@@ -1,20 +1,11 @@
 import { SummaryAction, SummaryActionTypes } from './summary.actions';
+import { PipingItem } from '../models/piping-item.model';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
-/**
- * Interface for the 'Summary' data used in
- *  - SummaryState, and
- *  - summaryReducer
- *
- *  Note: replace if already defined in another module
- */
-
-/* tslint:disable:no-empty-interface */
-export interface Entity {}
 
 export interface SummaryState {
-  list: Entity[]; // list of Summary; analogous to a sql normalized table
+  pipingItems: PipingItem[]; 
   selectedId?: string | number; // which Summary record has been selected
   loaded: boolean; // has the Summary list been loaded
   error?: any; // last none error (if any)
@@ -25,16 +16,16 @@ export interface SummaryPartialState {
 }
 
 export const initialState: SummaryState = {
-  list: [],
+  pipingItems: [],
   loaded: false
 };
 
 export function summaryReducer(state: SummaryState = initialState, action: SummaryAction): SummaryState {
   switch (action.type) {
-    case SummaryActionTypes.SummaryLoaded: {
+    case SummaryActionTypes.PipingItemsLoaded: {
       state = {
         ...state,
-        list: action.payload,
+        pipingItems: action.payload,
         loaded: true
       };
       break;
