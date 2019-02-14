@@ -39,60 +39,62 @@ describe('SummaryFacade', () => {
         ],
         providers: [SummaryFacade]
       })
-      class CustomFeatureModule {}
+      class CustomFeatureModule { }
 
       @NgModule({
         imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
-      class RootModule {}
+      class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
       facade = TestBed.get(SummaryFacade);
     });
 
-    it('loadAll() should return empty list with loaded == true', async done => {
-      try {
-        let list = await readFirst(facade.pipingItems$);
-        let isLoaded = await readFirst(facade.loaded$);
+    describe('Piping items', () => {
+      it('loadAll() should return empty list with loaded == true', async done => {
+        try {
+          let list = await readFirst(facade.pipingItems$);
+          let isLoaded = await readFirst(facade.pipingItemsLoaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+          expect(list.length).toBe(0);
+          expect(isLoaded).toBe(false);
 
-        facade.loadAll();
+          facade.loadPipingItems();
 
-        list = await readFirst(facade.pipingItems$);
-        isLoaded = await readFirst(facade.loaded$);
+          list = await readFirst(facade.pipingItems$);
+          isLoaded = await readFirst(facade.pipingItemsLoaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(true);
+          expect(list.length).toBe(0);
+          expect(isLoaded).toBe(true);
 
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
-    });
+          done();
+        } catch (err) {
+          done.fail(err);
+        }
+      });
 
-    it('pipingItems$ should return the loaded list; and loaded flag == true', async done => {
-      try {
-        let list = await readFirst(facade.pipingItems$);
-        let isLoaded = await readFirst(facade.loaded$);
+      it('pipingItems$ should return the piping items; and loaded flag == true', async done => {
+        try {
+          let list = await readFirst(facade.pipingItems$);
+          let isLoaded = await readFirst(facade.pipingItemsLoaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+          expect(list.length).toBe(0);
+          expect(isLoaded).toBe(false);
 
-        store.dispatch(new PipingItemsLoaded([createPipingItem('item-1'), createPipingItem('item-2')]));
+          store.dispatch(new PipingItemsLoaded([createPipingItem('item-1'), createPipingItem('item-2')]));
 
-        list = await readFirst(facade.pipingItems$);
-        isLoaded = await readFirst(facade.loaded$);
+          list = await readFirst(facade.pipingItems$);
+          isLoaded = await readFirst(facade.pipingItemsLoaded$);
 
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
+          expect(list.length).toBe(2);
+          expect(isLoaded).toBe(true);
 
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
+          done();
+        } catch (err) {
+          done.fail(err);
+        }
+      });
     });
   });
 });

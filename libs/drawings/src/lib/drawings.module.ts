@@ -9,7 +9,6 @@ import { HttpClientModule } from '@angular/common/http';
 import {
   DxPopupModule,
   DxTemplateModule,
-  DxDataGridModule,
   DxFileUploaderModule,
   DxLoadIndicatorModule,
   DxButtonModule,
@@ -49,7 +48,6 @@ export const drawingRoutes: Route[] = [
     ToastModule,
     BusyModule,
     DxLoadIndicatorModule,
-    DxDataGridModule,
     DxTemplateModule,
     DxPopupModule,
     DxFileUploaderModule,

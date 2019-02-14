@@ -1,0 +1,36 @@
+import { SummaryFacade, SummaryActionTypes } from "@hcworkspace/summary";
+import { ActivatedRouteSnapshot, RouterStateSnapshot, Resolve } from "@angular/router";
+import { AppBusy } from "../+state/app.actions";
+import { switchMap, take, finalize, switchMapTo, filter, race } from "rxjs/operators";
+import { ofType, Actions } from "@ngrx/effects";
+import { Injectable } from "@angular/core";
+import { Store } from "@ngrx/store";
+import { AppState } from "../+state/app.reducer";
+import { throwError } from "rxjs";
+
+@Injectable()
+export class PipingItemsResolverService implements Resolve<boolean> {
+
+  constructor(private summaryFacade: SummaryFacade, private actions$: Actions, private store: Store<AppState>) {
+
+  }
+
+  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+    
+    this.store.dispatch(new AppBusy(true));
+    this.summaryFacade.loadPipingItems();
+
+    const success$ = this.actions$.pipe(
+      ofType(SummaryActionTypes.PipingItemsLoaded),
+      switchMapTo(this.summaryFacade.pipingItemsLoaded$),
+      filter(loaded => loaded === true),
+    );
+
+    const error$ = this.actions$.pipe(ofType(SummaryActionTypes.PipingItemsLoadError), switchMap((error) => throwError(error)));
+
+    return success$.pipe(
+      race(error$),
+      take(1),
+      finalize(() => this.store.dispatch(new AppBusy(false))));
+  }
+}
