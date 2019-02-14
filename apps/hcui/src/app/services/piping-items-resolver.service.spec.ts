@@ -14,7 +14,7 @@ describe('Piping Items Resolver Service', () => {
 
   beforeEach(() => {
 
-    const summaryFacade: SummaryFacade = <any>{ loadAll() { }, get loaded$() { return; }  };
+    const summaryFacade: SummaryFacade = <any>{ loadPipingItems() { }, get pipingItemsLoaded$() { return; }  };
     const storeStub = {
       dispatch() {}
     }
@@ -43,8 +43,8 @@ describe('Piping Items Resolver Service', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch');
     
     const summaryFacade = TestBed.get(SummaryFacade);
-    spyOn(summaryFacade, 'loadAll').and.callThrough();
-    spyOnProperty(summaryFacade, 'loaded$').and.returnValue(cold('a', { a: true }));
+    spyOn(summaryFacade, 'loadPipingItems').and.callThrough();
+    spyOnProperty(summaryFacade, 'pipingItemsLoaded$').and.returnValue(cold('a', { a: true }));
 
     actions$ = hot('a', { a: new PipingItemsLoaded([]) });
    
@@ -63,9 +63,9 @@ describe('Piping Items Resolver Service', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch');
     
     const summaryFacade = TestBed.get(SummaryFacade);
-    spyOn(summaryFacade, 'loadAll').and.callThrough();
+    spyOn(summaryFacade, 'loadPipingItems').and.callThrough();
     
-    spyOnProperty(summaryFacade, 'loaded$').and.returnValue(hot('-'));
+    spyOnProperty(summaryFacade, 'pipingItemsLoaded$').and.returnValue(hot('-'));
 
     actions$ = hot('a', { a: new PipingItemsLoadError('error') });
     
@@ -86,7 +86,7 @@ describe('Piping Items Resolver Service', () => {
     const pipingItemsLoaded = new PipingItemsLoaded([]);
     actions$ = hot('a', { a: pipingItemsLoaded });
 
-    spyOnProperty(summaryFacade, 'loaded$').and.returnValue(hot('-bc', { b: false, c: true }));
+    spyOnProperty(summaryFacade, 'pipingItemsLoaded$').and.returnValue(hot('-bc', { b: false, c: true }));
     
     const expected$ = hot('--(d|))', { d: true });
 
