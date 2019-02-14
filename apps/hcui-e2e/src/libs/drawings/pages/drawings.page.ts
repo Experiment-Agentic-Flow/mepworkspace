@@ -135,7 +135,7 @@ export class DrawingsPage {
     }      
     
     isDisabledListItemDisplyed() : Promise<boolean> {
-        return <Promise<boolean>>this.disabledListItem.isDisplayed().then(() => {
+        return <any> this.disabledListItem.isDisplayed().then(() => {
             return true;
         }, () => {
             return false;
@@ -170,7 +170,7 @@ export class DrawingsPage {
     }
 
     getNumberOfDrawingsInTheList(): Promise<number> {
-        return <Promise<number>>this.allDrawings.count();
+        return <any> this.allDrawings.count();
     }
 
     getAllDrawingNames(): Promise<string[]> {
