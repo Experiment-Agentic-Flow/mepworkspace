@@ -4,7 +4,6 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { uploadSingleFile } from '../utils/upload-helper.util';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
 import { DrawingsPage } from '../pages/drawings.page';
-import { browserWaitUntilElementIsClickable, browserWaitUntilUrlIs, browserWaitUntilUrlRedirectionIsComplete } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 
 const dateFormat = require('dateformat');
@@ -32,11 +31,9 @@ describe('RedirectToTakeoff-RefreshingDrawingPage-ConversionInProgress-Test:', (
 
         await browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem), 10000);
 
-        browser.refresh();
+        browser.refresh(25000);
 
-        browserWaitUntilUrlRedirectionIsComplete(25000);
-
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimates');
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
 
         browser.waitForAngularEnabled(true);
     });
