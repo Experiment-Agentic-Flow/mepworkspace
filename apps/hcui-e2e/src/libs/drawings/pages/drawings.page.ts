@@ -128,7 +128,7 @@ export class DrawingsPage {
         });
     }
 
-    getDrawingUploadTime(rowNumber): Promise<string> {
+    getDrawingUploadTime(rowNumber): Promise<number> {
         return this.getDrawingUploadDateTimeElement(rowNumber).getText().then((uploadDateTime) => {
             return parseFloat(uploadDateTime.slice(11, 16));
         });
