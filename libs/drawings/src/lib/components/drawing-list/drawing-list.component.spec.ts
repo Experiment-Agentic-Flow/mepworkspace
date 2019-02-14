@@ -197,18 +197,18 @@ describe('DrawingListComponent', () => {
         .map(e => e.injector.get(DxListStubComponent))[0];
 
       subject.drawings = <any>[
-        { id: 'drawing-id-a', name: 'drawing-a' }, 
+        { id: 'drawing-id-a', name: 'drawing-a' },
         { id: 'drawing-id-b', name: 'drawing-b' }
       ]
       fixture.detectChanges();
-      
+
       subject.beginEdit(new DrawingListModel(<any>{ id: 'drawing-id-a', name: 'drawing-a-edited' }));
       fixture.detectChanges();
 
       // Act
       subject.drawings = <any>[{ id: 'drawing-id-a', name: 'drawing-a' }, { id: 'drawing-id-b', name: 'drawing-b' }]
       fixture.detectChanges();
-      
+
       // Assert
       expect(dxListStub.dataSource.store()._array).toContain(new DrawingListModel(<any>{ id: 'drawing-id-a', name: 'drawing-a-edited' }))
     });
@@ -219,18 +219,18 @@ describe('DrawingListComponent', () => {
         .map(e => e.injector.get(DxListStubComponent))[0];
 
       subject.drawings = <any>[
-        { id: 'drawing-id-a', name: 'drawing-a' }, 
+        { id: 'drawing-id-a', name: 'drawing-a' },
         { id: 'drawing-id-b', name: 'drawing-b' }
       ]
       fixture.detectChanges();
-      
+
       subject.beginEdit(new DrawingListModel(<any>{ id: 'drawing-id-a', name: '' }));
       fixture.detectChanges();
 
       // Act
       subject.drawings = <any>[{ id: 'drawing-id-a', name: 'drawing-a' }, { id: 'drawing-id-b', name: 'drawing-b' }]
       fixture.detectChanges();
-      
+
       // Assert
       expect(dxListStub.dataSource.store()._array).toContain(new DrawingListModel(<any>{ id: 'drawing-id-a', name: 'drawing-a' }))
     });
@@ -410,15 +410,15 @@ describe('DrawingListComponent', () => {
       const drawing = <DrawingListModel>{id:'drawing-a', name: 'name' };
       const facadeStub = TestBed.get(DrawingsFacade)
       const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
-      
+
       subject.beginEdit(drawing);
       drawing.name = ' ';
       subject.handleKeyup('Enter');
-      
+
       expect(editDrawingSpy).not.toHaveBeenCalled();
       expect(subject.isEditing(drawing)).toBe(true)
     });
-    
+
   });
 
   describe('handleMouseup', () => {
@@ -487,7 +487,7 @@ describe('DrawingListComponent', () => {
         subject.beginEdit(drawing);
         drawing.name = ' ';
         subject.handleMouseup(null);
-        
+
         expect(drawing.name).toEqual('drawing-a')
         expect(subject.isEditing(drawing)).toBe(false)
         expect(editDrawingSpy).not.toHaveBeenCalled();
@@ -552,12 +552,12 @@ describe('DrawingListComponent', () => {
       const drawing = <any>{name: 'editing'};
       subject.drawings = [drawing];
       subject.beginEdit(drawing)
-      
+
       // Act
       subject.cancelEdit(drawing)
       tick(15);
       fixture.detectChanges();
-      
+
       // Assert
       expect(dxListStub.allowItemReordering).toBeTruthy();
     }));
@@ -571,7 +571,7 @@ describe('DrawingListComponent', () => {
       const drawing = <any>{name: 'editing'};
       subject.drawings = [drawing];
       subject.beginEdit(drawing)
-      
+
       // Act
       subject.acceptEdit(drawing);
       tick(15);
@@ -604,7 +604,7 @@ describe('DrawingListComponent', () => {
       // Assert
       expect(dxListStub.allowItemReordering).toBeTruthy();
     }));
-    
+
     it('between - should update the drawing order value to be less than the drawing below it and greater than the drawing above it', () => {
       const drawingFacadeStub = TestBed.get(DrawingsFacade);
       const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
@@ -615,7 +615,7 @@ describe('DrawingListComponent', () => {
       ]
 
       subject.drawingsDataSource = <any>{ // dx datasource after rendering
-        _items: [ 
+        _items: [
           { id: 'drawing-a-page-1', order: 1.0 },
           { id: 'drawing-a-page-2', order: 1.1 },
           { id: 'drawing-b-page-1', order: 2.0 },
@@ -664,8 +664,8 @@ describe('DrawingListComponent', () => {
         { id: 'drawing-b-page-1', order: 1.0 },
       ]
 
-      subject.drawingsDataSource = <any>{ 
-        _items: [ 
+      subject.drawingsDataSource = <any>{
+        _items: [
           { id: 'drawing-a-page-1', order: 0.0 },
           { id: 'drawing-a-page-2', order: 0.1 },
           { id: 'drawing-b-page-1', order: 1.0 },
@@ -691,7 +691,7 @@ describe('DrawingListComponent', () => {
       ]
 
       subject.drawingsDataSource = <any>{ // dx datasource when filtering on 'drawing-b'
-        _items: [ 
+        _items: [
           { id: 'drawing-b-page-1', order: 2.1 },
           { id: 'drawing-b-page-2', order: 2.2 },
           { id: 'drawing-b-page-3', order: 2.3 },
@@ -714,7 +714,7 @@ describe('DrawingListComponent', () => {
         { id: 'drawing-a-page-2', order: 1.1 },
         { id: 'drawing-b-page-1', order: 2.0 },
       ]
-      subject.drawingsDataSource = <any>{  
+      subject.drawingsDataSource = <any>{
         _items: [
           { id: 'drawing-a-page-1', order: 1.0 },
           { id: 'drawing-a-page-2', order: 1.1 },
@@ -764,7 +764,7 @@ describe('DrawingListComponent', () => {
       ]
 
       subject.drawingsDataSource = <any>{ // dx datasource after rendering
-        _items: [ 
+        _items: [
           { id: 'drawing-a-page-1', order: 1.0 },
           { id: 'drawing-a-page-2', order: 1.1 },
           { id: 'drawing-b-page-1', order: 2.0 },

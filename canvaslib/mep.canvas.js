@@ -29811,7 +29811,7 @@ var MEPCanvas = (function(self) {
     }
 
     if (drawing) {
-      self.setBackgroundImage(drawing.activeRevisionPath);
+      self.setBackgroundImage(drawing.imagePath);
       self.setActiveRevisionId(drawing.id);
       self.setActiveRevisionName(drawing.name);
       if (drawing.scale) self.setDrawingScale(drawing.scale);
@@ -31392,6 +31392,45 @@ var MEPCanvas = (function (self) {
         affectStroke: true
     };
 
+    self.GROUP_TYPE = {
+        arrow: 'arrow',        
+        calibrationLine: 'calibrationLine',
+        circle: 'circle',
+        connectedLine: 'connectedLine',
+        connectedPolygon: 'connectedPolygon',
+        dimensionLine: 'dimensionLine',
+        highlighter: 'highlighter',
+        linkedView: 'linkedView',
+        pointGroup: 'pointGroup', 
+        rectangle: 'rectangle',
+        rectangleWorkspace: 'rectangleWorkspace',
+        searchBox: 'searchBox',
+        stickyNote: 'stickyNote'
+    };
+
+    self.CALLBACK = {
+        saveAnnotationsCallBack: 'saveAnnotationsCallBack',
+        notifyActionPreventedCallBack: 'notifyActionPreventedCallBack',
+        startLoadScreenCallBack: 'startLoadScreenCallBack',
+        completeLoadScreenCallBack: 'completeLoadScreenCallBack',
+        objectsSelectedCallBack: 'objectsSelectedCallBack',
+        deleteAnnotationCallBack: 'deleteAnnotationCallBack',
+        toolChangedCallBack: 'toolChangedCallBack',
+        openContextMenuCallBack: 'openContextMenuCallBack',
+        closeContextMenuCallBack: 'closeContextMenuCallBack',
+        selectionClearedCallBack: 'selectionClearedCallBack',
+        displayTooltipCallBack: 'displayTooltipCallBack',
+        patternSearchAreaCallBack: 'patternSearchAreaCallBack',
+        AutoCountAreaCallBack: 'AutoCountAreaCallBack',
+        calibrationCompleteCallBack: 'calibrationCompleteCallBack',
+        presentCalibratedScaleCallBack: 'presentCalibratedScaleCallBack',
+        getCurrentRunCallBack: 'getCurrentRunCallBack',
+        continueRunCallBack: 'continueRunCallBack',
+        cancelRunCallBack: 'cancelRunCallBack',
+        displayVerticalInputCallback: 'displayVerticalInputCallback',
+        linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
+        linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced'
+    };
 
     return self;
 }(MEPCanvas || {}));
@@ -33984,7 +34023,7 @@ var MEPCanvas = (function (self) {
                     'line1Id', 'line2Id', 'apprentice', 'counted', 'elevation', 'rawLength', 'length', 'locked',
                     'area', 'isoLength', 'detailScale', 'detailScaleMultiplier', 'isIsometric', 'linePattern',
                     'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 'styleId', 'layerId',
-                    'layer', 'industry', 'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath', 'searchId', 'takeoffItem', 'supportHover', 'connectionIds'
+                    'layer', 'industry', 'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath', 'takeoffItem', 'supportHover', 'connectionIds'
               ]
             );
             return toObject.apply(this, [propertiesToInclude]);

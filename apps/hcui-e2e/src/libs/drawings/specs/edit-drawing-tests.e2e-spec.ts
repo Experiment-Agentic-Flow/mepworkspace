@@ -17,7 +17,7 @@ describe('Edit drawing tests', () => {
     const previewImagePopUpPage = new PreviewImagePopUpPage();
 
     const estimateName = 'Edit Drawings' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
-    
+
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
@@ -57,7 +57,7 @@ describe('Edit drawing tests', () => {
     it('Test 4 - ensure that edit drawing is cancelled when clicked outside of the edit input box', () => {
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.searchBox.click();
-        expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(false); 
+        expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(false);
     })
 
     it('Test 5 - ensure that edited drawing name is saved when clicked outside of the edit input box', () => {
@@ -65,7 +65,7 @@ describe('Edit drawing tests', () => {
         drawingsPage.clearDrawingNameInEditDrawingBox(0);
         drawingsPage.enterNewDrawingName(0, 'Check if text is saved when clicked outside of the box');
         drawingsPage.searchBox.click();
-        expect(drawingsPage.getDrawingName(0)).toEqual('Check if text is saved when clicked outside of the box');        
+        expect(drawingsPage.getDrawingName(0)).toEqual('Check if text is saved when clicked outside of the box');
     })
 
     it('Test 6 - ensure that long drawing name can be entered', () => {
@@ -77,26 +77,26 @@ describe('Edit drawing tests', () => {
     })
 
     it('Test 7 - ensure that changes are saved in estimate after drawing is edited', () => {
-        drawingsPage.clickBackToEstimatesButton();        
+        drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
         expect(drawingsPage.getDrawingName(0)).toEqual("Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.");
-    })   
-    
-    it('Test 8 - ensure that while a drawing is being edited, edit drawing icon is clickable for other drawings', ()=> {  
+    })
+
+    it('Test 8 - ensure that while a drawing is being edited, edit drawing icon is clickable for other drawings', ()=> {
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.enterNewDrawingName(0,'A1 Drawing');
         drawingsPage.clickEditDrawingButton(1);
-        expect(drawingsPage.isEditDrawingIconClickable(0)).toBeTruthy();   
+        expect(drawingsPage.isEditDrawingIconClickable(0)).toBeTruthy();
     });
 
-    it('Test 9 - ensure that while a drawing is being edited, delete icon is clickable for all drawings', ()=> {  
-        expect(drawingsPage.isDeleteDrawingIconClickable(0) && drawingsPage.isDeleteDrawingIconClickable(1)).toBeTruthy();   
+    it('Test 9 - ensure that while a drawing is being edited, delete icon is clickable for all drawings', ()=> {
+        expect(drawingsPage.isDeleteDrawingIconClickable(0) && drawingsPage.isDeleteDrawingIconClickable(1)).toBeTruthy();
     });
 
-    it('Test 10 - ensure that while a drawing is being edited, drawing thumbnail is clickable for all drawings', ()=> {  
+    it('Test 10 - ensure that while a drawing is being edited, drawing thumbnail is clickable for all drawings', ()=> {
         drawingsPage.clickEditDrawingButton(0);
-        expect(drawingsPage.isDrawingThumbnailClickable(1)).toBeTruthy();  
+        expect(drawingsPage.isDrawingThumbnailClickable(1)).toBeTruthy();
         browserWaitUntilVisibilityOf(previewImagePopUpPage.previewImage, 15000);
         previewImagePopUpPage.closePreviewImage();
     });

@@ -18,9 +18,9 @@ export class PreviewImagePopUpPage {
         browserWaitUntilInvisibilityOf(busyIndicatorPage.busyIndicator,10000);
         this.previewImageCloseButton.click();
         browserWaitUntilInvisibilityOf(this.previewPopup, 1000);
-    }    
+    }
 
-    getPreviewImageTitle(): any {
+    getPreviewImageTitle() {
         return this.previewPopup.getAttribute('ng-reflect-title');
     };
 

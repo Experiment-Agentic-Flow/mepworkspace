@@ -22,13 +22,13 @@ export class DrawingListComponent implements OnInit {
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
   private drawingModels: DrawingListModel[] = [];
-  
+
   drawingsDataSource: DataSource;
   currentlyPreviewingDrawing: DrawingListModel;
   hasImageLoaded = false;
   allowReordering$: Observable<boolean>;
 
-  constructor(private drawingsFacade: DrawingsFacade) { 
+  constructor(private drawingsFacade: DrawingsFacade) {
   }
 
   ngOnInit(): void {
@@ -40,12 +40,12 @@ export class DrawingListComponent implements OnInit {
     const isConverting$ = this.isConvertingSource.pipe(
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
       );
-    
+
     this.allowReordering$ = isConverting$.pipe(
       combineLatest(isEditing$),
       switchMap(([isConverting, isEditing])=> of(!isConverting && !isEditing)),
       // This following relates to a user clicking on an actionable element whilst being in edit mode.
-      // Toggling this flag will cause the list immediateley re-renders the DOM items (to show/hide the move handle) 
+      // Toggling this flag will cause the list immediateley re-renders the DOM items (to show/hide the move handle)
       // as a result any click events to actionable element (edit, delete, preview) on the items will be lost.
       // By adding the delay we allow time for that event to be registered.
       delay(10),
@@ -54,7 +54,7 @@ export class DrawingListComponent implements OnInit {
 
   @Input()
   set drawings(drawings: Drawing[]) {
-    
+
     if(!this.isDrawingEditValid()) this.cancelEdit(this.currentlyEditingDrawing);
 
     this.drawingModels = drawings ? drawings.map(drawing => {
@@ -63,7 +63,7 @@ export class DrawingListComponent implements OnInit {
     }) : [];
 
     this.isConvertingSource.next(this.drawingModels);
-    
+
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
         data: this.drawingModels,
@@ -134,7 +134,7 @@ export class DrawingListComponent implements OnInit {
   @HostListener('document:keyup', ['$event.key'])
   handleKeyup(key: string) {
     switch(key) {
-      case 'Enter': 
+      case 'Enter':
         if(!this.isDrawingEditValid()){
           return;
         }
