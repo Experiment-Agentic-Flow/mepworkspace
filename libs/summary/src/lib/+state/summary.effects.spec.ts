@@ -11,7 +11,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { SummaryEffects } from './summary.effects';
-import { LoadSummary, SummaryLoaded } from './summary.actions';
+import { LoadPipingItems, PipingItemsLoaded } from './summary.actions';
 
 describe('SummaryEffects', () => {
   let actions: Observable<any>;
@@ -28,8 +28,8 @@ describe('SummaryEffects', () => {
 
   describe('loadSummary$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadSummary() });
-      expect(effects.loadSummary$).toBeObservable(hot('-a-|', { a: new SummaryLoaded([]) }));
+      actions = hot('-a-|', { a: new LoadPipingItems() });
+      expect(effects.loadPipingItems$).toBeObservable(hot('-a-|', { a: new PipingItemsLoaded([]) }));
     });
   });
 });

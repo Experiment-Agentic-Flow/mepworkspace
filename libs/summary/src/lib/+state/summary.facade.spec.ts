@@ -11,8 +11,8 @@ import { SummaryEffects } from './summary.effects';
 import { SummaryFacade } from './summary.facade';
 
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary, SummaryLoaded } from './summary.actions';
-import { SummaryState, Entity, initialState, summaryReducer } from './summary.reducer';
+import { SummaryState, initialState, summaryReducer } from './summary.reducer';
+import { PipingItemsLoaded } from './summary.actions';
 
 interface TestSchema {
   summary: SummaryState;
@@ -21,10 +21,10 @@ interface TestSchema {
 describe('SummaryFacade', () => {
   let facade: SummaryFacade;
   let store: Store<TestSchema>;
-  let createSummary;
+  let createPipingItem;
 
   beforeEach(() => {
-    createSummary = (id: string, name = ''): Entity => ({
+    createPipingItem = (id: string, name = '') => ({
       id,
       name: name || `name-${id}`
     });
@@ -51,12 +51,9 @@ describe('SummaryFacade', () => {
       facade = TestBed.get(SummaryFacade);
     });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
     it('loadAll() should return empty list with loaded == true', async done => {
       try {
-        let list = await readFirst(facade.allSummary$);
+        let list = await readFirst(facade.pipingItems$);
         let isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
@@ -64,7 +61,7 @@ describe('SummaryFacade', () => {
 
         facade.loadAll();
 
-        list = await readFirst(facade.allSummary$);
+        list = await readFirst(facade.pipingItems$);
         isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
@@ -76,20 +73,17 @@ describe('SummaryFacade', () => {
       }
     });
 
-    /**
-     * Use `SummaryLoaded` to manually submit list for state management
-     */
-    it('allSummary$ should return the loaded list; and loaded flag == true', async done => {
+    it('pipingItems$ should return the loaded list; and loaded flag == true', async done => {
       try {
-        let list = await readFirst(facade.allSummary$);
+        let list = await readFirst(facade.pipingItems$);
         let isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(new SummaryLoaded([createSummary('AAA'), createSummary('BBB')]));
+        store.dispatch(new PipingItemsLoaded([createPipingItem('item-1'), createPipingItem('item-2')]));
 
-        list = await readFirst(facade.allSummary$);
+        list = await readFirst(facade.pipingItems$);
         isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(2);

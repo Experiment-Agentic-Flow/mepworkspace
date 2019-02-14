@@ -22,6 +22,7 @@ export const environment = {
   settingsURI: 'settingsuri-goes-here',
   drawingsURI: 'https://stg-portal.mepdevelopment.com',
   drawingScalesURI: 'https://stg-portal.mepdevelopment.com',
+  summaryURI: 'tbd',
   closeoutURI: 'TBD'
 };
 

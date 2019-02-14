@@ -14,6 +14,7 @@ import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
 import { closeoutRoutes } from '@hcworkspace/closeout';
+import { summaryRoutes } from '@hcworkspace/summary';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 
@@ -29,7 +30,8 @@ const appRoutes: Routes = [
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
-    { path: 'closeout', children: [ ...closeoutRoutes, estimateNameRoute ], canActivate: [AuthguardService] }
+    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService] },
+    { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [AuthguardService] }
   ];
 
   @NgModule({

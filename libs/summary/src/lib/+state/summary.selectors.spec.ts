@@ -1,21 +1,21 @@
-import { Entity, SummaryState } from './summary.reducer';
+import { SummaryState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
 
 describe('Summary Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getSummaryId = it => it['id'];
+  const getPipingItemById = it => it['id'];
 
   let storeState;
 
   beforeEach(() => {
-    const createSummary = (id: string, name = ''): Entity => ({
+    const createPipingItem = (id: string, name = '') => ({
       id,
       name: name || `name-${id}`
     });
     storeState = {
       summary: {
-        list: [createSummary('PRODUCT-AAA'), createSummary('PRODUCT-BBB'), createSummary('PRODUCT-CCC')],
-        selectedId: 'PRODUCT-BBB',
+        pipingItems: [createPipingItem('item-1'), createPipingItem('item-2'), createPipingItem('item-3')],
+        selectedId: 'item-2',
         error: ERROR_MSG,
         loaded: true
       }
@@ -23,19 +23,12 @@ describe('Summary Selectors', () => {
   });
 
   describe('Summary Selectors', () => {
-    it('getAllSummary() should return the list of Summary', () => {
-      const results = summaryQuery.getAllSummary(storeState);
-      const selId = getSummaryId(results[1]);
+    it('getPipingItems() should return the list of piping items', () => {
+      const results = summaryQuery.getPipingItems(storeState);
+      const selId = getPipingItemById(results[1]);
 
       expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
-    it('getSelectedSummary() should return the selected Entity', () => {
-      const result = summaryQuery.getSelectedSummary(storeState);
-      const selId = getSummaryId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(selId).toBe('item-2');
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {

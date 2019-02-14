@@ -4,17 +4,17 @@ import { select, Store } from '@ngrx/store';
 
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary } from './summary.actions';
+import { LoadPipingItems } from './summary.actions';
 
 @Injectable()
 export class SummaryFacade {
+  
   loaded$ = this.store.pipe(select(summaryQuery.getLoaded));
-  allSummary$ = this.store.pipe(select(summaryQuery.getAllSummary));
-  selectedSummary$ = this.store.pipe(select(summaryQuery.getSelectedSummary));
+  pipingItems$ = this.store.pipe(select(summaryQuery.getPipingItems));
 
   constructor(private store: Store<SummaryPartialState>) {}
 
   loadAll() {
-    this.store.dispatch(new LoadSummary());
+    this.store.dispatch(new LoadPipingItems());
   }
 }
