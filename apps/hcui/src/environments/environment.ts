@@ -24,6 +24,7 @@ export const environment = {
   //estimateURI: 'http://localhost:49791/estimates',
    //takeoffURI: 'http://localhost:49792/takeoffs',
    toolsURI: 'http://localhost:49795/canvasutilities',
+   drawingScalesURI: 'http://localhost:49795/canvasutilities',
    closeoutURI: 'TBD',
 
   //dev
@@ -35,7 +36,7 @@ export const environment = {
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingsConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
-  drawingScalesURI: 'http://localhost:49795/canvasutilities', //temp till we find a new home for scales
+  //drawingScalesURI: 'http://dev-services.trimbleplatform.ninja/canvasutilities',
   // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D'
 };
