@@ -21,21 +21,16 @@ describe('Upload single file tests', () => {
         deleteAllEstimates();
     });
 
-    it('Test 1 - Should display a placeholder drawing in the list while the conversion is in progress, with the correct name', (done) => {
+    it('Test 1 - Should display a placeholder drawing in the list while the conversion is in progress, with the correct name', async() => {
         browser.waitForAngularEnabled(false);
 
         uploadSingleFile(drawingName);
-        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(
-            () => {
-                expect(drawingsPage.getDrawingName(0)).toMatch(drawingName);
-                browser.waitForAngularEnabled(true);
-                done();
-            },
-            () => {
-                expect(false).toEqual(true, 'drawing placeholder not found');
-                browser.waitForAngularEnabled(true);
-                done();
-            });
+
+        await browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000);
+  
+        expect(drawingsPage.getDrawingName(0)).toMatch(drawingName);    
+
+        browser.waitForAngularEnabled(true);
     });
 
     it('Test 2 - Should no longer display the placeholder drawing in the list after the conversion has completed', (done) => {        
