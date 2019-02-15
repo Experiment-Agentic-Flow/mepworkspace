@@ -23,7 +23,8 @@ import {
   LoadDrawingScales,
   DrawingScalesLoadError,
   EditDrawingOrder,
-  EditDrawingOrderError
+  EditDrawingOrderError,
+  SaveCalibratedDrawingScale
 } from './drawings.actions';
 import { ScalesService } from '../services/scales.service';
 
@@ -127,6 +128,17 @@ export class DrawingsEffects {
     }
   });
 
+  @Effect()
+  saveCalibratedDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.SaveCalibratedDrawingScale, {
+    run: (action: SaveCalibratedDrawingScale, state: DrawingsState) => {
+        return this.scalesService.saveScale(action.calibratedScale)
+                                  .pipe(map(data => new DrawingScalesLoaded(data)));
+    },
+    onError: (action: SaveCalibratedDrawingScale, error) => {
+      console.error('Error', error);
+      return new DrawingScalesLoadError(error);
+    }
+  });
 
 
   // @Effect()
