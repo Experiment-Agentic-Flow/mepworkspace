@@ -152,6 +152,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   setCalibratedScale() {
     if(this.calculatedScale){
       this.calculatedScale.name = 'Custom';
+      this.drawingsFacade.saveCalibratedDrawingScale(this.calculatedScale);
       this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.calculatedScale.id, this.activeDrawing.scaleId);
       this.scaleChangedEvent.emit(this.calculatedScale);
       this.cancelCalibrate();
