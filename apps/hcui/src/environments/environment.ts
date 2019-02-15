@@ -23,18 +23,19 @@ export const environment = {
   // licenseURI: 'http://localhost:5000/licenses',
   //estimateURI: 'http://localhost:49791/estimates',
    //takeoffURI: 'http://localhost:49792/takeoffs',
+   toolsURI: 'http://localhost:49795/canvasutilities',
    closeoutURI: 'TBD',
 
   //dev
   authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
   takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
-  toolsURI: 'toolsuri-goes-here',
+ // toolsURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   settingsURI: 'settingsuri-goes-here',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingsConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
-  drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp till we find a new home for scales
+  drawingScalesURI: 'http://localhost:49795/canvasutilities', //temp till we find a new home for scales
   // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D'
 };
