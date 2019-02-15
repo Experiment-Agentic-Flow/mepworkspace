@@ -34715,7 +34715,7 @@ var MEPCanvas = (function (self) {
 
             var calculatedScale = {
                 screenLength: "1",
-                screenUoM: displayUoM,
+                screenUoM: self.knownLength.uom, // displayUoM,
                 drawingLength: simplifiedScaleLength.toFixed(2),
                 drawingUoM: self.knownLength.uom
             };

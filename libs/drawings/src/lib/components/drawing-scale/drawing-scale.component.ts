@@ -12,6 +12,7 @@ import {
 import { Observable } from 'rxjs';
 import { Scale } from '../../models/scale-model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
+import { ToolsService } from '@hcworkspace/persist';
 
 
 @Component({
@@ -51,7 +52,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   };
 
 
-  constructor(private drawingsFacade: DrawingsFacade) {
+  constructor(private drawingsFacade: DrawingsFacade, private toolsService: ToolsService) {
     this.scales$ = drawingsFacade.allScales$;
     this.allDrawingScales$ = drawingsFacade.allDrawingScales$;
     this.suggestedScale$ = drawingsFacade.suggestedScale$;
@@ -152,6 +153,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   setCalibratedScale() {
     if(this.calculatedScale){
       this.calculatedScale.name = 'Custom';
+      this.calculatedScale.id = this.toolsService.newGuid();
       this.drawingsFacade.saveCalibratedDrawingScale(this.calculatedScale);
       this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.calculatedScale.id, this.activeDrawing.scaleId);
       this.scaleChangedEvent.emit(this.calculatedScale);
