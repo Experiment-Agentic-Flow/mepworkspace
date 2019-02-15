@@ -41,3 +41,4 @@ export function browserWaitUntiTitleIs(title, timeout):any {
     browser.wait(until.titleIs(title), timeout);
 }
 
+
