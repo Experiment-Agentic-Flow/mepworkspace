@@ -16,13 +16,15 @@ export class ScalesService {
   ) { }
 
   getScalesForTenant() : Observable<Scale[]> {
-    return this.httpClient.get<{ data: Scale[] }>(this.config.drawingScalesURI + "/takeoff/scale/list")
-                          .pipe(map(response => response.data));
+    return this.httpClient.get<Scale[]>(this.config.drawingScalesURI + "/scale/list")
+    .pipe(
+      catchError(this.handleError('getScales', []))
+    );
   }
 
 
   saveScale(scale: Scale): Observable<any> {
-    return this.httpClient.put(this.config.drawingScalesURI+ '/takeoff/scale/', scale).pipe(
+    return this.httpClient.put(this.config.drawingScalesURI+ '/scale/', scale).pipe(
       catchError(this.handleError('saveScale', []))
     );
   }
