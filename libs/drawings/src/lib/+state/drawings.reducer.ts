@@ -158,8 +158,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.SaveCalibratedDrawingScale: {
-      const newScalesList = [...state.scales, action.calibratedScale];
+    case DrawingsActionTypes.CalibratedScaleSaved: {
+      const oldScales = state.scales.filter(d=>d.drawingId !== state.selectedId)
+      const newScalesList = [...oldScales, action.calibratedScale];
       state = {
         ...state,
         scales: newScalesList

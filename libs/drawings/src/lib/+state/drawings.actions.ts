@@ -33,6 +33,7 @@ export enum DrawingsActionTypes {
   SelectDrawingScale = '[Drawing Scales] Select Drawing Scale',
   SetCalibratedDrawingScale = '[Drawing Scales] Calibrated Drawing Scale Set',
   SaveCalibratedDrawingScale = '[Drawing Scales] Save Calibrated Drawing Scale',
+  CalibratedScaleSaved = '[Drawing Scales] Calibrated Scale Saved',
   SaveCalibratedDrawingScaleError = '[Drawing Scales] Revert Calibrated Drawing Scale Error',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
@@ -159,6 +160,11 @@ export class SaveCalibratedDrawingScale implements Action {
   constructor(public calibratedScale: Scale) {}
 }
 
+export class CalibratedScaleSaved implements Action {
+  readonly type = DrawingsActionTypes.CalibratedScaleSaved;
+  constructor(public calibratedScale: Scale) {}
+}
+
 export class SaveCalibratedDrawingScaleError implements Action {
   readonly type = DrawingsActionTypes.SaveCalibratedDrawingScaleError;
   constructor(public payload: any) {}
@@ -196,7 +202,7 @@ export type DrawingsAction =
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
-  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | SaveCalibratedDrawingScaleError;
+  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -228,6 +234,7 @@ export const fromDrawingsActions = {
   SelectDrawingScale,
   SetCalibratedDrawingScale,
   SaveCalibratedDrawingScale,
+  CalibratedScaleSaved,
   SaveCalibratedDrawingScaleError,
 
   LoadUnitsOfMeasurement,

@@ -19,15 +19,16 @@ export class DrawingsResolverService implements Resolve<boolean> {
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
 
     this.drawingsFacade.loadAll();
-    
+    this.drawingsFacade.loadAllScales();
+
     const { extras: { state: { from } = { from: '' } } = {} }  = this.router.getCurrentNavigation();
-    
+
     if (from !== 'estimates') {
         return of(true);
     }
 
     this.store.dispatch(new AppBusy(true));
-    
+
     const success$ = this.actions$.pipe(
       ofType(DrawingsActionTypes.DrawingsLoaded),
       switchMapTo(this.drawingsFacade.loaded$),

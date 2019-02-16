@@ -53,7 +53,7 @@ const getActiveDrawingScale = createSelector(
   getSelectedScaleId,
   (drawing, scales, id) => {
     let result = null;
-    if (drawing) {
+    if (drawing && scales) {
       result = scales.find(it => it['id'] === drawing.scaleId);
     }
     return result ? Object.assign({}, result) : undefined;
