@@ -38,22 +38,22 @@ export class SystemselectorComponent implements OnInit {
     this.selectBox.open();
   }
 
-  loadSystemMaterials() {
-    // this.systems = new Array<System>();
+  // loadSystemMaterials() {
+  //   // this.systems = new Array<System>();
 
-    //devnote: must be context: TENANT because that's our inventory
-    //of systems in our list; only when the system is saved does it
-    //create an ESTIMATE contect record of the chosen system
-    const systemMaterials = this.materialsService.ConfigureMaterialList;
+  //   //devnote: must be context: TENANT because that's our inventory
+  //   //of systems in our list; only when the system is saved does it
+  //   //create an ESTIMATE contect record of the chosen system
+  //   const systemMaterials = this.materialsService.ConfigureMaterialList;
 
-    systemMaterials.forEach(x => {
-      const sysVar = new System();
-      sysVar.id = x.id;
-      sysVar.name = x.systemName;
-      sysVar.color = x.systemColor;
-      // this.systems.push(sysVar);
-    });
-  }
+  //   systemMaterials.forEach(x => {
+  //     const sysVar = new System();
+  //     sysVar.id = x.id;
+  //     sysVar.name = x.systemName;
+  //     sysVar.color = x.systemColor;
+  //     // this.systems.push(sysVar);
+  //   });
+  // }
 
   addTag(name) {
     return { name: name, tag: true };

@@ -16,9 +16,26 @@ const getSelectedPicklists = createSelector(getAllPicklists, getSelectedId, (pic
   return result ? Object.assign({}, result) : undefined;
 });
 
+// const getLoadedForEstimate = createSelector(
+//   getPicklistsState,
+//   (state: PicklistsState) => state.loadedSystemEstimate
+// );
+
+ 
+
+const getAllSystems = createSelector(
+  getPicklistsState,
+//  getLoadedForEstimate,
+  (state: PicklistsState, isLoaded) => {
+    return isLoaded ? state.list : [];
+  }
+);
+
 export const picklistsQuery = {
   getLoaded,
   getError,
   getAllPicklists,
-  getSelectedPicklists
+  getSelectedPicklists,
+ // getLoadedForEstimate,
+  getAllSystems
 };

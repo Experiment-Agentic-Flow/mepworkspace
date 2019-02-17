@@ -1,3 +1,4 @@
+import { SystemSetupPayload } from './../../+state/picklist/picklists.reducer';
 import { ManufacturerViewModel } from './../models/manufacturer.model';
 import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
@@ -11,7 +12,7 @@ import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
-import { SystemViewModel, PickListViewModel } from '@hcworkspace/persist';
+import { SystemViewModel, PickListViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
 @Injectable({
   providedIn: 'root'
 })
@@ -121,6 +122,23 @@ export class ItemService {
     ));
   }
 
+  getEstimateSystemSetup(): Observable<SystemSetupViewModel[]> {
+    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup').pipe(
+      catchError(this.handleError('get estimate system setup, context is tenant', null)
+    ));
+  }
+
+  getEstimateSystemSetupForEstimate(id: string): Observable<SystemSetupViewModel[]> {
+    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id).pipe(
+      catchError(this.handleError('get estimate system setup, context is tenant', null)
+    ));
+  }
+
+  saveEstimateSystemSetup(systems: SystemSetupPayload): Observable<SystemSetupViewModel[]> {
+    return this.httpClient.post<SystemSetupPayload>(this.config.estimateURI + '/system/systemsetup', systems).pipe(
+      catchError(this.handleError('save estimate systems setup', null))
+    );
+  }
 
   getManufacturers(): Observable<ManufacturerViewModel[]> {
     return this.httpClient.get<ManufacturerViewModel[]>(this.config.estimateURI + '/consumer/listallbdmanufacturer').pipe(
@@ -146,6 +164,7 @@ export class ItemService {
     );
   }
  
+
 
   /**
 * Handle Http operation that failed.

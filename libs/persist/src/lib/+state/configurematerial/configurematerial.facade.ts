@@ -49,7 +49,7 @@ export class ConfigureMaterialFacade {
   }
 
   deleteConfigureMaterial(configureSelId: string) {
-    this.store.dispatch(new ConfigureMaterialDelete( configureSelId))
+    this.store.dispatch(new ConfigureMaterialDelete( configureSelId));
   }
 
   selectConfigureMaterial(configurematerialId: string, materialjointId: string) {  // id is the materialjointId

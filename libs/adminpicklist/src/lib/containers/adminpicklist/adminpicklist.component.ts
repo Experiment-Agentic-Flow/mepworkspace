@@ -30,6 +30,8 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   selectedSystemId: string;
   selectedPicklistId: string;
   selectedfittingEntryID: string;
+  selectedbase64Image: string;
+  selectedtextMatchScore : number;
   picklistNameUnique: boolean;
   partUnique: boolean;
   constructor(private route: ActivatedRoute, private picklistService: ItemService, private toastService: ToastService) {
@@ -99,7 +101,8 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.selectedfittingEntryID = e.fittingentryid;
     this.selectedSystemId = e.systemid;
     this.selectedPicklistId = e.picklistid;
-
+    this.selectedbase64Image = e.base64Image;
+    this.selectedtextMatchScore = e.textMatchScore;
     this.picklistService.getFittingDetail(this.selectedfittingEntryID).pipe(takeWhile(() => this.alive)).subscribe(fittingDetail => {
 
       if (fittingDetail) {
@@ -113,7 +116,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       fittingEntryId: this.selectedfittingEntryID,
       fittingIDNumber: '',
       longDescription: fittingDetail.longDescription,
-      imageBase64: null
+      imageBase64: this.selectedbase64Image 
     }
 
     const targetPart: Hardware = {
