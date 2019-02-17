@@ -78,7 +78,7 @@ export class PicklistComponent implements OnInit {
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
   }
-  onItemSelected(e) {
+  //onItemSelected(e) {
 
     //only update one at a time, finish updating current before
     //being permissed to edit another
@@ -90,7 +90,7 @@ export class PicklistComponent implements OnInit {
     // this.selected.update = true;
     // this.isUpdating.emit(true);
     //  }
-  }
+ // }
 
   onItemRendered(e) {
     const c = e;

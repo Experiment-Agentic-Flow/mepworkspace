@@ -24,7 +24,7 @@
           <!-- <div class="card-body p-0" (mouseenter)="showButtons(data.fittingMetaData.fittingEntryId)" (mouseleave)="hideButtons()"> -->
           <div class="card-body p-0" (mouseenter)="showButtons(data.fittingMetaData.fittingEntryId)" (mouseleave)="hideButtons()">
             <!-- <img [src]="data.fittingMetaData.imageBase64">  -->
-            <img [src]="data.fittingMetaData.imageBase64">
+            <img [src]="sanitizer.bypassSecurityTrustUrl(data.fittingMetaData.imageBase64)">
            <!--<div *ngIf="showButtonsId==data.fittingMetaData.fittingEntryId" class="hoverButtons"> -->
             <div *ngIf="showButtonsId===data.fittingMetaData.fittingEntryId" class="hoverButtons">
               <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteItem(data);">
@@ -45,8 +45,8 @@
 
 <!-- search nextgen builiding Data/BD-->
 <div *ngIf="searchVisible === true">
-  <dx-popup [width]="900" [height]="1000" [showTitle]="true" title="Manage Picklist for Picklist: {{selectedPicklist.name}}, System: {{system.name}} {{system.uom.indexOf('Imperial') === 0 ? '(imperial)' : '(metric)'}}"
-    [dragEnabled]="false" [(visible)]="searchVisible">
+  <dx-popup [width]="900" [height]="1300" [showTitle]="true" title="Manage Picklist for Picklist: {{selectedPicklist.name}}, System: {{system.name}} {{system.uom.indexOf('Imperial') === 0 ? '(imperial)' : '(metric)'}} (drag title to move)"
+    [dragEnabled]="true" [(visible)]="searchVisible" [resizeEnabled]="true" [shading]="false">
     <div *dxTemplate="let data of 'content'">
       <!--devnote: to do wire these events-->
       <mep-search-item [manufacturers]="manufacturers" [system]="system" (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists"

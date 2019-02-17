@@ -1,16 +1,16 @@
 import { PicklistsLoaded } from './picklists.actions';
-import { PicklistsState, Entity, initialPicklistState, picklistsReducer } from './picklists.reducer';
+import { PicklistsState, SystemSetupViewModel, initialPicklistState, picklistsReducer } from './picklists.reducer';
 
 describe('Picklists Reducer', () => {
   const getPicklistsId = it => it['id'];
   let createPicklists;
 
-  beforeEach(() => {
-    createPicklists = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
-    });
-  });
+  // beforeEach(() => {
+  //   createPicklists = (id: string, name = ''): SystemSetupViewModel => ({
+  //     id,
+  //     name: name || `name-${id}`
+  //   });
+  // });
 
   describe('valid Picklists actions ', () => {
     it('should return set the list of known Picklists', () => {
