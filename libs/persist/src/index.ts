@@ -90,3 +90,6 @@ export * from './lib/+state/picklist/picklists.reducer';
 export * from './lib/+state/picklist/picklists.selectors';
 export * from './lib/+state/picklist/picklists.actions';
 export * from './lib/+state/picklist/picklists.effects';
+
+export * from './lib/takeoff/services/takeoff-resolver.service';
+export * from './lib/ticksheet/models/flatSystem.model';
