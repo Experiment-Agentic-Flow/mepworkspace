@@ -231,44 +231,44 @@ export class ConfigureEffects {
     }
   );
 
-  @Effect() 
-  createNewItem$ = this.dataPersistence.pessimisticUpdate(
-    ConfigureMaterialActionTypes.CreateNewItem,
-    {
-      run: (action: CreateNewItem, state: any) => {
-        return this.restConfigureService.addCustomItem(action.payload, state.estimates.selectedId, state.configurematerial.selectedId, state.configurematerial.selectedMaterialJointId).pipe(
-          map( _ => {
-            this.toastService.success('New item ' + action.payload.name + ' created');
-            return new CustomItemAdded();
-          })
-        )
-      },
-      onError: (action: CreateNewItem, error) => {
-        console.error('Error', error);
-        return new CreateNewItemError(error);
-      }
-    }
+  // @Effect() 
+  // createNewItem$ = this.dataPersistence.pessimisticUpdate(
+  //   ConfigureMaterialActionTypes.CreateNewItem,
+  //   {
+  //     run: (action: CreateNewItem, state: any) => {
+  //       return this.restConfigureService.addCustomItem(action.payload, state.estimates.selectedId, state.configurematerial.selectedId, state.configurematerial.selectedMaterialJointId).pipe(
+  //         map( _ => {
+  //           this.toastService.success('New item ' + action.payload.name + ' created');
+  //           return new CustomItemAdded();
+  //         })
+  //       )
+  //     },
+  //     onError: (action: CreateNewItem, error) => {
+  //       console.error('Error', error);
+  //       return new CreateNewItemError(error);
+  //     }
+  //   }
 
-  );
-  @Effect() 
-  createNewBDItem$ = this.dataPersistence.pessimisticUpdate(
-    ConfigureMaterialActionTypes.CreateNewBDItem,
-    {
-      run: (action: CreateNewBDItem, state: any) => {
-        return this.restConfigureService.addBDItem(action.fittingEntryId, state.estimates.selectedId, state.configurematerial.selectedId, state.configurematerial.selectedMaterialJointId).pipe(
-          map( _ => {
-            this.toastService.success('Building Data New item: fitting entry id ' + action.fittingEntryId + ' created');
-            return new CustomItemAdded();
-          })
-        )
-      },
-      onError: (action: CreateNewBDItem, error) => {
-        console.error('Error', error);
-        return new CreateNewBDItemError(error);
-      }
-    }
+  // );
+  // @Effect() 
+  // createNewBDItem$ = this.dataPersistence.pessimisticUpdate(
+  //   ConfigureMaterialActionTypes.CreateNewBDItem,
+  //   {
+  //     run: (action: CreateNewBDItem, state: any) => {
+  //       return this.restConfigureService.addBDItem(action.fittingEntryId, state.estimates.selectedId, state.configurematerial.selectedId, state.configurematerial.selectedMaterialJointId).pipe(
+  //         map( _ => {
+  //           this.toastService.success('Building Data New item: fitting entry id ' + action.fittingEntryId + ' created');
+  //           return new CustomItemAdded();
+  //         })
+  //       )
+  //     },
+  //     onError: (action: CreateNewBDItem, error) => {
+  //       console.error('Error', error);
+  //       return new CreateNewBDItemError(error);
+  //     }
+  //   }
 
-  );
+  // );
   constructor(
     private dataPersistence: DataPersistence<ConfigureMaterialState>,
     private restConfigureService: RestConfigureService,

@@ -7,9 +7,55 @@ const getPicklistsState = createFeatureSelector<PicklistsState>(PICKLISTS_FEATUR
 const getLoaded = createSelector(getPicklistsState, (state: PicklistsState) => state.loaded);
 const getError = createSelector(getPicklistsState, (state: PicklistsState) => state.error);
 
-const getAllPicklists = createSelector(getPicklistsState, getLoaded, (state: PicklistsState, isLoaded) => {
-  return isLoaded ? state.list : [];
+const getloadedFlatSystems = createSelector(
+  getPicklistsState, 
+  (state: PicklistsState) => state.loadedFlatSystems
+);
+
+const getloadedPicklistParts = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => state.loadedTakeoffParts
+);
+
+const getAllPicklistParts = createSelector(
+  getPicklistsState,
+  getloadedPicklistParts,
+  (state: PicklistsState, isLoaded) => {
+    return state.listTakeoffParts;
+    // return isLoaded ? state.listTakeoffParts : [];
+  }
+);
+
+const getAllPicklists = createSelector(
+  getPicklistsState, 
+  getLoaded, 
+  (state: PicklistsState, isLoaded) => {
+    return isLoaded ? state.list : [];
 });
+
+const getAllFlatSystems = createSelector(
+  getPicklistsState, 
+  getloadedFlatSystems,
+  (state: PicklistsState, isLoaded) => {
+    return isLoaded ? state.listFlatSystems: [];
+} );
+
+const getTakeoffPicklistId = createSelector( 
+  getPicklistsState,
+  (state: PicklistsState) => state.takeoffPicklistId
+);
+
+const getAllItemSizes = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => state.selectedItemSizes
+);
+
+const getTakeoffItemPricing = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => state.takeoffItemPricing
+)
+
+
 const getSelectedId = createSelector(getPicklistsState, (state: PicklistsState) => state.selectedId);
 const getSelectedPicklists = createSelector(getAllPicklists, getSelectedId, (picklists, id) => {
   const result = picklists.find(it => it['id'] === id);
@@ -20,5 +66,12 @@ export const picklistsQuery = {
   getLoaded,
   getError,
   getAllPicklists,
-  getSelectedPicklists
+  getSelectedPicklists,
+  getloadedFlatSystems,
+  getAllFlatSystems,
+  getloadedPicklistParts,
+  getAllPicklistParts,
+  getTakeoffPicklistId,
+  getAllItemSizes,
+  getTakeoffItemPricing
 };

@@ -106,7 +106,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    // All data is MOCKS for now, these will integrate with the state service in the library and call the correct services to get the data they need
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
 
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(selectedDrawing => {
