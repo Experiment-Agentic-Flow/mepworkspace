@@ -8,11 +8,16 @@ import { PersistConfig } from '../../config/models/PersistConfig';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffPartView } from '../models/takeoffPart.model';
 import { SearchViewModel } from '../models/searchView-model';
+import { select } from '@ngrx/store';
+import { FlatSystemsView } from '../models/flatSystem.model';
+import { CreateCustomItemModel } from '../models/customitem-model';
+import { CreateCustomBDItemModel } from '../models/custombditem-model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TicksheetService {
+  
   // devnote: need behavior subject so we can intialize it which allows
   // first time call from app to get that first value
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
@@ -43,17 +48,28 @@ export class TicksheetService {
     );
   }
 
-  // getAuditTrailByDrawingId(drawingId): Observable<any> {
-  //   return this.httpClient.get(this.env.ticksheetURI + '/audit/' + drawingId).pipe(
-  //     catchError(this.handleError('getAuditTrailByDrawingId', []))
-  //   );
-  // }
+  getFlatSystems(selectedId: string): Observable<FlatSystemsView[]> {
+    return this.httpClient.get<FlatSystemsView[]>(this.env.estimateURI + '/system/listflattenedsystems/' + selectedId);
+  }  
 
-  // saveAuditTrail(audit): Observable<any> {
-  //   return this.httpClient.put(this.env.ticksheetURI + '/audit/', audit).pipe(
-  //     catchError(this.handleError('saveAuditTrail', []))
-  //   );
-  // }
+  getPicklistParts(takeoffPicklistId: string): Observable<TakeoffPartView[]> {
+    return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/picklist/listpicklistparts/' + takeoffPicklistId);
+  }
+
+  addCustomItem(customItem: CreateCustomItemModel, estimateId: string, takeoffPicklistId: string): Observable<string> {
+    customItem.estimateId = estimateId;
+    customItem.picklistId = takeoffPicklistId;
+    return this.httpClient.post<string>(this.env.estimateURI + '/picklist/addcustomitem/', customItem, {responseType: 'text' as 'json'});
+  }
+
+  addBDItem(fittingId: string, estimateId: string, picklistId: string): Observable<string> {
+    const payload: CreateCustomBDItemModel = {
+      fittingEntryID: fittingId,
+      estimateId: estimateId,
+      picklistId: picklistId
+    }
+    return this.httpClient.post<string>(this.env.estimateURI + '/picklist/addcustombditem/', payload, {responseType: 'text' as 'json'});
+  }
 
   /**
   * Handle Http operation that failed.

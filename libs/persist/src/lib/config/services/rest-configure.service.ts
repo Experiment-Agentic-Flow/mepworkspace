@@ -51,33 +51,33 @@ export class RestConfigureService {
     );
   }
 
-  addCustomItem(customItem: CustomItem, estimateId: string, configureMaterialId: string, materialJointId: string): Observable<string> {
-    const payload: CreateCustomItemModel = {
-      estimateId: estimateId,
-      configureMaterialId: configureMaterialId,
-      materialJointId: materialJointId,
-      itemName: customItem.name,
-      laborHours: customItem.labor,
-      unitPrice: customItem.price,
-      size: customItem.size,
-      shortDescription: customItem.shortDescription
-    }
-    return this.httpClient.post<string>(this.config.estimateURI + '/configureitem/addCustomItem', payload, {responseType: 'text' as 'json'}).pipe(
-      catchError(this.handleError('addCustomItem', ''))
-    );
-  }
+  // addCustomItem(customItem: CustomItem, estimateId: string, configureMaterialId: string, materialJointId: string): Observable<string> {
+  //   const payload: CreateCustomItemModel = {
+  //     estimateId: estimateId,
+  //     // configureMaterialId: configureMaterialId,
+  //     // materialJointId: materialJointId,
+  //     itemName: customItem.name,
+  //     laborHours: customItem.labor,
+  //     unitPrice: customItem.price,
+  //     size: customItem.size,
+  //     shortDescription: customItem.shortDescription
+  //   }
+  //   return this.httpClient.post<string>(this.config.estimateURI + '/configureitem/addCustomItem', payload, {responseType: 'text' as 'json'}).pipe(
+  //     catchError(this.handleError('addCustomItem', ''))
+  //   );
+  // }
 
-  addBDItem(fittingEntryId: string, estimateId: string, configureMaterialId: string, materialJointId: string): Observable<string> {
-    const payload: CreateCustomBDItemModel = {
-      fittingEntryId: fittingEntryId,
-      estimateId: estimateId,
-      configureMaterialId: configureMaterialId,
-      materialJointId: materialJointId,
-    }
-    return this.httpClient.post<string>(this.config.estimateURI + '/configureitem/addcustombditem', payload, {responseType: 'text' as 'json'}).pipe(
-      catchError(this.handleError('addBDItem', ''))
-    );
-  }
+  // addBDItem(fittingEntryId: string, estimateId: string, configureMaterialId: string, materialJointId: string): Observable<string> {
+  //   const payload: CreateCustomBDItemModel = {
+  //     fittingEntryId: fittingEntryId,
+  //     estimateId: estimateId,
+  //     configureMaterialId: configureMaterialId,
+  //     materialJointId: materialJointId,
+  //   }
+  //   return this.httpClient.post<string>(this.config.estimateURI + '/configureitem/addcustombditem', payload, {responseType: 'text' as 'json'}).pipe(
+  //     catchError(this.handleError('addBDItem', ''))
+  //   );
+  // }
     
   getConfigureItemsByContext(context: string): Observable<ConfigureItemView[]> {
     return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemsbycontext/'+ context).pipe(

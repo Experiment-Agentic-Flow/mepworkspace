@@ -1,7 +1,14 @@
+// export interface CreateCustomBDItemModel
+// {
+//     fittingEntryId: string;
+//     estimateId: string;
+//     configureMaterialId: string;
+//     materialJointId: string;
+// }
+
 export interface CreateCustomBDItemModel
 {
-    fittingEntryId: string;
+    fittingEntryID: string;
     estimateId: string;
-    configureMaterialId: string;
-    materialJointId: string;
+    picklistId: string;
 }

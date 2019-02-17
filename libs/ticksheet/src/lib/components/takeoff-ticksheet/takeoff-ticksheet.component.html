@@ -52,13 +52,13 @@
           <dxi-column dataField="systemId" [visible]=false></dxi-column>
           <dxi-column dataField="systemName" [visible]=false></dxi-column>
           <dxi-column dataField="systemColor" [visible]=false></dxi-column>
-          <dxi-column dataField="styleId" [visible]=false></dxi-column>
-          <dxi-column dataField="materialJointId" [visible]=false></dxi-column>
+          <!-- <dxi-column dataField="styleId" [visible]=false></dxi-column> -->
+          <!-- <dxi-column dataField="materialJointId" [visible]=false></dxi-column> -->
           <dxi-column dataField="fittingEntryId" [visible]=false></dxi-column>
           <dxi-column dataField="itemName" [visible]=false></dxi-column>
           <dxi-column dataField="type" [visible]=false></dxi-column>
 
-          <dxi-column dataField="materialId" caption="Mat" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate"
+          <dxi-column dataField="picklistId" caption="Picklist" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate"
             editCellTemplate="systemsEditTemplate">
             <dxi-validation-rule type="required"></dxi-validation-rule>
             <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
@@ -67,14 +67,14 @@
                 <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail">
               </div>
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
-                  <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId"
+                  <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250" [dataSource]="groupedSystems" [value]="sys.data.picklistId" valueExpr="picklistId"
                     [grouped]="true" displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
                     (onValueChanged)="systemChanged($event, sys, sys.setValue)"><!--sys.setValue sets the materialId column value!!-->
 
                     <!-- edit mode primary field -->
                     <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
                       <!-- <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'"> -->
-                      <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'">
+                      <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.picklistName">
                       <i class="fas fa-caret-down fa-lg"></i>
                       <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box><!--dummy textbox is required here for dx requirement-->
                     </div>
@@ -85,8 +85,8 @@
                     <!-- individual list item-->
                     <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
                       <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'"> -->
-                      <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'">
-                      <div style="display:inline-block">{{data.materialName}}&nbsp;({{data.jointName}})</div>
+                      <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.picklistName">
+                      <div style="display:inline-block">{{data.picklistName}}</div>
                     </div>
                   </dx-select-box>
             </div>
@@ -209,9 +209,9 @@
   </div>
 </div>
 
-<dx-popup [width]="400" [height]="500" [showTitle]="true" title="Create Item" [dragEnabled]="false" [(visible)]="createItemVisible">
+<dx-popup [width]="400" [height]="900" [showTitle]="true" title="Create Item" [dragEnabled]="false" [(visible)]="createItemVisible">
   <div *dxTemplate="let data of 'content'">
-    <mep-new-item [newItemName]="createItemName" (createItem)="onCreateNewItem($event)" (cancelItem)="onCancelNewItem($event)"></mep-new-item>
+    <mep-new-item [newItem]="createItem" (createItem)="onCreateNewItem($event)" (cancelItem)="onCancelNewItem($event)"></mep-new-item>
   </div>
 </dx-popup>
 
