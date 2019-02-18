@@ -19,7 +19,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   @Input() systemsForEstimate: SystemSetupViewModel[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemForEstimate: EventEmitter<string> = new EventEmitter();
-  @Output() saveSystemMaterial: EventEmitter<SystemSetupViewModel> = new EventEmitter();
+  @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   selected: ConfigureMaterialView;
   private alive = true;
   context: string = EnvironmentEnum.estimate;
@@ -27,14 +27,13 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() { 
-
- const systemsForEstimatevar = this.systemsForEstimate;
+   //const systemsForEstimatevar = this.systemsForEstimate;
   }
   onItemSelected(e) {
     
     //only update one at a time, finish updating current before
     //being permissed to edit another
-    const alreadyUpdating = this.systemsForEstimate.findIndex(w => w.update === true);
+    //const alreadyUpdating = this.systemsForEstimate.findIndex(w => w.update === true);
    // if (alreadyUpdating === -1) {
       this.systemsForEstimate.forEach(x => x.update = false);
       this.selected = e.itemData;
@@ -45,7 +44,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   onSaveChanges(configured: SystemSetupViewModel, i) {
     this.systemsForEstimate[i].update = false;
-    this.saveSystemMaterial.emit(configured);
+    this.saveSystem.emit(configured);
   }
 
   onCancelChanged(id: string, i) {
