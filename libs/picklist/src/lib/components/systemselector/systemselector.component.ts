@@ -1,5 +1,5 @@
-import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
-import { SystemViewModel, EnvironmentEnum } from '@hcworkspace/persist';
+import { Component, OnInit, Output, EventEmitter, ViewChild, Input } from '@angular/core';
+import { SystemViewModel, EnvironmentEnum, SystemSetupViewModel } from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
@@ -14,10 +14,9 @@ export class SystemselectorComponent implements OnInit {
 
   @ViewChild(NgSelectComponent) selectBox: NgSelectComponent;
   @ViewChild(DxFormComponent) form: DxFormComponent;
-
+  @Input() tenantSystems: SystemSetupViewModel[];
   @Output() systemSelected: EventEmitter<System> = new EventEmitter();
-  // systems: System[];
-  systems: SystemViewModel[];
+  systems: SystemSetupViewModel[];
   newSystemName: string;
   popupVisible = false;
   newSystem: any;
@@ -33,27 +32,10 @@ export class SystemselectorComponent implements OnInit {
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit() {
-    this.systems = this.route.snapshot.data['systems'];
-    // this.loadSystemMaterials();
+    this.systems = this.route.snapshot.data['systemsetuptenant'];
     this.selectBox.open();
   }
 
-  // loadSystemMaterials() {
-  //   // this.systems = new Array<System>();
-
-  //   //devnote: must be context: TENANT because that's our inventory
-  //   //of systems in our list; only when the system is saved does it
-  //   //create an ESTIMATE contect record of the chosen system
-  //   const systemMaterials = this.materialsService.ConfigureMaterialList;
-
-  //   systemMaterials.forEach(x => {
-  //     const sysVar = new System();
-  //     sysVar.id = x.id;
-  //     sysVar.name = x.systemName;
-  //     sysVar.color = x.systemColor;
-  //     // this.systems.push(sysVar);
-  //   });
-  // }
 
   addTag(name) {
     return { name: name, tag: true };
@@ -67,30 +49,26 @@ export class SystemselectorComponent implements OnInit {
     this.newSystemName = search;
   }
 
-  //this is when selects a system from the list of NUD supplied/cloned systems
+  //this is when user enters a custom system by typing it in and circumvents the popup
   onCreateNewSystem(e) {
-    // if user provided system name, we're done here else throw up a form and get the system name
+    // if user provided system name, we're done here else throw up a new system form and get the system name
     if (this.newSystemName) {
-      const selectedSystem = this.systems.find(x => x.name = this.newSystem.name);
-      const newEstimateSystemFromTenant: SystemViewModel = {
+
+      const newEstimateSystemFromTenant: SystemSetupViewModel = {
         id: null,
+        context: null,
+        publish: false,
         estimateId: '',
-        context: '',
-        name: '',
-        publish: false,//devnote:  akkiws for cloning of the NUD/New User Database System(s) to the Tenant on Tenant login
-        color: '',
-        uom: '',
+        name: this.newSystemName,
+        color: "#ff0000", //just a default color of red
+        uom: null,
         createdDate: null,
         modifiedDate: null,
-        delete: false
+        delete: false,
+        pickLists: null,
+        update: false // used in app to indicate if this object is in update mode
       }
-      newEstimateSystemFromTenant.color = selectedSystem.color;
-      newEstimateSystemFromTenant.estimateId = null;
-      newEstimateSystemFromTenant.context = EnvironmentEnum.estimate;
-      newEstimateSystemFromTenant.publish = false;
-      newEstimateSystemFromTenant.uom = selectedSystem.uom;
-      newEstimateSystemFromTenant.delete = false;
-      newEstimateSystemFromTenant.publish = false
+
       this.systemSelected.emit(newEstimateSystemFromTenant);
     }
     else {
@@ -105,23 +83,22 @@ export class SystemselectorComponent implements OnInit {
     this.newSystem = { name: '' };
   }
 
-  //for custom/end user created system
+  //for custom/end user created system using the popup from ngselect
   onFormSubmit() {
-    const newCustomEstimateSystem: SystemViewModel = {
-      id: '',
+    const newCustomEstimateSystem: SystemSetupViewModel = {
+      id: null,
+      context: null,
+      publish: false,
       estimateId: '',
-      context: '',
-      name: '',
-      publish: false,//devnote:  for cloning of the NUD/New User Database System(s) to the Tenant on Tenant login
-      color: '',
-      uom: '',
-      createdDate: '',
-      modifiedDate: '',
-      delete: false
-    }
-    newCustomEstimateSystem.uom = this.newSystem.uom;
-    newCustomEstimateSystem.name = this.newSystem.name
-    newCustomEstimateSystem.context = EnvironmentEnum.estimate;
+      name: this.newSystem.name,
+      color: "#ff0000", //just a default color of red
+      uom: this.newSystem.uom,
+      createdDate: null,
+      modifiedDate: null,
+      delete: false,
+      pickLists: null,
+      update: false // used in app to indicate if this object is in update mode
+    };
     this.form.instance.resetValues();
     this.popupVisible = false;
     this.systemSelected.emit(newCustomEstimateSystem);

@@ -10,9 +10,8 @@ export class SystemsetupResolveService implements Resolve<SystemSetupViewModel[]
 
   constructor(private itemsService: ItemService) { }
 
-  resolve(route: ActivatedRouteSnapshot) {
-    //const context = route.data['context'];
-    return this.itemsService.getEstimateSystemSetup();
+  resolve() {
+    return this.itemsService.getEstimateSystemSetup();//our tenant NUD systems
   }
 
 }

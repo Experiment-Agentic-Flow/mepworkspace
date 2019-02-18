@@ -5,6 +5,8 @@ import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } 
 import { DxListComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators';
 import { MaterialViewModel } from  '@hcworkspace/persist';
+import { ActivatedRoute } from '@angular/router';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-systemhostlist',
@@ -14,20 +16,21 @@ import { MaterialViewModel } from  '@hcworkspace/persist';
 export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxListComponent) list: DxListComponent;
-
-  //@Input() materialInstallList: MaterialViewModel[];
-  @Input() systemsForEstimate: SystemSetupViewModel[];
+  @Input() systemsForEstimate: Observable<SystemSetupViewModel[]>;
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemForEstimate: EventEmitter<string> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   selected: ConfigureMaterialView;
   private alive = true;
   context: string = EnvironmentEnum.estimate;
-  constructor(private itemService: ItemService) {
-  }
+  estimateSystems: SystemSetupViewModel[];
+  constructor(private itemService: ItemService, private route: ActivatedRoute) {
+}
 
   ngOnInit() { 
-   //const systemsForEstimatevar = this.systemsForEstimate;
+    this.systemsForEstimate.subscribe(x=>{
+      this.estimateSystems = x;
+    });
   }
   onItemSelected(e) {
     
@@ -35,7 +38,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     //being permissed to edit another
     //const alreadyUpdating = this.systemsForEstimate.findIndex(w => w.update === true);
    // if (alreadyUpdating === -1) {
-      this.systemsForEstimate.forEach(x => x.update = false);
+      this.estimateSystems.forEach(x => x.update = false);
       this.selected = e.itemData;
       this.selected.update = true;
       this.isUpdating.emit(true);
@@ -43,28 +46,20 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   onSaveChanges(configured: SystemSetupViewModel, i) {
-    this.systemsForEstimate[i].update = false;
+    this.estimateSystems[i].update = false;
     this.saveSystem.emit(configured);
   }
 
   onCancelChanged(id: string, i) {
-    this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId).pipe(takeWhile(() => this.alive)).subscribe(data => {
-      const viewData = data.find(rec => rec.id === this.systemsForEstimate[i].id && rec.context === this.context);
+    this.itemService.getEstimateSystemSetupForEstimate(this.estimateSystems[i].estimateId).pipe(takeWhile(() => this.alive)).subscribe(data => {
+      const viewData = data.find(rec => rec.id === this.estimateSystems[i].id && rec.context === this.context);
 
-      this.systemsForEstimate[i].name = viewData.name;
-      this.systemsForEstimate[i].color = viewData.color
-      this.systemsForEstimate[i].pickLists = viewData.pickLists;
+      this.estimateSystems[i].name = viewData.name;
+      this.estimateSystems[i].color = viewData.color
+      this.estimateSystems[i].pickLists = viewData.pickLists;
     });
 
-    //allConfigure$ has mutated at this point so can't revert this way ..figuring out why
-    // this.configureFacade.allConfigure$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-    //   const viewData = data.find(rec => rec.id === this.configuredSystems[i].id);
-    //   this.configuredSystems[i].systemName = viewData.systemName;
-    //   this.configuredSystems[i].systemColor = viewData.systemColor
-    //   this.configuredSystems[i].materialJointList = viewData.materialJointList;
-    // }
-    // );
-    this.systemsForEstimate[i].update = false;
+    this.estimateSystems[i].update = false;
     this.isUpdating.emit(false);
   }
 
@@ -77,7 +72,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.systemsForEstimate.find(p => p.name === systemName && p.id !== id);
+    const selectedSystem = this.estimateSystems.find(p => p.name === systemName && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }

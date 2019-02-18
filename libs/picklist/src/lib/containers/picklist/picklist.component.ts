@@ -14,43 +14,22 @@ export class PicklistComponent implements OnInit, OnDestroy {
   @ViewChild("btnAddSystem") btnAddSystem: DxButtonComponent;
   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
-  selectedEstimateId: string;
+  //selectedEstimateId: string;
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimate: SystemSetupViewModel[];
   alive = true;
+  systemSetupViewModelsForEstimate$ = this.picklistFacade.allPicklists$;
   constructor(private route: ActivatedRoute, private router: Router, private estimateFacade: EstimatesFacade,
     private picklistFacade: PicklistsFacade) { }
 
   ngOnInit() {
-    this.systemSetupViewModels = this.route.snapshot.data['systemsetuptenant'];
-    this.picklistFacade.loadAll();
-    //this.systemSetupViewModelsForEstimate = this.route.snapshot.data['systemsetupestimate']; 
-    this.estimateFacade.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
-      if (estimate) {
-        this.selectedEstimateId = estimate.id;
-      }
-    });
-
-    this.initSytsemsForEstimate();
+    this.systemSetupViewModels = this.route.snapshot.data['systemsetuptenant'];//systems provided by our NUD tenant systems for our ngselect ddl
+    this.picklistFacade.allPicklists$.subscribe(x => {
+      this.systemSetupViewModelsForEstimate = x;
+    })
   }
 
-  initSytsemsForEstimate() {
-    this.picklistFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.picklistFacade.allPicklists$))
-      .subscribe(([loaded, allSystemsForEstimate]) => {
-        if (loaded) {
-          //  return allSystemsForEstimate;
-          this.systemSetupViewModelsForEstimate = allSystemsForEstimate;
-
-          if (allSystemsForEstimate.length === 0) {
-            this.btnBeginTakeoff.disabled = true;
-          }
-          else {
-            this.btnBeginTakeoff.disabled = false;
-          }
-        }
-      });
-  }
 
   addSystem() {
     // this.configuredMaterialsForEstimate.forEach(x=>x.update = false);
@@ -74,25 +53,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   onSaveSystem(system: SystemSetupViewModel) {
-    const systemRec: SystemSetupViewModel = {
-      id: system.id,
-      context: system.context,
-      publish: system.publish, //false;
-      estimateId: this.selectedEstimateId,
-      name: system.name,
-      color: system.color,
-      uom: system.uom,
-      createdDate: system.createdDate,
-      modifiedDate: system.modifiedDate,
-      delete: system.delete, //false;
-      pickLists: system.pickLists,
-      update: system.update //false;
-    };
-    let updateIndex = -1;
-    if (systemRec.id) {
-      updateIndex = this.systemSetupViewModelsForEstimate.findIndex(x => x.id === systemRec.id && x.context === EnvironmentEnum.estimate);
-    }
-    updateIndex === -1 ? this.systemSetupViewModelsForEstimate.push(systemRec) : this.systemSetupViewModelsForEstimate[updateIndex] = systemRec;
+    this.systemSetupViewModelsForEstimate.push(system);
     this.picklistFacade.createSystem(this.systemSetupViewModelsForEstimate);
     this.decsionNextTakeoffBtn();
   }
@@ -122,6 +83,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
     const deleteSystemIndex = this.systemSetupViewModelsForEstimate.findIndex(x => x.id === id);
     this.systemSetupViewModelsForEstimate[deleteSystemIndex].delete = true;
     this.picklistFacade.deleteSystem(this.systemSetupViewModelsForEstimate);
+    this.btnAddSystem.disabled = false;
+    this.btnGoBack.disabled = false;
     //TODO: consider toast message for 
     //this.toastService.success("System Configuration Deleted");
     //this.toastService.error("Unable to delete System Configuration");
