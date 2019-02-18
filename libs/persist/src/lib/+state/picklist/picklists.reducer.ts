@@ -14,12 +14,42 @@ export const PICKLISTS_FEATURE_KEY = 'picklists';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity {}
+
+export interface SystemSetupPayload {
+  estimateId: string;
+  context: string;
+  systems: SystemSetupViewModel[];
+}
+
+
+export interface SystemSetupViewModel {
+  id: string;
+  context: string;
+  publish: boolean;
+  estimateId: string;
+  name: string;
+  color: string;
+  uom: string;
+  createdDate: Date | string | null;
+  modifiedDate: Date | string | null;
+  delete: boolean;
+  pickLists: PickListSetupViewModel[];
+  update: boolean; // used in app to indicate if this object is in update mode
+}
+
+export interface PickListSetupViewModel {
+  id: string;
+  context: string;
+  name: string;
+  used: boolean;
+  imageBase64: string;
+  estimateId: string;
+  createdDate: Date | string | null;
+  modifiedDate: Date | string | null;
+}
 
 export interface PicklistsState {
-  
-
-  list: Entity[]; // list of Picklists; analogous to a sql normalized table
+  list: SystemSetupViewModel[]; // list of Picklists; analogous to a sql normalized table
   selectedId?: string | number; // which Picklists record has been selected
   loaded: boolean; // has the Picklists list been loaded
   error?: any; // last none error (if any)
@@ -63,6 +93,47 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
+    case PicklistsActionTypes.CreateSystem: {
+      state = {
+        ...state,
+        // loadedSystemEstimate: false
+        loaded: false
+      };
+      break;
+    }
+    case PicklistsActionTypes.CreateSystemCreated: {
+      state = {
+        ...state,
+        list: action.payload,
+        loaded: true
+      };
+      break;
+    }
+    case PicklistsActionTypes.DeleteSystem: {
+      state = {
+        ...state,
+        loaded: false
+      };
+      break;
+    }
+    case PicklistsActionTypes.DeleteSystemDeleted: {
+      // state = {
+      //   ...state,
+      //   list: action.payload,
+      //   //loadedSystemEstimate: true
+      //   loaded: true
+      // };
+      // break;
+      const oldSystems = [...state.list];
+      const deletedRecIndex = state.list.findIndex(x=>x.delete === true);
+      oldSystems.splice(deletedRecIndex, 1);
+      state = {
+        ...state,
+        list: oldSystems,
+        loaded: true
+      };
+      break;
+    }
     case PicklistsActionTypes.FlatSystemsLoaded: {
       state = {
         ...state,
@@ -88,7 +159,7 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       break;
     }
     case PicklistsActionTypes.TakeoffItemSelected: {
-      const target = state.listTakeoffParts.find( x => x.fittingEntryId === action.payload);
+      const target = state.listTakeoffParts.find(x => x.fittingEntryId === action.payload);
       state = {
         ...state,
         selectedTakeoffItemId: action.payload,
@@ -98,21 +169,21 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
     }
     case PicklistsActionTypes.CreateNewItem: {
       state = {
-        ...state, 
+        ...state,
         loadedTakeoffParts: false
       };
-      break;      
+      break;
     }
     case PicklistsActionTypes.CustomItemAdded: {
       state = {
-        ...state, 
+        ...state,
         loadedTakeoffParts: true,
       };
-      break;      
+      break;
     };
     case PicklistsActionTypes.CreateNewBDItem: {
       state = {
-        ...state, 
+        ...state,
         loadedTakeoffParts: false,
       };
       break;
@@ -125,7 +196,7 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       }
       break;
     };
-    
+
     case PicklistsActionTypes.UnloadPricing: {
       state = {
         ...state,
@@ -136,20 +207,16 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
 
     case PicklistsActionTypes.ResetSelectedPicklist: {
       state = {
-        ...state, 
+        ...state,
         selectedItemSizes: [],
         listTakeoffParts: [],
         loadedTakeoffParts: false,
         takeoffPicklistId: null
       };
       break;
-    }    
-    
-
-    
-
-
+    }
 
   }
+
   return state;
 }

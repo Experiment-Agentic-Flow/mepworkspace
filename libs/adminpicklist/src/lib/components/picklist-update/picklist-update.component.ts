@@ -9,7 +9,7 @@ import { SystemViewModel, PickListViewModel } from '@hcworkspace/persist';
 })
 export class PicklistUpdateComponent implements OnInit {
   @Input() system: SystemViewModel;
-  @Input() allpicklists:PickListViewModel[];
+  @Input() allpicklists: PickListViewModel[];
   @Output() picklistUpdateVisible: EventEmitter<SystemViewModel> = new EventEmitter();
   @Output() deleteSystemSelected: EventEmitter<SystemViewModel> = new EventEmitter();
   systempicklists: PickListViewModel[];
@@ -18,16 +18,18 @@ export class PicklistUpdateComponent implements OnInit {
   ngOnInit() {
     //for debugging
     //const systeminput = this.system;
-    this.systempicklists = this.allpicklists.filter(x=>x.systems.indexOf(this.system.id) !== -1);
+    if (this.allpicklists) {
+      this.systempicklists = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
+    }
 
   }
 
-  editSystem(system: SystemViewModel){
+  editSystem(system: SystemViewModel) {
     this.picklistUpdateVisible.emit(system);
   }
 
-  deleteSystem(system: SystemViewModel){  
+  deleteSystem(system: SystemViewModel) {
     system.delete = true;
-   this.deleteSystemSelected.emit(system);
+    this.deleteSystemSelected.emit(system);
   }
 }

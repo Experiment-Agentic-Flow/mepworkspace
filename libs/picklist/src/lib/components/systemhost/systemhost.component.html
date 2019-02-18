@@ -10,10 +10,10 @@
         <div *ngIf="systemSelected" style="padding-top: 10px; padding-left: 20px">
             <div class="row" style="padding-bottom: 10px">
                 <div class="col-1" style="text-align: right">
-                    <mep-colorselector [systemColor]="configuredMaterialSystem.systemColor" (selectedColor)="onColorChange($event)"></mep-colorselector>
+                    <mep-colorselector [systemColor]="systemSetupViewModel.color" (selectedColor)="onColorChange($event)"></mep-colorselector>
                 </div>
                 <div class="col-5" style="padding-left: 0px">
-                    <dx-text-box [(value)]="configuredMaterialSystem.systemName" id="txtSystemName">
+                    <dx-text-box [(value)]="systemSetupViewModel.name" id="txtSystemName">
                         <dx-validator>
                             <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
                             <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
@@ -23,11 +23,46 @@
                     </dx-text-box>
                 </div>
             </div>
-            <div *ngFor="let item of configuredMaterialSystem.materialJointList; let i = index">
+            <div *ngFor="let item of systemSetupViewModel.pickLists; let i = index">
                 <div style="padding-left: 60px">
                     <!-- <mep-materialinstall [materialInstallList]="materialInstall" [selectedMaterial]=item.materialId
                         [selectedInstall]=item.jointId (materialSelected)="onMaterialSelected($event, i)"
                         (jointSelected)="onJointSelected($event, i)" (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)"></mep-materialinstall> -->
+                    <td>
+                        <div class="dx-field">
+                            <label class="dx-field-item-label dx-field-item-label-location-top" for="name">
+                                <span class="dx-field-item-label-content">
+                                    <span id="lblPicklist" class="dx-field-item-label-text">Picklist</span>
+                                </span>
+                            </label>
+                            <div id="name">
+                                <dx-select-box id="pickList" [items]="systemSetupViewModel.pickLists" [value]=item.id
+                                    displayExpr='name' valueExpr='id'
+                                    [disabled]=used [searchEnabled]="true">
+                                    <div *dxTemplate="let data of 'item'">
+                                        <!--devnote: dummy image until we get it from BD endpoint-->
+                                        <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(data.base64ImageMaterial)"> -->
+                                        <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')">
+                                        <div id={{data.name}} style="display:inline-block">{{data.name}}</div>
+                                    </div>
+                                    <dx-validator>
+                                        <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
+                                    </dx-validator>
+                                </dx-select-box>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="dx-field">
+                            <label class="dx-field-item-label dx-field-item-label-location-top" for="name2">
+                                <span class="dx-field-item-label-content">
+                                    <span class="dx-field-item-label-text">&nbsp;</span>
+                                </span>
+                            </label>
+                            <dx-button id="btnRemovePicklist" icon="assets/images/delete_icon.png" 
+                          (onClick)="removePicklist(i)" [disabled]="used"></dx-button>
+                        </div>
+                    </td>
                 </div>
             </div>
         </div>
@@ -35,11 +70,11 @@
         <div *ngIf="systemSelected" style="padding-top: 10px; padding-left: 60px">
             <div>
                 <div>
-                    <dx-button id="btnAddMaterialNew" text="+ Add Material" (onClick)="addMaterial()"></dx-button>
+                    <dx-button id="btnAddPicklistNew" text="+ Add Picklist" (onClick)="addPicklist()"></dx-button>
                 </div>
                 <div *ngIf="systemSelected" style="padding-top: 10px">
                     <dx-button id="btnRemoveSystemNew" icon="assets/images/delete_icon.png" text="Remove this system"
-                        (onClick)="removeSystemMaterial()"></dx-button>
+                        (onClick)="removeSystem()"></dx-button>
 
                 </div>
                 <div style="text-align: right; padding-right: 10px; padding-top: 10px">

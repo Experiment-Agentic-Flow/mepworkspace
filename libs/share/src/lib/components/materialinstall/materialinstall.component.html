@@ -9,7 +9,7 @@
             </label>
             <div id="name">
                 <dx-select-box id="materialList" [items]="materialInstallList" [value]=selectedMaterial displayExpr='materialName' valueExpr='materialID'
-                    (selectedItemChange)="onMaterialChanged($event)" [disabled]=used [searchEnabled]="true" (selectedItemChange)="onMaterialChanged($event)">
+                    (selectedItemChange)="onMaterialChanged($event)" [disabled]=used [searchEnabled]="true">
                     <div *dxTemplate="let data of 'item'">
                         <!--devnote: dummy image until we get it from BD endpoint-->
                             <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(data.base64ImageMaterial)"> -->

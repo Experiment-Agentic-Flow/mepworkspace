@@ -15,4 +15,6 @@ export interface SearchResultsViewModel
     fittingIDNumber: string;
     productLine: string;
     product: string;
+    base64Image: string;
+    textMatchScore: number;   
 }
