@@ -12,30 +12,37 @@ import { PipingItemsComponent } from './components/piping-items/piping-items.com
 import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import { SummaryConfig } from './config/summary.config';
 import { DxDataGridModule } from 'devextreme-angular';
+import { JobItemsComponent } from './components/job-items/job-items.component';
+import { SummaryService } from './services/summary.service';
 
 export const summaryRoutes: Route[] =
   [
-
-    { path: '', component: SummaryComponent, canActivate: [AuthguardService] },
-    { path: 'summary/pipingitems', component: PipingItemsComponent }
-
+    { path: '',  canActivate: [AuthguardService], component: SummaryComponent,
+      children: [
+        { path: '', component: PipingItemsComponent },
+        { path: 'piping-items', component: PipingItemsComponent },
+        { path: 'job-items', component: JobItemsComponent }
+      ]
+    }
   ];
 
 @NgModule({
   imports: [
     CommonModule,
     RouterModule,
+    //RouterModule.forChild(summaryRoutes),
     DxDataGridModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
     EffectsModule.forFeature([SummaryEffects])
+    
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, PipingItemsComponent
+    SummaryComponent, SummaryNavigationComponent, JobItemsComponent, PipingItemsComponent
   ],
   exports : [
-    SummaryComponent, PipingItemsComponent, SummaryNavigationComponent
+    SummaryComponent, PipingItemsComponent, JobItemsComponent, SummaryNavigationComponent
   ],
-  providers: [SummaryFacade]
+  providers: [SummaryFacade, SummaryService]
 })
 export class SummaryModule {
   static forRoot(config: SummaryConfig): ModuleWithProviders {

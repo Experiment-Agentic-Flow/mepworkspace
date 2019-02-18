@@ -14,7 +14,7 @@ describe('Summary Reducer', () => {
   });
 
   describe('valid piping item actions ', () => {
-    it('should return set the list of piping items', () => {
+    it('should set the list of piping items', () => {
       const pipingItems = [createPipingItem('item-1'), createPipingItem('item-2')];
       const action = new PipingItemsLoaded(pipingItems);
       const result: SummaryState = summaryReducer(initialState, action);

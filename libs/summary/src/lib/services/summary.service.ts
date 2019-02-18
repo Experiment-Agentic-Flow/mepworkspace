@@ -1,6 +1,10 @@
 import { Observable, of } from "rxjs";
 import { PipingItem } from "../models/piping-item.model";
+import { Injectable } from "@angular/core";
+import { delay } from "rxjs/operators";
 
+
+@Injectable()
 export class SummaryService {
 
   getPipingItems(): Observable<PipingItem[]> {
@@ -16,7 +20,7 @@ export class SummaryService {
         manufacturer: 'Elkhart',
         size: '1.4"',
         quantity: 10,
-        unit: '',
+        quantityUnit: '',
         listPrice: 2.0,
         listPriceUnit: 'ea',
         quotedDiscount: 100,
@@ -37,7 +41,7 @@ export class SummaryService {
         manufacturer: 'Mueller',
         size: '1.4"',
         quantity: 10,
-        unit: 'ft',
+        quantityUnit: 'ft',
         listPrice: 2.0,
         listPriceUnit: "ft",
         quotedDiscount: 100,
@@ -48,7 +52,8 @@ export class SummaryService {
         priceTotal: 20.0,
         laborTotal: 10
       }
-    ]);
+    ]).pipe(delay(1));
+    
   
   }
 }

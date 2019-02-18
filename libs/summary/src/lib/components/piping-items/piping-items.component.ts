@@ -1,4 +1,6 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, Input } from "@angular/core";
+import DataSource from 'devextreme/data/data_source';
+import { SummaryFacade } from "../../+state/summary.facade";
 
 @Component({
   selector: 'mep-piping-items',
@@ -6,7 +8,11 @@ import { Component, OnInit } from "@angular/core";
 })
 export class PipingItemsComponent implements OnInit {
 
+  @Input()
+  private dataSource;
+  constructor(private summaryFacade: SummaryFacade) { }
+  
   ngOnInit() {
-    
+    this.dataSource=this.summaryFacade.pipingItems$;
   }
 }
