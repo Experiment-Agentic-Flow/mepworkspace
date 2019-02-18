@@ -10,7 +10,7 @@ import { drawingRoutes } from '@hcworkspace/drawings';
 import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { materialRoutes } from '@hcworkspace/material';
 import { picklistRoutes } from '@hcworkspace/picklist';
-import { itemRoutes} from '@hcworkspace/item';
+import { itemRoutes } from '@hcworkspace/item';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
@@ -18,46 +18,53 @@ import { closeoutRoutes } from '@hcworkspace/closeout';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
 import { TakeoffResolverService } from '@hcworkspace/persist';
 import { SystemsResolverService, SystemsetupResolveService, SystemsetupestimateResolveService } from '@hcworkspace/share';
- 
- 
+
+
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
     { path: '', component: CustomersComponent, canActivate: [AuthguardService, CustomerGuard] },
-    { path: 'login', component: LoginComponent},
-    { path: 'login/:code', component: LoginComponent},
-    { path: 'estimates', children: [...estimatesRoutes] , canActivate: [AuthguardService], resolve: [EstimatesResolverService] },
+    { path: 'login', component: LoginComponent },
+    { path: 'login/:code', component: LoginComponent },
+    { path: 'estimates', children: [...estimatesRoutes], canActivate: [AuthguardService], resolve: [EstimatesResolverService] },
     { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
-    { path: 'takeoff', children: [ ...takeoffRoutes, estimateNameRoute ], canActivate: [AuthguardService],
-        resolve: { TakeoffResolverService}
+    {
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        resolve: { TakeoffResolverService }
     },
-    { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService],
-        resolve: { TakeoffResolverService}
+    {
+        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        resolve: { TakeoffResolverService }
     },
-    { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
+    { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService] },
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
-    { path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService],
-        resolve: {systems: SystemsResolverService,
-                  systemsetuptenant: SystemsetupResolveService,
-                systemsetupestimate: SystemsetupestimateResolveService},
-        data: {context: 'TENANT'}
+    {
+        path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        resolve: {
+            systemsetuptenant: SystemsetupResolveService,
+            systemsetupestimate: SystemsetupestimateResolveService
+        },
+        data: { context: 'TENANT' }
     },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
-    { path: 'closeout', children: [ ...closeoutRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
-    { path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard], 
-        resolve: {systems: SystemsResolverService, 
-                  manufacturers: ManufacturersResolveService, 
-                  allpicklists: AllpicklistsResolveService},
-                  data: {context: 'SEED'}
-        }
-  ];
+    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService] },
+    {
+        path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard],
+        resolve: {
+            systems: SystemsResolverService,
+            manufacturers: ManufacturersResolveService,
+            allpicklists: AllpicklistsResolveService
+        },
+        data: { context: 'SEED' }
+    }
+];
 
-  @NgModule({
+@NgModule({
     providers: [RedirectGuard],
     declarations: [RedirectGuard],
-    imports: [RouterModule.forRoot(appRoutes, {scrollPositionRestoration: 'enabled'})],
+    imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
     exports: [RouterModule]
 })
 export class AppRoutingModule { }

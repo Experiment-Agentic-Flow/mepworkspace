@@ -23,15 +23,13 @@ export class SystemUpdateComponent implements OnInit {
   isHovering: boolean; 
   systemUsed = false;
   alive = true;
-  constructor(private restSystemService: RestSystemService, public sanitizer: DomSanitizer) {
+  constructor(public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isHovering = false;
-
   }
 
   ngOnInit() {
-    const varsystemForEstimate = this.systemForEstimate;
     this.determineSystemUsed();
     // deep copy
     //this.configuredSystemCopy = JSON.parse(JSON.stringify(this.configuredSystem));
@@ -66,13 +64,6 @@ export class SystemUpdateComponent implements OnInit {
       estimateId: null,
       createdDate: null,
       modifiedDate: null})
-  }
-
-  onMaterialSelected(material: MaterialViewModel, i) {
-   // this.configuredMaterial.materialJointList[i].materialId = material.materialID;
-   // this.configuredMaterial.materialJointList[i].materialName = material.materialName;
-    //devnote..will come from BD endpoint once provided
-    //this.configuredMaterial.materialJointList[i].base64ImageMaterial = this.restSystemService.Materials[material.materialId].base64ImageMaterial;
   }
 
 
