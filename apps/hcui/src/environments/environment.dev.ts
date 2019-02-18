@@ -23,7 +23,7 @@ logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingsConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   closeoutURI: 'TBD',
-  drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp
+  drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   // from entitlements and used to fetch license
   honeycombProductSKU: 'HON-LCC-PROD-D'
 };
