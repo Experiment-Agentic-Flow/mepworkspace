@@ -9,7 +9,7 @@ export interface PipingItem {
   manufacturer: string,
   size: string,
   quantity: number,
-  unit: string,
+  quantityUnit: string,
   listPrice: number,
   listPriceUnit: string,
   quotedDiscount: number,

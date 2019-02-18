@@ -4,14 +4,19 @@ import { DataPersistence } from '@nrwl/nx';
 
 import { SummaryPartialState } from './summary.reducer';
 import { SummaryActionTypes, LoadPipingItems, PipingItemsLoaded, PipingItemsLoadError } from './summary.actions';
+import { SummaryService } from '../services/summary.service';
+import { map, tap } from 'rxjs/operators';
 
 @Injectable()
 export class SummaryEffects {
   @Effect()
   loadPipingItems$ = this.dataPersistence.fetch(SummaryActionTypes.LoadPipingItems, {
     run: (action: LoadPipingItems, state: SummaryPartialState) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return new PipingItemsLoaded([]);
+      console.log('load piping items');
+        return this.summaryService
+          .getPipingItems().pipe(
+            tap(data =>  console.log('got piping items') ),
+            map(data => new PipingItemsLoaded(data)));
     },
 
     onError: (action: LoadPipingItems, error) => {
@@ -20,5 +25,5 @@ export class SummaryEffects {
     }
   });
 
-  constructor(private actions$: Actions, private dataPersistence: DataPersistence<SummaryPartialState>) {}
+  constructor(private actions$: Actions, private dataPersistence: DataPersistence<SummaryPartialState>, private summaryService: SummaryService) {}
 }

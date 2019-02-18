@@ -1,5 +1,4 @@
 import { Component, OnInit } from "@angular/core";
-import { SummaryFacade } from "../+state/summary.facade";
 
 @Component({
   selector: 'mep-summary',
@@ -7,11 +6,12 @@ import { SummaryFacade } from "../+state/summary.facade";
 })
 export class SummaryComponent implements OnInit {
 
-  constructor(private summaryFacade: SummaryFacade) {
+  constructor() {
     
   }
 
   ngOnInit() {
-    
+
   }
+  
 }
