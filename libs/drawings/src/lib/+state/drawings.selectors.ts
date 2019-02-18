@@ -24,7 +24,7 @@ const getAllDrawingScales = createSelector(getDrawingsState, getLoaded, (state: 
     const drawingsWithScale = state.drawingsList.filter(drawing => drawing.scaleId);
     return drawingsWithScale.map(drawing => ({
       scale: drawing.scaleId,
-      drawingName: drawing.name + ': ' + drawing.scaleId
+      drawingName: drawing.name
     }));
   }
   return [];
