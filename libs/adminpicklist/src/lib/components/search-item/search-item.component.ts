@@ -4,6 +4,7 @@ import { TicksheetService, SearchViewModel, SearchResultsViewModel, TakeoffPartV
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { ToastService } from '@hcworkspace/toast';
+import { DomSanitizer } from '@angular/platform-browser';
 //import { flatMap } from 'rxjs/operators';
 
 @Component({
@@ -28,13 +29,16 @@ export class SearchItemComponent implements OnInit {
   searchResults: SearchResultsViewModel[];
   currentKey = -1;
   fittingEntryId: string;
+  base64Image: string;
+  textMatchScore: number;
   searchTerm$: Observable<string>;
   fittingUnitsName: string;
   partUniqueModel = { fittingEntryIdVal: '', selectedPicklistId: '' };
   resultPartUnique: boolean;
   @ViewChild(DxFormComponent) searchBDForm: DxFormComponent;
 
-  constructor(private ticksheetService: TicksheetService, private picklistService: ItemService, private toastService: ToastService) { }
+  constructor(private ticksheetService: TicksheetService, private picklistService: ItemService, 
+    private toastService: ToastService, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
     this.resultPartUnique = true;//assume innocent til proven guilty
@@ -68,7 +72,8 @@ export class SearchItemComponent implements OnInit {
     //ensure that the item hasn't already been added to disallow duplicate items in a picklist
 
     const picklistSelected = this.allpicklists.find(x => x.name === this.selectedPicklist.name);//by name because when adding a new picklist, the id isn't here yet
-    const addPartModel: AddPartModel = { systemid: this.system.id, picklistid: picklistSelected.id, fittingentryid: this.fittingEntryId }
+    const addPartModel: AddPartModel = { systemid: this.system.id, picklistid: picklistSelected.id, fittingentryid: this.fittingEntryId,
+      base64Image: this.base64Image, textMatchScore: this.textMatchScore }
 
     this.addNewBDItem.emit(addPartModel);
   }
@@ -88,8 +93,10 @@ export class SearchItemComponent implements OnInit {
       event.component.getRowElement(index).forEach(el => el.classList.add("customColor"));
     }, 0);
 
-    this.fittingEntryId = event.data.fittingEntryID,
-      this.btnSelectItem.disabled = false;
+    this.fittingEntryId = event.data.fittingEntryID;
+    this.base64Image = event.data.base64Image;
+    this.textMatchScore = event.data.textMatchScore;
+    this.btnSelectItem.disabled = false;
 
     //here is where we can warn that it's a duplicate
     this.partUniqueModel = { fittingEntryIdVal: this.fittingEntryId, selectedPicklistId: this.selectedPicklist.id };
@@ -125,9 +132,12 @@ export class SearchItemComponent implements OnInit {
     //for debugging
     //const formvals = this.searchItem;
     this.ticksheetService.searchBuildingData(this.searchItem.searchTerm).subscribe(results => {
-
+      results.data.forEach(x=>{ 
+        x.base64Image = 'data:image/png;base64,'+x.base64Image;
+      });
       if (this.searchItem.manufacturer.length > 0 && this.searchItem.manufacturer !== "All Manufacturers") {
         this.searchResults = results.data.filter(x => x.manufacturerName === this.searchItem.manufacturer && x.fittingUnitsName.indexOf(this.fittingUnitsName));
+         
         //todo: filter by fittingUnitsName Imperial or Metric
       }
       else {

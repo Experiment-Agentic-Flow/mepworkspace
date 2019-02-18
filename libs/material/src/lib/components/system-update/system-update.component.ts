@@ -33,6 +33,8 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   ngOnInit() {
+
+    const varconfiguredMaterial = this.configuredMaterial;
     this.determineSystemUsed();
     // deep copy
     //this.configuredSystemCopy = JSON.parse(JSON.stringify(this.configuredSystem));
