@@ -31,7 +31,7 @@ displayExpr:'manufacturerName', valueExpr:'manufacturerName'}">
     </dxo-header-filter>
     <dxo-load-panel [enabled]="true"></dxo-load-panel>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
-    <dxo-paging [pageSize]="15" [pageIndex]="0">
+    <dxo-paging [pageSize]="10" [pageIndex]="0">
       <!-- 1 shows the second page -->
     </dxo-paging>
     <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
@@ -42,13 +42,19 @@ displayExpr:'manufacturerName', valueExpr:'manufacturerName'}">
       <!-- Setting the groupPanel.visible option to true shows the group panel. The latter option also accepts the "auto" value that hides the group panel on small screens. -->
     </dxo-group-panel>
     <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
+    <dxi-column dataField="base64Image"  [allowFiltering]="false"
+    [allowSorting]="false" cellTemplate="cellTemplate" caption="BD Image"></dxi-column>
+    <div *dxTemplate="let data of 'cellTemplate'">
+      <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)"/>
+    </div>
     <dxi-column dataField="longDescription" [allowGrouping]="false"></dxi-column>
     <dxi-column dataField="materialName"></dxi-column>
     <dxi-column dataField="installType"></dxi-column>
     <dxi-column dataField="productLine"></dxi-column>
     <dxi-column dataField="product"></dxi-column>
-    <dxi-column dataField="shortDescription" [visible]=false></dxi-column>
     <dxi-column dataField="manufacturerName"></dxi-column>
+    <dxi-column dataField="textMatchScore"></dxi-column>
+    
   </dx-data-grid>
   <div style="text-align: left">
     <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default" [(disabled)]="!resultPartUnique"></dx-button>

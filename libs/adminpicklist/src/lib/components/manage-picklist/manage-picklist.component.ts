@@ -65,7 +65,7 @@ export class ManagePicklistComponent implements OnInit {
     elementAttr: { id: "btnImportNewPicklist" },
     width: '100px'
   };
-
+  selectedPicklist: PickListViewModel;
   constructor(public sanitizer: DomSanitizer, private picklistService: ItemService) {
     this.initSystemUpdate = this.initSystemUpdate.bind(this);
     this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this);
@@ -95,22 +95,14 @@ export class ManagePicklistComponent implements OnInit {
   initSystemUpdate() {
     this.picklistService.onPicklistToUpdate.subscribe(picklist => {
       if (picklist) {
-        this.picklistsForSystem.forEach(x => {
-          //picklist.name won't match on edit of the picklist name
-          if (x.id === null) { //todo: gotta do better than name here but it's not avialalbe yet
-            x = picklist; //should pick up parts too
-          }
-          else if (x.id === picklist.id) {
-            x = picklist;
-          }
-        });
+        this.selectedPicklist = picklist;
       }
     });
+
   }
 
-
   selectParts(picklist: PickListViewModel) {
-    this.selectedPicklistEmit.emit(picklist);
+    !picklist.id ? this.selectedPicklistEmit.emit(this.selectedPicklist) : this.selectedPicklistEmit.emit(picklist);
   }
 
   navigateManageParts(e) {

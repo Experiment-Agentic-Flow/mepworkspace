@@ -2,17 +2,15 @@ import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
 
-import { PicklistsPartialState } from './picklists.reducer';
+import { PicklistsPartialState, SystemSetupViewModel } from './picklists.reducer';
+import { LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected, CreateNewItem, CreateNewBDItem } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
-import { LoadPicklists, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected, CreateNewItem, CreateNewBDItem } from './picklists.actions';
-import { CustomItem } from '@hcworkspace/persist';
 import { CreateCustomItemModel } from '../../ticksheet/models/customitem-model';
 import { ResetSelectedMaterial, UnloadPricing, ItemSizeSelected } from '../configurematerial/configurematerial.actions';
 
 @Injectable()
 export class PicklistsFacade {
-  
-
+ 
   loaded$ = this.store.pipe(select(picklistsQuery.getLoaded));
   allPicklists$ = this.store.pipe(select(picklistsQuery.getAllPicklists));
   selectedPicklists$ = this.store.pipe(select(picklistsQuery.getSelectedPicklists));
@@ -26,11 +24,19 @@ export class PicklistsFacade {
 
   allItemSizes$ = this.store.pipe(select(picklistsQuery.getAllItemSizes))  ;
   takeoffItemPricing$ = this.store.pipe(select(picklistsQuery.getTakeoffItemPricing));
-  
+
   constructor(private store: Store<PicklistsPartialState>) {}
 
   loadAll() {
     this.store.dispatch(new LoadPicklists());
+  }
+
+  createSystem(systems: SystemSetupViewModel[]) {
+    this.store.dispatch(new CreateSystem(systems));
+  }
+
+  deleteSystem(systems: SystemSetupViewModel[]): any {
+    this.store.dispatch(new DeleteSystem(systems));
   }
 
   loadFlatSystems() {
@@ -68,6 +74,5 @@ export class PicklistsFacade {
   selectItemSize(size: string, key: number) {
     this.store.dispatch(new ItemSizeSelected(size, key));
   }
-
 
 }

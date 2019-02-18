@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angu
 import { Fitting, PickListViewModel, ManufacturerViewModel, SystemViewModel, ItemService, Hardware } from '@hcworkspace/persist';
 import { AddPartModel } from '../../model/addPart.model';
 import { DxFormComponent } from 'devextreme-angular';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-manage-parts',
@@ -36,13 +37,13 @@ export class ManagePartsComponent implements OnInit {
     width: '100px'
   };
 
-  constructor(private picklistService: ItemService) { this.initSystemUpdate = this.initSystemUpdate.bind(this);  
+  constructor(private picklistService: ItemService,public sanitizer: DomSanitizer) { this.initSystemUpdate = this.initSystemUpdate.bind(this);  
     this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this);}
 
 
   ngOnInit() {
     //for debugging
-    //const myselectedPicklist = this.selectedPicklist;
+    const myselectedPicklist = this.selectedPicklist;
     //const manufacturersList = this.manufacturers;
     //const myPicklist = this.allpicklists;
     this.fittings = new Array<Fitting>();
