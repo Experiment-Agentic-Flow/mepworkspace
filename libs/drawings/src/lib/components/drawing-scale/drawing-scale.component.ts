@@ -18,7 +18,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   allDrawingScales$: Observable<any[]>;
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
   @Output() calibrateScaleEvent = new EventEmitter<any>();
-  @Output() cancelCalibrateScaleEvent = new EventEmitter();
+  @Output() cancelCalibrateScaleEvent = new EventEmitter<any>();
   @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
   suggestedScale$: Observable<Scale>;
   suggestedScale: Scale;
