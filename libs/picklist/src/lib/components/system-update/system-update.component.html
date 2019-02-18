@@ -15,11 +15,6 @@
       </div>
     </div>
 
-    <!-- <div style="padding-top: 20px" *ngFor="let item of configuredMaterial.materialJointList; let i = index">
-      <mep-materialinstall [materialInstallList]="materialInstallList" [selectedMaterial]=item.materialId
-        [selectedInstall]=item.jointId (materialSelected)="onMaterialSelected($event, i)" (jointSelected)="onJointSelected($event, i)"
-        (removeMaterialJointSelected)="onRemoveMaterialJointSelected(i)"></mep-materialinstall>
-    </div> -->
     <div style="padding-top: 20px" *ngFor="let item of systemForEstimate.pickLists; let i = index">
     <td>
       <div class="dx-field">
@@ -82,7 +77,7 @@
     </p>
     <div style="clear: both"></div>
     <div style="padding-top: 20px; padding-left: 50px" class="text-left">
-      <div *ngFor="let mj of systemForEstimate.pickLists">
+  <div *ngFor="let mj of systemForEstimate.pickLists">
         <!--devnote: placeholder image unitl BD endpoint provides us images-->
         <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail"> -->
         <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail">

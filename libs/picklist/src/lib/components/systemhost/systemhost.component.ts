@@ -13,14 +13,11 @@ import { DomSanitizer } from '@angular/platform-browser';
 export class SystemhostComponent implements OnInit {
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
-  // @Output() saveConfiguredMaterial: EventEmitter<ConfigureMaterialView> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() removePicklistSelected: EventEmitter<any> = new EventEmitter();
   systemSetupViewModel: SystemSetupViewModel;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSelected = false;
-
-  // materialInstall: MaterialViewModel[];
   context: string = EnvironmentEnum.estimate;
   constructor(private route: ActivatedRoute, public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
@@ -44,29 +41,16 @@ export class SystemhostComponent implements OnInit {
 
   ngOnInit() {
     this.systemSetupViewModels = this.route.snapshot.data['systemsetuptenant'];
-
   }
 
   onCancel() {
     this.cancelSystemEdit.emit(null);
   }
 
-  onSystemSelected(system: SystemViewModel) {
-    //this.systemSetupViewModel.id = system.id;//this is the TENANT id, no longer doing this per new system column called originalseedsystemid
-    this.systemSetupViewModel.name = system.name;
-    this.systemSetupViewModel.color = "#ff0000";//a default color
-    this.systemSetupViewModel.context = this.context;
-    this.systemSetupViewModel.uom = system.uom;
-    this.systemSetupViewModel.publish = false;
-    this.systemSetupViewModel.delete = false;
-    this.systemSetupViewModel.update = false;
-    if (system.id) {
-      const target = this.systemSetupViewModels.find(x => x.id === system.id);
-      if (target) {
-        this.systemSetupViewModel.color = system.color;
-        this.systemSetupViewModel.pickLists = target.pickLists;
-      }
-    }
+  onSystemSelected(system: SystemSetupViewModel) {
+    //assigning to systemSetupViewModel to use in the onFormSubmit method, 
+    //note: with custom/user entered systems, system will come from systemselector component onFormSubmit
+    this.systemSetupViewModel = system; 
     this.systemSelected = true;
   }
 
