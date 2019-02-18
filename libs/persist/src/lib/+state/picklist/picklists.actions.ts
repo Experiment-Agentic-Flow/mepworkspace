@@ -1,13 +1,19 @@
 import { Action } from '@ngrx/store';
-import { Entity } from './picklists.reducer';
-import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
-import { CreateCustomItemModel } from '@hcworkspace/persist';
+import { SystemSetupViewModel } from './picklists.reducer';
+import { TakeoffPartView, CreateCustomItemModel } from '@hcworkspace/persist';
 import { PricingViewModel } from '../../item/models/pricingview-model';
 
 export enum PicklistsActionTypes {
   LoadPicklists = '[Picklists] Load Picklists',
   PicklistsLoaded = '[Picklists] Picklists Loaded',
   PicklistsLoadError = '[Picklists] Picklists Load Error',
+  CreateSystem = '[Picklistsl] Create  System',
+  CreateSystemCreateError = '[Picklists] System Create Error',
+  CreateSystemCreated = '[Picklists] System Created',
+  //CreateSystemCreatedError = '[Picklists] System Created Error',
+  DeleteSystem = '[Picklists] Delete System',
+  DeleteSystemDeleted = '[Picklists] System Deleted',
+  DeleteSystemDeleteError = '[Picklists] System Delete Error',
   LoadFlatSystems = "[Picklists] LoadFloatSystems",
   FlatSystemsLoaded = "[Picklists] FlatSystemsLoaded",
   FlatSystemsLoadError = "[Picklists] FlatSystemsLoadError",
@@ -30,34 +36,66 @@ export enum PicklistsActionTypes {
 export class LoadPicklists implements Action {
   readonly type = PicklistsActionTypes.LoadPicklists;
 }
+export class PicklistsLoaded implements Action {
+  readonly type = PicklistsActionTypes.PicklistsLoaded;
+  constructor(public payload: SystemSetupViewModel[]) { }
+}
+//Begin Create System
+export class CreateSystem implements Action {
+  readonly type = PicklistsActionTypes.CreateSystem;
+  constructor(public payload: SystemSetupViewModel[]) { }
+}
 
+export class CreateSystemCreated implements Action {
+  readonly type = PicklistsActionTypes.CreateSystemCreated;
+  constructor(public payload: SystemSetupViewModel[]) { }
+}
+
+export class CreateSystemCreateError implements Action {
+  readonly type = PicklistsActionTypes.CreateSystemCreateError;
+  constructor(public payload: any) { }
+}
+//End Create System
+
+//Begin Delete System
+export class DeleteSystem implements Action {
+  readonly type = PicklistsActionTypes.DeleteSystem;
+  constructor(public payload: SystemSetupViewModel[]) { }
+}
+
+export class DeleteSystemDeleted implements Action {
+  readonly type = PicklistsActionTypes.DeleteSystemDeleted;
+  constructor(public payload: SystemSetupViewModel[]) { }
+}
+
+
+export class DeleteSystemDeleteError implements Action {
+  readonly type = PicklistsActionTypes.DeleteSystemDeleteError;
+  constructor(public payload: any) { }
+}
+//End Delete System
 export class LoadFlatSystems implements Action {
   readonly type = PicklistsActionTypes.LoadFlatSystems;
 }
 
 export class FlatSystemsLoaded implements Action {
   readonly type = PicklistsActionTypes.FlatSystemsLoaded;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class FlatSystemsLoadError implements Action {
   readonly type = PicklistsActionTypes.FlatSystemsLoadError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class PicklistsLoadError implements Action {
   readonly type = PicklistsActionTypes.PicklistsLoadError;
-  constructor(public payload: any) {}
-}
-
-export class PicklistsLoaded implements Action {
-  readonly type = PicklistsActionTypes.PicklistsLoaded;
-  constructor(public payload: Entity[]) {}
+  constructor(public payload: any) { }
 }
 
 export class TakeoffPicklistSelected implements Action {
   readonly type = PicklistsActionTypes.TakeoffPicklistSelected;
-  constructor(public payload: string) {}
+  constructor(public payload: string) { }
 }
 
 export class LoadPickListParts implements Action {
@@ -66,22 +104,22 @@ export class LoadPickListParts implements Action {
 
 export class PartsLoaded implements Action {
   readonly type = PicklistsActionTypes.PartsLoaded;
-  constructor(public payload: TakeoffPartView[]) {}
+  constructor(public payload: TakeoffPartView[]) { }
 }
 
 export class PartsLoadedError implements Action {
   readonly type = PicklistsActionTypes.PartsLoadedError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class TakeoffItemSelected implements Action {
   readonly type = PicklistsActionTypes.TakeoffItemSelected;
-  constructor(public payload: string) {}
+  constructor(public payload: string) { }
 }
 
 export class CreateNewItem implements Action {
   readonly type = PicklistsActionTypes.CreateNewItem;
-  constructor(public payload: CreateCustomItemModel) {}
+  constructor(public payload: CreateCustomItemModel) { }
 }
 
 export class CustomItemAdded implements Action {
@@ -90,27 +128,27 @@ export class CustomItemAdded implements Action {
 
 export class CreateNewItemError implements Action {
   readonly type = PicklistsActionTypes.CreateNewItemError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class CreateNewBDItem implements Action {
   readonly type = PicklistsActionTypes.CreateNewBDItem;
-  constructor(public payload: string) {}
+  constructor(public payload: string) { }
 }
 
 export class ItemSizeSelected implements Action {
   readonly type = PicklistsActionTypes.ItemSizeSelected;
-  constructor(public size: string, public key: number) {}
+  constructor(public size: string, public key: number) { }
 }
 
 export class SelectedItemPriceLoaded implements Action {
   readonly type = PicklistsActionTypes.SelectedItemPriceLoaded;
-  constructor(public priceData: PricingViewModel, public size: string) {}
+  constructor(public priceData: PricingViewModel, public size: string) { }
 }
 
 export class SelectedItemPriceLoadedError implements Action {
   readonly type = PicklistsActionTypes.SelectedItemPriceLoadedError;
-  constructor(public payload: any) {}
+  constructor(public payload: any) { }
 }
 
 export class UnloadPricing implements Action {
@@ -121,11 +159,16 @@ export class ResetSelectedPicklist implements Action {
   readonly type = PicklistsActionTypes.ResetSelectedPicklist;
 }
 
-
-export type PicklistsAction = 
-  LoadPicklists 
-  | PicklistsLoaded 
-  | PicklistsLoadError 
+export type PicklistsAction =
+  LoadPicklists
+  | PicklistsLoaded
+  | PicklistsLoadError
+  | CreateSystem
+  | CreateSystemCreateError
+  | CreateSystemCreated
+  | DeleteSystem
+  | DeleteSystemDeleted
+  | DeleteSystemDeleteError
   | LoadFlatSystems
   | FlatSystemsLoaded
   | TakeoffPicklistSelected
@@ -142,10 +185,16 @@ export type PicklistsAction =
   | UnloadPricing
   | ResetSelectedPicklist;
 
-export const fromPicklistsActions = {
+export const fromPicklistsActionsTypes = {
   LoadPicklists,
   PicklistsLoaded,
   PicklistsLoadError,
+  CreateSystem,
+  CreateSystemCreateError,
+  CreateSystemCreated,
+  DeleteSystem,
+  DeleteSystemDeleted,
+  DeleteSystemDeleteError,
   LoadFlatSystems,
   FlatSystemsLoaded,
   TakeoffPicklistSelected,
@@ -156,10 +205,20 @@ export const fromPicklistsActions = {
   CustomItemAdded,
   CreateNewItemError,
   CreateNewBDItem,
-  ItemSizeSelected, 
+  ItemSizeSelected,
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
   UnloadPricing,
   ResetSelectedPicklist
 
-};
+}
+
+
+
+
+
+
+
+
+
+

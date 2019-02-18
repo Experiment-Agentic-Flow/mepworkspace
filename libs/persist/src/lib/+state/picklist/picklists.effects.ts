@@ -1,21 +1,33 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-
+import {  SystemSetupPayload } from './picklists.reducer';
+import { ItemService, EnvironmentEnum } from './../../item/services/item.service'
+import { switchMap, map} from 'rxjs/operators';
 import { PicklistsPartialState, PICKLISTS_FEATURE_KEY } from './picklists.reducer';
-import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError, TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CreateNewItem, CustomItemAdded, CreateNewItemError, CreateNewBDItem, ItemSizeSelected, SelectedItemPriceLoaded, SelectedItemPriceLoadedError } from './picklists.actions';
+import { CreateSystem, CreateSystemCreateError, CreateSystemCreated,  
+  DeleteSystem, DeleteSystemDeleted, DeleteSystemDeleteError, LoadPicklists, PicklistsLoaded, PicklistsLoadError, 
+  PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError, 
+  TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CreateNewItem, 
+  CustomItemAdded, CreateNewItemError, CreateNewBDItem, ItemSizeSelected, 
+  SelectedItemPriceLoaded, SelectedItemPriceLoadedError } from './picklists.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
-import { map } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
-import { ItemService } from '../../item/services/item.service';
+
 
 @Injectable()
 export class PicklistsEffects {
   @Effect()
   loadPicklists$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklists, {
-    run: (action: LoadPicklists, state: PicklistsPartialState) => {
+    // run: (action: LoadPicklists, state: PicklistsPartialState) => {
+    //   // Your custom REST 'load' logic goes here. For now just return an empty list...
+    //   return new PicklistsLoaded([]);
+    // },
+    run: (action: LoadPicklists, state: any) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return new PicklistsLoaded([]);
+      return this.itemService.getEstimateSystemSetupForEstimate(state.estimates.selectedId).pipe(map (data =>  { 
+        return new PicklistsLoaded(data);
+      }));
     },
 
     onError: (action: LoadPicklists, error) => {
@@ -23,6 +35,55 @@ export class PicklistsEffects {
       return new PicklistsLoadError(error);
     }
   });
+  @Effect()
+  createConfigure$ = this.dataPersistence.pessimisticUpdate(PicklistsActionTypes.CreateSystem,
+    {
+      run: (action: CreateSystem, state: any) => {
+
+        const systemSetupPayloadRec: SystemSetupPayload = {
+          estimateId: state.estimates.selectedId,
+          context: EnvironmentEnum.estimate,
+          systems: action.payload
+        }
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec)
+          .pipe(
+            switchMap(data =>
+              [
+                new CreateSystemCreated(data),
+              ]));
+      },
+
+      onError: (action: CreateSystem, error) => {
+        console.error('Error', error);
+        return new CreateSystemCreateError(error);
+      }
+    }
+  );
+  @Effect()
+  deleteSystem$ = this.dataPersistence.pessimisticUpdate(
+    PicklistsActionTypes.DeleteSystem,
+    {
+      run: (action: DeleteSystem , state: any) => {
+        
+        const systemSetupPayloadRec: SystemSetupPayload = {
+          estimateId: state.estimates.selectedId,
+          context: EnvironmentEnum.estimate,
+          systems: action.payload
+        }
+        // Your custom REST 'load' logic goes here. For now just return an empty list...
+        return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(
+          map( _ => {
+            return new DeleteSystemDeleted (systemSetupPayloadRec.systems);
+          }
+          ))
+      },
+      onError: (action: DeleteSystem, error) => {
+        console.error('Error', error);
+        return new DeleteSystemDeleteError (error);
+      }
+    }
+  );
 
   @Effect()
   loadedFlatSystems$ = this.dataPersistence.fetch(
@@ -120,7 +181,7 @@ export class PicklistsEffects {
   )
 
 
-
+ 
 
   constructor(private actions$: Actions, 
     private tickSheetService: TicksheetService,

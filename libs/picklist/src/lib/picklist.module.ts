@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { SystemhostlistComponent } from './components/systemhostlist/systemhostlist.component';
 import { SystemhostComponent } from './components/systemhost/systemhost.component';
 import { SystemselectorComponent } from './components/systemselector/systemselector.component';
+import { SystemUpdateComponent } from './components/system-update/system-update.component';
 import { ShareModule } from '@hcworkspace/share';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -32,7 +33,7 @@ export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent
     StoreModule.forFeature(PICKLISTS_FEATURE_KEY, picklistsReducer, { initialState: initialPicklistState }),
     EffectsModule.forFeature([PicklistsEffects])
   ],
-  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent],
+  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, SystemUpdateComponent],
   providers: [PicklistsFacade] //,
   // exports: [ColorselectorComponent]
 })

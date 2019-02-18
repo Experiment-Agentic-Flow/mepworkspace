@@ -16,8 +16,10 @@ import { EstimatesResolverService } from './services/estimates-resolver.service'
 import { RedirectGuard } from './services/redirect.guard';
 import { closeoutRoutes } from '@hcworkspace/closeout';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
-import { SystemsResolverService } from '@hcworkspace/share';
 import { TakeoffResolverService } from '@hcworkspace/persist';
+import { SystemsResolverService, SystemsetupResolveService, SystemsetupestimateResolveService } from '@hcworkspace/share';
+ 
+ 
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 
@@ -37,7 +39,9 @@ const appRoutes: Routes = [
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService],
-        resolve: {systems: SystemsResolverService},
+        resolve: {systems: SystemsResolverService,
+                  systemsetuptenant: SystemsetupResolveService,
+                systemsetupestimate: SystemsetupestimateResolveService},
         data: {context: 'TENANT'}
     },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
