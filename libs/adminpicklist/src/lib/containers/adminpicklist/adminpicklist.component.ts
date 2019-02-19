@@ -165,6 +165,20 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.onSaveSystemWithPicklist(e);
   }
 
+  onDeleteSelectedPicklist(e: PickListViewModel) {
+
+    const picklistDeleteIndex = this.allpicklists.findIndex(y=>y.id === e.id);
+    this.allpicklists[picklistDeleteIndex] = e;
+    this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
+      this.allpicklists = succ;
+      this.picklistService.picklistSentToUpdate(e);//wake up the behavior subject
+      this.toastService.success("Picklist removed.");
+    },
+      err => {
+        console.log(err);
+      });
+  }
+
   isValid = (systemName: string, id: string) => {
     return this.isSystemNameValid(systemName, id);
   }

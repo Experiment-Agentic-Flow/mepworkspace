@@ -35,6 +35,7 @@ export class PicklistComponent implements OnInit {
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() deleteSystemSelected: EventEmitter<string> = new EventEmitter();
   @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() deleteSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
   @ViewChild(DxFormComponent) newSystemForm: DxFormComponent;
   currentColor = "#ffc0cb";
@@ -78,19 +79,6 @@ export class PicklistComponent implements OnInit {
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
   }
-  //onItemSelected(e) {
-
-    //only update one at a time, finish updating current before
-    //being permissed to edit another
-    // const alreadyUpdating = this.systems.findIndex(w => w.update === true);
-    // if (alreadyUpdating === -1) {
-    //e.element.style.backgroundColor = "lightyellow";
-    // this.systems.forEach(x => x.update = false);
-    // this.selected = e.itemData;
-    // this.selected.update = true;
-    // this.isUpdating.emit(true);
-    //  }
- // }
 
   onItemRendered(e) {
     const c = e;
@@ -127,6 +115,7 @@ export class PicklistComponent implements OnInit {
   onAddNewBDItem(e) {
     this.addNewBDItem.emit(e);
   }
+
   onSaveSystemWithPicklist(e) {
     this.saveSystemWithPicklist.emit(e);
   }
@@ -180,6 +169,10 @@ export class PicklistComponent implements OnInit {
 
   onEditSelectedPicklist(e: PickListViewModel) {
     this.editSelectedPicklist.emit(e);
+  }
+
+  onDeleteSelectedPicklist(e: PickListViewModel) {
+    this.deleteSelectedPicklist.emit(e);
   }
 
   onSelectedPicklistEmit(e) {
