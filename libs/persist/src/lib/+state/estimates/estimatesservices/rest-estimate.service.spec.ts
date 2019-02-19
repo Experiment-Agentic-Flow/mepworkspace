@@ -46,17 +46,30 @@ describe('RestEstimateService', () => {
       });
     }));
 
-    it('should return an observable that emits result', inject([RestEstimateService], (service: RestEstimateService) => {
+    it('should return an observable that emits first element of array returned', inject([RestEstimateService], (service: RestEstimateService) => {
       config.drawingsURI = 'http://www.drawings.com';
       
       const test$ = httpStreamMocker(
         httpTestingController,
         service.getFirstDrawingForEstimate('estimate-id'),
         '---a|',
-        { a: { url: 'http://www.drawings.com/drawings/drawing/estimate-id/1', method: 'GET', value: { id: 'first-drawing-id' } } }
+        { a: { url: 'http://www.drawings.com/drawings/drawing/estimate-id/1', method: 'GET', value: [{ id: 'first-drawing-id' }] } }
       );
 
       expect(test$).toBeObservable(cold('---a|', { a: { id: 'first-drawing-id' } }));
+    }));
+
+    it('should return an observable that emits null if returned array is empty', inject([RestEstimateService], (service: RestEstimateService) => {
+      config.drawingsURI = 'http://www.drawings.com';
+      
+      const test$ = httpStreamMocker(
+        httpTestingController,
+        service.getFirstDrawingForEstimate('estimate-id'),
+        '---a|',
+        { a: { url: 'http://www.drawings.com/drawings/drawing/estimate-id/1', method: 'GET', value: [] } }
+      );
+
+      expect(test$).toBeObservable(cold('---a|', { a: null }));
     }));
   });
 });

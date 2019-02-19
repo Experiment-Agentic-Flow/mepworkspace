@@ -21,7 +21,7 @@ describe('FittingDetailComponent', () => {
     materialName: 'unknown',
     sizes: [],
     sizesString: [],
-    product: ''
+    product: null
   };
 
   beforeEach(async(() => {

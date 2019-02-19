@@ -27,6 +27,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() appSettings: any;
   @Input() activeAnnotations: any;
   @Input() activeDrawing: any;
+
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
@@ -61,10 +62,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     };
 
     this.MEPCanvas.init(options);
-
-    // if (this.activeDrawing) {
-    //   this.processDrawingChange(this.activeDrawing);
-    // }
 
     if (this.activeAnnotations) {
       this.processAnnotationsChange(this.activeAnnotations);
@@ -120,11 +117,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
         if (propName === 'activeAnnotations' && !changedProp.isFirstChange()) {
           this.processAnnotationsChange(changedProp.currentValue);
+          this.MEPCanvas.changeMode({ name: 'Select' });
         }
 
         if (propName === 'activeDrawing' && !changedProp.isFirstChange()) {
           this.processDrawingChange(changedProp.currentValue);
         }
+
       }
     }
     this.changeLog.push(log.join(', '));

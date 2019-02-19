@@ -1,4 +1,4 @@
-import { ColorselectorComponent, CompletesystemmaterialComponent } from '@hcworkspace/material';
+import { ColorselectorComponent, CompletesystemmaterialComponent, MaterialinstallComponent } from '@hcworkspace/material';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SeedsystemfocusComponent } from './seedsystemfocus.component';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -32,7 +32,7 @@ class MockRestServiceStub {
       base64ImageMaterial: '',
       jointId: 0,
       jointName: 'filing',
-      used: false      
+      used: false
     };
 
     const mjlist = new Array<MaterialJointView>();
@@ -43,7 +43,7 @@ class MockRestServiceStub {
           estimateid: '1',
           context: 'SEED',
           systemName: 'cookies',
-          systemColor: 'black',    
+          systemColor: 'black',
           materialJointList: mjlist,
           createdDate: '1/1/2020',
           modifiedDate: '1/1/2020',
@@ -72,17 +72,17 @@ describe('SeedsystemfocusComponent', () => {
   let component: SeedsystemfocusComponent;
   let fixture: ComponentFixture<SeedsystemfocusComponent>;
 
-  
+
   const mockRestService = new MockRestServiceStub();
-  
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevExtremeModule],
-      declarations: [ SeedsystemfocusComponent, 
+      declarations: [ SeedsystemfocusComponent,
         FittingComponent,
         MockComponent(ColorselectorComponent),
         MockComponent(CompletesystemmaterialComponent),
-        MepMaterialOnstallTestDoubleComponent
+        MockComponent(MaterialinstallComponent)
        ],
        providers: [
         {provide: RestSystemService, useValue: mockRestService}

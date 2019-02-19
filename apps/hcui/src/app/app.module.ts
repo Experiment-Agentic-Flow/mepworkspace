@@ -28,6 +28,8 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
+import { BusyModule } from '@hcworkspace/busy';
+import { CloseoutModule } from '@hcworkspace/closeout';
 
 
 @NgModule({
@@ -37,6 +39,7 @@ import { RedirectGuard } from './services/redirect.guard';
     EstimatesResolverService,
   ],
   imports: [
+    BusyModule,
     BrowserModule,
     HttpClientModule,
     DevExtremeModule,
@@ -51,8 +54,8 @@ import { RedirectGuard } from './services/redirect.guard';
     AccountModule,
     MaterialModule,
     ItemModule,
+    CloseoutModule,
     PersistModule.forRoot(persistConfig),
-    // LicenseModule.forRoot(licenseConfig),
     LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),

@@ -1,40 +1,50 @@
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot, ActivatedRoute } from '@angular/router';
-import { of, race, merge, throwError } from 'rxjs';
+import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+//import { race } from 'rxjs/observable/race';
+import { of, throwError } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
-import { Actions } from '@ngrx/effects';
-import { mapTo, switchMapTo, tap, filter, switchMap, map } from 'rxjs/operators';
+import { Actions, ofType } from '@ngrx/effects';
+import { mapTo, switchMapTo, tap, filter, switchMap, take, race, finalize } from 'rxjs/operators';
+import { Store } from '@ngrx/store';
+import { AppState } from '../+state/app.reducer';
+import { AppBusy } from '../+state/app.actions';
 
 @Injectable()
 export class DrawingsResolverService implements Resolve<boolean> {
 
-  constructor(private drawingsFacade: DrawingsFacade, private actions$: Actions, private router: Router) {
+  constructor(private drawingsFacade: DrawingsFacade, private actions$: Actions, private router: Router, private store: Store<AppState>) {
 
   }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    
+
     this.drawingsFacade.loadAll();
-    
-    if (route.fragment !== "_") {
-      return of(true);
+    this.drawingsFacade.loadAllScales();
+
+    const { extras: { state: { from } = { from: '' } } = {} }  = this.router.getCurrentNavigation();
+
+    if (from !== 'estimates') {
+        return of(true);
     }
 
-    const success$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoaded).pipe(
+    this.store.dispatch(new AppBusy(true));
+
+    const success$ = this.actions$.pipe(
+      ofType(DrawingsActionTypes.DrawingsLoaded),
       switchMapTo(this.drawingsFacade.loaded$),
       filter(loaded => loaded === true),
       switchMapTo(this.drawingsFacade.allDrawings$),
       tap(drawings => {
-        if (drawings.length > 0) {
-          this.router.navigate(['takeoff']);
-        }
+        if (drawings.length > 0) { this.router.navigate(['takeoff']); }
       }),
-      mapTo(true)
+      mapTo(true),
     );
 
-    const error$ = this.actions$.ofType(DrawingsActionTypes.DrawingsLoadError).pipe( switchMap((error)=>throwError(error))).take(1);
+    const error$ = this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError), switchMap((error) => throwError(error)))
 
-    return race(success$, error$).take(1);
+    return success$.pipe(
+      race(error$),
+      take(1),
+      finalize(() => this.store.dispatch(new AppBusy(false))));
   }
-  
 }

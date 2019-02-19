@@ -13,7 +13,8 @@ import {
   TakeoffSaveError,
   TakeoffSaved,
   DeleteAllTakeoff,
-  AllTakeoffsDeleted
+  AllTakeoffsDeleted,
+  ChangeTakeoffScale
 } from './takeoff.actions';
 import { TakeoffService } from '../../takeoff/services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
@@ -25,7 +26,9 @@ export class TakeoffEffects {
   @Effect()
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: any) => {
-      action.payload.secondaryPayload.estimateId = state.estimates.selectedId;
+      if(action.payload.secondaryPayload){
+        action.payload.secondaryPayload.estimateId = state.estimates.selectedId;
+      }
 
       const objectToSave : TakeoffDataModel = {
         groupId: action.payload.groupId,
@@ -59,7 +62,7 @@ export class TakeoffEffects {
           const unpackedData: TakeoffViewModel[] = [];
           for (const obj of data) {      //unpack array of results
             const takeoffData: CanvasObject[] = [];
-            const takeoff: string[] = JSON.parse(obj.primaryPayload); //primarypayload is array of canvasObjects encoded as a base64 string. decode it with atob and json parse result to get array of strings
+            const takeoff: string[] = JSON.parse(obj.primaryPayload); //primarypayload is array of canvasObjects
             if(takeoff){
             for(const tk of takeoff) {
               const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
@@ -85,6 +88,40 @@ export class TakeoffEffects {
   });
 
   @Effect()
+  changeScale$ = this.dataPersistence.fetch(TakeoffActionTypes.ChangeTakeoffScale, {
+    run: (action: ChangeTakeoffScale, state: TakeoffState) => {
+      return this.takeoffService.changeTakeoffScaleByDrawingId(action.payload, action.scale).pipe(
+        map ( data => {
+
+          const unpackedData: TakeoffViewModel[] = [];
+          for (const obj of data) {      //unpack array of results
+            const takeoffData: CanvasObject[] = [];
+            const takeoff: string[] = JSON.parse(obj.primaryPayload); //primarypayload is array of canvasObjects, unpack and create array
+            if(takeoff){
+            for(const tk of takeoff) {
+              const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
+              takeoffData.unshift(tkvalue);
+            }}
+            unpackedData.unshift({
+              groupId: obj.groupId,
+              itemId: obj.itemId,
+              auditType: 'composite',
+              primaryPayload: takeoffData,
+              secondaryPayload: obj.secondaryPayload ? JSON.parse(obj.secondaryPayload) : null //audit trail entry
+            });
+          }
+
+          return new TakeoffLoaded(unpackedData);
+        })
+      )
+    },
+    onError: (action: ChangeTakeoffScale, error) => {
+      console.error('Error', error);
+      return new TakeoffLoadError(error);
+    }
+  });
+
+  @Effect()
   deleteAllTakeoffs$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.DeleteAllTakeoff, {
     run: (action: DeleteAllTakeoff, state: TakeoffState) => {
       return this.takeoffService.deleteAllTakeoffByIds(action.payload.drawingId, action.payload.takeoffIds).pipe(
@@ -102,7 +139,6 @@ export class TakeoffEffects {
   });
 
   constructor(
-    // private actions$: Actions,
     private dataPersistence: DataPersistence<TakeoffState>,
     private takeoffService: TakeoffService,
     private toast: ToastService

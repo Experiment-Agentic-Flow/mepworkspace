@@ -5,19 +5,27 @@ import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { of } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
+import { ToolsService, PersistConfigService } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import anymatch = require('anymatch');
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;
   let fixture: ComponentFixture<DrawingScaleComponent>;
 
   let drawingFacadeStub: DrawingsFacade;
+  let drawingFacade: DrawingsFacade;
 
   drawingFacadeStub = <any> {
     loaded$: of([]),
     allDrawingScales$: of([]),
+    editDrawingScale() {},
     selectedScale$: of({}),
     suggestedScale$: of({}),
-    loadAllScales() {}
+    loadAllScales() {},
+    selectDrawingScale() {},
+    saveCalibratedDrawingScale() {}
+
   }
 
   const activeDrawing = {
@@ -50,10 +58,12 @@ describe('DrawingScaleComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ DrawingScaleComponent ],
-      imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule],
+      imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule, HttpClientTestingModule],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
-        { provide: DrawingsConfig, useValue: {}}
+        { provide: DrawingsConfig, useValue: {}},
+        { provide: PersistConfigService, useValue: {} },
+        ToolsService
       ]
     })
     .compileComponents();
@@ -64,6 +74,14 @@ describe('DrawingScaleComponent', () => {
     component = fixture.componentInstance;
     component.activeDrawing = activeDrawing;
     spyOn(component.scaleChangedEvent, 'emit');
+    spyOn(component, 'cancelCalibrate').and.callThrough();
+    spyOn(component.calibrateScaleEvent, 'emit');
+    spyOn(component.cancelCalibrateScaleEvent, 'emit');
+    spyOn(component.calibrateKnownLengthChangedEvent, 'emit');
+    drawingFacade = TestBed.get(DrawingsFacade);
+    spyOn(drawingFacade, 'selectDrawingScale');
+    spyOn(drawingFacade, 'editDrawingScale');
+    spyOn(drawingFacade, 'saveCalibratedDrawingScale');
     fixture.detectChanges();
   });
 
@@ -79,6 +97,98 @@ describe('DrawingScaleComponent', () => {
   it('should set UoM when onUomChanged is called', ()=>{
     component.onUomChanged({ selectedItem: { name: 'NEWUOM'}});
     expect(component.knownLength.uom.name).toBe('NEWUOM');
+  })
+
+  it('should call selectDrawingScale on previous drawing scale changed', ()=>{
+    component.onPreviousDrawingScaleChanged({value: {id:'newValue'}});
+    expect(drawingFacade.selectDrawingScale).toHaveBeenCalled();
+  })
+
+  it('should call selectDrawingScale on scale changed', ()=>{
+    component.onScaleChanged({id:'newValue'});
+    expect(drawingFacade.selectDrawingScale).toHaveBeenCalled();
+  })
+
+  it('should call selectDrawingScale on scale changed', ()=>{
+    component.onScaleChanged({id:'newValue'});
+    expect(drawingFacade.selectDrawingScale).toHaveBeenCalled();
+  })
+
+  it('should emit a calibrateScale event if calibrate scale called with a knownlength', ()=>{
+    component.knownLength.value = 10;
+    component.calibrateScale();
+    expect(component.calibrateScaleEvent.emit).toHaveBeenCalled();
+    expect(component.calibrationStarted).toBeTruthy();
+  })
+
+  it('should emit a calibrateScale event if calibrate scale values changed', ()=>{
+    component.knownLength.value = 10;
+    component.calibrationStarted = true;
+    component.calibrationValuesChanged();
+    expect(component.calibrateKnownLengthChangedEvent.emit).toHaveBeenCalled();
+    expect(component.calibrationStarted).toBeTruthy();
+  })
+
+  it('should emit a cancelcalibrateScale event if cancel calibrate called', ()=>{
+    component.cancelCalibrate();
+    expect(component.cancelCalibrateScaleEvent.emit).toHaveBeenCalled();
+    expect(component.calibrationStarted).toBeFalsy();
+    expect(component.calculatedScale).toBeFalsy();
+  })
+
+  it('should save new calculated scale and emit event if setCalibratedScale called', ()=>{
+    const calculatedScale = {
+      identifier: {},
+      screenLength: 0,
+      drawingLength: 0,
+      screenUoM: {id:'', name:'', abbreviation:'', isMetric:false},
+      drawingUoM: {id:'', name:'', abbreviation:'', isMetric:false},
+      name: '',
+      id: '',
+      drawingId: '',
+      order:0,
+      scaleType:1
+    }
+    const newActiveDrawing = {
+      id: 'activeDrawing',
+      scaleId: ''
+    }
+    component.calculatedScale = calculatedScale;
+    component.activeDrawing = newActiveDrawing;
+
+    component.setCalibratedScale();
+
+    expect(drawingFacade.saveCalibratedDrawingScale).toHaveBeenCalled();
+    expect(drawingFacade.editDrawingScale).toHaveBeenCalled();
+    expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
+    expect(component.cancelCalibrate).toHaveBeenCalled();
+  })
+
+  it('should save new scale and emit event if setSuggestedScale called', ()=>{
+    const suggestedScale = {
+      identifier: {},
+      screenLength: 0,
+      drawingLength: 0,
+      screenUoM: {id:'', name:'', abbreviation:'', isMetric:false},
+      drawingUoM: {id:'', name:'', abbreviation:'', isMetric:false},
+      name: 'name',
+      id: '',
+      drawingId: '',
+      order:0,
+      scaleType:1
+    }
+    const newActiveDrawing = {
+      id: 'activeDrawing',
+      scaleId: ''
+    }
+    component.suggestedScale = suggestedScale;
+    component.activeDrawing = newActiveDrawing;
+
+    component.setSuggestedScale();
+
+    expect(drawingFacade.editDrawingScale).toHaveBeenCalled();
+    expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
+    expect(component.cancelCalibrate).toHaveBeenCalled();
   })
 
 });

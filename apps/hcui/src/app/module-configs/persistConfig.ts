@@ -16,4 +16,5 @@ export const persistConfig: PersistConfig = {
     licenseURI: environment.licenseURI,
     productSKU: environment.honeycombProductSKU,
     drawingsURI: environment.drawingsURI
+    closeoutUrl: environment.closeoutURI
   }

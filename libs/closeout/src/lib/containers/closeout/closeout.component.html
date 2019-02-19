@@ -1,0 +1,68 @@
+<div class="container-fluid h-100" style="padding-top:10px;">
+  <div class="row flex-x1-nowrap h-90 w-80 white-bg">
+    <div class="col">
+      <div class="row">
+        <div class="col py-2">
+          <div class="text-center border-bottom">
+            <button (click)="showPanel('labor')" [ngClass]="{'active': showLabor}" class="btn btn-link midwidth">
+              Labor
+            </button>
+            <button (click)="showPanel('equipment')" [ngClass]="{'active': showEquipment}" class="btn btn-link midwidth">
+              Equipment
+            </button>
+            <button (click)="showPanel('ge')" [ngClass]="{'active': showGE}" class="btn btn-link midwidth">
+              General Expense
+            </button>
+            <button (click)="showPanel('subContractors')" [ngClass]="{'active': showSubContractors}" class="btn btn-link midwidth">
+              Sub-contractors
+            </button>
+            <button (click)="showPanel('final')" [ngClass]="{'active': showFinal}" class="btn btn-link midwidth">
+              Final Pricing
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="showLabor" class="row">
+        <div class="col py-2"></div>
+        <div class="col-6 py-2">
+          <mep-labor [laborTotals]="laborTotals | async"></mep-labor>
+        </div>
+        <div class="col py-2"></div>
+      </div>
+
+      <div *ngIf="showEquipment" class="row">
+        <div class="col py-2"></div>
+        <div class="col-6 py-2">
+          <mep-equipment [equipment]="equipment | async"></mep-equipment>
+        </div>
+        <div class="col py-2"></div>
+      </div>
+
+      <div *ngIf="showGE" class="row">
+        <div class="col py-2"></div>
+        <div class="col-6 py-2">
+          <mep-gna [generalExpenses]="generalExpenses | async"></mep-gna>
+        </div>
+        <div class="col py-2"></div>
+      </div>
+
+      <div *ngIf="showSubContractors" class="row">
+        <div class="col py-2"></div>
+        <div class="col-6 py-2">
+          <mep-sub-contractors [subContractors]="subContractors | async"></mep-sub-contractors>
+        </div>
+        <div class="col py-2"></div>
+      </div>
+
+      <div *ngIf="showFinal" class="row">
+        <div class="col py-2"></div>
+        <div class="col-6 py-2">
+          <mep-final-pricing [finalPricing]="finalPricing | async"></mep-final-pricing>
+        </div>
+        <div class="col py-2"></div>
+      </div>
+
+    </div>
+  </div>
+</div>

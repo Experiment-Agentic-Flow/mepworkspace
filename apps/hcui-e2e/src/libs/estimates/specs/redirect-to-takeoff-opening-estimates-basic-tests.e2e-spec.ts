@@ -1,5 +1,5 @@
 import { browser } from 'protractor';
-import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteAllEstimates } from '../utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../../drawings/utils/upload-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
@@ -14,18 +14,18 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     
     beforeAll(()=>{
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
     })
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
 
-    it('ensure that when an empty estimate is opened it redirects to drawings page', ()=> {
-       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings#_');
+    it('Test 1 - ensure that when an empty estimate is opened it redirects to drawings page', ()=> {
+       expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
     });
 
-    it('esnure that when an estimate with drawings is opened it redirects to takeoff page', ()=>{
+    it('Test 2 - esnure that when an estimate with drawings is opened it redirects to takeoff page', ()=>{
         browser.waitForAngularEnabled(true);
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
         drawingsPage.clickBackToEstimatesButton();

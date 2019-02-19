@@ -1,5 +1,5 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { verifyUploadTime, uploadSingleFile } from '../utils/upload-helper.util';
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
@@ -14,32 +14,26 @@ describe('Upload single file tests', () => {
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
     });
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
 
-    it('Should display a placeholder drawing in the list while the conversion is in progress, with the correct name', (done) => {
+    it('Test 1 - Should display a placeholder drawing in the list while the conversion is in progress, with the correct name', async() => {
         browser.waitForAngularEnabled(false);
 
         uploadSingleFile(drawingName);
-        browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000).then(
-            () => {
-                expect(drawingsPage.getDrawingName(0)).toMatch(drawingName);
-                browser.waitForAngularEnabled(true);
-                done();
-            },
-            () => {
-                expect(false).toEqual(true, 'drawing placeholder not found');
-                browser.waitForAngularEnabled(true);
-                done();
-            });
+
+        await browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000);
+  
+        expect(drawingsPage.getDrawingName(0)).toMatch(drawingName);    
+
+        browser.waitForAngularEnabled(true);
     });
 
-    it('Should no longer display the placeholder drawing in the list after the conversion has completed', (done) => {
-        
+    it('Test 2 - Should no longer display the placeholder drawing in the list after the conversion has completed', (done) => {        
         const isPresentPromise = ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0))();
         isPresentPromise.then((isLoadingIndicatorPresent) => {
             expect(isLoadingIndicatorPresent).toBeFalsy();
@@ -47,15 +41,15 @@ describe('Upload single file tests', () => {
         });
     });
 
-    it('ensure that correct number of rows are displayed', () => {
+    it('Test 3 - ensure that correct number of rows are displayed', () => {
         browser.waitForAngularEnabled(true);
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
     });
 
-    it('ensure that uploaded file appears in the data list and that the details are correct', () => {
+    it('Test 4 - ensure that uploaded file appears in the data list and that the details are correct', () => {
         expect(drawingsPage.getDrawingName(0)).toMatch('E4.05 Roof Level Power Plan');
         expect(drawingsPage.getDrawingUploadDate(0)).toEqual(getCurrentDate());
         expect(verifyUploadTime(0)).toBeTruthy();
-        expect(drawingsPage.getDrawingScale(0)).toMatch('Not set');
+        expect(drawingsPage.getDrawingScale(0)).toMatch('Not Set');
     });
 });

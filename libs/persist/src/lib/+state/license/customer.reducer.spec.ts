@@ -24,8 +24,7 @@ describe('Customer Reducer', () => {
     createCustomer = (id: string, name: string): Customer => ({
       id: id,
       name: name,
-      users: [ ],
-      //adminUsers: null
+      users: [ ]
     });
   });
 

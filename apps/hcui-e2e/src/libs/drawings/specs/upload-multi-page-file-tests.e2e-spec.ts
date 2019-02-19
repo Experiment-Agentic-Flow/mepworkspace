@@ -1,5 +1,5 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimate, deleteEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { verifyUploadTime, uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
@@ -18,40 +18,40 @@ describe('Upload multi page file tests', () => {
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
         uploadFilesOneByOne('4PagePDF.pdf');
     })
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
         browser.executeScript('window.scrollTo(0,0);');
     });
 
-    it('ensure that correct number of rows are displayed in the list', () => {
+    it('Test 1 - ensure that correct number of rows are displayed in the list', () => {
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
     });
 
-    it('ensure that auto created drawing names are correct', ()=> {
+    it('Test 2 - ensure that auto created drawing names are correct', ()=> {
         expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
     })
     
-    it('ensure that all drawings can be previewed', ()=> {
+    it('Test 3 - ensure that all drawings can be previewed', ()=> {
         expect(previewImagePopUpPage.getAllPreviewImageTitles()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
     })
 
-    it('ensure that scale and uploaded date and time are correct', () => {
+    it('Test 4 - ensure that scale and uploaded date and time are correct', () => {
         drawingsPage.getNumberOfDrawingsInTheList().then((noOfPages) => {
             for (let i = 0; i < noOfPages; i++) {
                 verifyUploadTime(i).then((result) => {
                     expect(result).toBe(true);
                 })
                 expect(drawingsPage.getDrawingUploadDate(i)).toEqual(getCurrentDate());        
-                expect(drawingsPage.getDrawingScale(i)).toMatch("Not set");
+                expect(drawingsPage.getDrawingScale(i)).toMatch("Not Set");
             }
         })
     })
 
-    it('ensure that uploaded files are saved in estimate', ()=> {
+    it('Test 5 - ensure that uploaded files are saved in estimate', ()=> {
         drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();

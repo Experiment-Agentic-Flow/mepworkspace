@@ -2,9 +2,19 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
-import { ToolsService, TOOL_CATEGORY, CanvasCommand, COMMAND, CANVAS_CALLBACK, TakeoffFacade, TakeoffViewModel, CanvasObject, AuditTrailRecord, EstimatesFacade } from '@hcworkspace/persist';
-import { DrawingsFacade } from '@hcworkspace/drawings';
-import { Observable } from 'rxjs';
+import {
+  ToolsService,
+  TOOL_CATEGORY,
+  CanvasCommand,
+  COMMAND,
+  CANVAS_CALLBACK,
+  TakeoffFacade,
+  TakeoffViewModel,
+  CanvasObject,
+  AuditTrailRecord,
+  EstimatesFacade
+} from '@hcworkspace/persist';
+import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-takeoff',
@@ -12,7 +22,6 @@ import { Observable } from 'rxjs';
   styleUrls: ['./takeoff.component.css']
 })
 export class TakeoffComponent implements OnInit, OnDestroy {
-
   alive = true;
   activeCommand: CanvasCommand = null;
   activeCommandId: string = null;
@@ -25,6 +34,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
   drawings = null;
   activeDrawing = null;
+  activeScale = null;
   saved = '';
   selectedObject = null;
   contextInfo = null;
@@ -32,7 +42,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   notificationMessage = null;
   svgObjects = null;
   calculatedScale = null;
-  autoRunCommands = true;  //execute next pending command automatically. set to false for click driven method.
+  autoRunCommands = true; //execute next pending command automatically. set to false for click driven method.
 
   styles = null;
   systems = null;
@@ -86,76 +96,92 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   takeoffSubTest: any;
   pendingCommandsSub: any;
   activeCommandSub: any;
+  scaleChangedReload = false;
+  activeScaleSub: any;
 
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade) { }
+    private estimatesFacade: EstimatesFacade
+  ) {}
 
   ngOnInit() {
-    // All data is MOCKS for now, these will integrate with the state service in the library and call the correct services to get the data they need
-    this.activeUserSettings = this.settingsService.getDefaultUserSettings(
-      'UserId'
-    );
+    // active user settings is still mocked
+    this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
 
+    this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(selectedDrawing => {
+      if (selectedDrawing) {
+        if (this.calculatedScale) {
+          this.calculatedScale = null;
+          this.onCancelCalibrateScaleEvent();
+        }
+        this.editActiveScale = false;
 
-    this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
-       selectedDrawing => {
-         if(selectedDrawing){
-           if(this.calculatedScale){
-              this.calculatedScale = null;
-              this.onCancelCalibrateScaleEvent();
-           }
-           this.editActiveScale = false;
-
-          this.activeDrawing = selectedDrawing;
+        if(!this.activeDrawing){
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
-          this.activeCommandId = null;
-          this.clearNotificationMessage();
         }
-        else {
+        else if (this.activeDrawing.id !== selectedDrawing.id) {
+          //if the same drawing is reloaded dont reload annotations, only affects scale change, need a better way to orchestrate these
           this.takeoffFacade.unloadTakeoff();
-          this.displayNotificationMessage('Select a drawing from the list to the left.');
+          this.takeoffFacade.loadAll(selectedDrawing.id);
         }
-      }
-    );
 
-    this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
+        this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
+
+        this.activeCommandId = null;
+        this.clearNotificationMessage();
+      } else {
+        this.takeoffFacade.unloadTakeoff();
+        this.displayNotificationMessage('Select a drawing from the list to the left.');
+      }
+    });
+
+    this.activeScaleSub = this.drawingsFacade.activeDrawingScale$.subscribe(activeScale =>{
+      if(activeScale && !this.activeScale || activeScale && this.activeScale && this.activeScale.id !== activeScale.id){
+        this.setScale(activeScale);
+      }
+    })
+
+    this.takeoffSub = this.takeoffFacade.loaded$
+      .pipe(
+        takeWhile(() => this.alive),
+        withLatestFrom(this.takeoffFacade.allTakeoff$)
+      )
       .subscribe(([isLoaded, allTakeoffData]) => {
         if (isLoaded) {
           this.activeAnnotations = null;
           this.activeAuditTrail = null;
           this.activeAnnotations = this.combineTakeoff(allTakeoffData);
           this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
-
         }
       });
 
-    this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive))
-      .subscribe((allTakeoff) => {
-        if (allTakeoff && allTakeoff.length > 0) {
-          this.activeAuditTrail = null;
-          this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
-        }
-      });
+    this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive)).subscribe(allTakeoff => {
+      if (allTakeoff && allTakeoff.length > 0) {
+        // if (this.scaleChangedReload) {
+        //   this.activeAnnotations = null;
+        //   this.activeAnnotations = this.combineTakeoff(allTakeoff);
+        //   this.scaleChangedReload = false;
+        // }
 
-    this.pendingCommandsSub = this.takeoffFacade.canvasCommands$.subscribe(
-      commands =>{
-          this.pendingCommands = commands;
+        this.activeAuditTrail = null;
+
+        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
       }
-    );
+    });
 
-    this.activeCommandSub = this.takeoffFacade.activeCommand$.subscribe(
-      command =>{
-        if(command && !this.activeCommandId){
-          this.processActiveCommand(command);
-        }
+    this.pendingCommandsSub = this.takeoffFacade.canvasCommands$.subscribe(commands => {
+      this.pendingCommands = commands;
+    });
 
+    this.activeCommandSub = this.takeoffFacade.activeCommand$.subscribe(command => {
+      if (command && !this.activeCommandId) {
+        this.processActiveCommand(command);
       }
-    )
+    });
 
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
@@ -215,13 +241,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   // canvas component Output() event handlers
   onDataChanged(event: any) {
-
     if (event && event.action !== null) {
       switch (event.action) {
         case 'save':
-          this.takeoffFacade.saveTakeoff(this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects), event.data.groupCount);
+          this.takeoffFacade.saveTakeoff(
+            this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects),
+            event.data.groupCount
+          );
           // fix for broken link to ticksheet if initial takeoff fix is bad and causes the first object to vanish
-          if(this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0 ){
+          if (this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0) {
             this.takeoffFacade.unloadTakeoff();
             this.takeoffFacade.loadAll(this.activeDrawing.id);
           }
@@ -259,7 +287,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTicksheetDataEvent(event: any) {
-
     const objectToSave: TakeoffViewModel = {
       groupId: this.activeDrawing.id,
       itemId: event.id,
@@ -267,7 +294,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       primaryPayload: null,
       secondaryPayload: event
     };
-
 
     this.takeoffFacade.saveTakeoff(objectToSave, null);
   }
@@ -281,12 +307,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   extractRawShape(objects) {
     const rawShapes: CanvasObject[] = [];
     for (const obj of objects) {
-      rawShapes.push(obj.rawShape);
+      rawShapes.push(JSON.parse(obj.rawShape));
     }
     return rawShapes;
   }
 
-  onInputRequired(event: any) { }
+  onInputRequired(event: any) {}
 
   onNotifyUser(event: any) {
     switch (event.name) {
@@ -324,20 +350,20 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         notify(event.data.message, 'error', 2000);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
-        if(this.activeCommandId){
+        if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
         this.clearNotificationMessage();
-        notify('Run cancelled', 'info', 2000)
+        notify('Run cancelled', 'info', 2000);
         break;
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
-        if(this.activeCommandId){
+        if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
         break;
       case CANVAS_CALLBACK.calibrationCompleteCallBack:
-        if(this.activeCommandId){
+        if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
         break;
@@ -352,42 +378,48 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onContextMenuEvent(event: any) {
-    this.setActiveCommand(event, "");
+    this.setActiveCommand(event, '');
     //this.activeCommand = event;
   }
 
+  setScale(scale: Scale) {
+    this.activeScale = scale;
+      const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {displayName: "set Scale", cssIcon: 'far fa-meh', executeImmediately: true});
+      this.setActiveCommand(command, null);
+  }
+
   onScaleChangedEvent(event: any) {
-    this.activeDrawing.scale = event;
-    const command = this.toolsService.buildSimpleCommand(
-      COMMAND.setDrawingScale,
-      event
-    );
-    this.setActiveCommand(command, null);
+  //  this.activeDrawing.scale = event;
+    // const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, event);
+    // this.setActiveCommand(command, null);
     //this.activeCommand = command;
-    this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scale);
+    // this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scaleId);
+    this.takeoffFacade.unloadTakeoff();
+    this.takeoffFacade.changeScale(this.activeDrawing.id, event); //change scale on the backend
     this.editActiveScale = false;
+    this.scaleChangedReload = true;
   }
 
   onCalibrateScaleEvent(event: any) {
     this.displayNotificationMessage('Click to draw two points of a known distance.');
     const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event);
-   // this.activeCommand = command;
-   this.setActiveCommand(command, null);
+    // this.activeCommand = command;
+    this.setActiveCommand(command, null);
   }
 
   onCancelCalibrateScaleEvent() {
     this.clearNotificationMessage();
     this.calculatedScale = null;
     const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
-   // this.activeCommand = command;
-   this.setActiveCommand(command, null);
+    // this.activeCommand = command;
+    this.setActiveCommand(command, null);
     this.editActiveScale = false;
   }
 
   onCalibrateKnownLengthChangedEvent(event: any) {
     const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event);
     this.setActiveCommand(command, null);
-   // this.activeCommand = command;
+    // this.activeCommand = command;
   }
 
   // replace this with a proper event dispatcher,
@@ -397,8 +429,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       notify('Search started: ' + event.name, 'info', 1000);
     }
     if (event.command !== null) {
-      this.setActiveCommand(event, "selected object event");
-     // this.activeCommand = event;
+      this.setActiveCommand(event, 'selected object event');
+      // this.activeCommand = event;
     }
   }
 
@@ -411,20 +443,23 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   private setActiveCommand(command: CanvasCommand, message) {
-    if(message)
-      command.instructions = message;
-    this.takeoffFacade.addCanvasCommand(command);
+    if (message) command.instructions = message;
+    if (command.executeImmediately) {
+      this.activeCommand = command;
+    } else {
+      this.takeoffFacade.addCanvasCommand(command);
+    }
   }
 
-  private processActiveCommand(command){
-   if (command.instructions) {
+  private processActiveCommand(command) {
+    if (command.instructions) {
       this.displayNotificationMessage(command.instructions);
     }
     this.activeCommandId = command.id;
-    this.activeCommand = command
+    this.activeCommand = command;
   }
 
-  private clearActiveCommand(commandId){
+  private clearActiveCommand(commandId) {
     this.activeCommandId = null;
     this.activeCommand = null;
     this.takeoffFacade.clearCanvasCommand(commandId);
@@ -441,17 +476,16 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   private handleToolChanged(event) {
-   // this.activeCommandId = event.data.activeToolId;
+    // this.activeCommandId = event.data.activeToolId;
   }
 
   private handleContinueRun(event) {
     if (event.data && event.data.runInfo) {
       const args = this.createContinueRunArgs(event.data.runInfo);
-      const command = this.toolsService.buildSingleUseCommand(
-        COMMAND.changeTool,
-        args,
-        { displayName: 'Continue Run', cssIcon: 'fa fa-link' }
-      );
+      const command = this.toolsService.buildSingleUseCommand(COMMAND.changeTool, args, {
+        displayName: 'Continue Run',
+        cssIcon: 'fa fa-link'
+      });
       this.tools.push(command);
       this.tools = [].concat(this.tools); // force angular change detection by changing array reference
       notify('Continue Run Started', 'info', 1000);
@@ -474,11 +508,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   private handleLinkedViewInitial(event) {
     if (event.data && event.data.point) {
       const args = this.createLinkedViewArgs(event.data);
-      const command = this.toolsService.buildSingleUseCommand(
-        COMMAND.changeTool,
-        args,
-        { displayName: 'Linked View', cssIcon: 'fa fa-link' }
-      );
+      const command = this.toolsService.buildSingleUseCommand(COMMAND.changeTool, args, {
+        displayName: 'Linked View',
+        cssIcon: 'fa fa-link'
+      });
       this.tools.push(command);
       this.tools = [].concat(this.tools); // force angular change detection by changing array reference
       notify('Linked View Started', 'info', 1000);

@@ -2,6 +2,7 @@ import { browser, by, protractor } from 'protractor';
 import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
+import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
 
 export class EstimatesPage {
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
@@ -18,7 +19,6 @@ export class EstimatesPage {
    
     getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
     getEstimateCardElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
-    getAllEstimateElementsWithSameNames(estimateName) : any {return browser.element.all(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
 
@@ -28,6 +28,11 @@ export class EstimatesPage {
         },()=>{
             return false;
         })
+    }
+    
+    isBusyIndicatorDisplayedOnEstimatesPage() : any {
+        const busyIndicatorPage = new BusyIndicatorPage();
+        return busyIndicatorPage.isBusyIndicatorDisplayed();
     }
         
     isSelectedEstimateNameDisplayed() : any {
@@ -79,8 +84,12 @@ export class EstimatesPage {
         }        
     }
 
+    getEstimatesSearchBoxAttribute() : any {
+        return this.estimateFilterBox.getAttribute('ng-reflect-model');
+    }
+
     sendBackspaceInEstimateNameSearchBox() : any {
-        this.estimateFilterBox.getAttribute('ng-reflect-model').then((enteredText)=>{
+        this.getEstimatesSearchBoxAttribute().then((enteredText)=>{
             for(let i=0; i<enteredText.length; i++){            
                 this.estimateFilterInput.sendKeys(protractor.Key.BACK_SPACE);
             }
@@ -94,9 +103,8 @@ export class EstimatesPage {
         this.getEstimateCardElement(estimateName).click();
 
         const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
-        const urlIsBlankDrawings = until.urlIs(browser.baseUrl + '/drawings#_');
         const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
-        browser.wait(until.or(urlIsDrawings, urlIsBlankDrawings, urlIsTakeoff), 5000);
+        browser.wait(until.or(urlIsDrawings, urlIsTakeoff), 5000);
         
         indexPage.getSelectedEstimateName().then((selectedEstimateName)=>{
             browser.wait(()=>{
