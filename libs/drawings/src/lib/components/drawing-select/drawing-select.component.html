@@ -17,3 +17,12 @@
 
   </div>
 </dx-select-box>
+ <dx-tooltip
+  target="#drawingField"
+  position="right"
+  showEvent="dxhoverstart"
+  hideEvent="dxhoverend">
+  <div style="z-index: 10906;" *dxTemplate="let data of 'content'">
+     {{(selectedDrawing$ | async).name}}
+  </div>
+</dx-tooltip>
