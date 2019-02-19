@@ -45,6 +45,16 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     //}
   }
 
+  onItemRendered(e) {
+    const c = e;
+    e.itemElement.style.border = "solid"
+    e.itemElement.style.borderColor = "black"
+    e.itemElement.style.marginBottom = "15px"
+    e.itemElement.parentElement.style.marginBottom = "15px"
+    e.itemElement.parentElement.style.marginTop = "15px"
+    return e.itemData;
+  }
+  
   onSaveChanges(configured: SystemSetupViewModel, i) {
     this.estimateSystems[i].update = false;
     this.saveSystem.emit(configured);
@@ -72,7 +82,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.estimateSystems.find(p => p.name === systemName && p.id !== id);
+    const selectedSystem = this.estimateSystems.find(p => p.name.toLowerCase() === systemName.toLowerCase() && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }
