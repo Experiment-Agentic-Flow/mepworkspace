@@ -24,7 +24,10 @@ export enum PicklistsActionTypes {
   SelectedItemPriceLoaded = '[Picklists]  SelectedItemPriceLoaded',
   SelectedItemPriceLoadedError = '[Picklists]  SelectedItemPriceLoadedError',
   UnloadPricing = '[Picklists]  UnloadPricing',
-  ResetSelectedPicklist = "[Picklists] ResetSelectedPicklist"
+  ResetSelectedPicklist = "[Picklists] ResetSelectedPicklist",
+  ItemCustomSize = "[Picklists] ItemCustomSize",
+  CustomSizeAdded = "[Picklists] CustomSizeAdded",
+  CustomSizeError = "[Picklists] CustomSizeError"
 }
 
 export class LoadPicklists implements Action {
@@ -121,6 +124,21 @@ export class ResetSelectedPicklist implements Action {
   readonly type = PicklistsActionTypes.ResetSelectedPicklist;
 }
 
+export class ItemCustomSize implements Action {
+  readonly type = PicklistsActionTypes.ItemCustomSize;
+  constructor(public size: string) {}
+}
+
+export class CustomSizeAdded implements Action {
+  readonly type = PicklistsActionTypes.CustomSizeAdded;
+  constructor(public sizes: string[], public itemId: string) {}
+}
+
+export class CustomSizeError implements Action {
+  readonly type = PicklistsActionTypes.CustomSizeError;
+  constructor(public payload: any) {}
+}
+
 
 export type PicklistsAction = 
   LoadPicklists 
@@ -140,7 +158,10 @@ export type PicklistsAction =
   | SelectedItemPriceLoaded
   | SelectedItemPriceLoadedError
   | UnloadPricing
-  | ResetSelectedPicklist;
+  | ResetSelectedPicklist
+  | ItemCustomSize
+  | CustomSizeAdded
+  | CustomSizeError ;
 
 export const fromPicklistsActions = {
   LoadPicklists,
@@ -160,6 +181,9 @@ export const fromPicklistsActions = {
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
   UnloadPricing,
-  ResetSelectedPicklist
+  ResetSelectedPicklist,
+  ItemCustomSize,
+  CustomSizeAdded,
+  CustomSizeError
 
 };

@@ -1,4 +1,3 @@
-import { Part } from "../../material/models/configureitem.model";
 import { FittingDetail, Fitting } from "@hcworkspace/persist";
 
 export interface SystemViewModel
@@ -35,4 +34,11 @@ export interface PickListViewModel
         systems: string[];
         createdDate: Date | string | null;
         modifiedDate: Date | string | null;
+    }
+
+    export interface CustomSizeViewModel
+    {
+        itemId: string;
+        estimateId: string;
+        size: string;
     }

@@ -3,7 +3,7 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { PicklistsPartialState, PICKLISTS_FEATURE_KEY } from './picklists.reducer';
-import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError, TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CreateNewItem, CustomItemAdded, CreateNewItemError, CreateNewBDItem, ItemSizeSelected, SelectedItemPriceLoaded, SelectedItemPriceLoadedError } from './picklists.actions';
+import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError, TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CreateNewItem, CustomItemAdded, CreateNewItemError, CreateNewBDItem, ItemSizeSelected, SelectedItemPriceLoaded, SelectedItemPriceLoadedError, ItemCustomSize, CustomSizeAdded, CustomSizeError } from './picklists.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { map } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
@@ -106,7 +106,7 @@ export class PicklistsEffects {
     {
       //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState 
       run: (action: ItemSizeSelected, state: any) => {
-        const itemId = state.configurematerial.selectedTakeoffItemId;
+        const itemId = state.picklists.selectedTakeoffItemId;
         const estimateId = state.estimates.selectedId;
         return this.itemService.getFittingPricing(itemId, action.key, action.size, estimateId).pipe(map (data => {
           return new SelectedItemPriceLoaded(data, action.size);
@@ -119,6 +119,23 @@ export class PicklistsEffects {
     }
   )
 
+  @Effect() 
+  customItemSize$ = this.dataPersistence.pessimisticUpdate( PicklistsActionTypes.ItemCustomSize,
+    {
+      //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState 
+      run: (action: ItemCustomSize, state: any) => {
+        const itemId = state.picklists.selectedTakeoffItemId;
+        const estimateId = state.estimates.selectedId;
+        return this.itemService.addCustomsize(itemId, action.size, estimateId).pipe(map (data => {
+          return new CustomSizeAdded(data, itemId);
+        }));
+      },
+      onError: (action: ItemCustomSize, error) => {
+        console.error('Error', error);      
+        return new CustomSizeError(error);  
+      }
+    }
+  )
 
 
 
