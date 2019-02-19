@@ -15,7 +15,8 @@ import {
   DxButtonModule,
   DxSelectBoxModule,
   DxListModule,
-  DxTextBoxModule
+  DxTextBoxModule,
+  DxTooltipModule
 } from 'devextreme-angular';
 
 import { ToastModule } from '@hcworkspace/toast';
@@ -57,6 +58,7 @@ export const drawingRoutes: Route[] = [
     DxSelectBoxModule,
     DxButtonModule,
     DxTextBoxModule,
+    DxTooltipModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ],
