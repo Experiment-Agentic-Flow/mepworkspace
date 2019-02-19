@@ -214,9 +214,15 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
         takeoffPicklistId: null
       };
       break;
-    }
+    }    
 
+    case PicklistsActionTypes.CustomSizeAdded: {
+      state = {
+        ...state, 
+        selectedItemSizes: action.sizes
+      };
+      break;
+    }    
   }
-
   return state;
 }

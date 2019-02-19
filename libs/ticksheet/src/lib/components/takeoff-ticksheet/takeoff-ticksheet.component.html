@@ -52,11 +52,10 @@
           <dxi-column dataField="systemId" [visible]=false></dxi-column>
           <dxi-column dataField="systemName" [visible]=false></dxi-column>
           <dxi-column dataField="systemColor" [visible]=false></dxi-column>
-          <!-- <dxi-column dataField="styleId" [visible]=false></dxi-column> -->
-          <!-- <dxi-column dataField="materialJointId" [visible]=false></dxi-column> -->
           <dxi-column dataField="fittingEntryId" [visible]=false></dxi-column>
           <dxi-column dataField="itemName" [visible]=false></dxi-column>
           <dxi-column dataField="type" [visible]=false></dxi-column>
+          <dxi-column dataField="customItem" [visible]=false></dxi-column>
 
           <dxi-column dataField="picklistId" caption="Picklist" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate"
             editCellTemplate="systemsEditTemplate">
@@ -100,7 +99,7 @@
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
               <ng-select #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
                 [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
-               [addTag]="addTag" placeholder="Enter Item"  (search)="onSearchItemProvided($event)" title="booya">   <!--title="ekp.data." -->
+               [addTag]="addTag" placeholder="Enter Item"  (search)="onSearchItemProvided($event)" title="{{ekp.data.itemName}}">
                 <ng-template ng-tag-tmp let-search="searchTerm">
                   Create new item: {{search}}
                 </ng-template>
@@ -112,15 +111,35 @@
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
             editCellTemplate="barEditTemplate">
-            <dxi-validation-rule type="required"></dxi-validation-rule>
+            <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
             <div style="padding-left: 8px" *dxTemplate="let pkp of 'barTemplate'">
               <label>{{pkp.data.sizeId}}</label>
             </div>
 
+
             <div *dxTemplate="let ekp of 'barEditTemplate'">
-              <dx-select-box #sizesSelectBox [dataSource]="sizes$ | async" [value]="ekp.data.sizeId" (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">
-              </dx-select-box>
+      
+              <div *ngIf="ekp.data.customItem === false">
+                <dx-select-box #sizesSelectBox [dataSource]="sizes$ | async" [value]="ekp.data.sizeId" (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">
+                </dx-select-box>
+              </div>
+              <div *ngIf="ekp.data.customItem" style="width: 120px">
+                <ng-select #sizesSelectBoxNg [items]="sizes$ | async" [addTag]="addTagSize" appendTo="dx-data-grid" [(ngModel)]="ekp.data.sizeId" (change)="itemSizeChanged($event, ekp, ekp.setValue)">
+
+                  <ng-template ng-tag-tmp let-search="searchTerm">
+
+                  </ng-template>
+                  <ng-template ng-footer-tmp let-search="searchTerm">
+                      <div style="text-align: left" style="width: 110px">
+                        <a [routerLink]="" (click)="onCreateNewSize($event, search)" >Create New Size: {{search}}</a>
+                      </div>   
+                  </ng-template>
+                </ng-select>
+              </div>
+
+
             </div>
+
           </dxi-column>
           <dxi-column dataField="quantity" caption="Qty/Len" cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate">
 
