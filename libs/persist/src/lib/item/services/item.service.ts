@@ -12,7 +12,7 @@ import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
-import { SystemViewModel, PickListViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
+import { PickListViewModel, SystemViewModel, CustomSizeViewModel } from '../models/picklist.model';
 @Injectable({
   providedIn: 'root'
 })
@@ -164,6 +164,14 @@ export class ItemService {
     );
   }
  
+  addCustomsize(itemId: string, size: string, estimateId: string): Observable<string[]> {
+    const payload:  CustomSizeViewModel = {
+      itemId: itemId,
+      estimateId: estimateId,
+      size: size
+    }
+    return this.httpClient.post<string[]>(this.config.estimateURI + '/picklist/addcustomsize', payload);
+  }
 
 
   /**
