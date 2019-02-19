@@ -96,6 +96,12 @@ export class ManagePicklistComponent implements OnInit {
     this.picklistService.onPicklistToUpdate.subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
+        //if  picklist has been deleted from a system (in manageparts component), ensure
+        //the list of picklists here reflects this picklist as no long rolling up to the system
+        const systemIndexInPicklist = this.selectedPicklist.systems.indexOf(this.system.id);
+        if (systemIndexInPicklist === -1) {
+          this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
+        }
       }
     });
 
