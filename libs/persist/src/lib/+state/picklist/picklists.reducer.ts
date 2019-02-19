@@ -144,12 +144,14 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }    
-    
 
-    
-
-
-
+    case PicklistsActionTypes.CustomSizeAdded: {
+      state = {
+        ...state, 
+        selectedItemSizes: action.sizes
+      };
+      break;
+    }    
   }
   return state;
 }

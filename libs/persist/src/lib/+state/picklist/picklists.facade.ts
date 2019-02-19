@@ -4,10 +4,8 @@ import { select, Store } from '@ngrx/store';
 
 import { PicklistsPartialState } from './picklists.reducer';
 import { picklistsQuery } from './picklists.selectors';
-import { LoadPicklists, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected, CreateNewItem, CreateNewBDItem } from './picklists.actions';
-import { CustomItem } from '@hcworkspace/persist';
+import { LoadPicklists, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected, CreateNewItem, CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize } from './picklists.actions';
 import { CreateCustomItemModel } from '../../ticksheet/models/customitem-model';
-import { ResetSelectedMaterial, UnloadPricing, ItemSizeSelected } from '../configurematerial/configurematerial.actions';
 
 @Injectable()
 export class PicklistsFacade {
@@ -57,8 +55,8 @@ export class PicklistsFacade {
     this.store.dispatch(new CreateNewBDItem(fittingEntryId));
   }
 
-  resetSelectedMaterial() {
-    this.store.dispatch(new ResetSelectedMaterial());
+  resetSelectedPicklist() {
+    this.store.dispatch(new ResetSelectedPicklist());
   }
 
   unloadPricing() {
@@ -69,5 +67,8 @@ export class PicklistsFacade {
     this.store.dispatch(new ItemSizeSelected(size, key));
   }
 
+  AddCustomSize(size: string) {
+    this.store.dispatch(new ItemCustomSize(size));
+  }
 
 }

@@ -56,6 +56,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   createItemVisible: boolean;
   searchVisible: boolean;
   currentKey = -1;
+  customsize: string;
 
   appendExistingTakeoff = true;
 
@@ -192,7 +193,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
     else {
       // items and sizes need to be cleared
-      this.picklistService.resetSelectedMaterial();
+      this.picklistService.resetSelectedPicklist();
     }
   }
 
@@ -404,6 +405,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       const itemType = event.type;
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
+      if (event.fittingEntryId.startsWith("cust_")) {
+        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', true);
+      }
+      else {
+        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', false);
+      }
       setValueMethod(event.fittingEntryId);
       this.picklistService.selectTakeoffItem(event.fittingEntryId);
     }
@@ -447,6 +454,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   addTag(name) {
     return { name: name, tag: true };
+  }
+
+  addTagSize(name) {
+    return {name: name, tag: true};
+  }
+
+
+  onCreateNewSize(e, search) {
+    if (search) {
+      this.picklistService.AddCustomSize(search);
+    }
   }
 
   onSearchItemProvided(searchItemName) {
