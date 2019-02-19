@@ -3,25 +3,18 @@ import { SummaryService } from "./summary.service";
 import { PipingItem } from "../models/piping-item.model";
 
 
-describe ('Summary Services',()=>{
+describe('Summary Services', () => {
 
   beforeEach(() => {
 
     TestBed.configureTestingModule({
-//      imports: [HttpClientTestingModule],
       providers: [
         SummaryService,
       ]
     });
 
-//    httpTestingController = TestBed.get(HttpTestingController);
   });
 
-  afterEach(() => {
-    //httpTestingController.verify();
-  });
-
-  
   it('should be created', () => {
 
     const subject = TestBed.get(SummaryService);
@@ -29,13 +22,18 @@ describe ('Summary Services',()=>{
 
   });
 
-  it('should return piping items data', () => {
+  describe('getPipingItems', () => {
 
-    const subject:SummaryService = TestBed.get(SummaryService);
-    
-    subject.getPipingItems().subscribe((pipingItems: PipingItem[]) => {
-      expect(pipingItems.length).toEqual(2);
+    it('should return piping items data', () => {
+
+      const subject: SummaryService = TestBed.get(SummaryService);
+
+      subject.getPipingItems().subscribe((pipingItems: PipingItem[]) => {
+        expect(pipingItems.length).toEqual(2);
+      });
+
     });
 
   });
+  
 });

@@ -52,7 +52,7 @@ describe('SummaryFacade', () => {
     });
 
     describe('Piping items', () => {
-      it('loadAll() should return empty list with loaded == true', async done => {
+      it('loadPipingItems should return empty list with loaded == true', async done => {
         try {
           let list = await readFirst(facade.pipingItems$);
           let isLoaded = await readFirst(facade.pipingItemsLoaded$);
