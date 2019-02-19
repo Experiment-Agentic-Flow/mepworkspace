@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { map, switchMap, mergeMap, mapTo, tap, merge } from 'rxjs/operators'
+import { map, switchMap, mergeMap, mapTo, tap } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
@@ -23,7 +23,9 @@ import {
   EstimatesSaved,
   EditEstimate,
   EditEstimateError,
-  EstimateEdited} from './estimates.actions';
+  EstimateEdited,
+  EstimateFirstDrawingLoaded} from './estimates.actions';
+import { from, of, merge } from 'rxjs';
  
 @Injectable()
 export class EstimatesEffects {
@@ -36,10 +38,16 @@ export class EstimatesEffects {
     EstimatesActionTypes.LoadEstimates,
     {
       run: (a: LoadEstimates, state: EstimatesState) => {
-
+        // Load estimates and first drawing for each estimate.
+        // Will emit EstimatesLoaded, EstimateFirstDrawingLoaded, EstimateFirstDrawingLoaded...
         return this.restestimateService.getEstimates().pipe(
-          map(data => new EstimatesLoaded(data)),
-          merge()
+          switchMap(estimates => merge(
+            of(new EstimatesLoaded(estimates)),
+            from(estimates).pipe(
+              mergeMap(estimate => this.restestimateService.getFirstDrawingForEstimate(estimate.id)),
+              map(drawing => new EstimateFirstDrawingLoaded(drawing))
+            ))
+          )
         );
       },
       onError: (action: LoadEstimates, error) => {

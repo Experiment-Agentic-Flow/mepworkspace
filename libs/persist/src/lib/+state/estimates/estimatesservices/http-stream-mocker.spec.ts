@@ -1,13 +1,16 @@
-import { cold } from "jasmine-marbles";
-import { switchMap } from "rxjs/operators";
+import { switchMap, delayWhen, merge, delay } from "rxjs/operators";
 import { HttpTestingController, HttpClientTestingModule } from "@angular/common/http/testing";
 import { TestBed, inject } from "@angular/core/testing";
 import { HttpClient } from "@angular/common/http";
 import { httpStreamMocker } from "./http-stream-mocker";
-import { from } from "rxjs";
+import { TestScheduler } from "rxjs/testing";
+import { cold } from "jasmine-marbles";
 
 describe('mockHttp', () => {
   let httpTestingController: HttpTestingController;
+  const scheduler = new TestScheduler((actual, expected) => {
+    expect(actual).toEqual(expected);
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -23,7 +26,7 @@ describe('mockHttp', () => {
     httpTestingController.verify();
   });
 
-  it('should return an observable that emits result', inject([HttpClient], (http: HttpClient) => {
+  it('should emit only the last result when one request is switch mapped to another', inject([HttpClient], (http: HttpClient) => {
     const test$ = http.get('www.domain.com/things').pipe(
       switchMap(() => http.get('www.domain.com/cosas'))
     );
@@ -40,15 +43,20 @@ describe('mockHttp', () => {
     expect(testWithMockHttp$).toBeObservable(cold('-----a|', { a: 'cosas' }));
   }));
 
+  it('should emit both results when one request is merged with another another', inject([HttpClient], (http: HttpClient) => {
+    const test$ = http.get('www.domain.com/things').pipe(
+      merge(http.get('www.domain.com/cosas'))
+    );
 
-  fit('test', () => {
-    const source$ = cold('---a', { a: ['a', 'b', 'c'] })
-    //const req$ = cold('---a|', { a: 'some value' });
+    const testWithMockHttp$ = httpStreamMocker(
+      httpTestingController,
+      test$,
+      '--a--b|',
+      {
+        a: { url: 'www.domain.com/things', method: 'GET', value: 'things' },
+        b: { url: 'www.domain.com/cosas', method: 'GET', value: 'cosas' }
+      });
 
-    const composed$ = source$.pipe(
-      switchMap(v => from(v))
-    )
-
-    expect(composed$).toBeObservable(cold('---(abc)'), { a: 'a', b: 'b', c: 'c' });
-  });
+    expect(testWithMockHttp$).toBeObservable(cold('--a--b|', { a: 'things', b: 'cosas' }));
+  }));
 });

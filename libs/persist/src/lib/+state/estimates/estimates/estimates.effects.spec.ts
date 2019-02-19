@@ -1,7 +1,7 @@
 import { RestEstimateService } from './../estimatesservices/rest-estimate.service';
 import { TestBed } from '@angular/core/testing';
 
-import { Observable, of } from 'rxjs';
+import { Observable, of, from } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -46,7 +46,7 @@ describe('EstimatesEffects', () => {
     subject = TestBed.get(EstimatesEffects);
   });
 
-  describe('loadEstimates$', () => {
+  fdescribe('loadEstimates$', () => {
     it('should emit an error action when there has been error retrieving estimates', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
 
@@ -60,15 +60,15 @@ describe('EstimatesEffects', () => {
     it('should emit a EstimatesLoaded action and then a FirstDrawingLoaded action for each estimate', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
       spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue(
-        cold('a', { a: [{ id: 'estimate-1' },{ id: 'estimate-2' }] }));
+        cold('-a|', { a: [{ id: 'estimate-1' },{ id: 'estimate-2' }] }));
 
       spyOn(restEstimateServiceStub, 'getFirstDrawingForEstimate').and.returnValues(
-        cold('a', { a: [{ id: 'drawing-for-estimate-1' }] }),
-        cold('a', { a: [{ id: 'drawing-for-estimate-2' }] }));
+        cold('-a|', { a: [{ id: 'drawing-for-estimate-1' }] }),
+        cold('-a|', { a: [{ id: 'drawing-for-estimate-2' }] }));
      
       actions$ = hot('-a', { a: new LoadEstimates() });
       expect(subject.loadEstimates$).toBeObservable(
-        hot('-abc', {
+        hot('--a(bc)', {
           a: new EstimatesLoaded([<any>{ id: 'estimate-1' }, <any>{ id: 'estimate-2' }]),
           b: new EstimateFirstDrawingLoaded([<any>{ id: 'drawing-for-estimate-1' }]),
           c: new EstimateFirstDrawingLoaded([<any>{ id: 'drawing-for-estimate-2' }]),
