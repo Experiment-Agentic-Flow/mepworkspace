@@ -82,11 +82,14 @@ export class SystemhostComponent implements OnInit {
   }
 
   validateCallBackSystemNotTaken(e) {
-    //  const result = this.onBeforeSavingSystem(e.value, this.configuredMaterialSystem.id);
-    // e.isValid = result;
-    // return e.isValid;
-    return true;
-  }
+  //   //  const result = this.onBeforeSavingSystem(e.value, this.configuredMaterialSystem.id);
+  //   // e.isValid = result;
+  //   // return e.isValid;
+  //   return true;
+  const result = this.onBeforeSavingSystem(e.value, this.systemSetupViewModel.id);
+  e.isValid = result;
+  return e.isValid;
+   }
 
   removePicklist(index) {
     this.systemSetupViewModel.pickLists.splice(index, 1);

@@ -71,7 +71,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.systemSetupViewModelsForEstimate.find(p => p.name === systemName && p.id !== id);
+    const selectedSystem = this.systemSetupViewModelsForEstimate.find(p => p.name.toLowerCase() === systemName.toLowerCase() && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }
