@@ -1,4 +1,4 @@
-import { SystemSetupPayload } from './../../+state/picklist/picklists.reducer';
+import { SystemSetupPayload, SystemSetupViewModel } from './../../+state/picklist/picklists.reducer';
 import { ManufacturerViewModel } from './../models/manufacturer.model';
 import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
