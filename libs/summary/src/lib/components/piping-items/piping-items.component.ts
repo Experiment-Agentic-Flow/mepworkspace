@@ -9,7 +9,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 export class PipingItemsComponent implements OnInit {
 
   @Input()
-  private dataSource;
+  public dataSource;
   constructor(private summaryFacade: SummaryFacade) { }
   
   ngOnInit() {

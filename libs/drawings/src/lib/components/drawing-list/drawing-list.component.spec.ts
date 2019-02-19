@@ -26,7 +26,6 @@ describe('DrawingListComponent', () => {
     @Input() activeStateEnabled: boolean;
     @Input() hoverStateEnabled: boolean;
   }
-
   @Component({
     // tslint:disable-next-line:component-selector
     selector: 'dx-popup',

@@ -21,17 +21,14 @@ export class PipingItemsResolverService implements Resolve<boolean> {
     this.summaryFacade.loadPipingItems();
 
     const success$ = this.actions$.pipe(
-      tap(()=>'resolver'),
       ofType(SummaryActionTypes.PipingItemsLoaded),
-      tap(()=>console.log('piping items loaded action')),
       switchMapTo(this.summaryFacade.pipingItemsLoaded$),
-      tap((result)=>console.dir(result)),
       filter(loaded => loaded === true),
     );
 
     const error$ = this.actions$.pipe(ofType(SummaryActionTypes.PipingItemsLoadError), switchMap((error) => throwError(error)));
 
-    return of(1).pipe(tap(()=>console.log('x')),switchMapTo(success$),
+    return success$.pipe(
       race(error$),
       take(1),
       finalize(() => this.store.dispatch(new AppBusy(false))));

@@ -12,15 +12,12 @@ export class SummaryEffects {
   @Effect()
   loadPipingItems$ = this.dataPersistence.fetch(SummaryActionTypes.LoadPipingItems, {
     run: (action: LoadPipingItems, state: SummaryPartialState) => {
-      console.log('load piping items');
         return this.summaryService
           .getPipingItems().pipe(
-            tap(data =>  console.log('got piping items') ),
             map(data => new PipingItemsLoaded(data)));
     },
 
     onError: (action: LoadPipingItems, error) => {
-      console.error('Error', error);
       return new PipingItemsLoadError(error);
     }
   });
