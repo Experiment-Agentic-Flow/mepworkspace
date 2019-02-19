@@ -1,7 +1,7 @@
 
  
 <dx-list [items]="systemsForEstimate | async" itemTemplate="item" labelLocation="top" selectionMode="single" onmoouseover="test()" (onItemClick)="onItemSelected($event);$event.stopPropagation;" noDataText=""
-[focusStateEnabled]="false" [activeStateEnabled]="false"> 
+[focusStateEnabled]="false" [activeStateEnabled]="false"  (onItemRendered)="onItemRendered($event)"> 
     <div *dxTemplate="let item of 'item'; let i = index"> 
       <mep-system-update [systemForEstimate]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
         [onBeforeSavingSystem]="isValid"
