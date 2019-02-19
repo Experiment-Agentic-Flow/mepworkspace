@@ -1,0 +1,247 @@
+import { Injectable, Inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { PersistConfig } from '../../../config/models/PersistConfig';
+import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { LaborTotals } from '../models/laborTotals';
+import { Equipment } from '../models/equipment';
+import { GeneralExpense } from '../models/generalExpense';
+import { SubContractors } from '../models/subContractors';
+import { FinalPricing } from '../models/finalPricing';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CloseoutService {
+  constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient) {}
+
+  getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
+    return this.httpClient
+      .get(this.env.closeoutUrl + '/' + estimateId)
+      .pipe(catchError(this.handleError('getAllCloseoutItemsByEstimateId', [])));
+  }
+
+  getAllLaborTotals(estimateId): Observable<LaborTotals> {
+    // return this.httpClient
+    //   .get(this.env.closeoutUrl + '/labor' + estimateId)
+    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
+
+    return of(this.getMockLaborTotals());
+  }
+
+  getLaborByType(type, estimateId): Observable<LaborTotals> {
+    // return this.httpClient
+    //   .get(this.env.closeoutUrl + '/labortype/' + estimateId)
+    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
+
+    return of({id:'NotImplemented'});
+  }
+
+  getEquipment(estimateId): Observable<Equipment[]> {
+    // return this.httpClient
+    //   .get(this.env.closeoutUrl + '/equipment' + estimateId)
+    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
+
+    return of(this.getMockEquipment());
+  }
+
+  getGeneralExpenses(estimateId): Observable<GeneralExpense[]> {
+    // return this.httpClient
+    //   .get(this.env.closeoutUrl + '/general' + estimateId)
+    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
+
+    return of(this.getMockGeneralExpenses());
+  }
+
+  getSubContractors(estimateId): Observable<SubContractors[]> {
+    // return this.httpClient
+    //   .get(this.env.closeoutUrl + '/subcon' + estimateId)
+    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
+
+    return of(this.getMockSubContractors());
+  }
+
+  getFinalPricing(estimateId): Observable<FinalPricing> {
+    // return this.httpClient
+    //   .get(this.env.closeoutUrl + '/subcon' + estimateId)
+    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
+
+    return of(this.getMockFinalPricing());
+  }
+
+  /**
+   * Handle Http operation that failed.
+   * Let the app continue.
+   * @param operation - name of the operation that failed
+   * @param result - optional value to return as the observable result
+   */
+  private handleError<T>(operation = 'operation', result?: T) {
+    return (error: any): Observable<T> => {
+      // TODO: send the error to remote logging infrastructure
+      console.error(error); // log to console instead
+
+      // TODO: better job of transforming error for user consumption
+      //this.toastService.error(`${operation} failed: ${error.message}`);
+      // Let the app keep running by returning an empty result.
+      return of(result as T);
+    };
+  }
+
+  // Putting mocks here for now, redux will call and return them directly into state,
+  // should make it easier to switch out when we have real data
+  private getMockLaborTotals() {
+    const laborTotals: LaborTotals = {
+      id: 'mock',
+      totalHours: 240,
+      total: 34112,
+      correctionFactoring: 112,
+      performanceFactoring: 2000,
+      laborRates: 32000,
+      incidentalLabor: null,
+      indirectLabor: null
+    };
+    return laborTotals;
+  }
+
+  private getMockEquipment() {
+    const equipment: Array<Equipment> = [
+      {
+        id: 'mockId1',
+        name: 'Drill ( Electric )',
+        rentalLength: 2,
+        rateType: 'Hourly',
+        rentalRate: 0
+      }
+    ];
+    return equipment;
+  }
+
+  private getMockGeneralExpenses() {
+    const generalExpenses: Array<GeneralExpense> = [
+      {
+        id: 'mockGen1',
+        name: 'Bid Bond',
+        quantity: 10,
+        cost: 150,
+        total: 153
+      },
+      {
+        id: 'mockGen2',
+        name: 'Consumables',
+        quantity: 3,
+        cost: 200,
+        total: 204
+      }
+    ];
+    return generalExpenses;
+  }
+
+  private getMockSubContractors() {
+    const subContractors: Array<SubContractors> = [
+      {
+        id: 'mockSub1',
+        name: 'Painters',
+        quotes: [
+          {
+            id: 'mockquote1',
+            name: 'Joe Smith',
+            lumpSum: 15000
+          },
+          {
+            id: 'mockquote2',
+            name: 'Jane Smith',
+            lumpSum: 10000
+          }
+        ],
+        preAdjustTotal: 620,
+        tax: .05,
+        markup: .02,
+        overhead: 0
+      }
+
+    ];
+
+    return subContractors;
+  }
+
+  private getMockFinalPricing() {
+    const finalPricing: FinalPricing =
+      {
+        id: 'mockFinal1',
+        summaries: [
+          {
+            id: 'sum1',
+            name: 'Shop Labor',
+            tax: 10,
+            markup: 20,
+            overhead: 60,
+            preAdjustTotal: 70,
+            total: 7770
+          },
+          {
+            id: 'sum2',
+            name: 'Field Labor',
+            tax: 5,
+            markup: 2,
+            overhead: 87,
+            preAdjustTotal: 2,
+            total: 45654
+          },
+          {
+            id: 'sum3',
+            name: 'Incidental Labor',
+            tax: 20,
+            markup: 5,
+            overhead: 20,
+            preAdjustTotal: 70,
+            total: 345754360
+          },
+          {
+            id: 'sum4',
+            name: 'Indirect Labor',
+            tax: 50,
+            markup: 80,
+            overhead: 20,
+            preAdjustTotal: 20,
+            total: 346540
+          },
+          {
+            id: 'sum5',
+            name: 'Equipment',
+            tax: 20,
+            markup: 50,
+            overhead: 60,
+            preAdjustTotal: 20,
+            total: 70
+          },
+          {
+            id: 'sum6',
+            name: 'Sub-contractors',
+            tax: 70,
+            markup: 20,
+            overhead: 50,
+            preAdjustTotal: 80,
+            total: 880
+          },
+          {
+            id: 'sum7',
+            name: 'G + A',
+            tax: 60,
+            markup: 40,
+            overhead: 60,
+            preAdjustTotal: 20,
+            total: 23540
+          }
+        ],
+        totalLaborHours: 20,
+        totalMarkup: 43.40,
+        projectTotal: 663.50
+
+      }
+
+
+    return finalPricing;
+  }
+
+}

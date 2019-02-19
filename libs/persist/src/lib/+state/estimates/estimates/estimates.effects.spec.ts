@@ -46,7 +46,7 @@ describe('EstimatesEffects', () => {
     subject = TestBed.get(EstimatesEffects);
   });
 
-  fdescribe('loadEstimates$', () => {
+  describe('loadEstimates$', () => {
     it('should emit an error action when there has been error retrieving estimates', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
 
@@ -63,15 +63,15 @@ describe('EstimatesEffects', () => {
         cold('-a|', { a: [{ id: 'estimate-1' },{ id: 'estimate-2' }] }));
 
       spyOn(restEstimateServiceStub, 'getFirstDrawingForEstimate').and.returnValues(
-        cold('-a|', { a: [{ id: 'drawing-for-estimate-1' }] }),
-        cold('-a|', { a: [{ id: 'drawing-for-estimate-2' }] }));
+        cold('-a|', { a: { id: 'drawing-for-estimate-1' } }),
+        cold('-a|', { a: { id: 'drawing-for-estimate-2' } }));
      
       actions$ = hot('-a', { a: new LoadEstimates() });
       expect(subject.loadEstimates$).toBeObservable(
         hot('--a(bc)', {
           a: new EstimatesLoaded([<any>{ id: 'estimate-1' }, <any>{ id: 'estimate-2' }]),
-          b: new EstimateFirstDrawingLoaded([<any>{ id: 'drawing-for-estimate-1' }]),
-          c: new EstimateFirstDrawingLoaded([<any>{ id: 'drawing-for-estimate-2' }]),
+          b: new EstimateFirstDrawingLoaded(<any>{ id: 'drawing-for-estimate-1' }),
+          c: new EstimateFirstDrawingLoaded(<any>{ id: 'drawing-for-estimate-2' }),
         }));
     });
   });

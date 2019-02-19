@@ -14,12 +14,10 @@ import { entitlementQuery } from './entitlement.selectors';
 import { LoadEntitlement, EntitlementLoaded } from './entitlement.actions';
 import {
   EntitlementState,
-  Entitlement,
   initialState,
   entitlementReducer
 } from './entitlement.reducer';
-import { RestLicenseService } from '@hcworkspace/persist';
-
+import { RestLicenseService, Entitlement } from '@hcworkspace/persist';
 
 interface TestSchema {
   entitlement: EntitlementState;
@@ -83,7 +81,7 @@ describe('EntitlementFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        facade.loadAll('selected-customer-id');
+        facade.loadAll('abc');
 
         list = await readFirst(facade.allEntitlement$);
         isLoaded = await readFirst(facade.loaded$);

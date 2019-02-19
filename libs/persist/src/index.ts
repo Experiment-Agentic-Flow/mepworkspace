@@ -76,3 +76,10 @@ export * from './lib/+state/license/license.effects';
 export * from './lib/+state/license/license.facade';
 export * from './lib/+state/license/license.reducer';
 export * from './lib/+state/license/license.selectors';
+
+export * from './lib/+state/closeout/closeout.actions';
+export * from './lib/+state/closeout/closeout.effects';
+export * from './lib/+state/closeout/closeout.facade';
+export * from './lib/+state/closeout/closeout.selectors';
+export * from './lib/+state/closeout/closeout.reducer';
+export * from './lib/license/models/entitlement-model';

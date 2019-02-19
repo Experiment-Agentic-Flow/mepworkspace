@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map } from 'rxjs/operators';
+import { map, first, take, single } from 'rxjs/operators';
 import { Observable, combineLatest } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -14,10 +14,9 @@ import { ClearToken, AuthState } from '@hcworkspace/persist';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrawingComponent implements OnInit {
-  alive = true;
   
   constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
-    this.loadDrawingsBusy$ = drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
+    
   }
 
   loadDrawingsBusy$: Observable<boolean>;
@@ -32,13 +31,14 @@ export class DrawingComponent implements OnInit {
   }
 
   get canSelectSystems$(): Observable<boolean> {
-    return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings.length > 0));
+    return this.drawingsFacade.allDrawings$.pipe(
+      map(drawings => drawings.length > 0));
   }
 
-  get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload` }
+  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
-  fileUploadComplete(event: FileUploadedEvent<{ drawingId: string }>) {
-    this.drawingsFacade.convertDrawing(event.response.drawingId, event.file.name);
+  fileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
+    this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name);
   }
 
   fileUploadError(event: FileUploadErrorEvent) {
@@ -48,7 +48,7 @@ export class DrawingComponent implements OnInit {
   }
 
   ngOnInit() {
-
+    this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
       map(([all, converting]) => [...all, ...converting])
     );

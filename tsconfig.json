@@ -61,6 +61,9 @@
       ],
       "@hcworkspace/devextreme-test-doubles": [
         "libs/devextreme-test-doubles/src/index.ts"
+      ],
+      "@hcworkspace/closeout": [
+        "libs/closeout/src/index.ts"
       ]
     }
   },

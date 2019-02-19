@@ -11,6 +11,7 @@ export function getSelectedEstimateId(appState: AppState) {
 export const drawingsConfig: DrawingsConfig = {
     production : environment.production,
     drawingsURI: environment.drawingsURI,
+    drawingsConvertURI: environment.drawingsConvertURI,
     getSelectedEstimateId,
     drawingScalesURI: environment.drawingScalesURI
   }

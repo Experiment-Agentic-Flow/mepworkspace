@@ -1,9 +1,8 @@
 import { Injectable, Inject } from '@angular/core';
 import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY} from '../models/canvasCommand';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable ,  of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
@@ -37,7 +36,7 @@ export class ToolsService {
     return command;
   }
 
-  buildSimpleCommand(commandName: COMMAND, commandArgs, options = {displayName: commandName, cssIcon: 'far fa-meh'}) {
+  buildSimpleCommand(commandName: COMMAND, commandArgs, options = {displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false}) {
     const command: CanvasCommand = {
       id: this.newGuid(), // simple commands need an id too
       type: TOOL_TYPE.simple,
@@ -46,6 +45,7 @@ export class ToolsService {
       category: TOOL_CATEGORY.commands,
       name: options.displayName,
       cssIcon: options.cssIcon,
+      executeImmediately: options.executeImmediately,
       enabled: true
     };
     return command;
@@ -75,7 +75,7 @@ export class ToolsService {
       takeoffId: data.takeoffId ? data.takeoffId : this.newGuid(),
       groupId: data.id ? data.id : this.newGuid(),
       name: data.type === 'count' ? 'pointGroup' : 'connectedLine',
-      isAddition: data.annotationGroupId ? true : false,
+      isAddition: data.isAddition ? true : false,
       takeoffItem: { itemId: data.itemId, itemName: data.itemName, materialJointId: data.materialJointId, configuredSystemId: data.systemId },
       style: style
     };

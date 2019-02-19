@@ -6,16 +6,26 @@ export class CreateEstimatePopUpPage {
     estimateName = browser.element(by.xpath('//input[@name="name"]'));
     saveEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Save'));
     createEstimatePopup = browser.element(by.xpath('//div[@class="dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title"][@role="toolbar"]'));
+    imperialUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).first();
+    metricUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).last();
 
-    enterEstimateName(estimateName): any {
+    selectImperialUnit() {
+        this.imperialUnitRadioButton.click();
+    }
+
+    selectMetricUnit() {
+        this.metricUnitRadioButton.click();
+    }
+
+    enterEstimateName(estimateName) {
         this.estimateName.click();
         this.estimateName.clear();
         this.estimateName.sendKeys(estimateName);
     }
 
-    saveEstimate(): any {
+    saveEstimate() {
         this.saveEstimateButton.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/drawings#_', 20000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 20000);
     }
 }
 

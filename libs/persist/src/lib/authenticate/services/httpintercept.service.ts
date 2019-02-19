@@ -1,12 +1,13 @@
+
+import {switchMap, take,  catchError } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngrx/store';
 import { Router } from '@angular/router';
 import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import 'rxjs/add/operator/switchMap';
-import 'rxjs/add/operator/take';
+
+
 import { AuthState } from '../../+state/authenticate/reducers/auth.reducer';
 @Injectable({
     providedIn: 'root'
@@ -18,20 +19,20 @@ export class HttpinterceptService implements HttpInterceptor {
         private toastService: ToastService) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-        console.log('Intercepted', request);
+        //console.log('Intercepted', request);
 
         // devnote: store.select sets up an ongoing subscription to our store and whenever we change the state store.select
         // will fire and then it will extact a token in request.clone and send the request in the next.handle
 
         // this is not what we want, so we overcome that with the additional take(1) operator which means
         // only get this value once and unsubscribes after completing getting the one value
-        return this.store.select('auth')
-            .take(1)
+        return this.store.select('auth').pipe(
+            take(1),
             // devnote: swicthmap allows us not to return an observable wrapped into a new observable; instead
             // of wrapping the observable into a new returned observable,
             // lets us simply use the return value which already is an observable
 
-            .switchMap((authState: AuthState) => {
+            switchMap((authState: AuthState) => {
                 // devnote: have to dummy the header because mepvalidaton looks for a not null bearer
                 // token value regardless if the endpoint requires authorization
                 let headerValue = 'dummyToken'; 
@@ -53,13 +54,12 @@ export class HttpinterceptService implements HttpInterceptor {
                             this.toastService.error('error status 0: ' + err.status);
                         } else if (err instanceof HttpErrorResponse && err.status === 401) {
                             this.toastService.error('error status 401: ' + err.status);
-                            // this.store.dispatch(new Logout());
                             this.router.navigate(['login']);
 
                         }
                         return throwError(err);
                     })
                 );
-            });
+            }),);
     }
 }

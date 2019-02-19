@@ -35,7 +35,7 @@ export class EstimatesLoaded implements Action {
 
 export class EstimateFirstDrawingLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimateFirstDrawingLoaded;
-  constructor(public drawing: { jobId: string }) {}  
+  constructor(public drawing: { estimateId: string, thumbnailPath: string }) {}  
 }
 
 export class EstimatesLoadError implements Action {

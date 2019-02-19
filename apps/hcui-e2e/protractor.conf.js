@@ -13,11 +13,15 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-      './src/**/*.e2e-spec.ts'
+      './src/**/*.e2e-spec.ts',
+      //'./src/**/reorder-multi-page-drawings-tests.e2e-spec.ts'
+      //'./src/**/reorder-drawings-tests.e2e-spec.ts',
+      //'./src/**/busy-indicator-tests.e2e-spec.ts',
       //'./src/**/filtering-estimates-tests.e2e-spec.ts'
       //'./src/**/redirect-to-takeoff-estimates-navigation-drawing-conversion-in-progress.e2e-spec.ts',
       //'./src/**/redirect-to-takeoff-opening-estimates-basic-tests.e2e-spec.ts',
       //'./src/**/redirect-to-takeoff-refreshing-drawing-page-drawing-conversion-in-progress-test.e2e-spec.ts',
+      //'./src/**/upload-multi-page-file-tests.e2e-spec.ts',
       //'./src/**/redirect-to-takeoff-refreshing-drawing-page-with-uploaded-drawing-test.e2e-spec.ts',
       //'./src/**/refreshing-drawing-page-test.e2e-spec.ts',
       //'./src/**/refreshing-drawing-page-when-drawing-conversion-in-progress-test.e2e-spec.ts'
@@ -31,9 +35,9 @@ exports.config = {
       //'./src/**/navigation-header-estimate-name.e2e-spec.ts',
       //'./src/**/delete-drawings-tests.e2e-spec.ts',
       //'./src/**/delete-multiple-drawings-tests.e2e-spec.ts',
+      //'./src/**/upload-multi-page-file-tests.e2e-spec.ts',
       //'./src/**/upload-single-file-tests.e2e-spec.ts',
       //'./src/**/edit-drawing-tests.e2e-spec.ts',
-      //'./src/**/upload-single-file-tests.e2e-spec.ts',
       //'./src/**/preview-multi-page-file-tests.e2e-spec.ts',
       
   ],
@@ -41,6 +45,7 @@ exports.config = {
     'browserName': 'chrome',
      chromeOptions: {
       args: [
+        //"--headless", "--disable-gpu", "--window-size=1920,1080"
       ]
     },
   },

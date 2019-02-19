@@ -10,7 +10,7 @@ export class ToolbarComponent implements OnInit, OnChanges {
   @Input() tools: Array<CanvasCommand>;
   @Input() filter: TOOL_CATEGORY = null;
   @Input() orientation: string;
-  @Input() activeToolId: string;
+ // @Input() activeToolId: string;
   @Input() readOnly: boolean;
 
 
@@ -38,9 +38,9 @@ export class ToolbarComponent implements OnInit, OnChanges {
     if (this.filter) {
       this.tools = this.filterTools(this.filter);
     }
-    if (this.activeToolId !== this.localActiveToolId) {
-      this.localActiveToolId = this.activeToolId;
-    }
+    // if (this.activeToolId !== this.localActiveToolId) {
+    //   this.localActiveToolId = this.activeToolId;
+    // }
   }
 
   filterTools(filter: TOOL_CATEGORY) {
