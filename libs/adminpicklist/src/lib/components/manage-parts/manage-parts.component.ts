@@ -17,7 +17,8 @@ export class ManagePartsComponent implements OnInit {
   @Output() deleteSelectedFitting: EventEmitter<Hardware> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
-  @Output() BDPartUniqueEmit: EventEmitter<{fittingEntryIdVal: string}> = new EventEmitter();
+  @Output() deleteSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string }> = new EventEmitter();
   @Output() picklistNameUniqueEmit: EventEmitter<{ picklistName: string, id: string, systemId: string }> = new EventEmitter();
   @ViewChild(DxFormComponent) editPicklistForm: DxFormComponent;
   pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
@@ -37,17 +38,19 @@ export class ManagePartsComponent implements OnInit {
     width: '100px'
   };
 
-  constructor(private picklistService: ItemService,public sanitizer: DomSanitizer) { this.initSystemUpdate = this.initSystemUpdate.bind(this);  
-    this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this);}
+  constructor(private picklistService: ItemService, public sanitizer: DomSanitizer) {
+  this.initSystemUpdate = this.initSystemUpdate.bind(this);
+    this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this);
+  }
 
 
   ngOnInit() {
     //for debugging
-    const myselectedPicklist = this.selectedPicklist;
+    //const myselectedPicklist = this.selectedPicklist;
     //const manufacturersList = this.manufacturers;
     //const myPicklist = this.allpicklists;
     this.fittings = new Array<Fitting>();
-   
+
 
     this.systempicklists = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
     //start the stream to listen for updates to the parts that roll up to a picklist
@@ -58,11 +61,19 @@ export class ManagePartsComponent implements OnInit {
 
   initSystemUpdate() {
     this.picklistService.onPicklistToUpdate.subscribe(picklist => {
-        if (picklist) {
-          this.selectedPicklist = picklist;
-          this.searchVisible = false;
-        }     
+      if (picklist) {
+        this.selectedPicklist = picklist;
+        this.searchVisible = false;
+      }
     });
+  }
+  deletePicklist() {
+
+    //devnote: take the system id out of the Picklist's collection of systems and save it.
+    //const picklistDeleteIndex = this.allpicklists.findIndex(x=>x.id === this.selectedPicklist.id);
+    const systemDelete = this.selectedPicklist.systems.filter((str) => str !== this.system.id);
+    this.selectedPicklist.systems = systemDelete;
+    this.deleteSelectedPicklist.emit(this.selectedPicklist);
   }
 
   onFormSubmit() {
@@ -71,18 +82,19 @@ export class ManagePartsComponent implements OnInit {
     this.editSelectedPicklist.emit(picklistEdited);
     this.editPicklistPopupVisible = false;
   }
- cancelEditPicklistName(e){
-  this.editPicklistForm.instance.resetValues();
-  this.editPicklistPopupVisible=false;
- }
+
+  cancelEditPicklistName(e) {
+    this.editPicklistForm.instance.resetValues();
+    this.editPicklistPopupVisible = false;
+  }
 
   validateCallBackPicklistNotTaken(e) {
     let result: boolean;
     this.pickListUniqueModel = { picklistName: e.value, id: this.selectedPicklist.id, systemId: this.system.id };
     this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
     this.picklistService.onPicklistNameUnique.subscribe(picklist => {
-        result = picklist;
-        e.isValid = result;
+      result = picklist;
+      e.isValid = result;
     });
     return e.isValid;
   }
