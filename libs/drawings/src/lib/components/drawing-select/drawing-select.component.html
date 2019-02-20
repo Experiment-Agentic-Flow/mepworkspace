@@ -1,8 +1,28 @@
 <dx-select-box
-  id="{{selectId}}"
+  id="drawingSelectHeader"
   [dataSource]="drawings$ | async"
   displayExpr="name"
   valueExpr="id"
+  fieldTemplate="field"
   [value]="selectedId$ | async"
-  (onValueChanged)="onDrawingChanged($event)">
+  (onValueChanged)="onDrawingChanged($event)"
+>
+  <div id="drawingField" *dxTemplate="let data of 'field'">
+      <dx-text-box  class="product-name"
+      [value]="data.name"
+      [readOnly]="true"
+  ></dx-text-box>
+
+
+
+  </div>
 </dx-select-box>
+ <dx-tooltip
+  target="#drawingField"
+  position="right"
+  showEvent="dxhoverstart"
+  hideEvent="dxhoverend">
+  <div style="z-index: 10906;" *dxTemplate="let data of 'content'">
+     {{(selectedDrawing$ | async).name}}
+  </div>
+</dx-tooltip>
