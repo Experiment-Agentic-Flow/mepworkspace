@@ -1,5 +1,5 @@
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from "@angular/router";
-import { of, throwError } from "rxjs";
+import { of, throwError, merge } from "rxjs";
 import { Injectable } from "@angular/core";
 import { EstimatesFacade, EstimatesActionTypes } from "@hcworkspace/persist";
 import { mapTo, filter, switchMapTo, tap, switchMap, take, race, finalize } from "rxjs/operators";
@@ -17,7 +17,7 @@ export class EstimatesResolverService implements Resolve<boolean> {
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     
-    this.store.dispatch(new AppBusy(true));
+    this.store.dispatch(new AppBusy(true))
     this.estimatesFacade.loadAll();
 
     const success$ = this.actions$.pipe(
@@ -28,9 +28,6 @@ export class EstimatesResolverService implements Resolve<boolean> {
 
     const error$ = this.actions$.pipe(ofType(EstimatesActionTypes.EstimatesLoadError), switchMap((error) => throwError(error)));
 
-    return success$.pipe(
-      race(error$),
-      take(1),
-      finalize(() => this.store.dispatch(new AppBusy(false))));
+    return merge(success$, error$).pipe(take(1), finalize(()=> this.store.dispatch(new AppBusy(false))));
   }
 }

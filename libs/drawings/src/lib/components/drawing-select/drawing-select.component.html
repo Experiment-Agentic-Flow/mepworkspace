@@ -9,7 +9,7 @@
 >
   <div id="drawingField" *dxTemplate="let data of 'field'">
       <dx-text-box  class="product-name"
-      [value]="data.name"
+      [value]="data?.name"
       [readOnly]="true"
   ></dx-text-box>
 
@@ -23,6 +23,6 @@
   showEvent="dxhoverstart"
   hideEvent="dxhoverend">
   <div style="z-index: 10906;" *dxTemplate="let data of 'content'">
-     {{(selectedDrawing$ | async).name}}
+     {{(selectedDrawing$ | async)?.name}}
   </div>
 </dx-tooltip>
