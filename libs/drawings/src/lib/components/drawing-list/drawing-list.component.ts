@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, HostListener, ChangeDetectionStrategy, ViewChild, ElementRef } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
@@ -18,12 +18,12 @@ export class DrawingListComponent {
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
   
-
   constructor(private drawingsFacade: DrawingsFacade) { }
 
   @Input()
   set drawings(drawings: Drawing[]) {
 
+    if(!this.isDrawingEditValid()) this.cancelEdit(this.currentlyEditingDrawing);
 
     const drawingModels = drawings ? drawings.map(drawing => {
       if(this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id) {
@@ -45,7 +45,6 @@ export class DrawingListComponent {
     });
   }
   
-
   public previewDrawing(drawingModel: DrawingListModel)
   {
     this.currentlyPreviewingDrawing = drawingModel;
@@ -108,6 +107,9 @@ export class DrawingListComponent {
   handleKeyup(key: string) {
     switch(key) {
       case 'Enter': 
+        if(!this.isDrawingEditValid()){
+          return;
+        }
         this.acceptEdit(this.currentlyEditingDrawing);
         break;
       case 'Escape':
@@ -120,11 +122,20 @@ export class DrawingListComponent {
 
   @HostListener('document:mouseup', ["$event.target.attributes.getNamedItem('data-save')"])
   handleMouseup(save: Attr) {
-    if(!save || save.value !== 'false') {
+
+    if(!this.isDrawingEditValid())
+    {
+      this.cancelEdit(this.currentlyEditingDrawing);
+      return false;
+    }
+    else if(!save || save.value !== 'false') {
       this.acceptEdit(this.currentlyEditingDrawing);
     }
-
     return true;
+  }
+
+  private isDrawingEditValid() {
+    return this.currentlyEditingDrawing && this.currentlyEditingDrawing.name.trim() !== ''
   }
 }
 

@@ -1,8 +1,11 @@
 <div class="estimates-container">
   <div class="row controls">
     <div class="col-sm-4">
-      <dx-text-box id="estimate-filter-box" [(ngModel)]="query" placeholder="Filter estimates" valueChangeEvent="keyup"
-        [showClearButton]="true"></dx-text-box>
+      <dx-text-box id="estimate-filter-box" 
+        [(ngModel)]="searchTerm" placeholder="Filter estimates" valueChangeEvent="keyup"
+        (ngModelChange)="onFilterChanged($event)"
+        [showClearButton]="true">
+      </dx-text-box>
     </div>
     <div class="col-sm-8 text-right">
       <dx-button id="estimate-create-button" text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
@@ -10,7 +13,7 @@
   </div>
 
   <div class="row card-group">
-    <div class="col-3" *ngFor="let estimate of estimates$ | async | startsWith : query">
+    <div class="col-3" *ngFor="let estimate of estimates$ | async | contains: estimatesFilter">
 
       <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'estimate-name:' + estimate.name">
         <div class="card-body p-0">
