@@ -6,9 +6,17 @@ import { SummaryPartialState } from './summary.reducer';
 import { SummaryActionTypes, LoadPipingItems, PipingItemsLoaded, PipingItemsLoadError } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, tap } from 'rxjs/operators';
+import { ToastService } from '@hcworkspace/toast';
 
 @Injectable()
 export class SummaryEffects {
+
+  constructor(
+    private actions$: Actions,
+    private dataPersistence: DataPersistence<SummaryPartialState>,
+    private summaryService: SummaryService,
+    private toastService: ToastService
+  ) { }
   @Effect()
   loadPipingItems$ = this.dataPersistence.fetch(SummaryActionTypes.LoadPipingItems, {
     run: (action: LoadPipingItems, state: SummaryPartialState) => {
@@ -18,9 +26,10 @@ export class SummaryEffects {
     },
 
     onError: (action: LoadPipingItems, error) => {
+      this.toastService.error('Error loading piping items');
       return new PipingItemsLoadError(error);
     }
   });
 
-  constructor(private actions$: Actions, private dataPersistence: DataPersistence<SummaryPartialState>, private summaryService: SummaryService) {}
+  
 }

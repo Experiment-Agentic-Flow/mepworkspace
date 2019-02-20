@@ -17,7 +17,7 @@ import { empty, of } from 'rxjs';
 import { PipingItem } from '../models/piping-item.model';
 
 
-fdescribe('SummaryFacade', () => {
+describe('SummaryFacade', () => {
   let storeStub: Store<SummaryState>;
 
   beforeEach(() => {

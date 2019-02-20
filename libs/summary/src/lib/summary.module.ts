@@ -14,6 +14,7 @@ import { SummaryConfig } from './config/summary.config';
 import { DxDataGridModule } from 'devextreme-angular';
 import { JobItemsComponent } from './components/job-items/job-items.component';
 import { SummaryService } from './services/summary.service';
+import { ToastModule } from '@hcworkspace/toast';
 
 export const summaryRoutes: Route[] =
   [
@@ -32,6 +33,7 @@ export const summaryRoutes: Route[] =
     RouterModule,
     //RouterModule.forChild(summaryRoutes),
     DxDataGridModule,
+    ToastModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
     EffectsModule.forFeature([SummaryEffects])
     
