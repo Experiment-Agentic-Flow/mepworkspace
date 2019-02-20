@@ -24,6 +24,11 @@ validationGroup="searchItemData">
       <!-- 1 shows the second page -->
     </dxo-paging>
     <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
+    <dxi-column dataField="base64Image"  [allowFiltering]="false"
+    [allowSorting]="false" cellTemplate="cellTemplate" caption="BD Image"></dxi-column>
+    <div *dxTemplate="let data of 'cellTemplate'">
+      <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)"/>
+    </div>
     <dxi-column dataField="longDescription"></dxi-column>
     <dxi-column dataField="materialName"></dxi-column>
     <dxi-column dataField="installType"></dxi-column>

@@ -9,17 +9,12 @@
               <dx-button #newSystemButton (onClick)="onCreateSystem()" text="+ New System" type="default" id="btnAddSystem"
                 hint="Add new system"></dx-button>
             </div>
-            <dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;"
+            <dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single" 
               noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">   
               <!-- [scrollByContent]="true" 
               [scrollByThumb]="true" [useNativeScrolling]="true"
               showScrollbar="always" -->
               <div *dxTemplate="let item of 'item'; let i = index">
-                <!-- <mep-picklist-update [configuredMaterial]=item [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
-                          [onBeforeSavingSystem]="isValid"
-                          [materialInstallList]="materialInstallList"
-                          (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)">
-                        </mep-picklist-update> -->
                 <mep-picklist-update [system]=item (picklistUpdateVisible)="onPicklistUpdateVisible($event)" [allpicklists]="allpicklists" (deleteSystemSelected)="onDeleteSystemSelected($event)">
                 </mep-picklist-update>
               </div>

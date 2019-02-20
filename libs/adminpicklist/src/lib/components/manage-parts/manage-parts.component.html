@@ -42,7 +42,7 @@
 <!-- search nextgen builiding Data/BD-->
 <div *ngIf="searchVisible === true">
   <dx-popup [width]="900" [height]="1300" [showTitle]="true"
-    title="Manage Picklist for Picklist: {{selectedPicklist.name}}, System: {{system.name}} {{system.uom.indexOf('Imperial') === 0 ? '(imperial)' : '(metric)'}} (drag title to move)"
+    title="Manage Picklist for Picklist: {{selectedPicklist.name}}, System: {{system.name}} {{system.uom ? system.uom.indexOf('Imperial') === 0 ? '(imperial)' : '(metric)' : ''}} (drag title to move)"
     [dragEnabled]="true" [(visible)]="searchVisible" [resizeEnabled]="true" [shading]="false">
     <div *dxTemplate="let data of 'content'">
       <mep-search-item [manufacturers]="manufacturers" [system]="system" (addNewBDItem)="onAddNewBDItem($event)"

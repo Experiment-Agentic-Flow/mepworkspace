@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChildren, QueryList, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService, SearchViewModel, SearchResultsViewModel, TakeoffPartView, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService } from '@hcworkspace/persist';
+import { TicksheetService, SearchViewModel, SearchResultsViewModel, TakeoffPartView, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService, System } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { ToastService } from '@hcworkspace/toast';
@@ -37,12 +37,15 @@ export class SearchItemComponent implements OnInit {
   resultPartUnique: boolean;
   @ViewChild(DxFormComponent) searchBDForm: DxFormComponent;
 
-  constructor(private ticksheetService: TicksheetService, private picklistService: ItemService, 
+  constructor(private ticksheetService: TicksheetService, private picklistService: ItemService,
     private toastService: ToastService, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
     this.resultPartUnique = true;//assume innocent til proven guilty
-    this.fittingUnitsName = this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric";
+
+    if (this.system.uom) {
+      this.fittingUnitsName = this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric";
+    }
     //for debugging
     //const manufacturersList = this.manufacturers;
 
@@ -72,8 +75,10 @@ export class SearchItemComponent implements OnInit {
     //ensure that the item hasn't already been added to disallow duplicate items in a picklist
 
     const picklistSelected = this.allpicklists.find(x => x.name === this.selectedPicklist.name);//by name because when adding a new picklist, the id isn't here yet
-    const addPartModel: AddPartModel = { systemid: this.system.id, picklistid: picklistSelected.id, fittingentryid: this.fittingEntryId,
-      base64Image: this.base64Image, textMatchScore: this.textMatchScore }
+    const addPartModel: AddPartModel = {
+      systemid: this.system.id, picklistid: picklistSelected.id, fittingentryid: this.fittingEntryId,
+      base64Image: this.base64Image, textMatchScore: this.textMatchScore
+    }
 
     this.addNewBDItem.emit(addPartModel);
   }
@@ -101,7 +106,7 @@ export class SearchItemComponent implements OnInit {
     //here is where we can warn that it's a duplicate
     this.partUniqueModel = { fittingEntryIdVal: this.fittingEntryId, selectedPicklistId: this.selectedPicklist.id };
     this.BDPartUniqueEmit.emit(this.partUniqueModel);
-    
+
     this.picklistService.onPartUnique.subscribe(part => {
       this.resultPartUnique = part;
     });
@@ -132,12 +137,12 @@ export class SearchItemComponent implements OnInit {
     //for debugging
     //const formvals = this.searchItem;
     this.ticksheetService.searchBuildingData(this.searchItem.searchTerm).subscribe(results => {
-      results.data.forEach(x=>{ 
-        x.base64Image = 'data:image/png;base64,'+x.base64Image;
+      results.data.forEach(x => {
+        x.base64Image = 'data:image/png;base64,' + x.base64Image;
       });
       if (this.searchItem.manufacturer.length > 0 && this.searchItem.manufacturer !== "All Manufacturers") {
         this.searchResults = results.data.filter(x => x.manufacturerName === this.searchItem.manufacturer && x.fittingUnitsName.indexOf(this.fittingUnitsName));
-         
+
         //todo: filter by fittingUnitsName Imperial or Metric
       }
       else {
