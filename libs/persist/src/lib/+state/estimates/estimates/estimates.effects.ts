@@ -44,7 +44,7 @@ export class EstimatesEffects {
           switchMap(estimates => merge(
             of(new EstimatesLoaded(estimates)),
             from(estimates).pipe(
-              mergeMap(estimate => this.restestimateService.getFirstDrawingForEstimate(estimate.id)),
+              mergeMap(estimate => this.restestimateService.getFirstDrawingForEstimate(estimate.id), undefined, 2),
               map(drawing => new EstimateFirstDrawingLoaded(drawing))
             ))
           )
