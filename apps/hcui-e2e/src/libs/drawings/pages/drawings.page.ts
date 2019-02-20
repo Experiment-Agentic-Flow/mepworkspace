@@ -23,6 +23,10 @@ export class DrawingsPage {
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
 
+    getFirstDrawingThumbnailUrlOnDrawingsList() : any {
+        return this.getDrawingThumbnailElement(0).getAttribute('src');
+    }
+    
     clickBackToEstimatesButton() : any {
         const secondaryNavigationPage = new SecondaryNavigationPage();
         secondaryNavigationPage.clickEstimateLink();
