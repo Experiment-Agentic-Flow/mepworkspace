@@ -2,6 +2,8 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import { of } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PipingItemsComponent } from "./piping-items.component";
+import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+
 
 describe('Piping items component', () => {
 
@@ -19,6 +21,7 @@ describe('Piping items component', () => {
       declarations: [
         PipingItemsComponent
       ],
+      imports: [DevextremeTestDoublesModule],
       providers: [
         PipingItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade }
