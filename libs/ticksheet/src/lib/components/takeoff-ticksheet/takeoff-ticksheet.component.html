@@ -97,7 +97,7 @@
               <label  title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
             </div>
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
-              <ng-select #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
+              <ng-select #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId" groupBy="product"
                 [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
                [addTag]="addTag" placeholder="Enter Item"  (search)="onSearchItemProvided($event)" title="{{ekp.data.itemName}}">
                 <ng-template ng-tag-tmp let-search="searchTerm">
