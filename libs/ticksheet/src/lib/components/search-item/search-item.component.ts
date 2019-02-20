@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChildren, QueryList
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
 import { TicksheetService, SearchViewModel, SearchResultsViewModel, TakeoffPartView } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { DomSanitizer } from '@angular/platform-browser';
 //import { flatMap } from 'rxjs/operators';
 
 @Component({
@@ -25,7 +26,7 @@ export class SearchItemComponent implements OnInit {
   currentKey = -1;
   fittingEntryId: string;
   searchTerm$: Observable<string>;
-  constructor(private ticksheetService: TicksheetService) { }
+  constructor(private ticksheetService: TicksheetService, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
     this.btnSelectItem.disabled = true;
@@ -88,6 +89,9 @@ export class SearchItemComponent implements OnInit {
 
   onSearch() {
     this.ticksheetService.searchBuildingData(this.searchItem.searchTerm).subscribe(results => {
+      results.data.forEach(x=>{ 
+        x.base64Image = 'data:image/png;base64,'+x.base64Image;
+      });
       this.searchResults = results.data;
     });
     this.showSearchResults = true;
