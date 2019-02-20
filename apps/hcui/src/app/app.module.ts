@@ -48,7 +48,6 @@ import { CloseoutModule } from '@hcworkspace/closeout';
     AuthenticateModule,
     EstimatesModule,
     TakeoffModule,
-    TicksheetModule,
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AccountModule,

@@ -10,13 +10,14 @@ import { Drawing } from '../../models/drawing-model';
 })
 export class DrawingSelectComponent implements OnInit {
   selectedId$: Observable<string>;
+  selectedDrawing$: Observable<Drawing>;
   drawings$: Observable<Drawing[]>;
   @Input() selectId;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
   constructor(private drawingsFacade: DrawingsFacade) {
     this.drawings$ = drawingsFacade.allDrawings$;
-
+    this.selectedDrawing$ = drawingsFacade.selectedDrawing$;
     this.selectedId$ = drawingsFacade.selectedId$;
    }
 
