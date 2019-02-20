@@ -3,98 +3,78 @@ import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
 
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
+import { StoreModule, Store, MemoizedSelector } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/nx';
 
 import { SummaryEffects } from './summary.effects';
 import { SummaryFacade } from './summary.facade';
-
-import { summaryQuery } from './summary.selectors';
 import { SummaryState, initialState, summaryReducer } from './summary.reducer';
-import { PipingItemsLoaded } from './summary.actions';
+import { summaryQuery } from './summary.selectors';
+import { PipingItemsLoaded, LoadPipingItems } from './summary.actions';
 
-interface TestSchema {
-  summary: SummaryState;
-}
+import { empty, of } from 'rxjs';
+import { PipingItem } from '../models/piping-item.model';
 
-describe('SummaryFacade', () => {
-  let facade: SummaryFacade;
-  let store: Store<TestSchema>;
-  let createPipingItem;
+
+fdescribe('SummaryFacade', () => {
+  let storeStub: Store<SummaryState>;
 
   beforeEach(() => {
-    createPipingItem = (id: string, name = '') => ({
-      id,
-      name: name || `name-${id}`
+
+    storeStub = storeStub = <any>{
+      select(selector: any) { return empty(); },
+      dispatch(action: any) { }
+    }
+  });
+
+  it('loadPipingItems should dispatch a LoadPipingItems action', () => {
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.loadPipingItems();
+
+    expect(dispatchSpy.calls.first().args[0]).toEqual(new LoadPipingItems());
+
+  });
+
+  it('pipingItems$ should return the piping items from the store', done => {
+
+    const pipingItems = ['piping item 1', 'piping item 2'];
+    const summarySpy=spyOn(summaryQuery, 'getPipingItemsLoaded').and.callThrough();
+    spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, PipingItem[]>) => {
+      return of(selector({ summary: { pipingItems: pipingItems, pipingItemsLoaded: true } }));
+    });
+    
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.pipingItems$.subscribe(data => {
+      expect(data).toEqual(<any>pipingItems);
+      expect(summarySpy).toHaveBeenCalled();
+      done();
     });
   });
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [
-          StoreModule.forFeature('summary', summaryReducer, { initialState }),
-          EffectsModule.forFeature([SummaryEffects])
-        ],
-        providers: [SummaryFacade]
-      })
-      class CustomFeatureModule { }
+  it('pipingItemsLoaded$ should return the value of pipingItemsLoaded from the store', done => {
 
-      @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
-      })
-      class RootModule { }
-      TestBed.configureTestingModule({ imports: [RootModule] });
+    const summarySpy=spyOn(summaryQuery, 'getPipingItemsLoaded').and.callThrough();
 
-      store = TestBed.get(Store);
-      facade = TestBed.get(SummaryFacade);
+    spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, boolean>) => {
+      return of(selector({
+        summary: { pipingItemsLoaded: true }
+      }));
     });
 
-    describe('Piping items', () => {
-      it('loadPipingItems should return empty list with loaded == true', async done => {
-        try {
-          let list = await readFirst(facade.pipingItems$);
-          let isLoaded = await readFirst(facade.pipingItemsLoaded$);
+    const subject = new SummaryFacade(<any>storeStub);
 
-          expect(list.length).toBe(0);
-          expect(isLoaded).toBe(false);
-
-          facade.loadPipingItems();
-
-          list = await readFirst(facade.pipingItems$);
-          isLoaded = await readFirst(facade.pipingItemsLoaded$);
-
-          expect(list.length).toBe(0);
-          expect(isLoaded).toBe(true);
-
-          done();
-        } catch (err) {
-          done.fail(err);
-        }
-      });
-
-      it('pipingItems$ should return the piping items; and loaded flag == true', async done => {
-        try {
-          let list = await readFirst(facade.pipingItems$);
-          let isLoaded = await readFirst(facade.pipingItemsLoaded$);
-
-          expect(list.length).toBe(0);
-          expect(isLoaded).toBe(false);
-
-          store.dispatch(new PipingItemsLoaded([createPipingItem('item-1'), createPipingItem('item-2')]));
-
-          list = await readFirst(facade.pipingItems$);
-          isLoaded = await readFirst(facade.pipingItemsLoaded$);
-
-          expect(list.length).toBe(2);
-          expect(isLoaded).toBe(true);
-
-          done();
-        } catch (err) {
-          done.fail(err);
-        }
-      });
+    subject.pipingItemsLoaded$.subscribe(data => {
+      expect(data).toEqual(true);
+      expect(summarySpy).toHaveBeenCalled();
+      done();
     });
+
   });
+
 });
