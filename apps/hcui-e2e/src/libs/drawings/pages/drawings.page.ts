@@ -29,76 +29,11 @@ export class DrawingsPage {
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
     getBlankDrawingNameErrorMessageElement(rowNumber) {return this.getDrawingRowElement(rowNumber).element(by.className('text-danger')); }
 
-    isEditDrawingIconClickable(rowNumber): Promise<boolean> {
-        return this.getEditDrawingButtonElement(rowNumber).click().then(() => {
-            return true;
-        },()=>{
-            return false;
-        })
+    getFirstDrawingThumbnailUrlOnDrawingsList() : any {
+        return this.getDrawingThumbnailElement(0).getAttribute('src');
     }
-
-    getTextDisplayedInDrawingNameInputBox(rowNumber) : Promise<string> {
-       return this.getEditDrawingNameInputBoxElement(rowNumber).getAttribute('value');
-    }
-
-    sendBackspaceInDrawingNameInputBox(rowNumber) {
-        this.getTextDisplayedInDrawingNameInputBox(rowNumber).then((enteredText)=>{
-            for(let i=0; i<enteredText.length; i++){
-                this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(protractor.Key.BACK_SPACE);
-            }
-        })
-    }
-
-    getBlankDrawingNameErrorMessageText(rowNumber) : Promise<string> {
-        return this.getBlankDrawingNameErrorMessageElement(rowNumber).getText();
-    }
-
-    isBlankDrawingErrorMessageDisplayed(rowNumber) : Promise<boolean> {
-        return this.getBlankDrawingNameErrorMessageElement(rowNumber).isDisplayed().then(()=>{
-            return true;
-        }, ()=>{
-            return false;
-        })
-    }
-
-    isDeleteDrawingIconClickable(rowNumber) : any {
-        const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
-        return this.getDeleteDrawingButtonElement(rowNumber).click().then(()=>{
-            deleteDrawingPopUpPage.clickNoOnDeleteDrawingDialogue();
-            return true;
-        },()=>{
-            return false;
-        })
-    }
-
-    isDrawingThumbnailClickable(rowNumber) : any {
-        const previewImagePopUpPage = new PreviewImagePopUpPage();
-        const busyIndicatorPage = new BusyIndicatorPage();
-        return this.getDrawingThumbnailElement(rowNumber).click().then(()=>{
-            return true;
-        },()=>{
-            return false;
-        })
-    }
-
-    dragAndDropFromTo(sourceRowNo, destinationRowNo): any {
-        browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();
-    }
-
-    getNumberOfDisplayedReorderDrawingIcons() : any {
-        return this.allReorderDrawingIcons.count();
-    }
-
-    isBusyIndicatorDisplayedOnDrawingsPage(): any {
-      const busyIndicatorPage = new BusyIndicatorPage();
-      return busyIndicatorPage.isBusyIndicatorDisplayed();
-    }
-
-    clickClearSearchDrawingFilterButton() {
-        this.clearSearchDrawingFilterButton.click();
-    }
-
-    clickBackToEstimatesButton() {
+    
+    clickBackToEstimatesButton() : any {
         const secondaryNavigationPage = new SecondaryNavigationPage();
         secondaryNavigationPage.clickEstimateLink();
     }
