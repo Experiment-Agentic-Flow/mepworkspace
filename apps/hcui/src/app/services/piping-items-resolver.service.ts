@@ -1,12 +1,12 @@
 import { SummaryFacade, SummaryActionTypes } from "@hcworkspace/summary";
 import { ActivatedRouteSnapshot, RouterStateSnapshot, Resolve } from "@angular/router";
 import { AppBusy } from "../+state/app.actions";
-import { switchMap, take, finalize, switchMapTo, filter, race, tap } from "rxjs/operators";
+import { switchMap, take, finalize, switchMapTo, filter, tap } from "rxjs/operators";
 import { ofType, Actions } from "@ngrx/effects";
 import { Injectable } from "@angular/core";
 import { Store } from "@ngrx/store";
 import { AppState } from "../+state/app.reducer";
-import { throwError, of } from "rxjs";
+import { throwError, of, merge } from "rxjs";
 
 @Injectable()
 export class PipingItemsResolverService implements Resolve<boolean> {
@@ -28,8 +28,7 @@ export class PipingItemsResolverService implements Resolve<boolean> {
 
     const error$ = this.actions$.pipe(ofType(SummaryActionTypes.PipingItemsLoadError), switchMap((error) => throwError(error)));
 
-    return success$.pipe(
-      race(error$),
+    return merge(success$,error$).pipe(
       take(1),
       finalize(() => this.store.dispatch(new AppBusy(false))));
   }
