@@ -21,14 +21,18 @@ describe('EstimatesNavigation-ConversionInProgress-Test:', ()=>{
         deleteAllEstimates();
     });
 
-    it('Test 1 - ensure that navigating away and to estimate while drawing conversion is in progress does not redirect to takeoff page', (done)=>{
+    it('Test 1 - ensure that navigating away and to estimate while drawing conversion is in progress does not redirect to takeoff page', async()=>{
         browser.waitForAngularEnabled(false);
+
         uploadSingleFile('E4.04 Level4 Power Plan');
-        browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem),10000).then(()=>{
-            drawingsPage.clickBackToEstimatesButton();
-            estimatesPage.clickOnEstimate(estimateName);
-            done();
-        })        
+
+        await browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem),10000);
+
+        drawingsPage.clickBackToEstimatesButton();
+        estimatesPage.clickOnEstimate(estimateName);
+
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
+
+        browser.waitForAngularEnabled(true);
     })
 })
