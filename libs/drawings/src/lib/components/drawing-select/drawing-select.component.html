@@ -18,7 +18,13 @@
       [readOnly]="true"></dx-text-box>
 
   </div>
-
+  <div *dxTemplate="let data of 'item'">
+      <div class="custom-item">
+          <div class="product-name" title="{{data.name}}">
+              {{data.name}}
+          </div>
+      </div>
+  </div>
 </dx-select-box>
 
  <dx-tooltip
