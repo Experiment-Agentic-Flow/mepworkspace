@@ -1,5 +1,4 @@
 import { Component } from "@angular/core";
-import { Router, UrlTree, ActivatedRoute, ActivatedRouteSnapshot } from "@angular/router";
 
 
 @Component({
@@ -13,19 +12,6 @@ export class SummaryNavigationComponent {
     { text: 'Job Items, Equip., Misc.', link: 'summary/job-items', dataTest : 'job-items-link', width: '190px'}
   ];
 
-  constructor(private router: Router, private route: ActivatedRoute) { }
+  constructor() { }
 
-
-  isRouteActive(): string {
-
-    console.log(this.route.snapshot.toString());
-
-    if (this.router.isActive(this.route.snapshot.toString(),true) || this.router.isActive((this.route.snapshot.parent || '').toString(),true)) {
-      return 'active';
-    }
-
-    return ''
-
-  }
-  
 }
