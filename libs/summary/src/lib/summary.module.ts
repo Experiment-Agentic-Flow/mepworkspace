@@ -31,7 +31,6 @@ export const summaryRoutes: Route[] =
   imports: [
     CommonModule,
     RouterModule,
-    //RouterModule.forChild(summaryRoutes),
     DxDataGridModule,
     ToastModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
