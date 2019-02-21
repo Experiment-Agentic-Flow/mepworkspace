@@ -8,12 +8,15 @@
   (onValueChanged)="onDrawingChanged($event)">
 
   <div id="drawingField" *dxTemplate="let data of 'field'">
+
       <dx-text-box *ngIf="selectedDrawing$ | async"  class="product-name"
       [value]="data.name"
       [readOnly]="true"></dx-text-box>
+
       <dx-text-box *ngIf="!(selectedDrawing$ | async)"  class="product-name"
       value="Select Drawing"
       [readOnly]="true"></dx-text-box>
+
   </div>
 
 </dx-select-box>
@@ -24,7 +27,7 @@
   showEvent="dxhoverstart"
   hideEvent="dxhoverend">
   <div style="z-index: 10906;" *dxTemplate="let data of 'content'">
-     <span *ngIf="selectedDrawing$ | async" >{{(selectedDrawing$ | async).name}}</span>
-     <span *ngIf="!(selectedDrawing$ | async)" >{{(selectedDrawing$ | async).name}}</span>
+     <span *ngIf="selectedDrawing$ | async" >{{(selectedDrawing$ | async)?.name}}</span>
+     <span *ngIf="!(selectedDrawing$ | async)" >{{(selectedDrawing$ | async)?.name}}</span>
   </div>
 </dx-tooltip>
