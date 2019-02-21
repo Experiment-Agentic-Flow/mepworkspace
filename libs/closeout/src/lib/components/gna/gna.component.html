@@ -1,3 +1,8 @@
-<p>
-  gna works!
-</p>
+<dx-data-grid
+    [dataSource]="generalExpenses"
+    keyExpr="id">
+    <dxi-column dataField="name"></dxi-column>
+    <dxi-column dataField="quantity"></dxi-column>
+    <dxi-column dataField="cost"></dxi-column>
+    <dxi-column dataField="total"></dxi-column>
+</dx-data-grid>
