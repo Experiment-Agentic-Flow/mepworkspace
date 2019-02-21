@@ -240,10 +240,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
             event.data.groupCount
           );
           // fix for broken link to ticksheet if initial takeoff fix is bad and causes the first object to vanish
-          if (this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0) {
-            this.takeoffFacade.unloadTakeoff();
-            this.takeoffFacade.loadAll(this.activeDrawing.id);
-          }
+          // if (this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0) {
+          //   this.takeoffFacade.unloadTakeoff();
+          //   this.takeoffFacade.loadAll(this.activeDrawing.id);
+          // }
           this.clearNotificationMessage();
 
           if (this.activeCommandId) {
