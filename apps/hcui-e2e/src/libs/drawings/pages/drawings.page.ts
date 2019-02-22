@@ -29,6 +29,10 @@ export class DrawingsPage {
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
     getBlankDrawingNameErrorMessageElement(rowNumber) {return this.getDrawingRowElement(rowNumber).element(by.className('text-danger')); }
 
+    getFirstDrawingThumbnailUrlOnDrawingsList() : Promise<string> {
+        return this.getDrawingThumbnailElement(0).getAttribute('src');
+    }
+
     isEditDrawingIconClickable(rowNumber): Promise<boolean> {
         return this.getEditDrawingButtonElement(rowNumber).click().then(() => {
             return true;

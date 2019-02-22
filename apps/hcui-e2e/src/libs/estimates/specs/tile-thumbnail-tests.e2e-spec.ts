@@ -1,25 +1,26 @@
-import { browser } from 'protractor';
-import { createNewEstimate, deleteEstimates } from '../utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteAllEstimates } from '../utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { uploadFilesOneByOne, uploadMultipleFiles } from '../../drawings/utils/upload-helper.util';
+import { uploadMultipleFiles, uploadSingleFile } from '../../drawings/utils/upload-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
+import { deleteAndVerifyMultipleDrawingsOneByOne } from '../../drawings/utils/delete-drawings.util';
 
 const dateFormat = require('dateformat');
 
 describe('TileThumbnailTests:', ()=>{
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'TileThumbNailTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = 'TileThumbnailTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const drawingName = 'E4.05 Roof Level Power Plan';
     
     beforeAll(()=>{
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimate(estimateName);
+        createNewEstimates(estimateName);
     })
 
     afterAll(() => {
-        deleteEstimates(estimateName);
+        deleteAllEstimates();
     });
 
     it('Test 1 - ensure that construction helmet is displayed on an empty estimate', ()=> {
@@ -38,9 +39,7 @@ describe('TileThumbnailTests:', ()=>{
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
         drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList().then((previewImageUrl)=>{
-            console.log(previewImageUrl)
             const firstDrawingPreviewImageUrl = previewImageUrl;
-            console.log(firstDrawingPreviewImageUrl)
             drawingsPage.clickBackToEstimatesButton();
             expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingPreviewImageUrl);
         })
@@ -50,24 +49,28 @@ describe('TileThumbnailTests:', ()=>{
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
         drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList().then((previewImageUrl)=>{
-            console.log(previewImageUrl)
             const firstDrawingPreviewImageUrl = previewImageUrl;
-            console.log(firstDrawingPreviewImageUrl)
             drawingsPage.clickBackToEstimatesButton();
             expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingPreviewImageUrl);
         })
     });
 
-    /*it('Test 5 - esnure that correct image is displayed as tile thumbnail on an estimate after drawings are reordered', ()=>{
+    it('Test 5 - esnure that correct image is displayed as tile thumbnail on an estimate after drawings are reordered', ()=>{
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
-        drawingsPage.dragAndDropToFrom(1,0);
+        drawingsPage.dragAndDropFromTo(1,0);
         drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList().then((previewImageUrl)=>{
-            console.log(previewImageUrl)
             const firstDrawingPreviewImageUrl = previewImageUrl;
-            console.log(firstDrawingPreviewImageUrl)
             drawingsPage.clickBackToEstimatesButton();
             expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingPreviewImageUrl);
         })
-    });*/
+    });
+
+    it('Test 6 - ensure that construction helmet is displayed on an estimate when all drawings are deleted', ()=>{
+        estimatesPage.clickOnEstimate(estimateName);        
+        navigateToDrawingsPageFromTakeoffPage(); 
+        deleteAndVerifyMultipleDrawingsOneByOne(); 
+        drawingsPage.clickBackToEstimatesButton();
+        expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBeTruthy();
+    })
 })
