@@ -42,7 +42,7 @@ describe('Drawings Selectors', () => {
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
-      const result = drawingsQuery.getLoaded(storeState);
+      const result = drawingsQuery.getDrawingsLoaded(storeState);
 
       expect(result).toBe(true);
     });

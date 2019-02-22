@@ -20,8 +20,9 @@ export const environment = {
   takeoffURI: 'https://stg-services.trimbleplatform.ninja/takeoffs',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
-  drawingsURI: 'https://stg-portal.mepdevelopment.com',
-  drawingScalesURI: 'https://stg-portal.mepdevelopment.com',
+  drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
+  drawingsConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
+  drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
   closeoutURI: 'TBD'
 };
 
