@@ -5,24 +5,35 @@
   valueExpr="id"
   fieldTemplate="field"
   [value]="selectedId$ | async"
-  (onValueChanged)="onDrawingChanged($event)"
->
+  (onValueChanged)="onDrawingChanged($event)">
+
   <div id="drawingField" *dxTemplate="let data of 'field'">
-      <dx-text-box  class="product-name"
-      [value]="data?.name"
-      [readOnly]="true"
-  ></dx-text-box>
 
+      <dx-text-box *ngIf="selectedDrawing$ | async"  class="product-name"
+      [value]="data.name"
+      [readOnly]="true"></dx-text-box>
 
+      <dx-text-box *ngIf="!(selectedDrawing$ | async)"  class="product-name"
+      value="Select Drawing"
+      [readOnly]="true"></dx-text-box>
 
   </div>
+  <div *dxTemplate="let data of 'item'">
+      <div class="custom-item">
+          <div class="product-name" title="{{data.name}}">
+              {{data.name}}
+          </div>
+      </div>
+  </div>
 </dx-select-box>
+
  <dx-tooltip
   target="#drawingField"
   position="right"
   showEvent="dxhoverstart"
   hideEvent="dxhoverend">
   <div style="z-index: 10906;" *dxTemplate="let data of 'content'">
-     {{(selectedDrawing$ | async)?.name}}
+     <span *ngIf="selectedDrawing$ | async" >{{(selectedDrawing$ | async)?.name}}</span>
+     <span *ngIf="!(selectedDrawing$ | async)" >{{(selectedDrawing$ | async)?.name}}</span>
   </div>
 </dx-tooltip>
