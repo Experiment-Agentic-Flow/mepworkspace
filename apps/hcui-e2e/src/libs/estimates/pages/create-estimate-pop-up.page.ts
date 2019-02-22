@@ -9,11 +9,11 @@ export class CreateEstimatePopUpPage {
     imperialUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).first();
     metricUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).last();
 
-    selectImperialUnit() : any {
+    selectImperialUnit() {
         this.imperialUnitRadioButton.click();
     }
 
-    selectMetricUnit() : any {
+    selectMetricUnit() {
         this.metricUnitRadioButton.click();
     }
 
