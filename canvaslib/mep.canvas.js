@@ -29811,7 +29811,7 @@ var MEPCanvas = (function(self) {
     }
 
     if (drawing) {
-      self.setBackgroundImage(drawing.activeRevisionPath);
+      self.setBackgroundImage(drawing.imagePath);
       self.setActiveRevisionId(drawing.id);
       self.setActiveRevisionName(drawing.name);
       if (drawing.scale) self.setDrawingScale(drawing.scale);
@@ -30584,7 +30584,7 @@ var MEPCanvas = (function(self) {
 
   function getCurrentRun() {
     //  self.getCurrentRunCallBack();
-    //self.callback({ name: "getCurrentRunCallBack", type: "notify", data: { currentRun: self.currentRun } });
+    //self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
     return self.currentRun;
   }
 
@@ -30653,7 +30653,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.renderAll();
     self.callback({
-      name: "objectsSelectedCallBack",
+      name: self.CALLBACK.objectsSelectedCallBack,
       type: "notify",
       data: { group: group, isExternal: isExternal }
     });
@@ -30665,7 +30665,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.requestRenderAll();
     self.callback({
-      name: "objectsSelectedCallBack",
+      name: self.CALLBACK.objectsSelectedCallBack,
       type: "notify",
       data: { group: group, isExternal: isExternal }
     });
@@ -30681,7 +30681,7 @@ var MEPCanvas = (function(self) {
     }
     self.canvas.requestRenderAll();
     self.callback({
-      name: "objectsSelectedCallBack",
+      name: self.CALLBACK.objectsSelectedCallBack,
       type: "notify",
       data: { group: allTakeoff, isExternal: isExternal }
     });
@@ -31392,6 +31392,45 @@ var MEPCanvas = (function (self) {
         affectStroke: true
     };
 
+    self.GROUP_TYPE = {
+        arrow: 'arrow',        
+        calibrationLine: 'calibrationLine',
+        circle: 'circle',
+        connectedLine: 'connectedLine',
+        connectedPolygon: 'connectedPolygon',
+        dimensionLine: 'dimensionLine',
+        highlighter: 'highlighter',
+        linkedView: 'linkedView',
+        pointGroup: 'pointGroup', 
+        rectangle: 'rectangle',
+        rectangleWorkspace: 'rectangleWorkspace',
+        searchBox: 'searchBox',
+        stickyNote: 'stickyNote'
+    };
+
+    self.CALLBACK = {
+        saveAnnotationsCallBack: 'saveAnnotationsCallBack',
+        notifyActionPreventedCallBack: 'notifyActionPreventedCallBack',
+        startLoadScreenCallBack: 'startLoadScreenCallBack',
+        completeLoadScreenCallBack: 'completeLoadScreenCallBack',
+        objectsSelectedCallBack: 'objectsSelectedCallBack',
+        deleteAnnotationCallBack: 'deleteAnnotationCallBack',
+        toolChangedCallBack: 'toolChangedCallBack',
+        openContextMenuCallBack: 'openContextMenuCallBack',
+        closeContextMenuCallBack: 'closeContextMenuCallBack',
+        selectionClearedCallBack: 'selectionClearedCallBack',
+        displayTooltipCallBack: 'displayTooltipCallBack',
+        patternSearchAreaCallBack: 'patternSearchAreaCallBack',
+        AutoCountAreaCallBack: 'AutoCountAreaCallBack',
+        calibrationCompleteCallBack: 'calibrationCompleteCallBack',
+        presentCalibratedScaleCallBack: 'presentCalibratedScaleCallBack',
+        getCurrentRunCallBack: 'getCurrentRunCallBack',
+        continueRunCallBack: 'continueRunCallBack',
+        cancelRunCallBack: 'cancelRunCallBack',
+        displayVerticalInputCallback: 'displayVerticalInputCallback',
+        linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
+        linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced'
+    };
 
     return self;
 }(MEPCanvas || {}));
@@ -31529,7 +31568,7 @@ var MEPCanvas = (function (self) {
             }
             // prevent null saves
             if (objects.length > 0)
-                self.callback({ name: "saveAnnotationsCallBack", type: "data", action: "save", data: { objects: objects, isNew: isNew, notify: notify, context: context, groupCount: groupCount } });
+                self.callback({ name: self.CALLBACK.saveAnnotationsCallBack, type: "data", action: "save", data: { objects: objects, isNew: isNew, notify: notify, context: context, groupCount: groupCount } });
 
 
         },
@@ -31584,7 +31623,7 @@ var MEPCanvas = (function (self) {
             function deleteObjectLines(object) {
 
                 if(object.connectionIds && object.connectionIds.length >0 ){
-                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object.'} });
+                    self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object.'} });
                     return false;
                 }
 
@@ -31730,7 +31769,7 @@ var MEPCanvas = (function (self) {
             }
 
             if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
-                self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'User Account does not have permissions to delete another users takeoff.'} });
+                self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'User Account does not have permissions to delete another users takeoff.'} });
                 return false;
             }
 
@@ -31769,7 +31808,7 @@ var MEPCanvas = (function (self) {
 
 
                 if (object.multiDrawingLink) {
-                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete a linked point to a run on another drawing.'} });
+                    self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'You cannot delete a linked point to a run on another drawing.'} });
                     return false;
                 }
 
@@ -31777,18 +31816,18 @@ var MEPCanvas = (function (self) {
                 var connectedObjects = self.selectors.getObjectGroup(object.groupId);
 
                 if (!connectedObjects || connectedObjects[0] === undefined) {
-                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'An error occured while deleting a point. Please try again shortly.'} });
+                    self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'An error occured while deleting a point. Please try again shortly.'} });
                     return false;
                 }
 
                 //last object in a group can't be deleted
                 if (object.takeoffId && connectedObjects.length <= 1 && (connectedObjects[0].groupType === 'pointGroup' || connectedObjects[0].groupType === 'searchResults')) {
-                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete the last point on a count linked to estimating.'} });
+                    self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'You cannot delete the last point on a count linked to estimating.'} });
                     return false;
                 }
 
                 if(object.connectionIds && object.connectionIds.length >0 ){
-                    self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object.'} });
+                    self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object.'} });
                     return false;
                 }
 
@@ -31797,13 +31836,13 @@ var MEPCanvas = (function (self) {
                 if (object.line1Id || object.line2Id) {
 
                     if (!isDisconnectedGroupValid(object)) {
-                        self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete a disconnected segment, press Shift+DEL to delete the whole object.'} });
+                        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'You cannot delete a disconnected segment, press Shift+DEL to delete the whole object.'} });
                         return false;
                     }
 
                     //if we're down to 2 points in a connected line, they can't delete any more points.
                     if (connectedObjects.length <= 3 && connectedObjects[0].groupType === 'connectedLine') {
-                        self.callback({ name: "notifyActionPreventedCallBack", type: "notify", data: {message: 'You cannot delete any more individual points, press Shift+DEL to delete the whole object.'} });
+                        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'You cannot delete any more individual points, press Shift+DEL to delete the whole object.'} });
                         return false;
                     }
 
@@ -31816,21 +31855,21 @@ var MEPCanvas = (function (self) {
             destroyObject(object);
 
             self.canvas.requestRenderAll();
-            self.callback({ name: "startLoadScreenCallBack", type: "notify", data: {} });
+            self.callback({ name: self.CALLBACK.startLoadScreenCallBack, type: "notify", data: {} });
 
 
             if (objectsToSave.length > 0) {
                 self.utils.selectObjectsByGroup(object.groupId);
                 var updatedGroup = self.selectors.getObjectGroup(object.groupId);
-                self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: updatedGroup, isExternal: false } });
+                self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: updatedGroup, isExternal: false } });
                 self.data.saveObjects(updatedGroup, false, false, false);
                 setTimeout(function () {
-                   self.callback({ name: "deleteAnnotationCallBack", type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: false } });
-                    self.callback({ name: "completeLoadScreenCallBack", type: "notify", data: {} });
+                   self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: false } });
+                    self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
                 }, 1000);
             } else {
-                self.callback({ name: "deleteAnnotationCallBack", type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: true } });
-                self.callback({ name: "completeLoadScreenCallBack", type: "notify", data: {} });
+                self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: true } });
+                self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
             }
 
             return true;
@@ -32862,7 +32901,7 @@ var MEPCanvas = (function (self) {
 
             }
             self.enableAll();
-            self.callback({ name: "toolChangedCallBack", type: "notify", data: { tool: self.tool, activeToolId: null } });
+            self.callback({ name: self.CALLBACK.toolChangedCallBack, type: "notify", data: { tool: self.tool, activeToolId: null } });
 
             self.setHoverCursor();
         },
@@ -33241,7 +33280,7 @@ var MEPCanvas = (function(self) {
         selObjectId: selObjectId
       };
       self.canvas.renderAll();
-      self.callback({ name: "openContextMenuCallBack", type: "notify", data: { contextInfo: contextInfo } });
+      self.callback({ name: self.CALLBACK.openContextMenuCallBack, type: "notify", data: { contextInfo: contextInfo } });
       self.contextOpen = true;
     });
 
@@ -33273,11 +33312,11 @@ var MEPCanvas = (function(self) {
       }
 
       if (self.contextOpen) {
-        self.callback({ name: "closeContextMenuCallBack", type: "notify", data: {} });
+        self.callback({ name: self.CALLBACK.closeContextMenuCallBack, type: "notify", data: {} });
         self.contextOpen = false;
         if (self.activeSelectionGroupId) self.utils.deselectObjectsByGroup(self.activeSelectionGroupId);
 
-        self.callback({ name: "selectionClearedCallBack", type: "notify", data: {} });
+        self.callback({ name: self.CALLBACK.selectionClearedCallBack, type: "notify", data: {} });
       }
 
       if (self.tempObjects.length > 0) {
@@ -33288,7 +33327,7 @@ var MEPCanvas = (function(self) {
         }
         self.tempObjects.length = 0;
 
-        self.callback({ name: "selectionClearedCallBack", type: "notify", data: {} });
+        self.callback({ name: self.CALLBACK.selectionClearedCallBack, type: "notify", data: {} });
       }
     });
 
@@ -33312,7 +33351,7 @@ var MEPCanvas = (function(self) {
           };
         }
 
-        self.callback({ name: "displayTooltipCallBack", type: "notify", data: { tooltipInfo: tooltipInfo } });
+        self.callback({ name: self.CALLBACK.displayTooltipCallBack, type: "notify", data: { tooltipInfo: tooltipInfo } });
       }
     });
 
@@ -33450,7 +33489,7 @@ var MEPCanvas = (function(self) {
       }
       var objects = self.selectors.getObjectGroup(event.target.groupId);
 
-      self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: objects, isExternal: false } });
+      self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: objects, isExternal: false } });
     }
 
     // delete object via keypress (del)
@@ -33558,9 +33597,9 @@ var MEPCanvas = (function(self) {
           }
 
           if (group) {
-            self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: group, targetObject: selObject, isExternal: false, clickPoint: clickPoint } });
+            self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: group, targetObject: selObject, isExternal: false, clickPoint: clickPoint } });
           } else {
-            self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: [selObject], targetObject: selObject, isExternal: false, clickPoint: clickPoint } });
+            self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: [selObject], targetObject: selObject, isExternal: false, clickPoint: clickPoint } });
           }
         }
       }
@@ -33571,7 +33610,7 @@ var MEPCanvas = (function(self) {
       if (self.processEvent.select) {
         if (self.activeSelectionGroupId) self.utils.deselectObjectsByGroup(self.activeSelectionGroupId);
 
-        self.callback({ name: "selectionClearedCallBack", type: "notify", data: {} });
+        self.callback({ name: self.CALLBACK.selectionClearedCallBack, type: "notify", data: {} });
       }
     }
 
@@ -33845,7 +33884,7 @@ var MEPCanvas = (function (self) {
                         self.calculate.rectangleDimensions(object, Math.abs(object.width), Math.abs(object.height)); 
                     }
 
-                    self.callback({ name: "patternSearchAreaCallBack", type: "notify", data: { object: object } });
+                    self.callback({ name: self.CALLBACK.patternSearchAreaCallBack, type: "notify", data: { object: object } });
 
                 }
 
@@ -33984,7 +34023,7 @@ var MEPCanvas = (function (self) {
                     'line1Id', 'line2Id', 'apprentice', 'counted', 'elevation', 'rawLength', 'length', 'locked',
                     'area', 'isoLength', 'detailScale', 'detailScaleMultiplier', 'isIsometric', 'linePattern',
                     'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 'styleId', 'layerId',
-                    'layer', 'industry', 'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath', 'searchId', 'takeoffItem', 'supportHover', 'connectionIds'
+                    'layer', 'industry', 'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath', 'takeoffItem', 'supportHover', 'connectionIds'
               ]
             );
             return toObject.apply(this, [propertiesToInclude]);
@@ -34479,7 +34518,7 @@ var MEPCanvas = (function (self) {
                         self.calculate.rectangleDimensions(object, Math.abs(object.width), Math.abs(object.height)); 
                     }
 
-                    self.callback({ name: "AutoCountAreaCallBack", type: "notify", data: { object: object } });
+                    self.callback({ name: self.CALLBACK.AutoCountAreaCallBack, type: "notify", data: { object: object } });
                     self.utils.resetActiveTool();
                 }
 
@@ -34628,7 +34667,7 @@ var MEPCanvas = (function (self) {
                     };
                     self.calibratingScale = false;
                     self.canvas.requestRenderAll();
-                    self.callback({ name: "calibrationCompleteCallBack", type: "notify", data: { } });
+                    self.callback({ name: self.CALLBACK.calibrationCompleteCallBack, type: "notify", data: { } });
                 }
             });
          
@@ -34676,7 +34715,7 @@ var MEPCanvas = (function (self) {
 
             var calculatedScale = {
                 screenLength: "1",
-                screenUoM: displayUoM,
+                screenUoM: self.knownLength.uom, // displayUoM,
                 drawingLength: simplifiedScaleLength.toFixed(2),
                 drawingUoM: self.knownLength.uom
             };
@@ -34685,7 +34724,7 @@ var MEPCanvas = (function (self) {
             self.canvas.requestRenderAll();
 
 
-            self.callback({ name: "presentCalibratedScaleCallBack", type: "notify", data: { calculatedScale: calculatedScale } });
+            self.callback({ name: self.CALLBACK.presentCalibratedScaleCallBack, type: "notify", data: { calculatedScale: calculatedScale } });
         }
     };
 
@@ -35022,7 +35061,7 @@ var MEPCanvas = (function(self) {
           elevationChange = 0;
           self.currentRun = objectsToSave;
 
-          self.callback({ name: "getCurrentRunCallBack", type: "notify", data: { currentRun: self.currentRun } });
+          self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
           self.canvas.requestRenderAll();
         }
       }
@@ -35396,7 +35435,7 @@ var MEPCanvas = (function(self) {
             takeoffItem: objectsToSave[objectsToSave.length - 1].takeoffItem
           };
 
-          self.callback({ name: "continueRunCallBack", type: "notify", data: { runInfo: runInfo } });
+          self.callback({ name: self.CALLBACK.continueRunCallBack, type: "notify", data: { runInfo: runInfo } });
         }
 
         objectsToSave[objectsToSave.length - 1].line2 = null;
@@ -35447,7 +35486,7 @@ var MEPCanvas = (function(self) {
       }
 
       resetToolState();
-      self.callback({ name: "cancelRunCallBack", type: "notify", data: { external: external } });
+      self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
     }
 
     function resetToolState() {
@@ -35492,7 +35531,7 @@ var MEPCanvas = (function(self) {
       self.keys.manager.removeWatchHandler();
       self.sendKeyboardInfo("clear", { category: "", isCapturing: false, capture: "" });
       self.utils.resetActiveTool();
-      self.callback({ name: "displayVerticalInputCallback", type: "notify", data: { displayState: false } });
+      self.callback({ name: self.CALLBACK.displayVerticalInputCallback, type: "notify", data: { displayState: false } });
     }
   };
 
@@ -35702,7 +35741,7 @@ var MEPCanvas = (function (self) {
                 self.tempObjects.push(polygon);
                 self.canvas.renderAll();
                 //   self.objectsSelectedCallBack(selectedObjs);
-                self.callback({ name: "objectsSelectedCallBack", type: "notify", data: { group: selectedObjs, isExternal: false } });
+                self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: selectedObjs, isExternal: false } });
 
             } else {
                 self.calculate.polygonPerimeter(polygon);
@@ -35727,7 +35766,7 @@ var MEPCanvas = (function (self) {
             }
             resetToolState();
            // self.cancelRunCallBack(external);
-           self.callback({ name: "cancelRunCallBack", type: "notify", data: { external: external } });
+           self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
         }
 
         function resetToolState() {
@@ -36013,7 +36052,7 @@ var MEPCanvas = (function (self) {
                 //options.groupId = '';
                 self.currentRun = objectsToSave;
                 //  self.getCurrentRunCallBack();
-                self.callback({ name: "getCurrentRunCallBack", type: "notify", data: { currentRun: self.currentRun } });
+                self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
             });
 
 
@@ -36058,7 +36097,7 @@ var MEPCanvas = (function (self) {
             }
             resetToolState();
             //   self.cancelRunCallBack(external);
-            self.callback({ name: "cancelRunCallBack", type: "notify", data: { external: external } });
+            self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
         }
 
         function resetToolState() {
@@ -36145,7 +36184,7 @@ var MEPCanvas = (function (self) {
                             objectsToSave.push(point);
                             self.currentRun = objectsToSave;
                             // self.getCurrentRunCallBack();
-                            self.callback({ name: "getCurrentRunCallBack", type: "notify", data: { currentRun: self.currentRun } });
+                            self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
                             self.canvas.renderAll();
 
                             endRun(point);
@@ -36196,7 +36235,7 @@ var MEPCanvas = (function (self) {
             self.data.saveObjects(objectsToSave, true);
             if (self.nextLinkedView) {
                // var view = self.linkedViewSecondaryPointPlaced(point);
-                var view = self.callback({ name: "linkedViewSecondaryPointPlaced", type: "notify", data: { point: point } });
+                var view = self.callback({ name: self.CALLBACK.linkedViewSecondaryPointPlaced, type: "notify", data: { point: point } });
 
                 if (point.linkedView.revisionId === self.drawingId) {
 
@@ -36210,7 +36249,7 @@ var MEPCanvas = (function (self) {
                 self.nextLinkedView = null;
             } else {
                // self.linkedViewInitialPointPlaced(point);
-               self.callback({ name: "linkedViewInitialPointPlaced", type: "notify", data: { point: point } });
+               self.callback({ name: self.CALLBACK.linkedViewInitialPointPlaced, type: "notify", data: { point: point } });
             }
 
             resetToolState();
@@ -36230,7 +36269,7 @@ var MEPCanvas = (function (self) {
             }
             resetToolState();
             //  self.cancelRunCallBack(external);
-            self.callback({ name: "cancelRunCallBack", type: "notify", data: { external: external } });
+            self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
         }
 
         function resetToolState() {
@@ -36345,7 +36384,7 @@ var MEPCanvas = (function (self) {
                                 objectsToSave.push(point);
                                 self.currentRun = objectsToSave;
                                // self.getCurrentRunCallBack();
-                               self.callback({ name: "getCurrentRunCallBack", type: "notify", data: { currentRun: self.currentRun } }); 
+                               self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } }); 
                                self.canvas.renderAll();
 
                             });
@@ -36358,7 +36397,7 @@ var MEPCanvas = (function (self) {
                         objectsToSave.push(point);
                         self.currentRun = objectsToSave;
                        // self.getCurrentRunCallBack();
-                       self.callback({ name: "getCurrentRunCallBack", type: "notify", data: { currentRun: self.currentRun } });
+                       self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
                         self.canvas.renderAll();
                     }
                 }
@@ -36415,7 +36454,7 @@ var MEPCanvas = (function (self) {
             }
             resetToolState();
            // self.cancelRunCallBack(external);
-           self.callback({ name: "cancelRunCallBack", type: "notify", data: { external: external } });
+           self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
         }
 
         function resetToolState() {
@@ -36738,7 +36777,7 @@ var MEPCanvas = (function (self) {
                     objectsToSave.push(point);
                     self.currentRun = objectsToSave;
                     // self.getCurrentRunCallBack();
-                    self.callback({ name: "getCurrentRunCallBack", type: "notify", data: { currentRun: self.currentRun } });
+                    self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
                 }
             });
 
@@ -36785,7 +36824,7 @@ var MEPCanvas = (function (self) {
             }
             resetToolState();
             //   self.cancelRunCallBack(external);
-            self.callback({ name: "cancelRunCallBack", type: "notify", data: { external: external } });
+            self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
         }
 
         function resetToolState() {
