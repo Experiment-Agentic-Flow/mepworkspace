@@ -14,27 +14,18 @@ export class EstimatesPage {
     deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
-    selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]')); 
-    //tileThumbnail = browser.element(by.css('[data-test=""]'))
-   
+    selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]'));
+       
     getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
     getEstimateCardElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
-    getImageElementDisplayedOnEstimateCard(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('img'))}
 
-    isConstructionHelmetDisplayed(estimateName) : any {
-        return this.getImageElementDisplayedOnEstimateCard(estimateName).getAttribute('src').then((imageUrl)=>{
-            console.log(imageUrl)
-            if(imageUrl === browser.baseUrl + "/assets/images/jobImage.png") return true;
-            else return false;
-            })   
+    isBusyIndicatorDisplayedOnEstimatesPage() : any {
+        const busyIndicatorPage = new BusyIndicatorPage();
+        return busyIndicatorPage.isBusyIndicatorDisplayed();
     }
-
-    getImageUrlOnEstimateCard(estimateName) : any {
-        return this.getImageElementDisplayedOnEstimateCard(estimateName).getAttribute('src');
-    }
-
+        
     isSelectedEstimateNameDisplayed() : any {
         this.selectedEstimateName.isDisplayed().then(()=>{
             return true;

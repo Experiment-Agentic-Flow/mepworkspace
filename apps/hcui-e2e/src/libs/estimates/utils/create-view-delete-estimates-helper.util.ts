@@ -15,22 +15,23 @@ function navigateToEstimatesPage(): any {
     browser.wait(until.or(visibilityOfCreateEstimateButton, visibilityOfCreateYourFirstEstimateButton), 8000);
 }
 
-export function createNewEstimate(estimateName) {
+export function createNewEstimates(...estimateNames) {
     const createEstimatePage = new CreateEstimatePopUpPage();
     const estimatesPage = new EstimatesPage();
 
     browser.waitForAngularEnabled(true);
-    
-    navigateToEstimatesPage();
-    
-    estimatesPage.createEstimateButton.isDisplayed().then(() => {
-        estimatesPage.clickCreateEstimateButton();
-    }, () => {
-        estimatesPage.clickCreateYourFirstEstimateButton();
-    })
-    createEstimatePage.enterEstimateName(estimateName);
-    createEstimatePage.selectImperialUnit();
-    createEstimatePage.saveEstimate();
+
+    estimateNames.forEach((estimateName)=>{
+        navigateToEstimatesPage();  
+        estimatesPage.createEstimateButton.isDisplayed().then(() => {
+            estimatesPage.clickCreateEstimateButton();
+        }, () => {
+            estimatesPage.clickCreateYourFirstEstimateButton();
+        })
+        createEstimatePage.enterEstimateName(estimateName);
+        createEstimatePage.selectImperialUnit();
+        createEstimatePage.saveEstimate();
+    })    
 }
 
 export function deleteAllEstimates(): any {
