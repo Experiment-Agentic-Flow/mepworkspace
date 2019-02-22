@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
-import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, SetCalibratedDrawingScale, EditDrawingScale, DeleteDrawing } from './drawings.actions';
-import { take, switchMap, map } from 'rxjs/operators';
+import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, SetCalibratedDrawingScale, EditDrawingScale, DeleteDrawing, EditDrawingOrder, SaveCalibratedDrawingScale } from './drawings.actions';
+import { take, switchMap, map, tap } from 'rxjs/operators';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Scale } from '../models/scale-model';
 
@@ -11,11 +11,15 @@ export class DrawingsFacade {
 
   constructor(private store: Store<any>, private drawingsConfig: DrawingsConfig) { }
 
-  loaded$ = this.store.select(drawingsQuery.getLoaded)
+  loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
 
-  selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawings)
+  selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawings);
 
-  selectedId$ = this.store.select(drawingsQuery.getSelectedId)
+  activeDrawingScale$ = this.store.select(drawingsQuery.getActiveDrawingScale);
+
+  selectedId$ = this.store.select(drawingsQuery.getSelectedId);
+
+  scalesLoaded$ = this.store.select(drawingsQuery.getScalesLoaded);
 
   allScales$ = this.store.select(drawingsQuery.getAllScales);
 
@@ -34,7 +38,7 @@ export class DrawingsFacade {
         // drawings for the current estimate are returned from the server.
         // Filtering to the current estimate so we never see drawings for that previously selected estimate.
         // TODO look into better ways to clear state after cascading actions that may affect a different stores state
-        return drawings.filter(d => d.jobId === estimateId);
+        return drawings.filter(drawing => drawing.estimateId === estimateId);
       })
     ))
   );
@@ -43,7 +47,7 @@ export class DrawingsFacade {
     switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
       map(conversions => {
         if(conversions)
-          return conversions.filter(drawing => drawing.jobId === estimateId);
+          return conversions.filter(drawing => drawing.estimateId === estimateId);
          else
           return [];
       })
@@ -55,10 +59,10 @@ export class DrawingsFacade {
     this.store.dispatch(new LoadDrawings());
   }
 
-  convertDrawing(drawingId: string, filename: string) {
+  convertDrawing(convertId: string, filename: string) {
     this.store.select(this.drawingsConfig.getSelectedEstimateId)
       .pipe((take(1)))
-      .subscribe(estimateId => this.store.dispatch(new ConvertDrawing(drawingId, filename, estimateId)));
+      .subscribe(estimateId => this.store.dispatch(new ConvertDrawing(convertId, filename, estimateId)));
   }
 
   selectDrawing(drawingId: string) {
@@ -77,6 +81,10 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
   }
 
+  editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
+    this.store.dispatch(new EditDrawingOrder(drawingId, newOrder, oldOrder));
+  }
+
   editDrawingScale(drawingId: string, newScale: any, oldScale: any) {
     this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScale));
   }
@@ -93,5 +101,8 @@ export class DrawingsFacade {
     this.store.dispatch(new SetCalibratedDrawingScale(calibratedScale));
   }
 
+  saveCalibratedDrawingScale(calibratedScale: Scale) {
+    this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
+  }
 }
 
