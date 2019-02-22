@@ -113,10 +113,10 @@ describe('UploadComponent', () => {
   describe('uploaded event', () => {
 
     it('should emit an uploaded event with object containing response data', () => {
-      const response = '{ "drawingId":"some id" }';
+      const response = '{ "convertId" : "convert Id" }';
 
       subject.uploaded.pipe(take(1)).subscribe(
-        v => expect(v).toEqual(jasmine.objectContaining({ response: { drawingId: 'some id' } })),
+        v => expect(v).toEqual(jasmine.objectContaining({ response: { convertId: 'convert Id' } })),
         e => fail(e));
 
       dxUploadStub.onUploaded.emit(<any>{ request: { response } });

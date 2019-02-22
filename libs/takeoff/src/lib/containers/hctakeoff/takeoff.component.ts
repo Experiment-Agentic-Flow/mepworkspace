@@ -14,7 +14,7 @@ import {
   AuditTrailRecord,
   EstimatesFacade
 } from '@hcworkspace/persist';
-import { DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-takeoff',
@@ -34,6 +34,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeAuditTrail: AuditTrailRecord[] = null;
   drawings = null;
   activeDrawing = null;
+  activeScale = null;
   saved = '';
   selectedObject = null;
   contextInfo = null;
@@ -96,6 +97,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   pendingCommandsSub: any;
   activeCommandSub: any;
   scaleChangedReload = false;
+  activeScaleSub: any;
 
   constructor(
     private settingsService: SettingsService,
@@ -106,7 +108,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    // All data is MOCKS for now, these will integrate with the state service in the library and call the correct services to get the data they need
+    // active user settings is still mocked
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
 
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(selectedDrawing => {
@@ -127,7 +129,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.takeoffFacade.loadAll(selectedDrawing.id);
         }
 
-        this.activeDrawing = selectedDrawing;
+        this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
+
         this.activeCommandId = null;
         this.clearNotificationMessage();
       } else {
@@ -135,6 +138,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.displayNotificationMessage('Select a drawing from the list to the left.');
       }
     });
+
+    this.activeScaleSub = this.drawingsFacade.activeDrawingScale$.subscribe(activeScale =>{
+      if(activeScale && !this.activeScale || activeScale && this.activeScale && this.activeScale.id !== activeScale.id){
+        this.setScale(activeScale);
+      }
+    })
 
     this.takeoffSub = this.takeoffFacade.loaded$
       .pipe(
@@ -373,14 +382,20 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     //this.activeCommand = event;
   }
 
+  setScale(scale: Scale) {
+    this.activeScale = scale;
+      const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {displayName: "set Scale", cssIcon: 'far fa-meh', executeImmediately: true});
+      this.setActiveCommand(command, null);
+  }
+
   onScaleChangedEvent(event: any) {
-    this.activeDrawing.scale = event;
-    const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, event);
-    this.setActiveCommand(command, null);
+  //  this.activeDrawing.scale = event;
+    // const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, event);
+    // this.setActiveCommand(command, null);
     //this.activeCommand = command;
-    this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scale);
+    // this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scaleId);
     this.takeoffFacade.unloadTakeoff();
-    this.takeoffFacade.changeScale(this.activeDrawing.id, this.activeDrawing.scale);
+    this.takeoffFacade.changeScale(this.activeDrawing.id, event); //change scale on the backend
     this.editActiveScale = false;
     this.scaleChangedReload = true;
   }
