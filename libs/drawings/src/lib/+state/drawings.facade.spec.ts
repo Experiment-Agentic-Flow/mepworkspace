@@ -6,6 +6,7 @@ import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { DrawingsConfig } from '../config/drawings.config';
 
+
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
   let drawingsConfigStub: DrawingsConfig;
@@ -23,7 +24,7 @@ describe('DrawingsFacade', () => {
   describe('loaded$', () => {
     it('should provide the loaded flag from state', (done) => {
       spyOn(storeStub, 'select').and.callFake((getLoadedSelector) => {
-        if(getLoadedSelector === drawingsQuery.getLoaded) { return of(true) };
+        if(getLoadedSelector === drawingsQuery.getDrawingsLoaded) { return of(true) };
         
         return empty();
       });

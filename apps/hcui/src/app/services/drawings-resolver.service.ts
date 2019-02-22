@@ -32,18 +32,21 @@ export class DrawingsResolverService implements Resolve<boolean> {
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoaded)),
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingScalesLoaded))
     ).pipe(
-      switchMapTo(combineLatest(this.drawingsFacade.loaded$, this.drawingsFacade.allDrawingScales$)),
-      filter(([loaded, scales]) => loaded === true && scales.length > 0),
+      switchMapTo(combineLatest(this.drawingsFacade.loaded$, this.drawingsFacade.scalesLoaded$)),
+      filter(([drawingsLoaded, scalesLoaded]) => drawingsLoaded && scalesLoaded),
+      switchMapTo(this.drawingsFacade.allDrawings$),
       tap(drawings => {
         if (drawings.length > 0) { this.router.navigate(['takeoff']); }
       }),
-      mapTo(true)
+      mapTo(true),
     );
 
-    const error$ = zip(
+    const error$ = merge(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError)),
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingScalesLoadError))
-    ).pipe(switchMap((error) => throwError(error)));
+    ).pipe(
+      switchMap((drawingsError, scaleError) => throwError(drawingsError ? drawingsError : scaleError))
+    );
 
     // Using merge over race due to an issue with race typings not allowing pipeable operators when 
     // one of the observable<T> is observable never.

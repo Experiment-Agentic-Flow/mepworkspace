@@ -46,7 +46,6 @@ describe('Upload multi page file tests', () => {
                     expect(result).toBe(true);
                 })
                 expect(drawingsPage.getDrawingUploadDate(i)).toEqual(getCurrentDate());        
-                expect(drawingsPage.getDrawingScale(i)).toMatch("Not Set");
             }
         })
     })
