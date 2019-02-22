@@ -20,10 +20,11 @@ export enum DrawingsActionTypes {
   DeleteDrawingError = '[Drawings] Delete Drawing Error',
   DeleteDrawingSuccess = '[Drawings] Delete Drawing Success',
   EditDrawingName = '[Drawings] Edit Drawing Name',
-  EditDrawingNameSuccess= '[Drawings] Edit Drawing Name Success',
   EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
   EditDrawingScale = '[Drawings] Edit Drawing Scale',
   EditDrawingScaleError = '[Drawings] Revert Drawing Scale Error',
+  EditDrawingOrder = '[Drawings] Edit Drawing Order',
+  EditDrawingOrderError = '[Drawings] Edit Drawing Order Error',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -31,6 +32,9 @@ export enum DrawingsActionTypes {
   DrawingScalesLoadError = '[Drawing Scales] Scales Load Error',
   SelectDrawingScale = '[Drawing Scales] Select Drawing Scale',
   SetCalibratedDrawingScale = '[Drawing Scales] Calibrated Drawing Scale Set',
+  SaveCalibratedDrawingScale = '[Drawing Scales] Save Calibrated Drawing Scale',
+  CalibratedScaleSaved = '[Drawing Scales] Calibrated Scale Saved',
+  SaveCalibratedDrawingScaleError = '[Drawing Scales] Revert Calibrated Drawing Scale Error',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadUnitsOfMeasurement = '[Drawing UoM] Load UoM',
@@ -50,17 +54,18 @@ export class LoadDrawings implements Action {
 
 export class ConvertDrawing implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawing;
-  constructor(public drawingId: string, public filename: string, public estimateId?: string) {}
-}
-
-export class ConvertDrawingSuccess implements Action {
-  readonly type = DrawingsActionTypes.ConvertDrawingSuccess;
-  constructor(public drawingId) {}
+  constructor(public convertId: string, public filename: string, public estimateId: string) {}
 }
 
 export class ConvertDrawingError implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawingError;
-  constructor(public error, public drawingId) {}
+  constructor(public error, public convertId) {}
+}
+
+export class ConvertDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.ConvertDrawingSuccess;
+
+  constructor(public convertId) { }
 }
 
 export class DrawingsLoadError implements Action {
@@ -103,10 +108,18 @@ export class EditDrawingNameError implements Action {
   constructor(public drawingId: string, public oldName: string) {}
 }
 
-export class EditDrawingNameSuccess implements Action {
-  readonly type= DrawingsActionTypes.EditDrawingNameSuccess;
+export class EditDrawingOrder implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingOrder;
+  constructor(public id: string, public newValue: number, public oldValue: number) {}
 }
 
+export class EditDrawingOrderError implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingOrderError;
+  constructor(public id: string, public oldValue: number) {}
+}
+
+
+//TODO verify that drawing scales should be included with drawings or placed somewhere else...
 export class EditDrawingScale implements Action {
   readonly type = DrawingsActionTypes.EditDrawingScale;
   constructor(public drawingId: string, public newScale: any, public oldScale: any) {}
@@ -117,8 +130,6 @@ export class EditDrawingScaleError implements Action {
   constructor(public drawingId: string, public oldScale: any) {}
 }
 
-
-//TODO verify that drawing scales should be included with drawings or placed somewhere else...
 export class LoadDrawingScales implements Action {
   readonly type = DrawingsActionTypes.LoadDrawingScales;
   constructor() {}
@@ -142,6 +153,21 @@ export class SelectDrawingScale implements Action {
 export class SetCalibratedDrawingScale implements Action {
   readonly type = DrawingsActionTypes.SetCalibratedDrawingScale;
   constructor(public calibratedScale: Scale) {}
+}
+
+export class SaveCalibratedDrawingScale implements Action {
+  readonly type = DrawingsActionTypes.SaveCalibratedDrawingScale;
+  constructor(public calibratedScale: Scale) {}
+}
+
+export class CalibratedScaleSaved implements Action {
+  readonly type = DrawingsActionTypes.CalibratedScaleSaved;
+  constructor(public calibratedScale: Scale) {}
+}
+
+export class SaveCalibratedDrawingScaleError implements Action {
+  readonly type = DrawingsActionTypes.SaveCalibratedDrawingScaleError;
+  constructor(public payload: any) {}
 }
 
 //TODO verify that units of measurement should be included with drawings or placed somewhere else...
@@ -169,11 +195,14 @@ export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
   | SelectDrawing | ClearSelectedDrawing
-  | DeleteDrawing | DeleteDrawingSuccess // no DeleteDrawingError as we just reload the list of drawings on error
-  | EditDrawingName | EditDrawingNameError | EditDrawingNameSuccess
+  | DeleteDrawing | DeleteDrawingSuccess
+  | EditDrawingName | EditDrawingNameError
+  | EditDrawingOrder | EditDrawingOrderError
   | EditDrawingScale | EditDrawingScaleError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
-  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement | SetCalibratedDrawingScale;
+  | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
+  | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
+  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -193,7 +222,9 @@ export const fromDrawingsActions = {
 
   EditDrawingName,
   EditDrawingNameError,
-  EditDrawingNameSuccess,
+
+  EditDrawingOrder,
+  EditDrawingOrderError,
 
   EditDrawingScale,
   EditDrawingScaleError,
@@ -202,6 +233,9 @@ export const fromDrawingsActions = {
   DrawingScalesLoadError,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
+  SaveCalibratedDrawingScale,
+  CalibratedScaleSaved,
+  SaveCalibratedDrawingScaleError,
 
   LoadUnitsOfMeasurement,
   UnitsOfMeasurementLoaded,
