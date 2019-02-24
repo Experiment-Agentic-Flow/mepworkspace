@@ -8,67 +8,28 @@
     "experimentalDecorators": true,
     "downlevelIteration": true,
     "target": "es5",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "es2017",
-      "dom"
-    ],
+    "typeRoots": ["node_modules/@types"],
+    "lib": ["es2017", "dom"],
     "baseUrl": ".",
     "paths": {
-      "@hcworkspace/authenticate": [
-        "libs/authenticate/src/index.ts"
-      ],
-      "jszip": [
-        "node_modules/jszip/dist/jszip.min.js"
-      ],
-      "@hcworkspace/estimates": [
-        "libs/estimates/src/index.ts"
-      ],
-      "@hcworkspace/toast": [
-        "libs/toast/src/index.ts"
-      ],
-      "@hcworkspace/account": [
-        "libs/account/src/index.ts"
-      ],
-      "@hcworkspace/license": [
-        "libs/license/src/index.ts"
-      ],
-      "@hcworkspace/hcui-core": [
-        "libs/hcui-core/src/index.ts"
-      ],
-      "@hcworkspace/takeoff": [
-        "libs/takeoff/src/index.ts"
-      ],
-      "@hcworkspace/drawings": [
-        "libs/drawings/src/index.ts"
-      ],
-      "@hcworkspace/ticksheet": [
-        "libs/ticksheet/src/index.ts"
-      ],
-      "@hcworkspace/material": [
-        "libs/material/src/index.ts"
-      ],
-      "@hcworkspace/persist": [
-        "libs/persist/src/index.ts"
-      ],
-      "@hcworkspace/item": [
-        "libs/item/src/index.ts"
-      ],
-      "@hcworkspace/busy": [
-        "libs/busy/src/index.ts"
-      ],
-      "@hcworkspace/devextreme-test-doubles": [
-        "libs/devextreme-test-doubles/src/index.ts"
-      ],
-      "@hcworkspace/closeout": [
-        "libs/closeout/src/index.ts"
-      ]
+      "@hcworkspace/authenticate": ["libs/authenticate/src/index.ts"],
+      "jszip": ["node_modules/jszip/dist/jszip.min.js"],
+      "@hcworkspace/estimates": ["libs/estimates/src/index.ts"],
+      "@hcworkspace/toast": ["libs/toast/src/index.ts"],
+      "@hcworkspace/account": ["libs/account/src/index.ts"],
+      "@hcworkspace/license": ["libs/license/src/index.ts"],
+      "@hcworkspace/hcui-core": ["libs/hcui-core/src/index.ts"],
+      "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
+      "@hcworkspace/drawings": ["libs/drawings/src/index.ts"],
+      "@hcworkspace/ticksheet": ["libs/ticksheet/src/index.ts"],
+      "@hcworkspace/material": ["libs/material/src/index.ts"],
+      "@hcworkspace/persist": ["libs/persist/src/index.ts"],
+      "@hcworkspace/item": ["libs/item/src/index.ts"],
+      "@hcworkspace/busy": ["libs/busy/src/index.ts"],
+      "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
+      "@hcworkspace/closeout": ["libs/closeout/src/index.ts"],
+      "@hcworkspace/sockets": ["libs/sockets/src/index.ts"]
     }
   },
-  "exclude": [
-    "node_modules",
-    "tmp"
-  ]
+  "exclude": ["node_modules", "tmp"]
 }
