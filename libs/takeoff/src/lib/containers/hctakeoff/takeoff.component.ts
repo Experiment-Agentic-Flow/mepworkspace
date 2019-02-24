@@ -547,8 +547,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.displaySelectedObjectBar = false;
     if (data.clickPoint) {
       this.selectedObject = null;
-      this.selectedObjectPosition.left = data.clickPoint.x - 300 + 'px';
-      this.selectedObjectPosition.top = data.clickPoint.y - 150 + 'px';
+      this.selectedObjectPosition.left = data.clickPoint.x - 10 + 'px';
+      this.selectedObjectPosition.top = data.clickPoint.y - 20 + 'px';
       this.displaySelectedObjectBar = true;
       this.selectedObject = data;
     }
