@@ -34,6 +34,9 @@ export const environment = {
  // toolsURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   settingsURI: 'settingsuri-goes-here',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
+  
+  summaryURI: 'tbd',
+
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingsConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',

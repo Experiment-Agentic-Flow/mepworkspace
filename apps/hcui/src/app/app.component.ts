@@ -39,10 +39,11 @@ export class AppComponent implements OnInit {
 
     this.menuData = [
       { text: 'Drawings', link: '/drawings', dataTest : 'drawings-link' },
-      { text: 'Systems', link: '/material', dataTest : 'systems-link'},
-      { text: 'Takeoff', link: '/takeoff' , dataTest : 'takeoff-link'},
-      { text: 'Ticksheet', link: '/ticksheet' ,dataTest : 'ticksheet-link'},
-      { text: 'Closeout', link: '/closeout' , dataTest : 'closeout-link'},
+      { text: 'Systems', link: '/material', dataTest : 'systems-link'  },
+      { text: 'Takeoff', link: '/takeoff' , dataTest : 'takeoff-link' },
+      { text: 'Summary', link: '/summary', dataTest :  'summary-link'   },
+      { text: 'Ticksheet', link: '/ticksheet' ,dataTest : 'ticksheet-link' },
+      { text: 'Closeout', link: '/closeout' , dataTest : 'closeout-link' },
     ];
   }
 
