@@ -10,6 +10,7 @@ import { DxTextBoxTestDoubleComponent } from './dx-text-box.test-double';
 import { DxSelectBoxTestDoubleComponent } from './dx-select-box.test-double';
 import { DxPopupTestDoubleComponent, DxoPositionTestDoubleComponent } from './dx-popup.test-double';
 import { DxResizableTestDoubleComponent } from './dx-resizable.test-double';
+import { DxTooltipTestDoubleComponent } from './dx-tooltip.test-double';
 
 const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent,
   DxoFilterPanelTestDoubleComponent, DxoPagingTestDoubleComponent, DxoColumnTestDoubleComponent,
@@ -19,8 +20,7 @@ const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleCompon
   DxSelectBoxTestDoubleComponent, DxValidatorRuleTestDoubleComponent,
   DxPopupTestDoubleComponent, DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent,
   DxResizableTestDoubleComponent, DxoPositionTestDoubleComponent, DxValidationSummaryTestDoubleComponent,
-  DxoSelectionTestDoubleComponent
-  
+  DxTooltipTestDoubleComponent, DxoSelectionTestDoubleComponent
 ];
 
 
