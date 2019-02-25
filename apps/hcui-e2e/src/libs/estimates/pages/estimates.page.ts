@@ -20,6 +20,7 @@ export class EstimatesPage {
     getEstimateCardElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
+    getImageElementDisplayedOnEstimateCard(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('img'))}
 
     isBusyIndicatorDisplayedOnEstimatesPage() : any {
         const busyIndicatorPage = new BusyIndicatorPage();
@@ -32,6 +33,17 @@ export class EstimatesPage {
         },()=>{
             return false;
         })
+    }
+
+    isConstructionHelmetDisplayed(estimateName) : any {
+        return this.getImageElementDisplayedOnEstimateCard(estimateName).getAttribute('src').then((imageUrl)=>{
+            if(imageUrl === browser.baseUrl + "/assets/images/jobImage.png") return true;
+            else return false;
+        })   
+    }
+
+    getImageUrlOnEstimateCard(estimateName) : any {
+        return this.getImageElementDisplayedOnEstimateCard(estimateName).getAttribute('src');
     }
 
     getDisplayedEstimateNames() : any {

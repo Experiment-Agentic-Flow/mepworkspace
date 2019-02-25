@@ -1,10 +1,11 @@
-import { EstimatesLoaded } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded } from './estimates.actions';
 import {
   EstimatesState,
   Estimate,
   initialStateEst,
   estimatesReducer
 } from './estimates.reducer';
+import { Action } from '@ngrx/store';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
@@ -24,10 +25,8 @@ describe('Estimates Reducer', () => {
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName, 
       dueDate: dueDate,
       createdDate: new Date()
-    });
-    
+    });  
   });
-
 
   describe('valid Estimates actions ', () => {
     it('should return set the list of known Estimates', () => {
@@ -42,6 +41,46 @@ describe('Estimates Reducer', () => {
       expect(result.loaded).toBe(true);
       expect(result.estimateList.length).toBe(2);
       expect(selId).toBe('PRODUCT-BBB');
+    });
+  });
+
+  describe('EstimateFirstDrawingLoaded', () => {
+    it('should set the firstDrawingThumbUri on the correct estimate', () => {
+      const state: EstimatesState = <any>{ estimateList: [
+        { id: 'estimate-1' },
+        { id: 'estimate-2' },
+        { id: 'estimate-3' },
+        { id: 'estimate-4' }
+      ] };
+
+      const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: 'http://www.example.com/image.jpg' }))
+
+      expect(result.estimateList.length).toBe(4);
+      expect(result.estimateList).toEqual(jasmine.arrayContaining(<any[]>[
+        { id: 'estimate-1' },
+        { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg' },
+        { id: 'estimate-3' },
+        { id: 'estimate-4' }
+      ]));
+    });
+
+    it('should set the firstDrawingThumbUri to null if payload has thumbnailPath == null', () => {
+      const state: EstimatesState = <any>{ estimateList: [
+        { id: 'estimate-1' },
+        { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg' },
+        { id: 'estimate-3' },
+        { id: 'estimate-4' }
+      ] };
+
+      const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: null }));
+
+      expect(result.estimateList.length).toBe(4);
+      expect(result.estimateList).toEqual(jasmine.arrayContaining(<any[]>[
+        { id: 'estimate-1' },
+        { id: 'estimate-2', firstDrawingThumbUri: null },
+        { id: 'estimate-3' },
+        { id: 'estimate-4' }
+      ]));
     });
   });
 
