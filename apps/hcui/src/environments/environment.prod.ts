@@ -19,5 +19,6 @@ export const environment = {
   drawingsURI: 'drawingsuri-goes-here',
   drawingsConvertURI: 'drawings-converturi-goes-here',
   drawingScalesURI: 'drawinguri-goes-here',
-  closeoutURI: 'TBD'
+  closeoutURI: 'TBD',
+  summaryURI: 'tbd'
 };

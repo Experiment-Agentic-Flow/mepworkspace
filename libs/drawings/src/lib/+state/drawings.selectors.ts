@@ -1,10 +1,9 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DrawingsState } from './drawings.reducer';
 
-// Lookup the 'Drawings' feature state managed by NgRx
 const getDrawingsState = createFeatureSelector<DrawingsState>('drawings');
 
-const getLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.loaded);
+const getDrawingsLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.loaded);
 
 const getLoadedScales = createSelector(getDrawingsState, (state: DrawingsState) => state.scalesLoaded);
 
@@ -12,14 +11,14 @@ const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) =>
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 
-const getAllDrawings = createSelector(getDrawingsState, getLoaded, (state: DrawingsState, isLoaded) => {
+const getAllDrawings = createSelector(getDrawingsState, getDrawingsLoaded, (state: DrawingsState, isLoaded) => {
   return isLoaded ? state.drawingsList : [];
 });
 const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
   return state.convertingList;
 });
 
-const getAllDrawingScales = createSelector(getDrawingsState, getLoaded, (state: DrawingsState, isLoaded) => {
+const getAllDrawingScales = createSelector(getDrawingsState, getDrawingsLoaded, (state: DrawingsState, isLoaded) => {
   if (isLoaded) {
     const drawingsWithScale = state.drawingsList.filter(drawing => drawing.scaleId);
     return drawingsWithScale.map(drawing => ({
@@ -39,6 +38,8 @@ const getSelectedDrawings = createSelector(getAllDrawings, getSelectedId, (drawi
 const getAllScales = createSelector(getDrawingsState, getLoadedScales, (state: DrawingsState, isLoaded) => {
   return isLoaded ? state.scales : [];
 });
+
+const getScalesLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.scalesLoaded);
 
 const getSelectedScaleId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingScaleId);
 
@@ -89,7 +90,8 @@ const getSelectedUoM = createSelector(getAllScales, getSelectedUoMId, (uoms, id)
 });
 
 export const drawingsQuery = {
-  getLoaded,
+  getDrawingsLoaded,
+  getScalesLoaded,
   getError,
   getAllDrawings,
   getConvertingDrawings,

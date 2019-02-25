@@ -20,8 +20,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   authState: Observable<AuthState>;
   user: string;
   // TO DO, retrieve from service
-  uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
-  uomChoice = 'Imperial (feet, inches)';
+  uoms: string[] = ['US customary units (feet, inches)', 'Metric (centimeters, meters)'];
+  uomChoice = 'US customary units (feet, inches)';
   estimates$ = this.estimateService.allEstimates$;
   estimateList: Estimate[];
   estimateIdIsUnique: false;

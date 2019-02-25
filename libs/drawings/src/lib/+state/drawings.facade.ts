@@ -11,13 +11,15 @@ export class DrawingsFacade {
 
   constructor(private store: Store<any>, private drawingsConfig: DrawingsConfig) { }
 
-  loaded$ = this.store.select(drawingsQuery.getLoaded);
+  loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawings);
 
   activeDrawingScale$ = this.store.select(drawingsQuery.getActiveDrawingScale);
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
+
+  scalesLoaded$ = this.store.select(drawingsQuery.getScalesLoaded);
 
   allScales$ = this.store.select(drawingsQuery.getAllScales);
 
