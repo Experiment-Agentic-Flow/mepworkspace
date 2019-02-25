@@ -15,7 +15,7 @@ export class PreviewImagePopUpPage {
 
     closePreviewImage(): any {
         const busyIndicatorPage = new BusyIndicatorPage();
-        browserWaitUntilInvisibilityOf(busyIndicatorPage.busyIndicator,10000);
+        browserWaitUntilElementIsClickable(this.previewImageCloseButton,10000);
         this.previewImageCloseButton.click();
         browserWaitUntilInvisibilityOf(this.previewPopup, 1000);
     }
