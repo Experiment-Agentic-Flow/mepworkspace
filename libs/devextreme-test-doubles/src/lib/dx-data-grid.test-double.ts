@@ -1,70 +1,86 @@
 import { Component, Input } from "@angular/core";
 
 // tslint:disable-next-line:component-selector
-@Component({selector: 'dx-data-grid', template: ''})
+@Component({ selector: 'dx-data-grid', template: '' })
 export class DxDataGridTestDoubleComponent {
-    @Input() dataSource;
-    @Input() allowColumnReordering;
-    @Input() allowColumnResizing;
-    @Input() rowAlternationEnabled;
-    @Input() filterSyncEnabled;
-    @Input() columnAutoWidth;
-    @Input() hoverStateEnabled;
+  @Input() dataSource;
+  @Input() allowColumnReordering;
+  @Input() allowColumnResizing;
+  @Input() rowAlternationEnabled;
+  @Input() filterSyncEnabled;
+  @Input() columnAutoWidth;
+  @Input() hoverStateEnabled;
 
-    instance = {
-        cellValue: () => {},
-        addRow: () => {},
-    }
+  instance = {
+    cellValue: () => { },
+    addRow: () => { },
+  }
 }
 
 // tslint:disable-next-line:component-selector
-@Component({selector: 'dxo-header-filter', template: ''})
+@Component({ selector: 'dxo-header-filter', template: '' })
 export class DxoHeaderFilterTestDoubleComponent {
-    @Input() visible;
-    @Input() allowSearch;
+  @Input() visible;
+  @Input() allowSearch;
 }
 
 // tslint:disable-next-line:component-selector
-@Component({selector: 'dxo-search-panel', template: ''})
+@Component({ selector: 'dxo-search-panel', template: '' })
 export class DxoSearchPanelTestDoubleComponent {
-    @Input() visible;
-    @Input() width;
+  @Input() visible;
+  @Input() width;
 }
 
 // tslint:disable-next-line:component-selector
-@Component({selector: 'dxo-filter-panel', template: ''})
+@Component({ selector: 'dxo-filter-panel', template: '' })
 export class DxoFilterPanelTestDoubleComponent {
-    @Input() visible;
+  @Input() visible;
 }
 
 // tslint:disable-next-line:component-selector
-@Component({selector: 'dxo-paging', template: ''})
+@Component({ selector: 'dxo-paging', template: '' })
 export class DxoPagingTestDoubleComponent {
-    @Input() enabled;
-    @Input() pageSize;
-    @Input() pageIndex;
+  @Input() enabled;
+  @Input() pageSize;
+  @Input() pageIndex;
 }
 
 // tslint:disable-next-line:component-selector
-@Component({selector: 'dxo-editing', template: ''})
+@Component({ selector: 'dxo-editing', template: '' })
 export class DxoEditingTestDoubleComponent {
-    @Input() allowUpdating;
-    @Input() allowDeleting;
-    @Input() allowAdding;
-    @Input() useIcons;
+  @Input() allowUpdating;
+  @Input() allowDeleting;
+  @Input() allowAdding;
+  @Input() useIcons;
+  @Input() mode;
 }
 
 // tslint:disable-next-line:component-selector
-@Component({selector: 'dxo-texts', template: ''})
+@Component({ selector: 'dxo-texts', template: '' })
 export class DxoTextsTestDoubleComponent {
-    @Input() confirmDeleteMessage;
+  @Input() confirmDeleteMessage;
 }
 
 // tslint:disable-next-line:component-selector
-@Component({selector: 'dxi-column', template: ''})
+@Component({ selector: 'dxi-column', template: '' })
 export class DxoColumnTestDoubleComponent {
-    @Input() visible;
-    @Input() setCellValue;
-    @Input() allowFiltering;
-    @Input() allowSorting;
+  @Input() visible;
+  @Input() setCellValue;
+  @Input() allowFiltering;
+  @Input() allowSorting;
+  @Input() width;
+  @Input() dataField;
+  @Input() headerCellTemplate;
+  @Input() caption;
+  @Input() allowEditing;
+  @Input() cellTemplate;
+  @Input() alignment;
+
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dxo-selection', template: '' })
+export class DxoSelectionTestDoubleComponent {
+  @Input() mode;
+  @Input() showCheckBoxesMode;
 }

@@ -23,6 +23,7 @@ export const environment = {
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingsConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
-  closeoutURI: 'TBD'
+  closeoutURI: 'TBD',
+  summaryURI: 'tbd',
 };
 
