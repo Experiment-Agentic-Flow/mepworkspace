@@ -27,6 +27,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() appSettings: any;
   @Input() activeAnnotations: any;
   @Input() activeDrawing: any;
+
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
@@ -122,6 +123,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
         if (propName === 'activeDrawing' && !changedProp.isFirstChange()) {
           this.processDrawingChange(changedProp.currentValue);
         }
+
       }
     }
     this.changeLog.push(log.join(', '));

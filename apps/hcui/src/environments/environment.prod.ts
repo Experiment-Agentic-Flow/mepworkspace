@@ -16,7 +16,8 @@ export const environment = {
   ticksheetURI: 'https://services.trimbleplatform.ninja/audits',
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
-  drawingsURI: 'drawinguri-goes-here',
+  drawingsURI: 'drawingsuri-goes-here',
+  drawingsConvertURI: 'drawings-converturi-goes-here',
   drawingScalesURI: 'drawinguri-goes-here',
   closeoutURI: 'TBD',
   summaryURI: 'tbd'
