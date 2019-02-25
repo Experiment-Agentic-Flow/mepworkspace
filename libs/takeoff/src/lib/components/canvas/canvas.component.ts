@@ -184,7 +184,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   processAnnotationsChange(annotations) {
     this.MEPCanvas.clearAnnotations();
-    this.MEPCanvas.loadAnnotations(annotations, this.activeDrawing, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
+    const drawingInfo = {
+      id: this.activeDrawing.id,
+      name: this.activeDrawing.name,
+      scale: this.activeDrawing.scale,
+      imagePath: this.activeDrawing.imagePath
+    }
+    this.MEPCanvas.loadAnnotations(annotations, drawingInfo, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
   }
 
   processDrawingChange(drawing) {

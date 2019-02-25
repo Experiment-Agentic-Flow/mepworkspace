@@ -4,19 +4,7 @@ import { DrawingSelectComponent } from './drawing-select.component';
 import { Input, Component, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { of } from 'rxjs';
-
-@Component({
-  // tslint:disable-next-line:component-selector
-  selector: 'dx-select-box',
-  template: ''
-})
-class DxSelectBoxStubComponent {
-  @Input() dataSource: any;
-  @Input() displayExpr: any;
-  @Input() valueExpr: any;
-  @Input() value: any;
-  onValueChanged: any;
-}
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('DrawingSelectComponent', () => {
   let component: DrawingSelectComponent;
@@ -33,7 +21,8 @@ describe('DrawingSelectComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [ DrawingSelectComponent, DxSelectBoxStubComponent ],
+      imports: [DevextremeTestDoublesModule],
+      declarations: [ DrawingSelectComponent ],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub }
       ],

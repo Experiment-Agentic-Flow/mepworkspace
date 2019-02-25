@@ -17,6 +17,9 @@ export class SelectedObjectBarComponent implements OnInit, OnChanges {
 
   @Output() selectedObjectEvent = new EventEmitter<any>();
 
+  displaySmall = true;
+  displayFull = false;
+
   error = '';
   CANVAS_INPUT = CANVAS_INPUT;
   inputType: CANVAS_INPUT = null;

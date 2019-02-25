@@ -9,13 +9,14 @@ import { HttpClientModule } from '@angular/common/http';
 import {
   DxPopupModule,
   DxTemplateModule,
-  DxDataGridModule,
   DxFileUploaderModule,
   DxLoadIndicatorModule,
   DxButtonModule,
   DxSelectBoxModule,
   DxListModule,
-  DxTextBoxModule
+  DxTextBoxModule,
+  DxTooltipModule
+
 } from 'devextreme-angular';
 
 import { ToastModule } from '@hcworkspace/toast';
@@ -49,7 +50,6 @@ export const drawingRoutes: Route[] = [
     ToastModule,
     BusyModule,
     DxLoadIndicatorModule,
-    DxDataGridModule,
     DxTemplateModule,
     DxPopupModule,
     DxFileUploaderModule,
@@ -57,6 +57,7 @@ export const drawingRoutes: Route[] = [
     DxSelectBoxModule,
     DxButtonModule,
     DxTextBoxModule,
+    DxTooltipModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ],
