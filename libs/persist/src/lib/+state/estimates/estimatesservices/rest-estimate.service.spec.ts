@@ -1,20 +1,75 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RestEstimateService } from './rest-estimate.service';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { PersistConfig } from '../../../config/models/PersistConfig';
+import { cold } from 'jasmine-marbles';
+import { combineLatest, of, Observable } from 'rxjs';
+import { tap, map } from 'rxjs/operators';
+import { httpStreamMocker } from './http-stream-mocker';
 
 describe('RestEstimateService', () => {
+  let httpTestingController: HttpTestingController;
+  const config: PersistConfig = <any>{ };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule
       ],
-      providers: [RestEstimateService, { provide: PersistConfigService,
-        useValue: {}}]
+      providers: [
+        RestEstimateService,
+        { provide: PersistConfigService, useFactory: () => config }
+      ]
     });
+
+    httpTestingController = TestBed.get(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
   });
 
   it('should be created', inject([RestEstimateService], (service: RestEstimateService) => {
     expect(service).toBeTruthy();
   }));
+
+  describe('getFirstDrawingForEstimate', () => {
+    it('should make get request to the correct endpoint', inject([RestEstimateService], (service: RestEstimateService) => {
+      config.drawingsURI = 'http://www.drawings.com';
+      
+      service.getFirstDrawingForEstimate('estimate-id').subscribe();
+
+      httpTestingController.expectOne({
+        url: 'http://www.drawings.com/drawing/list/estimate-id/1',
+        method: 'GET'
+      });
+    }));
+
+    it('should return an observable that emits first element of array returned', inject([RestEstimateService], (service: RestEstimateService) => {
+      config.drawingsURI = 'http://www.drawings.com';
+      
+      const test$ = httpStreamMocker(
+        httpTestingController,
+        service.getFirstDrawingForEstimate('estimate-id'),
+        '---a|',
+        { a: { url: 'http://www.drawings.com/drawing/list/estimate-id/1', method: 'GET', value: [{ id: 'first-drawing-id' }] } }
+      );
+
+      expect(test$).toBeObservable(cold('---a|', { a: { id: 'first-drawing-id' } }));
+    }));
+
+    it('should return an observable that emits object with estimateId and thumbnailPath == null if returned array is empty', inject([RestEstimateService], (service: RestEstimateService) => {
+      config.drawingsURI = 'http://www.drawings.com';
+      
+      const test$ = httpStreamMocker(
+        httpTestingController,
+        service.getFirstDrawingForEstimate('estimate-id'),
+        '---a|',
+        { a: { url: 'http://www.drawings.com/drawing/list/estimate-id/1', method: 'GET', value: [] } }
+      );
+
+      expect(test$).toBeObservable(cold('---a|', { a: { estimateId: 'estimate-id', thumbnailPath: null } }));
+    }));
+  });
 });

@@ -2,7 +2,7 @@ import { ToastService } from '@hcworkspace/toast';
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
@@ -27,6 +27,13 @@ export class RestEstimateService {
     //   catchError(this.handleError('getEstimates', []))
     // );
   }
+
+  getFirstDrawingForEstimate(estimateId: string) {
+    return this.httpClient.get<[{ estimateId: string, thumbnailPath: string }]>(`${this.env.drawingsURI}/drawing/list/${estimateId}/1`).pipe(
+      map(drawings => drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null })
+    );
+  }
+
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
    return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate',estimate).pipe(
