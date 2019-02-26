@@ -28,7 +28,8 @@
       "@hcworkspace/busy": ["libs/busy/src/index.ts"],
       "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
       "@hcworkspace/closeout": ["libs/closeout/src/index.ts"],
-      "@hcworkspace/sockets": ["libs/sockets/src/index.ts"]
+      "@hcworkspace/sockets": ["libs/sockets/src/index.ts"],
+      "@hcworkspace/summary": ["libs/summary/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
