@@ -23,7 +23,9 @@ import {
   EstimatesSaved,
   EditEstimate,
   EditEstimateError,
-  EstimateEdited} from './estimates.actions';
+  EstimateEdited,
+  EstimateFirstDrawingLoaded} from './estimates.actions';
+import { from, of, merge } from 'rxjs';
  
 @Injectable()
 export class EstimatesEffects {
@@ -36,9 +38,16 @@ export class EstimatesEffects {
     EstimatesActionTypes.LoadEstimates,
     {
       run: (a: LoadEstimates, state: EstimatesState) => {
-
+        // Load estimates and first drawing for each estimate.
+        // Will emit EstimatesLoaded, EstimateFirstDrawingLoaded, EstimateFirstDrawingLoaded...
         return this.restestimateService.getEstimates().pipe(
-          map(data => new EstimatesLoaded(data))
+          switchMap(estimates => merge(
+            of(new EstimatesLoaded(estimates)),
+            from(estimates).pipe(
+              mergeMap(estimate => this.restestimateService.getFirstDrawingForEstimate(estimate.id), undefined, 2),
+              map(drawing => new EstimateFirstDrawingLoaded(drawing))
+            ))
+          )
         );
       },
       onError: (action: LoadEstimates, error) => {
