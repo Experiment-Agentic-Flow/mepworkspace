@@ -14,6 +14,7 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
       './src/**/*.e2e-spec.ts',
+      //'./src/**/piping-items-tests.e2e-spec.ts'
       //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
       //'./src/**/busy-indicator-tests.e2e-spec.ts',
       //'./src/**/filtering-estimates-tests.e2e-spec.ts'
