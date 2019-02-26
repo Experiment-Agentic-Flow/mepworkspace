@@ -2,6 +2,8 @@ import { UnitOfMeasure } from "./uom-model";
 
 export interface Scale {
   id:string,
+  identifier: any,
+  drawingId?: string,
   name:string,
   screenLength:number,
   screenUoM: UnitOfMeasure,

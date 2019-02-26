@@ -30,7 +30,7 @@ export class RestEstimateService {
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
    return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate',estimate).pipe(
-     
+
     catchError(this.handleError('createEstimate', estimate))
   );
 }
@@ -55,10 +55,10 @@ export class RestEstimateService {
  */
 private handleError<T> (operation = 'operation', result?: T) {
   return (error: any): Observable<T> => {
- 
+
     // TODO: send the error to remote logging infrastructure
     console.error(error); // log to console instead
- 
+
     // TODO: better job of transforming error for user consumption
     this.toastService.error(`${operation} failed: ${error.message}`);
     // Let the app keep running by returning an empty result.
@@ -75,9 +75,9 @@ getUOMList() {
 export class UOMLookups {
   Name: string;
 }
- 
+
 const  uomListOfValues: UOMLookups[] = [{
-  'Name': 'Imperial (feet, inches)'
+  'Name': 'US customary units (feet, inches)'
 }, {
 
   'Name': 'Metric (centimeters, meters)'

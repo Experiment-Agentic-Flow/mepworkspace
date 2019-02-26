@@ -50,7 +50,6 @@ import { PipingItemsResolverService } from './services/piping-items-resolver.ser
     AuthenticateModule,
     EstimatesModule,
     TakeoffModule,
-    TicksheetModule,
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AccountModule,

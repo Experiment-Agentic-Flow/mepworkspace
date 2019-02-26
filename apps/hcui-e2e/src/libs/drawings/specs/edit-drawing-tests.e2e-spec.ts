@@ -4,15 +4,20 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
+import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
+import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 const dateFormat = require('dateformat');
 
 describe('Edit drawing tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
+    const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
+    const previewImagePopUpPage = new PreviewImagePopUpPage();
 
     const estimateName = 'Edit Drawings' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
-    
+
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
@@ -38,7 +43,7 @@ describe('Edit drawing tests', () => {
         drawingsPage.clearDrawingNameInEditDrawingBox(0);
         drawingsPage.enterNewDrawingName(0, 'TEST');
         drawingsPage.cancelEditUsingEscapeKey(0);
-        expect(drawingsPage.getDrawingName(0)).toEqual('E3.04 Level 4 Lighting Plan');
+        expect(drawingsPage.getDrawingName(0)).toEqual('E4.05 Roof Level Power Plan');
     })
 
     it('Test 3 - ensure that drawing edit can be committed using ENTER', () => {
@@ -52,7 +57,7 @@ describe('Edit drawing tests', () => {
     it('Test 4 - ensure that edit drawing is cancelled when clicked outside of the edit input box', () => {
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.searchBox.click();
-        expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(false); 
+        expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(false);
     })
 
     it('Test 5 - ensure that edited drawing name is saved when clicked outside of the edit input box', () => {
@@ -60,7 +65,7 @@ describe('Edit drawing tests', () => {
         drawingsPage.clearDrawingNameInEditDrawingBox(0);
         drawingsPage.enterNewDrawingName(0, 'Check if text is saved when clicked outside of the box');
         drawingsPage.searchBox.click();
-        expect(drawingsPage.getDrawingName(0)).toEqual('Check if text is saved when clicked outside of the box');        
+        expect(drawingsPage.getDrawingName(0)).toEqual('Check if text is saved when clicked outside of the box');
     })
 
     it('Test 6 - ensure that long drawing name can be entered', () => {
@@ -72,15 +77,27 @@ describe('Edit drawing tests', () => {
     })
 
     it('Test 7 - ensure that changes are saved in estimate after drawing is edited', () => {
-        drawingsPage.clickBackToEstimatesButton();        
+        drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
         expect(drawingsPage.getDrawingName(0)).toEqual("Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.");
-    })    
+    })
 
-    it('Test 8 - ensure that edit icon for a drawing is not clickable when the drawing is in edit mode', () => {
-        drawingsPage.clickEditDrawingButton(1);       
-        drawingsPage.clearDrawingNameInEditDrawingBox(1);
-        expect(drawingsPage.isEditDrawingIconClickable(1)).toBeFalsy();
-    })   
+    it('Test 8 - ensure that while a drawing is being edited, edit drawing icon is clickable for other drawings', ()=> {
+        drawingsPage.clickEditDrawingButton(0);
+        drawingsPage.enterNewDrawingName(0,'A1 Drawing');
+        drawingsPage.clickEditDrawingButton(1);
+        expect(drawingsPage.isEditDrawingIconClickable(0)).toBeTruthy();
+    });
+
+    it('Test 9 - ensure that while a drawing is being edited, delete icon is clickable for all drawings', ()=> {
+        expect(drawingsPage.isDeleteDrawingIconClickable(0) && drawingsPage.isDeleteDrawingIconClickable(1)).toBeTruthy();
+    });
+
+    it('Test 10 - ensure that while a drawing is being edited, drawing thumbnail is clickable for all drawings', ()=> {
+        drawingsPage.clickEditDrawingButton(0);
+        expect(drawingsPage.isDrawingThumbnailClickable(1)).toBeTruthy();
+        browserWaitUntilVisibilityOf(previewImagePopUpPage.previewImage, 15000);
+        previewImagePopUpPage.closePreviewImage();
+    });
 })
