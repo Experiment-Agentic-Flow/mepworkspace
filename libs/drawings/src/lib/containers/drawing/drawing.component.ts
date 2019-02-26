@@ -31,13 +31,14 @@ export class DrawingComponent implements OnInit {
   }
 
   get canSelectSystems$(): Observable<boolean> {
-    return this.drawingsFacade.allDrawings$.pipe(map(drawings => drawings.length > 0));
+    return this.drawingsFacade.allDrawings$.pipe(
+      map(drawings => drawings.length > 0));
   }
 
-  get uploadUrl() { return `${this.config.drawingsURI}/conversion/convert/upload` }
+  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
-  fileUploadComplete(event: FileUploadedEvent<{ drawingId: string }>) {
-    this.drawingsFacade.convertDrawing(event.response.drawingId, event.file.name);
+  fileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
+    this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name);
   }
 
   fileUploadError(event: FileUploadErrorEvent) {
@@ -48,7 +49,6 @@ export class DrawingComponent implements OnInit {
 
   ngOnInit() {
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
-
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
       map(([all, converting]) => [...all, ...converting])
     );

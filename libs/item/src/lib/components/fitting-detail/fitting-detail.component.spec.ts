@@ -13,7 +13,7 @@ describe('FittingDetailComponent', () => {
   detail = {
     manufacturerName: 'oreo',
     fittingEntryID: null,
-    fittingUnitsName: 'imperial',
+    fittingUnitsName: 'US customary units',
     installType: 'filling',
     longDescription: 'cookies',
     materialSchedule: 'unknown',

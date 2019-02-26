@@ -16,6 +16,8 @@ exports.config = {
       './src/**/*.e2e-spec.ts',
       //'./src/**/piping-items-tests.e2e-spec.ts'
       //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
+      //'./src/**/reorder-multi-page-drawings-tests.e2e-spec.ts'
+      //'./src/**/reorder-drawings-tests.e2e-spec.ts',
       //'./src/**/busy-indicator-tests.e2e-spec.ts',
       //'./src/**/filtering-estimates-tests.e2e-spec.ts'
       //'./src/**/redirect-to-takeoff-estimates-navigation-drawing-conversion-in-progress.e2e-spec.ts',

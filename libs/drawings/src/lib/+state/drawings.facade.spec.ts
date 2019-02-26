@@ -1,10 +1,11 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
 import { of, empty } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { DrawingsConfig } from '../config/drawings.config';
+
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
@@ -23,7 +24,7 @@ describe('DrawingsFacade', () => {
   describe('loaded$', () => {
     it('should provide the loaded flag from state', (done) => {
       spyOn(storeStub, 'select').and.callFake((getLoadedSelector) => {
-        if(getLoadedSelector === drawingsQuery.getLoaded) { return of(true) };
+        if(getLoadedSelector === drawingsQuery.getDrawingsLoaded) { return of(true) };
         
         return empty();
       });
@@ -41,7 +42,7 @@ describe('DrawingsFacade', () => {
     it('should provide a list of drawings being converted for the selected estimate', (done) => {
       spyOn(storeStub, 'select').and.callFake((selector) => {
         if(selector === drawingsConfigStub.getSelectedEstimateId) { return of('estimate-id-1'); };
-        if(selector === drawingsQuery.getConvertingDrawings) { return of([{ jobId: 'estimate-id-1' }, { jobId: 'estimate-id-2' }]) };
+        if(selector === drawingsQuery.getConvertingDrawings) { return of([{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]) };
 
         return empty();
       });
@@ -49,7 +50,7 @@ describe('DrawingsFacade', () => {
       const subject = new DrawingsFacade(storeStub, drawingsConfigStub);
       
       subject.convertingDrawings$.subscribe(drawings => {
-        expect(drawings).toEqual(<Drawing[]>[{ jobId: 'estimate-id-1' }]);
+        expect(drawings).toEqual(<Drawing[]>[<any>{ estimateId: 'estimate-id-1' }]);
         done();
       });
     });
@@ -61,7 +62,7 @@ describe('DrawingsFacade', () => {
       spyOn(storeStub, 'select').and.callFake((selector) => {
         if(selector === drawingsConfigStub.getSelectedEstimateId) { return of('estimate-id-1'); };
         if(selector === drawingsQuery.getAllDrawings) {
-          return of([{ jobId: 'estimate-id-1' }, { jobId: 'estimate-id-2' } ]) 
+          return of([{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' } ]) 
         }
 
         return empty();
@@ -70,7 +71,7 @@ describe('DrawingsFacade', () => {
       const subject = new DrawingsFacade(storeStub, drawingsConfigStub);
 
       subject.allDrawings$.subscribe(drawings => {
-        expect(drawings).toEqual(<Drawing[]>[{ jobId: 'estimate-id-1' }]);
+        expect(drawings).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
         done()
       });
     });
@@ -94,13 +95,13 @@ describe('DrawingsFacade', () => {
     it('should dispatch a ConvertDrawing action', () => {
       spyOn(storeStub, 'select').and.returnValue(of('estimate-id-1'));
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, drawingsConfigStub)
-    
-      subject.convertDrawing('drawing-id-aaa', 'filename.pdf');
+      const subject = new DrawingsFacade(storeStub,drawingsConfigStub)
+
+      subject.convertDrawing('convert-id', 'filename.pdf');
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(ConvertDrawing));
-      expect((<ConvertDrawing>action).drawingId).toEqual('drawing-id-aaa');
+      expect((<ConvertDrawing>action).convertId).toEqual('convert-id');
       expect((<ConvertDrawing>action).filename).toEqual('filename.pdf');
       expect((<ConvertDrawing>action).estimateId).toEqual('estimate-id-1');
     });
@@ -128,6 +129,17 @@ describe('DrawingsFacade', () => {
       subject.editDrawingName('drawing-id', 'new name', 'old name');
 
       expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
+    });
+  });
+
+  describe('editDrawingOrder', () => {
+    it('should dispatch an EditDrawingOrder action', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new DrawingsFacade(storeStub, drawingsConfigStub);
+    
+      subject.editDrawingOrder('drawing-id', 2, 1);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingOrder('drawing-id', 2, 1));
     });
   });
 });
