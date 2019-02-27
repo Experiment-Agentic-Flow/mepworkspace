@@ -303,7 +303,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   deleteRow(row, data) {
     if (data.data.takeoffId) {
-      const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, data.data.takeoffId);
+      const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, data.data.takeoffId, {displayName: "Delete Takeoff", cssIcon: 'far fa-meh', executeImmediately: true});
       this.takeoffTicksheetEvent.emit({ command: command, message: null });
 
     }
