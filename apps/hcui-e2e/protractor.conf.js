@@ -16,6 +16,7 @@ exports.config = {
       './src/**/*.e2e-spec.ts',
       //'./src/**/piping-items-tests.e2e-spec.ts'
       //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
+      //'./src/**/tile-thumbnail-tests.e2e-spec.ts'
       //'./src/**/reorder-multi-page-drawings-tests.e2e-spec.ts'
       //'./src/**/reorder-drawings-tests.e2e-spec.ts',
       //'./src/**/busy-indicator-tests.e2e-spec.ts',
@@ -33,6 +34,7 @@ exports.config = {
       //'./src/**/drawing-conversion-test-refreshing-the-page.e2e-spec.ts'
       //'./src/**/upload-multiple-files-tests.e2e-spec.ts',
       //'./src/**/next-select-systems.e2e-spec.ts',
+      //'./src/**/blank-drawing-name-tests.e2e-spec.ts',
       //'./src/**/preview-image-tests.e2e-spec.ts',
       //'./src/**/navigation-header-estimate-name.e2e-spec.ts',
       //'./src/**/delete-drawings-tests.e2e-spec.ts',
