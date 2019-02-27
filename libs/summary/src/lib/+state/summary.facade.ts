@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 
 import { Store } from '@ngrx/store';
 
-import { SummaryPartialState } from './summary.reducer';
+import { SummaryPartialState, UpdatablePipingItemProperties } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadPipingItems } from './summary.actions';
+import { LoadPipingItems, UpdatePipingItem } from './summary.actions';
+import { PipingItem } from '../models/piping-item.model';
 
 @Injectable()
 export class SummaryFacade {
@@ -17,4 +18,9 @@ export class SummaryFacade {
   loadPipingItems() {
     this.store.dispatch(new LoadPipingItems());
   }
+
+  updatePipingItem(id: string, property: UpdatablePipingItemProperties , value) {
+    this.store.dispatch(new UpdatePipingItem({ id, property, value }));
+  }
+
 }

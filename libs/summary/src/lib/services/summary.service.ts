@@ -11,7 +11,7 @@ export class SummaryService {
 
     return of([
       {
-        id: '123',
+        id: '1',
         system: 'Domestic hot water',
         material: 'Copper (Sweat)',
         materialImage: '',
@@ -23,16 +23,14 @@ export class SummaryService {
         quantityUnit: '',
         listPrice: 2.0,
         listPriceUnit: 'ea',
-        quotedDiscount: 100,
+        quotedDiscount: 20,
         quotedNetPrice: 2,
         labor: 1,
         laborUnit: 'hr',
         laborAdjustment: 100,
-        priceTotal: 20.0,
-        laborTotal: 10
       },
       {
-        id: '123',
+        id: '2',
         system: 'Chilled water',
         material: 'Cast Iron (Weld)',
         materialImage: '',
@@ -44,15 +42,13 @@ export class SummaryService {
         quantityUnit: 'ft',
         listPrice: 2.0,
         listPriceUnit: "ft",
-        quotedDiscount: 100,
+        quotedDiscount: 15,
         quotedNetPrice: 2,
         labor: .5,
         laborUnit: 'hr',
         laborAdjustment: 100,
-        priceTotal: 20.0,
-        laborTotal: 10
       }
-    ]).pipe(delay(1));
+    ]).pipe(delay(1)); // ensure service returns data async to simulate a real service
     
   
   }

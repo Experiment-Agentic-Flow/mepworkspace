@@ -16,6 +16,7 @@ import { JobItemsComponent } from './components/job-items/job-items.component';
 import { SummaryService } from './services/summary.service';
 import { ToastModule } from '@hcworkspace/toast';
 
+
 export const summaryRoutes: Route[] =
   [
     { path: '',  canActivate: [AuthguardService], component: SummaryComponent,

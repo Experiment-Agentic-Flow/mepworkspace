@@ -1,4 +1,4 @@
-<dx-data-grid id="piping-items-grid" [dataSource]="dataSource | async" >
+<dx-data-grid id="piping-items-grid" [dataSource]="dataSource" >
   <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
   <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
   <dxi-column type="selection" [width]="50"></dxi-column>
@@ -10,12 +10,16 @@
   <dxi-column dataField="size" caption="Size" [width]="70" [allowEditing]="false"></dxi-column>
   <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" [width]="100" [allowEditing]="false" cellTemplate="quantityCell" alignment="left"></dxi-column>
   <dxi-column dataField="listPrice" caption="List Price ($)" [width]="100" cellTemplate="listPriceCell" [allowEditing]="false" alignment="left"></dxi-column>
-  <dxi-column dataField="quotedDiscount" headerCellTemplate="quotedDiscountHeader" [width]="80" [allowEditing]="true" cellTemplate="quotedDiscountCell" alignment="left"></dxi-column>
-  <dxi-column dataField="quotedNetPrice" headerCellTemplate="quotedNetPriceHeader" [width]="80" [allowEditing]="true" cellTemplate="quotedNetPriceCell" alignment="left"></dxi-column>
+  <dxi-column dataField="quotedDiscount" headerCellTemplate="quotedDiscountHeader" [width]="80" [allowEditing]="true" cellTemplate="quotedDiscountCell" alignment="left">
+    <dxi-validation-rule type="range" max="100" min="0" ignoreEmptyValue="true" message="Value must be a number between 0 and 100"></dxi-validation-rule>
+  </dxi-column>
+  <dxi-column dataField="quotedNetPrice" headerCellTemplate="quotedNetPriceHeader" [width]="80" [allowEditing]="true" cellTemplate="quotedNetPriceCell" alignment="left">
+    <dxi-validation-rule type="numeric" message="Value must be a number"></dxi-validation-rule>
+  </dxi-column>
   <dxi-column dataField="labor" caption="Labor" [width]="70" cellTemplate="laborCell" [allowEditing]="false" alignment="left"></dxi-column>
   <dxi-column dataField="laborAdjustment" headerCellTemplate="laborAdjustmentHeader" [width]="90" cellTemplate="laborAdjustmentCell" alignment="left"></dxi-column>
-  <dxi-column dataField="priceTotal" caption="Price Total" [width]="80" [allowEditing]="false" alignment="left"></dxi-column>
-  <dxi-column dataField="laborTotal" caption="Labor Total" [width]="90" [allowEditing]="false" alignment="left"></dxi-column>
+  <dxi-column dataField="priceTotal" caption="Price Total" [width]="80" [allowEditing]="false" alignment="left" cellTemplate="priceTotalCell"></dxi-column>
+  <dxi-column dataField="laborTotal" caption="Labor Total" [width]="90" [allowEditing]="false" alignment="left" cellTemplate="laborTotalCell"></dxi-column>
 
   <div *dxTemplate="let info of 'quotedDiscountHeader'">
       Quoted %<br>discount
@@ -30,24 +34,30 @@
     <span style="text-align:left">Quantity/<br>length</span>
 </div>
 <div *dxTemplate="let cell of 'materialCell'">
-    <img src="assets/images/material_icon_abs.png"/>&nbsp;{{cell.data.material}}
+    <img src="assets/images/material_icon_abs.png" data-test="material-image"/>&nbsp;<span data-test="material">{{cell.data.material}}</span>
 </div>
 <div *dxTemplate="let cell of 'quotedNetPriceCell'">
-    {{cell.data.quotedNetPrice.toFixed(2)}}
+    <span data-test="quoted-net-price">{{cell.data.quotedNetPrice.toFixed(2)}}</span>
 </div>
 <div *dxTemplate="let cell of 'listPriceCell'">
-      {{cell.data.listPrice.toFixed(2)}}&nbsp;{{cell.data.listPriceUnit}}
+      <span data-test="list-price">{{cell.data.listPrice.toFixed(2)}}</span>&nbsp;{{cell.data.listPriceUnit}}
 </div>
 <div *dxTemplate="let cell of 'laborCell'">
-      {{cell.data.labor}}&nbsp;{{cell.data.laborUnit}}
+      <span data-test="labor">{{cell.data.labor}}</span>&nbsp;{{cell.data.laborUnit}}
 </div>
 <div *dxTemplate="let cell of 'laborAdjustmentCell'">
-    {{cell.data.laborAdjustment}}&nbsp;%
+    <span data-test="labor-adjustment">{{cell.data.laborAdjustment}}</span>&nbsp;%
 </div>
 <div *dxTemplate="let cell of 'quotedDiscountCell'">
-    {{cell.data.quotedDiscount}}&nbsp;%
+    <span data-test="quoted-discount">{{cell.data.quotedDiscount}}</span>&nbsp;%
 </div>
 <div *dxTemplate="let cell of 'quantityCell'">
-  {{cell.data.quantity}}&nbsp;{{cell.data.quantityUnit}}
+  <span data-test="quantity">{{cell.data.quantity}}</span>&nbsp;{{cell.data.quantityUnit}}
+</div>
+<div *dxTemplate="let cell of 'priceTotalCell'">
+  $&nbsp;<span data-test="price-total">{{cell.data.priceTotal}}</span>
+</div>
+<div *dxTemplate="let cell of 'laborTotalCell'">
+  <span data-test="labor-total">{{cell.data.laborTotal}}</span>&nbsp;{{cell.data.laborUnit}}
 </div>
 </dx-data-grid>

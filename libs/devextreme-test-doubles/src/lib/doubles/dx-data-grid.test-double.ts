@@ -84,3 +84,4 @@ export class DxoSelectionTestDoubleComponent {
   @Input() mode;
   @Input() showCheckBoxesMode;
 }
+
