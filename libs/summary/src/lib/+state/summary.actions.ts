@@ -25,9 +25,7 @@ export class PipingItemsLoaded implements Action {
 
 export class UpdatePipingItem implements Action {
   readonly type = SummaryActionTypes.UpdatePipingItem;
-  constructor(public payload: {
-    id: string, property:UpdatablePipingItemProperties, value
-  }) { }
+  constructor(public payload: { id: string, update: { property: UpdatablePipingItemProperties, value } }) { }
 }
 
 export type SummaryAction = LoadPipingItems | PipingItemsLoaded | PipingItemsLoadError | UpdatePipingItem;
