@@ -1,19 +1,20 @@
 import { TakeoffDataModel, TakeoffViewModel } from './../../takeoff/models/takeoff-model';
 import {Action} from '@ngrx/store';
-import { TakeoffDeleteAll } from '../../takeoff/models/takeoff-delete';
+import { TakeoffDeleteRequest } from '../../takeoff/models/takeoff-delete';
 import { CanvasCommand } from '../../takeoff/models/canvasCommand';
 
 export enum TakeoffActionTypes {
   LoadTakeoff = "[Takeoff] Load Takeoff",
   TakeoffLoaded = "[Takeoff] Takeoff Loaded",
   TakeoffLoadError = "[Takeoff] Takeoff Load Error",
-  TakeoffSaveError = "[Takeoff] Takeoff Save Error",
   SaveTakeoff = "[Takeoff] Save Takeoff",
   TakeoffSaved = "[Takeoff] Takeoff Saved",
+  TakeoffSaveError = "[Takeoff] Takeoff Save Error",
   UpdateTakeoff = "[Takeoff] Update Takeoff",
   TakeoffUpdated = "[Takeoff] Takeoff Updated",
-  DeleteAllTakeoff = "[Takeoff] Delete All Takeoff",
-  AllTakeoffsDeleted = "[Takeoff] All Takeoffs Deleted",
+  DeleteTakeoff = "[Takeoff] Delete All Takeoff",
+  TakeoffDeleted = "[Takeoff] All Takeoffs Deleted",
+  DeleteTakeoffError = "[Takeoff] Takeoff Deleted Error",
   UnloadTakeoff = "[Takeoff]  UnloadTakeoff",
   AddTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Added",
   ClearTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Cleared",
@@ -59,13 +60,18 @@ export class TakeoffUpdated implements Action {
   constructor( public payload: TakeoffViewModel[], public counts: any) {}
 }
 
-export class DeleteAllTakeoff implements Action {
-  readonly type = TakeoffActionTypes.DeleteAllTakeoff;
-  constructor( public payload: TakeoffDeleteAll ) {}
+export class DeleteTakeoff implements Action {
+  readonly type = TakeoffActionTypes.DeleteTakeoff;
+  constructor( public payload: TakeoffDeleteRequest ) {}
 }
 
-export class AllTakeoffsDeleted implements Action {
-  readonly type = TakeoffActionTypes.AllTakeoffsDeleted;
+export class TakeoffDeleted implements Action {
+  readonly type = TakeoffActionTypes.TakeoffDeleted;
+  constructor( public payload: any ) {}
+}
+
+export class DeleteTakeoffError implements Action {
+  readonly type = TakeoffActionTypes.DeleteTakeoffError;
   constructor( public payload: any ) {}
 }
 
@@ -84,7 +90,7 @@ export class ChangeTakeoffScale implements Action {
   constructor(public payload: string, public scale: any) { }
  }
 
-export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | AddTakeoffCanvasCommand | ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale;
+export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand | ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale;
 
 export const fromTakeoffActions = {
   LoadTakeoff,
@@ -95,5 +101,6 @@ export const fromTakeoffActions = {
   AddTakeoffCanvasCommand,
   ClearTakeoffCanvasCommand,
   TakeoffUpdated,
-  ChangeTakeoffScale
+  ChangeTakeoffScale,
+  TakeoffDeleted
 };
