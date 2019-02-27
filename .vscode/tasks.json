@@ -29,5 +29,19 @@
           }
         }
       },
+      {
+        "label": "e2e:single",
+        "type": "shell",
+        "command": "npm run e2e --spec=${relativeFile}",
+        "presentation": {
+          "reveal": "always",
+          "panel": "new"
+        },
+        "group": {
+          "kind": "test", 
+          "isDefault": true
+      },
+        "problemMatcher": []
+      }
     ]
   }

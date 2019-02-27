@@ -126,6 +126,11 @@ export function takeoffReducer(
         break;
       }
     }
+    case TakeoffActionTypes.TakeoffDeleted: {
+      const existingIdx = state.list.findIndex(
+        x => x.itemId === action.payload
+      );
+    }
   }
   return state;
 }

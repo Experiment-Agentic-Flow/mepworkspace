@@ -12,9 +12,10 @@ import {
   SaveTakeoff,
   TakeoffSaveError,
   TakeoffSaved,
-  DeleteAllTakeoff,
-  AllTakeoffsDeleted,
-  ChangeTakeoffScale
+  DeleteTakeoff,
+  TakeoffDeleted,
+  ChangeTakeoffScale,
+  DeleteTakeoffError
 } from './takeoff.actions';
 import { TakeoffService } from '../../takeoff/services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
@@ -122,18 +123,18 @@ export class TakeoffEffects {
   });
 
   @Effect()
-  deleteAllTakeoffs$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.DeleteAllTakeoff, {
-    run: (action: DeleteAllTakeoff, state: TakeoffState) => {
+  deleteTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.DeleteTakeoff, {
+    run: (action: DeleteTakeoff, state: TakeoffState) => {
       return this.takeoffService.deleteAllTakeoffByIds(action.payload.drawingId, action.payload.takeoffIds).pipe(
         map(data => {
-          return new AllTakeoffsDeleted(data);
+          return new TakeoffDeleted(data);
         })
       )
 
     },
-    onError: (action: DeleteAllTakeoff, error) => {
-      this.toast.error('Error saving Object (takeoff)');
-      return new TakeoffSaveError(error);
+    onError: (action: DeleteTakeoff, error) => {
+      this.toast.error('Error deleting takeoff: ' + error);
+      return new DeleteTakeoffError(error);
     }
 
   });
