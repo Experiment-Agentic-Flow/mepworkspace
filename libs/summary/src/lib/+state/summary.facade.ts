@@ -19,7 +19,7 @@ export class SummaryFacade {
     this.store.dispatch(new LoadPipingItems());
   }
 
-  updatePipingItem(id: string, property: UpdatablePipingItemProperties , value) {
+  updatePipingItem(id: string, update: { property: UpdatablePipingItemProperties, value }) {
     this.store.dispatch(new UpdatePipingItem({ id, property, value }));
   }
 

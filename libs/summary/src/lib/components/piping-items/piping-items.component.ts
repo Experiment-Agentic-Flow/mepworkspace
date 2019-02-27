@@ -27,10 +27,10 @@ export class PipingItemsComponent implements OnInit {
         store: new ArrayStore(
           {
             data: data.map(pipingItem=> new PipingItemViewModel(pipingItem)), key: 'id',
-            onUpdating: this.dataSourceUpdating
+            onUpdating: (key,values)=>this.dataSourceUpdating(key,values)
           })
       });
-      this.dataSource.load().done(() => console.log('loaded data'));
+      this.dataSource.load().done(() => { });
     });
   }
 
