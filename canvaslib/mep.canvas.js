@@ -29378,7 +29378,11 @@ var MEPCanvas = (function(self) {
               const foundObj = objects[obj].connectionIds[key];
               const objToConnect = objects.filter(objs => objs.id === foundObj.lineId);
               if (objToConnect && objToConnect.length === 1) {
-                var connection = [{ attach: foundObj.attach, line: objToConnect[0] }];
+                var connection = [{ attach: foundObj.attach, line: objToConnect[0], mirror: foundObj.mirror, mirrorObj: null }];
+                if(foundObj.mirror && foundObj.mirrorObjId){
+                  const mirrorObj = objects.filter(objs => objs.id === foundObj.mirrorObjId);
+                  connection[0].mirrorObj = mirrorObj[0];
+                }
                 self.connections.connect(
                   objects[obj],
                   connection
@@ -29389,50 +29393,50 @@ var MEPCanvas = (function(self) {
           }
         } else {
           //fall back for old objects, creates connections based on line1id and line2id
-          if (objects[obj].line1Id && objects[obj].line1Id !== -1) {
-            for (var line1obj in objects) {
-              if (objects.hasOwnProperty(line1obj)) {
-                if (objects[line1obj].type === "line" && objects[line1obj].id === objects[obj].line1Id) {
-                  var connection1 = [{ attach: "end", line: objects[line1obj] }];
-                  var connectionIds = [{ attach: "end", lineId: objects[line1obj].id }];
-                  self.connections.connect(
-                    objects[obj],
-                    connection1
-                  );
-                  objects[obj].connectionIds = connectionIds;
-                  objects[obj].updateConnections(true);
-                }
-              }
-            }
-          }
-          //if connectee has an exiting line (line2)
-          if (objects[obj].line2Id && objects[obj].line2Id !== -1) {
-            for (var line2obj in objects) {
-              if (objects.hasOwnProperty(line2obj)) {
-                if (objects[line2obj].type === "line" && objects[line2obj].id === objects[obj].line2Id) {
-                  var connection2 = [{ attach: "start", line: objects[line2obj] }];
-                  var connection2Ids = [{ attach: "start", lineId: objects[line2obj].id }];
-                  self.connections.connect(
-                    objects[obj],
-                    connection2
-                  );
-                  objects[obj].connectionIds = connection2Ids;
-                  objects[obj].updateConnections(true);
-                }
-              }
-            }
-          }
+          // if (objects[obj].line1Id && objects[obj].line1Id !== -1) {
+          //   for (var line1obj in objects) {
+          //     if (objects.hasOwnProperty(line1obj)) {
+          //       if (objects[line1obj].type === "line" && objects[line1obj].id === objects[obj].line1Id) {
+          //         var connection1 = [{ attach: "end", line: objects[line1obj] }];
+          //         var connectionIds = [{ attach: "end", lineId: objects[line1obj].id }];
+          //         self.connections.connect(
+          //           objects[obj],
+          //           connection1
+          //         );
+          //         objects[obj].connectionIds = connectionIds;
+          //         objects[obj].updateConnections(true);
+          //       }
+          //     }
+          //   }
+          // }
+          // //if connectee has an exiting line (line2)
+          // if (objects[obj].line2Id && objects[obj].line2Id !== -1) {
+          //   for (var line2obj in objects) {
+          //     if (objects.hasOwnProperty(line2obj)) {
+          //       if (objects[line2obj].type === "line" && objects[line2obj].id === objects[obj].line2Id) {
+          //         var connection2 = [{ attach: "start", line: objects[line2obj] }];
+          //         var connection2Ids = [{ attach: "start", lineId: objects[line2obj].id }];
+          //         self.connections.connect(
+          //           objects[obj],
+          //           connection2
+          //         );
+          //         objects[obj].connectionIds = connection2Ids;
+          //         objects[obj].updateConnections(true);
+          //       }
+          //     }
+          //   }
+          // }
 
-          //if connectee has a related vertex (relatedVertex)
-          if (objects[obj].relatedVertexId && objects[obj].relatedVertexId !== -1) {
-            for (var vertobj in objects) {
-              if (objects.hasOwnProperty(vertobj)) {
-                if (objects[vertobj].type === "amorphousVertex" && objects[vertobj].id === objects[obj].relatedVertexId) {
-                  objects[obj].relatedVertex = objects[vertobj];
-                }
-              }
-            }
-          }
+          // //if connectee has a related vertex (relatedVertex)
+          // if (objects[obj].relatedVertexId && objects[obj].relatedVertexId !== -1) {
+          //   for (var vertobj in objects) {
+          //     if (objects.hasOwnProperty(vertobj)) {
+          //       if (objects[vertobj].type === "amorphousVertex" && objects[vertobj].id === objects[obj].relatedVertexId) {
+          //         objects[obj].relatedVertex = objects[vertobj];
+          //       }
+          //     }
+          //   }
+          // }
         }
       }
     }
@@ -31260,54 +31264,94 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 var MEPCanvas = (function(self) {
-    // object connector
-    // connect objects to each other
-    // primary use is connecting lines to circles
-  
-    self.connections = {
+  // object connector
+  // connect objects to each other
+  // primary use is connecting lines to circles
+
+  self.connections = {
+    connect: function(object, connection) {
+      object.connections = object.connections || [];
+      object.connectionIds = object.connectionIds || [];
+
+      object.connections = object.connections.concat(connection);
+
+      const existingIdx = object.connectionIds.findIndex(
+        x => x.lineId === connection[0].line.id
+      );
+      if(existingIdx < 0){
+      object.connectionIds =  object.connectionIds.concat(processConnection(connection));
+      }
+      //object.connectionIds = object.connectionIds.filter(objs => objs.lineId !== connection[0].line.id);
+
       
-      connect: function(object, connections) {
-        object.connections = object.connections || [];
 
-        object.connections = object.connections.concat(connections);
 
-        object.updateConnections =
+      function processConnection(connection) {
+        var connectionIds = [];
+        connection.forEach(element => {
+          var connectionId = {
+            attach: element.attach,
+            lineId: element.line.id,
+            mirror: element.mirror,
+            mirrorObjId: element.mirrorObj ? element.mirrorObj.id : null
+          };
+        //  if(connectionIds.filter(objs => objs.id === element.line.id).length==0){
+             connectionIds.push(connectionId);
+         // }
+
+        });
+
+        return connectionIds;
+      }
+
+      object.updateConnections =
         object.updateConnections ||
-        function(ignoreLength) { //ignore length calculations 
+        function(ignoreLength) {
+          //ignore length calculations
           for (var idx in object.connections) {
             var left = object.left;
             var top = object.top;
 
             if (object.connections[idx].attach === "end") object.connections[idx].line.set({ x2: left, y2: top });
             else object.connections[idx].line.set({ x1: left, y1: top });
-            if(!ignoreLength){
-            var lineLengths = self.calculate.scaledLineLength(object.connections[idx].line);
-            object.connections[idx].line.length = lineLengths.length;
-            object.connections[idx].line.rawLength = lineLengths.rawLength;
-            }
+
             object.connections[idx].line.setCoords();
-            
+
+            if (!ignoreLength) {
+              var lineLengths = self.calculate.scaledLineLength(object.connections[idx].line);
+              object.connections[idx].line.length = lineLengths.length;
+              object.connections[idx].line.rawLength = lineLengths.rawLength;
+            }
+
+            if (object.connections[idx].mirror) {
+              var line = object.connections[idx].line;
+              var mirrorObj = object.connections[idx].mirrorObj;
+              var angle = self.calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
+
+              var angleAdj = ( object.type==='triangle' || mirrorObj.type==='triangle') ? 90 : 0;
+              object.angle = angle + angleAdj;
+              mirrorObj.angle = object.angle;
+            }
+
             if (object.connections[idx].line.decorations) {
-                object.connections[idx].line.updateDecorations(true);
-                object.connections[idx].line.showDecorations(true);
+              object.connections[idx].line.updateDecorations(true);
+              object.connections[idx].line.showDecorations(true);
             }
           }
         };
 
-
-        object.removeConnection =
+      object.removeConnection =
         object.removeConnection ||
         function(id) {
-          object.connections = object.connections.filter(objs=>objs.id !== id);
-          object.connectionIds = object.connectionIds.filter(objs=>objs.lineId !== id);
+          object.connections = object.connections.filter(objs => objs.id !== id);
+          object.connectionIds = object.connectionIds.filter(objs => objs.lineId !== id);
         };
+    }
+  };
 
-      }
-    };
-  
-    return self;
-  })(MEPCanvas || {});
-  
+  return self;
+})(MEPCanvas || {});
+
 var MEPCanvas = (function (self) {
 
     // Default canvas constants 
@@ -31434,473 +31478,436 @@ var MEPCanvas = (function (self) {
 
     return self;
 }(MEPCanvas || {}));
-var MEPCanvas = (function (self) { 
-      
+var MEPCanvas = (function(self) {
+  /**
+   * data persistence functions
+   * packages annotation data and passes it out of MEP.Canvas via call backs to angular for contacting the api.
+   * TODO: delete needs revisting, it's fugly
+   */
+  self.data = {
     /**
-    * data persistence functions
-    * packages annotation data and passes it out of MEP.Canvas via call backs to angular for contacting the api.
-    * TODO: delete needs revisting, it's fugly
-    */
-    self.data = {
+     * Serializes fabricjs object into a format for saving in the database.
+     * @param {objectToSerialize} the object to serialize.
+     * @returns {objectToSerialze}  as a JSON object
+     * returns new object with rawShape in json format
+     */
+    serializeObject: function(objectToSerialize) {
+      if (objectToSerialize.id === undefined) {
+        objectToSerialize.id = self.utils.generateGuid();
+      }
 
-        /**
-        * Serializes fabricjs object into a format for saving in the database.
-        * @param {objectToSerialize} the object to serialize.
-        * @returns {objectToSerialze}  as a JSON object
-        * returns new object with rawShape in json format
-        */
-        serializeObject: function (objectToSerialize) {
+      return {
+        id: objectToSerialize.id,
+        userId: objectToSerialize.userId,
+        jobId: objectToSerialize.jobId,
+        jobName: objectToSerialize.jobName,
+        userName: objectToSerialize.userName,
+        groupId: objectToSerialize.groupId,
+        groupType: objectToSerialize.groupType,
+        takeoffId: objectToSerialize.takeoffId,
+        takeoffItem: objectToSerialize.takeoffItem,
+        workspaceId: objectToSerialize.workspaceId,
+        label: objectToSerialize.label,
+        locked: objectToSerialize.locked,
+        ordinal: objectToSerialize.ordinal,
+        rawShape: JSON.stringify(objectToSerialize),
+        type: objectToSerialize.type,
+        apprentice: objectToSerialize.apprentice,
+        counted: objectToSerialize.counted,
+        elevation: objectToSerialize.elevation,
+        adder: objectToSerialize.adder,
+        isoLength: objectToSerialize.isoLength,
+        length: objectToSerialize.length,
+        rawLength: objectToSerialize.rawLength,
+        detailScale: objectToSerialize.detailScale,
+        area: objectToSerialize.area,
+        isIsometric: objectToSerialize.isIsometric,
+        hidden: objectToSerialize.hidden,
+        baseStroke: objectToSerialize.baseStroke,
+        baseVertexStroke: objectToSerialize.baseVertexStroke,
+        baseFill: objectToSerialize.baseFill,
+        baseStrokeDashArray: objectToSerialize.baseStrokeDashArray,
+        styleId: objectToSerialize.styleId,
+        layer: objectToSerialize.layer,
+        layerId: objectToSerialize.layerId,
+        industry: objectToSerialize.industry,
+        multiDrawingLink: objectToSerialize.multiDrawingLink,
+        linkedView: objectToSerialize.linkedView,
+        searchId: objectToSerialize.searchId
+        // connectionIds: objectToSerialize.connectionIds
+      };
+    },
 
+    /**
+     * Saves object to the database
+     * @param {objectToSave} the object to serialize.
+     * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
+     * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
+     * returns new object with rawShape in json format
+     */
+    saveObject: function(objectToSave, isNew, unCount, notify) {
+      var objectsToSave = [];
+      objectsToSave.push(objectToSave);
+      self.data.saveObjects(objectsToSave, isNew, unCount, notify);
+    },
 
-            if (objectToSerialize.id === undefined) {
-                objectToSerialize.id = self.utils.generateGuid();
-            }
+    /**
+     * Saves objects to the database
+     * @param {objectToSave} the object to serialize.
+     * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
+     * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
+     * returns new object with rawShape in json format
+     */
 
-            return {
-                id: objectToSerialize.id,
-                userId: objectToSerialize.userId,
-                jobId: objectToSerialize.jobId,
-                jobName: objectToSerialize.jobName,
-                userName: objectToSerialize.userName,
-                groupId: objectToSerialize.groupId,
-                groupType: objectToSerialize.groupType,
-                takeoffId: objectToSerialize.takeoffId,
-                takeoffItem: objectToSerialize.takeoffItem,
-                workspaceId: objectToSerialize.workspaceId,
-                label: objectToSerialize.label,
-                locked: objectToSerialize.locked,
-                ordinal: objectToSerialize.ordinal,
-                rawShape: JSON.stringify(objectToSerialize),
-                type: objectToSerialize.type,
-                apprentice: objectToSerialize.apprentice,
-                counted: objectToSerialize.counted,
-                elevation: objectToSerialize.elevation,
-                adder: objectToSerialize.adder,
-                isoLength: objectToSerialize.isoLength,
-                length: objectToSerialize.length,
-                rawLength: objectToSerialize.rawLength,
-                detailScale: objectToSerialize.detailScale,
-                area: objectToSerialize.area,
-                isIsometric: objectToSerialize.isIsometric,
-                hidden: objectToSerialize.hidden,
-                baseStroke: objectToSerialize.baseStroke,
-                baseVertexStroke: objectToSerialize.baseVertexStroke,
-                baseFill: objectToSerialize.baseFill,
-                baseStrokeDashArray: objectToSerialize.baseStrokeDashArray,
-                styleId: objectToSerialize.styleId,
-                layer: objectToSerialize.layer,
-                layerId: objectToSerialize.layerId,
-                industry: objectToSerialize.industry,
-                multiDrawingLink: objectToSerialize.multiDrawingLink,
-                linkedView: objectToSerialize.linkedView,
-                searchId: objectToSerialize.searchId
-               // connectionIds: objectToSerialize.connectionIds
-            };
-        },
+    saveObjects: function(objectsToSave, isNew, unCount, notify, context) {
+      var objects = [];
+      var groupCount = self.utils.getObjectGroupCounts(objectsToSave);
+      for (var obj in objectsToSave) {
+        if (objectsToSave.hasOwnProperty(obj)) {
+          //TODO rethink adding extra behavior to save functions, it could introduce unexpected results
+          var hasShadow = false;
+          if (unCount) {
+            objectsToSave[obj].counted = false;
+            groupCount.countedCount--;
+            self.utils.setObjectSpecialStyle(objectsToSave[obj]);
+          }
+          if (objectsToSave[obj].shadow) {
+            objectsToSave[obj].setShadow(null);
+            hasShadow = true;
+          }
+          if (objectsToSave[obj].groupId === undefined) {
+            objectsToSave[obj].groupId = self.utils.generateGuid();
+          }
 
-        /**
-        * Saves object to the database
-        * @param {objectToSave} the object to serialize.
-        * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
-        * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
-        * returns new object with rawShape in json format
-        */
-        saveObject: function (objectToSave, isNew, unCount, notify) {
-            var objectsToSave = [];
-            objectsToSave.push(objectToSave);
-            self.data.saveObjects(objectsToSave, isNew, unCount, notify);
-
-        },
-
-        /**
-        * Saves objects to the database
-        * @param {objectToSave} the object to serialize.
-        * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
-        * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
-        * returns new object with rawShape in json format
-        */      
-        saveObjects: function (objectsToSave, isNew, unCount, notify, context) {
-            var objects = [];
-            var groupCount = self.utils.getObjectGroupCounts(objectsToSave);
-            for (var obj in objectsToSave) {
-                if (objectsToSave.hasOwnProperty(obj)) {
-
-                    //TODO rethink adding extra behavior to save functions, it could introduce unexpected results
-                    var hasShadow = false;
-                    if (unCount) {
-                        objectsToSave[obj].counted = false;
-                        groupCount.countedCount--;
-                        self.utils.setObjectSpecialStyle(objectsToSave[obj]);
-                    }
-                    if (objectsToSave[obj].shadow) {
-                        objectsToSave[obj].setShadow(null);
-                        hasShadow = true;
-                    }
-                    if (objectsToSave[obj].groupId === undefined) {
-                        objectsToSave[obj].groupId = self.utils.generateGuid();
-                    }
-
-                    //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
-                    if (objectsToSave[obj].multiDrawingLink) {
-                        objectsToSave[obj].multiDrawingLink.thisLength = groupCount.countedLength;
-                        objectsToSave[obj].multiDrawingLink.thisCount = groupCount.countedCount;
-                        var storedDrawingCounts = objectsToSave[obj].multiDrawingLink.allCounts;
-                        for (var obj2 in storedDrawingCounts) {
-                            if (storedDrawingCounts.hasOwnProperty(obj2)) {
-                                if (storedDrawingCounts[obj2].revisionId === objectsToSave[obj].drawingId) {
-                                    storedDrawingCounts[obj2].length = groupCount.countedLength;
-                                    storedDrawingCounts[obj2].count = groupCount.countedCount;
-                                    storedDrawingCounts[obj2].segment = groupCount.countedSegments;
-                                }
-
-                            }
-                        }
-                    }
-
-                    var object = self.data.serializeObject(objectsToSave[obj]);
-
-                    objects.push(object);
-                //  objects.push(objectsToSave[obj]);
-
-                    if (self.renderShadows && hasShadow)
-                        objectsToSave[obj].setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
+          //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
+          if (objectsToSave[obj].multiDrawingLink) {
+            objectsToSave[obj].multiDrawingLink.thisLength = groupCount.countedLength;
+            objectsToSave[obj].multiDrawingLink.thisCount = groupCount.countedCount;
+            var storedDrawingCounts = objectsToSave[obj].multiDrawingLink.allCounts;
+            for (var obj2 in storedDrawingCounts) {
+              if (storedDrawingCounts.hasOwnProperty(obj2)) {
+                if (storedDrawingCounts[obj2].revisionId === objectsToSave[obj].drawingId) {
+                  storedDrawingCounts[obj2].length = groupCount.countedLength;
+                  storedDrawingCounts[obj2].count = groupCount.countedCount;
+                  storedDrawingCounts[obj2].segment = groupCount.countedSegments;
                 }
+              }
             }
-            // prevent null saves
-            if (objects.length > 0)
-                self.callback({ name: self.CALLBACK.saveAnnotationsCallBack, type: "data", action: "save", data: { objects: objects, isNew: isNew, notify: notify, context: context, groupCount: groupCount } });
+          }
 
+          var object = self.data.serializeObject(objectsToSave[obj]);
 
-        },
+          objects.push(object);
+          //  objects.push(objectsToSave[obj]);
 
-        /**
-        * Save objects of a specific group to the database
-        * @param {objectToSave} the object to determine the group to be saved.
-        * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
-        * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
-        * returns new object with rawShape in json format
-        */
-        saveGroupByObject: function (objectToSave, isNew, unCount, notify, context) {
-            var objectsToSave = self.selectors.getObjectGroup(objectToSave.groupId);
-            self.data.saveObjects(objectsToSave, isNew, unCount, notify, context);
-            objectsToSave.length = 0;
-        },
+          if (self.renderShadows && hasShadow) objectsToSave[obj].setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
+        }
+      }
+      // prevent null saves
+      if (objects.length > 0) self.callback({ name: self.CALLBACK.saveAnnotationsCallBack, type: "data", action: "save", data: { objects: objects, isNew: isNew, notify: notify, context: context, groupCount: groupCount } });
+    },
 
-        
-        /**
-        * Delete a group of objects by groupId.
-        * @param {groupId} group id.
-        */
-        deleteObjects: function (groupId) {
-            var objectsToDelete = self.selectors.getObjectGroup(groupId);
-            for (var obj in objectsToDelete) {
-                if (objectsToDelete.hasOwnProperty(obj)) {
-                    if (objectsToDelete[obj].crossPoints !== undefined) {
-                        destroyObject(objectsToDelete[obj].crossPoints.line1);
-                        destroyObject(objectsToDelete[obj].crossPoints.line2);
-                    }
+    /**
+     * Save objects of a specific group to the database
+     * @param {objectToSave} the object to determine the group to be saved.
+     * @param {isNew} denotes object is new (this is for filter and layer refresh on callback).
+     * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
+     * returns new object with rawShape in json format
+     */
+    saveGroupByObject: function(objectToSave, isNew, unCount, notify, context) {
+      var objectsToSave = self.selectors.getObjectGroup(objectToSave.groupId);
+      self.data.saveObjects(objectsToSave, isNew, unCount, notify, context);
+      objectsToSave.length = 0;
+    },
 
-                    destroyObject(objectsToDelete[obj]);
+    /**
+     * Delete a group of objects by groupId.
+     * @param {groupId} group id.
+     */
+    deleteObjects: function(groupId) {
+      var objectsToDelete = self.selectors.getObjectGroup(groupId);
+      for (var obj in objectsToDelete) {
+        if (objectsToDelete.hasOwnProperty(obj)) {
+          if (objectsToDelete[obj].crossPoints !== undefined) {
+            destroyObject(objectsToDelete[obj].crossPoints.line1);
+            destroyObject(objectsToDelete[obj].crossPoints.line2);
+          }
 
-                }
+          destroyObject(objectsToDelete[obj]);
+        }
+      }
+
+      function destroyObject(object) {
+        if (object.decorations) object.removeDecorations();
+        self.canvas.remove(object);
+      }
+    },
+
+    /**
+     * Deletes an object and optional object group.
+     * @param {object} object to delete.
+     * @param {removeGroup} bool to indicate removing entire object group.
+     */
+    deleteObject: function(object, removeGroup) {
+      //helper functions for deleteObject
+      function deleteObjectLines(object) {
+        if (object.connectionIds && object.connectionIds.length > 0) {
+          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object." } });
+          return false;
+        }
+
+        if (object.line1Id !== -1 && object.line2Id !== -1) {
+          //check if object is disconnected
+          var isLineDisconnected = false;
+          if (!object.line2.counted || !object.line1.counted) {
+            isLineDisconnected = true;
+          }
+
+          //delete all tied lines if the object is disconnected
+          if (isLineDisconnected) {
+            if (object.line2.counted) {
+              deleteLine(object.line2Id, true);
             }
-
-            function destroyObject(object) {
-                if (object.decorations)
-                    object.removeDecorations();
-                self.canvas.remove(object);
+            if (object.line1.counted) {
+              deleteLine(object.line1Id, true);
             }
-        },
+            //reconnect the line if the deleted point is connected with others
+          } else {
+            deleteLine(object.line2Id, false);
 
-        /**
-        * Deletes an object and optional object group.
-        * @param {object} object to delete.
-        * @param {removeGroup} bool to indicate removing entire object group.
-        */
-        deleteObject: function (object, removeGroup) {
-
-            //helper functions for deleteObject 
-            function deleteObjectLines(object) {
-
-                if(object.connectionIds && object.connectionIds.length >0 ){
-                    self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object.'} });
-                    return false;
-                }
-
-                if (object.line1Id !== -1 && object.line2Id !== -1) {
-
-                    //check if object is disconnected
-                    var isLineDisconnected = false;
-                    if (!object.line2.counted || !object.line1.counted) {
-                        isLineDisconnected = true;
-                    }
-
-                    //delete all tied lines if the object is disconnected
-                    if (isLineDisconnected) {
-                        if (object.line2.counted) {
-                            deleteLine(object.line2Id, true);
-                        }
-                        if (object.line1.counted) {
-                            deleteLine(object.line1Id, true);
-                        }
-                        //reconnect the line if the deleted point is connected with others
-                    } else {
-                        deleteLine(object.line2Id, false);
-
-                        if (object.line1.counted) {
-                            reconnectLine(object.line1Id, object.line2Id);
-                        }
-                    }
-
-                } else {
-                    if (object.line1Id !== -1) {
-                        deleteLine(object.line1Id, true);
-                    }
-
-                    if (object.line2Id !== -1) {
-                        deleteLine(object.line2Id, true);
-                    }
-                }
+            if (object.line1.counted) {
+              reconnectLine(object.line1Id, object.line2Id);
             }
+          }
+        } else {
+          if (object.line1Id !== -1) {
+            deleteLine(object.line1Id, true);
+          }
 
-            function reconnectLine(newId, oldId) {
-                for (var obj in connectedObjects) {
-                    if (connectedObjects.hasOwnProperty(obj)) {
-                        if (connectedObjects[obj].type === 'circle' && connectedObjects[obj].line1Id === oldId) {
-                            connectedObjects[obj].line1Id = newId;
-                            connectedObjects[obj].line1 = null;
-                            for (var line1obj in connectedObjects) {
-                                if (connectedObjects.hasOwnProperty(line1obj)) {
-                                    if (connectedObjects[line1obj].type === 'line' && connectedObjects[line1obj].id === newId) {
-                                        connectedObjects[obj].line1 = connectedObjects[line1obj];
-                                        connectedObjects[obj].line1.set({ 'x2': connectedObjects[obj].left, 'y2': connectedObjects[obj].top });
-                                        if (!connectedObjects[obj].isIsometric) {
-                                            var lineLength, lineRawLength;
-                                            lineRawLength = self.calculate.lineLength(connectedObjects[obj].line1.x1, connectedObjects[obj].line1.y1, connectedObjects[obj].line1.x2, connectedObjects[obj].line1.y2);
-                                            if (connectedObjects[obj].line1.detailScaleMultiplier !== null) {
-                                                lineLength = (lineRawLength * connectedObjects[obj].line1.detailScaleMultiplier);
-                                            } else {
-                                                lineLength = (lineRawLength * self.SCALEMULTIPLIER);
-                                            }
+          if (object.line2Id !== -1) {
+            deleteLine(object.line2Id, true);
+          }
+        }
+      }
 
-                                            lineLength = Math.round(lineLength * 1e2) / 1e2;
-                                            connectedObjects[obj].line1.set({
-                                                'rawLength': lineRawLength,
-                                                'length': lineLength
-                                            });
-                                            connectedObjects[obj].line1.lockMovementY = connectedObjects[obj].line1.lockMovementX = true;
-                                            connectedObjects[obj].line1.setCoords();
-                                            if (connectedObjects[obj].line1.decorations) {
-                                                connectedObjects[obj].line1.updateDecorations(true);
-                                                connectedObjects[obj].line1.showDecorations(true);
-                                            }
-                                        }
-                                        objectsToSave.push(connectedObjects[obj]);
-                                        objectsToSave.push(connectedObjects[line1obj]);
-                                    }
-                                }
-                            }
-                        }
+      function reconnectLine(newId, oldId) {
+        for (var obj in connectedObjects) {
+          if (connectedObjects.hasOwnProperty(obj)) {
+            if (connectedObjects[obj].type === "circle" && connectedObjects[obj].line1Id === oldId) {
+              connectedObjects[obj].line1Id = newId;
+              connectedObjects[obj].line1 = null;
+              for (var line1obj in connectedObjects) {
+                if (connectedObjects.hasOwnProperty(line1obj)) {
+                  if (connectedObjects[line1obj].type === "line" && connectedObjects[line1obj].id === newId) {
+                    connectedObjects[obj].line1 = connectedObjects[line1obj];
+                    connectedObjects[obj].line1.set({ x2: connectedObjects[obj].left, y2: connectedObjects[obj].top });
+                    if (!connectedObjects[obj].isIsometric) {
+                      var lineLength, lineRawLength;
+                      lineRawLength = self.calculate.lineLength(connectedObjects[obj].line1.x1, connectedObjects[obj].line1.y1, connectedObjects[obj].line1.x2, connectedObjects[obj].line1.y2);
+                      if (connectedObjects[obj].line1.detailScaleMultiplier !== null) {
+                        lineLength = lineRawLength * connectedObjects[obj].line1.detailScaleMultiplier;
+                      } else {
+                        lineLength = lineRawLength * self.SCALEMULTIPLIER;
+                      }
+
+                      lineLength = Math.round(lineLength * 1e2) / 1e2;
+                      connectedObjects[obj].line1.set({
+                        rawLength: lineRawLength,
+                        length: lineLength
+                      });
+                      connectedObjects[obj].line1.lockMovementY = connectedObjects[obj].line1.lockMovementX = true;
+                      connectedObjects[obj].line1.setCoords();
+                      if (connectedObjects[obj].line1.decorations) {
+                        connectedObjects[obj].line1.updateDecorations(true);
+                        connectedObjects[obj].line1.showDecorations(true);
+                      }
                     }
+                    objectsToSave.push(connectedObjects[obj]);
+                    objectsToSave.push(connectedObjects[line1obj]);
+                  }
                 }
-
-
+              }
             }
+          }
+        }
+      }
 
-            function deleteLine(lineId, removeConnection) {
-                for (var line in connectedObjects) {
-                    if (connectedObjects.hasOwnProperty(line)) {
-                        if (connectedObjects[line].type === 'line' && connectedObjects[line].id === lineId) {
-                            objectsToDelete.push(connectedObjects[line]);
-                            destroyObject(connectedObjects[line]);
-                        }
-                        if (connectedObjects[line].type === 'circle' && connectedObjects[line].line1Id === lineId && removeConnection) {
-                            connectedObjects[line].line1Id = -1;
-                            connectedObjects[line].line1 = null;
-                            objectsToSave.push(connectedObjects[line]);
-                        }
-                        if (connectedObjects[line].type === 'circle' && connectedObjects[line].line2Id === lineId && removeConnection) {
-                            connectedObjects[line].line2Id = -1;
-                            connectedObjects[line].line2 = null;
-                            objectsToSave.push(connectedObjects[line]);
-                        }
-                    }
-                }
+      function deleteLine(lineId, removeConnection) {
+        for (var line in connectedObjects) {
+          if (connectedObjects.hasOwnProperty(line)) {
+            if (connectedObjects[line].type === "line" && connectedObjects[line].id === lineId) {
+              objectsToDelete.push(connectedObjects[line]);
+              destroyObject(connectedObjects[line]);
             }
-
-            function isDisconnectedGroupValid(object) {
-
-                var disconnectedGroups = [];
-                var disconnectedGroup = { lines: 0, circles: [] };
-
-                for (var i = 0; i < connectedObjects.length; i++) {
-
-                    if (connectedObjects[i].type === 'line' && connectedObjects[i].counted) {
-                        disconnectedGroup.lines++;
-
-                    } else if (connectedObjects[i].type === 'line' && !connectedObjects[i].counted) {
-                        disconnectedGroups.push(disconnectedGroup);
-                        disconnectedGroup = { lines: 0, circles: [] };
-
-                    } else if (connectedObjects[i].type === 'circle') {
-                        disconnectedGroup.circles.push(connectedObjects[i]);
-                    }
-                }
-
-                disconnectedGroups.push(disconnectedGroup);
-
-                for (var j = 0; j < disconnectedGroups.length; j++) {
-                    for (var k = 0; k < disconnectedGroups[j].circles.length; k++) {
-
-                        if (disconnectedGroups[j].circles[k].id === object.id) {
-                            if (disconnectedGroups[j].lines <= 1) {
-                                return false;
-                            }
-                        }
-                    }
-                }
-
-                return true;
+            if (connectedObjects[line].type === "circle" && connectedObjects[line].line1Id === lineId && removeConnection) {
+              connectedObjects[line].line1Id = -1;
+              connectedObjects[line].line1 = null;
+              objectsToSave.push(connectedObjects[line]);
             }
+            if (connectedObjects[line].type === "circle" && connectedObjects[line].line2Id === lineId && removeConnection) {
+              connectedObjects[line].line2Id = -1;
+              connectedObjects[line].line2 = null;
+              objectsToSave.push(connectedObjects[line]);
+            }
+          }
+        }
+      }
 
-            //if tools are active get out
-            if (self.tool.name === "connectedPolygon" || self.tool.name === "connectedLine") {
+      function isDisconnectedGroupValid(object) {
+        var disconnectedGroups = [];
+        var disconnectedGroup = { lines: 0, circles: [] };
+
+        for (var i = 0; i < connectedObjects.length; i++) {
+          if (connectedObjects[i].type === "line" && connectedObjects[i].counted) {
+            disconnectedGroup.lines++;
+          } else if (connectedObjects[i].type === "line" && !connectedObjects[i].counted) {
+            disconnectedGroups.push(disconnectedGroup);
+            disconnectedGroup = { lines: 0, circles: [] };
+          } else if (connectedObjects[i].type === "circle") {
+            disconnectedGroup.circles.push(connectedObjects[i]);
+          }
+        }
+
+        disconnectedGroups.push(disconnectedGroup);
+
+        for (var j = 0; j < disconnectedGroups.length; j++) {
+          for (var k = 0; k < disconnectedGroups[j].circles.length; k++) {
+            if (disconnectedGroups[j].circles[k].id === object.id) {
+              if (disconnectedGroups[j].lines <= 1) {
                 return false;
+              }
             }
+          }
+        }
 
-            if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
-                self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'User Account does not have permissions to delete another users takeoff.'} });
-                return false;
-            }
+        return true;
+      }
 
-            clearCanvasTextObjects();
+      //if tools are active get out
+      if (self.tool.name === "connectedPolygon" || self.tool.name === "connectedLine") {
+        return false;
+      }
 
-            if (object.groupType === 'dimensionLine' || object.groupType === 'arrow' || object.groupType === 'connectedPolygon')
-                removeGroup = true;
+      if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "User Account does not have permissions to delete another users takeoff." } });
+        return false;
+      }
 
-            var objectsToDelete = [];
-            var objectsToSave = [];
+      clearCanvasTextObjects();
 
-            if (removeGroup === false && object.type === 'line') {
-                return false;
-            }
+      if (object.groupType === "dimensionLine" || object.groupType === "arrow" || object.groupType === "connectedPolygon") removeGroup = true;
 
-            if (object.linkedView) {
-                var linkedAnnotation = self.selectors.getAnnotationById(object.linkedView.targetAnnotationId);
+      var objectsToDelete = [];
+      var objectsToSave = [];
 
-                if (linkedAnnotation && linkedAnnotation.id) { //If linked annotation is on this drawing, delete it normally. if not, delete manually via API
-                    objectsToDelete.push(linkedAnnotation);
-                    destroyObject(linkedAnnotation);
-                } else {
-                    self.deleteRemoteAnnotationById(object.linkedView.revisionId, object.linkedView.targetAnnotationId);
-                }
+      if (removeGroup === false && object.type === "line") {
+        return false;
+      }
 
-            }
+      if (object.linkedView) {
+        var linkedAnnotation = self.selectors.getAnnotationById(object.linkedView.targetAnnotationId);
 
-            if (removeGroup === true) {
-                objectsToDelete = self.selectors.getObjectGroup(object.groupId);
-                for (var obj in objectsToDelete) {
-                    if (objectsToDelete.hasOwnProperty(obj)) {
-                        destroyObject(objectsToDelete[obj]);
-                    }
-                }
-            } else {
+        if (linkedAnnotation && linkedAnnotation.id) {
+          //If linked annotation is on this drawing, delete it normally. if not, delete manually via API
+          objectsToDelete.push(linkedAnnotation);
+          destroyObject(linkedAnnotation);
+        } else {
+          self.deleteRemoteAnnotationById(object.linkedView.revisionId, object.linkedView.targetAnnotationId);
+        }
+      }
 
+      if (removeGroup === true) {
+        objectsToDelete = self.selectors.getObjectGroup(object.groupId);
+        for (var obj in objectsToDelete) {
+          if (objectsToDelete.hasOwnProperty(obj)) {
+            destroyObject(objectsToDelete[obj]);
+          }
+        }
+      } else {
+        if (object.multiDrawingLink) {
+          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a linked point to a run on another drawing." } });
+          return false;
+        }
 
-                if (object.multiDrawingLink) {
-                    self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'You cannot delete a linked point to a run on another drawing.'} });
-                    return false;
-                }
+        //if we're down to 2 points in a connected line, they can't delete any more points.
+        var connectedObjects = self.selectors.getObjectGroup(object.groupId);
 
-                //if we're down to 2 points in a connected line, they can't delete any more points.
-                var connectedObjects = self.selectors.getObjectGroup(object.groupId);
+        if (!connectedObjects || connectedObjects[0] === undefined) {
+          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "An error occured while deleting a point. Please try again shortly." } });
+          return false;
+        }
 
-                if (!connectedObjects || connectedObjects[0] === undefined) {
-                    self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'An error occured while deleting a point. Please try again shortly.'} });
-                    return false;
-                }
+        //last object in a group can't be deleted
+        if (object.takeoffId && connectedObjects.length <= 1 && (connectedObjects[0].groupType === "pointGroup" || connectedObjects[0].groupType === "searchResults")) {
+          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete the last point on a count linked to estimating." } });
+          return false;
+        }
 
-                //last object in a group can't be deleted
-                if (object.takeoffId && connectedObjects.length <= 1 && (connectedObjects[0].groupType === 'pointGroup' || connectedObjects[0].groupType === 'searchResults')) {
-                    self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'You cannot delete the last point on a count linked to estimating.'} });
-                    return false;
-                }
+        if (object.connectionIds && object.connectionIds.length > 0) {
+          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object." } });
+          return false;
+        }
 
-                if(object.connectionIds && object.connectionIds.length >0 ){
-                    self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object.'} });
-                    return false;
-                }
+        // handle connected Line Object
+        //if connectee has an entering line (line1)
+        if (object.line1Id || object.line2Id) {
+          if (!isDisconnectedGroupValid(object)) {
+            self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a disconnected segment, press Shift+DEL to delete the whole object." } });
+            return false;
+          }
 
-                // handle connected Line Object
-                //if connectee has an entering line (line1)
-                if (object.line1Id || object.line2Id) {
+          //if we're down to 2 points in a connected line, they can't delete any more points.
+          if (connectedObjects.length <= 3 && connectedObjects[0].groupType === "connectedLine") {
+            self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete any more individual points, press Shift+DEL to delete the whole object." } });
+            return false;
+          }
 
-                    if (!isDisconnectedGroupValid(object)) {
-                        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'You cannot delete a disconnected segment, press Shift+DEL to delete the whole object.'} });
-                        return false;
-                    }
+          deleteObjectLines(object);
+        }
+      }
+      objectsToDelete.push(object);
+      destroyObject(object);
 
-                    //if we're down to 2 points in a connected line, they can't delete any more points.
-                    if (connectedObjects.length <= 3 && connectedObjects[0].groupType === 'connectedLine') {
-                        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: {message: 'You cannot delete any more individual points, press Shift+DEL to delete the whole object.'} });
-                        return false;
-                    }
+      self.canvas.requestRenderAll();
+      self.callback({ name: self.CALLBACK.startLoadScreenCallBack, type: "notify", data: {} });
 
-                    deleteObjectLines(object);
+      if (objectsToSave.length > 0) {
+        self.utils.selectObjectsByGroup(object.groupId);
+        var updatedGroup = self.selectors.getObjectGroup(object.groupId);
+        self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: updatedGroup, isExternal: false } });
+        self.data.saveObjects(updatedGroup, false, false, false);
+        setTimeout(function() {
+          self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: false } });
+          self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
+        }, 1000);
+      } else {
+        self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: true } });
+        self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
+      }
 
+      return true;
 
-                }
-            }
-            objectsToDelete.push(object);
-            destroyObject(object);
+      function destroyObject(object) {
+        if (object.decorations) object.removeDecorations();
+        self.canvas.remove(object);
+      }
 
-            self.canvas.requestRenderAll();
-            self.callback({ name: self.CALLBACK.startLoadScreenCallBack, type: "notify", data: {} });
+      function clearCanvasTextObjects() {
+        self.canvas.remove(self.circleLengthText);
+        self.canvas.remove(self.circleAreaText);
+        self.canvas.remove(self.rectangleLengthText);
+        self.canvas.remove(self.rectangleAreaText);
+      }
 
+      function isCanvasEmpty() {
+        if (self.canvas.getObjects().length > 0) return false;
+        else return true;
+      }
+    }
+  };
 
-            if (objectsToSave.length > 0) {
-                self.utils.selectObjectsByGroup(object.groupId);
-                var updatedGroup = self.selectors.getObjectGroup(object.groupId);
-                self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: updatedGroup, isExternal: false } });
-                self.data.saveObjects(updatedGroup, false, false, false);
-                setTimeout(function () {
-                   self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: false } });
-                    self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
-                }, 1000);
-            } else {
-                self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: true } });
-                self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
-            }
-
-            return true;
-
-            function destroyObject(object) {
-                if (object.decorations)
-                    object.removeDecorations();
-                self.canvas.remove(object);
-            }
-
-            function clearCanvasTextObjects() {
-                self.canvas.remove(self.circleLengthText);
-                self.canvas.remove(self.circleAreaText);
-                self.canvas.remove(self.rectangleLengthText);
-                self.canvas.remove(self.rectangleAreaText);
-            }
-
-            function isCanvasEmpty() {
-                if (self.canvas.getObjects().length > 0)
-                    return false;
-                else
-                    return true;
-            }
-
-        },
-
-        
-    };
-
-    return self;
-}(MEPCanvas || {}));
+  return self;
+})(MEPCanvas || {});
 
 var MEPCanvas = (function(self) {
   // object decorations builder
@@ -32206,7 +32213,7 @@ var MEPCanvas = (function(self) {
     },
 
     //standard circle with optional connections
-    buildCircle: function(options, left, top, line1, line2, connectionIds) {
+    buildCircle: function(options, left, top, line1, line2) {
       // use jquery.extend to merge options object with defaults object and create our object properties
       // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
       // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
@@ -32225,19 +32232,8 @@ var MEPCanvas = (function(self) {
 
       var circle = new fabric.Circle(properties);
 
-      // associate any connected lines to the circle
-      // DEPRECATED see core.connections.js for new method of connecting objects
-      // leave old method in for now
-      if (line1 || line2) {
-        circle.line1 = line1;
-        circle.line1Id = line1 !== null ? line1.id : -1;
-        circle.line2 = line2;
-        circle.line2Id = line2 !== null ? line2.id : -1;
-      }
-
       self.utils.setObjectSelectionBehavior(circle);
 
-      circle.connectionIds = connectionIds ? connectionIds: null;
 
       return circle;
     },
@@ -32284,13 +32280,6 @@ var MEPCanvas = (function(self) {
       properties.strokeDashArray = null;
       properties.baseVertexStroke = properties.vertexStroke;
       var amorphousVertex = new fabric.AmorphousVertex(properties);
-
-      if (line1 || line2) {
-        amorphousVertex.line1 = line1;
-        amorphousVertex.line1Id = line1 !== null ? line1.id : -1;
-        amorphousVertex.line2 = line2;
-        amorphousVertex.line2Id = line2 !== null ? line2.id : -1;
-      }
 
       self.utils.setObjectSelectionBehavior(amorphousVertex);
 
@@ -32370,7 +32359,7 @@ var MEPCanvas = (function(self) {
     },
 
     // triangle used as a vertex in arrow Line
-    buildTriangle: function(options, angle, width, height, line1) {
+    buildTriangle: function(options, angle, width, height) {
       var properties = $.extend({}, self.objects.getDefaults(), options);
 
       if (properties.id === "") {
@@ -32384,12 +32373,6 @@ var MEPCanvas = (function(self) {
       properties.baseStroke = properties.vertexStroke;
 
       var triangle = new fabric.Triangle(properties);
-
-      // associate any connected lines to the circle
-      if (line1) {
-        triangle.line1 = line1;
-        triangle.line1Id = line1.id;
-      }
 
       return triangle;
     },
@@ -33481,7 +33464,7 @@ var MEPCanvas = (function(self) {
         self.calculate.polygonPerimeter(event.target);
       }
       if (event.target.groupType !== "calibrationLine") {
-        if (event.target.groupType === "connectedPolygon" || event.target.groupType === "connectedLine" || event.target.groupType === "dimensionLine" || event.target.groupType === "pointGroup") {
+        if (event.target.groupType === "connectedPolygon" || event.target.groupType === "connectedLine" || event.target.groupType === "dimensionLine" || event.target.groupType === "pointGroup" || event.target.groupType === "arrow") {
           self.data.saveGroupByObject(event.target, false, unCount, true);
         } else {
           self.data.saveObject(event.target, false, unCount, true);
@@ -33635,7 +33618,7 @@ var MEPCanvas = (function(self) {
           p.showDecorations(true);
         }
 
-        if (p.type === "circle" && p.connections) {
+        if ((p.type === "circle" || p.type === "triangle" || p.type === "amorphousVertex") && p.connections) {
           p.updateConnections();
         }
 
@@ -33644,37 +33627,37 @@ var MEPCanvas = (function(self) {
         // a triangle with a line on the opposite end should stay in sync when rotated so that the
         // angle of the triangle bottom is parallel to the opposite vertex.
         var angle;
-        if (p.type === "triangle" && p.line1 !== undefined) {
-          angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
-          p.line1.set({
-            x2: p.left,
-            y2: p.top
-          });
-          p.line1.setCoords();
-          p.angle = angle + 90;
-        }
+        // if (p.type === "triangle" && p.line1 !== undefined) {
+        //   angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
+        //   p.line1.set({
+        //     x2: p.left,
+        //     y2: p.top
+        //   });
+        //   p.line1.setCoords();
+        //   p.angle = angle + 90;
+        // }
 
-        if (p.type === "amorphousVertex" && p.line1) {
-          angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
-          p.line1.set({
-            x2: p.left,
-            y2: p.top
-          });
-          p.line1.setCoords();
-          p.angle = angle;
-          if (p.relatedVertex) p.relatedVertex.angle = angle;
-        }
+        // if (p.type === "amorphousVertex" && p.line1) {
+        //   angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
+        //   p.line1.set({
+        //     x2: p.left,
+        //     y2: p.top
+        //   });
+        //   p.line1.setCoords();
+        //   p.angle = angle;
+        //   if (p.relatedVertex) p.relatedVertex.angle = angle;
+        // }
 
-        if (p.type === "amorphousVertex" && p.line2) {
-          angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
-          p.line2.set({
-            x1: p.left,
-            y1: p.top
-          });
-          p.line2.setCoords();
-          p.angle = angle;
-          if (p.relatedVertex) p.relatedVertex.angle = angle;
-        }
+        // if (p.type === "amorphousVertex" && p.line2) {
+        //   angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
+        //   p.line2.set({
+        //     x1: p.left,
+        //     y1: p.top
+        //   });
+        //   p.line2.setCoords();
+        //   p.angle = angle;
+        //   if (p.relatedVertex) p.relatedVertex.angle = angle;
+        // }
 
         if (p.type === "circle" && p.arrow !== undefined && p.line2 !== undefined) {
           angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
@@ -34375,16 +34358,30 @@ var MEPCanvas = (function (self) {
                         options.groupId = self.utils.generateGuid();
 
                         line = self.objects.buildLine(options, [pointer.x, pointer.y, pointer.x, pointer.y]);
-
-                        arrow = self.objects.buildTriangle(options, -45, 20, 20, line);
-
+                        arrow = self.objects.buildTriangle(options, -45, 20, 20);
                         circle = self.objects.buildCircle(options, line.x2, line.y2, null, line);
 
-                        circle.arrow = arrow;
+                        var connectionStart = [{ attach: "start", line: line, mirror:true, mirrorObj: arrow }];
+                        var connectionEnd = [{ attach: "end", line: line, mirror:true, mirrorObj: circle }];  
+
+                        self.connections.connect(
+                            circle,
+                            connectionStart
+                          );
+
+                          self.connections.connect(
+                            arrow,
+                            connectionEnd
+                          );
+
+
+
 
                         self.canvas.add(line);
                         self.canvas.add(circle);
                         self.canvas.add(arrow);
+
+
 
                         objectsToSave.push(arrow);
                         objectsToSave.push(circle);
@@ -34959,8 +34956,8 @@ var MEPCanvas = (function(self) {
 
           if (lines.length === 0) {
             var connection = [{ attach: "start", line: line }];
-            var connectionId = [{ attach: "start", lineId: line.id }];
-            circle = self.objects.buildCircle(options, line.x1, line.y1, null, line, connectionId);
+          //  var connectionId = [{ attach: "start", lineId: line.id }];
+            circle = self.objects.buildCircle(options, line.x1, line.y1, null, line);
 
             self.connections.connect(
               circle,
@@ -34987,16 +34984,16 @@ var MEPCanvas = (function(self) {
             }
           } else if (polarActive) {
             var connections = [{ attach: "end", line: lines[lines.length - 1] }, { attach: "start", line: line }];
-            var connectionIds = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
-            circle = self.objects.buildCircle(options, lines[lines.length - 1].x2, lines[lines.length - 1].y2, lines[lines.length - 1], line, connectionIds);
+           // var connectionIds = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
+            circle = self.objects.buildCircle(options, lines[lines.length - 1].x2, lines[lines.length - 1].y2, lines[lines.length - 1], line);
             self.connections.connect(
               circle,
               connections
             );
           } else {
             var connections2 = [{ attach: "end", line: lines[lines.length - 1] }, { attach: "start", line: line }];
-            var connection2Ids = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
-            circle = self.objects.buildCircle(options, line.x1, line.y1, lines[lines.length - 1], line, connection2Ids);
+          //  var connection2Ids = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
+            circle = self.objects.buildCircle(options, line.x1, line.y1, lines[lines.length - 1], line);
             self.connections.connect(
               circle,
               connections2
@@ -35136,8 +35133,8 @@ var MEPCanvas = (function(self) {
             self.canvas.add(line);
 
             var connection = [{ attach: "start", line: line }];
-            var connectionId = { attach: "start", lineId: line.id };
-            lastCircle.connectionIds.push(connectionId);
+          //  var connectionId = { attach: "start", lineId: line.id };
+           // lastCircle.connectionIds.push(connectionId);
             self.connections.connect(
               lastCircle,
               connection
@@ -35882,13 +35879,30 @@ var MEPCanvas = (function (self) {
                         options.lineEnding = 'doubleLine';
                         options.ordinal = 0;
                         startVertex = self.objects.buildAmorphousVertex(options, line.x2, line.y2, 4, null, line);
+                        
+                      
+
 
                         options.ordinal = 1;
                         endVertex = self.objects.buildAmorphousVertex(options, line.x1, line.y1, 4, line, null);
-                        startVertex.relatedVertex = endVertex;
-                        startVertex.relatedVertexId = endVertex.id;
-                        endVertex.relatedVertex = startVertex;
-                        endVertex.relatedVertexId = startVertex.id;
+
+                        var connectionStart = [{ attach: "start", line: line, mirror:true, mirrorObj: endVertex }];                          
+                        var connectionEnd = [{ attach: "end", line: line, mirror:true, mirrorObj: startVertex }];                       
+                        // startVertex.relatedVertex = endVertex;
+                        // startVertex.relatedVertexId = endVertex.id;
+                        // endVertex.relatedVertex = startVertex;
+                        // endVertex.relatedVertexId = startVertex.id;
+
+                        self.connections.connect(
+                            startVertex,
+                            connectionStart
+                          );
+
+                          self.connections.connect(
+                            endVertex,
+                            connectionEnd
+                          );
+
 
                         self.canvas.add(line);
                         self.canvas.add(startVertex);

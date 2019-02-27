@@ -1,10 +1,8 @@
 <div class="estimates-container">
   <div class="row controls">
     <div class="col-sm-4">
-      <dx-text-box id="estimate-filter-box" 
-        [(ngModel)]="searchTerm" placeholder="Filter estimates" valueChangeEvent="keyup"
-        (ngModelChange)="onFilterChanged($event)"
-        [showClearButton]="true">
+      <dx-text-box id="estimate-filter-box" [(ngModel)]="searchTerm" placeholder="Filter estimates" valueChangeEvent="keyup"
+        (ngModelChange)="onFilterChanged($event)" [showClearButton]="true">
       </dx-text-box>
     </div>
     <div class="col-sm-8 text-right">
@@ -12,15 +10,16 @@
     </div>
   </div>
 
-  <div class="row card-group">
+  <div class="row">
     <div class="col-3" *ngFor="let estimate of estimates$ | async | contains: estimatesFilter">
-
       <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'estimate-name:' + estimate.name">
-        <div class="card-body p-0">
-          <img (click)="selectEstimate(estimate.id)"
-            class="img-fluid mx-auto d-block w-100 clickable"
-            src="assets/images/jobImage.png">
+        <div class="imageScaleContainer">
+          <div>
+            <img (click)="selectEstimate(estimate.id)" class="clickable" [src]="estimate.firstDrawingThumbUri || 'assets/images/jobImage.png'">
+          </div>
+        </div>
 
+        <div class="card-body p-0">
           <div class="d-flex estimate-item-footer">
             <div class="estimate-name flex-fill" data-test="estimate-name">{{estimate.name}}</div>
             <div class="dropdown">
@@ -41,16 +40,18 @@
       </div>
     </div>
   </div>
-  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
-    [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="popupCreateEstimate" [showCloseButton]="false">
-    <div *dxTemplate="let data of 'content'">
-      <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
-    </div>
-  </dx-popup>
+</div>
 
-  <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
-    [closeOnOutsideClick]="false" [(visible)]="popupVisibleEdit" id="popupEditEstimate"  [showCloseButton]="false">
-    <div *dxTemplate="let data of 'content'">
-      <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
-    </div>
-  </dx-popup>
+<dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
+  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="popupCreateEstimate" [showCloseButton]="false">
+  <div *dxTemplate="let data of 'content'">
+    <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
+  </div>
+</dx-popup>
+
+<dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
+  [closeOnOutsideClick]="false" [(visible)]="popupVisibleEdit" id="popupEditEstimate" [showCloseButton]="false">
+  <div *dxTemplate="let data of 'content'">
+    <mep-newestimate [estimtateEditValues]="estimtateEditFormValues" (saved)="onEstimateEdited()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
+  </div>
+</dx-popup>
