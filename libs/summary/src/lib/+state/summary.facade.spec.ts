@@ -11,9 +11,9 @@ import { SummaryEffects } from './summary.effects';
 import { SummaryFacade } from './summary.facade';
 import { SummaryState, initialState, summaryReducer } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { PipingItemsLoaded, LoadPipingItems } from './summary.actions';
+import { PipingItemsLoaded, LoadPipingItems, UpdatePipingItem } from './summary.actions';
 
-import { empty, of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { PipingItem } from '../models/piping-item.model';
 
 
@@ -23,7 +23,7 @@ describe('SummaryFacade', () => {
   beforeEach(() => {
 
     storeStub = storeStub = <any>{
-      select(selector: any) { return empty(); },
+      select(selector: any) { return EMPTY; },
       dispatch(action: any) { }
     }
   });
@@ -38,6 +38,18 @@ describe('SummaryFacade', () => {
 
     expect(dispatchSpy.calls.first().args[0]).toEqual(new LoadPipingItems());
 
+  });
+
+  it('updatePipingItem should dispatch an UpdatePipingItem action', () => {
+
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.updatePipingItem('id', 'quotedNetPrice', 10);
+    
+    expect(dispatchSpy.calls.first().args[0]).toEqual(new UpdatePipingItem({id : 'id', property: 'quotedNetPrice', value: 10}));
   });
 
   it('pipingItems$ should return the piping items from the store', done => {
