@@ -4,7 +4,7 @@ import { uploadMultipleFiles, uploadSingleFile } from '../../drawings/utils/uplo
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
-import { deleteAndVerifyMultipleDrawingsOneByOne } from '../../drawings/utils/delete-drawings.util';
+import { deleteAllDrawings } from '../../drawings/utils/delete-drawings.util';
 
 const dateFormat = require('dateformat');
 
@@ -69,7 +69,7 @@ describe('TileThumbnailTests:', ()=>{
     it('Test 6 - ensure that construction helmet is displayed on an estimate when all drawings are deleted', ()=>{
         estimatesPage.clickOnEstimate(estimateName);        
         navigateToDrawingsPageFromTakeoffPage(); 
-        deleteAndVerifyMultipleDrawingsOneByOne(); 
+        deleteAllDrawings();
         drawingsPage.clickBackToEstimatesButton();
         expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBeTruthy();
     })
