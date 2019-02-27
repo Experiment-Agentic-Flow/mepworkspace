@@ -128,8 +128,14 @@ export function takeoffReducer(
     }
     case TakeoffActionTypes.TakeoffDeleted: {
       const existingIdx = state.list.findIndex(
-        x => x.itemId === action.payload
+        x => x.itemId === action.payload.payload.groupId
       );
+      const existingTakeoff = [...state.list];
+      existingTakeoff.splice(existingIdx, 1);
+      state = {
+        ...state,
+        list: existingTakeoff
+      };
     }
   }
   return state;
