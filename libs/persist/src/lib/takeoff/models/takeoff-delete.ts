@@ -1,4 +1,4 @@
-export interface TakeoffDeleteAll {
+export interface TakeoffDeleteRequest {
     drawingId: string;
     takeoffIds: any;
 }

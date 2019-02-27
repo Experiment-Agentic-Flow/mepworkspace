@@ -31275,8 +31275,14 @@ var MEPCanvas = (function(self) {
 
       object.connections = object.connections.concat(connection);
 
-      object.connectionIds = object.connectionIds.filter(objs => objs.lineId !== connection[0].line.id);
+      const existingIdx = object.connectionIds.findIndex(
+        x => x.lineId === connection[0].line.id
+      );
+      if(existingIdx < 0){
       object.connectionIds =  object.connectionIds.concat(processConnection(connection));
+      }
+      //object.connectionIds = object.connectionIds.filter(objs => objs.lineId !== connection[0].line.id);
+
       
 
 
