@@ -4,8 +4,33 @@ import { PICKLISTS_FEATURE_KEY, PicklistsState } from './picklists.reducer';
 // Lookup the 'Picklists' feature state managed by NgRx
 const getPicklistsState = createFeatureSelector<PicklistsState>(PICKLISTS_FEATURE_KEY);
 
-const getLoaded = createSelector(getPicklistsState, (state: PicklistsState) => state.loaded);
-const getError = createSelector(getPicklistsState, (state: PicklistsState) => state.error);
+//begin loaded
+const getLoaded = createSelector(getPicklistsState, 
+  (state: PicklistsState) => state.loaded);
+
+  const getAllPicklists = createSelector(
+    getPicklistsState, 
+    getLoaded, 
+    (state: PicklistsState, isLoaded) => {
+      return isLoaded ? state.list : [];
+  });
+
+  //end loaded
+
+  //begin loaded picklists for tenant
+  const getLoadedPicklistsForTenant = createSelector(getPicklistsState, 
+    (state: PicklistsState) => state.loadedPicklistForTenant);
+
+    const getAllPicklistsForTenant = createSelector(
+      getPicklistsState, 
+      getLoadedPicklistsForTenant, 
+      (state: PicklistsState, isLoaded) => {
+        return isLoaded ? state.listPicklistForTenant : [];
+    });
+//end loaded picklists for tenant
+
+const getError = createSelector(getPicklistsState, 
+  (state: PicklistsState) => state.error);
 
 const getloadedFlatSystems = createSelector(
   getPicklistsState, 
@@ -26,12 +51,6 @@ const getAllPicklistParts = createSelector(
   }
 );
 
-const getAllPicklists = createSelector(
-  getPicklistsState, 
-  getLoaded, 
-  (state: PicklistsState, isLoaded) => {
-    return isLoaded ? state.list : [];
-});
 
 const getAllFlatSystems = createSelector(
   getPicklistsState, 
@@ -73,6 +92,8 @@ export const picklistsQuery = {
   getLoaded,
   getError,
   getAllPicklists,
+  getLoadedPicklistsForTenant,
+  getAllPicklistsForTenant,
   getAllSystems,
   getSelectedPicklists,
   getloadedFlatSystems,

@@ -1,14 +1,15 @@
-<p style="padding-bottom:15px;padding-top:10px;white-space: nowrap"> Picklists for System: {{system.name}}
+<p *ngIf="system.jobItem === true">*Note: this System was marked as a Job Item.</p>
+<p style="padding-bottom:15px;padding-top:5x;white-space: nowrap"> Picklists for System: {{system.name}}
   {{ system.uom ? system.uom.indexOf('Imperial') === 0 ? '(imperial)' : '(metric)' : ''}}</p>
 
-<div class="btn-group-horizontal" style="padding-bottom: 10px">
-
-  <dx-button #btnGoBack text="< Back" (onClick)="navigateManageParts($event)" id="btnGoBack" hint="Back to Systems"
-    class="btn btn-primary btn-space" style="width: 105x;"></dx-button>
-  <dx-button #btnExistingPicklist text="+ Import" (onClick)="importPicklistPopupVisible=true" id="btnImportPicklist"
-    hint="Import Picklist" class="btn btn-primary btn-space" style="width: 105px;" type="default"></dx-button>
-  <dx-button #btnNewPicklist text="+ New" (onClick)="addPicklistPopupVisible=true" id="btnNewPicklist" hint="+ Picklist"
-    class="btn btn-primary btn-space" style="width: 105px;" type="default"></dx-button>
+<div class="btn-group" style="padding-bottom: 10px">
+  <dx-button #btnGoBack icon="fa fa-chevron-left" text="Back" (onClick)="navigateManageParts($event)" id="btnGoBack"
+    hint="Back to Systems">
+  </dx-button>
+  <dx-button #btnExistingPicklist icon="fa fa-upload" text="Import" (onClick)="importPicklistPopupVisible=true"
+    id="btnImportPicklist" hint="Import Picklist" type="default"></dx-button>
+  <dx-button #btnNewPicklist icon="add" text="New" (onClick)="addPicklistPopupVisible=true" id="btnNewPicklist"
+    hint="Picklist" type="default" icon="fa fa-plus-square"></dx-button>
 </div>
 
 
@@ -27,7 +28,8 @@
             [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail">
           {{item.name}}
         </div>
-        <div class=" col-md-8 fas fa-arrow-alt-circle-right fa-2x text-right" (click)="selectParts(item)">
+        <div *ngIf="item.jobItem === false" class="col-md-8 fas fa-arrow-alt-circle-right fa-2x text-right"
+          (click)="selectParts(item)" title="Add Parts to Picklist">
         </div>
       </div>
     </div>

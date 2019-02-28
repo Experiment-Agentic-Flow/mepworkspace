@@ -11,18 +11,19 @@
           
           <div *ngIf="newSystemAddVisible">
             <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveSystem)="onSaveNewSystem($event)"
-              [onBeforeSavingSystem]="isValid"></mep-systemhost>
+              [onBeforeSavingSystem]="isValid" [tenantPicklistsForEstimate]="tenantPicklistsForEstimate"></mep-systemhost>
           </div>
-          <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimate$" (isUpdating)="onUpdating($event)"
+          <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimate$" 
+            [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" (isUpdating)="onUpdating($event)"
             (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
           </mep-systemhostlist>
 
           <div class="row">
             <div class="col-md-6">
-              <dx-button #btnGoBack text="< Back" (onClick)=naviagateDrawing() class="btn float-left" id="btnGoBack"></dx-button>
+              <dx-button #btnGoBack  icon="back" text="Back" routerLink="/drawings" class="btn float-left" id="btnGoBackToDrawings"></dx-button>
             </div>
             <div class="col-md-6 text-right">
-              <dx-button #btnBeginTakeoff text="Next: Begin Takeoff" (onClick)=naviagateTakeoff() type="default" class="btn float-right"
+              <dx-button #btnBeginTakeoff text="Next: Begin Takeoff" routerLink="/takeoff" type="default" class="btn float-right"
                 id="btnBeginTakeoff"></dx-button>
             </div>
           </div>

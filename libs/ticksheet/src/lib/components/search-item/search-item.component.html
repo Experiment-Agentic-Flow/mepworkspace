@@ -20,9 +20,9 @@ validationGroup="searchItemData">
     <dxo-header-filter [visible]="true" [allowSearch]="true" (onRowPrepared)="rowPreparedHandler($event)">
     </dxo-header-filter>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
-    <dxo-paging [pageSize]="15" [pageIndex]="0">
-      <!-- 1 shows the second page -->
-    </dxo-paging>
+    <dxo-paging [pageSize]="5" [pageIndex]="0">
+        <!-- 1 shows the second page -->
+      </dxo-paging>
     <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
     <dxi-column dataField="base64Image"  [allowFiltering]="false"
     [allowSorting]="false" cellTemplate="cellTemplate" caption="BD Image"></dxi-column>

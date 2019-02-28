@@ -35,6 +35,7 @@ export interface SystemSetupViewModel {
   delete: boolean;
   pickLists: PickListSetupViewModel[];
   update: boolean; // used in app to indicate if this object is in update mode
+  jobItem: boolean;
 }
 
 export interface PickListSetupViewModel {
@@ -46,14 +47,16 @@ export interface PickListSetupViewModel {
   estimateId: string;
   createdDate: Date | string | null;
   modifiedDate: Date | string | null;
+  jobItem: boolean;
 }
 
 export interface PicklistsState {
   list: SystemSetupViewModel[]; // list of Picklists; analogous to a sql normalized table
   selectedId?: string | number; // which Picklists record has been selected
   loaded: boolean; // has the Picklists list been loaded
+  listPicklistForTenant: PickListSetupViewModel[];
+  loadedPicklistForTenant: boolean; //has the Picklists for tenant been loaded
   error?: any; // last none error (if any)
-
   listFlatSystems: FlatSystemsView[];
   loadedFlatSystems: boolean;
   takeoffPicklistId: string;
@@ -72,6 +75,8 @@ export interface PicklistsPartialState {
 export const initialPicklistState: PicklistsState = {
   list: [],
   loaded: false,
+  listPicklistForTenant: [],
+  loadedPicklistForTenant: false,
   listFlatSystems: [],
   loadedFlatSystems: false,
   takeoffPicklistId: null,
@@ -93,10 +98,17 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
+    case PicklistsActionTypes.PicklistsLoadedForTenant: {
+      state = {
+        ...state,
+        listPicklistForTenant: action.payload,
+        loadedPicklistForTenant: true
+      };
+      break;
+    }
     case PicklistsActionTypes.CreateSystem: {
       state = {
         ...state,
-        // loadedSystemEstimate: false
         loaded: false
       };
       break;

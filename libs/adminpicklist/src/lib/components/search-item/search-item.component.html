@@ -3,7 +3,7 @@
 <dx-form #searchBDForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
   [showValidationSummary]="true" validationGroup="searchItemData">
   <dxi-item dataField="manufacturer" editorType="dxSelectBox" [editorOptions]="{ items: manufacturers, value: manufacturers[0].manufacturerName, 
-displayExpr:'manufacturerName', valueExpr:'manufacturerName'}">
+displayExpr:'manufacturerName', valueExpr:'manufacturerName', searchEnabled:'true'}">
     <!-- <dxi-validation-rule type="required" message="Manufacturuer is required"></dxi-validation-rule> -->
   </dxi-item>
   <!-- <dxi-item dataField="searchTerm">
@@ -57,7 +57,7 @@ displayExpr:'manufacturerName', valueExpr:'manufacturerName'}">
     
   </dx-data-grid>
   <div style="text-align: left">
-    <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default" [(disabled)]="!resultPartUnique"></dx-button>
+    <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default" [disabled]="resultPartUnique===false"></dx-button>
   </div>
 </div>
 

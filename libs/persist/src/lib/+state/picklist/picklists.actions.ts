@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { SystemSetupViewModel } from './picklists.reducer';
+import { SystemSetupViewModel, PickListSetupViewModel } from './picklists.reducer';
 import { TakeoffPartView, CreateCustomItemModel } from '@hcworkspace/persist';
 import { PricingViewModel } from '../../item/models/pricingview-model';
 
@@ -7,6 +7,9 @@ export enum PicklistsActionTypes {
   LoadPicklists = '[Picklists] Load Picklists',
   PicklistsLoaded = '[Picklists] Picklists Loaded',
   PicklistsLoadError = '[Picklists] Picklists Load Error',
+  LoadPicklistsForTenant = '[Picklists] Load Picklists for Tenant',
+  PicklistsLoadedForTenant = '[Picklists] Picklists Loaded for Tenant',
+  PicklistsLoadErrorForTenant  = '[Picklists] Picklists Load Error for Tenant',
   CreateSystem = '[Picklistsl] Create  System',
   CreateSystemCreateError = '[Picklists] System Create Error',
   CreateSystemCreated = '[Picklists] System Created',
@@ -36,6 +39,8 @@ export enum PicklistsActionTypes {
   CustomSizeError = "[Picklists] CustomSizeError"
 }
 
+//Begin load systems and picklists
+//used in Picklists menu to show the user's saved systems and picklists
 export class LoadPicklists implements Action {
   readonly type = PicklistsActionTypes.LoadPicklists;
 }
@@ -43,6 +48,30 @@ export class PicklistsLoaded implements Action {
   readonly type = PicklistsActionTypes.PicklistsLoaded;
   constructor(public payload: SystemSetupViewModel[]) { }
 }
+
+export class PicklistsLoadError implements Action {
+  readonly type = PicklistsActionTypes.PicklistsLoadError;
+  constructor(public payload: any) { }
+}
+//Begin load systems and picklists
+
+//Begin Load Picklists for Tenant
+//used in Picklists Menu when adding a new Picklist
+export class LoadPicklistsForTenant implements Action {
+  readonly type = PicklistsActionTypes.LoadPicklistsForTenant;
+}
+
+export class PicklistsLoadedForTenant implements Action {
+  readonly type = PicklistsActionTypes.PicklistsLoadedForTenant;
+  constructor(public payload: PickListSetupViewModel[]) { }
+}
+
+export class PicklistsLoadErrorForTenant implements Action {
+  readonly type = PicklistsActionTypes.PicklistsLoadErrorForTenant;
+  constructor(public payload: PickListSetupViewModel[]) { }
+}
+//End Load Picklists for Tenant
+
 //Begin Create System
 export class CreateSystem implements Action {
   readonly type = PicklistsActionTypes.CreateSystem;
@@ -88,11 +117,6 @@ export class FlatSystemsLoaded implements Action {
 
 export class FlatSystemsLoadError implements Action {
   readonly type = PicklistsActionTypes.FlatSystemsLoadError;
-  constructor(public payload: any) { }
-}
-
-export class PicklistsLoadError implements Action {
-  readonly type = PicklistsActionTypes.PicklistsLoadError;
   constructor(public payload: any) { }
 }
 
@@ -182,6 +206,9 @@ export type PicklistsAction =
   LoadPicklists 
   | PicklistsLoaded 
   | PicklistsLoadError 
+  | LoadPicklistsForTenant
+  | PicklistsLoadedForTenant
+  | PicklistsLoadErrorForTenant  
   | CreateSystem
   | CreateSystemCreateError
   | CreateSystemCreated
@@ -211,6 +238,9 @@ export const fromPicklistsActionsTypes = {
   LoadPicklists,
   PicklistsLoaded,
   PicklistsLoadError,
+  LoadPicklistsForTenant,
+  PicklistsLoadedForTenant,
+  PicklistsLoadErrorForTenant, 
   CreateSystem,
   CreateSystemCreateError,
   CreateSystemCreated,

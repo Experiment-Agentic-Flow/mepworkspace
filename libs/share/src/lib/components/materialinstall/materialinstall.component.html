@@ -13,7 +13,7 @@
                     <div *dxTemplate="let data of 'item'">
                         <!--devnote: dummy image until we get it from BD endpoint-->
                             <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(data.base64ImageMaterial)"> -->
-                            <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')">
+                            <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/navy.svg')">
                             <div  id={{data.materialName}} style="display:inline-block">{{data.materialName}}</div>
                         </div>
                     <dx-validator>

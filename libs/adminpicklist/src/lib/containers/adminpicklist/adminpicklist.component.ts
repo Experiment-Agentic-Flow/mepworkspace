@@ -1,11 +1,10 @@
 import { ToastService } from '@hcworkspace/toast';
-
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Fitting, FittingDetail, ItemService, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-
+import { confirm } from 'devextreme/ui/dialog';
 
 
 
@@ -31,24 +30,17 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   selectedPicklistId: string;
   selectedfittingEntryID: string;
   selectedbase64Image: string;
-  selectedtextMatchScore : number;
+  selectedtextMatchScore: number;
   picklistNameUnique: boolean;
   partUnique: boolean;
   constructor(private route: ActivatedRoute, private picklistService: ItemService, private toastService: ToastService) {
   }
 
   ngOnInit() {
-    const systemsData: SystemViewModel[] = this.route.snapshot.data['systems'];
-    this.systems = systemsData;
-
-    const systempicklistsData: PickListViewModel[] = this.route.snapshot.data['systempicklists'];
-    this.systemspicklist = systempicklistsData;
-
-    const manufacturersData: ManufacturerViewModel[] = this.route.snapshot.data['manufacturers'];
-    this.manufacturers = manufacturersData;
-
-    const allpicklistsData: PickListViewModel[] = this.route.snapshot.data['allpicklists'];
-    this.allpicklists = allpicklistsData;
+    this.systems  = this.route.snapshot.data['systems'];
+    this.systemspicklist = this.route.snapshot.data['systempicklists'];
+    this.manufacturers = this.route.snapshot.data['manufacturers'];
+    this.allpicklists = this.route.snapshot.data['allpicklists'];
   }
 
   onpicklistPartShown(e) {
@@ -61,7 +53,9 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   onSaveSystems(e: SystemViewModel[]) {
     this.picklistService.saveSeedSystems(e).subscribe(succ => {
+      if(succ !== null){
       this.systems = succ;
+      }
     },
       err => {
         console.log(err);
@@ -116,7 +110,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       fittingEntryId: this.selectedfittingEntryID,
       fittingIDNumber: '',
       longDescription: fittingDetail.longDescription,
-      imageBase64: this.selectedbase64Image 
+      imageBase64: this.selectedbase64Image
     }
 
     const targetPart: Hardware = {
@@ -134,6 +128,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     //assign the picklist its parts with the new part we just added
     this.allpicklists.forEach(apl => {
       if (apl.id === this.selectedPicklistId) {
+
         apl = picklistToAddPart;
       }
     }
@@ -145,20 +140,21 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   //devnote: turns out we can likely get rid of this all the way 
   //from it's origin, keeping for now in case we want a toast message
   //like: Picklist [picklist name] selected
-  onSelectedPicklistEmit(e) {
-    const myvar = 'hello';
-    // const picklistWithParts = this.picklistService.getSeedPicklists();
-    // picklistWithParts.subscribe(x=> {
-    // const selected = x.find(y=>y.id === e.id);
-    // this.picklistService.picklistSentToUpdate(selected);
-    // });
+  onSelectedPicklistEmit(e: PickListViewModel) {
+    //have to tell manange parts what picklist was selected so
+    //parts are added to the correct picklist
+    //so update the behavior subject to the selected picklist
+    this.picklistService.picklistSentToUpdate(e);
   }
 
-  onDeleteSystemSelected(e: SystemViewModel) 
-  {
-    const deleteRecIndex = this.systems.findIndex(x => x.id === e.id);
-    this.systems[deleteRecIndex] = e;
-    this.onSaveSystems(this.systems)
+  onDeleteSystemSelected(e: SystemViewModel) {
+    confirm('Are you sure you want to Delete the System: ' +e.name + '? ', 'Delete System').then((result) => {
+      if (result) {
+        const deleteRecIndex = this.systems.findIndex(x => x.id === e.id);
+        this.systems[deleteRecIndex] = e;
+        this.onSaveSystems(this.systems)
+      }
+    });
   }
 
   onEditSelectedPicklist(e: PickListViewModel) {
@@ -166,17 +162,20 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDeleteSelectedPicklist(e: PickListViewModel) {
-
-    const picklistDeleteIndex = this.allpicklists.findIndex(y=>y.id === e.id);
-    this.allpicklists[picklistDeleteIndex] = e;
-    this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
-      this.allpicklists = succ;
-      this.picklistService.picklistSentToUpdate(e);//wake up the behavior subject
-      this.toastService.success("Picklist removed.");
-    },
-      err => {
-        console.log(err);
-      });
+    confirm('Are you sure you want to Delete the Picklist: {{e.name}} ? ', 'Delete Picklist: ').then((result) => {
+      if (result) {
+        const picklistDeleteIndex = this.allpicklists.findIndex(y => y.id === e.id);
+        this.allpicklists[picklistDeleteIndex] = e;
+        this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
+          this.allpicklists = succ;
+          this.picklistService.picklistSentToUpdate(e);//wake up the behavior subject
+          this.toastService.success("Picklist removed.");
+        },
+          err => {
+            console.log(err);
+          });
+      }
+    });
   }
 
   isValid = (systemName: string, id: string) => {

@@ -1,4 +1,4 @@
-import { EstimatesFacade, PicklistsFacade, SystemSetupPayload, EnvironmentEnum } from '@hcworkspace/persist';
+import { EstimatesFacade, PicklistsFacade, SystemSetupPayload, EnvironmentEnum, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';
@@ -14,25 +14,27 @@ export class PicklistComponent implements OnInit, OnDestroy {
   @ViewChild("btnAddSystem") btnAddSystem: DxButtonComponent;
   @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
-  //selectedEstimateId: string;
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimate: SystemSetupViewModel[];
+
   alive = true;
   systemSetupViewModelsForEstimate$ = this.picklistFacade.allPicklists$;
+  tenantPicklistsForEstimate = this.picklistFacade.allPicklistsForTenant$;
   constructor(private route: ActivatedRoute, private router: Router, private estimateFacade: EstimatesFacade,
     private picklistFacade: PicklistsFacade) { }
 
   ngOnInit() {
     this.systemSetupViewModels = this.route.snapshot.data['systemsetuptenant'];//systems provided by our NUD tenant systems for our ngselect ddl
     this.picklistFacade.allPicklists$.subscribe(x => {
-      this.systemSetupViewModelsForEstimate = x;
-    })
+      if (x) {
+        this.systemSetupViewModelsForEstimate = x;
+      }
+    });
   }
 
 
   addSystem() {
-    // this.configuredMaterialsForEstimate.forEach(x=>x.update = false);
     this.newSystemAddVisible = true;
     this.btnAddSystem.disabled = true;
     this.btnGoBack.disabled = true;
@@ -53,17 +55,12 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   onSaveSystem(system: SystemSetupViewModel) {
-    this.systemSetupViewModelsForEstimate.push(system);
+    const systemFound = this.systemSetupViewModelsForEstimate.findIndex(x => x.id === system.id);
+    if (systemFound === -1) {
+      this.systemSetupViewModelsForEstimate.push(system);
+    }
     this.picklistFacade.createSystem(this.systemSetupViewModelsForEstimate);
     this.decsionNextTakeoffBtn();
-  }
-
-  naviagateDrawing() {
-    this.router.navigate(['drawings']);
-  }
-
-  naviagateTakeoff() {
-    this.router.navigate(['takeoff']);
   }
 
   isValid = (systemName: string, id: string) => {
