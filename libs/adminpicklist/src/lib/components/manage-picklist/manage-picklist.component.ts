@@ -1,8 +1,9 @@
-import { SystemViewModel, Hardware, ItemService } from '@hcworkspace/persist';
+import { SystemViewModel, Hardware, ItemService, EnvironmentEnum } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { Fitting, PickListViewModel } from '@hcworkspace/persist';
+import {  PickListViewModel } from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
+
 
 class PicklistData implements PickListViewModel {
   id: string;
@@ -15,6 +16,7 @@ class PicklistData implements PickListViewModel {
   systems: string[];
   createdDate: Date | string | null;
   modifiedDate: Date | string | null;
+  jobItem: boolean;
 }
 @Component({
   selector: 'mep-manage-picklist',
@@ -47,7 +49,8 @@ export class ManagePicklistComponent implements OnInit {
     parts: null,
     systems: null,
     createdDate: null,
-    modifiedDate: null
+    modifiedDate: null,
+    jobItem: false
   }
 
   buttonOptionsCreateNewPicklist: any = {
@@ -73,18 +76,10 @@ export class ManagePicklistComponent implements OnInit {
 
   ngOnInit() {
     this.initSystemUpdate();
-    // for debugging/testing
-    //const myPicklist = this.allpicklists;
     //get the picklists that are found for the selected system
 
     if (this.allpicklists) {
       this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);//this.system.pickLists;
-
-      //filter out the picklists that roll up the selected system
-      //as they are not valid candidates
-      // this.allpicklists.forEach(systemPickListRecs=>{
-      //   this.allpicklists = this.allpicklists.filter(pl=>pl.id !== systemPickListRecs.id)
-      // });
 
       //get the picklist that don't already roll to the selected system
       this.picklistsForImport = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) === -1);
@@ -118,7 +113,7 @@ export class ManagePicklistComponent implements OnInit {
   onFormSubmit(e) {
     const data: PicklistData = new PicklistData();
     data.name = this.newPicklist.name; //picklistname
-    data.context = 'SEED';
+    data.context = EnvironmentEnum.seed;
     this.newPicklistForm.instance.resetValues(); //clear form for next time around
     this.addPicklistPopupVisible = false;
     //from ui, when you add a picklist, you have to add the systemid to the picklists>systems string array
@@ -128,7 +123,7 @@ export class ManagePicklistComponent implements OnInit {
     stringOfSystem.push(this.system.id);
     const newPicklist: PickListViewModel = {
       id: null,
-      context: 'SEED',
+      context: data.context,
       name: data.name,
       used: false,
       imageBase64: null,
@@ -136,7 +131,8 @@ export class ManagePicklistComponent implements OnInit {
       parts: null,
       systems: stringOfSystem,
       createdDate: null,
-      modifiedDate: null
+      modifiedDate: null,
+      jobItem: this.system.jobItem ? true : false
     }
 
     //for saving new back to database
@@ -165,10 +161,8 @@ export class ManagePicklistComponent implements OnInit {
     this.importPicklistPopupVisible = false;
   }
 
-  //for importing a pikclist
+  //for importing a picklist
   onExistingPicklistFormSubmit(e) {
-    //for debugging
-    //const formVals = this.picklistItem;
     const picklistToImport = this.allpicklists.find(importPickList => importPickList.id === this.picklistItem.id); //this will get the parts collection already belonging to the system
     this.picklistsForSystem.push(picklistToImport);//for the UI to show
     //for saving new back to database

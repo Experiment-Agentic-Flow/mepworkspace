@@ -17,8 +17,8 @@ import { RedirectGuard } from './services/redirect.guard';
 import { closeoutRoutes } from '@hcworkspace/closeout';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
 import { TakeoffResolverService } from '@hcworkspace/persist';
-import { SystemsResolverService, SystemsetupResolveService, SystemsetupestimateResolveService } from '@hcworkspace/share';
-
+import { SystemsResolverService, SystemsetupResolveService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
+ 
 
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
@@ -44,7 +44,8 @@ const appRoutes: Routes = [
         path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService],
         resolve: {
             systemsetuptenant: SystemsetupResolveService,
-            systemsetupestimate: SystemsetupestimateResolveService
+            systemsetupestimate: SystemsetupestimateResolveService,
+            systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
         },
         data: { context: 'TENANT' }
     },

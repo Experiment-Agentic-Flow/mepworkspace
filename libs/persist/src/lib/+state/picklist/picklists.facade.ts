@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
-
 import { select, Store } from '@ngrx/store';
-
 import { PicklistsPartialState, SystemSetupViewModel } from './picklists.reducer';
-import { LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected, CreateNewItem, CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize } from './picklists.actions';
+import { LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected, CreateNewItem, CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
 import {  } from './picklists.actions';
 import { CreateCustomItemModel } from '../../ticksheet/models/customitem-model';
@@ -14,6 +12,9 @@ export class PicklistsFacade {
   loaded$ = this.store.pipe(select(picklistsQuery.getLoaded));
   allPicklists$ = this.store.pipe(select(picklistsQuery.getAllPicklists));
   selectedPicklists$ = this.store.pipe(select(picklistsQuery.getSelectedPicklists));
+
+  loadedPicklistsForTenant$ = this.store.pipe(select(picklistsQuery.getLoadedPicklistsForTenant));
+  allPicklistsForTenant$ = this.store.pipe(select(picklistsQuery.getAllPicklistsForTenant));
 
   loadedFlatSystems$ = this.store.pipe(select(picklistsQuery.getloadedFlatSystems));
   allFlatSystems$ = this.store.pipe( select (picklistsQuery.getAllFlatSystems));
@@ -47,6 +48,10 @@ export class PicklistsFacade {
     this.store.dispatch( new LoadPickListParts());
   }
 
+  loadPicklistsForTenant(){
+    this.store.dispatch( new LoadPicklistsForTenant());
+  }
+
   selectTakeoffPicklist(picklistId : string) {
     this.store.dispatch(new TakeoffPicklistSelected(picklistId));
   }
@@ -78,5 +83,7 @@ export class PicklistsFacade {
   AddCustomSize(size: string) {
     this.store.dispatch(new ItemCustomSize(size));
   }
+
+
 
 }

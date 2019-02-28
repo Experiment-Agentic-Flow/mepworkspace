@@ -5,7 +5,7 @@ import {  SystemSetupPayload } from './picklists.reducer';
 import { ItemService, EnvironmentEnum } from './../../item/services/item.service'
 import { switchMap, map} from 'rxjs/operators';
 import { PicklistsPartialState, PICKLISTS_FEATURE_KEY } from './picklists.reducer';
-import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError, TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CreateNewItem, CustomItemAdded, CreateNewItemError, CreateNewBDItem, ItemSizeSelected, SelectedItemPriceLoaded, SelectedItemPriceLoadedError, ItemCustomSize, CustomSizeAdded, CustomSizeError, CreateSystem, CreateSystemCreated, CreateSystemCreateError, DeleteSystem, DeleteSystemDeleted, DeleteSystemDeleteError } from './picklists.actions';
+import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError, TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CreateNewItem, CustomItemAdded, CreateNewItemError, CreateNewBDItem, ItemSizeSelected, SelectedItemPriceLoaded, SelectedItemPriceLoadedError, ItemCustomSize, CustomSizeAdded, CustomSizeError, CreateSystem, CreateSystemCreated, CreateSystemCreateError, DeleteSystem, DeleteSystemDeleted, DeleteSystemDeleteError, LoadPicklistsForTenant, PicklistsLoadedForTenant, PicklistsLoadErrorForTenant } from './picklists.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { ToastService } from '@hcworkspace/toast';
 
@@ -28,6 +28,20 @@ export class PicklistsEffects {
     onError: (action: LoadPicklists, error) => {
       console.error('Error', error);
       return new PicklistsLoadError(error);
+    }
+  });
+  @Effect()
+  loadPicklistsForTenant$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklistsForTenant, {
+    run: (action: LoadPicklistsForTenant, state: any) => {
+      // Your custom REST 'load' logic goes here. For now just return an empty list...
+      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId).pipe(map (data =>  { 
+        return new PicklistsLoadedForTenant(data);
+      }));  
+    },
+
+    onError: (action: LoadPicklistsForTenant, error) => {
+      console.error('Error', error);
+      return new PicklistsLoadErrorForTenant(error);
     }
   });
   @Effect()

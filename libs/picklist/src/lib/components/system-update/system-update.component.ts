@@ -1,10 +1,9 @@
 
-import { InstallType, SystemSetupViewModel } from '@hcworkspace/persist';
-import { RestSystemService } from '@hcworkspace/persist';
+import { SystemSetupViewModel, PickListSetupViewModel, EnvironmentEnum } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { confirm } from 'devextreme/ui/dialog';
-import { MaterialViewModel } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-system-update',
@@ -12,29 +11,45 @@ import { MaterialViewModel } from '@hcworkspace/persist';
   styleUrls: ['./system-update.component.scss']
 })
 export class SystemUpdateComponent implements OnInit {
-
-  //@Input() materialInstallList: MaterialViewModel[];
   @Input() isUpdate: boolean;
   @Input() systemForEstimate: SystemSetupViewModel;
+  @Input() tenantPicklistsForEstimate: Observable<PickListSetupViewModel[]>;
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
+  @Input() onBeforeSavingPicklist: (picklistName: string, id: string) => boolean;
   @Output() saveChanges: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
-  isHovering: boolean; 
+  isHovering: boolean;
   systemUsed = false;
-  alive = true;
+  isUpdatingSystem = false;
+  trackPicklistSelects: PickListSetupViewModel[];
+
   constructor(public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isHovering = false;
+    this.onFormSubmit = this.onFormSubmit.bind(this);
   }
 
   ngOnInit() {
+    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+    //temporary until we get the real images
+    this.systemForEstimate.pickLists.forEach(x => {
+      x.imageBase64 = '../assets/images/navy.svg';//'../assets/images/material_icon_abs.png';
+    });
+
+    //const systemForEstimateVar = this.systemForEstimate;
+
     this.determineSystemUsed();
     // deep copy
     //this.configuredSystemCopy = JSON.parse(JSON.stringify(this.configuredSystem));
+    this.getPicklistsForTenant();
   }
 
+  getPicklistsForTenant() {
+
+
+  }
   determineSystemUsed() {
     // if any of the materials are used then the system is used
     const found = this.systemForEstimate.pickLists.find(x => x.used);
@@ -43,27 +58,60 @@ export class SystemUpdateComponent implements OnInit {
     }
   }
 
+  onPicklistSelectedChanged(e: PickListSetupViewModel, index) {  
+    const picklistRec = this.trackPicklistSelects[index];
+    if (picklistRec) {
+      this.trackPicklistSelects[index] = e;
+    }
+    else { this.trackPicklistSelects.push(e); }
+
+  }
+
+  onRemovePicklistSelectedNonJobItem(e, index) {
+
+    this.systemForEstimate.pickLists.splice(index, 1);
+    this.saveChanges.emit(this.systemForEstimate);
+  }
+
+
   onFormSubmit(e) {
-    this.saveChanges.emit(this.systemForEstimate);  
+
+    if (this.systemForEstimate.jobItem) {
+      this.systemForEstimate.pickLists.forEach(x =>
+        x.jobItem = true
+      );
+    }
+
+    if (!this.systemForEstimate.jobItem) {
+      this.systemForEstimate.pickLists = this.trackPicklistSelects;
+    }
+
+    this.saveChanges.emit(this.systemForEstimate);
+    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
   }
 
   onCancel(e) {
-    e.event.stopPropagation(); 
-    this.isHovering = false;
+    e.event.stopPropagation();
+    this.isHovering = true;
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
     this.cancelUpdate.emit(null);
+    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
   }
 
   addPicklist() {
-    this.systemForEstimate.pickLists.push({ id: null,
-      context: null,
+    //dev note...the values would be gathered through a form in a popup
+    this.systemForEstimate.pickLists.push({
+      id: null,
+      context: EnvironmentEnum.estimate,
       name: null,
       used: false,
-      imageBase64: null,
-      estimateId: null,
+      imageBase64: null, //'../assets/images/navy.svg',//doesn't apply to the dummy row we're adding /assets/images
+      estimateId: this.systemForEstimate.estimateId,
       createdDate: null,
-      modifiedDate: null})
+      modifiedDate: null,
+      jobItem: false
+    });
   }
 
 
@@ -71,9 +119,11 @@ export class SystemUpdateComponent implements OnInit {
     this.systemForEstimate.color = color;
   }
 
-  removePicklist(index) {
+  onRemovePicklistSelected(index) {
     this.systemForEstimate.pickLists.splice(index, 1);
+    this.saveChanges.emit(this.systemForEstimate);
   }
+
 
   removeSystemForEstimate() {
     const result = confirm('Are you sure you want to delete this system?', 'Delete System');
@@ -89,4 +139,17 @@ export class SystemUpdateComponent implements OnInit {
     e.isValid = result;
     return e.isValid;
   }
+
+  isValidPicklist = (picklistId: string) => {
+    return this.isPicklistNameValid(picklistId);
+  }
+
+  isPicklistNameValid(picklistId: string): boolean {
+    const picklistNonUnique = this.systemForEstimate.pickLists.find( x=>x.id===picklistId);
+    if(picklistNonUnique){
+      return false
+    }
+    return true;
+  }
+  
 }
