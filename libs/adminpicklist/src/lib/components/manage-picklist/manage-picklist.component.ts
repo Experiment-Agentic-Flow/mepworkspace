@@ -107,13 +107,6 @@ export class ManagePicklistComponent implements OnInit {
     picklist.id = this.selectedPicklist.id;
    }
    this.selectedPicklistEmit.emit(picklist);
-   // !picklist.id ? this.selectedPicklistEmit.emit(this.selectedPicklist) : this.selectedPicklistEmit.emit(picklist);
-  //  if (picklist.id === null){
-  //   this.selectedPicklistEmit.emit(this.selectedPicklist);
-  //  }
-  //  else{ 
-  //  this.selectedPicklistEmit.emit(picklist);
-  //  }
   }
 
   navigateManageParts(e) {
