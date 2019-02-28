@@ -132,4 +132,7 @@ export class ManagePartsComponent implements OnInit {
     this.BDPartUniqueEmit.emit(e);
   }
 
+  onCancelNewItem(e){
+    this.searchVisible = false;
+  }
 }

@@ -46,7 +46,7 @@
     <div *dxTemplate="let data of 'content'">
       <mep-search-item [manufacturers]="manufacturers" [system]="system" (addNewBDItem)="onAddNewBDItem($event)"
         [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists"
-        (BDPartUniqueEmit)="onBDPartUniqueEmit($event)"></mep-search-item>
+        (BDPartUniqueEmit)="onBDPartUniqueEmit($event)" (cancelNewItem)="onCancelNewItem($event)"></mep-search-item>
     </div>
   </dx-popup>
 </div>
