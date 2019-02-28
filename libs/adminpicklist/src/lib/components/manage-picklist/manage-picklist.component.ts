@@ -35,7 +35,6 @@ export class ManagePicklistComponent implements OnInit {
   pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
   addPicklistPopupVisible: boolean;
   importPicklistPopupVisible: boolean;
-  systempicklists: PickListViewModel[];
   picklistsForImport: PickListViewModel[];
   picklistsForSystem: PickListViewModel[];
   picklistItem = { id: null, name: null };
