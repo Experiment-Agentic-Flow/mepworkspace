@@ -7,7 +7,6 @@
     <div class="row">
       <div class="col-md-3" *ngFor="let color of colors; let i = index">
         <div *ngIf="showIcon(color)">
-          </div> -->
           <img (click)="setColor(color)" src="color">
         </div>
         <div *ngIf="!showIcon(color)">
