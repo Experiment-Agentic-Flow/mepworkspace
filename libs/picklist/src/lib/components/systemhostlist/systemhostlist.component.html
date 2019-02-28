@@ -1,5 +1,4 @@
 
- <p>systemhostlist works</p>
 
 <dx-list [items]="systemsForEstimate | async" itemTemplate="item" labelLocation="top" selectionMode="single" (onItemClick)="onItemSelected($event);$event.stopPropagation;" noDataText=""
 [focusStateEnabled]="false" [activeStateEnabled]="false"  (onItemRendered)="onItemRendered($event)"> 
