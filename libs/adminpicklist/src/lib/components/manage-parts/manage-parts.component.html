@@ -1,13 +1,12 @@
 <div *ngIf="selectedPicklist" class="row">
   <div class="col-md-12 pull-left">
+    <span> Manage Picklist for: {{selectedPicklist.name}}&nbsp;&nbsp;&nbsp;&nbsp;</span>
+    <span class="pointer" (click)="editPicklistPopupVisible=true"><img src="assets/images/pencil_icon.svg"
+        id="editImage" title="Edit Picklist"> &nbsp;&nbsp;&nbsp;&nbsp;</span>
     <span class="pointer" (click)="deletePicklist()"><img src="assets/images/delete_icon.png" id="editImage"
         title="Delete Picklist">&nbsp;&nbsp;&nbsp;&nbsp;</span>
-    <span class="pointer" (click)="editPicklistPopupVisible=true"><img src="assets/images/pencil_icon.svg"
-        id="editImage" title="Edit Picklist"> &nbsp;&nbsp;&nbsp;&nbsp; Manage Picklist for: {{selectedPicklist.name}}
-      &nbsp;&nbsp;&nbsp;&nbsp;</span>
-
-    <dx-button #btnNewPart text="+ Item" (onClick)="searchVisible=true" id="btnNewPicklist" hint="Add Picklist"
-      class="btn btn-primary btn-space" style="width: 105px;" type="default"></dx-button>
+    <dx-button #btnNewPart text="Item" (onClick)="searchVisible=true" id="btnNewPicklist" hint="Add Picklist"
+      class="btn btn-primary btn-space" style="width: 105px;" type="default" icon="fa fa-plus"></dx-button>
   </div>
 </div>
 
@@ -23,7 +22,7 @@
             (mouseleave)="hideButtons()">
             <img [src]="sanitizer.bypassSecurityTrustUrl(data.fittingMetaData.imageBase64)">
             <div *ngIf="showButtonsId===data.fittingMetaData.fittingEntryId" class="hoverButtons">
-              <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteItem(data);">
+              <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteItem(data);" hint="Delete Part from Picklist">
               </dx-button>
             </div>
             <div class="p-3">

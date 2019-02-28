@@ -1,9 +1,10 @@
-import { EnvironmentEnum, SystemViewModel } from '@hcworkspace/persist';
+import { EnvironmentEnum } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { System, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
+import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-systemhost',
@@ -12,6 +13,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 })
 export class SystemhostComponent implements OnInit {
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
+  @Input() tenantPicklistsForEstimate: Observable<PickListSetupViewModel[]>;
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() removePicklistSelected: EventEmitter<any> = new EventEmitter();
@@ -35,7 +37,8 @@ export class SystemhostComponent implements OnInit {
       modifiedDate: null,
       delete: false,
       pickLists: null,
-      update: false
+      update: false,
+      jobItem:false
     }
   }
 
@@ -60,17 +63,16 @@ export class SystemhostComponent implements OnInit {
   }
 
   addPicklist() {
-    this.systemSetupViewModel.pickLists.push({
-      id: null,
-      context: null,
-      name: null,
-      used: false,
-      imageBase64: null,
-      estimateId: null,
-      createdDate: null,
-      modifiedDate: null
-    })
-  }
+    this.systemSetupViewModel.pickLists.push({ id: '',
+        context: null,
+        name: null,
+        used: false,
+        imageBase64: null,//doesn't apply to the dummy row we're adding
+        estimateId: null,
+        createdDate: null,
+        modifiedDate: null,
+       jobItem: false});
+    }
 
   removeSystem() {
     const result = confirm('Are you sure you want to delete this system?', 'Delete System');
@@ -82,10 +84,6 @@ export class SystemhostComponent implements OnInit {
   }
 
   validateCallBackSystemNotTaken(e) {
-  //   //  const result = this.onBeforeSavingSystem(e.value, this.configuredMaterialSystem.id);
-  //   // e.isValid = result;
-  //   // return e.isValid;
-  //   return true;
   const result = this.onBeforeSavingSystem(e.value, this.systemSetupViewModel.id);
   e.isValid = result;
   return e.isValid;

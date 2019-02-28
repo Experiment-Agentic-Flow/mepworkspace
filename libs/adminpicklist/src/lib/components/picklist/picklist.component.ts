@@ -15,6 +15,7 @@ class SystemData implements SystemViewModel {
   createdDate: string | Date;
   modifiedDate: string | Date;
   delete: boolean;
+  jobItem: boolean;
 }
 
 @Component({
@@ -51,7 +52,8 @@ export class PicklistComponent implements OnInit {
     uom: '',
     createdDate: null,
     modifiedDate: null,
-    delete: false
+    delete: false,
+    jobItem: false
   }
 
   buttonOptionsCreateNewSystem: any = {
@@ -101,6 +103,14 @@ export class PicklistComponent implements OnInit {
     this.isPopupVisible = true;
   }
 
+  onDiscarWIP(){
+    //todo: delete the WIP/SEED records and revert back to PUBLISHED/SEED records
+  }
+
+  onPublishNUD(){
+    //todo: the WIP/SEED will be cloned to PUBLISHED/SEED
+  }
+
   onCancel(e) {
     this.newSystemForm.instance.resetValues();
     this.isPopupVisible = false;
@@ -119,6 +129,7 @@ export class PicklistComponent implements OnInit {
   onSaveSystemWithPicklist(e) {
     this.saveSystemWithPicklist.emit(e);
   }
+  
 
   onFormSubmit(e) {
     const data: SystemData = new SystemData();
@@ -128,8 +139,7 @@ export class PicklistComponent implements OnInit {
     data.context = 'SEED';
     data.delete = false;
     data.publish = true; 
-    this.newSystem.name = '';
-    this.newSystem.uom = '';
+    data.jobItem = this.newSystem.jobItem;
 
     this.isPopupVisible = false;
     if (!this.systems) {
@@ -138,8 +148,8 @@ export class PicklistComponent implements OnInit {
 
     this.systems.push(data);
     this.saveSystems.emit(this.systems);
+    this.newSystemForm.instance.resetValues();
   }
-
 
   onColorChange(e) {
     this.currentColor = e;

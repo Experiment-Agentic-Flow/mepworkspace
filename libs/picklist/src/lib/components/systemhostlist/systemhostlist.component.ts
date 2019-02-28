@@ -1,10 +1,9 @@
-import { Material, Joint, SystemSetupViewModel, ItemService } from '@hcworkspace/persist';
-import { RestConfigureService, EnvironmentEnum } from '@hcworkspace/persist';
+import { SystemSetupViewModel, ItemService, PickListViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
+import { EnvironmentEnum } from '@hcworkspace/persist';
 import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators';
-import { MaterialViewModel } from  '@hcworkspace/persist';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 
@@ -17,6 +16,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxListComponent) list: DxListComponent;
   @Input() systemsForEstimate: Observable<SystemSetupViewModel[]>;
+  @Input() tenantPicklistsForEstimate: Observable<PickListSetupViewModel[]>;
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemForEstimate: EventEmitter<string> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
@@ -25,28 +25,27 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   context: string = EnvironmentEnum.estimate;
   estimateSystems: SystemSetupViewModel[];
   constructor(private itemService: ItemService, private route: ActivatedRoute) {
-}
+  }
 
-  ngOnInit() { 
-    this.systemsForEstimate.subscribe(x=>{
+  ngOnInit() {
+    this.systemsForEstimate.subscribe(x => {
       this.estimateSystems = x;
     });
   }
   onItemSelected(e) {
-    
+
     //only update one at a time, finish updating current before
     //being permissed to edit another
-    //const alreadyUpdating = this.systemsForEstimate.findIndex(w => w.update === true);
-   // if (alreadyUpdating === -1) {
+    const alreadyUpdating = this.estimateSystems.findIndex(w => w.update === true);
+    if (alreadyUpdating === -1) {
       this.estimateSystems.forEach(x => x.update = false);
       this.selected = e.itemData;
       this.selected.update = true;
       this.isUpdating.emit(true);
-    //}
+    }
   }
 
   onItemRendered(e) {
-    const c = e;
     e.itemElement.style.border = "solid"
     e.itemElement.style.borderColor = "black"
     e.itemElement.style.marginBottom = "15px"
@@ -54,10 +53,10 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     e.itemElement.parentElement.style.marginTop = "15px"
     return e.itemData;
   }
-  
-  onSaveChanges(configured: SystemSetupViewModel, i) {
+
+  onSaveChanges(system: SystemSetupViewModel, i) {
     this.estimateSystems[i].update = false;
-    this.saveSystem.emit(configured);
+    this.saveSystem.emit(system);
   }
 
   onCancelChanged(id: string, i) {
@@ -68,8 +67,9 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
       this.estimateSystems[i].color = viewData.color
       this.estimateSystems[i].pickLists = viewData.pickLists;
     });
-
-    this.estimateSystems[i].update = false;
+    this.estimateSystems.forEach(x => {
+      x.update = false;
+    });
     this.isUpdating.emit(false);
   }
 
@@ -89,6 +89,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     return true;
   }
 
+  
   ngOnDestroy() {
     this.alive = false;
   }

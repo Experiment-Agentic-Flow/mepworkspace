@@ -228,15 +228,15 @@
   </div>
 </div>
 
-<dx-popup [width]="400" [height]="900" [showTitle]="true" title="Create Item" [dragEnabled]="false" [(visible)]="createItemVisible">
-  <div *dxTemplate="let data of 'content'">
-    <mep-new-item [newItem]="createItem" (createItem)="onCreateNewItem($event)" (cancelItem)="onCancelNewItem($event)"></mep-new-item>
-  </div>
-</dx-popup>
-
-<dx-popup [width]="900" [height]="940" [showTitle]="true" title="Let's see if the item already exists" [dragEnabled]="false"
-  [(visible)]="searchVisible">
-  <div *dxTemplate="let data of 'content'">
-    <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)" (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
-  </div>
-</dx-popup>
+<dx-popup [width]="400" [height]="900" [showTitle]="true" title="Create Item" [dragEnabled]="true" [(visible)]="createItemVisible" [resizeEnabled]="true" [shading]="false">
+    <div *dxTemplate="let data of 'content'">
+      <mep-new-item [newItem]="createItem" (createItem)="onCreateNewItem($event)" (cancelItem)="onCancelNewItem($event)"></mep-new-item>
+    </div>
+  </dx-popup>
+  
+  <dx-popup [width]="900" [height]="940" [showTitle]="true" title="Let's see if the item already exists" [resizeEnabled]="true" [shading]="false" [dragEnabled]="true"
+    [(visible)]="searchVisible">
+    <div *dxTemplate="let data of 'content'">
+      <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)" (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
+    </div>
+  </dx-popup>

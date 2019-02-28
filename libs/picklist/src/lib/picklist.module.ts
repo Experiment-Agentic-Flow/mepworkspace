@@ -10,6 +10,8 @@ import { SystemhostlistComponent } from './components/systemhostlist/systemhostl
 import { SystemhostComponent } from './components/systemhost/systemhost.component';
 import { SystemselectorComponent } from './components/systemselector/systemselector.component';
 import { SystemUpdateComponent } from './components/system-update/system-update.component';
+import { PicklisteditComponent } from './components/picklistedit/picklistsedit.component';
+import { PicklisteditjobitemComponent } from './components/picklisteditjobitem/picklisteditjobitem.component';
 import { ShareModule } from '@hcworkspace/share';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -19,6 +21,7 @@ import {
   picklistsReducer
 } from '@hcworkspace/persist';
 import { PicklistsEffects, PicklistsFacade } from '@hcworkspace/persist';
+
 
 export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent, canActivate: [AuthguardService] }];
 
@@ -33,8 +36,7 @@ export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent
     StoreModule.forFeature(PICKLISTS_FEATURE_KEY, picklistsReducer, { initialState: initialPicklistState }),
     EffectsModule.forFeature([PicklistsEffects])
   ],
-  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, SystemUpdateComponent],
-  providers: [PicklistsFacade] //,
-  // exports: [ColorselectorComponent]
+  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, SystemUpdateComponent, PicklisteditComponent, PicklisteditjobitemComponent],
+  providers: [PicklistsFacade]  
 })
 export class PicklistModule {}

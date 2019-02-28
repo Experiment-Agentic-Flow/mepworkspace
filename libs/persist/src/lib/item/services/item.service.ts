@@ -1,4 +1,4 @@
-import { SystemSetupPayload, SystemSetupViewModel } from './../../+state/picklist/picklists.reducer';
+import { SystemSetupPayload, SystemSetupViewModel, PickListSetupViewModel } from './../../+state/picklist/picklists.reducer';
 import { ManufacturerViewModel } from './../models/manufacturer.model';
 import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
@@ -38,7 +38,6 @@ export class ItemService {
   onScheduleSelected = this.selectedSchedule.asObservable();
 
   onFittingSelected = this.selectedFitting.asObservable();
-  //onFittingSelectedCustomer = this.selectedFittingCustomer.asObservable();
 
   onFittingAddedToCatalog = this.fittingAddedToCatalog.asObservable();
 
@@ -50,9 +49,6 @@ export class ItemService {
     this.selectedFitting.next(id);
   }
 
-  // fittingSelectedCustomer(id: string) {
-  //   this.selectedFittingCustomer.next(id);
-  // }
 
   fittingAdded(fitting: FittingDetail) {
     this.fittingAddedToCatalog.next(fitting);
@@ -62,13 +58,11 @@ export class ItemService {
 
 
   picklistSentToUpdate(picklist: PickListViewModel) {
-    //console.log("id:" +id);
     this.picklistToUpdate.next(picklist);
   }
 
 
   picklistNameCheckUnique(isUnique: boolean) {
-    //console.log("id:" +id);
     this.picklistNameUnique.next(isUnique);
   }
 
@@ -130,7 +124,13 @@ export class ItemService {
 
   getEstimateSystemSetupForEstimate(id: string): Observable<SystemSetupViewModel[]> {
     return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id).pipe(
-      catchError(this.handleError('get estimate system setup, context is tenant', null)
+      catchError(this.handleError('get estimate system setup, context is estimate', null)
+    ));
+  }
+
+  getEstimateTenantSetup(id: string): Observable<PickListSetupViewModel[]> {
+    return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id).pipe(
+      catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
     ));
   }
 
@@ -199,3 +199,12 @@ export enum EnvironmentEnum {
  tenant = "TENANT",
  estimate = "ESTIMATE"
 }
+
+//todo..swith to using a numeric to pass to mongo
+// export enum EnvironmentEnum {
+//   SEED = 1,
+//   SEEDPUBLISH = 2,
+//   TENANT = 3,
+//   TENANTPUBLISH = 4,
+//   ESTIMATE = 5,
+// }
