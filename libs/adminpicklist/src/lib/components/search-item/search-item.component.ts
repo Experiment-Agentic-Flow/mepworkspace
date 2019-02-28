@@ -1,11 +1,10 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChildren, QueryList, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService, SearchViewModel, SearchResultsViewModel, TakeoffPartView, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService, System } from '@hcworkspace/persist';
+import { TicksheetService, SearchResultsViewModel, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService, System } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { ToastService } from '@hcworkspace/toast';
 import { DomSanitizer } from '@angular/platform-browser';
-//import { flatMap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-search-item',
@@ -26,7 +25,7 @@ export class SearchItemComponent implements OnInit {
   showSearchResults = false;
   createItemText: string;
 
-  searchResults: SearchResultsViewModel[];
+  searchResults: SearchResultsViewModel[];//todo make this observable and add busy indicator when loading, the grid portion of the html may have to be it's own component to leverage busy indicator
   currentKey = -1;
   fittingEntryId: string;
   base64Image: string;
@@ -134,8 +133,6 @@ export class SearchItemComponent implements OnInit {
 
 
   onSearch() {
-    //for debugging
-    //const formvals = this.searchItem;
     this.ticksheetService.searchBuildingData(this.searchItem.searchTerm).subscribe(results => {
       results.data.forEach(x => {
         x.base64Image = 'data:image/png;base64,' + x.base64Image;

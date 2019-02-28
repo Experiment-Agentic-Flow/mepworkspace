@@ -12,6 +12,7 @@ export interface SystemViewModel
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
     delete: boolean;
+    jobItem: boolean;
 }
 
 export interface Hardware
@@ -34,6 +35,7 @@ export interface PickListViewModel
         systems: string[];
         createdDate: Date | string | null;
         modifiedDate: Date | string | null;
+        jobItem: boolean;
     }
 
     export interface CustomSizeViewModel

@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input } from '@angular/core';
-import { SystemViewModel, EnvironmentEnum, SystemSetupViewModel } from '@hcworkspace/persist';
+import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
@@ -66,7 +66,8 @@ export class SystemselectorComponent implements OnInit {
         modifiedDate: null,
         delete: false,
         pickLists: null,
-        update: false // used in app to indicate if this object is in update mode
+        update: false, // used in app to indicate if this object is in update mode
+        jobItem: false
       }
 
       this.systemSelected.emit(newEstimateSystemFromTenant);
@@ -97,7 +98,8 @@ export class SystemselectorComponent implements OnInit {
       modifiedDate: null,
       delete: false,
       pickLists: null,
-      update: false // used in app to indicate if this object is in update mode
+      update: false, // used in app to indicate if this object is in update mode
+      jobItem: false
     };
     this.form.instance.resetValues();
     this.popupVisible = false;
