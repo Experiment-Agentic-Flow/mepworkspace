@@ -19,16 +19,14 @@ export class TakeoffService {
   }
 
   saveTakeoff(takeoff): Observable<any> {
-    // return this.httpClient.put(this.env.takeoffURI + '/audit/', takeoff).pipe(
     return this.httpClient
       .put(this.env.takeoffURI + '/takeoff/', takeoff)
       .pipe(catchError(this.handleError('saveTakeoff', [])));
   }
 
-  deleteAllTakeoffByIds(drawingId, takeoffIds): Observable<any> {
-    // return this.httpClient.delete(this.env.takeoffURI +'/audit/'+ drawingId + '/' + takeoffIds).pipe(
+  deleteTakeoffByGroupId(drawingId, groupId): Observable<any> {
     return this.httpClient
-      .delete(this.env.takeoffURI + '/takeoff/' + drawingId + '/' + takeoffIds)
+      .delete(this.env.takeoffURI + '/takeoff/' + drawingId + '/' + groupId)
       .pipe(catchError(this.handleError('deleteTakeoffById', [])));
   }
 

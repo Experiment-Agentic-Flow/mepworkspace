@@ -6,9 +6,15 @@ export class SecondaryNavigationPage {
     drawingsLink = browser.element(by.id('Drawings'));
     systemsLink = browser.element(by.id('Systems'));
     takeoffLink = browser.element(by.id('Takeoff'));
+    summaryLink = browser.element(by.id('Summary'));
     ticksheetLink = browser.element(by.id('Ticksheet'));
     trimbleLogo = browser.element(by.id('logo_hide'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
+
+    clickSummaryLink() : any {
+        this.summaryLink.click();
+        browserWaitUntilUrlIs(browser.baseUrl + '/summary', 10000)
+    }
 
     clickTrimbleLogo() : any {
         this.trimbleLogo.click();

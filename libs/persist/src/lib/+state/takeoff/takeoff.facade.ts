@@ -45,7 +45,7 @@ export class TakeoffFacade {
   deleteTakeoff(drawingId: string, deleteId: any) {
     const data : TakeoffDeleteRequest = {
       drawingId : drawingId,
-      takeoffIds: deleteId
+      groupId: deleteId
     };
     this.store.dispatch(new DeleteTakeoff(data));
   }
