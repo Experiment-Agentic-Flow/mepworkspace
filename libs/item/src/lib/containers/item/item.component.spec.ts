@@ -103,7 +103,6 @@ describe('ItemComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-<<<<<<< HEAD
       declarations: [
         ItemComponent,
         MockComponent(SeedsystemsComponent),
@@ -114,20 +113,6 @@ describe('ItemComponent', () => {
         MockComponent(ItemsCatalogComponent),
         MockComponent(PicklistCatalogComponent),
         SeedsystemfocusTestDoubleComponent
-=======
-      declarations: [
-        ItemComponent,
-        SeedsystemsComponent,
-        SeedsystemfocusComponent,
-        FittingComponent,
-        FittingDetailComponent,
-        NextgenContentBrowserComponent,
-        CompletesystemmaterialComponent,
-        ColorselectorComponent,
-        MockComponent(ItemsCatalogComponent),
-        MockComponent(PicklistCatalogComponent),
-        MockComponent(MaterialinstallComponent)
->>>>>>> HON-786
       ],
       providers: [
         { provide: RestSystemService, useValue: mockRestService },
