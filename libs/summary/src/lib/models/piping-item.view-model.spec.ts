@@ -8,40 +8,38 @@ describe('PipingItem view model',()=>{
     system: 'Domestic hot water',
     material: 'Copper (Sweat)',
     materialImage: '',
-    itemName: 'Reducer',
+    itemDescription: 'Reducer',
     itemType: 'Fitting',
     manufacturer: 'Elkhart',
     size: '1/4"',
     quantity: 10,
     quantityUnit: '',
-    listPrice: 2.0,
-    listPriceUnit: 'ea',
-    quotedDiscount: 20,
-    quotedNetPrice: 2,
+    price: 2.0,
+    priceUnit: 'ea',
+    discountMultiplier: 1.0,
+    netPrice: 2.0,
     labor: 1,
-    laborUnit: 'hr',
-    laborAdjustment: 100
+    laborFactor: 1.0
   }
   
   it('should populate the view model from the piping item', () => {
 
     const subject=new PipingItemViewModel(pipingItem);
     expect(subject).toEqual(jasmine.objectContaining(pipingItem));
-    
 
   });
 
   it('should calculate the price total', () => {
 
     const subject = new PipingItemViewModel(pipingItem);
-    const total=(pipingItem.listPrice * pipingItem.quantity) * ((100 - (pipingItem.quotedDiscount || 0))/100)
-    expect(subject.priceTotal).toEqual(total);
+    const total=pipingItem.price * pipingItem.discountMultiplier * pipingItem.quantity;
+    expect(subject.totalPrice).toEqual(total);
   });
 
   it('should calculate the labor total', () => {
     const subject = new PipingItemViewModel(pipingItem);
-    const total = pipingItem.quantity * pipingItem.labor;
-    expect(subject.laborTotal).toEqual(total);
+    const total = pipingItem.quantity * pipingItem.labor * pipingItem.laborFactor;
+    expect(subject.totalLabor).toEqual(total);
 
   });
 });
