@@ -125,9 +125,9 @@ export class TakeoffEffects {
   @Effect()
   deleteTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.DeleteTakeoff, {
     run: (action: DeleteTakeoff, state: TakeoffState) => {
-      return this.takeoffService.deleteAllTakeoffByIds(action.payload.drawingId, action.payload.takeoffIds).pipe(
+      return this.takeoffService.deleteTakeoffByGroupId(action.payload.drawingId, action.payload.groupId).pipe(
         map(data => {
-          return new TakeoffDeleted(data);
+          return new TakeoffDeleted(action);
         })
       )
 
