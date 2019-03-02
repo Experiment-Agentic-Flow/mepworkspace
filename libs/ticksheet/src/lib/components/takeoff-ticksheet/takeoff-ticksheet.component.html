@@ -97,15 +97,20 @@
               <label  title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
             </div>
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
-              <ng-select #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId" groupBy="product"
-                [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
-               [addTag]="addTag" placeholder="Enter Item"  (search)="onSearchItemProvided($event)" title="{{ekp.data.itemName}}">
-                <ng-template ng-tag-tmp let-search="searchTerm">
-                  Create new item: {{search}}
-                </ng-template>
-                <ng-template ng-option-tmp let-item="item">
-                      {{item.itemName}}
-                </ng-template>
+              <ng-select class="ticksheetItemSelect" #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" 
+                  bindValue="fittingEntryId" groupBy="product" [(ngModel)]="ekp.data.fittingEntryId" 
+                  appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
+                  placeholder="Enter Item"  [addTag]="addTag" addTagText="Create new item:">
+
+                  <ng-template ng-option-tmp let-item="item">
+                    {{item.itemName}} 
+                  </ng-template>
+                  <ng-template ng-footer-tmp let-search="searchTerm"  >
+                    <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
+                    <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
+                        Create new item: {{search}}
+                    </div>
+                  </ng-template>
               </ng-select>
             </div>
           </dxi-column>
