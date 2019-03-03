@@ -6,6 +6,7 @@ import { picklistsQuery } from './picklists.selectors';
 import {  } from './picklists.actions';
 import { CreateCustomItemModel } from '../../ticksheet/models/customitem-model';
 import { CreateJobItemModel } from '@hcworkspace/persist';
+import { CustomSizeData } from '../../item/models/picklist.model';
 
 @Injectable()
 export class PicklistsFacade {
@@ -87,7 +88,7 @@ export class PicklistsFacade {
     this.store.dispatch(new ItemSizeSelected(size, key));
   }
 
-  AddCustomSize(size: string) {
+  AddCustomSize(size: CustomSizeData) {
     this.store.dispatch(new ItemCustomSize(size));
   }
 

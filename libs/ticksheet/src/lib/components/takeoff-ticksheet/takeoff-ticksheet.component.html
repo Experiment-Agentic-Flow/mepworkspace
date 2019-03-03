@@ -130,14 +130,13 @@
                 </dx-select-box>
               </div>
               <div *ngIf="ekp.data.customItem" style="width: 120px">
-                <ng-select #sizesSelectBoxNg [items]="sizes$ | async" [addTag]="addTagSize" appendTo="dx-data-grid" [(ngModel)]="ekp.data.sizeId" (change)="itemSizeChanged($event, ekp, ekp.setValue)">
+                <ng-select class="ticksheetItemSelect" #sizesSelectBoxNg [items]="sizes$ | async" [addTag]="addTagSize" addTagText="Create New Size:" appendTo="dx-data-grid" 
+                  [(ngModel)]="ekp.data.sizeId" (change)="itemSizeChanged($event, ekp, ekp.setValue)">
 
-                  <ng-template ng-tag-tmp let-search="searchTerm">
-
-                  </ng-template>
                   <ng-template ng-footer-tmp let-search="searchTerm">
-                      <div style="text-align: left" style="width: 110px">
-                        <a [routerLink]="" (click)="onCreateNewSize($event, search)" >Create New Size: {{search}}</a>
+                      <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
+                        Create New Size: {{search}}
+                        <!-- <a [routerLink]="" (click)="onCreateNewSize($event, search)" >Create New Size: {{search}}</a> -->
                       </div>   
                   </ng-template>
                 </ng-select>
@@ -252,4 +251,10 @@
       <div *dxTemplate="let data of 'content'">
         <mep-job-item [jobItem]="createJobItem"  (createItem)="onCreateJobItem($event)" (cancelItem)="onCancelJobItem($event)" ></mep-job-item>
       </div>
+  </dx-popup>
+
+  <dx-popup [width]="400" [height]="800" [showTitle]="true" title="Create Size" [dragEnabled]="true" [(visible)]="addCustomSizeVisible" [resizeEnabled]="true">
+    <div *dxTemplate="let data of 'content'">
+      <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)" (cancelItem)="onCancelCustomSize($event)" ></mep-new-size>
+    </div>
   </dx-popup>
