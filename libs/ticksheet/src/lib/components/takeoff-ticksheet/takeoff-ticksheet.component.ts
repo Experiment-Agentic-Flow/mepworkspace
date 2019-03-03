@@ -62,7 +62,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   configureMaterialParts$ = this.picklistService.allPicklistParts$;
   sizes$ = this.picklistService.allItemSizes$;
   private alive = true;
-  takeoffItemSizes: string[];
   addCustomSizeVisible: boolean;
 
   createItemName: string;
@@ -98,7 +97,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.loadPicklistParts();
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
-    this.loadItemSizes();
   }
 
   createCustomItem(itemName: string, jobItem: boolean) {
@@ -125,12 +123,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   onloadPicklistParts() {
     this.picklistService.allPicklistParts$.pipe( takeWhile(() => this.alive)).subscribe( parts => {
       this.items = parts;
-    })
-  }
-
-  loadItemSizes() {
-    this.picklistService.allItemSizes$.pipe( takeWhile(() => this.alive)).subscribe( sizes => {
-      this.takeoffItemSizes = sizes;
     })
   }
 
@@ -217,8 +209,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       event.data.systemName = this.activeAuditTrail[0].systemName;
       event.data.styleId = this.activeAuditTrail[0].styleId;
       event.data.picklistId = this.activeAuditTrail[0].picklistId;
-      // event.data.materialJointId = this.activeAuditTrail[0].materialJointId;
-      // event.data.materialId = this.activeAuditTrail[0].systemId;
       this.picklistService.selectTakeoffPicklist(event.data.picklistId);
     }
     else {
@@ -451,16 +441,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
     else {
       setValueMethod(event);
-      // event.data.isValid = this.isValidRecord(event.data);  there's no data at least when in ticksheet standalone mode
       this.picklistService.selectItemSize(event, ekp.row.rowIndex);
-
     }
-    // if this is a custom size need to ask for price and labor
-    // const target = this.takeoffItemSizes.find( x => x === event);
-    // if (!target) {
-    // }
-    // else {
-    // }
   }
 
   onCreateCustomSize(customSize: CustomSizeViewModel) {
