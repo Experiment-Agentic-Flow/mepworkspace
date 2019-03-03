@@ -38,9 +38,10 @@ export interface PickListViewModel
         jobItem: boolean;
     }
 
-    export interface CustomSizeViewModel
+    export interface CustomSizeData
     {
+        laborHours: number;
+        unitPrice: number;
         itemId: string;
-        estimateId: string;
         size: string;
     }

@@ -11,9 +11,22 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ToolsService, COMMAND, EstimatesFacade, TakeoffPartView, CanvasCommand, TicksheetService, PicklistsFacade, FlatSystemsView, CreateCustomItemModel, AuditTrailRecord, CreateJobItemModel } from '@hcworkspace/persist';
+import {
+  ToolsService,
+  COMMAND,
+  EstimatesFacade,
+  TakeoffPartView,
+  CanvasCommand,
+  TicksheetService,
+  PicklistsFacade,
+  FlatSystemsView,
+  CreateCustomItemModel,
+  AuditTrailRecord,
+  CreateJobItemModel,
+} from '@hcworkspace/persist';
+
 import { ToastService } from '@hcworkspace/toast';
-import { NewItemViewModel, NewJobItemViewModel } from '../../models/newitem-model';
+import { NewItemViewModel, NewJobItemViewModel, CustomSizeViewModel } from '../../models/newitem-model';
 
 
 @Component({
@@ -29,8 +42,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   @Output() takeoffTicksheetEvent = new EventEmitter();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
-  // todo type these anys after basic logic working
-  // might have been more practical to type them first but oh well...
+
   items: TakeoffPartView[];
   systems: FlatSystemsView[];
   auditTrail: any;
@@ -50,15 +62,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   configureMaterialParts$ = this.picklistService.allPicklistParts$;
   sizes$ = this.picklistService.allItemSizes$;
   private alive = true;
+  takeoffItemSizes: string[];
+  addCustomSizeVisible: boolean;
 
   createItemName: string;
   createItem: NewItemViewModel;
   createItemVisible: boolean;
   searchVisible: boolean;
   currentKey = -1;
-  customsize: string;
   createJobItemVisible: boolean;
   createJobItem: NewJobItemViewModel;
+  customSizeItem: CustomSizeViewModel;
 
   appendExistingTakeoff = true;
 
@@ -84,6 +98,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.loadPicklistParts();
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
+    this.loadItemSizes();
   }
 
   createCustomItem(itemName: string, jobItem: boolean) {
@@ -110,6 +125,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   onloadPicklistParts() {
     this.picklistService.allPicklistParts$.pipe( takeWhile(() => this.alive)).subscribe( parts => {
       this.items = parts;
+    })
+  }
+
+  loadItemSizes() {
+    this.picklistService.allItemSizes$.pipe( takeWhile(() => this.alive)).subscribe( sizes => {
+      this.takeoffItemSizes = sizes;
     })
   }
 
@@ -403,7 +424,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.picklistService.selectTakeoffPicklist(material.picklistId);
   }
 
-
   takeoffItemChanged(event, ekp, setValueMethod) {
     if (event.fittingEntryId) {
       const itemType = event.type;
@@ -424,10 +444,32 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   itemSizeChanged(event, ekp, setValueMethod) {
-    setValueMethod(event.value);
-    // event.data.isValid = this.isValidRecord(event.data);  there's no data at least when in ticksheet standalone mode
-    this.picklistService.selectItemSize(event.value, ekp.row.rowIndex);
-    // this.configureFacade.selectItemSize(event.value, ekp.row.rowIndex);
+    if (event.tag) {
+      this.customSizeItem = new CustomSizeViewModel();
+      this.customSizeItem.size = event.name;
+      this.addCustomSizeVisible = true;
+    }
+    else {
+      setValueMethod(event);
+      // event.data.isValid = this.isValidRecord(event.data);  there's no data at least when in ticksheet standalone mode
+      this.picklistService.selectItemSize(event, ekp.row.rowIndex);
+
+    }
+    // if this is a custom size need to ask for price and labor
+    // const target = this.takeoffItemSizes.find( x => x === event);
+    // if (!target) {
+    // }
+    // else {
+    // }
+  }
+
+  onCreateCustomSize(customSize: CustomSizeViewModel) {
+    this.addCustomSizeVisible = false;
+    this.picklistService.AddCustomSize(customSize);
+  }
+
+  onCancelCustomSize(e) {
+    this.addCustomSizeVisible = false;
   }
 
   private getPicklistById(id) {
