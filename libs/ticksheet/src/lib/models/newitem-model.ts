@@ -1,7 +1,8 @@
-import { CreateCustomItemModel } from "@hcworkspace/persist";
+import { CreateCustomItemModel, CreateJobItemModel } from "@hcworkspace/persist";
 
 export class NewItemViewModel implements CreateCustomItemModel {
-    estimateId: string;  picklistId: string;
+    estimateId: string;  
+    picklistId: string;
     itemName: string;
     laborHours: number;
     unitPrice: number;
@@ -12,5 +13,16 @@ export class NewItemViewModel implements CreateCustomItemModel {
     product: string;
     manufacturer: string;
     itemType: boolean
+  }
+
+  export class NewJobItemViewModel implements CreateJobItemModel {
+    estimateId: string;
+    picklistId: string;
+    itemName: string;
+    laborHours: number;
+    unitPrice: number;
+    size: string;
+    shortDescription: string;
+    itemType: boolean;
   }
   

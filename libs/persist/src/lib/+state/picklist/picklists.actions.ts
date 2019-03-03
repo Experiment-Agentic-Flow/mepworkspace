@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { SystemSetupViewModel, PickListSetupViewModel } from './picklists.reducer';
-import { TakeoffPartView, CreateCustomItemModel } from '@hcworkspace/persist';
+import { TakeoffPartView, CreateCustomItemModel, CreateJobItemModel } from '@hcworkspace/persist';
 import { PricingViewModel } from '../../item/models/pricingview-model';
 
 export enum PicklistsActionTypes {
@@ -9,7 +9,7 @@ export enum PicklistsActionTypes {
   PicklistsLoadError = '[Picklists] Picklists Load Error',
   LoadPicklistsForTenant = '[Picklists] Load Picklists for Tenant',
   PicklistsLoadedForTenant = '[Picklists] Picklists Loaded for Tenant',
-  PicklistsLoadErrorForTenant  = '[Picklists] Picklists Load Error for Tenant',
+  PicklistsLoadErrorForTenant = '[Picklists] Picklists Load Error for Tenant',
   CreateSystem = '[Picklistsl] Create  System',
   CreateSystemCreateError = '[Picklists] System Create Error',
   CreateSystemCreated = '[Picklists] System Created',
@@ -36,7 +36,8 @@ export enum PicklistsActionTypes {
   ResetSelectedPicklist = "[Picklists] ResetSelectedPicklist",
   ItemCustomSize = "[Picklists] ItemCustomSize",
   CustomSizeAdded = "[Picklists] CustomSizeAdded",
-  CustomSizeError = "[Picklists] CustomSizeError"
+  CustomSizeError = "[Picklists] CustomSizeError",
+  CreateNewJobItem = "[Picklists] CreateNewJobItem"
 }
 
 //Begin load systems and picklists
@@ -149,6 +150,13 @@ export class CreateNewItem implements Action {
   constructor(public payload: CreateCustomItemModel) { }
 }
 
+export class CreateNewJobItem implements Action {
+  readonly type = PicklistsActionTypes.CreateNewJobItem;
+  constructor(public payload: CreateJobItemModel) { }
+}
+
+
+
 export class CustomItemAdded implements Action {
   readonly type = PicklistsActionTypes.CustomItemAdded;
 }
@@ -232,6 +240,7 @@ export type PicklistsAction =
   | ResetSelectedPicklist
   | ItemCustomSize
   | CustomSizeAdded
+  | CreateNewJobItem
   | CustomSizeError ;
 
 export const fromPicklistsActionsTypes = {
@@ -264,6 +273,7 @@ export const fromPicklistsActionsTypes = {
   ResetSelectedPicklist,
   ItemCustomSize,
   CustomSizeAdded,
+  CreateNewJobItem,
   CustomSizeError
 
 }

@@ -56,6 +56,7 @@
           <dxi-column dataField="itemName" [visible]=false></dxi-column>
           <dxi-column dataField="type" [visible]=false></dxi-column>
           <dxi-column dataField="customItem" [visible]=false></dxi-column>
+          <dxi-column dataField="jobItem" [visible]=false></dxi-column>
 
           <dxi-column dataField="picklistId" caption="Picklist" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate"
             editCellTemplate="systemsEditTemplate">
@@ -93,7 +94,7 @@
           <dxi-column dataField="itemId" caption="Description" [setCellValue]="setItemValue" cellTemplate="fooTemplate"
             editCellTemplate="fooEditTemplate">
             <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
-              <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
+            <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">    <!-- READ ONLY -->
               <label  title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
             </div>
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
@@ -244,4 +245,11 @@
     <div *dxTemplate="let data of 'content'">
       <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)" (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
     </div>
+  </dx-popup>
+
+
+  <dx-popup [width]="400" [height]="900" [showTitle]="true" title="Create Item" [dragEnabled]="true" [(visible)]="createJobItemVisible" [resizeEnabled]="true">
+      <div *dxTemplate="let data of 'content'">
+        <mep-job-item [jobItem]="createJobItem"  (createItem)="onCreateJobItem($event)" (cancelItem)="onCancelJobItem($event)" ></mep-job-item>
+      </div>
   </dx-popup>

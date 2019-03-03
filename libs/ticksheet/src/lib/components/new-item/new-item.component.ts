@@ -1,7 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { TicksheetService, CreateCustomItemModel } from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
-import { NewItemViewModel } from '../../models/newitem-model';
 
 @Component({
   selector: 'mep-new-item',
