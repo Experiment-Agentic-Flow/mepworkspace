@@ -1,3 +1,4 @@
+import { CreateCustomItemModel } from '@hcworkspace/persist';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -5,7 +6,7 @@ import {  SystemSetupPayload } from './picklists.reducer';
 import { ItemService, EnvironmentEnum } from './../../item/services/item.service'
 import { switchMap, map} from 'rxjs/operators';
 import { PicklistsPartialState, PICKLISTS_FEATURE_KEY } from './picklists.reducer';
-import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError, TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CreateNewItem, CustomItemAdded, CreateNewItemError, CreateNewBDItem, ItemSizeSelected, SelectedItemPriceLoaded, SelectedItemPriceLoadedError, ItemCustomSize, CustomSizeAdded, CustomSizeError, CreateSystem, CreateSystemCreated, CreateSystemCreateError, DeleteSystem, DeleteSystemDeleted, DeleteSystemDeleteError, LoadPicklistsForTenant, PicklistsLoadedForTenant, PicklistsLoadErrorForTenant } from './picklists.actions';
+import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError, TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CreateNewItem, CustomItemAdded, CreateNewItemError, CreateNewBDItem, ItemSizeSelected, SelectedItemPriceLoaded, SelectedItemPriceLoadedError, ItemCustomSize, CustomSizeAdded, CustomSizeError, CreateSystem, CreateSystemCreated, CreateSystemCreateError, DeleteSystem, DeleteSystemDeleted, DeleteSystemDeleteError, LoadPicklistsForTenant, PicklistsLoadedForTenant, PicklistsLoadErrorForTenant, CreateNewJobItem } from './picklists.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { ToastService } from '@hcworkspace/toast';
 
@@ -120,7 +121,7 @@ export class PicklistsEffects {
       }
     });
 
-    @Effect() 
+  @Effect() 
   createNewItem$ = this.dataPersistence.pessimisticUpdate( PicklistsActionTypes.CreateNewItem,
     {
       run: (action: CreateNewItem, state: any) => {
@@ -132,6 +133,38 @@ export class PicklistsEffects {
         )
       },
       onError: (action: CreateNewItem, error) => {
+        console.error('Error', error);
+        return new CreateNewItemError(error);
+      }
+    }
+  );
+
+  @Effect() 
+  createNewJobItem$ = this.dataPersistence.pessimisticUpdate( PicklistsActionTypes.CreateNewJobItem,
+    {
+      run: (action: CreateNewJobItem, state: any) => {
+        const payload : CreateCustomItemModel = {
+          estimateId: action.payload.estimateId,
+          picklistId: state.picklists.takeoffPicklistId,
+          itemName: action.payload.itemName,
+          laborHours: action.payload.laborHours,
+          unitPrice: action.payload.unitPrice,
+          size: action.payload.size,
+          shortDescription: action.payload.shortDescription,
+          material: '',
+          joint: '',
+          product: '',
+          manufacturer: ''
+        };
+
+        return this.tickSheetService.addCustomItem(payload, state.estimates.selectedId, state.picklists.takeoffPicklistId).pipe(
+          map( _ => {
+            this.toastService.success('New item ' + action.payload.itemName + ' created');
+            return new CustomItemAdded();
+          })
+        )
+      },
+      onError: (action: CreateNewJobItem, error) => {
         console.error('Error', error);
         return new CreateNewItemError(error);
       }
