@@ -26,7 +26,6 @@ export class TicksheetService {
   constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
   searchItemProvided(id: string) {
-    //console.log("id:" +id);
     this.itemToSearch.next(id);
   }
 

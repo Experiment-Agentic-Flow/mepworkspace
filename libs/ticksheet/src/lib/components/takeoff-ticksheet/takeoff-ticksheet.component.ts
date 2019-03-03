@@ -11,9 +11,9 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ToolsService, COMMAND, EstimatesFacade, TakeoffPartView, CanvasCommand, TicksheetService, PicklistsFacade, FlatSystemsView, CreateCustomItemModel, AuditTrailRecord } from '@hcworkspace/persist';
+import { ToolsService, COMMAND, EstimatesFacade, TakeoffPartView, CanvasCommand, TicksheetService, PicklistsFacade, FlatSystemsView, CreateCustomItemModel, AuditTrailRecord, CreateJobItemModel } from '@hcworkspace/persist';
 import { ToastService } from '@hcworkspace/toast';
-import { NewItemViewModel } from '../../models/newitem-model';
+import { NewItemViewModel, NewJobItemViewModel } from '../../models/newitem-model';
 
 
 @Component({
@@ -57,6 +57,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   searchVisible: boolean;
   currentKey = -1;
   customsize: string;
+  createJobItemVisible: boolean;
+  createJobItem: NewJobItemViewModel;
 
   appendExistingTakeoff = true;
 
@@ -84,10 +86,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.onloadPriceAndLabor();
   }
 
-  createCustomItem(itemName: string) {
+  createCustomItem(itemName: string, jobItem: boolean) {
     this.createItemName = itemName;
     this.ticksheetService.searchItemProvided(itemName);
-    this.searchVisible = true;
+    if (!jobItem) {
+      this.searchVisible = true;
+    }
+    else {
+      this.createJobItemVisible = true;
+      this.createJobItem = new NewJobItemViewModel();
+      this.createJobItem.itemName = itemName;
+    }
   }
 
   loadPicklistParts() {
@@ -344,10 +353,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     if (record) {
       let isValid = true;
       if (
-        !record.systemId ||
-        !record.picklistId ||
-        !record.itemId ||
-        !record.sizeId
+        !record.systemId || !record.picklistId ||  !record.itemId || (!record.sizeId && !record.jobItem) 
       )
         isValid = false;
 
@@ -389,14 +395,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialIcon', material.icon);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemName', material.systemName);
-    // this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'styleId', material.styleId);  -- what is this?
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'picklistId', material.picklistId);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'jobItem', material.jobItem);
     setValueMethod(material.picklistId);
 
     // set the selected picklist
     this.picklistService.selectTakeoffPicklist(material.picklistId);
-
-    //  this.configureFacade.selectConfigureMaterial(material.systemId, material.materialJointId);
   }
 
 
@@ -415,7 +419,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       this.picklistService.selectTakeoffItem(event.fittingEntryId);
     }
     else {
-      this.createCustomItem(event.name);
+      this.createCustomItem(event.name, ekp.data.jobItem);
     }
   }
 
@@ -442,6 +446,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   onCreateNewItem(item: CreateCustomItemModel) {
     this.createItemVisible = false;
     this.picklistService.createNewItem(item);
+  }
+
+  onCreateJobItem(item: CreateJobItemModel) {
+    this.createJobItemVisible = false;
+    this.picklistService.createNewJobItem(item);
+  }
+
+  onCancelJobItem() {
+    this.createJobItemVisible = false;
   }
 
   onAddBDItem(fittingEntryId: string) {

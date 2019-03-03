@@ -1,0 +1,32 @@
+<form (submit)="onFormSubmit()">
+
+    <!-- <ng-select [items]="(jobItemPicklists$ | async)" bindValue="picklistId" bindLabel="picklistName"></ng-select> -->
+    <dx-form #jobItemForm [formData]="jobItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
+    validationGroup="jobItemData">
+
+    <dxi-item dataField="picklistId" [label]="{text: 'Choose job item'}" editorType="dxSelectBox" [editorOptions]="{items: (jobItemPicklists$ | async), value: (takeoffPicklistId$ | async), displayExpr: 'picklistName', valueExpr: 'picklistId' }">
+      <dxi-validation-rule type="required" message="Job Item is required"></dxi-validation-rule>
+    </dxi-item>
+
+    <dxi-item dataField="itemName" [label]="{text: 'Name'}">
+        <dxi-validation-rule type="required" message="Item name is required"></dxi-validation-rule>
+      </dxi-item>
+      <dxi-item dataField="size" [label]="{text: 'Size'}">
+      </dxi-item>
+      <dxi-item dataField="unitPrice" [label]="{text: 'Price'}" [editorOptions]="{  format:'$ #,##0.##;($ #,##0.##)' }">
+        <dxi-validation-rule type="required" message="Price is required"></dxi-validation-rule>
+      </dxi-item>
+      <dxi-item dataField="laborHours" [label]="{text: 'Labor (hrs)'}">
+        <dxi-validation-rule type="required" message="Labor is required"></dxi-validation-rule>
+      </dxi-item>
+  
+      <dxi-item dataField="itemType" editorType="dxCheckBox" [label]="{text: 'Item is related to piping'}"></dxi-item>
+  </dx-form>
+
+  <div style="text-align: center; padding: 8px">
+      <span style="padding-right: 10px">
+        <dx-button text="Cancel" (onClick)="onCancel()" id="buttonCancelJobItemSave"></dx-button>
+      </span>
+      <dx-button [useSubmitBehavior]="true" text="Save new item" type="default" id="buttonJobItemSave" validationGroup="jobItemData"></dx-button>
+    </div>  
+</form>
