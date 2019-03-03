@@ -6,4 +6,5 @@ export interface FlatSystemsView
     picklistId: string;
     picklistName: string;
     icon: string;
+    jobItem: boolean;
 }

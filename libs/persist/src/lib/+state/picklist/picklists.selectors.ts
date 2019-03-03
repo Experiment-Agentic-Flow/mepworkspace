@@ -1,3 +1,4 @@
+import { FlatSystemsView } from './../../ticksheet/models/flatSystem.model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PICKLISTS_FEATURE_KEY, PicklistsState } from './picklists.reducer';
 
@@ -88,6 +89,14 @@ const getAllSystems = createSelector(
   }
 );
 
+const getJobItemPicklists = createSelector(
+  getAllFlatSystems,
+  getloadedFlatSystems,
+  (lists: FlatSystemsView[], flatLoaded) => {
+    return flatLoaded ? lists.filter( x => x.jobItem) : [];
+  }
+)
+
 export const picklistsQuery = {
   getLoaded,
   getError,
@@ -102,5 +111,6 @@ export const picklistsQuery = {
   getAllPicklistParts,
   getTakeoffPicklistId,
   getAllItemSizes,
-  getTakeoffItemPricing
+  getTakeoffItemPricing,
+  getJobItemPicklists
 };
