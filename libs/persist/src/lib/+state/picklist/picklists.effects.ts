@@ -227,10 +227,9 @@ export class PicklistsEffects {
     {
       //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState 
       run: (action: ItemCustomSize, state: any) => {
-        const itemId = state.picklists.selectedTakeoffItemId;
-        const estimateId = state.estimates.selectedId;
-        return this.itemService.addCustomsize(itemId, action.size, estimateId).pipe(map (data => {
-          return new CustomSizeAdded(data, itemId);
+        action.payload.itemId = state.picklists.selectedTakeoffItemId;
+        return this.itemService.addCustomsize(action.payload).pipe(map (data => {
+          return new CustomSizeAdded(data, action.payload.itemId);
         }));
       },
       onError: (action: ItemCustomSize, error) => {
