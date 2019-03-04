@@ -5,37 +5,6 @@
 export const environment = {
   production: false,
   isUnitTestEnvironment: false,
-
-  /*********************begin tpaas vars***********************/
-  tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
-  //this redirectUrl is the registered tpass honeycomb for local, will need to register
-  redirectUrl: 'http://localhost:4200/login',
-  clientIdQ: '&client_id=',
-  //product used for call into authentication
-  //tpaas registerd honeycomb for local
-  consumerKey: 'BLmZfjGSUH0AEPp7SEU1z0vNgrQa',
-  productId: '93f253ca-db35-432e-829b-1f3edb86c2cd',
-  logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin',
-  /*********************end tpaas vars***********************/
-
-  // local
-  // authenicationURI: 'http://localhost:5000/authentications',
-  // licenseURI: 'http://localhost:5000/licenses',
-  //estimateURI: 'http://localhost:49791/estimates',
-   //takeoffURI: 'http://localhost:49792/takeoffs',
-   closeoutURI: 'TBD',
-
-  //dev
-  authenicationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
-  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
-  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs',
-  toolsURI: 'toolsuri-goes-here',
-  settingsURI: 'settingsuri-goes-here',
-  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates',
-  drawingsURI: 'https://dev-portal.mepdevelopment.com',
-  drawingScalesURI: 'https://dev-portal.mepdevelopment.com', //temp till we find a new home for scales
-  // from entitlements and used to fetch license
-  honeycombProductSKU: 'HON-LCC-PROD-D'
 };
 
 /*
