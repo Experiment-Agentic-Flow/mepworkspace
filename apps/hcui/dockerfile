@@ -1,5 +1,13 @@
-FROM nginx:stable-alpine
-ADD dest/hcui/dev /var/www/dev
-ADD dest/hcui/stg /var/www/stg
-ADD dest/hcui/prod /var/www/prod
-ADD apps/hcui/nginx/default.conf /etc/nginx/conf.d/
+FROM nginx
+
+WORKDIR /etc/nginx
+
+COPY dest /var/www
+COPY nginx/default.conf /etc/nginx/conf.d/
+COPY ./substituteEnvironment.sh  /var/www/substituteEnvironment.sh
+
+RUN chmod +x /var/www/substituteEnvironment.sh
+
+# Execute the subsitution script and pass the path of the file to replace
+ENTRYPOINT ["/var/www/substituteEnvironment.sh"]
+CMD ["nginx", "-g", "daemon off;"]
