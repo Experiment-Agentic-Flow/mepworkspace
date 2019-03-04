@@ -70,10 +70,23 @@ export class ManagePartsComponent implements OnInit {
   deletePicklist() {
 
     //devnote: take the system id out of the Picklist's collection of systems and save it.
-    //const picklistDeleteIndex = this.allpicklists.findIndex(x=>x.id === this.selectedPicklist.id);
     const systemDelete = this.selectedPicklist.systems.filter((str) => str !== this.system.id);
     this.selectedPicklist.systems = systemDelete;
+
     this.deleteSelectedPicklist.emit(this.selectedPicklist);
+    //const picklistDeleteIndex = this.allpicklists.findIndex(x=>x.id === this.selectedPicklist.id);
+    //if it has been deleted, then it's not selected so don't show it
+    this.selectedPicklist = {id: null,
+      context: null,
+      name: null,
+      used: false,
+      imageBase64: null,
+      estimateId:null,
+      parts: null,
+      systems:null,
+      createdDate: null,
+      modifiedDate:null,
+      jobItem: false}
   }
 
   onFormSubmit() {
