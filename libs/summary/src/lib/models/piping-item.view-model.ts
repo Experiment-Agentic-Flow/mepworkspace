@@ -7,10 +7,12 @@ export class PipingItemViewModel extends PipingItem {
   totalLabor: number;
 
   constructor(pipingItem: Partial<PipingItem>) {
+    
     super();
     Object.assign(this, pipingItem);
     this.totalPrice = this.price * this.discountMultiplier * this.quantity;
     this.totalLabor = this.labor * this.laborFactor * this.quantity;
+    
   }
 
 }

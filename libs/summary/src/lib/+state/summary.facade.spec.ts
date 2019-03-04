@@ -11,7 +11,7 @@ import { SummaryEffects } from './summary.effects';
 import { SummaryFacade } from './summary.facade';
 import { SummaryState, initialState, summaryReducer } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { PipingItemsLoaded, LoadPipingItems, UpdatePipingItemDiscountMultiplier } from './summary.actions';
+import { PipingItemsLoaded, LoadPipingItems, UpdatePipingItemDiscountMultiplier, UpdatePipingItemNetPrice } from './summary.actions';
 
 import { of, EMPTY } from 'rxjs';
 import { PipingItem } from '../models/piping-item.model';
@@ -89,4 +89,14 @@ describe('SummaryFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePipingItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.8}));
   });
 
+  it('updatePipingItemNetPrice should dispatch an UpdatePipingItemNetPrice action', () => {
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.updatePipingItemNetPrice('id', 10);
+    
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePipingItemNetPrice({ id: 'id', netPrice: 10}));
+  });
 });

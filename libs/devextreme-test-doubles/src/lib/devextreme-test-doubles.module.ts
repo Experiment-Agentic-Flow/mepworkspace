@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent, DxoFilterPanelTestDoubleComponent,
   DxoPagingTestDoubleComponent, DxoColumnTestDoubleComponent, DxoSearchPanelTestDoubleComponent, 
-  DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent, DxoSelectionTestDoubleComponent } from './doubles/dx-data-grid.test-double';
+  DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent, DxoSelectionTestDoubleComponent, DxoColumnChooserTestDoubleComponent } from './doubles/dx-data-grid.test-double';
 import { DxButtonTestDoubleComponent } from './doubles/dx-button.test-double';
 import { DxFormTestDoubleComponent, DxoLabelTestDoubleComponent, DxiItemTestDoubleComponent, DxValidatorRuleTestDoubleComponent, DxValidationSummaryTestDoubleComponent } from './doubles/dx-form.test-double';
 import { DxTemplateTestDoubleDirective } from './doubles/dx-template.test-double';
@@ -21,7 +21,7 @@ const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleCompon
   DxSelectBoxTestDoubleComponent, DxValidatorRuleTestDoubleComponent,
   DxPopupTestDoubleComponent, DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent,
   DxResizableTestDoubleComponent, DxoPositionTestDoubleComponent, DxValidationSummaryTestDoubleComponent,
-  DxTooltipTestDoubleComponent, DxoSelectionTestDoubleComponent
+  DxTooltipTestDoubleComponent, DxoSelectionTestDoubleComponent, DxoColumnChooserTestDoubleComponent
 ];
 
 
