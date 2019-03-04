@@ -22,6 +22,7 @@ export class DrawingSelectComponent implements OnInit {
    }
 
   ngOnInit() {
+    //forcing a build
     if(!this.selectId)//hit when not in edit mode
       this.selectId = "drawingSelectBox"; //if in edit mode, this will be hit
   }
