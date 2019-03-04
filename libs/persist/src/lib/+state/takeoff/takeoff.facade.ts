@@ -4,9 +4,9 @@ import { Store } from '@ngrx/store';
 
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteAllTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale } from './takeoff.actions';
+import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale } from './takeoff.actions';
 import { TakeoffViewModel } from '@hcworkspace/persist';
-import { TakeoffDeleteAll } from '../../takeoff/models/takeoff-delete';
+import { TakeoffDeleteRequest } from '../../takeoff/models/takeoff-delete';
 import { CanvasCommand } from '../../takeoff/models/canvasCommand';
 
 @Injectable({
@@ -43,11 +43,11 @@ export class TakeoffFacade {
   }
 
   deleteTakeoff(drawingId: string, deleteId: any) {
-    const data : TakeoffDeleteAll = {
+    const data : TakeoffDeleteRequest = {
       drawingId : drawingId,
-      takeoffIds: deleteId
+      groupId: deleteId
     };
-    this.store.dispatch(new DeleteAllTakeoff(data));
+    this.store.dispatch(new DeleteTakeoff(data));
   }
 
   changeScale(drawingId: string, scale: any) {

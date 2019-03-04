@@ -2,7 +2,7 @@ import { ToastService } from '@hcworkspace/toast';
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
@@ -28,9 +28,16 @@ export class RestEstimateService {
     // );
   }
 
+  getFirstDrawingForEstimate(estimateId: string) {
+    return this.httpClient.get<[{ estimateId: string, thumbnailPath: string }]>(`${this.env.drawingsURI}/drawing/list/${estimateId}/1`).pipe(
+      map(drawings => drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null })
+    );
+  }
+
+
   createEstimate(estimate: Estimate): Observable<Estimate> {
    return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate',estimate).pipe(
-     
+
     catchError(this.handleError('createEstimate', estimate))
   );
 }
@@ -55,10 +62,10 @@ export class RestEstimateService {
  */
 private handleError<T> (operation = 'operation', result?: T) {
   return (error: any): Observable<T> => {
- 
+
     // TODO: send the error to remote logging infrastructure
     console.error(error); // log to console instead
- 
+
     // TODO: better job of transforming error for user consumption
     this.toastService.error(`${operation} failed: ${error.message}`);
     // Let the app keep running by returning an empty result.
@@ -75,9 +82,9 @@ getUOMList() {
 export class UOMLookups {
   Name: string;
 }
- 
+
 const  uomListOfValues: UOMLookups[] = [{
-  'Name': 'Imperial (feet, inches)'
+  'Name': 'US customary units (feet, inches)'
 }, {
 
   'Name': 'Metric (centimeters, meters)'

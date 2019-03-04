@@ -1,19 +1,22 @@
-import { environment } from "../../environments/environment";
 import { PersistConfig } from "@hcworkspace/persist";
 
+const browserWindow = window || {};
+const env = browserWindow['__environment'] || {}
+
 export const persistConfig: PersistConfig = {
-    production : environment.production,
-    estimateURI: environment.estimateURI,
-    toolsURI: environment.toolsURI,
-    takeoffURI: environment.takeoffURI,
-    tpassUrl: environment.tpassUrl,
-    redirectUrl: environment.redirectUrl,
-    clientIdQ: environment.clientIdQ,
-    consumerKey: environment.consumerKey,
-    authenicationURI: environment.authenicationURI,
-    productId: environment.productId,
-    logoutUrl: environment.logoutUrl,
-    licenseURI: environment.licenseURI,
-    productSKU: environment.honeycombProductSKU,
-    closeoutUrl: environment.closeoutURI
+    production : env.production,
+    estimateURI: env.estimateURI,
+    toolsURI: env.toolsURI,
+    takeoffURI: env.takeoffURI,
+    tpassUrl: env.tpassUrl,
+    redirectUrl: env.redirectUrl,
+    clientIdQ: env.clientIdQ,
+    consumerKey: env.consumerKey,
+    authenicationURI: env.authenicationURI,
+    productId: env.productId,
+    logoutUrl: env.logoutUrl,
+    licenseURI: env.licenseURI,
+    productSKU: env.honeycombProductSKU,
+    closeoutUrl: env.closeoutURI,
+    drawingsURI: env.drawingsURI
   }
