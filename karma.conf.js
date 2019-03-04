@@ -3,6 +3,8 @@
 
 const { join } = require('path');
 const { constants } = require('karma');
+const puppeteer = require('puppeteer');
+process.env.CHROME_BIN = puppeteer.executablePath();
 
 module.exports = () => {
   return {
@@ -28,7 +30,7 @@ module.exports = () => {
     colors: true,
     logLevel: constants.LOG_INFO,
     autoWatch: true,
-    browsers: ['Chrome'],
+    browsers: ['ChromeHeadless'],
     browserNoActivityTimeout: 100000,
     singleRun: false
   };
