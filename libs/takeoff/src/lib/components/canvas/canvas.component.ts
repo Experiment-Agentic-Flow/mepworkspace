@@ -27,6 +27,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() appSettings: any;
   @Input() activeAnnotations: any;
   @Input() activeDrawing: any;
+
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
@@ -122,6 +123,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
         if (propName === 'activeDrawing' && !changedProp.isFirstChange()) {
           this.processDrawingChange(changedProp.currentValue);
         }
+
       }
     }
     this.changeLog.push(log.join(', '));
@@ -182,7 +184,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   processAnnotationsChange(annotations) {
     this.MEPCanvas.clearAnnotations();
-    this.MEPCanvas.loadAnnotations(annotations, this.activeDrawing, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
+    const drawingInfo = {
+      id: this.activeDrawing.id,
+      name: this.activeDrawing.name,
+      scale: this.activeDrawing.scale,
+      imagePath: this.activeDrawing.imagePath
+    }
+    this.MEPCanvas.loadAnnotations(annotations, drawingInfo, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
   }
 
   processDrawingChange(drawing) {

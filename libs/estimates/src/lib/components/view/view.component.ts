@@ -22,7 +22,7 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   estimates$ = this.estimatesFacade.allEstimates$.pipe(
     map(estimates =>
-      estimates.sort((a, b) => { 
+      estimates.sort((a, b) => {
         return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1
       })
     ),
@@ -34,15 +34,15 @@ export class ViewComponent implements OnInit, OnDestroy {
   alive = true;
   context: string = EnvironmentEnum.estimate;
   deleteEstimateIndex: number;
-  
+
   estimtateEditFormValues: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
+    dueDate: null, systemOfMeasurement: 'US customary units (feet, inches)', isDeleted: false, projectId: null
   };
 
   estimtateCreateFormValues: Estimate = <any>{
     id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: null, systemOfMeasurement: 'Imperial (feet, inches)', isDeleted: false, projectId: null
+    dueDate: null, systemOfMeasurement: 'US customary units (feet, inches)', isDeleted: false, projectId: null
   };
 
   constructor(private estimatesFacade: EstimatesFacade, private router: Router, private configureMaterialService: ConfigureMaterialFacade,
@@ -108,7 +108,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.popupVisibleEdit = false;
     this.popupVisible = false;
   }
-  
+
   onEstimateCreated() {
     this.popupVisible = false;
   }
@@ -120,7 +120,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-  
+
   onFilterChanged(searchTerm: string) {
     this.estimatesFilter = { name: searchTerm };
   }

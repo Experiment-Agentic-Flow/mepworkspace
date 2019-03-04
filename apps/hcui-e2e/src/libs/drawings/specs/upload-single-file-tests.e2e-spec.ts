@@ -50,6 +50,5 @@ describe('Upload single file tests', () => {
         expect(drawingsPage.getDrawingName(0)).toMatch('E4.05 Roof Level Power Plan');
         expect(drawingsPage.getDrawingUploadDate(0)).toEqual(getCurrentDate());
         expect(verifyUploadTime(0)).toBeTruthy();
-        expect(drawingsPage.getDrawingScale(0)).toMatch('Not set');
     });
 });
