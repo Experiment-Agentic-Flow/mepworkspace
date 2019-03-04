@@ -17,6 +17,6 @@ export const persistConfig: PersistConfig = {
     productId: env.productId,
     logoutUrl: env.logoutUrl,
     licenseURI: env.licenseURI,
-    productSKU: env.productSKU,
+    productSKU: env.honeycombProductSKU,
     closeoutUrl: env.closeoutURI
   }
