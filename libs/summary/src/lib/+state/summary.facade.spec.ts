@@ -11,7 +11,7 @@ import { SummaryEffects } from './summary.effects';
 import { SummaryFacade } from './summary.facade';
 import { SummaryState, initialState, summaryReducer } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { PipingItemsLoaded, LoadPipingItems, UpdatePipingItem } from './summary.actions';
+import { PipingItemsLoaded, LoadPipingItems, UpdatePipingItemDiscountMultiplier, UpdatePipingItemNetPrice } from './summary.actions';
 
 import { of, EMPTY } from 'rxjs';
 import { PipingItem } from '../models/piping-item.model';
@@ -40,17 +40,6 @@ describe('SummaryFacade', () => {
 
   });
 
-  it('updatePipingItem should dispatch an UpdatePipingItem action', () => {
-
-
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    
-    const subject = new SummaryFacade(<any>storeStub);
-
-    subject.updatePipingItem('id', 'quotedNetPrice', 10);
-    
-    expect(dispatchSpy.calls.first().args[0]).toEqual(new UpdatePipingItem({id : 'id', property: 'quotedNetPrice', value: 10}));
-  });
 
   it('pipingItems$ should return the piping items from the store', done => {
 
@@ -89,4 +78,25 @@ describe('SummaryFacade', () => {
 
   });
 
+  it('updatePipingItemDiscountMultiplier should dispatch an UpdatePipingItemDiscountMultiplier action', () => {
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.updatePipingItemDiscountMultiplier('id', 0.8);
+    
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePipingItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.8}));
+  });
+
+  it('updatePipingItemNetPrice should dispatch an UpdatePipingItemNetPrice action', () => {
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.updatePipingItemNetPrice('id', 10);
+    
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePipingItemNetPrice({ id: 'id', netPrice: 10}));
+  });
 });
