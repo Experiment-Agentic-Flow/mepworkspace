@@ -1,4 +1,4 @@
-import { EstimatesFacade, PicklistsFacade, SystemSetupPayload, EnvironmentEnum, PickListSetupViewModel } from '@hcworkspace/persist';
+import { EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { Router } from '@angular/router';

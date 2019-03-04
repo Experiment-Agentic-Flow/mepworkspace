@@ -1,4 +1,4 @@
-import { SystemViewModel, Hardware, ItemService, EnvironmentEnum } from '@hcworkspace/persist';
+import { SystemViewModel, Hardware, ItemService, ContextSetting } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import {  PickListViewModel } from '@hcworkspace/persist';
@@ -7,7 +7,7 @@ import { DxFormComponent } from 'devextreme-angular';
 
 class PicklistData implements PickListViewModel {
   id: string;
-  context: string;
+  context: ContextSetting;
   name: string;
   used: boolean;
   imageBase64: string;
@@ -40,7 +40,7 @@ export class ManagePicklistComponent implements OnInit {
   picklistItem = { id: null, name: null };
   newPicklist: PickListViewModel = {
     id: null,
-    context: 'SEED',//todo: need to look at item module and use the determime seed or tenant
+    context: ContextSetting.Seed,//'SEED',//todo: need to look at item module and use the determime seed or tenant
     name: null,
     used: false,
     imageBase64: null,
@@ -103,7 +103,9 @@ export class ManagePicklistComponent implements OnInit {
 
   selectParts(picklist: PickListViewModel) {
    if (picklist.id === null){
-    picklist.id = this.selectedPicklist.id;
+    picklist = this.allpicklists.find(x=>x.name === picklist.name);
+    //picklist.id = this.selectedPicklist.id;
+    //picklist = this.selectedPicklist;
    }
    this.selectedPicklistEmit.emit(picklist);
   }
@@ -115,7 +117,7 @@ export class ManagePicklistComponent implements OnInit {
   onFormSubmit(e) {
     const data: PicklistData = new PicklistData();
     data.name = this.newPicklist.name; //picklistname
-    data.context = EnvironmentEnum.seed;
+    data.context = ContextSetting.Seed;
     this.newPicklistForm.instance.resetValues(); //clear form for next time around
     this.addPicklistPopupVisible = false;
     //from ui, when you add a picklist, you have to add the systemid to the picklists>systems string array

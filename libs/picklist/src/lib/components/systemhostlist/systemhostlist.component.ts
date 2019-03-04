@@ -1,5 +1,4 @@
-import { SystemSetupViewModel, ItemService, PickListViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
-import { EnvironmentEnum } from '@hcworkspace/persist';
+import { SystemSetupViewModel, ItemService, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
 import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
@@ -22,7 +21,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   selected: ConfigureMaterialView;
   private alive = true;
-  context: string = EnvironmentEnum.estimate;
+  context: ContextSetting =  ContextSetting.Estimate;
   estimateSystems: SystemSetupViewModel[];
   constructor(private itemService: ItemService, private route: ActivatedRoute) {
   }

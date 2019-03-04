@@ -1,9 +1,10 @@
+import { ContextSetting }  from './../../item/models/picklist.model';
 import { CreateCustomItemModel } from '@hcworkspace/persist';
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import {  SystemSetupPayload } from './picklists.reducer';
-import { ItemService, EnvironmentEnum } from './../../item/services/item.service'
+import { SystemSetupPayload } from './picklists.reducer';
+import { ItemService } from './../../item/services/item.service'
 import { switchMap, map} from 'rxjs/operators';
 import { PicklistsPartialState, PICKLISTS_FEATURE_KEY } from './picklists.reducer';
 import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError, TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CreateNewItem, CustomItemAdded, CreateNewItemError, CreateNewBDItem, ItemSizeSelected, SelectedItemPriceLoaded, SelectedItemPriceLoadedError, ItemCustomSize, CustomSizeAdded, CustomSizeError, CreateSystem, CreateSystemCreated, CreateSystemCreateError, DeleteSystem, DeleteSystemDeleted, DeleteSystemDeleteError, LoadPicklistsForTenant, PicklistsLoadedForTenant, PicklistsLoadErrorForTenant, CreateNewJobItem } from './picklists.actions';
@@ -52,7 +53,7 @@ export class PicklistsEffects {
 
         const systemSetupPayloadRec: SystemSetupPayload = {
           estimateId: state.estimates.selectedId,
-          context: EnvironmentEnum.estimate,
+          context: ContextSetting.Estimate,
           systems: action.payload
         }
         // Your custom REST 'load' logic goes here. For now just return an empty list...
@@ -78,7 +79,7 @@ export class PicklistsEffects {
         
         const systemSetupPayloadRec: SystemSetupPayload = {
           estimateId: state.estimates.selectedId,
-          context: EnvironmentEnum.estimate,
+          context:  ContextSetting.Estimate,
           systems: action.payload
         }
         // Your custom REST 'load' logic goes here. For now just return an empty list...
@@ -241,8 +242,7 @@ export class PicklistsEffects {
 
  
 
-  constructor(private actions$: Actions, 
-    private tickSheetService: TicksheetService,
+  constructor(private tickSheetService: TicksheetService,
     private toastService: ToastService,    
     private itemService: ItemService,
     private dataPersistence: DataPersistence<PicklistsPartialState>) {}
