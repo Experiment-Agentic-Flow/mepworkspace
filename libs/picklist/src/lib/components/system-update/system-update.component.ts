@@ -1,5 +1,5 @@
 
-import { SystemSetupViewModel, PickListSetupViewModel, EnvironmentEnum } from '@hcworkspace/persist';
+import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { confirm } from 'devextreme/ui/dialog';
@@ -103,7 +103,7 @@ export class SystemUpdateComponent implements OnInit {
     //dev note...the values would be gathered through a form in a popup
     this.systemForEstimate.pickLists.push({
       id: null,
-      context: EnvironmentEnum.estimate,
+      context: ContextSetting.Estimate, 
       name: null,
       used: false,
       imageBase64: null, //'../assets/images/navy.svg',//doesn't apply to the dummy row we're adding /assets/images

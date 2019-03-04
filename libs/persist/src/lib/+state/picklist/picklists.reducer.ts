@@ -1,3 +1,4 @@
+import { ContextSetting } from './../../item/models/picklist.model';
 import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
 import { FlatSystemsView } from '../../ticksheet/models/flatSystem.model';
 import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
@@ -17,15 +18,13 @@ export const PICKLISTS_FEATURE_KEY = 'picklists';
 
 export interface SystemSetupPayload {
   estimateId: string;
-  context: string;
+  context: ContextSetting;
   systems: SystemSetupViewModel[];
 }
 
-
 export interface SystemSetupViewModel {
   id: string;
-  context: string;
-  publish: boolean;
+  context: ContextSetting;
   estimateId: string;
   name: string;
   color: string;
@@ -40,7 +39,7 @@ export interface SystemSetupViewModel {
 
 export interface PickListSetupViewModel {
   id: string;
-  context: string;
+  context: ContextSetting;
   name: string;
   used: boolean;
   imageBase64: string;

@@ -1,7 +1,7 @@
 import { ToastService } from '@hcworkspace/toast';
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Fitting, FittingDetail, ItemService, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/persist';
+import { Fitting, FittingDetail, ItemService, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { confirm } from 'devextreme/ui/dialog';
@@ -91,6 +91,25 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       });
   }
 
+  onPublishPicklists(e){
+    this.picklistService.publishPicklists().subscribe(succ => {
+    this.toastService.success("Picklists published.");
+    },
+      err => {
+        console.log(err);
+      });
+  }
+
+  
+  onDiscardDirtyPicklists(e){
+    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).subscribe(succ => {
+    this.toastService.success("Dirty picklists discarded.");
+    },
+      err => {
+        console.log(err);
+      });
+  }
+
   onAddNewBDItem(e) {
     this.selectedfittingEntryID = e.fittingentryid;
     this.selectedSystemId = e.systemid;
@@ -162,13 +181,14 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDeleteSelectedPicklist(e: PickListViewModel) {
-    confirm('Are you sure you want to Delete the Picklist: {{e.name}} ? ', 'Delete Picklist: ').then((result) => {
+    confirm('Are you sure you want to Delete the Picklist: ' +e.name +  '? ', 'Delete Picklist: ').then((result) => {
       if (result) {
         const picklistDeleteIndex = this.allpicklists.findIndex(y => y.id === e.id);
         this.allpicklists[picklistDeleteIndex] = e;
         this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
           this.allpicklists = succ;
-          this.picklistService.picklistSentToUpdate(e);//wake up the behavior subject
+          //don't need to wake up beh subject on delete of a picklist
+         // this.picklistService.picklistSentToUpdate(e);//wake up the behavior subject
           this.toastService.success("Picklist removed.");
         },
           err => {

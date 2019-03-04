@@ -1,4 +1,3 @@
-import { EnvironmentEnum } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
@@ -20,7 +19,7 @@ export class SystemhostComponent implements OnInit {
   systemSetupViewModel: SystemSetupViewModel;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSelected = false;
-  context: string = EnvironmentEnum.estimate;
+
   constructor(private route: ActivatedRoute, public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
@@ -28,7 +27,6 @@ export class SystemhostComponent implements OnInit {
     this.systemSetupViewModel = {
       id: null,
       context: null,
-      publish: false,
       estimateId: null,
       name: null,
       color: null,
