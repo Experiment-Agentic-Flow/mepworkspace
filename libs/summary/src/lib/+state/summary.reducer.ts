@@ -4,7 +4,13 @@ import { DxiBreakModule } from 'devextreme-angular/ui/nested/break-dxi';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
-export type PipingItemUpdatableProperties = keyof Pick<PipingItem, "netPrice" | "discountMultiplier">;
+export type PipingItemUpdatableProperties = keyof Pick<PipingItem, "netPrice" |  "discountMultiplier">;
+
+interface updateType {
+  property: PipingItemUpdatableProperties,
+  value: any
+}
+
 export interface SummaryState {
   pipingItems: PipingItem[];
   pipingItemsLoaded: boolean; // has the Summary list been loaded
@@ -32,31 +38,63 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
     }
 
     case SummaryActionTypes.UpdatePipingItemDiscountMultiplier: {
-      setProperty(state.pipingItems, action.payload.id, 'discountMultiplier', action.payload.discountMultiplier);
+      
       const item = state.pipingItems.find(p => p.id === action.payload.id);
-      setProperty(state.pipingItems, action.payload.id, 'netPrice', action.payload.discountMultiplier * item.price);
+
+      const update: updateType[] = [
+        {
+          property: 'discountMultiplier',
+          value: action.payload.discountMultiplier
+        },
+        {
+          property: 'netPrice',
+          value: item.price * action.payload.discountMultiplier
+        }];
+
+      state = {
+        ...state,
+        pipingItems: setProperties(state.pipingItems, action.payload.id, update)
+      };
+      
       break;
+      
     }
 
 
     case SummaryActionTypes.UpdatePipingItemNetPrice: {
-      setProperty(state.pipingItems, action.payload.id, 'netPrice', action.payload.netPrice);
+
       const item = state.pipingItems.find(p => p.id === action.payload.id);
-      setProperty(state.pipingItems, action.payload.id, 'discountMultiplier', action.payload.netPrice / item.price);
+
+      const update: updateType[] = [
+        {
+          property: 'netPrice',
+          value: action.payload.netPrice
+        },
+        {
+          property: 'discountMultiplier',
+          value: action.payload.netPrice / item.netPrice
+        }
+      ];
+
+      state = {
+        ...state,
+        pipingItems: setProperties(state.pipingItems, action.payload.id, update)
+      };
+
       break;
     }
-
 
   }
   return state;
 }
 
 
-function setProperty<k extends PipingItemUpdatableProperties>(items: PipingItem[], id: string, property: k, value: PipingItem[k]) {
+function setProperties<k extends PipingItemUpdatableProperties>(items: PipingItem[], id: string, keyValues: { property: k, value: PipingItem[k] }[]) {
   const i = items.findIndex(p => p.id === id);
   const newItem = { ...items[i] };
-  newItem[property] = value;
+  keyValues.forEach(kv => {
+    newItem[kv.property] = kv.value;
+  });
   items[i] = newItem;
-
   return [...items];
 }

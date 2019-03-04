@@ -79,23 +79,6 @@ describe('Summary Reducer', () => {
 
     });
 
-      
-
-    //   const state: SummaryState = {
-    //     pipingItems: [<any>{ id: 'id', quotedNetPrice: 10 }],
-    //     pipingItemsLoaded: true
-    //   };
-    //   summaryReducer(state, <any>{});
-
-    //   const action = new UpdatePipingItem({ id: 'id',update: { property: 'quotedNetPrice', value: 20 }})
-    // ;
-
-    //   const currentState=summaryReducer(state, action);
-    //   expect(currentState.pipingItems.filter(item => item.id === 'id')[0].quotedNetPrice).toBe(20);
-
-    // });
-
-
   });
 
   describe('unknown action', () => {
