@@ -18,16 +18,16 @@ import { ToastService } from '@hcworkspace/toast';
 describe('SummaryEffects', () => {
   let actions$: Observable<any>;
   
-  const summaryService: SummaryService = <any>{
-    getPipingItems() { return of() }
-  };
-
-  const toastServiceStub = <any>{
-    error(message:string) { }
-  }
 
   beforeEach(() => {
-    
+
+    const summaryService: SummaryService = <any>{
+      getPipingItems() { return of() }
+    };
+  
+    const toastServiceStub = <any>{
+      error(message:string) { }
+    }
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],

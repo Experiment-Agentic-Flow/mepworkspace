@@ -3,9 +3,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PipingItemViewModel } from "../../models/piping-item.view-model";
-import { Store } from "@ngrx/store";
-import { SummaryState } from "@hcworkspace/summary";
-import { UpdatablePipingItemProperties } from "../../+state/summary.reducer";
+import { PipingItem } from "../../models/piping-item.model";
 
 @Component({
   selector: 'mep-piping-items',
@@ -27,15 +25,27 @@ export class PipingItemsComponent implements OnInit {
         store: new ArrayStore(
           {
             data: data.map(pipingItem=> new PipingItemViewModel(pipingItem)), key: 'id',
-            onUpdating: this.dataSourceUpdating
+            onUpdating: (key,update)=>this.dataSourceUpdating(key,update)
           })
       });
-      this.dataSource.load().done(() => console.log('loaded data'));
+      this.dataSource.load().done(() => { });
     });
   }
 
-  dataSourceUpdating(key, values) {
-    this.summaryFacade.updatePipingItem(key, Object.keys(values)[0] as UpdatablePipingItemProperties, Object.values(values)[0]);
+  
+  dataSourceUpdating(key: string, update: Partial<Pick<PipingItem,'netPrice' | 'discountMultiplier'>>) {
+        
+    switch (Object.keys(update)[0]) {
+      case 'discountMultiplier':
+        {
+          this.summaryFacade.updatePipingItemDiscountMultiplier(key, Object.values(update)[0]);
+          break;
+        }
+      case 'netPrice':
+        {
+          this.summaryFacade.updatePipingItemNetPrice(key,Object.values(update)[0]);
+        }
+    }
   }
 
 }

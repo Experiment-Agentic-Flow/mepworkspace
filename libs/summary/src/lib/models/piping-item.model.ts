@@ -4,18 +4,17 @@ export class PipingItem {
   system: string;
   material: string;
   materialImage: string;
-  itemName: string;
+  itemDescription: string;
   itemType: string;
   manufacturer: string;
   size: string;
   quantity: number;
   quantityUnit: string;
-  listPrice: number;
-  listPriceUnit: string;
-  quotedDiscount: number;
-  quotedNetPrice: number;
+  price: number;
+  priceUnit: string;
+  discountMultiplier: number;
+  netPrice: number;
   labor: number;
-  laborUnit: string;
-  laborAdjustment: number;
+  laborFactor: number;
 
 }

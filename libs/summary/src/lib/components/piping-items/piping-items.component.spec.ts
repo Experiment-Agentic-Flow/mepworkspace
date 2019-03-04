@@ -4,7 +4,6 @@ import { TestBed, async } from "@angular/core/testing";
 import { PipingItemsComponent } from "./piping-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { PipingItemViewModel } from "../../models/piping-item.view-model";
-import { UpdatePipingItem } from "../../+state/summary.actions";
 
 
 describe('Piping items component', () => {
@@ -15,7 +14,8 @@ describe('Piping items component', () => {
       get pipingItems$() {
         return of();
       },
-      updatePipingItem(id,field,value) { }
+      updatePipingItemDiscountMultiplier(id, value) { },
+      updatePipingItemNetPrice(id, value) { }
     };
 
     TestBed.configureTestingModule({
@@ -52,16 +52,26 @@ describe('Piping items component', () => {
 
   });
 
-  it('should call the facade to update a piping item value when a value in the grid is changed', () => {
+  it('should call the facade to update the discount multiplier when the value is changed in the grid',()=>{
 
     const summaryFacade = TestBed.get(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePipingItem').and.callThrough();
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePipingItemDiscountMultiplier').and.callThrough();
     const subject: PipingItemsComponent = TestBed.get(PipingItemsComponent);
 
-    subject.dataSourceUpdating('id', { quotedDiscount: 10 });
-    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 'quotedDiscount', 10);
-
+    const update = { discountMultiplier : 0.75 };
+    subject.dataSourceUpdating('id', update );
+    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 0.75);
     
+  })
+
+  it('should call the facade to update the net price when the value is changed in the grid',()=>{
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePipingItemNetPrice').and.callThrough();
+    const subject: PipingItemsComponent = TestBed.get(PipingItemsComponent);
+
+    subject.dataSourceUpdating('id', { netPrice: 0.75 });
+    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 0.75);
     
   })
 
