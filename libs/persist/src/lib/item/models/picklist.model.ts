@@ -22,6 +22,7 @@ export enum ContextSetting {
         modifiedDate: Date | string | null;
         delete: boolean;
         jobItem: boolean;
+        originalSeedSystemId: string;
     }
 
 export interface Hardware
