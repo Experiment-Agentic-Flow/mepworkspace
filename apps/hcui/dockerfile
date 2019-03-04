@@ -4,7 +4,7 @@ WORKDIR /etc/nginx
 
 COPY dest /var/www
 COPY apps/hcui/nginx/default.conf /etc/nginx/conf.d/
-COPY ./substituteEnvironment.sh  /var/www/substituteEnvironment.sh
+COPY apps/hcui/substituteEnvironment.sh  /var/www/substituteEnvironment.sh
 
 RUN chmod +x /var/www/substituteEnvironment.sh
 
