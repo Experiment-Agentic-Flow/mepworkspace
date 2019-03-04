@@ -1,13 +1,12 @@
 import { AddPartModel } from './../../model/addPart.model';
 import { Component, OnInit, Input, EventEmitter, Output, ViewChild } from '@angular/core';
-import { SystemViewModel, PickListViewModel, ManufacturerViewModel } from '@hcworkspace/persist';
+import { SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
 
 
 class SystemData implements SystemViewModel {
   id: string;
-  context: string;
-  publish: boolean;
+  context: ContextSetting;
   estimateId: string;
   name: string;
   color: string;
@@ -37,6 +36,8 @@ export class PicklistComponent implements OnInit {
   @Output() deleteSystemSelected: EventEmitter<string> = new EventEmitter();
   @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() deleteSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() publishPicklists: EventEmitter<any> = new EventEmitter();
+  @Output() discardDirtyPicklists: EventEmitter<any> = new EventEmitter();
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
   @ViewChild(DxFormComponent) newSystemForm: DxFormComponent;
   currentColor = "#ffc0cb";
@@ -45,9 +46,8 @@ export class PicklistComponent implements OnInit {
   newSystem: SystemViewModel = {
     id: '',
     estimateId: '',
-    context: '',
+    context: null,
     name: '',
-    publish: true,//devnote:  akkiws for cloning of the NUD/New User Database System(s) to the Tenant on Tenant login
     color: this.currentColor,
     uom: '',
     createdDate: null,
@@ -83,7 +83,6 @@ export class PicklistComponent implements OnInit {
   }
 
   onItemRendered(e) {
-    const c = e;
     e.itemElement.style.border = "solid"
     e.itemElement.style.borderColor = "black"
     e.itemElement.style.marginBottom = "15px"
@@ -105,10 +104,12 @@ export class PicklistComponent implements OnInit {
 
   onDiscarWIP(){
     //todo: delete the WIP/SEED records and revert back to PUBLISHED/SEED records
+    this.discardDirtyPicklists.emit();
   }
 
   onPublishNUD(){
     //todo: the WIP/SEED will be cloned to PUBLISHED/SEED
+    this.publishPicklists.emit();
   }
 
   onCancel(e) {
@@ -136,9 +137,8 @@ export class PicklistComponent implements OnInit {
     data.color = this.currentColor;
     data.name = this.newSystem.name;
     data.uom = this.newSystem.uom;
-    data.context = 'SEED';
+    data.context = ContextSetting.Seed;
     data.delete = false;
-    data.publish = true; 
     data.jobItem = this.newSystem.jobItem;
 
     this.isPopupVisible = false;

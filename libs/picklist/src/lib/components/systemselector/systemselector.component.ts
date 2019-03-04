@@ -57,7 +57,6 @@ export class SystemselectorComponent implements OnInit {
       const newEstimateSystemFromTenant: SystemSetupViewModel = {
         id: null,
         context: null,
-        publish: false,
         estimateId: '',
         name: this.newSystemName,
         color: "#ff0000", //just a default color of red
@@ -89,7 +88,6 @@ export class SystemselectorComponent implements OnInit {
     const newCustomEstimateSystem: SystemSetupViewModel = {
       id: null,
       context: null,
-      publish: false,
       estimateId: '',
       name: this.newSystem.name,
       color: "#ff0000", //just a default color of red

@@ -12,7 +12,7 @@ import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
-import { PickListViewModel, SystemViewModel, CustomSizeData } from '../models/picklist.model';
+import { PickListViewModel, SystemViewModel, CustomSizeData, ContextSetting } from '../models/picklist.model';
 @Injectable({
   providedIn: 'root'
 })
@@ -79,6 +79,18 @@ export class ItemService {
     return this.httpClient.get<ScheduleFittings>(this.config.estimateURI + '/consumer/getschedule/' + id).pipe(
       catchError(this.handleError('get schedule', null)
     ));
+  }
+
+  publishPicklists(){
+    return this.httpClient.get(this.config.estimateURI + '/system/publishseed').pipe(
+      catchError(this.handleError('publishPicklists', null)
+      ));
+  }
+
+  discardDirtyPicklists(context: ContextSetting){
+    return this.httpClient.get(this.config.estimateURI + '/system/discarddirty/' + context).pipe(
+      catchError(this.handleError('discardDirtyPicklists', null)
+      ));
   }
 
   getFittingDetail(id: string): Observable<FittingDetail> {
@@ -189,6 +201,8 @@ export class ItemService {
   }
 }
 
+//have to keep around til we retire Item and Material menus
+//in favor of our picklist overhaul Admin and Picklist menus
 export enum EnvironmentEnum {
  seed = "SEED",
  tenant = "TENANT",
