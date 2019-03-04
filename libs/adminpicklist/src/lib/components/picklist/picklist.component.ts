@@ -15,6 +15,7 @@ class SystemData implements SystemViewModel {
   modifiedDate: string | Date;
   delete: boolean;
   jobItem: boolean;
+  originalSeedSystemId: string;
 }
 
 @Component({
@@ -53,7 +54,8 @@ export class PicklistComponent implements OnInit {
     createdDate: null,
     modifiedDate: null,
     delete: false,
-    jobItem: false
+    jobItem: false,
+    originalSeedSystemId: null
   }
 
   buttonOptionsCreateNewSystem: any = {
