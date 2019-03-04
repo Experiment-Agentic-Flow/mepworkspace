@@ -8,9 +8,12 @@ export function getSelectedEstimateId(appState: AppState) {
   return estimate ? estimate.id : undefined;
 }
 
+const browserWindow = window || {};
+const env = browserWindow['__environment'] || {}
+
 export const drawingsConfig: DrawingsConfig = {
     production : environment.production,
-    drawingsURI: environment.drawingsURI,
+    drawingsURI: env.drawingsURI,
     getSelectedEstimateId,
-    drawingScalesURI: environment.drawingScalesURI
+    drawingScalesURI: env.drawingScalesURI
   }
