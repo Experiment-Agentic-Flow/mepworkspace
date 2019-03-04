@@ -1,5 +1,6 @@
 import { browser, by, promise, protractor } from 'protractor';
 import { browserWaitUntilVisibilityOf } from '../../../common/utils/browser-wait-helper.util';
+import { element } from '@angular/core/src/render3';
 
 export class PipingItemsPage {
     pipingItemsLink = browser.element(by.css('[data-test=piping-items-link]'));
@@ -11,15 +12,57 @@ export class PipingItemsPage {
     allRowsInPipingItemsDataTable = this.pipingItemsDataTable.all(by.tagName('tr'));
     gridEditInputBox = browser.element(by.css('input[id^="dx-col-"]'));
     selectAllCheckbox = this.pipingItemsHeadersTable.element(by.className('dx-checkbox-icon'));
+    cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
+    invalidValueErrorMessage = browser.element(by.className('dx-invalid-message dx-invalid-message-always dx-datagrid-invalid-message dx-overlay dx-widget dx-visibility-change-handler'));
 
     getAllSelectRowCheckboxes(): any { return this.pipingItemsDataTable.all(by.css('div[class^="dx-select-checkbox dx-datagrid-checkbox-size dx-checkbox dx-widget"]')) }
     getAllColumnsInARow(row): any { return this.allRowsInPipingItemsDataTable.get(row).all(by.tagName('td')) };
-    getAllRowsInPipingItemsDataTable(): any { return this.pipingItemsHeadersTable.all(by.tagName('tr')) }
     getMaterialColumn(row): any { return this.allRowsInPipingItemsDataTable.get(row).all(by.tagName('td')).get(2) }
     getMaterialImageTagForARow(row): any { return this.getMaterialColumn(row).element(by.tagName('img')) }
 
     selectSelectAllRowsCheckbox(): void {
         this.selectAllCheckbox.click();
+    }
+
+    isInvalidValueErrorMessageDisplayed(row, column): promise.Promise<boolean> {
+        return this.getAllColumnsInARow(row).then((allColumns) => {
+            allColumns[column].click();
+            return this.invalidValueErrorMessage.isDisplayed().then(() => {
+                return true;
+            }, () => {
+                return false
+            })
+        })
+    }
+
+    isCancelChangesIconDisplayed(row, column): promise.Promise<boolean> {
+        return this.getAllColumnsInARow(row).then((allColumns) => {
+            allColumns[column].click();
+            return this.cancelChangesIcon.isDisplayed().then(() => {
+                return true;
+            }, () => {
+                return false
+            })
+        })
+    }
+
+    clearGridUsingBackspace(row,column) : void {
+        this.getAllColumnsInARow(row).then((allColumns)=>{
+            allColumns[column].getText().then((existingText)=>{
+                allColumns[column].click()
+                for(let i=0; i<existingText.length; i++){
+                    this.gridEditInputBox.sendKeys(protractor.Key.BACK_SPACE);
+                }
+                this.gridEditInputBox.sendKeys(protractor.Key.ENTER);
+            })
+        })
+    }
+
+    clickCancelChangesIcon(row,column) : void {
+        return this.getAllColumnsInARow(row).then((allColumns)=>{
+            allColumns[column].click();
+            this.cancelChangesIcon.click();
+        })
     }
 
     isSelectRowCheckboxSelected(): promise.Promise<boolean[]> {
@@ -71,14 +114,14 @@ export class PipingItemsPage {
         })
     }
 
-    getAllCellValuesInRequiredRow(row): promise.Promise<string[]> {
+    getAllCellValuesForRow(row): promise.Promise<string[]> {
         return this.getAllColumnsInARow(row).then((allColumns) => {
             const allCellValuesInRequiredRow: string[] = [];
             allColumns.forEach((column) => {
                 column.getText().then((cellText) => {
                     allCellValuesInRequiredRow.push(cellText)
                 })
-            });
+            });            
             return allCellValuesInRequiredRow;
         })
     }
@@ -106,12 +149,23 @@ export class PipingItemsPage {
         })
     }
 
-    enterNewValueInEditInputBoxOfRequiredGridCell(row, column, newValue): void {
+    enterNewValueInRowColumn(row, column : string, newValue): void {
         this.getAllColumnsInARow(row).then((allColumns) => {
-            allColumns[column].click();
+            if(column === "Net Price") { 
+                allColumns[10].click() 
+            } 
+            else if(column === "Discousnt Multiplier") { 
+                allColumns[9].click()
+            }
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
             this.gridEditInputBox.clear();
             this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
+        })
+    }
+
+    clickOutsideOfGrdiCell() : void {
+        this.getAllColumnsInARow(0).then((allColumns)=>{
+            allColumns[1].click();
         })
     }
 }
