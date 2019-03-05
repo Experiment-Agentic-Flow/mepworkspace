@@ -7,11 +7,12 @@ import { FlatConfigMaterialView } from '../models/flatConfigMaterial.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffPartView } from '../models/takeoffPart.model';
-import { SearchViewModel } from '../models/searchView-model';
+import { SearchResultsViewModel } from '../models/searchView-model';
 import { select } from '@ngrx/store';
 import { FlatSystemsView } from '../models/flatSystem.model';
 import { CreateCustomItemModel } from '../models/customitem-model';
 import { CreateCustomBDItemModel } from '../models/custombditem-model';
+import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 
 @Injectable({
   providedIn: 'root'
@@ -41,8 +42,8 @@ export class TicksheetService {
     )
   }
 
-  searchBuildingData(searchTerm: string): Observable<SearchViewModel> {
-    return this.httpClient.get<SearchViewModel>(this.env.estimateURI + '/consumer/searchBuildingData/' + searchTerm).pipe(
+  searchBuildingData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
+    return this.httpClient.post<SearchResultsViewModel[]>(this.env.estimateURI + '/consumer', searchTerm).pipe(
       catchError(this.handleError('getConfigureMaterialParts', null))
     );
   }

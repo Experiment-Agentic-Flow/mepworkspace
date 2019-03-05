@@ -1,6 +1,6 @@
 <mep-picklist [systems]="systems" [manufacturers]="manufacturers" [allpicklists]="allpicklists" (picklistPartShown)="onpicklistPartShown($event)"  
 (saveSystems)="onSaveSystems($event)" (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" (addNewBDItem)="onAddNewBDItem($event)"
 (deleteSystemSelected)="onDeleteSystemSelected($event)" (editSelectedPicklist)="onEditSelectedPicklist($event)" (deleteSelectedPicklist)="onDeleteSelectedPicklist($event)"
-(selectedPicklistEmit)="onSelectedPicklistEmit($event)" [onBeforeSavingSystem]="isValid" (beforeSavingPicklist)="onBeforeSavingPicklist($event)"
+(selectedPicklistEmit)="onSelectedPicklistEmit($event)" [beforeSavingSystem]="isValid" (beforeSavingPicklist)="onBeforeSavingPicklist($event)"
 (beforeSavingPart)="onBeforeSavingPart($event)" (publishPicklists)="onPublishPicklists($event)" 
 (discardDirtyPicklists)="onDiscardDirtyPicklists($event)"></mep-picklist>

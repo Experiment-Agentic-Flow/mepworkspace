@@ -15,7 +15,7 @@ export class SystemUpdateComponent implements OnInit {
   @Input() systemForEstimate: SystemSetupViewModel;
   @Input() tenantPicklistsForEstimate: Observable<PickListSetupViewModel[]>;
   @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
-  @Input() onBeforeSavingPicklist: (picklistName: string, id: string) => boolean;
+  //@Input() onBeforeSavingPicklist: (picklistId: string) => boolean;
   @Output() saveChanges: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
@@ -27,6 +27,7 @@ export class SystemUpdateComponent implements OnInit {
   constructor(public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
+    this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
     this.isHovering = false;
     this.onFormSubmit = this.onFormSubmit.bind(this);
   }
@@ -58,7 +59,7 @@ export class SystemUpdateComponent implements OnInit {
     }
   }
 
-  onPicklistSelectedChanged(e: PickListSetupViewModel, index) {  
+  onPicklistSelectedChanged(e: PickListSetupViewModel, index) {
     const picklistRec = this.trackPicklistSelects[index];
     if (picklistRec) {
       this.trackPicklistSelects[index] = e;
@@ -103,7 +104,7 @@ export class SystemUpdateComponent implements OnInit {
     //dev note...the values would be gathered through a form in a popup
     this.systemForEstimate.pickLists.push({
       id: null,
-      context: ContextSetting.Estimate, 
+      context: ContextSetting.Estimate,
       name: null,
       used: false,
       imageBase64: null, //'../assets/images/navy.svg',//doesn't apply to the dummy row we're adding /assets/images
@@ -145,11 +146,19 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   isPicklistNameValid(picklistId: string): boolean {
-    const picklistNonUnique = this.systemForEstimate.pickLists.find( x=>x.id===picklistId);
-    if(picklistNonUnique){
-      return false
+
+    const systemname = this.systemForEstimate.pickLists.find(p => p.id === picklistId);
+    let picklistNonUnique: number;
+    if (systemname) {
+      picklistNonUnique = this.systemForEstimate.pickLists.findIndex(p => p.name.toLowerCase() === systemname.name.toLowerCase() && p.id !== picklistId);
+    }
+    else {
+      picklistNonUnique = this.systemForEstimate.pickLists.findIndex(p => p.id === picklistId);
+    }
+    if (picklistNonUnique !== -1) {
+      return false;
     }
     return true;
   }
-  
+
 }
