@@ -440,8 +440,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       this.addCustomSizeVisible = true;
     }
     else {
-      setValueMethod(event);
-      this.picklistService.selectItemSize(event, ekp.row.rowIndex);
+      setValueMethod(event.value);
+      this.picklistService.selectItemSize(event.value, ekp.row.rowIndex);
     }
   }
 
