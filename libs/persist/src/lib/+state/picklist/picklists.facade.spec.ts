@@ -12,7 +12,7 @@ import { PicklistsFacade } from './picklists.facade';
 
 import { picklistsQuery } from './picklists.selectors';
 import { LoadPicklists, PicklistsLoaded } from './picklists.actions';
-import { PicklistsState, Entity, initialPicklistState, picklistsReducer } from './picklists.reducer';
+import { PicklistsState, initialPicklistState, picklistsReducer, SystemSetupViewModel } from './picklists.reducer';
 
 interface TestSchema {
   picklists: PicklistsState;
@@ -24,9 +24,19 @@ describe('PicklistsFacade', () => {
   let createPicklists;
 
   beforeEach(() => {
-    createPicklists = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
+    createPicklists = (id: string, name = ''): SystemSetupViewModel => ({
+      id: id,
+      context: null,
+      estimateId: null,
+      name: name,
+      color: null,
+      uom: null,
+      createdDate: null,
+      modifiedDate: null,
+      delete: false,
+      pickLists: [],
+      update: false, // used in app to indicate if this object is in update mode
+      jobItem: false  
     });
   });
 
