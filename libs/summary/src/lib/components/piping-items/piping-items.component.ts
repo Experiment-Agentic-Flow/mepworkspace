@@ -21,10 +21,12 @@ export class PipingItemsComponent implements OnInit {
   ngOnInit() {
     
     this.summaryFacade.pipingItems$.subscribe((data) => {
+      
       this.dataSource = new DataSource({
         store: new ArrayStore(
           {
-            data: data.map(pipingItem=> new PipingItemViewModel(pipingItem)), key: 'id',
+            data: data.map(pipingItem => new PipingItemViewModel(pipingItem)),
+            key: 'id',
             onUpdating: (key,update)=>this.dataSourceUpdating(key,update)
           })
       });
