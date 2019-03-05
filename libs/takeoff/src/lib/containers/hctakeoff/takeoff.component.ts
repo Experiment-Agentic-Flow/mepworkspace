@@ -315,6 +315,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onInputRequired(event: any) {}
 
   onNotifyUser(event: any) {
+
+    if(!event)
+      return;
+
     switch (event.name) {
       case CANVAS_CALLBACK.openContextMenuCallBack:
         this.openContextMenu(event.data);

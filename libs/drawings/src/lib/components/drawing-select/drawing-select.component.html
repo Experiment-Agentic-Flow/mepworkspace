@@ -1,3 +1,4 @@
+<span *ngIf="drawings$ | async">
 <dx-select-box
   id="drawingSelectHeader"
   [dataSource]="drawings$ | async"
@@ -37,3 +38,4 @@
      <span *ngIf="!(selectedDrawing$ | async)" >{{(selectedDrawing$ | async)?.name}}</span>
   </div>
 </dx-tooltip>
+</span>
