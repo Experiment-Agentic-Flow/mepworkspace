@@ -1,4 +1,4 @@
-export class PipingItem {
+export class PricedItem {
 
   id: string;
   system: string;
