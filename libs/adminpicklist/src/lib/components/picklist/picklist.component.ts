@@ -27,7 +27,7 @@ export class PicklistComponent implements OnInit {
   @Input() systems: SystemViewModel[];
   @Input() manufacturers: ManufacturerViewModel[];
   @Input() allpicklists: PickListViewModel[];
-  @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
+  @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
   @Output() beforeSavingPicklist: EventEmitter<{picklistName: string, id: string}> = new EventEmitter();
   @Output() beforeSavingPart: EventEmitter<{fittingEntryIdVal: string, selectedPicklistId: string}> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
@@ -159,7 +159,7 @@ export class PicklistComponent implements OnInit {
   }
 
   validateCallBackSystemNotTaken(e) {
-    const result = this.onBeforeSavingSystem(e.value, this.newSystem.id);
+    const result = this.beforeSavingSystem(e.value, this.newSystem.id);
     e.isValid = result;
     return e.isValid;
   }

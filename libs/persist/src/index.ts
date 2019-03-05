@@ -50,6 +50,7 @@ export * from './lib/item/models/fittingDetail-model';
 export * from './lib/item/models/fittingDetailCustomer-model';
 export * from './lib/item/models/partsbin-model';
 export * from './lib/item/models/manufacturer.model';
+export * from './lib/item/models/fittingDataFilter.model';
 
 export * from './lib/+state/authenticate/effects/auth.effects';
 export * from './lib/+state/authenticate/reducers/auth.reducer';

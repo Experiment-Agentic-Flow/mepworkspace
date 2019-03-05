@@ -28,7 +28,7 @@
 
         <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.id
           (removePicklistSelected)="onRemovePicklistSelectedNonJobItem($event,i)" [used]=item.used 
-          [onBeforeSavingPicklist]="isValidPicklist"  (picklistSelectedChanged)="onPicklistSelectedChanged($event, i)">
+          [onBeforeSavingPicklist]="isValidPicklist" (picklistSelectedChanged)="onPicklistSelectedChanged($event, i)">
         </mep-picklistedit>
       </div>
     </div>
