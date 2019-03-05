@@ -21,36 +21,37 @@ describe('Piping Items Tests', () => {
     })    
 
     it('Test 1 - ensure that "Discount Multiplier" grid cell is editable', ()=>{
-        pipingItemsPage.isGridCellEditable(0,9).then((gridCellIsEditable)=>{
+        pipingItemsPage.isGridCellEditable(0,8).then((gridCellIsEditable)=>{
             expect(gridCellIsEditable).toBe(true);
         })
     })    
 
     it('Test 2 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
-        pipingItemsPage.enterNewValueInRowColumn(1,"Discount Multiplier",'35');
+        pipingItemsPage.enterNewValueInRowColumn(0,"Discount Multiplier",'9.99');
         pipingItemsPage.clickOutsideOfGrdiCell();
-        pipingItemsPage.getAllCellValuesForRow(1).then((cellText)=>{
-            expect(cellText[9]).toEqual('35 %');
+        pipingItemsPage.getAllCellValuesForRow(0).then((cellText)=>{
+            expect(cellText[8]).toEqual('9.99');
         })
     })    
 
-    it('Test 3 - ensure that "Discount Multiplier" grid cell throws an error when a value greater than 100 is entered', ()=>{
-        pipingItemsPage.enterNewValueInRowColumn(0,"Discount Multiplier",'101');
-        pipingItemsPage.isInvalidValueErrorMessageDisplayed(0,9).then((invalidValueErrorMessage)=>{
+    it('Test 3 - ensure that "Discount Multiplier" grid cell throws an error when a value greater than 9.99 is entered', ()=>{
+        pipingItemsPage.enterNewValueInRowColumn(0,"Discount Multiplier",'10');
+        pipingItemsPage.clickOutsideOfGrdiCell();
+        pipingItemsPage.isInvalidValueErrorMessageDisplayed(0,8).then((invalidValueErrorMessage)=>{
             expect(invalidValueErrorMessage).toBe(true);
         })
     })
 
     it('Test 4 - ensure that "Discount Multiplier" grid cell displays cancel changes icon on error', ()=>{
-        pipingItemsPage.isCancelChangesIconDisplayed(0,9).then((cancelChangesIcon)=>{
+        pipingItemsPage.isCancelChangesIconDisplayed(0,8).then((cancelChangesIcon)=>{
             expect(cancelChangesIcon).toBe(true);
         })
     })
 
     it('Test 5 - ensure that "Discount Multiplier" grid cell edit can be cancelled on error', ()=>{
-        pipingItemsPage.clickCancelChangesIcon(0,9);
+        pipingItemsPage.clickCancelChangesIcon(0,8);
         pipingItemsPage.getAllCellValuesForRow(0).then((cellText)=>{
-            expect(cellText[9]).toEqual('20 %');
+            expect(cellText[8]).toEqual('9.99');
         })
     })
 });

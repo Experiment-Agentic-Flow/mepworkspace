@@ -27,8 +27,8 @@ describe('Piping Items Tests', () => {
 
     it('Test 2 - ensure that total price is calculated correctly', ()=>{
         pipingItemsPage.getAllCellValuesForRow(0).then((allCellValues)=>{
-            const totalPrice = allCellValues[13];
-            expect(totalPrice).toEqual('400');
+            const totalPrice = allCellValues[12];
+            expect(totalPrice).toEqual('16.00');
         })
      }) 
 
@@ -36,8 +36,8 @@ describe('Piping Items Tests', () => {
         pipingItemsPage.enterNewValueInRowColumn(0,"Net Price",'10.00');
         pipingItemsPage.clickOutsideOfGrdiCell();
         pipingItemsPage.getAllCellValuesForRow(0).then((allCellValues)=>{
-            const discountMultiplier = allCellValues[9];
-            expect(discountMultiplier).toEqual('5')
+            const discountMultiplier = allCellValues[8];
+            expect(discountMultiplier).toEqual('5.00')
         })
     })  
     
@@ -47,8 +47,8 @@ describe('Piping Items Tests', () => {
 
     it('Test 5 - ensure that total price is correct after net price is changed', ()=>{
         pipingItemsPage.getAllCellValuesForRow(0).then((allCellValues)=>{
-            const totalPrice = allCellValues[13];
-            expect(totalPrice).toEqual('100')
+            const totalPrice = allCellValues[12];
+            expect(totalPrice).toEqual('100.00')
         })
     }) 
 

@@ -5,9 +5,9 @@ export function recalculateTotalPrice(row): promise.Promise<number> {
     const pipingItemsPage = new PipingItemsPage();
 
     return pipingItemsPage.getAllCellValuesForRow(row).then((allCellValues) => {
-        const quantity = parseFloat(allCellValues[7]);
-        const discountMultiplier = parseFloat(allCellValues[9]);
-        const price = parseFloat(allCellValues[8])
+        const quantity = parseFloat(allCellValues[6]);
+        const discountMultiplier = parseFloat(allCellValues[8]);
+        const price = parseFloat(allCellValues[7])
 
         const totalPrice = quantity * discountMultiplier * price;
         return totalPrice;
@@ -18,7 +18,7 @@ export function isCorrectTotalPriceDisplayed(row): promise.Promise<boolean> {
     const pipingItemsPage = new PipingItemsPage();
 
     return pipingItemsPage.getAllCellValuesForRow(row).then((allCellValues)=>{
-        const actualTotalPrice = parseFloat(allCellValues[13]);
+        const actualTotalPrice = parseFloat(allCellValues[12]);
 
         return recalculateTotalPrice(row).then((expectedTotalPrice)=>{
             if(expectedTotalPrice === actualTotalPrice) return true;
@@ -31,8 +31,8 @@ export function recalculateDiscountMultiplier(row) : any {
     const pipingItemsPage = new PipingItemsPage();
 
     return pipingItemsPage.getAllCellValuesForRow(row).then((allCellValues)=>{
-        const netPrice = parseFloat(allCellValues[10]);
-        const listPrice = parseFloat(allCellValues[8]);
+        const netPrice = parseFloat(allCellValues[9]);
+        const listPrice = parseFloat(allCellValues[7]);
 
         const recalculatedDiscountMultiplier = netPrice / listPrice;
         return recalculatedDiscountMultiplier
@@ -43,7 +43,7 @@ export function isCorrectDiscountMultiplierDisplayed(row): promise.Promise<boole
     const pipingItemsPage = new PipingItemsPage();
 
     return pipingItemsPage.getAllCellValuesForRow(row).then((allCellValues)=>{
-        const actualDiscountMultiplier = parseFloat(allCellValues[9]);
+        const actualDiscountMultiplier = parseFloat(allCellValues[8]);
         
         return recalculateDiscountMultiplier(row).then((expectedDiscountMultiplier)=>{
             if(expectedDiscountMultiplier === actualDiscountMultiplier) return true;

@@ -152,10 +152,10 @@ export class PipingItemsPage {
     enterNewValueInRowColumn(row, column : string, newValue): void {
         this.getAllColumnsInARow(row).then((allColumns) => {
             if(column === "Net Price") { 
-                allColumns[10].click() 
+                allColumns[9].click() 
             } 
-            else if(column === "Discousnt Multiplier") { 
-                allColumns[9].click()
+            else if(column === "Discount Multiplier") { 
+                allColumns[8].click()
             }
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
             this.gridEditInputBox.clear();

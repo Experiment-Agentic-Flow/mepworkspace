@@ -30,32 +30,31 @@ describe('Piping Items Tests', () => {
     })
 
     it('Test 3 - ensure that correct number of columns are  displayed in piping items table', ()=>{
-        expect(pipingItemsPage.getNumberOfColumnsInPipingItemsGrid()).toEqual(15);
+        expect(pipingItemsPage.getNumberOfColumnsInPipingItemsGrid()).toEqual(14);
     })
 
     it('Test 4 - esnure that all header texts are correct', ()=>{
         pipingItemsPage.getColumnHeadersInPipingItemsGrid().then((headerText)=>{
             expect(headerText).toEqual(['',
             'System',
-            'Material',
             'Item Description',
             'Item Type',
-            'Manufacturer',
             'Size',
+            'Manufacturer',
             'Quantity',
             'Price ($)',
-            'Discount %\nMultiplier',
-            'Net Price ($)',
-            'Labor (hrs)',
+            'Discount \nMultiplier',
+            'Net \nPrice ($)',
+            'Labor \n(hrs)',
             'Labor\nFactor',
-            'Total Price ($)',
-            'Total Labor (hrs)'])
+            'Total\nPrice ($)',
+            'Total \nLabor (hrs)'])
         })
     })
 
     it('Test 5 - ensure that correct grid cell values are displayed', ()=>{
         pipingItemsPage.getAllCellValuesForRow(0).then((cellText)=>{
-            expect(cellText).toEqual(['','Domestic hot water',' Copper (Sweat)','Reducer','Fitting','Elkhart','1/4"','10 ','2.00 ea','100 %','2.00','1 hr','100 %','20','10'])
+            expect(cellText).toEqual(['','Domestic hot water','Reducer','Fitting','1/4"','Elkhart','10 ','2.00','0.80','2.00','1.000','1.000','16.00','10.000'])
         })
     })
 
@@ -72,9 +71,9 @@ describe('Piping Items Tests', () => {
     })
 
     it('Test 11 - ensure that new value can be entered for "Net price"', ()=>{
-        pipingItemsPage.enterNewValueInRowColumn(1,"Net Price",'10');
+        pipingItemsPage.enterNewValueInRowColumn(1,"Net Price",'9');
         pipingItemsPage.getAllCellValuesForRow(1).then((cellText)=>{
-            expect(cellText[10]).toEqual('10.00');
+            expect(cellText[9]).toEqual('10.00');
         })
     })
 
