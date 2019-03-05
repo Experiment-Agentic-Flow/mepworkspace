@@ -1,6 +1,6 @@
 (function (window) {
     window.__environment = window.__environment || {};
-  
+
     window.__environment.isUnitTestEnvironment = "false";
     window.__environment.production = "false";
     window.__environment.tpassUrl = "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
@@ -16,8 +16,8 @@
     window.__environment.toolsURI = "'toolsuri-goes-here";
     window.__environment.settingsURI = "'settingsuri-goes-here";
     window.__environment.closeoutURI = "'TBD";
-    window.__environment.drawingsURI = "'https://dev-portal.mepdevelopment.com";
-    window.__environment.drawingScalesURI = "'https://dev-portal.mepdevelopment.com";
+    window.__environment.drawingsURI = "https://dev-services.trimbleplatform.ninja/drawings";
+    window.__environment.drawingScalesURI = "https://dev-services.trimbleplatform.ninja/canvasutilities";
     window.__environment.honeycombProductSKU = "HON-LCC-PROD-D";
     window.__environment.drawingConvertURI = "https://dev-services.trimbleplatform.ninja/conversions";
     window.__environment.summaryURI = "";
