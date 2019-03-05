@@ -68,36 +68,6 @@ describe('SystemUpdateComponent', () => {
   let component: SystemUpdateComponent;
   let fixture: ComponentFixture<SystemUpdateComponent>;
 
-
-  //const mockRestService = new MockRestServiceStub();
-
-
-
-  // const mj : MaterialJointView = {
-  //   id: '',
-  //   materialId: 1,
-  //   materialName: 'putty',
-  //   base64ImageMaterial: '',
-  //   jointId: 1,
-  //   jointName: 'glue',
-  //   used: false
-  // };
-  // const mjList = new Array<MaterialJointView>();
-  // mjList.push(mj);
-
-  // let configuredMaterial: ConfigureMaterialView;
-  // configuredMaterial = {
-  //   id: '123',
-  //   systemName: 'water',
-  //   systemColor: 'blue',
-  //   materialJointList: mjList,
-  //   createdDate: null,
-  //   modifiedDate: null,
-  //   estimateid: '123',
-  //   update: true ,
-  //   context: 'TENANT'
-  // } 
-
   beforeEach(async(() => {
 
 
@@ -156,7 +126,7 @@ describe('SystemUpdateComponent', () => {
 
     const tenantPicklistsForEstimateVar = new Observable<PickListSetupViewModel[]>();
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
-    component.beforeSavingSystem = (systemName: string, id: string) => false;
+    component.onBeforeSavingSystem = (systemName: string, id: string) => false;
     fixture.detectChanges();
   });
 
