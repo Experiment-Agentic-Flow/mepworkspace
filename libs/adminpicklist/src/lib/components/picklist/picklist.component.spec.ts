@@ -1,6 +1,27 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PicklistComponent } from './picklist.component';
+import { DevExtremeModule } from 'devextreme-angular';
+import { Input, Component } from '@angular/core';
+
+@Component({ selector: 'mep-picklist-update', template: '' })
+class MepMangePicklistUpdateDoubleComponent {
+  @Input() system;
+  @Input() allpicklists;
+
+}
+@Component({ selector: 'mep-picklist-part', template: '' })
+class MepMangePicklistPartDoubleComponent {
+  @Input() selectedPicklist;
+  @Input() system;
+  @Input() manufacturers;
+  @Input() allpicklists;
+}
+@Component({ selector: 'mep-colorselector', template: '' })
+class MepColorSelectortDoubleComponent {
+  @Input() systemColor;
+ 
+}
 
 describe('PicklistComponent', () => {
   let component: PicklistComponent;
@@ -8,7 +29,11 @@ describe('PicklistComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ PicklistComponent ]
+      imports: [
+        DevExtremeModule
+      ],
+      declarations: [ PicklistComponent, MepMangePicklistUpdateDoubleComponent, 
+        MepMangePicklistPartDoubleComponent, MepColorSelectortDoubleComponent ]
     })
     .compileComponents();
   }));

@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PicklisteditComponent } from './picklistsedit.component';
+import { DevExtremeModule } from 'devextreme-angular';
 
 describe('PicklisteditComponent', () => {
   let component: PicklisteditComponent;
@@ -8,6 +9,7 @@ describe('PicklisteditComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [DevExtremeModule],
       declarations: [ PicklisteditComponent ]
     })
     .compileComponents();

@@ -22,7 +22,7 @@ export class ManagePartsComponent implements OnInit {
   @Output() picklistNameUniqueEmit: EventEmitter<{ picklistName: string, id: string, systemId: string }> = new EventEmitter();
   @ViewChild(DxFormComponent) editPicklistForm: DxFormComponent;
   pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
-  fittings: Fitting[];
+
   showButtonsId = null;
   searchVisible: boolean;
   searchFilterVisible: boolean;
@@ -37,6 +37,7 @@ export class ManagePartsComponent implements OnInit {
     elementAttr: { id: "btnEditNewPicklist" },
     width: '100px'
   };
+  itemService: any;
 
   constructor(private picklistService: ItemService, public sanitizer: DomSanitizer) {
   this.initSystemUpdate = this.initSystemUpdate.bind(this);
@@ -49,9 +50,7 @@ export class ManagePartsComponent implements OnInit {
     //const myselectedPicklist = this.selectedPicklist;
     //const manufacturersList = this.manufacturers;
     //const myPicklist = this.allpicklists;
-    this.fittings = new Array<Fitting>();
-
-
+    //this.fittings = new Array<Fitting>();
     this.systempicklists = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
     //start the stream to listen for updates to the parts that roll up to a picklist
     //fired from parent call after we add a BD item via behavior subject

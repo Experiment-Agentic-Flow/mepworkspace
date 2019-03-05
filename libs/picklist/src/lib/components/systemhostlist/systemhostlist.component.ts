@@ -1,5 +1,4 @@
 import { SystemSetupViewModel, ItemService, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
-import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators';
@@ -19,7 +18,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemForEstimate: EventEmitter<string> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
-  selected: ConfigureMaterialView;
+  selected: SystemSetupViewModel;
   private alive = true;
   context: ContextSetting =  ContextSetting.Estimate;
   estimateSystems: SystemSetupViewModel[];

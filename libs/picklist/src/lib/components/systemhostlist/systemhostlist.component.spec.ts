@@ -1,4 +1,4 @@
-import { ConfigureMaterialView, PersistConfigService} from '@hcworkspace/persist';
+import { PersistConfigService, SystemSetupViewModel, ContextSetting, PickListSetupViewModel } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostlistComponent } from './systemhostlist.component';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -6,6 +6,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { SystemUpdateComponent } from '../system-update/system-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Observable } from 'rxjs';
 
 
 describe('SystemhostlistComponent', () => {
@@ -22,47 +23,48 @@ describe('SystemhostlistComponent', () => {
       declarations: [
         SystemhostlistComponent,
         MockComponent(SystemUpdateComponent)
-      ] ,
-      providers: [{ provide: PersistConfigService,
-        useValue: {}}]
-   
+      ],
+      providers: [{
+        provide: PersistConfigService,
+        useValue: {}
+      }]
+
     })
       .compileComponents();
   }));
 
   beforeEach(() => {
-    
+
     fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
-    component.configuredMaterials = new Array<ConfigureMaterialView>();
+    //component.configuredMaterials = new Array<ConfigureMaterialView>();
 
-    let configured: ConfigureMaterialView;
+    const systemSetupViewModelVar = new Observable<SystemSetupViewModel[]>();
+    const tenantPicklistsForEstimateVar = new Observable<PickListSetupViewModel[]>();
+    component.systemsForEstimate = systemSetupViewModelVar;
 
-    configured = {
-      id: null,
-      systemName: null,
-      systemColor: null,
-      materialJointList: null,
+    component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
+
+
+
+    component.estimateSystems = [{
+      id: '123',
+      context: ContextSetting.Estimate,
+      estimateId: null,
+      name: 'test',
+      color: null,
+      uom: null,
       createdDate: null,
       modifiedDate: null,
-      estimateid: null,
-      update: false, // used in app to indicate if this object is in update model
-      context: null
-    }
+      delete: false,
+      pickLists: null,
+      update: false, // used in app to indicate if this object is in update mode
+      jobItem: false
+    }];
 
-    component.selected = configured;
-    const _configureModel = {
-      id: null,
-      systemName: null,
-      systemColor: null,
-      materialJointList: null,
-      createdDate: null,
-      modifiedDate: null,
-      estimateid: null,
-      update: true,
-      context: null
-    };
-    component.configuredMaterials.push(_configureModel);
+    component.selected = component.estimateSystems[0];
+    
+
     fixture.detectChanges();
   });
 
@@ -73,88 +75,82 @@ describe('SystemhostlistComponent', () => {
   describe('change methods', () => {
     it('should emit when cancel changed', () => {
       const indexVal = 0;
-      const idVal = "1" ;
+      const idVal = "1";
       let called = false;
-      
-      
+
+
       component.isUpdating.subscribe((id: string, index: number) => {
         id = idVal;
         index = indexVal;
         called = true;
 
       });
-      component.configuredMaterials[indexVal].update = false;
+      component.estimateSystems[indexVal].update = false;
       component.onCancelChanged(idVal, indexVal);
-      expect(component.configuredMaterials[indexVal].update).toBe(false);
+      expect(component.estimateSystems[indexVal].update).toBe(false);
       expect(called).toBe(true);
-     
+
     });
 
 
     it('should emit when save changed', () => {
       const indexVal = 0;
-      const configureModel = {
-        id: null,
-        systemName: null,
-        systemColor: null,
-        materialJointList: null,
+      const system: SystemSetupViewModel = {
+        id: '123',
+        context: ContextSetting.Estimate,
+        estimateId: null,
+        name: null,
+        color: null,
+        uom: null,
         createdDate: null,
         modifiedDate: null,
-        estimateid: null,
-        update: false,
-        context: null
-      };
+        delete: false,
+        pickLists: null,
+        update: false, // used in app to indicate if this object is in update mode
+        jobItem: false
+      }
       let called = false;
 
-      component.saveSystemMaterial.subscribe((configure: ConfigureMaterialView, index: number) => {
-        configure = configureModel;
+      component.saveSystem.subscribe((systemVar: SystemSetupViewModel, index: number) => {
+        systemVar = system;
         index = indexVal;
         called = true;
 
       });
-      component.configuredMaterials[indexVal].update = false;
-      component.onSaveChanges(configureModel, indexVal);
-      expect(component.configuredMaterials[indexVal].update).toBe(false);
+      component.estimateSystems[indexVal].update = false;
+      component.onSaveChanges(system, indexVal);
+      expect(component.estimateSystems[indexVal].update).toBe(false);
       expect(called).toBe(true);
     });
 
-  it('should emit when item selected', () => {
-      
-      let called = false;
+    it('should emit when item selected', () => {
 
-     component.isUpdating.subscribe((result: boolean) => {
+     let called = false;
+
+      component.isUpdating.subscribe((result: boolean) => {
         called = true;
       });
-       
-      const configureModelForParam: ConfigureMaterialView = {
-        id: null,
-        systemName: "test",
-        systemColor: null,
-        materialJointList: null,
-        createdDate: null,
-        modifiedDate: null,
-        estimateid: null,
-        update: false,
-        context: null
-      };
      
+      component.onItemSelected({itemData: {   id: '123',
+      context: ContextSetting.Estimate,
+      estimateId: null,
+      name: 'test',
+      color: null,
+      uom: null,
+      createdDate: null,
+      modifiedDate: null,
+      delete: false,
+      pickLists: null,
+      update: true, // used in app to indicate if this object is in update mode
+      jobItem: false}});
       
-        component.onItemSelected({itemData: { id: null,
-          systemName: "test",
-          systemColor: null,
-          materialJointList: null,
-          createdDate: null,
-          modifiedDate: null,
-          estimateid: null,
-          update: false,
-          context: null}});
-          fixture.detectChanges();
+      fixture.detectChanges();
 
-          component.configuredMaterials.forEach(x=>x.update = false)
-          expect(component.configuredMaterials[0].update).toEqual(false);
+      component.estimateSystems.forEach(x => x.update = false)
+      expect(component.estimateSystems[0].update).toEqual(false);
 
-       expect(component.selected.systemName).toEqual("test");
-       expect(component.selected.update).toEqual(true);
+      expect(component.selected.name).toEqual("test");
+      expect(component.selected.update).toEqual(true);
 
       expect(called).toBe(true);
     });
@@ -163,13 +159,13 @@ describe('SystemhostlistComponent', () => {
       const indexVal = 1;
       const idVal = "1"
       let called = false;
-      component.deleteSystemMaterial.subscribe((id: string) => {
+      component.deleteSystemForEstimate.subscribe((id: string) => {
         id = idVal;
         called = true;
       });
 
       component.onDeleteSystem(idVal, indexVal);
-      expect(component.configuredMaterials[indexVal] === null);
+      expect(component.estimateSystems[indexVal] === null);
       expect(called).toBe(true);
     });
   });

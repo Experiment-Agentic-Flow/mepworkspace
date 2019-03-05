@@ -1,8 +1,4 @@
-
-export interface SearchViewModel
-{
-    data: SearchResultsViewModel[];
-}
+ 
 
 export interface SearchResultsViewModel
 {
