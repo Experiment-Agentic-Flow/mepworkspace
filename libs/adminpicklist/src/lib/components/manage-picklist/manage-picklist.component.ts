@@ -104,6 +104,8 @@ export class ManagePicklistComponent implements OnInit {
   selectParts(picklist: PickListViewModel) {
    if (picklist.id === null){
     picklist = this.allpicklists.find(x=>x.name === picklist.name);
+    picklist.parts = this.allpicklists.find(x=>x.name === picklist.name).parts;
+
     //picklist.id = this.selectedPicklist.id;
     //picklist = this.selectedPicklist;
    }

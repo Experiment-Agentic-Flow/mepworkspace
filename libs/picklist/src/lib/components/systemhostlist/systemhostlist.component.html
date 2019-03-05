@@ -5,7 +5,7 @@
     <div *dxTemplate="let item of 'item'; let i = index"> 
       <mep-system-update [systemForEstimate]=item [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" 
         [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)"
-        [onBeforeSavingSystem]="isValid"    
+        [beforeSavingSystem]="isValid"    
         (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)" >
       </mep-system-update>
       </div> 
