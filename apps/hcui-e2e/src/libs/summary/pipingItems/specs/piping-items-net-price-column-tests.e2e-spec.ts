@@ -21,28 +21,28 @@ describe('Piping Items Tests', () => {
     })    
 
     it('Test 1 - ensure that "Net Price ($)" grid cell is editable', ()=>{
-        pipingItemsPage.isGridCellEditable(1,10).then((gridCellIsEditable)=>{
+        pipingItemsPage.isGridCellEditable(1,9).then((gridCellIsEditable)=>{
             expect(gridCellIsEditable).toBe(true);
         })
     })    
 
     it('Test 2 - ensure that "Net Price ($)" grid cell throws an error when a value greater than 99,999.0 is entered', ()=>{
-        pipingItemsPage.enterNewValueInRowColumn(0,"Net Price",'100000');
-        pipingItemsPage.isInvalidValueErrorMessageDisplayed(0,10).then((invalidValueErrorMessage)=>{
+        pipingItemsPage.enterNewValueInRowColumn(1,"Net Price",'100000');
+        pipingItemsPage.isInvalidValueErrorMessageDisplayed(1,9).then((invalidValueErrorMessage)=>{
             expect(invalidValueErrorMessage).toBe(true);
         })
     })
 
     it('Test 3 - ensure that "Net Price ($)" grid cell displays cancel changes icon on error', ()=>{
-        pipingItemsPage.isCancelChangesIconDisplayed(0,10).then((cancelChangesIcon)=>{
+        pipingItemsPage.isCancelChangesIconDisplayed(1,9).then((cancelChangesIcon)=>{
             expect(cancelChangesIcon).toBe(true);
         })
     })
 
     it('Test 4 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', ()=>{
-        pipingItemsPage.clickCancelChangesIcon(0,10);
-        pipingItemsPage.getAllCellValuesForRow(0).then((cellText)=>{
-            expect(cellText[10]).toEqual('2.00');
+        pipingItemsPage.clickCancelChangesIcon(1,9);
+        pipingItemsPage.getAllCellValuesForRow(1).then((cellText)=>{
+            expect(cellText[9]).toEqual('2.00');
         })
     })
 
@@ -50,15 +50,15 @@ describe('Piping Items Tests', () => {
         pipingItemsPage.enterNewValueInRowColumn(1,"Net Price",'5432');
         pipingItemsPage.clickOutsideOfGrdiCell();
         pipingItemsPage.getAllCellValuesForRow(1).then((cellText)=>{
-            expect(cellText[10]).toEqual('5432.00');
+            expect(cellText[9]).toEqual('5432.00');
         })
     })
 
     it('Test 6 - ensure that "Net Price ($)" grid cell is defaulted to 1 when blanked out ', ()=>{
-        pipingItemsPage.clearGridUsingBackspace(1,10);
+        pipingItemsPage.clearGridUsingBackspace(1,9);
         pipingItemsPage.clickOutsideOfGrdiCell();
         pipingItemsPage.getAllCellValuesForRow(1).then((cellText)=>{
-            expect(cellText[10]).toEqual('1');
+            expect(cellText[9]).toEqual('1');
         })
 
     })
