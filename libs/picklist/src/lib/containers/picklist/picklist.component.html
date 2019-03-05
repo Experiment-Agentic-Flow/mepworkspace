@@ -11,7 +11,7 @@
           
           <div *ngIf="newSystemAddVisible">
             <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveSystem)="onSaveNewSystem($event)"
-              [onBeforeSavingSystem]="isValid" [tenantPicklistsForEstimate]="tenantPicklistsForEstimate"></mep-systemhost>
+              [beforeSavingSystem]="isValid" [tenantPicklistsForEstimate]="tenantPicklistsForEstimate"></mep-systemhost>
           </div>
           <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimate$" 
             [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" (isUpdating)="onUpdating($event)"

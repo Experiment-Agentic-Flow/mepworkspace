@@ -14,8 +14,7 @@ export class SystemUpdateComponent implements OnInit {
   @Input() isUpdate: boolean;
   @Input() systemForEstimate: SystemSetupViewModel;
   @Input() tenantPicklistsForEstimate: Observable<PickListSetupViewModel[]>;
-  @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
-  //@Input() onBeforeSavingPicklist: (picklistId: string) => boolean;
+  @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
   @Output() saveChanges: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
@@ -136,7 +135,7 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   validateCallBackSystemNotTaken(e) {
-    const result = this.onBeforeSavingSystem(e.value, this.systemForEstimate.id);
+    const result = this.beforeSavingSystem(e.value, this.systemForEstimate.id);
     e.isValid = result;
     return e.isValid;
   }

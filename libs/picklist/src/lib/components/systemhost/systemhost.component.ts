@@ -11,7 +11,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./systemhost.component.scss']
 })
 export class SystemhostComponent implements OnInit {
-  @Input() onBeforeSavingSystem: (systemName: string, id: string) => boolean;
+  @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
   @Input() tenantPicklistsForEstimate: Observable<PickListSetupViewModel[]>;
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
@@ -82,7 +82,7 @@ export class SystemhostComponent implements OnInit {
   }
 
   validateCallBackSystemNotTaken(e) {
-  const result = this.onBeforeSavingSystem(e.value, this.systemSetupViewModel.id);
+  const result = this.beforeSavingSystem(e.value, this.systemSetupViewModel.id);
   e.isValid = result;
   return e.isValid;
    }
