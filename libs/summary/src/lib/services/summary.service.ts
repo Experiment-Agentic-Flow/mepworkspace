@@ -1,5 +1,5 @@
 import { Observable, of } from "rxjs";
-import { PipingItem } from "../models/piping-item.model";
+import { PricedItem } from "../models/priced-item.model";
 import { Injectable } from "@angular/core";
 import { delay } from "rxjs/operators";
 
@@ -7,7 +7,7 @@ import { delay } from "rxjs/operators";
 @Injectable()
 export class SummaryService {
 
-  getPipingItems(): Observable<PipingItem[]> {
+  getPricedItems(): Observable<PricedItem[]> {
 
     return of([
       {

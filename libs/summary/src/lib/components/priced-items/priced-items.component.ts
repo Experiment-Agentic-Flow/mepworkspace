@@ -2,14 +2,15 @@ import { Component, OnInit, Input } from "@angular/core";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { PipingItemViewModel } from "../../models/piping-item.view-model";
-import { PipingItem } from "../../models/piping-item.model";
+import { PricedItemViewModel } from "../../models/priced-item.view-model";
+import { PricedItem } from "../../models/priced-item.model";
+import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 
 @Component({
-  selector: 'mep-piping-items',
-  templateUrl: './piping-items.component.html',
+  selector: 'mep-priced-items',
+  templateUrl: './priced-items.component.html',
 })
-export class PipingItemsComponent implements OnInit {
+export class PricedItemsComponent implements OnInit {
 
   
   public dataSource;
@@ -20,12 +21,12 @@ export class PipingItemsComponent implements OnInit {
   
   ngOnInit() {
     
-    this.summaryFacade.pipingItems$.subscribe((data) => {
+    this.summaryFacade.pricedItems$.subscribe((data) => {
       
       this.dataSource = new DataSource({
         store: new ArrayStore(
           {
-            data: data.map(pipingItem => new PipingItemViewModel(pipingItem)),
+            data: data.map(pricedItem => new PricedItemViewModel(pricedItem)),
             key: 'id',
             onUpdating: (key,update)=>this.dataSourceUpdating(key,update)
           })
@@ -35,17 +36,17 @@ export class PipingItemsComponent implements OnInit {
   }
 
   
-  dataSourceUpdating(key: string, update: Partial<Pick<PipingItem,'netPrice' | 'discountMultiplier'>>) {
+  dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
         
     switch (Object.keys(update)[0]) {
       case 'discountMultiplier':
         {
-          this.summaryFacade.updatePipingItemDiscountMultiplier(key, Object.values(update)[0]);
+          this.summaryFacade.updatePricedItemDiscountMultiplier(key, Object.values(update)[0]);
           break;
         }
       case 'netPrice':
         {
-          this.summaryFacade.updatePipingItemNetPrice(key,Object.values(update)[0]);
+          this.summaryFacade.updatePricedItemNetPrice(key,Object.values(update)[0]);
         }
     }
   }
