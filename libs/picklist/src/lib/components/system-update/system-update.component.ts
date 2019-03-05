@@ -147,18 +147,29 @@ export class SystemUpdateComponent implements OnInit {
 
   isPicklistNameValid(picklistId: string): boolean {
 
-    const systemname = this.systemForEstimate.pickLists.find(p => p.id === picklistId);
-    let picklistNonUnique: number;
-    if (systemname) {
-      picklistNonUnique = this.systemForEstimate.pickLists.findIndex(p => p.name.toLowerCase() === systemname.name.toLowerCase() && p.id !== picklistId);
-    }
-    else {
-      picklistNonUnique = this.systemForEstimate.pickLists.findIndex(p => p.id === picklistId);
-    }
-    if (picklistNonUnique !== -1) {
+    // let isValid: boolean;
+    //const picklistRec = this.systemForEstimate.pickLists.find(p => p.id === picklistId);
+    // const picklistRecords = this.systemForEstimate.pickLists.find(p => p.name === picklistRec.name);
+    // const picklistCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
+    // picklistCollection.push(picklistRecords);
+    //picklistRec ? isValid = false : isValid = true;
+    //return isValid;
+
+
+    const picklistRecsCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
+    this.trackPicklistSelects.forEach(x => {
+      if (x.id === picklistId) {
+        picklistRecsCollection.push(x);
+      }
+    })
+
+    if (picklistRecsCollection.length > 1) {
       return false;
     }
-    return true;
+    else {
+      return true;
+    }
+
   }
 
 }

@@ -25,8 +25,12 @@ export class PicklisteditjobitemComponent implements OnInit {
 
 
   validateCallBackPicklistNotTaken(e) {
-    const recFound = this.picklistsForEstimate.find(x => x.name.toLowerCase() === e.value.toLowerCase() && x.id !== null);
-    recFound ? e.isValid = false: e.isValid = false;
+    e.isValid = false;
+    const recFound = this.picklistsForEstimate.findIndex(x => x.name.toLowerCase() === e.value.toLowerCase() && x.id !== null);
+    if(recFound === -1)
+    {
+      e.isValid = true;
+    }
     return e.isValid;
   }
 }
