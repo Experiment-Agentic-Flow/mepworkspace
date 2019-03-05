@@ -6,7 +6,7 @@ export const SUMMARY_FEATURE_KEY = 'summary';
 
 export type PipingItemUpdatableProperties = keyof Pick<PipingItem, "netPrice" |  "discountMultiplier">;
 
-interface updateType {
+interface UpdateType {
   property: PipingItemUpdatableProperties,
   value: any
 }
@@ -41,7 +41,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       
       const item = state.pipingItems.find(p => p.id === action.payload.id);
 
-      const update: updateType[] = [
+      const update: UpdateType[] = [
         {
           property: 'discountMultiplier',
           value: action.payload.discountMultiplier
@@ -65,7 +65,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
       const item = state.pipingItems.find(p => p.id === action.payload.id);
 
-      const update: updateType[] = [
+      const update: UpdateType[] = [
         {
           property: 'netPrice',
           value: action.payload.netPrice
