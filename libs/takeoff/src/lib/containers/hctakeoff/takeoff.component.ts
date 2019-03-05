@@ -582,9 +582,11 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.drawingSub.unsubscribe();
-    this.takeoffSub.unsubscribe();
-    this.takeoffSubTest.unsubscribe();
+   if(this.drawingSub) this.drawingSub.unsubscribe();
+   if(this.takeoffSub) this.takeoffSub.unsubscribe();
+   if(this.takeoffSubTest) this.takeoffSubTest.unsubscribe();
+   if(this.pendingCommandsSub) this.pendingCommandsSub.unsubscribe();
+   if(this.activeCommandSub) this.activeCommandSub.unsubscribe();
     this.alive = false;
   }
 }
