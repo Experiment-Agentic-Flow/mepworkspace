@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { ToastService } from '@hcworkspace/toast';
 import { DomSanitizer } from '@angular/platform-browser';
+import { FittingDataFilter } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-search-item',
@@ -133,17 +134,25 @@ export class SearchItemComponent implements OnInit {
 
 
   onSearch() {
-    this.ticksheetService.searchBuildingData(this.searchItem.searchTerm).subscribe(results => {
-      results.data.forEach(x => {
+
+    const catalogBody: FittingDataFilter = {
+      searchWords: this.searchItem.searchTerm,
+      unitsName: this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric",
+      startRecordIndex: 0,
+      recordCount: 10
+    }
+
+    this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
+      results.forEach(x => {
         x.base64Image = 'data:image/png;base64,' + x.base64Image;
       });
       if (this.searchItem.manufacturer.length > 0 && this.searchItem.manufacturer !== "All Manufacturers") {
-        this.searchResults = results.data.filter(x => x.manufacturerName === this.searchItem.manufacturer && x.fittingUnitsName.indexOf(this.fittingUnitsName));
+        this.searchResults = results.filter(x => x.manufacturerName === this.searchItem.manufacturer && x.fittingUnitsName.indexOf(this.fittingUnitsName));
 
         //todo: filter by fittingUnitsName Imperial or Metric
       }
       else {
-        this.searchResults = results.data.filter(x => x.fittingUnitsName.indexOf(this.fittingUnitsName));
+        this.searchResults = results.filter(x => x.fittingUnitsName.indexOf(this.fittingUnitsName));
       }
 
     });

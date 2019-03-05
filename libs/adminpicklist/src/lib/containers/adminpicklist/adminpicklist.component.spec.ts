@@ -1,25 +1,48 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { RouterTestingModule } from '@angular/router/testing';
 import { AdminpicklistComponent } from './adminpicklist.component';
+import { DevExtremeModule } from 'devextreme-angular';
+import { Component, Input } from '@angular/core';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { PersistConfigService } from '@hcworkspace/persist';
+@Component({ selector: 'mep-picklist', template: '' })
+class MeppicklistDoubleComponent {
+  @Input() systems;
+  @Input() allpicklists;
+  @Input() manufacturers;
+  @Input() beforeSavingSystem;
+}
+  
 
 describe('AdminpicklistComponent', () => {
-  let component: AdminpicklistComponent;
+  let subject: AdminpicklistComponent;
   let fixture: ComponentFixture<AdminpicklistComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ AdminpicklistComponent ]
+      imports: [
+        DevExtremeModule,
+        RouterTestingModule,
+        HttpClientTestingModule,
+      ],
+      declarations: [AdminpicklistComponent, MeppicklistDoubleComponent],
+      providers: [
+      
+        { provide: PersistConfigService, useValue: {}},
+       // { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {} }) },
+      ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AdminpicklistComponent);
-    component = fixture.componentInstance;
+    subject = fixture.componentInstance;
+   
     fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(subject).toBeTruthy();
   });
 });
