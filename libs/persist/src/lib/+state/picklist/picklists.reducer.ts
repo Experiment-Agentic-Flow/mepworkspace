@@ -128,13 +128,6 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       break;
     }
     case PicklistsActionTypes.DeleteSystemDeleted: {
-      // state = {
-      //   ...state,
-      //   list: action.payload,
-      //   //loadedSystemEstimate: true
-      //   loaded: true
-      // };
-      // break;
       const oldSystems = [...state.list];
       const deletedRecIndex = state.list.findIndex(x=>x.delete === true);
       oldSystems.splice(deletedRecIndex, 1);
@@ -228,9 +221,17 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
     }    
 
     case PicklistsActionTypes.CustomSizeAdded: {
+
+      const targetId = state.listTakeoffParts.findIndex(x => x.fittingEntryId === state.selectedTakeoffItemId);
+      const target = state.listTakeoffParts.splice(targetId, 1);
+      target[0].sizes = action.sizes;
+      const newPartsList = state.listTakeoffParts;
+      newPartsList.push(target[0]);
+
       state = {
         ...state, 
-        selectedItemSizes: action.sizes
+        selectedItemSizes: action.sizes,
+        listTakeoffParts: newPartsList
       };
       break;
     }    
