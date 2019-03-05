@@ -1,10 +1,12 @@
 import { SummaryConfig } from "@hcworkspace/summary";
-import { environment } from "../../environments/environment";
+
+const browserWindow = window || {};
+const env = browserWindow['__environment'] || {}
 
 export const summaryConfig: SummaryConfig =
 {
   
-  summaryURI: environment.summaryURI,
-  production: environment.production
+  summaryURI: env.summaryURI,
+  production: env.production
 
 }

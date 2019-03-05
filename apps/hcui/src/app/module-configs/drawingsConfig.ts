@@ -1,5 +1,4 @@
 import { DrawingsConfig } from "@hcworkspace/drawings";
-import { environment } from "../../environments/environment";
 import { estimatesQuery } from '@hcworkspace/persist';
 import { AppState } from "../+state/app.reducer";
 
@@ -8,10 +7,14 @@ export function getSelectedEstimateId(appState: AppState) {
   return estimate ? estimate.id : undefined;
 }
 
+const browserWindow = window || {};
+const env = browserWindow['__environment'] || {}
+
 export const drawingsConfig: DrawingsConfig = {
-    production : environment.production,
-    drawingsURI: environment.drawingsURI,
-    drawingsConvertURI: environment.drawingsConvertURI,
+    production : env.production,
+    drawingsURI: env.drawingsURI,
+    drawingsConvertURI: env.drawingsConvertURI,
+
     getSelectedEstimateId,
-    drawingScalesURI: environment.drawingScalesURI
+    drawingScalesURI: env.drawingScalesURI
   }
