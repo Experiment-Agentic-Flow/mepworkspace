@@ -38,23 +38,23 @@ describe('Piping Items Tests', () => {
             expect(headerText).toEqual(['',
             'System',
             'Material',
-            'Item Name',
+            'Item Description',
             'Item Type',
             'Manufacturer',
             'Size',
-            'Quantity/\nlength',
-            'List Price ($)',
-            'Quoted %\ndiscount',
-            'Quoted net\nprice ($)',
-            'Labor',
-            'Labor\nadjustment',
-            'Price Total',
-            'Labor Total'])
+            'Quantity',
+            'Price ($)',
+            'Discount %\nMultiplier',
+            'Net Price ($)',
+            'Labor (hrs)',
+            'Labor\nFactor',
+            'Total Price ($)',
+            'Total Labor (hrs)'])
         })
     })
 
     it('Test 5 - ensure that correct grid cell values are displayed', ()=>{
-        pipingItemsPage.getAllCellValuesInRequiredRow(0).then((cellText)=>{
+        pipingItemsPage.getAllCellValuesForRow(0).then((cellText)=>{
             expect(cellText).toEqual(['','Domestic hot water',' Copper (Sweat)','Reducer','Fitting','Elkhart','1/4"','10 ','2.00 ea','100 %','2.00','1 hr','100 %','20','10'])
         })
     })
@@ -65,52 +65,27 @@ describe('Piping Items Tests', () => {
         })
     })
 
-    it('Test 7 - esnure that "Quoted net price" grid cell is editable', ()=>{
-        pipingItemsPage.isGridCellEditable(0,10).then((gridCellIsEditable)=>{
-            expect(gridCellIsEditable).toBe(true);
-        })
-    })
-
-    it('Test 8 - esnure that "Quoted % discount" grid cell is editable', ()=>{
-        pipingItemsPage.isGridCellEditable(0,9).then((gridCellIsEditable)=>{
-            expect(gridCellIsEditable).toBe(true);
-        })
-    })
-
-    it('Test 9 - esnure that "Labor adjustment" grid cell is editable', ()=>{
-        pipingItemsPage.isGridCellEditable(0,12).then((gridCellIsEditable)=>{
-            expect(gridCellIsEditable).toBe(true);
-        })
-    })
-
-    it('Test 10 - esnure that "System" grid cell is not editable', ()=>{
+    it('Test 10 - ensure that "System" grid cell is not editable', ()=>{
         pipingItemsPage.isGridCellEditable(0,1).then((gridCellIsEditable)=>{
             expect(gridCellIsEditable).toBe(false);
         })
     })
 
-    it('Test 11 - ensure that new value can be entered for "Quoted net price"', ()=>{
-        pipingItemsPage.enterNewValueInEditInputBoxOfRequiredGridCell(1,10,'10');
-        pipingItemsPage.getAllCellValuesInRequiredRow(1).then((cellText)=>{
+    it('Test 11 - ensure that new value can be entered for "Net price"', ()=>{
+        pipingItemsPage.enterNewValueInRowColumn(1,"Net Price",'10');
+        pipingItemsPage.getAllCellValuesForRow(1).then((cellText)=>{
             expect(cellText[10]).toEqual('10.00');
         })
     })
 
-    it('Test 12 - ensure that new value can be entered for "Quoted discount"', ()=>{
-        pipingItemsPage.enterNewValueInEditInputBoxOfRequiredGridCell(1,9,'50');
-        pipingItemsPage.getAllCellValuesInRequiredRow(1).then((cellText)=>{
+    it('Test 12 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
+        pipingItemsPage.enterNewValueInRowColumn(1,"Discount Multiplier",'50');
+        pipingItemsPage.getAllCellValuesForRow(1).then((cellText)=>{
             expect(cellText[9]).toEqual('50 %');
         })
     })
 
-    it('Test 13 - ensure that new value can be entered for "Labor adjustment"', ()=>{
-        pipingItemsPage.enterNewValueInEditInputBoxOfRequiredGridCell(1,12,'25');
-        pipingItemsPage.getAllCellValuesInRequiredRow(1).then((cellText)=>{
-            expect(cellText[12]).toEqual('25 %');
-        })
-    })
-
-    it('Test 14 - ensure that correct row is selected when select row is checked', ()=>{
+     it('Test 14 - ensure that correct row is selected when select row is checked', ()=>{
         pipingItemsPage.selectSelectRowCheckbox(0);
         expect(pipingItemsPage.isSelectRowCheckboxSelected()).toEqual(['true','false']);
     })
@@ -124,5 +99,4 @@ describe('Piping Items Tests', () => {
         pipingItemsPage.selectSelectAllRowsCheckbox();
         expect(pipingItemsPage.isSelectRowCheckboxSelected()).toEqual(['false','false']);
     })
-
 });

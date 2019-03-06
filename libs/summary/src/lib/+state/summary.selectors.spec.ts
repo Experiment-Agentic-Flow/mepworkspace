@@ -3,36 +3,36 @@ import { summaryQuery } from './summary.selectors';
 
 describe('Summary Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getPipingItemById = it => it['id'];
+  const getPricedItemById = it => it['id'];
 
   let storeState;
 
   beforeEach(() => {
-    const createPipingItem = (id: string, name = '') => ({
+    const createPricedItem = (id: string, name = '') => ({
       id,
       name: name || `name-${id}`
     });
     storeState = {
       summary: {
-        pipingItems: [createPipingItem('item-1'), createPipingItem('item-2'), createPipingItem('item-3')],
+        pricedItems: [createPricedItem('item-1'), createPricedItem('item-2'), createPricedItem('item-3')],
         selectedId: 'item-2',
         error: ERROR_MSG,
-        pipingItemsLoaded: true
+        pricedItemsLoaded: true
       }
     };
   });
 
   describe('Summary Selectors', () => {
-    it('getPipingItems() should return the list of piping items', () => {
-      const results = summaryQuery.getPipingItems(storeState);
-      const selId = getPipingItemById(results[1]);
+    it('getPricedItems() should return the list of priced items', () => {
+      const results = summaryQuery.getPricedItems(storeState);
+      const selId = getPricedItemById(results[1]);
 
       expect(results.length).toBe(3);
       expect(selId).toBe('item-2');
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
-      const result = summaryQuery.getPipingItemsLoaded(storeState);
+      const result = summaryQuery.getPricedItemsLoaded(storeState);
 
       expect(result).toBe(true);
     });

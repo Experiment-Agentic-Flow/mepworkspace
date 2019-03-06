@@ -75,6 +75,7 @@ export class DxoColumnTestDoubleComponent {
   @Input() allowEditing;
   @Input() cellTemplate;
   @Input() alignment;
+  @Input() showInColumnChooser;
 
 }
 
@@ -83,4 +84,11 @@ export class DxoColumnTestDoubleComponent {
 export class DxoSelectionTestDoubleComponent {
   @Input() mode;
   @Input() showCheckBoxesMode;
+}
+
+// tslint:disable-next-line: component-selector
+@Component({ selector: 'dxo-column-chooser', template: '' })
+export class DxoColumnChooserTestDoubleComponent {
+  @Input() mode;
+  @Input() enabled;
 }
