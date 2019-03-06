@@ -2,14 +2,13 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PipingItemsPage } from "../pages/piping-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { browser } from "protractor";
 
 const dateFormat = require('dateformat');
 
-describe('Piping Items Tests', () => {
+describe('Piping Items - Grid Tests', () => {
     const pipingItemsPage = new PipingItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PipingItemsTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = 'PipingItemsGridTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -43,58 +42,69 @@ describe('Piping Items Tests', () => {
             'Manufacturer',
             'Quantity',
             'Price ($)',
-            'Discount \nMultiplier',
-            'Net \nPrice ($)',
-            'Labor \n(hrs)',
+            'Discount\nMultiplier',
+            'Net\nPrice ($)',
+            'Labor\n(hrs)',
             'Labor\nFactor',
             'Total\nPrice ($)',
-            'Total \nLabor (hrs)'])
+            'Total\nLabor (hrs)'])
         })
     })
 
     it('Test 5 - ensure that correct grid cell values are displayed', ()=>{
-        pipingItemsPage.getAllCellValuesForRow(0).then((cellText)=>{
-            expect(cellText).toEqual(['','Domestic hot water','Reducer','Fitting','1/4"','Elkhart','10 ','2.00','0.80','2.00','1.000','1.000','16.00','10.000'])
-        })
+        expect(pipingItemsPage.getAllCellValuesForRow(0)).toEqual([
+            { null : '' } ,
+            {  'system-value': 'Domestic hot water' },
+            {  'item-description-value':'Reducer' },
+            {  'item-type-value':'Fitting' },
+            {  'size-value':'1/4"' },
+            {  'manufacturer-value':'Elkhart' },
+            {  'quantity-value': '10 ' },
+            {  'price-value': '2.00' },
+            {  'discount-multiplier-value': '0.80' },
+            {  'net-price-value': '2.00' },
+            {  'labor-value': '1.000' },
+            {  'labor-factor-value': '1.000' },
+            {  'total-price-value': '16.00' },
+            {  'total-labor-value': '10.000' }
+        ])
     })
 
-    it('Test 6 - ensure that correct image is displayed for Material', ()=>{
+    /*it('Test 6 - ensure that correct image is displayed for Material', ()=>{
         pipingItemsPage.getAllMaterialImages().then((materialImages)=>{
             expect(materialImages).toEqual([browser.baseUrl + '/assets/images/material_icon_abs.png',browser.baseUrl + '/assets/images/material_icon_abs.png'])
         })
-    })
+    })*/
 
-    it('Test 10 - ensure that "System" grid cell is not editable', ()=>{
-        pipingItemsPage.isGridCellEditable(0,1).then((gridCellIsEditable)=>{
+    it('Test 7 - ensure that "System" grid cell is not editable', ()=>{
+        pipingItemsPage.isGridCellEditable(0,"system-value").then((gridCellIsEditable)=>{
             expect(gridCellIsEditable).toBe(false);
         })
+    })    
+
+    it('Test 8 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
+        pipingItemsPage.enterNewValueInGrdiCell(1,"discount-multiplier-value",'9.99');
+        pipingItemsPage.clickOutsideOfGrdiCell();
+        expect(pipingItemsPage.getRequiredCellValue(1, "discount-multiplier-value")).toEqual('9.99')
     })
 
-    it('Test 11 - ensure that new value can be entered for "Net price"', ()=>{
-        pipingItemsPage.enterNewValueInRowColumn(1,"Net Price",'9');
-        pipingItemsPage.getAllCellValuesForRow(1).then((cellText)=>{
-            expect(cellText[9]).toEqual('10.00');
-        })
+    it('Test 9 - ensure that new value can be entered for "Net price"', ()=>{
+        pipingItemsPage.enterNewValueInGrdiCell(1,"net-price-value",'9');
+        pipingItemsPage.clickOutsideOfGrdiCell();
+        expect(pipingItemsPage.getRequiredCellValue(1, "net-price-value")).toEqual('9.00')
     })
 
-    it('Test 12 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
-        pipingItemsPage.enterNewValueInRowColumn(1,"Discount Multiplier",'50');
-        pipingItemsPage.getAllCellValuesForRow(1).then((cellText)=>{
-            expect(cellText[9]).toEqual('50 %');
-        })
-    })
-
-     it('Test 14 - ensure that correct row is selected when select row is checked', ()=>{
+    it('Test 10 - ensure that correct row is selected when select row is checked', ()=>{
         pipingItemsPage.selectSelectRowCheckbox(0);
         expect(pipingItemsPage.isSelectRowCheckboxSelected()).toEqual(['true','false']);
     })
 
-    it('Test 15 - ensure that all rows are selected when select all rows is checked', ()=>{
+    it('Test 11 - ensure that all rows are selected when select all rows is checked', ()=>{
         pipingItemsPage.selectSelectAllRowsCheckbox();
         expect(pipingItemsPage.isSelectRowCheckboxSelected()).toEqual(['true','true']);
     })
 
-    it('Test 16 - ensure that all rows are de-selected when select all rows is unchecked', ()=>{
+    it('Test 12 - ensure that all rows are de-selected when select all rows is unchecked', ()=>{
         pipingItemsPage.selectSelectAllRowsCheckbox();
         expect(pipingItemsPage.isSelectRowCheckboxSelected()).toEqual(['false','false']);
     })

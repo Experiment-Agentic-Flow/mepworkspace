@@ -4,21 +4,24 @@ import { promise } from "protractor";
 export function recalculateTotalPrice(row): promise.Promise<number> {
     const pipingItemsPage = new PipingItemsPage();
 
-    return pipingItemsPage.getAllCellValuesForRow(row).then((allCellValues) => {
-        const quantity = parseFloat(allCellValues[6]);
-        const discountMultiplier = parseFloat(allCellValues[8]);
-        const price = parseFloat(allCellValues[7])
-
-        const totalPrice = quantity * discountMultiplier * price;
-        return totalPrice;
+    return pipingItemsPage.getRequiredCellValue(row,'quantity-value').then((quantityValue)=>{
+        const quantity = parseFloat(quantityValue);
+        return pipingItemsPage.getRequiredCellValue(row, 'price-value').then((priceValue)=>{
+            const price = parseFloat(priceValue);
+            return pipingItemsPage.getRequiredCellValue(row, 'discount-multiplier-value').then((discount)=>{
+                const discountMultiplier = parseFloat(discount);
+                const totalPrice = quantity * price * discountMultiplier;
+                return totalPrice;
+            })
+        })
     })
 }
 
 export function isCorrectTotalPriceDisplayed(row): promise.Promise<boolean> {
     const pipingItemsPage = new PipingItemsPage();
 
-    return pipingItemsPage.getAllCellValuesForRow(row).then((allCellValues)=>{
-        const actualTotalPrice = parseFloat(allCellValues[12]);
+    return pipingItemsPage.getRequiredCellValue(row, 'total-price-value').then((totalPriceValue)=>{
+        const actualTotalPrice = parseFloat(totalPriceValue);
 
         return recalculateTotalPrice(row).then((expectedTotalPrice)=>{
             if(expectedTotalPrice === actualTotalPrice) return true;
@@ -30,20 +33,21 @@ export function isCorrectTotalPriceDisplayed(row): promise.Promise<boolean> {
 export function recalculateDiscountMultiplier(row) : any { 
     const pipingItemsPage = new PipingItemsPage();
 
-    return pipingItemsPage.getAllCellValuesForRow(row).then((allCellValues)=>{
-        const netPrice = parseFloat(allCellValues[9]);
-        const listPrice = parseFloat(allCellValues[7]);
-
-        const recalculatedDiscountMultiplier = netPrice / listPrice;
-        return recalculatedDiscountMultiplier
+    return pipingItemsPage.getRequiredCellValue(row,'net-price-value').then((netPriceValue)=>{
+        const netPrice = parseFloat(netPriceValue);
+        return pipingItemsPage.getRequiredCellValue(row, 'price-value').then((priceValue)=>{
+            const price = parseFloat(priceValue);
+            const recalculatedDiscountMultiplier = netPrice / price;
+            return recalculatedDiscountMultiplier
+        })       
     })
 }
 
 export function isCorrectDiscountMultiplierDisplayed(row): promise.Promise<boolean> {
     const pipingItemsPage = new PipingItemsPage();
 
-    return pipingItemsPage.getAllCellValuesForRow(row).then((allCellValues)=>{
-        const actualDiscountMultiplier = parseFloat(allCellValues[8]);
+    return pipingItemsPage.getRequiredCellValue(row, 'discount-multiplier-value').then((discountMultiplier)=>{
+        const actualDiscountMultiplier = parseFloat(discountMultiplier);
         
         return recalculateDiscountMultiplier(row).then((expectedDiscountMultiplier)=>{
             if(expectedDiscountMultiplier === actualDiscountMultiplier) return true;

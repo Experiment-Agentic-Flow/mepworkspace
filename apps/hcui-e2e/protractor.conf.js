@@ -16,7 +16,7 @@ exports.config = {
       './src/**/*.e2e-spec.ts',
       //'./src/**/piping-items-calculation-tests.e2e-spec.ts',
       //'./src/**/piping-items-discount-multiplier-column-tests.e2e-spec.ts',
-      //'./src/**/piping-items-net-price-column-tests.e2e-spec.ts',
+      // './src/**/piping-items-net-price-column-tests.e2e-spec.ts',
       //'./src/**/piping-items-grid-tests.e2e-spec.ts'
       //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
       //'./src/**/tile-thumbnail-tests.e2e-spec.ts'
