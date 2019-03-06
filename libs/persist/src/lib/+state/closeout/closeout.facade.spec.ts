@@ -19,7 +19,7 @@ interface TestSchema {
   closeout: CloseoutState;
 }
 
-describe('CloseoutFacade', () => {
+xdescribe('CloseoutFacade', () => {
   let facade: CloseoutFacade;
   let store: Store<TestSchema>;
   let createCloseout;
@@ -54,7 +54,7 @@ describe('CloseoutFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    it('loadAll() should return empty object with loaded == true', async done => {
+    xit('loadAll() should return empty object with loaded == true', async done => {
       try {
         let laborTotals = await readFirst(facade.allLaborTotals$);
         let isLoaded = await readFirst(facade.loadedLaborTotals$);
