@@ -21,8 +21,8 @@ export class SummaryEffects {
   loadPricedItems$ = this.dataPersistence.fetch(SummaryActionTypes.LoadPricedItems, {
     run: (action: LoadPricedItems, state: SummaryPartialState) => {
         return this.summaryService
-          .getPricedItems().pipe(
-            map(data => new PricedItemsLoaded(data)));
+          .getSummary('1').pipe(
+            map(data => new PricedItemsLoaded(data.pricedItems)));
     },
 
     onError: (action: LoadPricedItems, error) => {

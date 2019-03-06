@@ -22,7 +22,7 @@ describe('SummaryEffects', () => {
   beforeEach(() => {
 
     const summaryService: SummaryService = <any>{
-      getPricedItems() { return of() }
+      getSummary() { return of() }
     };
   
     const toastServiceStub = <any>{
@@ -48,7 +48,7 @@ describe('SummaryEffects', () => {
     const summaryService = TestBed.get(SummaryService);
     const subject = TestBed.get(SummaryEffects);
     const pricedItems = ['priced item 1', 'priced items 2'];
-    spyOn(summaryService, 'getPricedItems').and.returnValue(of(pricedItems));
+    spyOn(summaryService, 'getSummary').and.returnValue(of({pricedItems}));
     actions$ = hot('-a-|', { a: new LoadPricedItems() });
 
     expect(subject.loadPricedItems$).toBeObservable(hot('-a-|', { a: new PricedItemsLoaded(<any>pricedItems) }));
@@ -58,7 +58,7 @@ describe('SummaryEffects', () => {
 
     const summaryService = TestBed.get(SummaryService);
     const subject = TestBed.get(SummaryEffects);
-    spyOn(summaryService, 'getPricedItems').and.returnValue(throwError('error loading priced items'));
+    spyOn(summaryService, 'getSummary').and.returnValue(throwError('error loading priced items'));
     
     const toastServiceStub = TestBed.get(ToastService);
     const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
