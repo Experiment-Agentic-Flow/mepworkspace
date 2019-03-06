@@ -6,10 +6,10 @@ import { isCorrectTotalPriceDisplayed,  isCorrectDiscountMultiplierDisplayed, re
 
 const dateFormat = require('dateformat');
 
-describe('Piping Items Tests', () => {
+describe('Piping Items - Dynamic Columns Tests', () => {
     const pipingItemsPage = new PipingItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PipingItemsTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = 'PipingItemsDynamicColumnsTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -26,18 +26,16 @@ describe('Piping Items Tests', () => {
     })   
 
     it('Test 2 - ensure that total price is calculated correctly', ()=>{
-        pipingItemsPage.getAllCellValuesForRow(0).then((allCellValues)=>{
-            const totalPrice = allCellValues[12];
+        pipingItemsPage.getRequiredCellValue(0,'total-price-value').then((totalPrice)=>{
             expect(totalPrice).toEqual('16.00');
         })
      }) 
 
     it('Test 3 - ensure that discount multiplier is calculated correctly when net price is changed', ()=>{
-        pipingItemsPage.enterNewValueInRowColumn(0,"Net Price",'10.00');
+        pipingItemsPage.enterNewValueInGrdiCell(0,"net-price-value",'10.00');
         pipingItemsPage.clickOutsideOfGrdiCell();
-        pipingItemsPage.getAllCellValuesForRow(0).then((allCellValues)=>{
-            const discountMultiplier = allCellValues[8];
-            expect(discountMultiplier).toEqual('5.00')
+        pipingItemsPage.getRequiredCellValue(0,'discount-multiplier-value').then((discountMultiplier)=>{
+            expect(discountMultiplier).toEqual('5.00');
         })
     })  
     
@@ -45,15 +43,14 @@ describe('Piping Items Tests', () => {
         expect(isCorrectDiscountMultiplierDisplayed(0)).toBeTruthy();
     }) 
 
-    it('Test 5 - ensure that total price is correct after net price is changed', ()=>{
-        pipingItemsPage.getAllCellValuesForRow(0).then((allCellValues)=>{
-            const totalPrice = allCellValues[12];
+   it('Test 5 - ensure that total price is correct after net price is changed', ()=>{
+        pipingItemsPage.getRequiredCellValue(0, 'total-price-value').then((totalPrice)=>{
             expect(totalPrice).toEqual('100.00')
         })
     }) 
 
     it('Test 6 - ensure that total price column is updated correctly after net price is changed', ()=>{
         expect(isCorrectTotalPriceDisplayed(0)).toBeTruthy();
-    }) 
+    })
     
 })
