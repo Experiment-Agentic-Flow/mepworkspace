@@ -1,17 +1,29 @@
-import { Entity, PicklistsState } from './picklists.reducer';
+import { PicklistsState, SystemSetupViewModel } from './picklists.reducer';
 import { picklistsQuery } from './picklists.selectors';
 
 describe('Picklists Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getPicklistsId = it => it['id'];
-
+  let createPicklists;
   let storeState;
 
   beforeEach(() => {
-    const createPicklists = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
+    createPicklists = (id: string, name = ''): SystemSetupViewModel => ({
+      id: id,
+      context: null,
+      estimateId: null,
+      name: name,
+      color: null,
+      uom: null,
+      createdDate: null,
+      modifiedDate: null,
+      delete: false,
+      pickLists: [],
+      update: false, // used in app to indicate if this object is in update mode
+      jobItem: false  
     });
+
+
     storeState = {
       picklists: {
         list: [createPicklists('PRODUCT-AAA'), createPicklists('PRODUCT-BBB'), createPicklists('PRODUCT-CCC')],
