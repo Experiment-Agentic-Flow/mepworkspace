@@ -1,7 +1,8 @@
-import { PipingItem } from "./piping-item.model";
-import { JobItem } from "./job-item.model";
+import { PricedItem } from "./priced-item.model";
+import { QuotedItem } from "./quoted-item.model";
 
 export interface TakeoffSummary {
-  pipingItems: PipingItem[];
-  jobItems: JobItem[];
+  id: string;
+  pricedItems: PricedItem[];
+  quotedItems: QuotedItem[];
 }

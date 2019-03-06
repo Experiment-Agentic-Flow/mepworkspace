@@ -1,20 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { PipingItemsResolverService } from './piping-items-resolver.service';
-import { SummaryFacade, PipingItemsLoaded, PipingItemsLoadError } from '@hcworkspace/summary';
+import { PricedItemsResolverService } from './priced-items-resolver.service';
+import { SummaryFacade, PricedItemsLoaded, PricedItemsLoadError } from '@hcworkspace/summary';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, getTestScheduler, cold } from 'jasmine-marbles';
 import { Observable, of, throwError, empty } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { AppBusy } from '../+state/app.actions';
 
-describe('Piping Items Resolver Service', () => {
+describe('Priced Items Resolver Service', () => {
 
-  let subject: PipingItemsResolverService;
+  let subject: PricedItemsResolverService;
   let actions$: Observable<any> = <any>{ };
 
   beforeEach(() => {
 
-    const summaryFacade: SummaryFacade = <any>{ loadPipingItems() { }, get pipingItemsLoaded$() { return; }  };
+    const summaryFacade: SummaryFacade = <any>{ loadPricedItems() { }, get pricedItemsLoaded$() { return; }  };
     const storeStub = {
       dispatch() {}
     }
@@ -22,14 +22,14 @@ describe('Piping Items Resolver Service', () => {
     TestBed.configureTestingModule({
       
       providers: [
-        PipingItemsResolverService,
+        PricedItemsResolverService,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$)
       ]
     });
 
-    subject = TestBed.get(PipingItemsResolverService);
+    subject = TestBed.get(PricedItemsResolverService);
   });
 
   it('should be created', () => {
@@ -43,10 +43,10 @@ describe('Piping Items Resolver Service', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch');
     
     const summaryFacade = TestBed.get(SummaryFacade);
-    spyOn(summaryFacade, 'loadPipingItems').and.callThrough();
-    spyOnProperty(summaryFacade, 'pipingItemsLoaded$').and.returnValue(cold('a', { a: true }));
+    spyOn(summaryFacade, 'loadPricedItems').and.callThrough();
+    spyOnProperty(summaryFacade, 'pricedItemsLoaded$').and.returnValue(cold('a', { a: true }));
 
-    actions$ = hot('a', { a: new PipingItemsLoaded([]) });
+    actions$ = hot('a', { a: new PricedItemsLoaded([]) });
    
     subject.resolve(<any>{}, <any>{}).subscribe();
     getTestScheduler().flush();
@@ -63,12 +63,13 @@ describe('Piping Items Resolver Service', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch');
     
     const summaryFacade = TestBed.get(SummaryFacade);
-    spyOn(summaryFacade, 'loadPipingItems').and.callThrough();
+    spyOn(summaryFacade, 'loadPricedItems').and.callThrough();
     
-    spyOnProperty(summaryFacade, 'pipingItemsLoaded$').and.returnValue(hot('-'));
+    spyOnProperty(summaryFacade, 'pricedItemsLoaded$').and.returnValue(hot('-'));
 
-    actions$ = hot('a', { a: new PipingItemsLoadError('error') });
+    actions$ = hot('a', { a: new PricedItemsLoadError('error') });
     
+// tslint:disable-next-line: deprecation
     subject.resolve(<any>{}, <any>{}).subscribe(null, ()=>{});
 
     getTestScheduler().flush();
@@ -78,15 +79,15 @@ describe('Piping Items Resolver Service', () => {
     done();
   });
 
-  it('should load the piping items',()=>{
+  it('should load the priced items',()=>{
 
     const summaryFacade = TestBed.get(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'loadPipingItems').and.callFake(() => { });
+    const summaryFacadeSpy = spyOn(summaryFacade, 'loadPricedItems').and.callFake(() => { });
 
-    const pipingItemsLoaded = new PipingItemsLoaded([]);
-    actions$ = hot('a', { a: pipingItemsLoaded });
+    const pricedItemsLoaded = new PricedItemsLoaded([]);
+    actions$ = hot('a', { a: pricedItemsLoaded });
 
-    spyOnProperty(summaryFacade, 'pipingItemsLoaded$').and.returnValue(hot('-bc', { b: false, c: true }));
+    spyOnProperty(summaryFacade, 'pricedItemsLoaded$').and.returnValue(hot('-bc', { b: false, c: true }));
     
     const expected$ = hot('--(d|))', { d: true });
 
@@ -95,17 +96,17 @@ describe('Piping Items Resolver Service', () => {
   
   });
 
-  it('should emit an error if there is an error loading piping items', () => {
+  it('should emit an error if there is an error loading priced items', () => {
 
     const summaryFacade = TestBed.get(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'loadPipingItems').and.callFake(() => { });
+    const summaryFacadeSpy = spyOn(summaryFacade, 'loadPricedItems').and.callFake(() => { });
 
-    const pipingItemsLoadError = new PipingItemsLoadError(Error('error'));
-    actions$ = hot('a', { a: pipingItemsLoadError });
+    const pricedItemsLoadError = new PricedItemsLoadError(Error('error'));
+    actions$ = hot('a', { a: pricedItemsLoadError });
 
-    spyOnProperty(summaryFacade, 'pipingItemsLoaded$').and.returnValue(hot('-bc', { b: false, c: true }));
+    spyOnProperty(summaryFacade, 'pricedItemsLoaded$').and.returnValue(hot('-bc', { b: false, c: true }));
     
-    const expected$ = hot('#',null,pipingItemsLoadError);
+    const expected$ = hot('#',null,pricedItemsLoadError);
 
     expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
     expect(summaryFacadeSpy).toHaveBeenCalled();

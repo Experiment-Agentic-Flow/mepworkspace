@@ -15,7 +15,7 @@ import { EstimatesResolverService } from './services/estimates-resolver.service'
 import { RedirectGuard } from './services/redirect.guard';
 import { closeoutRoutes } from '@hcworkspace/closeout';
 import { summaryRoutes } from '@hcworkspace/summary';
-import { PipingItemsResolverService } from './services/piping-items-resolver.service';
+import { PricedItemsResolverService } from './services/priced-items-resolver.service';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 
@@ -29,7 +29,7 @@ const appRoutes: Routes = [
     { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
     { path: 'takeoff', children: [ ...takeoffRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
     { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
-    { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ], canActivate: [AuthguardService], resolve: [PipingItemsResolverService] } ,
+    { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ], canActivate: [AuthguardService], resolve: [PricedItemsResolverService] } ,
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },

@@ -1,30 +1,44 @@
 import { Action } from '@ngrx/store';
-import { PipingItem } from '../models/piping-item.model';
+import { PricedItem } from '../models/priced-item.model';
 
 export enum SummaryActionTypes {
-  LoadPipingItems = '[Summary] Load Piping Items',
-  PipingItemsLoaded = '[Summary] Piping Items Loaded',
-  PipingItemsLoadError = '[Summary] Piping Items Load Error'
+  LoadPricedItems = '[Summary] Load Priced Items',
+  PricedItemsLoaded = '[Summary] Priced Items Loaded',
+  PricedItemsLoadError = '[Summary] Priced Items Load Error',
+  UpdatePricedItemDiscountMultiplier = '[Summary] Update Priced Item Discount Multiplier',
+  UpdatePricedItemNetPrice = '[Summary] Update Priced Net Price',
 }
 
-export class LoadPipingItems implements Action {
-  readonly type = SummaryActionTypes.LoadPipingItems;
+export class LoadPricedItems implements Action {
+  readonly type = SummaryActionTypes.LoadPricedItems;
 }
 
-export class PipingItemsLoadError implements Action {
-  readonly type = SummaryActionTypes.PipingItemsLoadError;
+export class PricedItemsLoadError implements Action {
+  readonly type = SummaryActionTypes.PricedItemsLoadError;
   constructor(public payload: any) {}
 }
 
-export class PipingItemsLoaded implements Action {
-  readonly type = SummaryActionTypes.PipingItemsLoaded;
-  constructor(public payload: PipingItem[]) {}
+export class PricedItemsLoaded implements Action {
+  readonly type = SummaryActionTypes.PricedItemsLoaded;
+  constructor(public payload: PricedItem[]) {}
 }
 
-export type SummaryAction = LoadPipingItems | PipingItemsLoaded | PipingItemsLoadError;
+export class UpdatePricedItemDiscountMultiplier implements Action {
+  readonly type = SummaryActionTypes.UpdatePricedItemDiscountMultiplier;
+  constructor(public payload: { id: string, discountMultiplier: number }) { }
+}
+
+export class UpdatePricedItemNetPrice implements Action {
+  readonly type = SummaryActionTypes.UpdatePricedItemNetPrice;
+  constructor(public payload: { id: string, netPrice: number }) { }
+}
+
+export type SummaryAction = LoadPricedItems | PricedItemsLoaded | PricedItemsLoadError | UpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice;
 
 export const fromSummaryActions = {
-  LoadPipingItems,
-  PipingItemsLoaded,
-  PipingItemsLoadError
+  LoadPricedItems,
+  PricedItemsLoaded,
+  PricedItemsLoadError,
+  UpdatePricedItemDiscountMultiplier,
+  UpdatePricedItemNetPrice
 };

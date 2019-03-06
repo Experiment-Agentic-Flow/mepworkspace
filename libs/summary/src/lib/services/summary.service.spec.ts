@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { SummaryService } from "./summary.service";
-import { PipingItem } from "../models/piping-item.model";
+import { PricedItem } from "../models/priced-item.model";
 import { cold } from "jasmine-marbles";
 
 
@@ -23,27 +23,14 @@ describe('Summary Services', () => {
 
   });
 
-  describe('getPipingItems', () => {
-
-    it('should return piping items data', () => {
-
-      const subject: SummaryService = TestBed.get(SummaryService);
-
-      subject.getPipingItems().subscribe((pipingItems: PipingItem[]) => {
-        expect(pipingItems.length).toEqual(2);
-      });
-
-    });
-
-  });
-
   describe('getSummary', () => {
     it('should return summary data', () => {
       const subject: SummaryService = TestBed.get(SummaryService);
 
-      expect(subject.getSummary()).toBeObservable(cold('(a|)', {
+      expect(subject.getSummary('1')).toBeObservable(cold('(a|)', {
         a: {
-          pipingItems: [
+          id: '1',
+          pricedItems: [
             {
               id: '123',
               system: 'Domestic hot water',
@@ -87,7 +74,7 @@ describe('Summary Services', () => {
               laborTotal: 10
             }
           ],
-          jobItems: [
+          quotedItems: [
             { id: '1', category: 'Job Item', name: 'Some kind of job item.', quantity: 87 },
             { id: '2', category: 'Job Item', name: 'Another job item', quantity: 23 },
             { id: '3', category: 'Equipment', name: 'Another job item', quantity: 7 },

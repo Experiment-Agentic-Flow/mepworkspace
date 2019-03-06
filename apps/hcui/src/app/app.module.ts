@@ -29,8 +29,8 @@ import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
 import { BusyModule } from '@hcworkspace/busy';
 import { CloseoutModule } from '@hcworkspace/closeout';
-import { SummaryModule, PipingItemsComponent } from '@hcworkspace/summary';
-import { PipingItemsResolverService } from './services/piping-items-resolver.service';
+import { SummaryModule } from '@hcworkspace/summary';
+import { PricedItemsResolverService } from './services/priced-items-resolver.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -40,7 +40,7 @@ const env = browserWindow['__environment'] || {}
   providers: [
     DrawingsResolverService,
     EstimatesResolverService,
-    PipingItemsResolverService
+    PricedItemsResolverService
   ],
   imports: [
     BusyModule,
