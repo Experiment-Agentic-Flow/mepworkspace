@@ -8,11 +8,11 @@ import { SUMMARY_FEATURE_KEY, initialState as summaryInitialState, summaryReduce
 import { SummaryEffects } from './+state/summary.effects';
 import { SummaryFacade } from './+state/summary.facade';
 import { SummaryComponent } from './containers/summary.component';
-import { PipingItemsComponent } from './components/piping-items/piping-items.component';
+import { PricedItemsComponent } from './components/priced-items/priced-items.component';
 import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import { SummaryConfig } from './config/summary.config';
 import { DxDataGridModule } from 'devextreme-angular';
-import { JobItemsComponent } from './components/job-items/job-items.component';
+import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
 import { SummaryService } from './services/summary.service';
 import { ToastModule } from '@hcworkspace/toast';
 
@@ -21,9 +21,9 @@ export const summaryRoutes: Route[] =
   [
     { path: '',  canActivate: [AuthguardService], component: SummaryComponent,
       children: [
-        { path: '', component: PipingItemsComponent },
-        { path: 'piping-items', component: PipingItemsComponent },
-        { path: 'job-items', component: JobItemsComponent }
+        { path: '', component: PricedItemsComponent },
+        { path: 'priced-items', component: PricedItemsComponent },
+        { path: 'quoted-items', component: QuotedItemsComponent }
       ]
     }
   ];
@@ -39,10 +39,10 @@ export const summaryRoutes: Route[] =
     
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, JobItemsComponent, PipingItemsComponent
+    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent
   ],
   exports : [
-    SummaryComponent, PipingItemsComponent, JobItemsComponent, SummaryNavigationComponent
+    SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent
   ],
   providers: [SummaryFacade, SummaryService]
 })

@@ -1,15 +1,15 @@
-import { PipingItem } from './piping-item.model';
+import { PricedItem } from './priced-item.model';
 
 
-export class PipingItemViewModel extends PipingItem {
+export class PricedItemViewModel extends PricedItem {
 
   totalPrice: number;
   totalLabor: number;
 
-  constructor(pipingItem: Partial<PipingItem>) {
+  constructor(pricedItem: Partial<PricedItem>) {
     
     super();
-    Object.assign(this, pipingItem);
+    Object.assign(this, pricedItem);
     this.totalPrice = this.price * this.discountMultiplier * this.quantity;
     this.totalLabor = this.labor * this.laborFactor * this.quantity;
     

@@ -1,6 +1,6 @@
 <div style="padding-top: 12px">
 
-  <dx-data-grid id="piping-items-grid" [dataSource]="dataSource" showRowLines="true">
+  <dx-data-grid id="priced-items-grid" [dataSource]="dataSource" showRowLines="true">
     <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
     
     <dxo-column-chooser
@@ -28,12 +28,12 @@
       
     <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="priceCell" [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
 
-    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false">
+    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
       <dxi-validation-rule type="range" min="0.01" max="9.99" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.01 and 9.99"></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
-    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="netPriceCell" [width]="80" [allowEditing]="true" alignment="left" [showInColumnChooser]="false">
+    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="netPriceCell" [width]="80" [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
       <dxi-validation-rule type="range" min="0.01" max="99999.00" message="Net price must be between 0.01 and 99999.00" ></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
@@ -108,7 +108,7 @@
     </div>
 
     <div *dxTemplate="let cell of 'discountMultiplierCell'">
-      <span data-test="discount-multiplier-value">{{cell.data.discountMultiplier.toFixed(2)}}</span>
+      <span data-test="discount-multiplier-value">{{cell.data.discountMultiplier.toFixed(3)}}</span>
     </div>
     
     <div *dxTemplate="let cell of 'netPriceCell'">

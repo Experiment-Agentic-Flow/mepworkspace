@@ -4,27 +4,27 @@ import { Store } from '@ngrx/store';
 
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadPipingItems,  UpdatePipingItemNetPrice, UpdatePipingItemDiscountMultiplier } from './summary.actions';
-import { PipingItem } from '../models/piping-item.model';
+import { LoadPricedItems,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier } from './summary.actions';
+import { PricedItem } from '../models/priced-item.model';
 
 @Injectable()
 export class SummaryFacade {
 
-  pipingItemsLoaded$ = this.store.select(summaryQuery.getPipingItemsLoaded);
-  pipingItems$ = this.store.select(summaryQuery.getPipingItems);
+  pricedItemsLoaded$ = this.store.select(summaryQuery.getPricedItemsLoaded);
+  pricedItems$ = this.store.select(summaryQuery.getPricedItems);
 
   constructor(private store: Store<SummaryPartialState>) {}
 
-  loadPipingItems() {
-    this.store.dispatch(new LoadPipingItems());
+  loadPricedItems() {
+    this.store.dispatch(new LoadPricedItems());
   }
 
-  updatePipingItemDiscountMultiplier(id: string, discountMultiplier: number) {
-    this.store.dispatch(new UpdatePipingItemDiscountMultiplier({ id, discountMultiplier }));
+  updatePricedItemDiscountMultiplier(id: string, discountMultiplier: number) {
+    this.store.dispatch(new UpdatePricedItemDiscountMultiplier({ id, discountMultiplier }));
   }
 
-  updatePipingItemNetPrice(id: string, netPrice : number) {
-    this.store.dispatch(new UpdatePipingItemNetPrice({ id, netPrice }));
+  updatePricedItemNetPrice(id: string, netPrice : number) {
+    this.store.dispatch(new UpdatePricedItemNetPrice({ id, netPrice }));
   }
 
 }
