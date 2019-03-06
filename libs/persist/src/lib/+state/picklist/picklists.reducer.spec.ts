@@ -12,7 +12,7 @@ describe('Picklists Reducer', () => {
   //   });
   // });
 
-  describe('valid Picklists actions ', () => {
+  xdescribe('valid Picklists actions ', () => {
     it('should return set the list of known Picklists', () => {
       const picklistss = [createPicklists('PRODUCT-AAA'), createPicklists('PRODUCT-zzz')];
       const action = new PicklistsLoaded(picklistss);
