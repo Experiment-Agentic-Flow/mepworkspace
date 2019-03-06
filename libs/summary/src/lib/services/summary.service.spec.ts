@@ -1,8 +1,12 @@
 import { TestBed } from "@angular/core/testing";
 import { SummaryService } from "./summary.service";
-import { PricedItem } from "../models/priced-item.model";
-import { cold } from "jasmine-marbles";
+import { TestScheduler } from "rxjs/testing";
 
+const scheduler = new TestScheduler((actual, expected) => {
+  // asserting the two objects are equal
+  // e.g. using chai.
+  expect(actual).toEqual(expected);
+});
 
 describe('Summary Services', () => {
 
@@ -25,68 +29,64 @@ describe('Summary Services', () => {
 
   describe('getSummary', () => {
     it('should return summary data', () => {
-      const subject: SummaryService = TestBed.get(SummaryService);
+      scheduler.run(({ expectObservable, cold }) => {
+        const subject: SummaryService = TestBed.get(SummaryService);
 
-      expect(subject.getSummary('1')).toBeObservable(cold('(a|)', {
-        a: {
-          id: '1',
-          pricedItems: [
-            {
-              id: '123',
-              system: 'Domestic hot water',
-              material: 'Copper (Sweat)',
-              materialImage: '',
-              itemName: 'Reducer',
-              itemType: 'Fitting',
-              manufacturer: 'Elkhart',
-              size: '1/4"',
-              quantity: 10,
-              quantityUnit: '',
-              listPrice: 2.0,
-              listPriceUnit: 'ea',
-              quotedDiscount: 100,
-              quotedNetPrice: 2,
-              labor: 1,
-              laborUnit: 'hr',
-              laborAdjustment: 100,
-              priceTotal: 20.0,
-              laborTotal: 10
-            },
-            {
-              id: '123',
-              system: 'Chilled water',
-              material: 'Cast Iron (Weld)',
-              materialImage: '',
-              itemName: 'Pipe',
-              itemType: 'Pipe',
-              manufacturer: 'Mueller',
-              size: '1/2"',
-              quantity: 10,
-              quantityUnit: 'ft',
-              listPrice: 2.0,
-              listPriceUnit: "ft",
-              quotedDiscount: 100,
-              quotedNetPrice: 2,
-              labor: .5,
-              laborUnit: 'hr',
-              laborAdjustment: 100,
-              priceTotal: 20.0,
-              laborTotal: 10
-            }
-          ],
-          quotedItems: [
-            { id: '1', category: 'Job Item', name: 'Some kind of job item.', quantity: 87 },
-            { id: '2', category: 'Job Item', name: 'Another job item', quantity: 23 },
-            { id: '3', category: 'Equipment', name: 'Another job item', quantity: 7 },
-            { id: '4', category: 'Equipment', name: 'Another job item', quantity: 1 },
-            { id: '5', category: 'Equipment', name: 'Another job item', quantity: 1 },
-            { id: '6', category: 'Miscellaneous', name: 'Another job item', quantity: 1 },
-            { id: '7', category: 'Miscellaneous', name: 'Another job item', quantity: 1 },
-            { id: '8', category: 'Miscellaneous', name: 'Another job item', quantity: 2 },
-            { id: '9', category: 'Miscellaneous', name: 'Another job item', quantity: 3 }
-          ]
-        }
-      }));
+        expectObservable(subject.getSummary('1')).toBe('10ms (a|)', {
+          a: {
+            id: '1',
+            pricedItems: [
+              {
+                id: '1',
+                system: 'Domestic hot water',
+                material: 'Copper (Sweat)',
+                materialImage: '',
+                itemDescription: 'Reducer',
+                itemType: 'Fitting',
+                manufacturer: 'Elkhart',
+                size: '1/4"',
+                quantity: 10,
+                quantityUnit: '',
+                price: 2.0,
+                priceUnit: 'ea',
+                discountMultiplier: 0.8,
+                netPrice: 2.0,
+                labor: 1,
+                laborFactor: 1.0
+              },
+              {
+                id: '2',
+                system: 'Chilled water',
+                material: 'Cast Iron (Weld)',
+                materialImage: '',
+                itemDescription: 'Pipe',
+                itemType: 'Pipe',
+                manufacturer: 'Mueller',
+                size: '1/2"',
+                quantity: 10,
+                quantityUnit: 'ft',
+                price: 2.0,
+                priceUnit: "ft",
+                discountMultiplier: 0.5,
+                netPrice: 2.0,
+                labor: .5,
+                laborFactor: 1.0
+              }
+            ],
+            quotedItems: [
+              { id: '1', category: 'Job Item', name: 'Some kind of job item.', quantity: 87 },
+              { id: '2', category: 'Job Item', name: 'Another job item', quantity: 23 },
+              { id: '3', category: 'Equipment', name: 'Another job item', quantity: 7 },
+              { id: '4', category: 'Equipment', name: 'Another job item', quantity: 1 },
+              { id: '5', category: 'Equipment', name: 'Another job item', quantity: 1 },
+              { id: '6', category: 'Miscellaneous', name: 'Another job item', quantity: 1 },
+              { id: '7', category: 'Miscellaneous', name: 'Another job item', quantity: 1 },
+              { id: '8', category: 'Miscellaneous', name: 'Another job item', quantity: 2 },
+              { id: '9', category: 'Miscellaneous', name: 'Another job item', quantity: 3 }
+            ]
+          }
+        });
+      });
     });
   })
 });
