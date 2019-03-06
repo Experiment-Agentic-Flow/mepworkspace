@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SocketComponent } from './socket.component';
+import { ConnectedStatusComponent } from '../../components/connected-status/connected-status.component';
 
 describe('SocketComponent', () => {
   let component: SocketComponent;
@@ -8,7 +9,7 @@ describe('SocketComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SocketComponent ]
+      declarations: [ SocketComponent, ConnectedStatusComponent ]
     })
     .compileComponents();
   }));

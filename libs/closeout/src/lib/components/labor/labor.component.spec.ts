@@ -6,12 +6,12 @@ describe('LaborComponent', () => {
   let component: LaborComponent;
   let fixture: ComponentFixture<LaborComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ LaborComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LaborComponent);
