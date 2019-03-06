@@ -18,7 +18,7 @@ interface TestSchema {
   picklists: PicklistsState;
 }
 
-describe('PicklistsFacade', () => {
+xdescribe('PicklistsFacade', () => {
   let facade: PicklistsFacade;
   let store: Store<TestSchema>;
   let createPicklists;

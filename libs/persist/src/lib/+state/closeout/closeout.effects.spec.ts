@@ -26,7 +26,7 @@ describe('CloseoutEffects', () => {
     effects = TestBed.get(CloseoutEffects);
   });
 
-  describe('loadCloseout$', () => {
+  xdescribe('loadCloseout$', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new LoadAllLaborTotals("estimateId") });
       expect(effects.loadAllLaborTotals$).toBeObservable(hot('-a-|', { a: new AllLaborTotalsLoaded({id: 'mock'}) }));
