@@ -76,6 +76,7 @@ export class DxoColumnTestDoubleComponent {
   @Input() cellTemplate;
   @Input() alignment;
   @Input() showInColumnChooser;
+  @Input() editorOptions;
 
 }
 
