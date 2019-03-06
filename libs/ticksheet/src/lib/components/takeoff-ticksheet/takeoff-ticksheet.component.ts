@@ -218,6 +218,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
 
   onRowPrepared(e) {
+    //force
     if (e.rowType === 'data' && this.activeCommand && this.activeCommand.commandArgs && e.data.id === this.activeCommand.commandArgs.groupId) {
         e.rowElement.style.backgroundColor = '#fffae3';
     }

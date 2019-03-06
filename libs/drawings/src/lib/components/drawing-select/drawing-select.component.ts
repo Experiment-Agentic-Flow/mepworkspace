@@ -12,7 +12,7 @@ export class DrawingSelectComponent implements OnInit {
   selectedId$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   drawings$: Observable<Drawing[]>;
-  @Input() selectId;
+
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
   constructor(private drawingsFacade: DrawingsFacade) {
@@ -22,8 +22,9 @@ export class DrawingSelectComponent implements OnInit {
    }
 
   ngOnInit() {
-    if(!this.selectId)//hit when not in edit mode
-      this.selectId = "drawingSelectBox"; //if in edit mode, this will be hit
+    // //forcing a build
+    // if(!this.selectId)//hit when not in edit mode
+    //   this.selectId = "drawingSelectBox"; //if in edit mode, this will be hit
   }
 
   onDrawingChanged(event) {

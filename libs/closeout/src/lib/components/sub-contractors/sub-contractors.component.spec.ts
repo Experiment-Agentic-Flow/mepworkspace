@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubContractorsComponent } from './sub-contractors.component';
+import { DxDataGridModule } from 'devextreme-angular';
 
 describe('SubContractorsComponent', () => {
   let component: SubContractorsComponent;
@@ -8,6 +9,7 @@ describe('SubContractorsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports:[DxDataGridModule],
       declarations: [ SubContractorsComponent ]
     })
     .compileComponents();

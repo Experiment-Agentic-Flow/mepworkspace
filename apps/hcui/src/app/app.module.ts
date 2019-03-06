@@ -8,7 +8,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
-import { environment } from '../environments/environment';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EstimatesModule } from '@hcworkspace/estimates';
@@ -33,6 +32,8 @@ import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule, PipingItemsComponent } from '@hcworkspace/summary';
 import { PipingItemsResolverService } from './services/piping-items-resolver.service';
 
+const browserWindow = window || {};
+const env = browserWindow['__environment'] || {}
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
@@ -62,7 +63,7 @@ import { PipingItemsResolverService } from './services/piping-items-resolver.ser
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
-    !environment.production ? StoreDevtoolsModule.instrument() : [],
+    !env.production ? StoreDevtoolsModule.instrument() : [],
     AppRoutingModule 
 
   ],

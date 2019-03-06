@@ -16,6 +16,7 @@ import { PicklistCatalogComponent } from '../../components/picklist-catalog/pick
 import { MockComponent } from 'ng-mocks';
 import { SeedsystemfocusComponent } from '../../components/seedsystemfocus/seedsystemfocus.component';
 import { Component, Input } from '@angular/core';
+import { FittingComponent } from '../../components/fitting/fitting.component';
 
 @Component({ selector: 'mep-seedsystemfocus', template: '' })
 class SeedsystemfocusTestDoubleComponent {

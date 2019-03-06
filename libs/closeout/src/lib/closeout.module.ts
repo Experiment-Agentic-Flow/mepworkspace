@@ -41,7 +41,8 @@ export const closeoutRoutes: Route[] = [
     EquipmentComponent,
     GnaComponent,
     SubContractorsComponent,
-    FinalPricingComponent
+    FinalPricingComponent,
+
   ]
 })
 export class CloseoutModule {}

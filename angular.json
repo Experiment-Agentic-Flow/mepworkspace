@@ -42,28 +42,10 @@
           },
           "configurations": {
             "dev": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/hcui/src/environments/environment.ts",
-                  "with": "apps/hcui/src/environments/environment.dev.ts"
-                }
-              ]
             },
             "stg": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/hcui/src/environments/environment.ts",
-                  "with": "apps/hcui/src/environments/environment.stg.ts"
-                }
-              ]
             },
             "prod": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/hcui/src/environments/environment.ts",
-                  "with": "apps/hcui/src/environments/environment.prod.ts"
-                }
-              ],
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
