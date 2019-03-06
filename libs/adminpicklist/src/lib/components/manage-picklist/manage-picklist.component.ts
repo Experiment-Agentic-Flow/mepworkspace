@@ -1,7 +1,7 @@
 import { SystemViewModel, Hardware, ItemService, ContextSetting } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import {  PickListViewModel } from '@hcworkspace/persist';
+import { PickListViewModel } from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
 
 
@@ -102,14 +102,19 @@ export class ManagePicklistComponent implements OnInit {
   }
 
   selectParts(picklist: PickListViewModel) {
-   if (picklist.id === null){
-    picklist = this.allpicklists.find(x=>x.name === picklist.name);
-    picklist.parts = this.allpicklists.find(x=>x.name === picklist.name).parts;
+    picklist = this.allpicklists.find(x => x.name === picklist.name);
 
-    //picklist.id = this.selectedPicklist.id;
-    //picklist = this.selectedPicklist;
-   }
-   this.selectedPicklistEmit.emit(picklist);
+    this.allpicklists.forEach(x => {
+      if (x.id === picklist.id) {
+        if (picklist.parts.length > 0) {
+          picklist.parts = x.parts;
+        }
+      }
+
+    });
+
+    this.selectedPicklistEmit.emit(picklist);
+
   }
 
   navigateManageParts(e) {
