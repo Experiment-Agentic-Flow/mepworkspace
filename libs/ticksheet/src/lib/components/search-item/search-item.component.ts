@@ -1,7 +1,9 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChildren, QueryList, ViewChild } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService, SearchViewModel, SearchResultsViewModel, TakeoffPartView } from '@hcworkspace/persist';
+import { TicksheetService,  SearchResultsViewModel, FittingDataFilter } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { DomSanitizer } from '@angular/platform-browser';
+ 
 //import { flatMap } from 'rxjs/operators';
 
 @Component({
@@ -25,7 +27,7 @@ export class SearchItemComponent implements OnInit {
   currentKey = -1;
   fittingEntryId: string;
   searchTerm$: Observable<string>;
-  constructor(private ticksheetService: TicksheetService) { }
+  constructor(private ticksheetService: TicksheetService, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
     this.btnSelectItem.disabled = true;
@@ -87,8 +89,18 @@ export class SearchItemComponent implements OnInit {
   }
 
   onSearch() {
-    this.ticksheetService.searchBuildingData(this.searchItem.searchTerm).subscribe(results => {
-      this.searchResults = results.data;
+    const catalogBody: FittingDataFilter = {
+      searchWords: this.searchItem.searchTerm,
+      unitsName: "Imperial", //this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric",
+      startRecordIndex: 0,
+      recordCount: 10
+    }
+
+    this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
+      results.forEach(x=>{ 
+        x.base64Image = 'data:image/png;base64,'+x.base64Image;
+      });
+      this.searchResults = results;
     });
     this.showSearchResults = true;
   

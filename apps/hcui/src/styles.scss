@@ -3,6 +3,11 @@
 @import './styles/devextreme-overrides';
 @import url('https://fonts.googleapis.com/css?family=Open+Sans:600');
 
+
+.ticksheetItemSelect.ng-dropdown-panel {
+  width: auto !important;
+}
+
 html, body {
   color: $trimble_gray;
   background-color: $honey_bg;

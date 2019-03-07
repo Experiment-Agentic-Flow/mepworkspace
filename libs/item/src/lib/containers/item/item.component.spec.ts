@@ -16,6 +16,7 @@ import { PicklistCatalogComponent } from '../../components/picklist-catalog/pick
 import { MockComponent } from 'ng-mocks';
 import { SeedsystemfocusComponent } from '../../components/seedsystemfocus/seedsystemfocus.component';
 import { Component, Input } from '@angular/core';
+import { FittingComponent } from '../../components/fitting/fitting.component';
 
 @Component({ selector: 'mep-seedsystemfocus', template: '' })
 class SeedsystemfocusTestDoubleComponent {
@@ -103,7 +104,6 @@ describe('ItemComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-<<<<<<< HEAD
       declarations: [
         ItemComponent,
         MockComponent(SeedsystemsComponent),
@@ -114,20 +114,6 @@ describe('ItemComponent', () => {
         MockComponent(ItemsCatalogComponent),
         MockComponent(PicklistCatalogComponent),
         SeedsystemfocusTestDoubleComponent
-=======
-      declarations: [
-        ItemComponent,
-        SeedsystemsComponent,
-        SeedsystemfocusComponent,
-        FittingComponent,
-        FittingDetailComponent,
-        NextgenContentBrowserComponent,
-        CompletesystemmaterialComponent,
-        ColorselectorComponent,
-        MockComponent(ItemsCatalogComponent),
-        MockComponent(PicklistCatalogComponent),
-        MockComponent(MaterialinstallComponent)
->>>>>>> HON-786
       ],
       providers: [
         { provide: RestSystemService, useValue: mockRestService },

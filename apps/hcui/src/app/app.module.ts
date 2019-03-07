@@ -8,7 +8,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
-import { environment } from '../environments/environment';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EstimatesModule } from '@hcworkspace/estimates';
@@ -19,6 +18,8 @@ import { DrawingsModule } from '@hcworkspace/drawings';
 import { MaterialModule } from '@hcworkspace/material';
 import { PersistModule } from '@hcworkspace/persist';
 import { ItemModule } from '@hcworkspace/item';
+import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
+import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
@@ -33,6 +34,8 @@ import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule } from '@hcworkspace/summary';
 import { PricedItemsResolverService } from './services/priced-items-resolver.service';
 
+const browserWindow = window || {};
+const env = browserWindow['__environment'] || {}
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
@@ -54,15 +57,17 @@ import { PricedItemsResolverService } from './services/priced-items-resolver.ser
     TicksheetModule,
     AccountModule,
     MaterialModule,
+    AdminpicklistModule,
     ItemModule,
     SummaryModule,
     CloseoutModule,
+    PicklistModule,
     PersistModule.forRoot(persistConfig),
     LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
-    !environment.production ? StoreDevtoolsModule.instrument() : [],
+    !env.production ? StoreDevtoolsModule.instrument() : [],
     AppRoutingModule 
 
   ],

@@ -47,7 +47,6 @@ export class MaterialComponent implements OnInit, OnDestroy {
     this.loadConfiguredMaterialsForEstimate();
     this.decsionNextTakeoffBtn();
     this.loadConfigureItemsTenant();
-
   }
 
   //get tenant's already saved systems(saved with ConfigureMaterialView.context === tenant), color, materials, joints
