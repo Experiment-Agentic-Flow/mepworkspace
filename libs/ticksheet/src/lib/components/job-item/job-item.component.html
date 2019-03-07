@@ -12,12 +12,9 @@
       <dxi-item dataField="size" [label]="{text: 'Size'}">
       </dxi-item>
       <dxi-item dataField="unitPrice" [label]="{text: 'Price'}" [editorOptions]="{  format:'$ #,##0.##;($ #,##0.##)' }">
-        <dxi-validation-rule type="required" message="Price is required"></dxi-validation-rule>
       </dxi-item>
       <dxi-item dataField="laborHours" [label]="{text: 'Labor (hrs)'}">
-        <dxi-validation-rule type="required" message="Labor is required"></dxi-validation-rule>
       </dxi-item>
-  
       <dxi-item dataField="itemType" editorType="dxCheckBox" [label]="{text: 'Item is related to piping'}"></dxi-item>
   </dx-form>
 

@@ -75,13 +75,15 @@ export class ManagePicklistComponent implements OnInit {
 
   ngOnInit() {
     this.initSystemUpdate();
+    this.initPicklistDeleted();
     //get the picklists that are found for the selected system
 
     if (this.allpicklists) {
       this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);//this.system.pickLists;
 
-      //get the picklist that don't already roll to the selected system
-      this.picklistsForImport = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) === -1);
+      //get the picklist that don't already roll to the selected system and match selected system.jobItem boolean
+      //so we don't mix jobitem true/false within a system
+      this.picklistsForImport = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) === -1 && x.jobItem === this.system.jobItem);
     }
   }
 
@@ -90,27 +92,35 @@ export class ManagePicklistComponent implements OnInit {
     this.picklistService.onPicklistToUpdate.subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
-        //if  picklist has been deleted from a system (in manageparts component), ensure
-        //the list of picklists here reflects this picklist as no long rolling up to the system
-        const systemIndexInPicklist = this.selectedPicklist.systems.indexOf(this.system.id);
-        if (systemIndexInPicklist === -1) {
-          this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
-        }
+        this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);//this.system.pickLists;
       }
     });
+  }
 
+ //beh subject that wakes up when picklist is deleted
+ initPicklistDeleted(){
+  this.picklistService.onPicklistToDelete.subscribe(picklist => {
+    if (picklist) {
+      //if  picklist has been deleted from a system (in manageparts component), ensure
+      //the list of picklists here reflects this picklist as no long rolling up to the system
+      const systemIndexInPicklist = this.selectedPicklist.systems.indexOf(this.system.id);
+      if (systemIndexInPicklist === -1) {
+        //remove picklists that don't have the selected system in their system's collection
+        this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
+        this.picklistsForImport.push(picklist);//make it available for import immediately
+      }
+    }
+  });
   }
 
   selectParts(picklist: PickListViewModel) {
     picklist = this.allpicklists.find(x => x.name === picklist.name);
-
     this.allpicklists.forEach(x => {
       if (x.id === picklist.id) {
         if (picklist.parts.length > 0) {
           picklist.parts = x.parts;
         }
       }
-
     });
 
     this.selectedPicklistEmit.emit(picklist);
@@ -174,11 +184,20 @@ export class ManagePicklistComponent implements OnInit {
 
   //for importing a picklist
   onExistingPicklistFormSubmit(e) {
+
+    //best way to handle is opposite of what we do for delete..add the 
+    //selected system.id to the picklist's (which was  selected from the import picklist dropdown) 
+    //system string array
     const picklistToImport = this.allpicklists.find(importPickList => importPickList.id === this.picklistItem.id); //this will get the parts collection already belonging to the system
-    this.picklistsForSystem.push(picklistToImport);//for the UI to show
     //for saving new back to database
+    picklistToImport.systems.push(this.system.id);
     this.saveSystemWithPicklist.emit(picklistToImport);
     this.importPicklistPopupVisible = false;
+
+
+    
+
+
   }
 
 
