@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
-import { TicksheetService, CreateCustomItemModel } from '@hcworkspace/persist';
+import { TicksheetService, CustomItem, CreateCustomItemModel } from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
+import { NewItemViewModel } from '../../models/newitem-model';
 
 @Component({
   selector: 'mep-new-item',
@@ -11,12 +12,9 @@ import { DxFormComponent } from 'devextreme-angular';
 
 export class NewItemComponent implements OnInit {
 
-  @Input() newItem;
+  @Input() newItem: NewItemViewModel;
   @Output() createItem: EventEmitter<CreateCustomItemModel> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
-
-  
-
   @ViewChild(DxFormComponent) newItemForm: DxFormComponent;
   constructor(private ticksheetService: TicksheetService) { }
 
@@ -31,7 +29,7 @@ export class NewItemComponent implements OnInit {
     });
   }
   onFormSubmit() {
-    this.newItem.shortDescription =  this.newItem.itemType? 'pipe' : 'other';
+    this.newItem.shortDescription =  this.newItem.product ? 'pipe' : 'other';
     this.createItem.emit(this.newItem);
     this.newItemForm.instance.resetValues();
   }
