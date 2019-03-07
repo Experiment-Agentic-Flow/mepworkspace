@@ -1,15 +1,15 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PipingItemsPage } from "../pages/piping-items.page";
+import { PricedItemsPage } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { isCorrectTotalPriceDisplayed,  isCorrectDiscountMultiplierDisplayed, recalculateTotalPrice } from "../utils/calculations-helper.util";
 
 const dateFormat = require('dateformat');
 
-describe('Piping Items - Dynamic Columns Tests', () => {
-    const pipingItemsPage = new PipingItemsPage();
+describe('Priced Items - Dynamic Columns Tests', () => {
+    const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PipingItemsDynamicColumnsTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = 'pricedItemsDynamicColumnsTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -26,16 +26,16 @@ describe('Piping Items - Dynamic Columns Tests', () => {
     })   
 
     it('Test 2 - ensure that total price is calculated correctly', ()=>{
-        pipingItemsPage.getRequiredCellValue(0,'total-price-value').then((totalPrice)=>{
+        pricedItemsPage.getRequiredCellValue(0,'total-price-value').then((totalPrice)=>{
             expect(totalPrice).toEqual('16.00');
         })
      }) 
 
     it('Test 3 - ensure that discount multiplier is calculated correctly when net price is changed', ()=>{
-        pipingItemsPage.enterNewValueInGrdiCell(0,"net-price-value",'10.00');
-        pipingItemsPage.clickOutsideOfGrdiCell();
-        pipingItemsPage.getRequiredCellValue(0,'discount-multiplier-value').then((discountMultiplier)=>{
-            expect(discountMultiplier).toEqual('5.00');
+        pricedItemsPage.enterNewValueInGrdiCell(0,"net-price-value",'10.00');
+        pricedItemsPage.clickOutsideOfGrdiCell();
+        pricedItemsPage.getRequiredCellValue(0,'discount-multiplier-value').then((discountMultiplier)=>{
+            expect(discountMultiplier).toEqual('5.000');
         })
     })  
     
@@ -44,7 +44,7 @@ describe('Piping Items - Dynamic Columns Tests', () => {
     }) 
 
    it('Test 5 - ensure that total price is correct after net price is changed', ()=>{
-        pipingItemsPage.getRequiredCellValue(0, 'total-price-value').then((totalPrice)=>{
+        pricedItemsPage.getRequiredCellValue(0, 'total-price-value').then((totalPrice)=>{
             expect(totalPrice).toEqual('100.00')
         })
     }) 
