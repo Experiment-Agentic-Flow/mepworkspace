@@ -21,10 +21,10 @@ export class SummaryService {
         size: '1/4"',
         quantity: 10,
         quantityUnit: '',
-        price: 2.0,
+        price: 3.0,
         priceUnit: 'ea',
-        discountMultiplier: 0.8,
-        netPrice: 2.0,
+        discountMultiplier: 1.0,
+        netPrice: 3.0,
         labor: 1,
         laborFactor: 1.0
       },
@@ -41,7 +41,7 @@ export class SummaryService {
         quantityUnit: 'ft',
         price: 2.0,
         priceUnit: "ft",
-        discountMultiplier: 0.5,
+        discountMultiplier: 1.0,
         netPrice: 2.0,
         labor: .5,
         laborFactor: 1.0
