@@ -97,20 +97,19 @@ export class ManagePicklistComponent implements OnInit {
     });
   }
 
- //beh subject that wakes up when picklist is deleted
- initPicklistDeleted(){
-  this.picklistService.onPicklistToDelete.subscribe(picklist => {
-    if (picklist) {
-      //if  picklist has been deleted from a system (in manageparts component), ensure
-      //the list of picklists here reflects this picklist as no long rolling up to the system
-      const systemIndexInPicklist = this.selectedPicklist.systems.indexOf(this.system.id);
-      if (systemIndexInPicklist === -1) {
-        //remove picklists that don't have the selected system in their system's collection
-        this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
-        this.picklistsForImport.push(picklist);//make it available for import immediately
+  //beh subject that wakes up when picklist is deleted
+  initPicklistDeleted() {
+    this.picklistService.onPicklistToDelete.subscribe(picklist => {
+      if (picklist) {
+        const index = this.picklistsForSystem.findIndex(x => x.id === picklist.id);
+        if (index !== -1) {
+          //remove picklist  that was deleted
+          this.picklistsForSystem.splice(index, 1);
+          //make removed picklist available for import
+          this.picklistsForImport.push(picklist); 
+        }
       }
-    }
-  });
+    });
   }
 
   selectParts(picklist: PickListViewModel) {
@@ -131,7 +130,7 @@ export class ManagePicklistComponent implements OnInit {
     this.backButtonClicked.emit(true);
   }
 
-  onFormSubmit(e) {
+  onNewPicklistFormSubmit(e) {
     const data: PicklistData = new PicklistData();
     data.name = this.newPicklist.name; //picklistname
     data.context = ContextSetting.Seed;
@@ -142,6 +141,13 @@ export class ManagePicklistComponent implements OnInit {
 
     const stringOfSystem: string[] = [];
     stringOfSystem.push(this.system.id);
+    //todo..move this setting of model values to a constructor in PicklistViewModel like
+    //we do for NewItemViewModel
+
+    //then wwe wouldn't need this here after cancel
+    //because eachtime they open the popup
+    //to fill out the form
+    //we do instantiaion on the model: this.newPicklist = new PickListViewModel();
     const newPicklist: PickListViewModel = {
       id: null,
       context: data.context,
@@ -158,6 +164,7 @@ export class ManagePicklistComponent implements OnInit {
 
     //for saving new back to database
     this.saveSystemWithPicklist.emit(newPicklist);
+    this.picklistsForSystem.push(newPicklist); //show it on UI
     this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1)
   }
 
@@ -195,7 +202,7 @@ export class ManagePicklistComponent implements OnInit {
     this.importPicklistPopupVisible = false;
 
 
-    
+
 
 
   }
