@@ -42,28 +42,10 @@
           },
           "configurations": {
             "dev": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/hcui/src/environments/environment.ts",
-                  "with": "apps/hcui/src/environments/environment.dev.ts"
-                }
-              ]
             },
             "stg": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/hcui/src/environments/environment.ts",
-                  "with": "apps/hcui/src/environments/environment.stg.ts"
-                }
-              ]
             },
             "prod": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/hcui/src/environments/environment.ts",
-                  "with": "apps/hcui/src/environments/environment.prod.ts"
-                }
-              ],
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -236,7 +218,7 @@
       "root": "libs/toast",
       "sourceRoot": "libs/toast/src",
       "projectType": "library",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-ng-packagr:build",
@@ -277,7 +259,7 @@
       "root": "libs/account",
       "sourceRoot": "libs/account/src",
       "projectType": "library",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-ng-packagr:build",
@@ -318,7 +300,7 @@
       "root": "libs/license",
       "sourceRoot": "libs/license/src",
       "projectType": "library",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-ng-packagr:build",
@@ -359,7 +341,7 @@
       "root": "libs/takeoff",
       "sourceRoot": "libs/takeoff/src",
       "projectType": "library",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-ng-packagr:build",
@@ -401,7 +383,7 @@
       "root": "libs/drawings",
       "sourceRoot": "libs/drawings/src",
       "projectType": "library",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
@@ -425,7 +407,7 @@
       "root": "libs/ticksheet",
       "sourceRoot": "libs/ticksheet/src",
       "projectType": "library",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
@@ -554,7 +536,7 @@
       "root": "libs/busy",
       "sourceRoot": "libs/busy/src",
       "projectType": "library",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
@@ -673,6 +655,90 @@
         }
       },
       "schematics": {}
+    },
+    "adminpicklist": {
+      "root": "libs/adminpicklist",
+      "sourceRoot": "libs/adminpicklist/src",
+      "projectType": "library",
+      "prefix": "mep",
+      "architect": {
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/adminpicklist/src/test.ts",
+            "tsConfig": "libs/adminpicklist/tsconfig.spec.json",
+            "karmaConfig": "libs/adminpicklist/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/adminpicklist/tsconfig.lib.json",
+              "libs/adminpicklist/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
+    },
+    "picklist": {
+      "root": "libs/picklist",
+      "sourceRoot": "libs/picklist/src",
+      "projectType": "library",
+      "prefix": "mep",
+      "architect": {
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/picklist/src/test.ts",
+            "tsConfig": "libs/picklist/tsconfig.spec.json",
+            "karmaConfig": "libs/picklist/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/picklist/tsconfig.lib.json",
+              "libs/picklist/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
+    },
+    "share": {
+      "root": "libs/share",
+      "sourceRoot": "libs/share/src",
+      "projectType": "library",
+      "prefix": "mep",
+      "architect": {
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/share/src/test.ts",
+            "tsConfig": "libs/share/tsconfig.spec.json",
+            "karmaConfig": "libs/share/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/share/tsconfig.lib.json",
+              "libs/share/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
     }
   },
   "cli": {

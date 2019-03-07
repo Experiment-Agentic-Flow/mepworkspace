@@ -6,12 +6,12 @@ describe('FinalPricingComponent', () => {
   let component: FinalPricingComponent;
   let fixture: ComponentFixture<FinalPricingComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ FinalPricingComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FinalPricingComponent);

@@ -1,8 +1,4 @@
-
-export interface SearchViewModel
-{
-    data: SearchResultsViewModel[];
-}
+ 
 
 export interface SearchResultsViewModel
 {
@@ -15,4 +11,6 @@ export interface SearchResultsViewModel
     fittingIDNumber: string;
     productLine: string;
     product: string;
+    base64Image: string;
+    textMatchScore: number;   
 }

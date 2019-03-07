@@ -6,8 +6,8 @@
 // describe('CloseoutService', () => {
 //   beforeEach(() => TestBed.configureTestingModule({}));
 
-//   it('should be created', () => {
-//     const service: CloseoutService = TestBed.get(CloseoutService);
-//     expect(service).toBeTruthy();
-//   });
-// });
+  xit('should be created', () => {
+    const service: CloseoutService = TestBed.get(CloseoutService);
+    expect(service).toBeTruthy();
+  });
+});

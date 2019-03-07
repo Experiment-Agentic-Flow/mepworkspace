@@ -1,0 +1,17 @@
+import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
+import { Injectable } from '@angular/core';
+import { SystemSetupViewModel, ItemService } from '@hcworkspace/persist';
+ 
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SystemsetupResolveService implements Resolve<SystemSetupViewModel[]> {
+
+  constructor(private itemsService: ItemService) { }
+
+  resolve() {
+    return this.itemsService.getEstimateSystemSetup();//our tenant NUD systems
+  }
+
+}

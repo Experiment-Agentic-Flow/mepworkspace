@@ -1,0 +1,240 @@
+import { ContextSetting } from './../../item/models/picklist.model';
+import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
+import { FlatSystemsView } from '../../ticksheet/models/flatSystem.model';
+import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
+import { PricingViewModel } from '../../item/models/pricingview-model';
+
+export const PICKLISTS_FEATURE_KEY = 'picklists';
+
+/**
+ * Interface for the 'Picklists' data used in
+ *  - PicklistsState, and
+ *  - picklistsReducer
+ *
+ *  Note: replace if already defined in another module
+ */
+
+/* tslint:disable:no-empty-interface */
+
+export interface SystemSetupPayload {
+  estimateId: string;
+  context: ContextSetting;
+  systems: SystemSetupViewModel[];
+}
+
+export interface SystemSetupViewModel {
+  id: string;
+  context: ContextSetting;
+  estimateId: string;
+  name: string;
+  color: string;
+  uom: string;
+  createdDate: Date | string | null;
+  modifiedDate: Date | string | null;
+  delete: boolean;
+  pickLists: PickListSetupViewModel[];
+  update: boolean; // used in app to indicate if this object is in update mode
+  jobItem: boolean;
+}
+
+export interface PickListSetupViewModel {
+  id: string;
+  context: ContextSetting;
+  name: string;
+  used: boolean;
+  imageBase64: string;
+  estimateId: string;
+  createdDate: Date | string | null;
+  modifiedDate: Date | string | null;
+  jobItem: boolean;
+}
+
+export interface PicklistsState {
+  list: SystemSetupViewModel[]; // list of Picklists; analogous to a sql normalized table
+  selectedId?: string | number; // which Picklists record has been selected
+  loaded: boolean; // has the Picklists list been loaded
+  listPicklistForTenant: PickListSetupViewModel[];
+  loadedPicklistForTenant: boolean; //has the Picklists for tenant been loaded
+  error?: any; // last none error (if any)
+  listFlatSystems: FlatSystemsView[];
+  loadedFlatSystems: boolean;
+  takeoffPicklistId: string;
+  loadedTakeoffParts: boolean;
+  listTakeoffParts: TakeoffPartView[];
+  selectedTakeoffItemId: string;
+  selectedItemSizes: string[];
+  selectedItemSize: string;
+  takeoffItemPricing: PricingViewModel
+}
+
+export interface PicklistsPartialState {
+  readonly [PICKLISTS_FEATURE_KEY]: PicklistsState;
+}
+
+export const initialPicklistState: PicklistsState = {
+  list: [],
+  loaded: false,
+  listPicklistForTenant: [],
+  loadedPicklistForTenant: false,
+  listFlatSystems: [],
+  loadedFlatSystems: false,
+  takeoffPicklistId: null,
+  loadedTakeoffParts: false,
+  listTakeoffParts: [],
+  selectedTakeoffItemId: null,
+  selectedItemSizes: [],
+  selectedItemSize: '',
+  takeoffItemPricing: null
+};
+
+export function picklistsReducer(state: PicklistsState = initialPicklistState, action: PicklistsAction): PicklistsState {
+  switch (action.type) {
+    case PicklistsActionTypes.PicklistsLoaded: {
+      state = {
+        ...state,
+        list: action.payload,
+        loaded: true
+      };
+      break;
+    }
+    case PicklistsActionTypes.PicklistsLoadedForTenant: {
+      state = {
+        ...state,
+        listPicklistForTenant: action.payload,
+        loadedPicklistForTenant: true
+      };
+      break;
+    }
+    case PicklistsActionTypes.CreateSystem: {
+      state = {
+        ...state,
+        loaded: false
+      };
+      break;
+    }
+    case PicklistsActionTypes.CreateSystemCreated: {
+      state = {
+        ...state,
+        list: action.payload,
+        loaded: true
+      };
+      break;
+    }
+    case PicklistsActionTypes.DeleteSystem: {
+      state = {
+        ...state,
+        loaded: false
+      };
+      break;
+    }
+    case PicklistsActionTypes.DeleteSystemDeleted: {
+      const oldSystems = [...state.list];
+      const deletedRecIndex = state.list.findIndex(x=>x.delete === true);
+      oldSystems.splice(deletedRecIndex, 1);
+      state = {
+        ...state,
+        list: oldSystems,
+        loaded: true
+      };
+      break;
+    }
+    case PicklistsActionTypes.FlatSystemsLoaded: {
+      state = {
+        ...state,
+        listFlatSystems: action.payload,
+        loadedFlatSystems: true
+      };
+      break;
+    }
+    case PicklistsActionTypes.TakeoffPicklistSelected: {
+      state = {
+        ...state,
+        takeoffPicklistId: action.payload,
+        loadedTakeoffParts: false
+      }
+      break;
+    }
+    case PicklistsActionTypes.PartsLoaded: {
+      state = {
+        ...state,
+        loadedTakeoffParts: true,
+        listTakeoffParts: action.payload
+      }
+      break;
+    }
+    case PicklistsActionTypes.TakeoffItemSelected: {
+      const target = state.listTakeoffParts.find(x => x.fittingEntryId === action.payload);
+      state = {
+        ...state,
+        selectedTakeoffItemId: action.payload,
+        selectedItemSizes: target.sizes
+      };
+      break;
+    }
+    case PicklistsActionTypes.CreateNewItem: {
+      state = {
+        ...state,
+        loadedTakeoffParts: false
+      };
+      break;
+    }
+    case PicklistsActionTypes.CustomItemAdded: {
+      state = {
+        ...state,
+        loadedTakeoffParts: true,
+      };
+      break;
+    };
+    case PicklistsActionTypes.CreateNewBDItem: {
+      state = {
+        ...state,
+        loadedTakeoffParts: false,
+      };
+      break;
+    }
+    case PicklistsActionTypes.SelectedItemPriceLoaded: {
+      state = {
+        ...state,
+        takeoffItemPricing: action.priceData,
+        selectedItemSize: action.size
+      }
+      break;
+    };
+
+    case PicklistsActionTypes.UnloadPricing: {
+      state = {
+        ...state,
+        takeoffItemPricing: null
+      }
+      break;
+    }
+
+    case PicklistsActionTypes.ResetSelectedPicklist: {
+      state = {
+        ...state,
+        selectedItemSizes: [],
+        listTakeoffParts: [],
+        loadedTakeoffParts: false,
+        takeoffPicklistId: null
+      };
+      break;
+    }    
+
+    case PicklistsActionTypes.CustomSizeAdded: {
+
+      const targetId = state.listTakeoffParts.findIndex(x => x.fittingEntryId === state.selectedTakeoffItemId);
+      const target = state.listTakeoffParts.splice(targetId, 1);
+      target[0].sizes = action.sizes;
+      const newPartsList = state.listTakeoffParts;
+      newPartsList.push(target[0]);
+
+      state = {
+        ...state, 
+        selectedItemSizes: action.sizes,
+        listTakeoffParts: newPartsList
+      };
+      break;
+    }    
+  }
+  return state;
+}

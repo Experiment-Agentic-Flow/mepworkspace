@@ -1,15 +1,19 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { deleteAndVerifyMultipleDrawingsOneByOne } from '../utils/delete-drawings.util';
+import { deleteDrawing } from '../utils/delete-drawings.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadMultipleFiles } from '../utils/upload-helper.util';
+import { browser } from 'protractor';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 
 const dateFormat = require('dateformat');
 
 describe('Delete multiple drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
+    const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
 
     const estimateName = 'Delete Multiple Drawings'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
     
@@ -24,7 +28,13 @@ describe('Delete multiple drawings tests', () => {
     });
 
     it('Test 1 - ensure that multiple drawings can be deleted one by one', () => {
-        deleteAndVerifyMultipleDrawingsOneByOne();
+        drawingsPage.getNumberOfDrawingsInTheList().then((numbeOfDrawings) => {
+            const numberOfRows = numbeOfDrawings - 1;
+            for (let i = numberOfRows; i >= 0; i--) {
+                deleteDrawing(i);
+                expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(i);
+            }
+        })
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     })
 
