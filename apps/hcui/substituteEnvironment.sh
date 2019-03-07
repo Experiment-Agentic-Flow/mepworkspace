@@ -2,7 +2,7 @@
 
 echo $environment
 
-cp /var/www/assets/environment.$environment.json /var/www/assets/environment.json
+cp /var/www/hcui/$environment/assets/environment.$environment.json /var/www/hcui/$environment/assets/environment.json
 
 # Execute all other paramters
 exec "$@"
