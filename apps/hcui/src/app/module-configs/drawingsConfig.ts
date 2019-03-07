@@ -13,7 +13,7 @@ const env = browserWindow['__environment'] || {}
 export const drawingsConfig: DrawingsConfig = {
     production : env.production,
     drawingsURI: env.drawingsURI,
-    drawingsConvertURI: env.drawingsConvertURI,
+    drawingsConvertURI: env.drawingConvertURI,
 
     getSelectedEstimateId,
     drawingScalesURI: env.drawingScalesURI
