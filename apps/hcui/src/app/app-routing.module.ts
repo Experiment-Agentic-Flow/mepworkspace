@@ -33,8 +33,14 @@ const appRoutes: Routes = [
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes], canActivate: [AuthguardService], resolve: [EstimatesResolverService] },
     { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
-    { path: 'takeoff', children: [ ...takeoffRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
-    { path: 'ticksheet', children: [ ...ticksheetRoutes, estimateNameRoute ], canActivate: [AuthguardService] },
+    {
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        resolve: { TakeoffResolverService }
+    },
+    {
+        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        resolve: { TakeoffResolverService }
+    },
     { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ], canActivate: [AuthguardService], resolve: [PipingItemsResolverService] } ,
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
