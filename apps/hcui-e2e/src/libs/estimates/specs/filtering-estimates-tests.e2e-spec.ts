@@ -1,7 +1,7 @@
-import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteAllEstimates } from '../utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { DrawingsPage } from '../pages/drawings.page';
+import { EstimatesPage } from '../pages/estimates.page';
+import { DrawingsPage } from '../../drawings/pages/drawings.page';
 
 const dateFormat = require('dateformat');
 
