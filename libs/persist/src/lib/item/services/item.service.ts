@@ -23,6 +23,9 @@ export class ItemService {
   private picklistToUpdate: BehaviorSubject<PickListViewModel> = new BehaviorSubject(null);
   onPicklistToUpdate = this.picklistToUpdate.asObservable();
 
+  private picklistToDelete: BehaviorSubject<PickListViewModel> = new BehaviorSubject(null);
+  onPicklistToDelete = this.picklistToDelete.asObservable();
+
 
   private picklistNameUnique: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onPicklistNameUnique = this.picklistNameUnique.asObservable();
@@ -61,7 +64,9 @@ export class ItemService {
     this.picklistToUpdate.next(picklist);
   }
 
-
+  picklistSentToDelete(picklist: PickListViewModel) {
+    this.picklistToDelete.next(picklist);
+  }
   picklistNameCheckUnique(isUnique: boolean) {
     this.picklistNameUnique.next(isUnique);
   }

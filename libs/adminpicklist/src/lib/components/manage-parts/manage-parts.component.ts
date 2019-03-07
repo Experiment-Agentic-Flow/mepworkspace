@@ -40,7 +40,7 @@ export class ManagePartsComponent implements OnInit {
   itemService: any;
 
   constructor(private picklistService: ItemService, public sanitizer: DomSanitizer) {
-  this.initSystemUpdate = this.initSystemUpdate.bind(this);
+    this.initSystemUpdate = this.initSystemUpdate.bind(this);
     this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this);
   }
 
@@ -55,6 +55,7 @@ export class ManagePartsComponent implements OnInit {
     //start the stream to listen for updates to the parts that roll up to a picklist
     //fired from parent call after we add a BD item via behavior subject
     this.initSystemUpdate();
+    this.initPicklistDeleted();
   }
 
 
@@ -72,20 +73,20 @@ export class ManagePartsComponent implements OnInit {
     const systemDelete = this.selectedPicklist.systems.filter((str) => str !== this.system.id);
     this.selectedPicklist.systems = systemDelete;
 
+    //emit the udpated selectedPicklist that now has the deleted 
+    //system filered out of the picklist's systems string array
     this.deleteSelectedPicklist.emit(this.selectedPicklist);
-    //const picklistDeleteIndex = this.allpicklists.findIndex(x=>x.id === this.selectedPicklist.id);
-    //if it has been deleted, then it's not selected so don't show it
-    this.selectedPicklist = {id: null,
-      context: null,
-      name: null,
-      used: false,
-      imageBase64: null,
-      estimateId:null,
-      parts: null,
-      systems:null,
-      createdDate: null,
-      modifiedDate:null,
-      jobItem: false}
+
+  }
+
+
+  //beh subject that wakes up when picklist is deleted
+  initPicklistDeleted() {
+    this.picklistService.onPicklistToDelete.subscribe(picklist => {
+      if (picklist) {
+        this.selectedPicklist = null;
+      }
+    });
   }
 
   onFormSubmit() {
@@ -144,7 +145,7 @@ export class ManagePartsComponent implements OnInit {
     this.BDPartUniqueEmit.emit(e);
   }
 
-  onCancelNewItem(e){
+  onCancelNewItem(e) {
     this.searchVisible = false;
   }
 }

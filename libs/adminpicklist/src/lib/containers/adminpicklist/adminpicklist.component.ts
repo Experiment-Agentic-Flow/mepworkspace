@@ -66,31 +66,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.createNewSystemPopupVisible = true;
   }
 
-
-  onSaveSystemWithPicklist(e) {
-
-    if (e.id) //updating existing picklist
-    {
-      const targetPicklist = this.allpicklists.find(x => x.id === e.id);
-      const updatedPicklistIndex = this.allpicklists.findIndex(x => x.id === targetPicklist.id);
-      this.allpicklists[updatedPicklistIndex] = e;
-    }
-    else //inserting picklist
-    {
-      this.allpicklists.push(e);
-    }
-
-    this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
-      this.allpicklists = succ;
-      const updatedPicklist = this.allpicklists.find(x => x.name === e.name)
-      this.picklistService.picklistSentToUpdate(updatedPicklist);
-      this.toastService.success("Picklist saved.");
-    },
-      err => {
-        console.log(err);
-      });
-  }
-
   onPublishPicklists(e){
     this.picklistService.publishPicklists().subscribe(succ => {
     this.toastService.success("Picklists published.");
@@ -180,6 +155,43 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.onSaveSystemWithPicklist(e);
   }
 
+
+  //note: input parameter as passed from mangepicklist component
+  //is the picklist with the system added to the picklist record's
+  //system string array
+  onSaveSystemWithPicklist(e) {
+
+    if (e.id) //updating existing picklist
+    {
+      const targetPicklist = this.allpicklists.find(x => x.id === e.id);
+      const updatedPicklistIndex = this.allpicklists.findIndex(x => x.id === targetPicklist.id);
+      this.allpicklists[updatedPicklistIndex] = e;//note: will have the systemid in it if they imported a picklist per 
+      //importing a picklist is essentially attributing the pickllist's system collection with the imported picklist
+    }
+    else //inserting picklist
+    {
+      this.allpicklists.push(e);
+    }
+
+    this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
+      this.allpicklists = succ;
+      const updatedPicklist = this.allpicklists.find(x => x.name === e.name)
+      this.picklistService.picklistSentToUpdate(updatedPicklist);
+      this.toastService.success("Picklist saved.");
+    },
+      err => {
+        console.log(err);
+      });
+  }
+
+  //note: input to this method as emitted from manage parts component
+  //where picklist was removed actually removes the systemid from 
+  //the picklist's system string array
+  //so here we find the picklist that was acted upon (system id removed)
+  //from allpicklists
+  //and set the allpicklists[targetindex] = our input picklist
+  //that has the system removed from it's picklist>system string array
+  //then save the picklists to back end
   onDeleteSelectedPicklist(e: PickListViewModel) {
     confirm('Are you sure you want to Delete the Picklist: ' +e.name +  '? ', 'Delete Picklist: ').then((result) => {
       if (result) {
@@ -187,9 +199,9 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
         this.allpicklists[picklistDeleteIndex] = e;
         this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
           this.allpicklists = succ;
-          //don't need to wake up beh subject on delete of a picklist
-         // this.picklistService.picklistSentToUpdate(e);//wake up the behavior subject
-          this.toastService.success("Picklist removed.");
+         //need to wake up the picklist deleted behavior subject
+         this.picklistService.picklistSentToDelete(e);
+         this.toastService.success("Picklist removed.");
         },
           err => {
             console.log(err);
