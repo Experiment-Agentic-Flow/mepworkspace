@@ -8,7 +8,7 @@
   </dx-button>
   <dx-button #btnExistingPicklist icon="fa fa-upload" text="Import" (onClick)="importPicklistPopupVisible=true"
     id="btnImportPicklist" hint="Import Picklist" type="default"></dx-button>
-  <dx-button #btnNewPicklist icon="add" text="New" (onClick)="addPicklistPopupVisible=true" id="btnNewPicklist"
+  <dx-button #btnNewPicklist icon="add" text="New" (onClick)="showAddPicklistPopup()" id="btnNewPicklist"
     hint="Picklist" type="default" icon="fa fa-plus-square"></dx-button>
 </div>
 
@@ -43,7 +43,7 @@
 
   <div *dxTemplate="let data of 'content'">
     <form (submit)="onNewPicklistFormSubmit($event)">
-      <dx-form #newPicklistForm [showValidationSummary]="true" validationGroup="newPicklistData"
+      <dx-form #newPicklistForm [showValidationSummary]="false" validationGroup="newPicklistData"
         [showColonAfterLabel]="false" labelLocation="left" [formData]="newPicklist" colspan="4" labelLocation="top">
         <dxi-item #tbPickListName dataField="name" id="txtNewPicklistName" [label]="{text: 'Picklist Name'}">
           <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
@@ -65,10 +65,9 @@
     </form>
   </div>
 </dx-popup>
-
 <!-- import a new picklist-->
 <dx-popup #importPicklistPopup [width]="350" [height]="450" [showTitle]="true" title="Import New Picklist"
-  [dragEnabled]="true" [closeOnOutsideClick]="false" [(visible)]="importPicklistPopupVisible" [resizeEnabled]="true"
+    [dragEnabled]="true" [closeOnOutsideClick]="false" [(visible)]="importPicklistPopupVisible" [resizeEnabled]="true"
   [shading]="false" [showCloseButton]="false">
 
   <div *dxTemplate="let data of 'content'">
@@ -95,4 +94,4 @@
       </dx-form>
     </form>
   </div>
-</dx-popup>
+</dx-popup>  

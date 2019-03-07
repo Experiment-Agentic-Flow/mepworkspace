@@ -93,7 +93,7 @@ export class SearchItemComponent implements OnInit {
       searchWords: this.searchItem.searchTerm,
       unitsName: "Imperial", //this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric",
       startRecordIndex: 0,
-      recordCount: 10
+      recordCount: 1000
     }
 
     this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
