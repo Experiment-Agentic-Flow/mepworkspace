@@ -2,16 +2,30 @@
   <dx-form #newItemForm [formData]="newItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
     validationGroup="newItemData">
 
-    <dxi-item dataField="name" [label]="{text: 'Name'}">
+    <dxi-item dataField="itemName" [label]="{text: 'Name'}">
       <dxi-validation-rule type="required" message="Item name is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="size" [label]="{text: 'Size'}">
     </dxi-item>
-    <dxi-item dataField="price" [label]="{text: 'Price'}" [editorOptions]="{  format:'$ #,##0.##;($ #,##0.##)' }">
-      <dxi-validation-rule type="required" message="Price is required"></dxi-validation-rule>
+    <dxi-item dataField="unitPrice" [label]="{text: 'Price'}" [editorOptions]="{  format:'$ #,##0.##;($ #,##0.##)' }">
     </dxi-item>
-    <dxi-item dataField="labor" [label]="{text: 'Labor (hrs)'}">
-      <dxi-validation-rule type="required" message="Labor is required"></dxi-validation-rule>
+    <dxi-item dataField="laborHours" [label]="{text: 'Labor (hrs)'}">    
+    </dxi-item>
+    <dxi-item dataField="material" [label]="{text: 'Material'}">
+      <dxi-validation-rule type="required" message="Material is required"></dxi-validation-rule>
+      <dxi-validation-rule type="stringLength" [min]="1" message="Minimun length not met"></dxi-validation-rule>                   
+    </dxi-item>
+    <dxi-item dataField="joint" [label]="{text: 'Install Type'}">
+      <dxi-validation-rule type="required" message="Install Type is required"></dxi-validation-rule>
+      <dxi-validation-rule type="stringLength" [min]="1" message="Minimun length not met"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item dataField="product" [label]="{text: 'Product'}">
+    <dxi-validation-rule type="required" message="Product is required"></dxi-validation-rule>
+    <dxi-validation-rule type="stringLength" [min]="1" message="Minimun length not met"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item dataField="manufacturer" [label]="{text: 'Manufacturer'}">
+      <dxi-validation-rule type="required" message="Manufacturer is required"></dxi-validation-rule>
+      <dxi-validation-rule type="stringLength" [min]="1" message="Minimun length not met"></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="itemType" editorType="dxCheckBox" [label]="{text: 'Is Pipe'}"></dxi-item>
   </dx-form>

@@ -1,0 +1,47 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { PicklistPartComponent as PicklistPartComponent } from './picklist-part.component';
+import { DevExtremeModule } from 'devextreme-angular';
+import { Input, Component } from '@angular/core';
+
+@Component({ selector: 'mep-manage-picklist', template: '' })
+class MepManagePicklistsDoubleComponent {
+  @Input() system;
+  @Input() allpicklists;
+ 
+}
+  
+
+@Component({ selector: 'mep-manage-parts', template: '' })
+class MepManagePartsDoubleComponent {
+  @Input() selectedPicklist;
+  @Input() system;
+  @Input() manufacturers;
+  @Input() allpicklists;
+}
+  
+
+describe('PicklistPartsComponent', () => {
+  let component: PicklistPartComponent;
+  let fixture: ComponentFixture<PicklistPartComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        DevExtremeModule
+      ],
+      declarations: [ PicklistPartComponent, MepManagePicklistsDoubleComponent, MepManagePartsDoubleComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(PicklistPartComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
