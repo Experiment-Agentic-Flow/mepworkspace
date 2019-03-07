@@ -26,7 +26,7 @@ import {
 } from '@hcworkspace/persist';
 
 import { ToastService } from '@hcworkspace/toast';
-import { NewItemViewModel, NewJobItemViewModel, CustomSizeViewModel } from '../../models/newitem-model';
+import { NewJobItemViewModel, CustomSizeViewModel, NewItemViewModel } from '../../models/newitem-model';
 
 
 @Component({
@@ -62,10 +62,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   configureMaterialParts$ = this.picklistService.allPicklistParts$;
   sizes$ = this.picklistService.allItemSizes$;
   private alive = true;
-  addCustomSizeVisible: boolean;
-
   createItemName: string;
   createItem: NewItemViewModel;
+  addCustomSizeVisible: boolean;
   createItemVisible: boolean;
   searchVisible: boolean;
   currentKey = -1;
@@ -87,7 +86,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     private toolsService: ToolsService,
     private ticksheetService: TicksheetService,
     private toastService: ToastService,
-    private picklistService:  PicklistsFacade,
+    private picklistService: PicklistsFacade,
 
   ) { }
 
@@ -113,7 +112,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   loadPicklistParts() {
-    this.picklistService.takeoffPicklistId$.pipe( takeWhile( () => this.alive)).subscribe( id => {
+    this.picklistService.takeoffPicklistId$.pipe(takeWhile(() => this.alive)).subscribe(id => {
       if (id) {
         this.picklistService.loadPickListParts();
       }
@@ -121,7 +120,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onloadPicklistParts() {
-    this.picklistService.allPicklistParts$.pipe( takeWhile(() => this.alive)).subscribe( parts => {
+    this.picklistService.allPicklistParts$.pipe(takeWhile(() => this.alive)).subscribe(parts => {
       this.items = parts;
     })
   }
@@ -142,17 +141,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onLoadSystemPicklists() {
-    this.picklistService.loadedFlatSystems$.pipe( takeWhile( () => this.alive), withLatestFrom(this.picklistService.allFlatSystems$))
-      .subscribe( ([isLoaded, allFlatSystems]) => {
+    this.picklistService.loadedFlatSystems$.pipe(takeWhile(() => this.alive), withLatestFrom(this.picklistService.allFlatSystems$))
+      .subscribe(([isLoaded, allFlatSystems]) => {
         if (isLoaded && allFlatSystems) {
           this.systems = allFlatSystems;
-          this.groupedSystems = new DataSource( {
+          this.groupedSystems = new DataSource({
             store: this.systems,
             group: 'systemName'
           });
           this.toastService.success('Ticksheet systems loaded');
         }
-    });
+      });
   }
 
   @HostListener('document:click', ['$event'])
@@ -176,7 +175,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.picklistService.selectTakeoffPicklist(e.data.picklistId);
     const target = e.data.itemId;
 
-    this.picklistService.loadedPicklistParts$.pipe(takeWhile(() => this.alive ), withLatestFrom(this.picklistService.allPicklistParts$))
+    this.picklistService.loadedPicklistParts$.pipe(takeWhile(() => this.alive), withLatestFrom(this.picklistService.allPicklistParts$))
       .subscribe(([isLoaded, parts]) => {
         if (isLoaded && parts.findIndex(x => x.fittingEntryId === target) !== -1) {
           this.picklistService.selectTakeoffItem(target);
@@ -220,7 +219,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   onRowPrepared(e) {
     if (e.rowType === 'data' && this.activeCommand && this.activeCommand.commandArgs && e.data.id === this.activeCommand.commandArgs.groupId) {
-        e.rowElement.style.backgroundColor = '#fffae3';
+      e.rowElement.style.backgroundColor = '#fffae3';
     }
   }
 
@@ -234,10 +233,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
     if (validateResult) {
       console.log(data);
-      if(this.appendExistingTakeoff && data.data.quantity !== 0){
+      if (this.appendExistingTakeoff && data.data.quantity !== 0) {
         data.data.isAddition = true;
       }
-      else{
+      else {
         data.data.isAddition = false;
       }
       const command = this.toolsService.buildAddTakeoffCommand(data.data);
@@ -364,7 +363,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     if (record) {
       let isValid = true;
       if (
-        !record.systemId || !record.picklistId ||  !record.itemId || (!record.sizeId && !record.jobItem) 
+        !record.systemId || !record.picklistId || !record.itemId || (!record.sizeId && !record.jobItem)
       )
         isValid = false;
 
@@ -401,7 +400,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   systemChanged(event, item, setValueMethod) {
-    const material = this.getPicklistById(event.value); 
+    const material = this.getPicklistById(event.value);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemColor', material.color);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialIcon', material.icon);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
@@ -494,7 +493,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   addTagSize(name) {
-    return {name: name, tag: true};
+    return { name: name, tag: true };
   }
 
 
@@ -505,7 +504,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onSearchItemProvided(searchItemName) {
-   this.createItemName = searchItemName;
+    this.createItemName = searchItemName;
   }
 
   searchCancelItem(e) {
@@ -517,7 +516,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.searchVisible = false;
     this.createItem = new NewItemViewModel();
     this.createItem.itemName = this.createItemName;
-   this.ticksheetService.searchItemProvided(this.createItemName);
+    this.ticksheetService.searchItemProvided(this.createItemName);
     this.createItemVisible = true;
   }
 
