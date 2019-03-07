@@ -52,13 +52,13 @@
           <dxi-column dataField="systemId" [visible]=false></dxi-column>
           <dxi-column dataField="systemName" [visible]=false></dxi-column>
           <dxi-column dataField="systemColor" [visible]=false></dxi-column>
-          <dxi-column dataField="styleId" [visible]=false></dxi-column>
-          <dxi-column dataField="materialJointId" [visible]=false></dxi-column>
           <dxi-column dataField="fittingEntryId" [visible]=false></dxi-column>
           <dxi-column dataField="itemName" [visible]=false></dxi-column>
           <dxi-column dataField="type" [visible]=false></dxi-column>
+          <dxi-column dataField="customItem" [visible]=false></dxi-column>
+          <dxi-column dataField="jobItem" [visible]=false></dxi-column>
 
-          <dxi-column dataField="materialId" caption="Mat" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate"
+          <dxi-column dataField="picklistId" caption="Picklist" [setCellValue]="setMaterialValue" cellTemplate="systemsTemplate"
             editCellTemplate="systemsEditTemplate">
             <dxi-validation-rule type="required"></dxi-validation-rule>
             <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
@@ -67,14 +67,14 @@
                 <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail">
               </div>
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
-                  <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250" [dataSource]="groupedSystems" [value]="sys.data.materialJointId" valueExpr="materialJointId"
+                  <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250" [dataSource]="groupedSystems" [value]="sys.data.picklistId" valueExpr="picklistId"
                     [grouped]="true" displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
                     (onValueChanged)="systemChanged($event, sys, sys.setValue)"><!--sys.setValue sets the materialId column value!!-->
 
                     <!-- edit mode primary field -->
                     <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
                       <!-- <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'"> -->
-                      <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'">
+                      <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.picklistName">
                       <i class="fas fa-caret-down fa-lg"></i>
                       <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box><!--dummy textbox is required here for dx requirement-->
                     </div>
@@ -85,8 +85,8 @@
                     <!-- individual list item-->
                     <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
                       <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'"> -->
-                      <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'">
-                      <div style="display:inline-block">{{data.materialName}}&nbsp;({{data.jointName}})</div>
+                      <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail" [title]="data.systemName +'-'+data.picklistName">
+                      <div style="display:inline-block">{{data.picklistName}}</div>
                     </div>
                   </dx-select-box>
             </div>
@@ -94,33 +94,57 @@
           <dxi-column dataField="itemId" caption="Description" [setCellValue]="setItemValue" cellTemplate="fooTemplate"
             editCellTemplate="fooEditTemplate">
             <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
-              <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
+            <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">    <!-- READ ONLY -->
               <label  title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
             </div>
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
-              <ng-select #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
-                [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
-               [addTag]="addTag" placeholder="Enter Item"  (search)="onSearchItemProvided($event)" title="booya">   <!--title="ekp.data." -->
-                <ng-template ng-tag-tmp let-search="searchTerm">
-                  Create new item: {{search}}
-                </ng-template>
-                <ng-template ng-option-tmp let-item="item">
-                      {{item.itemName}}
-                </ng-template>
+              <ng-select class="ticksheetItemSelect" #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" 
+                  bindValue="fittingEntryId" groupBy="product" [(ngModel)]="ekp.data.fittingEntryId" 
+                  appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
+                  placeholder="Enter Item"  [addTag]="addTag" addTagText="Create new item:">
+
+                  <ng-template ng-option-tmp let-item="item">
+                    {{item.itemName}} 
+                  </ng-template>
+                  <ng-template ng-footer-tmp let-search="searchTerm"  >
+                    <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
+                    <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
+                      Search and Create: {{search}}
+                    </div>
+                  </ng-template>
               </ng-select>
             </div>
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
             editCellTemplate="barEditTemplate">
-            <dxi-validation-rule type="required"></dxi-validation-rule>
+            <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
             <div style="padding-left: 8px" *dxTemplate="let pkp of 'barTemplate'">
               <label>{{pkp.data.sizeId}}</label>
             </div>
 
+
             <div *dxTemplate="let ekp of 'barEditTemplate'">
-              <dx-select-box #sizesSelectBox [dataSource]="sizes$ | async" [value]="ekp.data.sizeId" (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">
-              </dx-select-box>
+      
+              <div *ngIf="ekp.data.customItem === false">
+                <dx-select-box #sizesSelectBox [dataSource]="sizes$ | async" [value]="ekp.data.sizeId" (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">
+                </dx-select-box>
+              </div>
+              <div *ngIf="ekp.data.customItem" style="width: 120px">
+                <ng-select class="ticksheetItemSelect" #sizesSelectBoxNg [items]="sizes$ | async" [addTag]="addTagSize" addTagText="Create New Size:" appendTo="dx-data-grid" 
+                  [(ngModel)]="ekp.data.sizeId" (change)="itemSizeChanged($event, ekp, ekp.setValue)">
+
+                  <ng-template ng-footer-tmp let-search="searchTerm">
+                      <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
+                        Create New Size: {{search}}
+                        <!-- <a [routerLink]="" (click)="onCreateNewSize($event, search)" >Create New Size: {{search}}</a> -->
+                      </div>   
+                  </ng-template>
+                </ng-select>
+              </div>
+
+
             </div>
+
           </dxi-column>
           <dxi-column dataField="quantity" caption="Qty/Len" cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate">
 
@@ -209,16 +233,28 @@
   </div>
 </div>
 
-<dx-popup [width]="400" [height]="500" [showTitle]="true" title="Create Item" [dragEnabled]="false" [(visible)]="createItemVisible">
-  <div *dxTemplate="let data of 'content'">
-    <mep-new-item [newItemName]="createItemName" (createItem)="onCreateNewItem($event)" (cancelItem)="onCancelNewItem($event)"></mep-new-item>
-  </div>
-</dx-popup>
+<dx-popup [width]="400" [height]="900" [showTitle]="true" title="Create Item" [dragEnabled]="true" [(visible)]="createItemVisible" [resizeEnabled]="true" [shading]="false">
+    <div *dxTemplate="let data of 'content'">
+      <mep-new-item [newItem]="createItem" (createItem)="onCreateNewItem($event)" (cancelItem)="onCancelNewItem($event)"></mep-new-item>
+    </div>
+  </dx-popup>
+  
+  <dx-popup [width]="900" [height]="940" [showTitle]="true" title="Let's see if the item already exists" [resizeEnabled]="true" [shading]="false" [dragEnabled]="true"
+    [(visible)]="searchVisible">
+    <div *dxTemplate="let data of 'content'">
+      <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)" (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
+    </div>
+  </dx-popup>
 
-<dx-popup [width]="900" [height]="940" [showTitle]="true" title="Let's see if the item already exists" [dragEnabled]="false"
-  [(visible)]="searchVisible">
-  <div *dxTemplate="let data of 'content'">
-    <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createNewItem)="searchCreateNewItem($event)" (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
-  </div>
 
-</dx-popup>
+  <dx-popup [width]="400" [height]="900" [showTitle]="true" title="Create Item" [dragEnabled]="true" [(visible)]="createJobItemVisible" [resizeEnabled]="true">
+      <div *dxTemplate="let data of 'content'">
+        <mep-job-item [jobItem]="createJobItem"  (createItem)="onCreateJobItem($event)" (cancelItem)="onCancelJobItem($event)" ></mep-job-item>
+      </div>
+  </dx-popup>
+
+  <dx-popup [width]="400" [height]="400" [showTitle]="true" title="Create Size" [dragEnabled]="true" [(visible)]="addCustomSizeVisible" [resizeEnabled]="true">
+    <div *dxTemplate="let data of 'content'">
+      <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)" (cancelItem)="onCancelCustomSize($event)" ></mep-new-size>
+    </div>
+  </dx-popup>

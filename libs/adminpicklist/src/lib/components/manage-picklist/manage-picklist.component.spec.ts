@@ -1,0 +1,79 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { ManagePicklistComponent } from './manage-picklist.component';
+import { DevExtremeModule } from 'devextreme-angular';
+import { PersistConfigService, PickListViewModel, ContextSetting } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+
+describe('ManagePicklistComponent', () => {
+  let subject: ManagePicklistComponent;
+  let fixture: ComponentFixture<ManagePicklistComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        DevExtremeModule,
+        HttpClientTestingModule,
+      ],
+      declarations: [ManagePicklistComponent],
+      providers: [
+        { provide: PersistConfigService, useValue: {} },
+      ]
+    })
+      .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ManagePicklistComponent);
+    subject = fixture.componentInstance;
+    subject.system = {
+      id: '123',
+      context: null,
+      estimateId: null,
+      name: null,
+      color: null,
+      uom: null,
+      createdDate: null,
+      modifiedDate: null,
+      delete: false,
+      jobItem: false,
+      originalSeedSystemId: null
+    }
+    
+    const stringOfSystems: string[] = new Array("test1", "test2", "test3", "test4");
+  subject.allpicklists = [{
+    id: '123',
+    context: null,
+    name: null,
+    used: false,
+    imageBase64: null,
+    estimateId: null,
+    parts: null,
+    systems: stringOfSystems,
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false
+  }];
+  subject.picklistsForSystem = [{
+    id: '123',
+    context: null,
+    name: null,
+    used: false,
+    imageBase64: null,
+    estimateId: null,
+    parts: null,
+    systems: stringOfSystems,
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false
+  }];
+ 
+  fixture.detectChanges();
+});
+  
+
+  it('should create', () => {
+    expect(subject).toBeTruthy();
+  });
+
+});

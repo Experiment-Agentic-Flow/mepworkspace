@@ -1,0 +1,36 @@
+import { PicklistsLoaded } from './picklists.actions';
+import { PicklistsState, SystemSetupViewModel, initialPicklistState, picklistsReducer } from './picklists.reducer';
+
+describe('Picklists Reducer', () => {
+  const getPicklistsId = it => it['id'];
+  let createPicklists;
+
+  // beforeEach(() => {
+  //   createPicklists = (id: string, name = ''): SystemSetupViewModel => ({
+  //     id,
+  //     name: name || `name-${id}`
+  //   });
+  // });
+
+  xdescribe('valid Picklists actions ', () => {
+    it('should return set the list of known Picklists', () => {
+      const picklistss = [createPicklists('PRODUCT-AAA'), createPicklists('PRODUCT-zzz')];
+      const action = new PicklistsLoaded(picklistss);
+      const result: PicklistsState = picklistsReducer(initialPicklistState, action);
+      const selId: string = getPicklistsId(result.list[1]);
+
+      expect(result.loaded).toBe(true);
+      expect(result.list.length).toBe(2);
+      expect(selId).toBe('PRODUCT-zzz');
+    });
+  });
+
+  describe('unknown action', () => {
+    it('should return the initial state', () => {
+      const action = {} as any;
+      const result = picklistsReducer(initialPicklistState, action);
+
+      expect(result).toBe(initialPicklistState);
+    });
+  });
+});

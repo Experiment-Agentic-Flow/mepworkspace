@@ -16,6 +16,8 @@ import { NewItemComponent } from './components/new-item/new-item.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { SearchItemComponent } from './components/search-item/search-item.component';
+import { JobItemComponent } from './components/job-item/job-item.component';
+import { NewSizeComponent } from './components/new-size/new-size.component';
 
 export const ticksheetRoutes: Route[] = [
   {path: '', component: TicksheetComponent, canActivate: [AuthguardService]}
@@ -40,7 +42,7 @@ export const ticksheetRoutes: Route[] = [
     // StoreModule.forFeature('lineItems', lineItemsReducer, { initialState: lineItemsInitialState }),
     // EffectsModule.forFeature([LineItemsEffects])
   ],
-  declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent, NewItemComponent, SearchItemComponent],
+  declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent, NewItemComponent, SearchItemComponent, JobItemComponent, NewSizeComponent],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
 })
 

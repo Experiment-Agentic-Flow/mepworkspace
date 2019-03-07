@@ -80,8 +80,7 @@ export interface AuditTrailRecord {
   systemName: string;
   systemColor: string;
   styleId: string;
-  materialJointId: string;
-  materialId: string;
+  picklistId: string;
   itemId: string;
   fittingEntryId: string;
   sizeId: string;
