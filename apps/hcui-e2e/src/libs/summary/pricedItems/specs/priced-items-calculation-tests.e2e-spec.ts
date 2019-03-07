@@ -27,7 +27,7 @@ describe('Priced Items - Dynamic Columns Tests', () => {
 
     it('Test 2 - ensure that total price is calculated correctly', ()=>{
         pricedItemsPage.getRequiredCellValue(0,'total-price-value').then((totalPrice)=>{
-            expect(totalPrice).toEqual('16.00');
+            expect(totalPrice).toEqual('30.00');
         })
      }) 
 
@@ -35,7 +35,7 @@ describe('Priced Items - Dynamic Columns Tests', () => {
         pricedItemsPage.enterNewValueInGridCell(0,"net-price-value",'99.99');
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(0,'discount-multiplier-value').then((discountMultiplier)=>{
-            expect(discountMultiplier).toEqual('49.995');
+            expect(discountMultiplier).toEqual('33.330');
         })
     })  
     

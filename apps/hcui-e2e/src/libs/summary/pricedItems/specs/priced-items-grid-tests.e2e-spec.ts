@@ -60,12 +60,12 @@ describe('Priced Items - Grid Tests', () => {
             {  'size-value':'1/4"' },
             {  'manufacturer-value':'Elkhart' },
             {  'quantity-value': '10 ' },
-            {  'price-value': '2.00' },
-            {  'discount-multiplier-value': '0.800' },
-            {  'net-price-value': '2.00' },
+            {  'price-value': '3.00' },
+            {  'discount-multiplier-value': '1.000' },
+            {  'net-price-value': '3.00' },
             {  'labor-value': '1.000' },
             {  'labor-factor-value': '1.000' },
-            {  'total-price-value': '16.00' },
+            {  'total-price-value': '30.00' },
             {  'total-labor-value': '10.000' }
         ])
     })

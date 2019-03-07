@@ -27,7 +27,7 @@ describe('Priced Items - Discount Multiplier Tests', () => {
     })    
 
     it('Test 2 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
-        pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'9.99');
+        pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'9.990');
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(0,"discount-multiplier-value").then((discountMultiplier)=>{
             expect(discountMultiplier).toEqual('9.990');
@@ -76,7 +76,7 @@ describe('Priced Items - Discount Multiplier Tests', () => {
     it('Test 9 - ensure that "Discount Multiplier" grid cell edit can be cancelled on error', ()=>{
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.getRequiredCellValue(1,"discount-multiplier-value").then((discountMultiplier)=>{
-            expect(discountMultiplier).toEqual('0.500');
+            expect(discountMultiplier).toEqual('1.000');
         })
     })
 });
