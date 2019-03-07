@@ -36,6 +36,7 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       delete: false,
+      originalSeedSystemId: null,
       jobItem: false
     };
     const stringOfSystems: string[] = new Array("test1", "test2", "test3", "test4");

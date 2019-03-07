@@ -126,7 +126,7 @@ describe('SystemUpdateComponent', () => {
 
     const tenantPicklistsForEstimateVar = new Observable<PickListSetupViewModel[]>();
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
-    component.onBeforeSavingSystem = (systemName: string, id: string) => false;
+    component.beforeSavingSystem = (systemName: string, id: string) => false;
     fixture.detectChanges();
   });
 

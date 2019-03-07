@@ -64,6 +64,7 @@ beforeEach(() => {
   createdDate: null,
   modifiedDate: null,
   delete: false,
+  originalSeedSystemId: null,
   jobItem: false};
 
   
