@@ -28,7 +28,7 @@
             [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail">
           {{item.name}}
         </div>
-        <div *ngIf="item.jobItem === false" class="col-md-8 fas fa-arrow-alt-circle-right fa-2x text-right"
+        <div class="col-md-8 fas fa-arrow-alt-circle-right fa-2x text-right"
           (click)="selectParts(item)" title="Add Parts to Picklist">
         </div>
       </div>
@@ -42,7 +42,7 @@
   [shading]="false" [showCloseButton]="false">
 
   <div *dxTemplate="let data of 'content'">
-    <form (submit)="onFormSubmit($event)">
+    <form (submit)="onNewPicklistFormSubmit($event)">
       <dx-form #newPicklistForm [showValidationSummary]="true" validationGroup="newPicklistData"
         [showColonAfterLabel]="false" labelLocation="left" [formData]="newPicklist" colspan="4" labelLocation="top">
         <dxi-item #tbPickListName dataField="name" id="txtNewPicklistName" [label]="{text: 'Picklist Name'}">
