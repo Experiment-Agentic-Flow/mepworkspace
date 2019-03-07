@@ -23,7 +23,7 @@ describe('Priced Items - Dynamic Columns Tests', () => {
 
     it('Test 1 - ensure that correct value is displayed in total price column', ()=>{
        expect(isCorrectTotalPriceDisplayed(0)).toBeTruthy();
-    })   
+    })  
 
     it('Test 2 - ensure that total price is calculated correctly', ()=>{
         pricedItemsPage.getRequiredCellValue(0,'total-price-value').then((totalPrice)=>{
@@ -32,10 +32,10 @@ describe('Priced Items - Dynamic Columns Tests', () => {
      }) 
 
     it('Test 3 - ensure that discount multiplier is calculated correctly when net price is changed', ()=>{
-        pricedItemsPage.enterNewValueInGrdiCell(0,"net-price-value",'10.00');
-        pricedItemsPage.clickOutsideOfGrdiCell();
+        pricedItemsPage.enterNewValueInGridCell(0,"net-price-value",'99.99');
+        pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(0,'discount-multiplier-value').then((discountMultiplier)=>{
-            expect(discountMultiplier).toEqual('5.000');
+            expect(discountMultiplier).toEqual('49.995');
         })
     })  
     
@@ -45,7 +45,7 @@ describe('Priced Items - Dynamic Columns Tests', () => {
 
    it('Test 5 - ensure that total price is correct after net price is changed', ()=>{
         pricedItemsPage.getRequiredCellValue(0, 'total-price-value').then((totalPrice)=>{
-            expect(totalPrice).toEqual('100.00')
+            expect(totalPrice).toEqual('999.90')
         })
     }) 
 

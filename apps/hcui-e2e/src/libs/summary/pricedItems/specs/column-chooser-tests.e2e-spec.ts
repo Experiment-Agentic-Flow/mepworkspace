@@ -33,8 +33,8 @@ describe('Priced Items - Hiding and displaying columns tests', () => {
      }) 
 
     it('Test 3 - ensure that discount multiplier is calculated correctly when net price is changed', ()=>{
-        pricedItemsPage.enterNewValueInGrdiCell(0,"net-price-value",'10.00');
-        pricedItemsPage.clickOutsideOfGrdiCell();
+        pricedItemsPage.enterNewValueInGridCell(0,"net-price-value",'10.00');
+        pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(0,'discount-multiplier-value').then((discountMultiplier)=>{
             expect(discountMultiplier).toEqual('5.000');
         })

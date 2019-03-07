@@ -27,15 +27,15 @@ describe('Priced Items - Discount Multiplier Tests', () => {
     })    
 
     it('Test 2 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
-        pricedItemsPage.enterNewValueInGrdiCell(0,"discount-multiplier-value",'9.99');
-        pricedItemsPage.clickOutsideOfGrdiCell();
+        pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'9.99');
+        pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(0,"discount-multiplier-value").then((discountMultiplier)=>{
             expect(discountMultiplier).toEqual('9.990');
         })
     })    
 
     it('Test 3 - ensure that "Discount Multiplier" grid cell throws an error when a value greater than 9.99 is entered', ()=>{
-        pricedItemsPage.enterNewValueInGrdiCell(0,"discount-multiplier-value",'10');
+        pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'10');
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage)=>{
             expect(invalidValueErrorMessage).toBe(true);
         })
