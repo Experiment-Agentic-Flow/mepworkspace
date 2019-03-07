@@ -27,7 +27,7 @@ describe('Priced Items - Net Price Column Tests', () => {
     })
 
     it('Test 2 - ensure that "Net Price ($)" grid cell throws an error when a value greater than 99,999.0 is entered', () => {
-        pricedItemsPage.enterNewValueInGrdiCell(1, "net-price-value",'100000');
+        pricedItemsPage.enterNewValueInGridCell(1, "net-price-value",'100000');
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })
@@ -48,15 +48,15 @@ describe('Priced Items - Net Price Column Tests', () => {
 
     it('Test 5 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', () => {
         pricedItemsPage.clickCancelChangesIcon();
-        pricedItemsPage.clickOutsideOfGrdiCell();
+        pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1,"net-price-value").then((netPrice)=>{
             expect(netPrice).toEqual('2.00');
         })
     })
 
     it('Test 6 - ensure that new value can be entered for "Net Price ($)"', () => {
-        pricedItemsPage.enterNewValueInGrdiCell(1, "net-price-value",'5432');
-        pricedItemsPage.clickOutsideOfGrdiCell();
+        pricedItemsPage.enterNewValueInGridCell(1, "net-price-value",'5432');
+        pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1,"net-price-value").then((netPrice)=>{
             expect(netPrice).toEqual('5432.00');
         })
@@ -83,9 +83,19 @@ describe('Priced Items - Net Price Column Tests', () => {
 
     it('Test 10 - ensure that "Net Price ($)" grid cell edit can be cancelled on error ', () => {
         pricedItemsPage.clickCancelChangesIcon();
-        pricedItemsPage.clickOutsideOfGrdiCell();
+        pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1,"net-price-value").then((netPrice)=>{
             expect(netPrice).toEqual('5432.00');
         })
     })
+
+    it('Test 11 - ensure that "Net Price ($)" can be changed in succession', () => {
+        pricedItemsPage.clickCancelChangesIcon();
+        pricedItemsPage.clickOutsideOfGridCell();
+        pricedItemsPage.getRequiredCellValue(1,"net-price-value").then((netPrice)=>{
+            expect(netPrice).toEqual('5432.00');
+        })
+    })
+
+
 });

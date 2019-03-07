@@ -83,14 +83,14 @@ describe('Priced Items - Grid Tests', () => {
     })    
 
     it('Test 8 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
-        pricedItemsPage.enterNewValueInGrdiCell(1,"discount-multiplier-value",'9.99');
-        pricedItemsPage.clickOutsideOfGrdiCell();
+        pricedItemsPage.enterNewValueInGridCell(1,"discount-multiplier-value",'9.99');
+        pricedItemsPage.clickOutsideOfGridCell();
         expect(pricedItemsPage.getRequiredCellValue(1, "discount-multiplier-value")).toEqual('9.990')
     })
 
     it('Test 9 - ensure that new value can be entered for "Net price"', ()=>{
-        pricedItemsPage.enterNewValueInGrdiCell(1,"net-price-value",'9');
-        pricedItemsPage.clickOutsideOfGrdiCell();
+        pricedItemsPage.enterNewValueInGridCell(1,"net-price-value",'9');
+        pricedItemsPage.clickOutsideOfGridCell();
         expect(pricedItemsPage.getRequiredCellValue(1, "net-price-value")).toEqual('9.00')
     })
 

@@ -1,7 +1,7 @@
 import { PricedItemsPage } from "../pages/priced-items.page";
 import { promise } from "protractor";
 
-export function recalculateTotalPrice(row): promise.Promise<number> {
+export function recalculateTotalPrice(row): promise.Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
 
     return pricedItemsPage.getRequiredCellValue(row,'quantity-value').then((quantityValue)=>{
@@ -10,7 +10,8 @@ export function recalculateTotalPrice(row): promise.Promise<number> {
             const price = parseFloat(priceValue);
             return pricedItemsPage.getRequiredCellValue(row, 'discount-multiplier-value').then((discount)=>{
                 const discountMultiplier = parseFloat(discount);
-                const totalPrice = quantity * price * discountMultiplier;
+                let totalPrice : string;
+                totalPrice = (quantity * price * discountMultiplier).toFixed(2);
                 return totalPrice;
             })
         })
@@ -20,9 +21,7 @@ export function recalculateTotalPrice(row): promise.Promise<number> {
 export function isCorrectTotalPriceDisplayed(row): promise.Promise<boolean> {
     const pricedItemsPage = new PricedItemsPage();
 
-    return pricedItemsPage.getRequiredCellValue(row, 'total-price-value').then((totalPriceValue)=>{
-        const actualTotalPrice = parseFloat(totalPriceValue);
-
+    return pricedItemsPage.getRequiredCellValue(row, 'total-price-value').then((actualTotalPrice)=>{
         return recalculateTotalPrice(row).then((expectedTotalPrice)=>{
             if(expectedTotalPrice === actualTotalPrice) return true;
             else return false;

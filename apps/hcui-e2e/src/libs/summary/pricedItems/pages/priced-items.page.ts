@@ -12,7 +12,7 @@ export class PricedItemsPage {
     selectAllCheckbox = this.pricedItemsHeadersTable.element(by.className('dx-checkbox-icon'));
     cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
     invalidValueErrorMessage = browser.element(by.className('dx-invalid-message dx-invalid-message-always dx-datagrid-invalid-message dx-overlay dx-widget dx-visibility-change-handler'));
-    colummChooserButton = browser.element(by.css('div[titile="Column Chooser"]'))
+    colummChooserButton = browser.element(by.css('div[title="Column Chooser"]'))
     columnChooserDialogue = browser.element(by.cssContainingText('div','Column Chooser'))
 
     getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox dx-datagrid-checkbox-size dx-checkbox dx-widget"]')) }
@@ -160,7 +160,7 @@ export class PricedItemsPage {
         })
     }
 
-    enterNewValueInGrdiCell(row, colNameDataTest: string, newValue): void {
+    enterNewValueInGridCell(row, colNameDataTest: string, newValue): void {
         this.gridEditInputBox.isDisplayed().then(() => {
         }, () => {
             this.clickRequiredCell(row, colNameDataTest);
@@ -192,7 +192,7 @@ export class PricedItemsPage {
         })
     }
 
-    clickOutsideOfGrdiCell(): void {
+    clickOutsideOfGridCell(): void {
         this.getAllColumnsInARow(0).then((allColumns) => {
             allColumns[1].click();
         })
