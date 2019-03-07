@@ -1,14 +1,14 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PipingItemsPage } from "../pages/piping-items.page";
+import { PricedItemsPage } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 
 const dateFormat = require('dateformat');
 
-describe('Piping Items - Grid Tests', () => {
-    const pipingItemsPage = new PipingItemsPage();
+describe('Priced Items - Grid Tests', () => {
+    const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PipingItemsGridTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = 'PricedItemsGridTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -21,19 +21,19 @@ describe('Piping Items - Grid Tests', () => {
     })
 
     it('Test 1 - ensure that only one header row is displayed', ()=>{
-        expect(pipingItemsPage.getNumberOfRowsInPipingItemsHeadersTable()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfRowsInPricedItemsHeadersTable()).toEqual(1);
     })
 
-    it('Test 2 - ensure that correct number of rows are displayed in piping items data table', ()=>{
-        expect(pipingItemsPage.getNumberOfDisplayedRowsInPipingItemsDataTable()).toEqual(2);
+    it('Test 2 - ensure that correct number of rows are displayed in priced items data table', ()=>{
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInPricedItemsDataTable()).toEqual(2);
     })
 
-    it('Test 3 - ensure that correct number of columns are  displayed in piping items table', ()=>{
-        expect(pipingItemsPage.getNumberOfColumnsInPipingItemsGrid()).toEqual(14);
+    it('Test 3 - ensure that correct number of columns are  displayed in priced items table', ()=>{
+        expect(pricedItemsPage.getNumberOfColumnsInPricedItemsGrid()).toEqual(14);
     })
 
     it('Test 4 - esnure that all header texts are correct', ()=>{
-        pipingItemsPage.getColumnHeadersInPipingItemsGrid().then((headerText)=>{
+        pricedItemsPage.getColumnHeadersInPricedItemsGrid().then((headerText)=>{
             expect(headerText).toEqual(['',
             'System',
             'Item Description',
@@ -52,7 +52,7 @@ describe('Piping Items - Grid Tests', () => {
     })
 
     it('Test 5 - ensure that correct grid cell values are displayed', ()=>{
-        expect(pipingItemsPage.getAllCellValuesForRow(0)).toEqual([
+        expect(pricedItemsPage.getAllCellValuesForRow(0)).toEqual([
             { null : '' } ,
             {  'system-value': 'Domestic hot water' },
             {  'item-description-value':'Reducer' },
@@ -61,7 +61,7 @@ describe('Piping Items - Grid Tests', () => {
             {  'manufacturer-value':'Elkhart' },
             {  'quantity-value': '10 ' },
             {  'price-value': '2.00' },
-            {  'discount-multiplier-value': '0.80' },
+            {  'discount-multiplier-value': '0.800' },
             {  'net-price-value': '2.00' },
             {  'labor-value': '1.000' },
             {  'labor-factor-value': '1.000' },
@@ -71,41 +71,41 @@ describe('Piping Items - Grid Tests', () => {
     })
 
     /*it('Test 6 - ensure that correct image is displayed for Material', ()=>{
-        pipingItemsPage.getAllMaterialImages().then((materialImages)=>{
+        pricedItemsPage.getAllMaterialImages().then((materialImages)=>{
             expect(materialImages).toEqual([browser.baseUrl + '/assets/images/material_icon_abs.png',browser.baseUrl + '/assets/images/material_icon_abs.png'])
         })
     })*/
 
     it('Test 7 - ensure that "System" grid cell is not editable', ()=>{
-        pipingItemsPage.isGridCellEditable(0,"system-value").then((gridCellIsEditable)=>{
+        pricedItemsPage.isGridCellEditable(0,"system-value").then((gridCellIsEditable)=>{
             expect(gridCellIsEditable).toBe(false);
         })
     })    
 
     it('Test 8 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
-        pipingItemsPage.enterNewValueInGrdiCell(1,"discount-multiplier-value",'9.99');
-        pipingItemsPage.clickOutsideOfGrdiCell();
-        expect(pipingItemsPage.getRequiredCellValue(1, "discount-multiplier-value")).toEqual('9.99')
+        pricedItemsPage.enterNewValueInGrdiCell(1,"discount-multiplier-value",'9.99');
+        pricedItemsPage.clickOutsideOfGrdiCell();
+        expect(pricedItemsPage.getRequiredCellValue(1, "discount-multiplier-value")).toEqual('9.990')
     })
 
     it('Test 9 - ensure that new value can be entered for "Net price"', ()=>{
-        pipingItemsPage.enterNewValueInGrdiCell(1,"net-price-value",'9');
-        pipingItemsPage.clickOutsideOfGrdiCell();
-        expect(pipingItemsPage.getRequiredCellValue(1, "net-price-value")).toEqual('9.00')
+        pricedItemsPage.enterNewValueInGrdiCell(1,"net-price-value",'9');
+        pricedItemsPage.clickOutsideOfGrdiCell();
+        expect(pricedItemsPage.getRequiredCellValue(1, "net-price-value")).toEqual('9.00')
     })
 
     it('Test 10 - ensure that correct row is selected when select row is checked', ()=>{
-        pipingItemsPage.selectSelectRowCheckbox(0);
-        expect(pipingItemsPage.isSelectRowCheckboxSelected()).toEqual(['true','false']);
+        pricedItemsPage.selectSelectRowCheckbox(0);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['true','false']);
     })
 
     it('Test 11 - ensure that all rows are selected when select all rows is checked', ()=>{
-        pipingItemsPage.selectSelectAllRowsCheckbox();
-        expect(pipingItemsPage.isSelectRowCheckboxSelected()).toEqual(['true','true']);
+        pricedItemsPage.selectSelectAllRowsCheckbox();
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['true','true']);
     })
 
     it('Test 12 - ensure that all rows are de-selected when select all rows is unchecked', ()=>{
-        pipingItemsPage.selectSelectAllRowsCheckbox();
-        expect(pipingItemsPage.isSelectRowCheckboxSelected()).toEqual(['false','false']);
+        pricedItemsPage.selectSelectAllRowsCheckbox();
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['false','false']);
     })
 });

@@ -1,23 +1,29 @@
 import { browser, by, promise, protractor, ElementArrayFinder } from 'protractor';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
-export class PipingItemsPage {
-    pipingItemsLink = browser.element(by.css('[data-test=piping-items-link]'));
-    pipingItemsGrid = browser.element(by.id('piping-items-grid'));
-    pipingItemsHeadersTable = this.pipingItemsGrid.element(by.className('dx-datagrid-headers dx-datagrid-nowrap'));
-    allColumnsInPipingItemsGrid = this.pipingItemsHeadersTable.all(by.tagName('td'));
-    allRowsInPipingItemsHeadersTable = this.pipingItemsHeadersTable.all(by.tagName('tr'));
-    pipingItemsDataTable = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap'));
-    allRowsInPipingItemsDataTable = this.pipingItemsDataTable.all(by.tagName('tr'));
+export class PricedItemsPage {
+    pricedItemsGrid = browser.element(by.id('priced-items-grid'));
+    pricedItemsHeadersTable = this.pricedItemsGrid.element(by.className('dx-datagrid-headers dx-datagrid-nowrap'));
+    allColumnsInPricedItemsGrid = this.pricedItemsHeadersTable.all(by.tagName('td'));
+    allRowsInPricedItemsHeadersTable = this.pricedItemsHeadersTable.all(by.tagName('tr'));
+    pricedItemsDataTable = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap'));
+    allRowsInPricedItemsDataTable = this.pricedItemsDataTable.all(by.tagName('tr'));
     gridEditInputBox = browser.element(by.css('input[id^="dx-col-"]'));
-    selectAllCheckbox = this.pipingItemsHeadersTable.element(by.className('dx-checkbox-icon'));
+    selectAllCheckbox = this.pricedItemsHeadersTable.element(by.className('dx-checkbox-icon'));
     cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
     invalidValueErrorMessage = browser.element(by.className('dx-invalid-message dx-invalid-message-always dx-datagrid-invalid-message dx-overlay dx-widget dx-visibility-change-handler'));
+    colummChooserButton = browser.element(by.css('div[titile="Column Chooser"]'))
+    columnChooserDialogue = browser.element(by.cssContainingText('div','Column Chooser'))
 
-    getAllSelectRowCheckboxes(): any { return this.pipingItemsDataTable.all(by.css('div[class^="dx-select-checkbox dx-datagrid-checkbox-size dx-checkbox dx-widget"]')) }
-    getAllColumnsInARow(row): ElementArrayFinder { return this.allRowsInPipingItemsDataTable.get(row).all(by.tagName('td')) };
-    getMaterialColumn(row): any { return this.allRowsInPipingItemsDataTable.get(row).all(by.tagName('td')).get(2) }
+    getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox dx-datagrid-checkbox-size dx-checkbox dx-widget"]')) }
+    getAllColumnsInARow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
+    getMaterialColumn(row): any { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')).get(2) }
     getMaterialImageTagForARow(row): any { return this.getMaterialColumn(row).element(by.tagName('img')) }
+
+    clickColumnChooserButton() : void {
+        this.colummChooserButton.click();
+        browserWaitUntilVisibilityOf(this.columnChooserDialogue,5000)
+    }
 
     selectSelectAllRowsCheckbox(): void {
         this.selectAllCheckbox.click();
@@ -83,19 +89,19 @@ export class PipingItemsPage {
         })
     }
 
-    getNumberOfRowsInPipingItemsHeadersTable(): promise.Promise<number> {
-        return this.allRowsInPipingItemsHeadersTable.count();
+    getNumberOfRowsInPricedItemsHeadersTable(): promise.Promise<number> {
+        return this.allRowsInPricedItemsHeadersTable.count();
     }
 
-    getNumberOfColumnsInPipingItemsGrid(): promise.Promise<number> {
-        return this.allColumnsInPipingItemsGrid.count();
+    getNumberOfColumnsInPricedItemsGrid(): promise.Promise<number> {
+        return this.allColumnsInPricedItemsGrid.count();
     }
 
-    getColumnHeadersInPipingItemsGrid(): promise.Promise<string[]> {
-        return this.getNumberOfColumnsInPipingItemsGrid().then((numberOfColumns) => {
+    getColumnHeadersInPricedItemsGrid(): promise.Promise<string[]> {
+        return this.getNumberOfColumnsInPricedItemsGrid().then((numberOfColumns) => {
             const headers: string[] = [];
             for (let i = 0; i <= numberOfColumns - 1; i++) {
-                this.allColumnsInPipingItemsGrid.get(i).getText().then((headerText) => {
+                this.allColumnsInPricedItemsGrid.get(i).getText().then((headerText) => {
                     headers.push(headerText);
                 })
             }
@@ -103,11 +109,11 @@ export class PipingItemsPage {
         })
     }
 
-    getNumberOfDisplayedRowsInPipingItemsDataTable(): promise.Promise<number> {
-        return this.allRowsInPipingItemsDataTable.count().then((numberOfAllRows) => {
+    getNumberOfDisplayedRowsInPricedItemsDataTable(): promise.Promise<number> {
+        return this.allRowsInPricedItemsDataTable.count().then((numberOfAllRows) => {
             let numberOfDisplayedRows = 0;
             for (let i = 0; i < numberOfAllRows - 1; i++) {
-                if (this.allRowsInPipingItemsDataTable.get(i).isDisplayed()) numberOfDisplayedRows++;
+                if (this.allRowsInPricedItemsDataTable.get(i).isDisplayed()) numberOfDisplayedRows++;
                 else numberOfDisplayedRows = numberOfDisplayedRows;
             }
             return numberOfDisplayedRows;
@@ -166,7 +172,7 @@ export class PipingItemsPage {
 
 
     getAllMaterialImages(): promise.Promise<string[]> {
-        return this.getNumberOfDisplayedRowsInPipingItemsDataTable().then((noOfDisplayedRows) => {
+        return this.getNumberOfDisplayedRowsInPricedItemsDataTable().then((noOfDisplayedRows) => {
             const allMaterialImages: string[] = [];
             for (let i = 0; i < noOfDisplayedRows; i++) {
                 this.getMaterialImageTagForARow(i).getAttribute('src').then((materialImage) => {
