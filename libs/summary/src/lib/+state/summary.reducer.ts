@@ -1,6 +1,6 @@
 import { SummaryAction, SummaryActionTypes } from './summary.actions';
 import { PricedItem } from '../models/priced-item.model';
-import { DxiBreakModule } from 'devextreme-angular/ui/nested/break-dxi';
+import { TakeoffSummary } from '../models/takeoff-summary.model';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
@@ -13,8 +13,8 @@ interface UpdateType {
 }
 
 export interface SummaryState {
-  pricedItems: PricedItem[];
-  pricedItemsLoaded: boolean; // has the Summary list been loaded
+  summary: TakeoffSummary;
+  summaryLoaded: boolean; // has the Summary list been loaded
   error?: any; // last none error (if any)
 }
 
@@ -23,24 +23,24 @@ export interface SummaryPartialState {
 }
 
 export const initialState: SummaryState = {
-  pricedItems: [],
-  pricedItemsLoaded: false
+  summary: null,
+  summaryLoaded: false
 };
 
 export function summaryReducer(state: SummaryState = initialState, action: SummaryAction): SummaryState {
   switch (action.type) {
-    case SummaryActionTypes.PricedItemsLoaded: {
+    case SummaryActionTypes.SummaryLoaded: {
       state = {
         ...state,
-        pricedItems: action.payload,
-        pricedItemsLoaded: true
+        summary: action.summary,
+        summaryLoaded: true
       };
       break;
     }
 
     case SummaryActionTypes.UpdatePricedItemDiscountMultiplier: {
       
-      const item = state.pricedItems.find(p => p.id === action.payload.id);
+      const item = state.summary.pricedItems.find(p => p.id === action.payload.id);
 
       const update: UpdateType[] = [
         {
@@ -54,7 +54,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
       state = {
         ...state,
-        pricedItems: setProperties(state.pricedItems, action.payload.id, update)
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, action.payload.id, update) }
       };
       
       break;
@@ -64,7 +64,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
     case SummaryActionTypes.UpdatePricedItemNetPrice: {
 
-      const item = state.pricedItems.find(p => p.id === action.payload.id);
+      const item = state.summary.pricedItems.find(p => p.id === action.payload.id);
 
       const update: UpdateType[] = [
         {
@@ -79,7 +79,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
       state = {
         ...state,
-        pricedItems: setProperties(state.pricedItems, action.payload.id, update)
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, action.payload.id, update) }
       };
 
       break;

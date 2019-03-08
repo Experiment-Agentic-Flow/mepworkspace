@@ -8,21 +8,15 @@ import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 
 @Component({
   selector: 'mep-priced-items',
-  templateUrl: './priced-items.component.html',
+  templateUrl: './priced-items.component.html'
 })
 export class PricedItemsComponent implements OnInit {
-
-  
   public dataSource;
   
-  constructor(private summaryFacade: SummaryFacade) { 
-
-  }
+  constructor(private summaryFacade: SummaryFacade) { }
   
   ngOnInit() {
-    
-    this.summaryFacade.pricedItems$.subscribe((data) => {
-      
+    this.summaryFacade.pricedItems$.subscribe((data) => {  
       this.dataSource = new DataSource({
         store: new ArrayStore(
           {
@@ -34,10 +28,8 @@ export class PricedItemsComponent implements OnInit {
       this.dataSource.load().done(() => { });
     });
   }
-
   
-  dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
-        
+  dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {    
     switch (Object.keys(update)[0]) {
       case 'discountMultiplier':
         {
