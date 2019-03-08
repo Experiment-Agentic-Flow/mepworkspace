@@ -1,6 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ItemsFromTakeoffComponent } from './items-from-takeoff.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { SummaryFacade } from '../../+state/summary.facade';
 
 describe('ItemsFromTakeoffComponent', () => {
   let component: ItemsFromTakeoffComponent;
@@ -8,7 +10,9 @@ describe('ItemsFromTakeoffComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ItemsFromTakeoffComponent ]
+      imports: [DevextremeTestDoublesModule],
+      declarations: [ ItemsFromTakeoffComponent ],
+      providers: [{ provide: SummaryFacade, useFactory: () => ({}) }]
     })
     .compileComponents();
   }));
