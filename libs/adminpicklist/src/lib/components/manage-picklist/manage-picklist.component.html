@@ -43,7 +43,7 @@
 
   <div *dxTemplate="let data of 'content'">
     <form (submit)="onNewPicklistFormSubmit($event)">
-      <dx-form #newPicklistForm [showValidationSummary]="false" validationGroup="newPicklistData"
+      <dx-form #newPicklistForm [showValidationSummary]="true" validationGroup="newPicklistData"
         [showColonAfterLabel]="false" labelLocation="left" [formData]="newPicklist" colspan="4" labelLocation="top">
         <dxi-item #tbPickListName dataField="name" id="txtNewPicklistName" [label]="{text: 'Picklist Name'}">
           <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
