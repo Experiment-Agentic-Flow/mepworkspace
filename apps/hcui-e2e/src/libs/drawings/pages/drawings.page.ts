@@ -129,7 +129,7 @@ export class DrawingsPage {
     }
 
     getTextFromEditDrawingNameBox(rowNumber) : Promise<string> {
-        return this.getEditDrawingNameInputBoxElement(rowNumber).getAttribute('ng-reflect-model');
+        return this.getEditDrawingNameInputBoxElement(rowNumber).getAttribute('value');
     }
 
     clearDrawingNameInEditDrawingBox(rowNumber) {
