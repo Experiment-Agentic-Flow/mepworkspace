@@ -26,12 +26,12 @@ describe('Next select system button tests', ()=>{
     });
 
     it('Test 2 - ensure that button is disabled', ()=> {
-           expect(drawingsPage.selectSystemsButton.getAttribute('ng-reflect-disabled')).toBe('true');
+           expect(drawingsPage.selectSystemsButton.getAttribute('aria-disabled')).toBe('true');
     });
 
     it('Test 3 - ensure that button is enabled when a file is uploaded', ()=> {
         uploadFilesOneByOne('E1.1 - Trimble WCO.pdf');
-        expect(drawingsPage.selectSystemsButton.getAttribute('ng-reflect-disabled')).toBe('false');
+        expect(drawingsPage.selectSystemsButton.isEnabled()).toBe(true);
     });
 
     it('Test 4 - ensure that button is not clickable when a file is deleted and list is empty', ()=> {
@@ -39,7 +39,7 @@ describe('Next select system button tests', ()=>{
         drawingsPage.clickSelectSystemButton().then((result)=>{
             expect(result).toBe(false);
         })
-        expect(drawingsPage.selectSystemsButton.getAttribute('ng-reflect-disabled')).toBe('true');
+        expect(drawingsPage.selectSystemsButton.isEnabled()).toBe(true);
     });
 
     it('Test 5 - ensure that button is clickable when a file is uploaded and correct url is displayed when button is clicked', ()=> {
@@ -47,6 +47,6 @@ describe('Next select system button tests', ()=>{
         drawingsPage.clickSelectSystemButton().then((result)=>{
             expect(result).toBe(true);
         })
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl+'/material');
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
     });
 })
