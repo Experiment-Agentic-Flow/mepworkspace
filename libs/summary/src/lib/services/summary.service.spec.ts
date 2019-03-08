@@ -34,14 +34,14 @@ describe('Summary Services', () => {
 
         expectObservable(subject.getSummary('1')).toBe('10ms (a|)', {
           a: {
-            id: '1',
+            id: "1",
             pricedItems: [
               {
                 id: '1',
                 system: 'Domestic hot water',
                 material: 'Copper (Sweat)',
                 materialImage: '',
-                itemDescription: 'Reducer',
+                itemDescription: 'Reducer khgvjklhg klhghklg klhgjklgh ghklj hklghykl4 gklgh kgyjhig jkfg jkf jkgf jkgf jkgf jkf jkgf j fguj f jkf jkf jkg gfjkgf',
                 itemType: 'Fitting',
                 manufacturer: 'Elkhart',
                 size: '1/4"',
@@ -74,15 +74,15 @@ describe('Summary Services', () => {
               }
             ],
             quotedItems: [
-              { id: '1', category: 'Job Item', name: 'Some kind of job item.', quantity: 87 },
-              { id: '2', category: 'Job Item', name: 'Another job item', quantity: 23 },
-              { id: '3', category: 'Equipment', name: 'Another job item', quantity: 7 },
-              { id: '4', category: 'Equipment', name: 'Another job item', quantity: 1 },
-              { id: '5', category: 'Equipment', name: 'Another job item', quantity: 1 },
-              { id: '6', category: 'Miscellaneous', name: 'Another job item', quantity: 1 },
-              { id: '7', category: 'Miscellaneous', name: 'Another job item', quantity: 1 },
-              { id: '8', category: 'Miscellaneous', name: 'Another job item', quantity: 2 },
-              { id: '9', category: 'Miscellaneous', name: 'Another job item', quantity: 3 }
+              { id: '1', category: 'Quoted item catagory with a very very long description.', name: 'Some kind of job item.', quantity: 87 },
+              { id: '2', category: 'Quoted item', name: 'Another quoted item', quantity: 23 },
+              { id: '3', category: 'Equipment', name: 'Another quoted item with a very very very very very long description', quantity: 7 },
+              { id: '4', category: 'Equipment', name: 'Another quoted item', quantity: 1 },
+              { id: '5', category: 'Equipment', name: 'Another quoted item', quantity: 1 },
+              { id: '6', category: 'Miscellaneous', name: 'Another quoted item', quantity: 1 },
+              { id: '7', category: 'Miscellaneous', name: 'Another quoted item', quantity: 1 },
+              { id: '8', category: 'Miscellaneous', name: 'Another quoted item', quantity: 2 },
+              { id: '9', category: 'Miscellaneous', name: 'Another quoted item', quantity: 3 }  
             ]
           }
         });
