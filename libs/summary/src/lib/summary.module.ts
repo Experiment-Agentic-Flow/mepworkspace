@@ -15,6 +15,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
 import { SummaryService } from './services/summary.service';
 import { ToastModule } from '@hcworkspace/toast';
+import { ItemsFromTakeoffComponent } from './components/items-from-takeoff/items-from-takeoff.component';
 
 
 export const summaryRoutes: Route[] =
@@ -39,10 +40,10 @@ export const summaryRoutes: Route[] =
     
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent
+    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent
   ],
   exports : [
-    SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent
+    SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent
   ],
   providers: [SummaryFacade, SummaryService]
 })

@@ -30,7 +30,7 @@ import { RedirectGuard } from './services/redirect.guard';
 import { BusyModule } from '@hcworkspace/busy';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule } from '@hcworkspace/summary';
-import { PricedItemsResolverService } from './services/priced-items-resolver.service';
+import { SummaryResolverService } from './services/summary-resolver.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -40,7 +40,7 @@ const env = browserWindow['__environment'] || {}
   providers: [
     DrawingsResolverService,
     EstimatesResolverService,
-    PricedItemsResolverService
+    SummaryResolverService
   ],
   imports: [
     BusyModule,
