@@ -67,7 +67,9 @@ const env = browserWindow['__environment'] || {}
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
-    !env.production ? StoreDevtoolsModule.instrument() : [],
+    // !env.production ? StoreDevtoolsModule.instrument() : [],
+    StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
+    // we'll have to revisit prior to release
     AppRoutingModule 
 
   ],
