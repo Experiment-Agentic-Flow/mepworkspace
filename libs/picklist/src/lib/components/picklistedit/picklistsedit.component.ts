@@ -18,7 +18,7 @@ export class PicklisteditComponent implements OnInit {
   constructor(public sanitizer: DomSanitizer) { this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this); }
 
   ngOnInit() {
-    //const tenantPicklistsForEstimatevar = this.tenantPicklistsForEstimate;
+  
   }
 
   removePicklist(e) {
@@ -30,8 +30,11 @@ export class PicklisteditComponent implements OnInit {
   }
 
   validateCallBackPicklistNotTaken(e) {
-    const result = this.beforeSavingPicklist(e.value);
-    e.isValid = result;
+    e.isValid = true;
+    if (this.beforeSavingPicklist) {
+      const result = this.beforeSavingPicklist(e.value);
+      e.isValid = result;
+    }
     return e.isValid;
   }
 }
