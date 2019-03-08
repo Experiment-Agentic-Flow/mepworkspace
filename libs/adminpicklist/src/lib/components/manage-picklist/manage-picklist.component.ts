@@ -1,7 +1,7 @@
 import { SystemViewModel, Hardware, ItemService, ContextSetting } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { PickListViewModel } from '@hcworkspace/persist';
+import { PickListViewModel, PickListViewModelClass} from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
 
 
@@ -38,20 +38,8 @@ export class ManagePicklistComponent implements OnInit {
   picklistsForImport: PickListViewModel[];
   picklistsForSystem: PickListViewModel[];
   picklistItem = { id: null, name: null };
-  newPicklist: PickListViewModel = {
-    id: null,
-    context: ContextSetting.Seed,//'SEED',//todo: need to look at item module and use the determime seed or tenant
-    name: null,
-    used: false,
-    imageBase64: null,
-    estimateId: null,
-    parts: null,
-    systems: null,
-    createdDate: null,
-    modifiedDate: null,
-    jobItem: false
-  }
-
+  newPicklist: PickListViewModelClass;
+ 
   buttonOptionsCreateNewPicklist: any = {
     text: 'Save',
     type: 'default',
@@ -130,42 +118,25 @@ export class ManagePicklistComponent implements OnInit {
     this.backButtonClicked.emit(true);
   }
 
-  onNewPicklistFormSubmit(e) {
-    const data: PicklistData = new PicklistData();
-    data.name = this.newPicklist.name; //picklistname
-    data.context = ContextSetting.Seed;
-    this.newPicklistForm.instance.resetValues(); //clear form for next time around
-    this.addPicklistPopupVisible = false;
+  showAddPicklistPopup(){
     //from ui, when you add a picklist, you have to add the systemid to the picklists>systems string array
     //so create a new picklist and put the system.id in the picklist.systems array
-
     const stringOfSystem: string[] = [];
     stringOfSystem.push(this.system.id);
-    //todo..move this setting of model values to a constructor in PicklistViewModel like
-    //we do for NewItemViewModel
+    this.newPicklist = new PickListViewModelClass();
+    //note: ContextSetting.Seed; was set in PickListViewModelClass constructor
+    this.newPicklist.systems = stringOfSystem;
+    this.addPicklistPopupVisible=true;
+  }
 
-    //then wwe wouldn't need this here after cancel
-    //because eachtime they open the popup
-    //to fill out the form
-    //we do instantiaion on the model: this.newPicklist = new PickListViewModel();
-    const newPicklist: PickListViewModel = {
-      id: null,
-      context: data.context,
-      name: data.name,
-      used: false,
-      imageBase64: null,
-      estimateId: null,
-      parts: null,
-      systems: stringOfSystem,
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: this.system.jobItem ? true : false
-    }
-
+  onNewPicklistFormSubmit(e) {
     //for saving new back to database
-    this.saveSystemWithPicklist.emit(newPicklist);
-    this.picklistsForSystem.push(newPicklist); //show it on UI
-    this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1)
+    const clone = { ...this.newPicklist };
+    this.saveSystemWithPicklist.emit(clone);
+    this.picklistsForSystem.push(clone); //show it on UI
+    this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
+    this.addPicklistPopupVisible = false;
+    this.newPicklistForm.instance.resetValues(); //clear form for next time around
   }
 
   validateCallBackPicklistNotTaken(e) {
@@ -179,9 +150,10 @@ export class ManagePicklistComponent implements OnInit {
     return e.isValid;
   }
 
-  onCancel(e) {
-    this.newPicklistForm.instance.resetValues();
+  onCancel(e) { 
+    this.newPicklistForm.instance.resetValues(); //clear form for next time around
     this.addPicklistPopupVisible = false;
+
   }
 
   onCancelImport(e) {
@@ -200,10 +172,6 @@ export class ManagePicklistComponent implements OnInit {
     picklistToImport.systems.push(this.system.id);
     this.saveSystemWithPicklist.emit(picklistToImport);
     this.importPicklistPopupVisible = false;
-
-
-
-
 
   }
 

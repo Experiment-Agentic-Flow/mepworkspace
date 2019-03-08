@@ -139,7 +139,7 @@ export class SearchItemComponent implements OnInit {
       searchWords: this.searchItem.searchTerm,
       unitsName: this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric",
       startRecordIndex: 0,
-      recordCount: 10
+      recordCount: 1000
     }
 
     this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
@@ -147,12 +147,11 @@ export class SearchItemComponent implements OnInit {
         x.base64Image = 'data:image/png;base64,' + x.base64Image;
       });
       if (this.searchItem.manufacturer.length > 0 && this.searchItem.manufacturer !== "All Manufacturers") {
-        this.searchResults = results.filter(x => x.manufacturerName === this.searchItem.manufacturer && x.fittingUnitsName.indexOf(this.fittingUnitsName));
-
+        this.searchResults = results.filter(x => x.manufacturerName === this.searchItem.manufacturer);
         //todo: filter by fittingUnitsName Imperial or Metric
       }
       else {
-        this.searchResults = results.filter(x => x.fittingUnitsName.indexOf(this.fittingUnitsName));
+        this.searchResults = results;
       }
 
     });

@@ -20,7 +20,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   selected: SystemSetupViewModel;
   private alive = true;
-  context: ContextSetting =  ContextSetting.Estimate;
+  context: ContextSetting = ContextSetting.Estimate;
   estimateSystems: SystemSetupViewModel[];
   constructor(private itemService: ItemService, private route: ActivatedRoute) {
   }
@@ -32,6 +32,10 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
   onItemSelected(e) {
 
+    //cannot edit a JobItem System
+    if (e.itemData.jobItem) {
+      return;
+    }
     //only update one at a time, finish updating current before
     //being permissed to edit another
     const alreadyUpdating = this.estimateSystems.findIndex(w => w.update === true);
@@ -87,7 +91,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     return true;
   }
 
-  
+
   ngOnDestroy() {
     this.alive = false;
   }
