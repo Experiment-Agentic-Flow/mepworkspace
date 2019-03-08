@@ -29,9 +29,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     id: null, name: null, estimateid: null, estimatorName: null,
     dueDate: null, systemOfMeasurement: null, isDeleted: false, projectId: null
   };
-  minDate = new Date(2017, 1, 1, 8);
-  maxDate = new Date(2020, 1, 1, 8);
-  currentDate = null;
+
+  minDate = new Date(); // today!
+  maxDate = new Date();
+
   @Input() estimtateEditValues: Estimate;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
@@ -50,7 +51,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     elementAttr: { id: "btnSaveEstimate" }
   }
 
-  ngOnInit() {
+  ngOnInit() { 
+    this.maxDate = this.addDays(this.maxDate,365);
     this.store.select('auth').subscribe(data => {
       if (data) {
         this.user = data.token.name;
@@ -63,7 +65,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     }
 
   }
-
+  addDays (date, daysToAdd) {
+    const _24HoursInMilliseconds = 86400000;
+    return new Date(date.getTime() + daysToAdd * _24HoursInMilliseconds);
+  };
   validateCallBackEstimateIdNotTaken(e) {
     e.isValid = true;
     this.estimateService.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.estimateService.allEstimates$))
