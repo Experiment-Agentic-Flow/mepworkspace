@@ -1,4 +1,6 @@
-import { Observable, of, Subject } from 'rxjs';
+import { SystemSetupPayload, SystemSetupViewModel, PickListSetupViewModel } from './../../+state/picklist/picklists.reducer';
+import { ManufacturerViewModel } from './../models/manufacturer.model';
+import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
@@ -10,10 +12,26 @@ import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
+import { PickListViewModel, SystemViewModel, CustomSizeData, ContextSetting } from '../models/picklist.model';
 @Injectable({
   providedIn: 'root'
 })
 export class ItemService {
+
+  // devnote: need behavior subject so we can intialize it which allows
+  // first time call from app to get that first value
+  private picklistToUpdate: BehaviorSubject<PickListViewModel> = new BehaviorSubject(null);
+  onPicklistToUpdate = this.picklistToUpdate.asObservable();
+
+  private picklistToDelete: BehaviorSubject<PickListViewModel> = new BehaviorSubject(null);
+  onPicklistToDelete = this.picklistToDelete.asObservable();
+
+
+  private picklistNameUnique: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onPicklistNameUnique = this.picklistNameUnique.asObservable();
+
+  private  partUnique:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onPartUnique = this.partUnique.asObservable();
 
   private selectedSchedule = new Subject<string>();
   private selectedFitting = new Subject<string>();
@@ -23,7 +41,6 @@ export class ItemService {
   onScheduleSelected = this.selectedSchedule.asObservable();
 
   onFittingSelected = this.selectedFitting.asObservable();
-  //onFittingSelectedCustomer = this.selectedFittingCustomer.asObservable();
 
   onFittingAddedToCatalog = this.fittingAddedToCatalog.asObservable();
 
@@ -35,9 +52,6 @@ export class ItemService {
     this.selectedFitting.next(id);
   }
 
-  // fittingSelectedCustomer(id: string) {
-  //   this.selectedFittingCustomer.next(id);
-  // }
 
   fittingAdded(fitting: FittingDetail) {
     this.fittingAddedToCatalog.next(fitting);
@@ -45,6 +59,21 @@ export class ItemService {
 
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
 
+
+  picklistSentToUpdate(picklist: PickListViewModel) {
+    this.picklistToUpdate.next(picklist);
+  }
+
+  picklistSentToDelete(picklist: PickListViewModel) {
+    this.picklistToDelete.next(picklist);
+  }
+  picklistNameCheckUnique(isUnique: boolean) {
+    this.picklistNameUnique.next(isUnique);
+  }
+
+  partCheckUnique(isUnique: boolean){
+    this.partUnique.next(isUnique);
+  }
   getNextGenCatalog(): Observable<CatalogFolder[]> {
     return this.httpClient.get<CatalogFolder[]>(this.config.estimateURI + '/consumer').pipe(
       catchError(this.handleError('consumer', null)
@@ -55,6 +84,18 @@ export class ItemService {
     return this.httpClient.get<ScheduleFittings>(this.config.estimateURI + '/consumer/getschedule/' + id).pipe(
       catchError(this.handleError('get schedule', null)
     ));
+  }
+
+  publishPicklists(){
+    return this.httpClient.get(this.config.estimateURI + '/system/publishseed').pipe(
+      catchError(this.handleError('publishPicklists', null)
+      ));
+  }
+
+  discardDirtyPicklists(context: ContextSetting){
+    return this.httpClient.get(this.config.estimateURI + '/system/discarddirty/' + context).pipe(
+      catchError(this.handleError('discardDirtyPicklists', null)
+      ));
   }
 
   getFittingDetail(id: string): Observable<FittingDetail> {
@@ -73,6 +114,75 @@ export class ItemService {
     return this.httpClient.get<FittingDetailCustomer>(this.config.estimateURI + '/consumer/fittingentryid/' + id).pipe(
       catchError(this.handleError('get fitting detail customer', null)
     ));
+  }
+
+  getSystems(context: string): Observable<SystemViewModel[]> {
+    let url = this.config.estimateURI;
+    switch(context) {
+      case 'SEED':
+        url = url + '/system/seed';
+        break;
+      case 'TENANT':
+        url = url + '/system/tenant';
+        break;
+      default:
+      break;
+    }
+    return this.httpClient.get<SystemViewModel[]>(url).pipe(
+      catchError(this.handleError('get systems ' + context, null)
+    ));
+  }
+
+  getEstimateSystemSetup(): Observable<SystemSetupViewModel[]> {
+    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup').pipe(
+      catchError(this.handleError('get estimate system setup, context is tenant', null)
+    ));
+  }
+
+  getEstimateSystemSetupForEstimate(id: string): Observable<SystemSetupViewModel[]> {
+    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id).pipe(
+      catchError(this.handleError('get estimate system setup, context is estimate', null)
+    ));
+  }
+
+  getEstimateTenantSetup(id: string): Observable<PickListSetupViewModel[]> {
+    return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id).pipe(
+      catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
+    ));
+  }
+
+  saveEstimateSystemSetup(systems: SystemSetupPayload): Observable<SystemSetupViewModel[]> {
+    return this.httpClient.post<SystemSetupPayload>(this.config.estimateURI + '/system/systemsetup', systems).pipe(
+      catchError(this.handleError('save estimate systems setup', null))
+    );
+  }
+
+  getManufacturers(): Observable<ManufacturerViewModel[]> {
+    return this.httpClient.get<ManufacturerViewModel[]>(this.config.estimateURI + '/consumer/listallbdmanufacturer').pipe(
+      catchError(this.handleError('get manufacturer list', null)
+    ));
+  }
+
+  getSeedPicklists(): Observable<PickListViewModel[]> {
+    return this.httpClient.get<PickListViewModel[]>(this.config.estimateURI + '/picklist/seed').pipe(
+      catchError(this.handleError('get seed picklists', null)
+    ));
+  }
+
+  saveSeedSystems(systems: SystemViewModel[]): Observable<SystemViewModel[]> {
+    return this.httpClient.post<SystemViewModel[]>(this.config.estimateURI + '/system', systems).pipe(
+      catchError(this.handleError('save seeed systems', null))
+    );
+  }
+
+  saveSeedPicklists(picklists: PickListViewModel[]): Observable<PickListViewModel[]> {
+    return this.httpClient.post<PickListViewModel[]>(this.config.estimateURI + '/picklist/seed', picklists).pipe(
+      catchError(this.handleError('save seeed picklists', null))
+    );
+  }
+ 
+  addCustomsize(payload: CustomSizeData): Observable<string[]> {
+    return this.httpClient.post<string[]>(this.config.estimateURI + '/picklist/addcustomsize', payload);
   }
 
 
@@ -96,8 +206,19 @@ export class ItemService {
   }
 }
 
+//have to keep around til we retire Item and Material menus
+//in favor of our picklist overhaul Admin and Picklist menus
 export enum EnvironmentEnum {
  seed = "SEED",
  tenant = "TENANT",
  estimate = "ESTIMATE"
 }
+
+//todo..swith to using a numeric to pass to mongo
+// export enum EnvironmentEnum {
+//   SEED = 1,
+//   SEEDPUBLISH = 2,
+//   TENANT = 3,
+//   TENANTPUBLISH = 4,
+//   ESTIMATE = 5,
+// }

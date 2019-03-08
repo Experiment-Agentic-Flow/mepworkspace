@@ -18,6 +18,8 @@ import { DrawingsModule } from '@hcworkspace/drawings';
 import { MaterialModule } from '@hcworkspace/material';
 import { PersistModule } from '@hcworkspace/persist';
 import { ItemModule } from '@hcworkspace/item';
+import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
+import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
@@ -55,15 +57,19 @@ const env = browserWindow['__environment'] || {}
     TicksheetModule,
     AccountModule,
     MaterialModule,
+    AdminpicklistModule,
     ItemModule,
     SummaryModule,
     CloseoutModule,
+    PicklistModule,
     PersistModule.forRoot(persistConfig),
     LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
-    !env.production ? StoreDevtoolsModule.instrument() : [],
+    // !env.production ? StoreDevtoolsModule.instrument() : [],
+    StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
+    // we'll have to revisit prior to release
     AppRoutingModule 
 
   ],

@@ -17,9 +17,10 @@
 // import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 // import { LaborTotals } from './models/laborTotals';
 
-// interface TestSchema {
-//   closeout: CloseoutState;
-// }
+xdescribe('CloseoutFacade', () => {
+  let facade: CloseoutFacade;
+  let store: Store<TestSchema>;
+  let createCloseout;
 
 // describe('CloseoutFacade', () => {
 //   let facade: CloseoutFacade;
@@ -49,9 +50,13 @@
 //       class RootModule {}
 //       TestBed.configureTestingModule({ imports: [RootModule] });
 
-//       store = TestBed.get(Store);
-//       facade = TestBed.get(CloseoutFacade);
-//     });
+    /**
+     * The initially generated facade::loadAll() returns empty array
+     */
+    xit('loadAll() should return empty object with loaded == true', async done => {
+      try {
+        let laborTotals = await readFirst(facade.allLaborTotals$);
+        let isLoaded = await readFirst(facade.loadedLaborTotals$);
 
 //     /**
 //      * The initially generated facade::loadAll() returns empty array

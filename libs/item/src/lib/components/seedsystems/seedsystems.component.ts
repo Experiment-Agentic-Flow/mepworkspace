@@ -29,7 +29,6 @@ export class SeedsystemsComponent implements OnInit {
     materialJointList: null,
     createdDate: null,
     modifiedDate: null,
-
   }
   focusedSystemMaterial: ConfigureMaterialView;
   focusedConfigureItem: ConfigureItemView;

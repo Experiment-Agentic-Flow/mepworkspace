@@ -1,0 +1,277 @@
+import { ToastService } from '@hcworkspace/toast';
+import { ActivatedRoute } from '@angular/router';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Fitting, FittingDetail, ItemService, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+import { confirm } from 'devextreme/ui/dialog';
+
+
+
+@Component({
+  selector: 'mep-adminpicklist',
+  templateUrl: './adminpicklist.component.html',
+  styleUrls: ['./adminpicklist.component.scss']
+})
+export class AdminpicklistComponent implements OnInit, OnDestroy {
+
+  createNewSystemPopupVisible: boolean;
+  systems: SystemViewModel[];
+  systemspicklist: PickListViewModel[];
+  manufacturers: ManufacturerViewModel[];
+  allpicklists: PickListViewModel[];
+  picklistPartVisible: boolean;
+  fittingDetail$: Observable<FittingDetail>;
+  selectedFitting: Fitting;
+  selectedFittingDetail: FittingDetail;
+  alive = true;
+  selectedSystem: SystemViewModel;
+  selectedSystemId: string;
+  selectedPicklistId: string;
+  selectedfittingEntryID: string;
+  selectedbase64Image: string;
+  selectedtextMatchScore: number;
+  picklistNameUnique: boolean;
+  partUnique: boolean;
+  constructor(private route: ActivatedRoute, private picklistService: ItemService, private toastService: ToastService) {
+  }
+
+  ngOnInit() {
+    this.systems  = this.route.snapshot.data['systems'];
+    this.systemspicklist = this.route.snapshot.data['systempicklists'];
+    this.manufacturers = this.route.snapshot.data['manufacturers'];
+    this.allpicklists = this.route.snapshot.data['allpicklists'];
+  }
+
+  onpicklistPartShown(e) {
+    this.picklistPartVisible = true;
+  }
+
+  showNewSystem(e) {
+    this.createNewSystemPopupVisible = true;
+  }
+
+  onSaveSystems(e: SystemViewModel[]) {
+    this.picklistService.saveSeedSystems(e).subscribe(succ => {
+      if(succ !== null){
+      this.systems = succ;
+      }
+    },
+      err => {
+        console.log(err);
+      });
+  }
+
+  onCreateNewSystemVisible(e) {
+    this.createNewSystemPopupVisible = true;
+  }
+
+  onPublishPicklists(e){
+    this.picklistService.publishPicklists().subscribe(succ => {
+    this.toastService.success("Picklists published.");
+    },
+      err => {
+        console.log(err);
+      });
+  }
+
+  
+  onDiscardDirtyPicklists(e){
+    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).subscribe(succ => {
+    this.toastService.success("Dirty picklists discarded.");
+    },
+      err => {
+        console.log(err);
+      });
+  }
+
+  onAddNewBDItem(e) {
+    this.selectedfittingEntryID = e.fittingentryid;
+    this.selectedSystemId = e.systemid;
+    this.selectedPicklistId = e.picklistid;
+    this.selectedbase64Image = e.base64Image;
+    this.selectedtextMatchScore = e.textMatchScore;
+    this.picklistService.getFittingDetail(this.selectedfittingEntryID).pipe(takeWhile(() => this.alive)).subscribe(fittingDetail => {
+
+      if (fittingDetail) {
+        this.onAddItemToCatalog(fittingDetail);
+      }
+    });
+  }
+
+  onAddItemToCatalog(fittingDetail) {
+    const fittingMeta: Fitting = {
+      fittingEntryId: this.selectedfittingEntryID,
+      fittingIDNumber: '',
+      longDescription: fittingDetail.longDescription,
+      imageBase64: this.selectedbase64Image
+    }
+
+    const targetPart: Hardware = {
+      id: null,
+      fittingMetaData: fittingMeta,
+      fittingDetail: fittingDetail,
+      createdDate: null
+    }
+
+
+    //find the single picklist that we want to add the part to
+    const picklistToAddPart = this.allpicklists.find(x => x.id === this.selectedPicklistId);
+    picklistToAddPart.parts.push(targetPart);
+
+    //assign the picklist its parts with the new part we just added
+    this.allpicklists.forEach(apl => {
+      if (apl.id === this.selectedPicklistId) {
+
+        apl = picklistToAddPart;
+      }
+    }
+    );
+
+    this.onSaveSystemWithPicklist(picklistToAddPart);
+  }
+
+  //devnote: turns out we can likely get rid of this all the way 
+  //from it's origin, keeping for now in case we want a toast message
+  //like: Picklist [picklist name] selected
+  onSelectedPicklistEmit(e: PickListViewModel) {
+    //have to tell manange parts what picklist was selected so
+    //parts are added to the correct picklist
+    //so update the behavior subject to the selected picklist
+    this.picklistService.picklistSentToUpdate(e);
+  }
+
+  onDeleteSystemSelected(e: SystemViewModel) {
+    confirm('Are you sure you want to Delete the System: ' +e.name + '? ', 'Delete System').then((result) => {
+      if (result) {
+        const deleteRecIndex = this.systems.findIndex(x => x.id === e.id);
+        this.systems[deleteRecIndex] = e;
+        this.onSaveSystems(this.systems)
+      }
+    });
+  }
+
+  onEditSelectedPicklist(e: PickListViewModel) {
+    this.onSaveSystemWithPicklist(e);
+  }
+
+
+  //note: input parameter as passed from mangepicklist component
+  //is the picklist with the system added to the picklist record's
+  //system string array
+  onSaveSystemWithPicklist(e) {
+
+    if (e.id) //updating existing picklist
+    {
+      const targetPicklist = this.allpicklists.find(x => x.id === e.id);
+      const updatedPicklistIndex = this.allpicklists.findIndex(x => x.id === targetPicklist.id);
+      this.allpicklists[updatedPicklistIndex] = e;//note: will have the systemid in it if they imported a picklist per 
+      //importing a picklist is essentially attributing the pickllist's system collection with the imported picklist
+    }
+    else //inserting picklist
+    {
+      this.allpicklists.push(e);
+    }
+
+    this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
+      this.allpicklists = succ;
+      const updatedPicklist = this.allpicklists.find(x => x.name === e.name)
+      this.picklistService.picklistSentToUpdate(updatedPicklist);
+      this.toastService.success("Picklist saved.");
+    },
+      err => {
+        console.log(err);
+      });
+  }
+
+  //note: input to this method as emitted from manage parts component
+  //where picklist was removed actually removes the systemid from 
+  //the picklist's system string array
+  //so here we find the picklist that was acted upon (system id removed)
+  //from allpicklists
+  //and set the allpicklists[targetindex] = our input picklist
+  //that has the system removed from it's picklist>system string array
+  //then save the picklists to back end
+  onDeleteSelectedPicklist(e: PickListViewModel) {
+    confirm('Are you sure you want to Delete the Picklist: ' +e.name +  '? ', 'Delete Picklist: ').then((result) => {
+      if (result) {
+        const picklistDeleteIndex = this.allpicklists.findIndex(y => y.id === e.id);
+        this.allpicklists[picklistDeleteIndex] = e;
+        this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
+          this.allpicklists = succ;
+         //need to wake up the picklist deleted behavior subject
+         this.picklistService.picklistSentToDelete(e);
+         this.toastService.success("Picklist removed.");
+        },
+          err => {
+            console.log(err);
+          });
+      }
+    });
+  }
+
+  isValid = (systemName: string, id: string) => {
+    return this.isSystemNameValid(systemName, id);
+  }
+
+  isSystemNameValid(systemName: string, id: string): boolean {
+    let isValid: boolean;
+    // find any system except for (the proposed system itself when editing existing) that uses this name already
+    if (this.systems) //won't have any on the very first system
+    {
+      const target = this.systems.find(p => p.name.toLowerCase() === systemName.toLowerCase() && p.id !== id);
+      if (!target) {
+        isValid = true;
+      }
+      else {
+        isValid = false;
+      }
+    }
+    else {
+      isValid = true;
+    }
+    return isValid;
+  }
+
+  onBeforeSavingPicklist(e) {
+    // find any system except for (the proposed system itself when editing existing) that uses this name already
+    if (this.allpicklists.length > 0)//won't have any on the very first picklist
+    {
+      const target = this.allpicklists.find(p => p.name.toLowerCase() === e.picklistName.toLowerCase() && p.id !== e.id && p.systems.indexOf(e.systemId) !== -1);
+      if (!target) {
+        this.picklistNameUnique = true;
+      }
+      else {
+        this.picklistNameUnique = false;
+      }
+    }
+    else {
+      this.picklistNameUnique = true;
+    }
+    this.picklistService.picklistNameCheckUnique(this.picklistNameUnique);
+  }
+
+  onBeforeSavingPart(e) {
+    // find any part in the catalog that is already there
+    //we'll have at least one record in this.allpicklist per can't add a part unless you first
+    //have a picklist
+    this.partUnique = false;
+    if (this.allpicklists.length > 0) {
+
+      const picklistToAddPart = this.allpicklists.find(x => x.id === e.selectedPicklistId);
+
+      //if the part is already in our list then it's not unique!
+      const dupIndex = picklistToAddPart.parts.findIndex(x => x.fittingMetaData.fittingEntryId === e.fittingEntryIdVal.toString());
+      if (dupIndex === -1) {//no dup found
+        this.partUnique = true;
+      }
+
+      this.picklistService.partCheckUnique(this.partUnique);
+    }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
+}

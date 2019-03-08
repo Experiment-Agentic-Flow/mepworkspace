@@ -1,4 +1,4 @@
-import { ConfigureMaterialFacade, EnvironmentEnum } from '@hcworkspace/persist';
+import { ConfigureMaterialFacade, ContextSetting} from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
@@ -32,7 +32,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   selectedEstimate: Estimate;
   selectedIndex: number;
   alive = true;
-  context: string = EnvironmentEnum.estimate;
+  //context: ContextSetting = ContextSetting.Estimate;  
   deleteEstimateIndex: number;
 
   estimtateEditFormValues: Estimate = <any>{

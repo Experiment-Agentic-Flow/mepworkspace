@@ -1,7 +1,7 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
@@ -28,11 +28,11 @@ describe('Preview image tests', ()=>{
 
     it('Test 1 - Should display a loading indicator while the preview image is being loaded', ()=> {
         drawingsPage.clickDrawingThumbnail(1);        
-        expect(previewImagePopUpPage.isBusyIndicatorDisplayedOnPreviewImagePopUp()).toBe(true);        
+        expect(previewImagePopUpPage.isBusyIndicatorDisplayedOnPreviewImagePopUp()).toBe(true); 
     });
 
     it('Test 2 - Should display the preview image once loaded', ()=> {
-        browserWaitUntilInvisibilityOf(busyIndicatorPage.busyIndicator,50000)
+        browserWaitUntilVisibilityOf(previewImagePopUpPage.previewImage,10000)
         expect(previewImagePopUpPage.previewImage.isDisplayed()).toBe(true);
     });
 
