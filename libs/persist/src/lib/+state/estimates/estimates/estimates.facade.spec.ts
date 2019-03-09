@@ -1,3 +1,4 @@
+import { MeasurementSystem } from '@hcworkspace/persist';
 import { RestEstimateService } from '../../../+state/estimates/estimatesservices/rest-estimate.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -36,13 +37,13 @@ describe('EstimatesFacade', () => {
       createEstimates = (id: string, //uniqueid
       name: string,
       isDeleted: boolean,
-      systemOfMeasurement: string,
+      measurementSystem: MeasurementSystem,
       projectId: string,
       estimateid: string,
       estimatorName: string,
       dueDate: Date): Estimate => ({
       id,
-      name: name || `name-${id}`, isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
+      name: name || `name-${id}`, isDeleted: isDeleted,measurementSystem: measurementSystem,
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate,
       createdDate: new Date()
@@ -60,7 +61,8 @@ describe('EstimatesFacade', () => {
         ],
         providers: [EstimatesFacade, Store, RestEstimateService,
           { provide: PersistConfigService,
-            useValue: {}}]
+            useValue: {}}
+        ]
       })
       class CustomFeatureModule {}
 

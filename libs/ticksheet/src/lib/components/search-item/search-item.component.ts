@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService,  SearchResultsViewModel, FittingDataFilter } from '@hcworkspace/persist';
+import { TicksheetService,  SearchResultsViewModel, FittingDataFilter, MeasurementSystem } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
  
@@ -91,7 +91,7 @@ export class SearchItemComponent implements OnInit {
   onSearch() {
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
-      unitsName: "Imperial", //this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric",
+      measurementSystem : MeasurementSystem.UsScale,
       startRecordIndex: 0,
       recordCount: 10
     }

@@ -104,7 +104,7 @@ describe('SystemUpdateComponent', () => {
       estimateId: null,
       name: null,
       color: null,
-      uom: null,
+      measurementSystem: null,
       createdDate: null,
       modifiedDate: null,
       delete: false,

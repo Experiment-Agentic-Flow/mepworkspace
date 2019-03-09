@@ -1,3 +1,4 @@
+import { State } from '@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed, async } from '@angular/core/testing';
 
@@ -18,6 +19,7 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 
 describe('PicklistsEffects', () => {
   let actions: Observable<any>;
+  let state: any;
   let effects: PicklistsEffects;
 
   beforeEach(() => {
@@ -42,10 +44,13 @@ describe('PicklistsEffects', () => {
     effects = TestBed.get(PicklistsEffects);
   });
 
-  xdescribe('loadPicklists$', () => {
-    it('should work', () => {
+  describe('loadPicklists$', () => {
+    xit('should work', () => {
+
+      state = { estimates: {selectedId: 'AAA'}};
 
       const itemService = TestBed.get(ItemService);
+
       const loadResponse = cold('a', { a: [{id: 'systemId'}]  });
       spyOn(itemService, 'getEstimateSystemSetupForEstimate').and.returnValue(loadResponse);
 

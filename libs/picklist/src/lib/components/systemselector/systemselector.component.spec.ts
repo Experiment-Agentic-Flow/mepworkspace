@@ -6,45 +6,12 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { MockComponent } from 'ng-mocks';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RestSystemService } from '@hcworkspace/persist';
-import { MaterialJointView } from '@hcworkspace/persist';
 import { RouterTestingModule } from '@angular/router/testing';
 
  class MockRestServiceStub {
   public ConfigureMaterialList: ConfigureMaterialView[];
 
-  constructor() {
-  //   this.ConfigureMaterialList = new Array<ConfigureMaterialView>();
-  //   const mj = new Array<MaterialJointView>();
-
-  //   const mji: MaterialJointView = {
-  //     id: '1',
-  //     materialId: 1,
-  //     materialName: 'copper',
-  //     base64ImageMaterial: 'string',
-  //     jointId: 1,
-  //     jointName: 'buttweld',
-  //     used: false
-  //   }
-  //   mj.push(mji);
-
-  //   const list = new Array<ConfigureMaterialView>();
-
-  //   const item: ConfigureMaterialView = {
-  //     id: 'abc',
-  //     systemName: 'b',
-  //     systemColor: 'red',
-  //     materialJointList: mj,
-  //     createdDate: '',
-  //     modifiedDate: '',
-  //     estimateid: '',
-  //     context: '',
-  //     update: false
-  //   };
-  //   list.push(item);
-
-
-  //   this.ConfigureMaterialList = list;
-   }
+  constructor() {   }
  }
 
 describe('SystemselectorComponent', () => {
@@ -75,7 +42,7 @@ describe('SystemselectorComponent', () => {
       estimateId: null,
       name: null,
       color: null,
-      uom: null,
+      measurementSystem: null,
       createdDate: null,
       modifiedDate: null,
       delete: false,
@@ -89,12 +56,6 @@ describe('SystemselectorComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  // it('should load materials', () => {
-  //   component.loadSystemMaterials();
-  //   fixture.detectChanges();
-  //   expect(component.systems.length).toBeGreaterThan(0);
-  // });
 
   it('should emit on change', () => {
     let called = false;

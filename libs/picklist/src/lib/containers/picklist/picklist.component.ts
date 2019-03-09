@@ -1,7 +1,6 @@
-import { EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
+import { PicklistsFacade } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
-import { Router } from '@angular/router';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
@@ -21,18 +20,17 @@ export class PicklistComponent implements OnInit, OnDestroy {
   alive = true;
   systemSetupViewModelsForEstimate$ = this.picklistFacade.allPicklists$;
   tenantPicklistsForEstimate = this.picklistFacade.allPicklistsForTenant$;
-  constructor(private route: ActivatedRoute, private router: Router, private estimateFacade: EstimatesFacade,
-    private picklistFacade: PicklistsFacade) { }
+
+  constructor(private route: ActivatedRoute, private picklistFacade: PicklistsFacade) { }
 
   ngOnInit() {
     this.systemSetupViewModels = this.route.snapshot.data['systemsetuptenant'];//systems provided by our NUD tenant systems for our ngselect ddl
-    this.picklistFacade.allPicklists$.subscribe(x => {
-      if (x) {
-        this.systemSetupViewModelsForEstimate = x;
+    this.picklistFacade.allPicklists$.pipe( takeWhile( () => this.alive )).subscribe(data => {
+      if (data) {
+        this.systemSetupViewModelsForEstimate = data;
       }
     });
   }
-
 
   addSystem() {
     this.newSystemAddVisible = true;
