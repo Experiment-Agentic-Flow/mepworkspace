@@ -30,13 +30,13 @@ export class SystemhostComponent implements OnInit {
       estimateId: null,
       name: null,
       color: null,
-      uom: null,
       createdDate: null,
       modifiedDate: null,
       delete: false,
       pickLists: null,
       update: false,
-      jobItem:false
+      jobItem:false,
+      measurementSystem: null
     }
   }
 

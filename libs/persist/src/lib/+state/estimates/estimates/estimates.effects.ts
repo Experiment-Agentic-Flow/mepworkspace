@@ -18,9 +18,9 @@ import {
   EstimateCreateError,
   EstimateDeleteError,
   EstimateSelected,
-  SaveEstimates,
-  SaveEstimatesError,
-  EstimatesSaved,
+  // SaveEstimates,
+  // SaveEstimatesError,
+  // EstimatesSaved,
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
@@ -98,7 +98,7 @@ export class EstimatesEffects {
       run: (action: EstimateDelete) => {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restestimateService.deleteEstimate(action.id).pipe(
-          mapTo(new EstimateDeleted())
+          mapTo(new EstimateDeleted(action.id))
       )},
       onError: (action: EstimateDelete, error) => {
         console.error('Error', error);
@@ -107,19 +107,19 @@ export class EstimatesEffects {
     }
   );
 
-  @Effect()
-  saveEstimates$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.SaveEstimates, {
-    run: (action: SaveEstimates) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list..
-      return this.restestimateService.saveEstimates(action.payload).pipe( 
-      map(() => {
-          return new EstimatesSaved();
-        }
-      ));
-    },
-    onError: (action: SaveEstimates, error) => {
-      console.error('Error', error);
-      return new SaveEstimatesError(error);
-    }
-  });
+  // @Effect()
+  // saveEstimates$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.SaveEstimates, {
+  //   run: (action: SaveEstimates) => {
+  //     // Your custom REST 'load' logic goes here. For now just return an empty list..
+  //     return this.restestimateService.saveEstimates(action.payload).pipe( 
+  //     map(() => {
+  //         return new EstimatesSaved();
+  //       }
+  //     ));
+  //   },
+  //   onError: (action: SaveEstimates, error) => {
+  //     console.error('Error', error);
+  //     return new SaveEstimatesError(error);
+  //   }
+  // });
 }

@@ -2,8 +2,9 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SearchItemComponent } from './search-item.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Store, StoreModule } from '@ngrx/store';
 
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
@@ -12,11 +13,13 @@ describe('SearchItemComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
+        StoreModule.forRoot({}),
         HttpClientTestingModule,
         DevExtremeModule
       ],
       declarations: [SearchItemComponent],
       providers: [
+        Store,
         { provide: PersistConfigService, useValue: {} }
       ]
     })
@@ -32,7 +35,7 @@ describe('SearchItemComponent', () => {
       estimateId: null,
       name: null,
       color: 'blue',
-      uom: null,
+      measurementSystem: MeasurementSystem.MetricScale,
       createdDate: null,
       modifiedDate: null,
       delete: false,
