@@ -1,4 +1,4 @@
-import { Estimate } from './estimates.reducer';
+import { Estimate, MeasurementSystem } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 
 describe('Estimates Selectors', () => {
@@ -11,13 +11,13 @@ describe('Estimates Selectors', () => {
     const createEstimates = (id: string,
       name: string,
       isDeleted: boolean,
-      systemOfMeasurement: string,
+      measurementSystem: MeasurementSystem,
       projectId: string,
       estimateid: string,
       estimatorName: string,
       dueDate: Date): Estimate => ({
       id,
-      name: name || `name-${id}`, isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
+      name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName, 
       dueDate: dueDate, createdDate: null
     });
@@ -25,9 +25,9 @@ describe('Estimates Selectors', () => {
     storeState = {
       estimates: {
         estimateList: [
-          createEstimates('PRODUCT-AAA', 'name',  false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-BBB', 'name', false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-CCC', 'name',  false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
+          createEstimates('PRODUCT-AAA', 'name',  false,  MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+          createEstimates('PRODUCT-CCC', 'name',  false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,

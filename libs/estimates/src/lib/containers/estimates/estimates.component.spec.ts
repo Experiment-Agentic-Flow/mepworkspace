@@ -1,8 +1,6 @@
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { NewestimateComponent } from './../../components/newestimate/newestimate.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { CreateComponent } from '../../components/create/create.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesComponent } from './estimates.component';
 import { RouterTestingModule} from '@angular/router/testing';
@@ -10,7 +8,7 @@ import { Router } from "@angular/router";
 import { of } from 'rxjs';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { cold, hot, getTestScheduler } from 'jasmine-marbles';
+import { hot, getTestScheduler } from 'jasmine-marbles';
 
 class MockRouter { public navigate() {}; }
 

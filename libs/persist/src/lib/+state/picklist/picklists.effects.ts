@@ -21,7 +21,7 @@ export class PicklistsEffects {
     //   return new PicklistsLoaded([]);
     // },
     run: (action: LoadPicklists, state: any) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
+    // Your custom REST 'load' logic goes here. For now just return an empty list...
       return this.itemService.getEstimateSystemSetupForEstimate(state.estimates.selectedId).pipe(map (data =>  { 
         return new PicklistsLoaded(data);
       }));

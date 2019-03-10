@@ -1,4 +1,4 @@
-import { EstimatesAction, EstimatesActionTypes, EstimateDelete } from './estimates.actions';
+import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -8,19 +8,44 @@ import { EstimatesAction, EstimatesActionTypes, EstimateDelete } from './estimat
  *  Note: replace if already defined in another module
  */
 
-/* tslint:disable:no-empty-interface */
+export enum MeasurementSystem {
+  UsScale = "US customary units (feet, inches)",
+  MetricScale = "Metric (centimeters, meters)"
+}
+
 export interface Estimate {
   id: string; //uniqueid
   name: string;
   isDeleted: boolean;
-  systemOfMeasurement: string;
+  projectId: string;
+  estimateid: string;   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+  estimatorName: string;
+  dueDate: Date;
+  createdDate: Date;
+  firstDrawingThumbUri?: string;
+  measurementSystem: MeasurementSystem;
+}
+
+// this model is used to bind the data to the edit and create estimate form
+export class EstimateViewModel implements Estimate {
+
+  constructor(user: string) {
+    this.name = '';
+    this.estimatorName = user;
+  }
+
+  id: string; //uniqueid
+  name: string;
+  isDeleted: boolean;
   projectId: string;
   estimateid: string;
   estimatorName: string;
   dueDate: Date;
   createdDate: Date;
   firstDrawingThumbUri?: string;
+  measurementSystem: MeasurementSystem;
 }
+
 
 export interface EstimatesState {
   estimateList: Estimate[]; // list of Estimates; analogous to a sql normalized table
@@ -71,9 +96,12 @@ export function estimatesReducer(
       };
       break;
     }
-    case EstimatesActionTypes.EstimateDelete: {
+
+    case EstimatesActionTypes.EstimateDeleted: {
+      const index = state.estimateList.findIndex(estimate => estimate.id === action.id);
       const oldEstimates = [...state.estimateList];
-      oldEstimates.splice(action.selectedIndex, 1);
+      oldEstimates.splice(index, 1);
+      
       state = {
         ...state,
         selectedId: null,
@@ -81,13 +109,14 @@ export function estimatesReducer(
       };
       break;
     }
-    case EstimatesActionTypes.SaveEstimates: {
-      state = {
-        ...state,
-        estimateList: action.payload,
-      };
-      break;
-    }
+
+    // case EstimatesActionTypes.SaveEstimates: {
+    //   state = {
+    //     ...state,
+    //     estimateList: action.payload,
+    //   };
+    //   break;
+    // }
     case EstimatesActionTypes.EditEstimate: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
