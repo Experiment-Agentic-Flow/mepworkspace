@@ -67,6 +67,7 @@ export class SystemhostComponent implements OnInit {
         used: false,
         imageBase64: null,//doesn't apply to the dummy row we're adding
         estimateId: null,
+        tid: null,
         createdDate: null,
         modifiedDate: null,
        jobItem: false});
