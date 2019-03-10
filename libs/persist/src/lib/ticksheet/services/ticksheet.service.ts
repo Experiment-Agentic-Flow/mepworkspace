@@ -1,5 +1,5 @@
-import { catchError } from 'rxjs/operators';
-import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
+import { catchError, flatMap } from 'rxjs/operators';
+import { Observable, of, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/toast';
@@ -8,11 +8,11 @@ import { PersistConfig } from '../../config/models/PersistConfig';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffPartView } from '../models/takeoffPart.model';
 import { SearchResultsViewModel } from '../models/searchView-model';
-import { select } from '@ngrx/store';
 import { FlatSystemsView } from '../models/flatSystem.model';
 import { CreateCustomItemModel } from '../models/customitem-model';
 import { CreateCustomBDItemModel } from '../models/custombditem-model';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
+import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +24,10 @@ export class TicksheetService {
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
   onItemToSearch = this.itemToSearch.asObservable();
   
-  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(@Inject(PersistConfigService) private env: PersistConfig, 
+      private httpClient: HttpClient, 
+      private estimatesFacade: EstimatesFacade,
+      private toastService: ToastService) { }
 
   searchItemProvided(id: string) {
     this.itemToSearch.next(id);
@@ -43,9 +46,14 @@ export class TicksheetService {
   }
 
   searchBuildingData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
-    return this.httpClient.post<SearchResultsViewModel[]>(this.env.estimateURI + '/consumer', searchTerm).pipe(
-      catchError(this.handleError('getConfigureMaterialParts', null))
-    );
+    return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe( 
+      flatMap( uom => {
+        searchTerm.measurementSystem = !searchTerm.measurementSystem ? uom : searchTerm.measurementSystem;
+        return this.httpClient.post<SearchResultsViewModel[]>(this.env.estimateURI + '/consumer', searchTerm).pipe(
+          catchError(this.handleError('getConfigureMaterialParts', null))
+        );
+      })
+    )
   }
 
   getFlatSystems(selectedId: string): Observable<FlatSystemsView[]> {

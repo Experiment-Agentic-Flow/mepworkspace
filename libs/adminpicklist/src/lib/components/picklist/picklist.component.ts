@@ -1,6 +1,6 @@
 import { AddPartModel } from './../../model/addPart.model';
 import { Component, OnInit, Input, EventEmitter, Output, ViewChild } from '@angular/core';
-import { SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/persist';
+import { SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, MeasurementSystem } from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
 
 
@@ -10,7 +10,7 @@ class SystemData implements SystemViewModel {
   estimateId: string;
   name: string;
   color: string;
-  uom: string;
+  measurementSystem: MeasurementSystem;
   createdDate: string | Date;
   modifiedDate: string | Date;
   delete: boolean;
@@ -43,14 +43,15 @@ export class PicklistComponent implements OnInit {
   @ViewChild(DxFormComponent) newSystemForm: DxFormComponent;
   currentColor = "#ffc0cb";
 
-  uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
+  uoms: string[];
+
   newSystem: SystemViewModel = {
     id: '',
     estimateId: '',
     context: null,
     name: '',
     color: this.currentColor,
-    uom: '',
+    measurementSystem: null,
     createdDate: null,
     modifiedDate: null,
     delete: false,
@@ -82,7 +83,19 @@ export class PicklistComponent implements OnInit {
     //const pickllistValid = this.onBeforeSavingPicklist;
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
+    this.initUomOptions();
   }
+
+  initUomOptions() {
+    const units = Array<string>();
+    for (const key in MeasurementSystem) {
+      if (MeasurementSystem.hasOwnProperty(key)) {
+        units.push(MeasurementSystem[key].toString());
+      }
+    }
+    this.uoms = units;
+  }
+
 
   onItemRendered(e) {
     e.itemElement.style.border = "solid"
@@ -138,7 +151,7 @@ export class PicklistComponent implements OnInit {
     const data: SystemData = new SystemData();
     data.color = this.currentColor;
     data.name = this.newSystem.name;
-    data.uom = this.newSystem.uom;
+    data.measurementSystem = this.newSystem.measurementSystem;
     data.context = ContextSetting.Seed;
     data.delete = false;
     data.jobItem = this.newSystem.jobItem;

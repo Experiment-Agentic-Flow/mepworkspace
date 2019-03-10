@@ -13,6 +13,7 @@ import { PicklistsFacade } from './picklists.facade';
 import { picklistsQuery } from './picklists.selectors';
 import { LoadPicklists, PicklistsLoaded } from './picklists.actions';
 import { PicklistsState, initialPicklistState, picklistsReducer, SystemSetupViewModel } from './picklists.reducer';
+import { MeasurementSystem } from '../estimates/estimates/estimates.reducer';
 
 interface TestSchema {
   picklists: PicklistsState;
@@ -30,7 +31,7 @@ xdescribe('PicklistsFacade', () => {
       estimateId: null,
       name: name,
       color: null,
-      uom: null,
+      measurementSystem: null,
       createdDate: null,
       modifiedDate: null,
       delete: false,

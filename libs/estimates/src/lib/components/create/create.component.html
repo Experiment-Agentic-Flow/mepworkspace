@@ -21,7 +21,7 @@
           
           <div class="row">
             <div class="col" style="text-align: center">
-              <dx-button text="Create your first estimate" type="default" (onClick)="popupVisible = true" id="btnCreateEstimate"></dx-button>
+              <dx-button text="Create your first estimate" type="default" (onClick)="createEstimate()" id="btnCreateEstimate"></dx-button>
             </div>
           </div>
         </div>
@@ -32,6 +32,6 @@
 <dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="true" [closeOnOutsideClick]="false"
   [(visible)]="popupVisible" id="popupCreateEstimate" [showCloseButton]="false" [resizeEnabled]="true" [shading]="false">
   <div *dxTemplate="let data of 'content'">
-    <mep-newestimate [estimtateEditValues]="estimtateCreateFormValues" (saved)="onEstimateCreated($event)" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
+    <mep-newestimate [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated($event)" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>
