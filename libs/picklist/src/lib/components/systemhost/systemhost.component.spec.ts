@@ -99,6 +99,7 @@ describe('SystemhostComponent', () => {
       used: false,
       imageBase64: null,
       estimateId: null,
+      tid: null,
       createdDate: null,
       modifiedDate: null,
       jobItem: false
