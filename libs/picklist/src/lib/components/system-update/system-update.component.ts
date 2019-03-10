@@ -108,6 +108,7 @@ export class SystemUpdateComponent implements OnInit {
       used: false,
       imageBase64: null, //'../assets/images/navy.svg',//doesn't apply to the dummy row we're adding /assets/images
       estimateId: this.systemForEstimate.estimateId,
+      tid: null,
       createdDate: null,
       modifiedDate: null,
       jobItem: false

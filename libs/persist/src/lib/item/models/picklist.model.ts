@@ -41,6 +41,7 @@ export interface PickListViewModel
         used: boolean;
         imageBase64: string;
         estimateId: string;
+        tid: string;
         parts: Hardware[];
         systems: string[];
         createdDate: Date | string | null;
@@ -64,6 +65,7 @@ export class PickListViewModelClass implements PickListViewModel
     used: boolean;
     imageBase64: string;
     estimateId: string;
+    tid: string;
     parts: Hardware[];
     systems: string[];
     createdDate: Date | string | null;
