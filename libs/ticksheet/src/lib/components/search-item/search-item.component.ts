@@ -93,7 +93,7 @@ export class SearchItemComponent implements OnInit {
       searchWords: this.searchItem.searchTerm,
       measurementSystem : MeasurementSystem.UsScale,
       startRecordIndex: 0,
-      recordCount: 10
+      recordCount: 1000
     }
 
     this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {

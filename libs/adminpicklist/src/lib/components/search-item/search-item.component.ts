@@ -135,8 +135,8 @@ export class SearchItemComponent implements OnInit {
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
       startRecordIndex: 0,
+      recordCount: 1000
       measurementSystem: this.system.measurementSystem,
-      recordCount: 10
     }
 
     this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {

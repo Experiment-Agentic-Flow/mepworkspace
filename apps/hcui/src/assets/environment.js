@@ -1,6 +1,5 @@
 (function (window) {
     window.__environment = window.__environment || {};
-
     window.__environment.isUnitTestEnvironment = "false";
     window.__environment.production = "false";
     window.__environment.tpassUrl = "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
