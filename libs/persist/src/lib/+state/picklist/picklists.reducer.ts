@@ -45,6 +45,7 @@ export interface PickListSetupViewModel {
   used: boolean;
   imageBase64: string;
   estimateId: string;
+  tid: string;
   createdDate: Date | string | null;
   modifiedDate: Date | string | null;
   jobItem: boolean;
