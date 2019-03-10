@@ -48,6 +48,29 @@ export interface PickListViewModel
         jobItem: boolean;
     }
 
+    
+export class PickListViewModelClass implements PickListViewModel
+{
+    constructor(){
+        this.name = '';
+        this.context = ContextSetting.Seed;
+        this.createdDate = null;
+        this.modifiedDate = null;
+    }
+
+    id: string;
+    context: ContextSetting;
+    name: string;
+    used: boolean;
+    imageBase64: string;
+    estimateId: string;
+    parts: Hardware[];
+    systems: string[];
+    createdDate: Date | string | null;
+    modifiedDate: Date | string | null;
+    jobItem: boolean;
+}
+
     export interface CustomSizeData
     {
         laborHours: number;

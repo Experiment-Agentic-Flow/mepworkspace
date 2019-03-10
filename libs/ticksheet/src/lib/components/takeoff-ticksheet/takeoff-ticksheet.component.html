@@ -101,7 +101,7 @@
               <ng-select class="ticksheetItemSelect" #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" 
                   bindValue="fittingEntryId" groupBy="product" [(ngModel)]="ekp.data.fittingEntryId" 
                   appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
-                  placeholder="Enter Item"  [addTag]="addTag" addTagText="Create new item:">
+                  placeholder="Enter Item"  [addTag]="addTag" addTagText="Search and Create:">
 
                   <ng-template ng-option-tmp let-item="item">
                     {{item.itemName}} 
