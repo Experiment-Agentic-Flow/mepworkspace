@@ -29,7 +29,7 @@ import {
   ItemSizeSelected,
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
-  CreateNewItem,
+ // CreateNewItem,
   CustomItemAdded,
   CreateNewItemError,
   ConfigureMaterialLoadedByContext,

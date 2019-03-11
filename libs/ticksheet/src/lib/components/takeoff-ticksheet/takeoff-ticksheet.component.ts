@@ -20,13 +20,12 @@ import {
   TicksheetService,
   PicklistsFacade,
   FlatSystemsView,
-  CreateCustomItemModel,
   AuditTrailRecord,
   CreateJobItemModel,
 } from '@hcworkspace/persist';
 
 import { ToastService } from '@hcworkspace/toast';
-import { NewJobItemViewModel, CustomSizeViewModel, NewItemViewModel } from '../../models/newitem-model';
+import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 
 
 @Component({
@@ -63,17 +62,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   sizes$ = this.picklistService.allItemSizes$;
   private alive = true;
   createItemName: string;
-  createItem: NewItemViewModel;
   addCustomSizeVisible: boolean;
-  createItemVisible: boolean;
   searchVisible: boolean;
   currentKey = -1;
   createJobItemVisible: boolean;
   createJobItem: NewJobItemViewModel;
   customSizeItem: CustomSizeViewModel;
-
   appendExistingTakeoff = true;
-
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
@@ -98,17 +93,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.onloadPriceAndLabor();
   }
 
-  createCustomItem(itemName: string, jobItem: boolean) {
-    this.createItemName = itemName;
+  createCustomItem(itemName: string, picklistId: string) {    
+    this.createJobItem = new NewJobItemViewModel();
+    this.createJobItem.itemName = itemName;
+    this.createJobItem.picklistId = picklistId;
     this.ticksheetService.searchItemProvided(itemName);
-    if (!jobItem) {
-      this.searchVisible = true;
-    }
-    else {
-      this.createJobItemVisible = true;
-      this.createJobItem = new NewJobItemViewModel();
-      this.createJobItem.itemName = itemName;
-    }
+    this.searchVisible = true;
   }
 
   loadPicklistParts() {
@@ -116,13 +106,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       if (id) {
         this.picklistService.loadPickListParts();
       }
-    })
+    });
   }
 
   onloadPicklistParts() {
     this.picklistService.allPicklistParts$.pipe(takeWhile(() => this.alive)).subscribe(parts => {
       this.items = parts;
-    })
+    });
   }
 
   onloadPriceAndLabor() {
@@ -137,7 +127,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'priceTotal', totalPrice);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'laborTotal', totalLabor);
       }
-    })
+    });
   }
 
   onLoadSystemPicklists() {
@@ -180,7 +170,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
         if (isLoaded && parts.findIndex(x => x.fittingEntryId === target) !== -1) {
           this.picklistService.selectTakeoffItem(target);
         }
-      })
+      });
   }
 
   setDrawMode(drawMode) {
@@ -429,7 +419,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       this.picklistService.selectTakeoffItem(event.fittingEntryId);
     }
     else {
-      this.createCustomItem(event.name, ekp.data.jobItem);
+      this.createCustomItem(event.name, ekp.data.picklistId);
     }
   }
 
@@ -467,10 +457,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     return target;
   }
 
-  onCreateNewItem(item: CreateCustomItemModel) {
-    this.createItemVisible = false;
-    this.picklistService.createNewItem(item);
-  }
 
   onCreateJobItem(item: CreateJobItemModel) {
     this.createJobItemVisible = false;
@@ -485,9 +471,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.picklistService.createNewBDItem(fittingEntryId);
   }
 
-  onCancelNewItem() {
-    this.createItemVisible = false;
-  }
 
   addTag(name) {
     return { name: name, tag: true };
@@ -504,21 +487,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
-  onSearchItemProvided(searchItemName) {
-    this.createItemName = searchItemName;
-  }
 
   searchCancelItem(e) {
     this.searchVisible = false;
-
   }
 
   searchCreateNewItem(e) {
     this.searchVisible = false;
-    this.createItem = new NewItemViewModel();
-    this.createItem.itemName = this.createItemName;
-    this.ticksheetService.searchItemProvided(this.createItemName);
-    this.createItemVisible = true;
+    this.createJobItemVisible = true;
   }
 
   ngOnDestroy() {
