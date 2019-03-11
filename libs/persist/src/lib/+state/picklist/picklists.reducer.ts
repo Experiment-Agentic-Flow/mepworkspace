@@ -3,6 +3,7 @@ import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
 import { FlatSystemsView } from '../../ticksheet/models/flatSystem.model';
 import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 import { PricingViewModel } from '../../item/models/pricingview-model';
+import { MeasurementSystem } from '../estimates/estimates/estimates.reducer';
 
 export const PICKLISTS_FEATURE_KEY = 'picklists';
 
@@ -28,13 +29,13 @@ export interface SystemSetupViewModel {
   estimateId: string;
   name: string;
   color: string;
-  uom: string;
   createdDate: Date | string | null;
   modifiedDate: Date | string | null;
   delete: boolean;
   pickLists: PickListSetupViewModel[];
   update: boolean; // used in app to indicate if this object is in update mode
   jobItem: boolean;
+  measurementSystem: MeasurementSystem;
 }
 
 export interface PickListSetupViewModel {
@@ -44,6 +45,7 @@ export interface PickListSetupViewModel {
   used: boolean;
   imageBase64: string;
   estimateId: string;
+  tid: string;
   createdDate: Date | string | null;
   modifiedDate: Date | string | null;
   jobItem: boolean;

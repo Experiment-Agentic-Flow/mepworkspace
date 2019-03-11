@@ -13,6 +13,7 @@ import { FittingDataFilter } from '@hcworkspace/persist';
   styleUrls: ['./search-item.component.scss']
 })
 export class SearchItemComponent implements OnInit {
+  
   @Input() system: SystemViewModel;
   @Input() allpicklists: PickListViewModel[];
   @Input() selectedPicklist: PickListViewModel;
@@ -32,7 +33,6 @@ export class SearchItemComponent implements OnInit {
   base64Image: string;
   textMatchScore: number;
   searchTerm$: Observable<string>;
-  fittingUnitsName: string;
   partUniqueModel = { fittingEntryIdVal: '', selectedPicklistId: '' };
   resultPartUnique: boolean;
   @ViewChild(DxFormComponent) searchBDForm: DxFormComponent;
@@ -43,9 +43,6 @@ export class SearchItemComponent implements OnInit {
   ngOnInit() {
     this.resultPartUnique = true;//assume innocent til proven guilty
 
-    if (this.system.uom) {
-      this.fittingUnitsName = this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric";
-    }
     //for debugging
     //const manufacturersList = this.manufacturers;
 
@@ -137,26 +134,23 @@ export class SearchItemComponent implements OnInit {
 
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
-      unitsName: this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric",
       startRecordIndex: 0,
-      recordCount: 10
+      recordCount: 1000,
+      measurementSystem: this.system.measurementSystem,
     }
 
     this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
       results.forEach(x => {
         x.base64Image = 'data:image/png;base64,' + x.base64Image;
       });
+      
       if (this.searchItem.manufacturer.length > 0 && this.searchItem.manufacturer !== "All Manufacturers") {
-        this.searchResults = results.filter(x => x.manufacturerName === this.searchItem.manufacturer && x.fittingUnitsName.indexOf(this.fittingUnitsName));
-
-        //todo: filter by fittingUnitsName Imperial or Metric
+        this.searchResults = results.filter(x => x.manufacturerName === this.searchItem.manufacturer);
       }
       else {
-        this.searchResults = results.filter(x => x.fittingUnitsName.indexOf(this.fittingUnitsName));
+        this.searchResults = results;
       }
-
     });
     this.showSearchResults = true;
-
   }
 }

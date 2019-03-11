@@ -65,11 +65,12 @@ export class EstimateSelected implements Action {
 
 export class EstimateDelete implements Action {
   readonly type = EstimatesActionTypes.EstimateDelete;
-  constructor(public selectedIndex: number, public id: string) {}
+  constructor(public id: string) {}
 }
  
 export class EstimateDeleted implements Action {
   readonly type = EstimatesActionTypes.EstimateDeleted; 
+  constructor(public id: string) {}
 }
 
 export class EstimateSelectedError implements Action {
@@ -82,15 +83,15 @@ export class EstimateDeleteError implements Action {
   constructor(public payload: any) {}
 }
 
-export class SaveEstimates implements Action {
-  readonly type = EstimatesActionTypes.SaveEstimates;
-  constructor(public payload: Estimate[]) {}
-}
+// export class SaveEstimates implements Action {
+//   readonly type = EstimatesActionTypes.SaveEstimates;
+//   constructor(public payload: Estimate[]) {}
+// }
 
-export class SaveEstimatesError implements Action {
-  readonly type = EstimatesActionTypes.SaveEstimatesError;
-  constructor(public payload: any) {}
-}
+// export class SaveEstimatesError implements Action {
+//   readonly type = EstimatesActionTypes.SaveEstimatesError;
+//   constructor(public payload: any) {}
+// }
 
 
 export class EstimatesSaved implements Action {
@@ -104,7 +105,7 @@ export class EstimatesSavedError implements Action {
 
 export class EditEstimate implements Action {
   readonly type = EstimatesActionTypes.EditEstimate;
-  constructor(public payload: Estimate, public id: string) {}
+  constructor(public payload: Estimate) {}
 }
 
 export class EditEstimateError implements Action {
@@ -134,8 +135,8 @@ export type EstimatesAction =
   | EstimatesLoadError
   | EstimateCreateError
   | EstimateSelectedError
-  | SaveEstimates
-  | SaveEstimatesError
+  // | SaveEstimates
+  // | SaveEstimatesError
   | EstimatesSaved
   | EstimatesSavedError
   | EditEstimate
@@ -155,8 +156,8 @@ export const fromEstimatesActions = {
   EstimatesLoadError,
   EstimateCreateError,
   EstimateSelectedError,
-  SaveEstimates,
-  SaveEstimatesError,
+  // SaveEstimates,
+  // SaveEstimatesError,
   EstimatesSaved,
   EstimatesSavedError,
   EditEstimate,

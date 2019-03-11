@@ -113,7 +113,7 @@ describe('EstimatesEffects', () => {
         if(estimate.id === 'estimate-id') return createEstimateResponse;
       });
      
-      actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id'}, 'estimate-id') });
+      actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id'}) });
       
       expect(subject.editEstimate$).toBeObservable(hot('-a', { a: new EstimateEdited() } ));
     });

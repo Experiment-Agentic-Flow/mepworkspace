@@ -1,3 +1,4 @@
+import { MeasurementSystem } from './../../+state/estimates/estimates/estimates.reducer';
 import { FittingDetail, Fitting } from "@hcworkspace/persist";
 
 
@@ -9,7 +10,6 @@ export enum ContextSetting {
         Tenant_Publish  // published version of tenant NUD
     }
 
-  
     export interface SystemViewModel
     {
         id: string;
@@ -17,14 +17,14 @@ export enum ContextSetting {
         estimateId: string;
         name: string;
         color: string;
-        uom: string;
+        measurementSystem: MeasurementSystem;
         createdDate: Date | string | null;
         modifiedDate: Date | string | null;
         delete: boolean;
         jobItem: boolean;
         originalSeedSystemId: string;
     }
-
+  
 export interface Hardware
     {
         id: string;
@@ -41,12 +41,37 @@ export interface PickListViewModel
         used: boolean;
         imageBase64: string;
         estimateId: string;
+        tid: string;
         parts: Hardware[];
         systems: string[];
         createdDate: Date | string | null;
         modifiedDate: Date | string | null;
         jobItem: boolean;
     }
+
+    
+export class PickListViewModelClass implements PickListViewModel
+{
+    constructor(){
+        this.name = '';
+        this.context = ContextSetting.Seed;
+        this.createdDate = null;
+        this.modifiedDate = null;
+    }
+
+    id: string;
+    context: ContextSetting;
+    name: string;
+    used: boolean;
+    imageBase64: string;
+    estimateId: string;
+    tid: string;
+    parts: Hardware[];
+    systems: string[];
+    createdDate: Date | string | null;
+    modifiedDate: Date | string | null;
+    jobItem: boolean;
+}
 
     export interface CustomSizeData
     {

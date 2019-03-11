@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManagePicklistComponent } from './manage-picklist.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { PersistConfigService, PickListViewModel, ContextSetting } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('ManagePicklistComponent', () => {
@@ -32,12 +32,12 @@ describe('ManagePicklistComponent', () => {
       estimateId: null,
       name: null,
       color: null,
-      uom: null,
       createdDate: null,
       modifiedDate: null,
       delete: false,
       jobItem: false,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      measurementSystem: MeasurementSystem.UsScale
     }
     
     const stringOfSystems: string[] = new Array("test1", "test2", "test3", "test4");
