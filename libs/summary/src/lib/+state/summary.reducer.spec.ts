@@ -79,19 +79,6 @@ describe('Summary Reducer', () => {
 
     });
 
-    it('should NOT recalculate discount multiplier when processing UpdatePricedItemNetPrice action when price =0', () => {
-
-      const state: SummaryState = {
-        pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 0 }],
-        pricedItemsLoaded: true
-      };
-      summaryReducer(state, <any>{});
-
-      const action = new UpdatePricedItemNetPrice({ id: 'id', netPrice: 5 });
-      const currentState = summaryReducer(state, action);
-      expect(currentState.pricedItems.filter(item => item.id === 'id')[0].discountMultiplier).toBe(1.0);
-    });
-
   });
 
   describe('unknown action', () => {
