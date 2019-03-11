@@ -14,15 +14,19 @@
                 headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate">
     </dxi-column>
 
-    <div *dxTemplate="let cell of 'groupCellTemplate'" [attr.data-test]="'group-' + cell.column.dataField">
+    <div *dxTemplate="let cell of 'groupCellTemplate'" [attr.data-test-group-header]="cell.column.dataField">
       {{cell.text}}
     </div>
 
-    <div *dxTemplate="let cell of 'cellTemplate'" [attr.data-test]="'value-' + cell.column.dataField + '-' + cell.rowIndex">
+    <div *dxTemplate="let cell of 'cellTemplate'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+      [attr.data-test-group]="cell.data.category">
+
       {{cell.text}}
     </div>
 
-    <div *dxTemplate="let cell of 'headerCellTemplate'" [attr.data-test]="'header-' + cell.column.dataField">
+    <div *dxTemplate="let cell of 'headerCellTemplate'" [attr.data-test-header]="cell.column.dataField">
       {{cell.column.caption}}
     </div>
   </dx-data-grid>
