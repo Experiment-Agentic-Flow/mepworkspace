@@ -88,7 +88,7 @@ export class EstimatesPage {
     }
 
     getEstimatesSearchBoxAttribute() : any {
-        return this.estimateFilterBox.getAttribute('ng-reflect-model');
+        return this.estimateFilterInput.getAttribute('value');
     }
 
     sendBackspaceInEstimateNameSearchBox() : any {

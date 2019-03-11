@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { PicklistsFacade, PersistConfigService }  from '@hcworkspace/persist';
+import { PicklistsFacade }  from '@hcworkspace/persist';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component } from '@angular/core';
 import { DevExtremeModule } from 'devextreme-angular';

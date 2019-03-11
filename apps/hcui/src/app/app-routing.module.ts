@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
-import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
+import { estimatesRoutes, EstimateNameComponent, UserResolverService } from '@hcworkspace/estimates';
 import { accountRoutes } from '@hcworkspace/account';
 
 import { CustomersComponent, CustomerGuard } from '@hcworkspace/license';
@@ -31,7 +31,10 @@ const appRoutes: Routes = [
     { path: '', component: CustomersComponent, canActivate: [AuthguardService, CustomerGuard] },
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
-    { path: 'estimates', children: [...estimatesRoutes], canActivate: [AuthguardService], resolve: [EstimatesResolverService] },
+    { path: 'estimates', children: [...estimatesRoutes], canActivate: [AuthguardService], resolve: {
+        EstimatesResolverService,
+        user: UserResolverService,
+    } },
     { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
     {
         path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [AuthguardService],

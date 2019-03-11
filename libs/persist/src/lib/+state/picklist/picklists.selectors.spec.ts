@@ -14,7 +14,7 @@ describe('Picklists Selectors', () => {
       estimateId: null,
       name: name,
       color: null,
-      uom: null,
+      measurementSystem: null,
       createdDate: null,
       modifiedDate: null,
       delete: false,

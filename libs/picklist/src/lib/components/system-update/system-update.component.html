@@ -25,18 +25,17 @@
         [picklistsForEstimate]="picklistsForEstimate">
       </mep-picklistselector>
       </div> -->
-
-        <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.id
+        <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.tid
           (removePicklistSelected)="onRemovePicklistSelectedNonJobItem($event,i)" [used]=item.used 
           [beforeSavingPicklist]="isValidPicklist" (picklistSelectedChanged)="onPicklistSelectedChanged($event, i)">
         </mep-picklistedit>
       </div>
     </div>
-    <div *ngIf="systemForEstimate.jobItem===true">
+    <!-- <div *ngIf="systemForEstimate.jobItem===true">
       <mep-picklisteditjobitem [picklistsForEstimate]="systemForEstimate.pickLists"
         [selectedSystem]="systemForEstimate" (removePicklistSelected)="onRemovePicklistSelected($event)">
       </mep-picklisteditjobitem>
-    </div>
+    </div> -->
 
     <div style="padding-top: 10px">
       <div *ngIf="systemForEstimate.jobItem===true">
@@ -59,13 +58,29 @@
 </form>
 
 <ng-template #isStatic>
-  <div class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
+  <div *ngIf="!systemForEstimate.jobItem" class="col-sm-12 text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false" align="right">
     <div [ngStyle]="{'background-color': systemForEstimate.color, 'width':'24px', 'height':'24px', 'float': 'left'}">
     </div>
     <div style="float: left; padding-left: 20px; font-weight: bold"> {{systemForEstimate.name}} </div>
     <p [hidden]="!isHovering" style="float: right; padding-right: 20px;"><img src="assets/images/pencil_icon.svg"
         id="editImage">&nbsp;&nbsp;Edit
     </p>
+    <div style="clear: both"></div>
+    <div style="padding-top: 20px; padding-left: 50px" class="text-left">
+      <div *ngFor="let mj of systemForEstimate.pickLists">
+        <!--devnote: placeholder image unitl BD endpoint provides us images-->
+        <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(mj.imageBase64)" class="img-thumbnail"> -->
+        <!-- <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/greendDot.png')" class="img-thumbnail"> -->
+        <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/navy.svg')" class="img-thumbnail">
+        {{mj.name}}
+      </div>
+    </div>
+  </div>
+  <!--don't show the pencil edit icon when it's a system.jobitem === true-->
+  <div *ngIf="systemForEstimate.jobItem" class="col-sm-12 text-right"  align="right">
+    <div [ngStyle]="{'background-color': systemForEstimate.color, 'width':'24px', 'height':'24px', 'float': 'left'}">
+    </div>
+    <div style="float: left; padding-left: 20px; font-weight: bold"> {{systemForEstimate.name}} </div>
     <div style="clear: both"></div>
     <div style="padding-top: 20px; padding-left: 50px" class="text-left">
       <div *ngFor="let mj of systemForEstimate.pickLists">

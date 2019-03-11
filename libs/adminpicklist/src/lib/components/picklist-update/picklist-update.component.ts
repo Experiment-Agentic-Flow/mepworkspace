@@ -21,7 +21,6 @@ export class PicklistUpdateComponent implements OnInit {
     if (this.allpicklists) {
       this.systempicklists = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
     }
-
   }
 
   editSystem(system: SystemViewModel) {

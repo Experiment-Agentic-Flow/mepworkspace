@@ -14,48 +14,7 @@ class MockRestServiceStub {
   public ConfigureMaterialList: ConfigureMaterialView[];
 
   constructor() {
- 
-    // this.ConfigureMaterialList = new Array<ConfigureMaterialView>();
 
-    // const mjview: MaterialJointView = {
-    //   id: '0',
-    //   materialId: 0,
-    //   materialName: 'cookie',
-    //   base64ImageMaterial: '',
-    //   jointId: 0,
-    //   jointName: 'filing',
-    //   used: false
-    // };
-
-    // const mjlist = new Array<MaterialJointView>();
-    // mjlist.push(mjview);
-
-    // const sitem: ConfigureMaterialView = {
-    //   id: '0',
-    //   estimateid: '1',
-    //   context: 'SEED',
-    //   systemName: 'cookies',
-    //   systemColor: 'black',
-    //   materialJointList: mjlist,
-    //   createdDate: '1/1/2020',
-    //   modifiedDate: '1/1/2020',
-    //   update: false
-    // }
-
-    // this.ConfigureMaterialList.push(sitem);
-
-    // const item: Material = {
-    //   materialId: 0,
-    //   materialName: 'copper',
-    //   base64ImageMaterial: ''
-    // };
-    // this.Materials.push(item);
-
-    // const joint: Joint = {
-    //   jointId: 1,
-    //   jointName: 'glue'
-    // }
-    // this.Joints.push(joint);
   }
 }
 
@@ -94,14 +53,6 @@ describe('SystemhostComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  // it('should load materials', () => {
-  //   component.loadMaterialInstall();
-  //   fixture.detectChanges();
-  //   expect(component.materialInstall.length).toBe(1);
-  // });
-
-
-
   it('should emit on cancel', () => {
     let called = false;
     component.cancelSystemEdit.subscribe(() => {
@@ -118,7 +69,7 @@ describe('SystemhostComponent', () => {
       estimateId: null,
       name: null,
       color: 'black',
-      uom: null,
+      measurementSystem: null,
       createdDate: null,
       modifiedDate: null,
       delete: false,
@@ -131,62 +82,6 @@ describe('SystemhostComponent', () => {
     expect(component.systemSelected).toBe(true);
   });
 
-  // it('should select material', () => {
-  //   const newMaterial : MaterialViewModel = {
-  //     unitsOriginID: 0,
-  //      unitsName: '',
-  //     materialID: 0,
-  //     materialName: 'copper',
-  //     installTypes: null
-  //    // base64ImageMaterial: ''
-  //   }
-  //   let configured: ConfigureMaterialView;
-
-  //   configured = {
-  //     id: null,
-  //     systemName: null,
-  //     systemColor: null,
-  //     materialJointList: null,
-  //     createdDate: null,
-  //     modifiedDate: null,
-  //     estimateid: null,
-  //     context: null,
-  //     update: false // used in app to indicate if this object is in update mode
-  //   }
-  //   configured.materialJointList =  mockRestService.ConfigureMaterialList[0].materialJointList;
-  //   component.configuredMaterialSystem = configured;
-
-  //   component.onMaterialSelected(newMaterial, 0);
-  //   fixture.detectChanges();
-  //   expect(component.configuredMaterialSystem.materialJointList[0].materialName).toEqual('copper');
-  // });
-
-  // it('should select joint', () => {
-  //   const newJoint : InstallType = {
-  //     installTypeID: 3,
-  //     installType: 'glue' 
-  //   };
-
-  //   let configured: ConfigureMaterialView;
-
-  //   configured = {
-  //     id: null,
-  //     systemName: null,
-  //     systemColor: null,
-  //     materialJointList: null,
-  //     createdDate: null,
-  //     modifiedDate: null,
-  //     estimateid: null,
-  //     context: null,
-  //     update: false // used in app to indicate if this object is in update mode
-  //   }
-  //   configured.materialJointList =  mockRestService.ConfigureMaterialList[0].materialJointList;
-  //   component.configuredMaterialSystem = configured;
-
-  //   component.onJointSelected(newJoint, 0);
-  //   fixture.detectChanges();
-  //   expect(component.configuredMaterialSystem.materialJointList[0].jointName).toEqual('glue');
-  // });
 
   it('should change color', () => {
     component.onColorChange('yellow');
@@ -204,18 +99,15 @@ describe('SystemhostComponent', () => {
       used: false,
       imageBase64: null,
       estimateId: null,
+      tid: null,
       createdDate: null,
       modifiedDate: null,
       jobItem: false
     }
-    //configuredMaterial.materialJointList = mockRestService.ConfigureMaterialList[0].materialJointList;
-    //component.configuredMaterialSystem = configuredMaterial;
 
     const expected = 0;
     component.removeSystem();
     fixture.detectChanges();
-    //component.configuredMaterialSystem = configuredMaterial;
-    //expect(component.configuredMaterialSystem.materialJointList.length).toEqual(expected);
   });
 
   it('should emit on save', () => {

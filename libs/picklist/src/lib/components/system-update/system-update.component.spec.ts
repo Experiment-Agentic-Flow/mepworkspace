@@ -104,7 +104,7 @@ describe('SystemUpdateComponent', () => {
       estimateId: null,
       name: null,
       color: null,
-      uom: null,
+      measurementSystem: null,
       createdDate: null,
       modifiedDate: null,
       delete: false,
@@ -115,6 +115,7 @@ describe('SystemUpdateComponent', () => {
         used: false,
         imageBase64: null,
         estimateId: null,
+        tid: null,
         createdDate: null,
         modifiedDate: null,
         jobItem: false
@@ -164,6 +165,7 @@ describe('SystemUpdateComponent', () => {
       used: null,
       imageBase64: null,
       estimateId: null,
+      tid: null,
       createdDate: null,
       modifiedDate: null,
       jobItem: false
