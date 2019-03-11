@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { SystemSetupViewModel, PickListSetupViewModel } from './picklists.reducer';
-import { TakeoffPartView, CreateCustomItemModel, CreateJobItemModel, CustomSizeData } from '@hcworkspace/persist';
+import { TakeoffPartView, CreateJobItemModel, CustomSizeData } from '@hcworkspace/persist';
 import { PricingViewModel } from '../../item/models/pricingview-model';
 
 export enum PicklistsActionTypes {
@@ -147,15 +147,13 @@ export class TakeoffItemSelected implements Action {
 
 export class CreateNewItem implements Action {
   readonly type = PicklistsActionTypes.CreateNewItem;
-  constructor(public payload: CreateCustomItemModel) { }
+  constructor(public payload: CreateJobItemModel) { }
 }
 
 export class CreateNewJobItem implements Action {
   readonly type = PicklistsActionTypes.CreateNewJobItem;
   constructor(public payload: CreateJobItemModel) { }
 }
-
-
 
 export class CustomItemAdded implements Action {
   readonly type = PicklistsActionTypes.CustomItemAdded;
