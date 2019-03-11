@@ -89,7 +89,9 @@ describe('TakeoffTicksheetComponent', () => {
       unitPrice: 1,
       unitLabor: 1,
       priceTotal: 1,
-      laborTotal: 1
+      laborTotal: 1,
+      picklistId: '1',
+      estimateId: '2'
     }
   ];
 
