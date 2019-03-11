@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { SummaryService } from "./summary.service";
-import { PipingItem } from "../models/piping-item.model";
+import { PricedItem } from "../models/priced-item.model";
 
 
 describe('Summary Services', () => {
@@ -22,14 +22,14 @@ describe('Summary Services', () => {
 
   });
 
-  describe('getPipingItems', () => {
+  describe('getPricedItems', () => {
 
-    it('should return piping items data', () => {
+    it('should return priced items data', () => {
 
       const subject: SummaryService = TestBed.get(SummaryService);
 
-      subject.getPipingItems().subscribe((pipingItems: PipingItem[]) => {
-        expect(pipingItems.length).toEqual(2);
+      subject.getPricedItems().subscribe((pricedItems: PricedItem[]) => {
+        expect(pricedItems.length).toEqual(2);
       });
 
     });
