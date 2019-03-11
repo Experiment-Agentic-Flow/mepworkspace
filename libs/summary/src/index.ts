@@ -5,5 +5,5 @@ export * from './lib/config/summary.config';
 export * from './lib/summary.module';
 export * from './lib/+state/summary.actions';
 export * from './lib/containers/summary.component';
-export * from './lib/components/piping-items/piping-items.component';
-export * from './lib/components/job-items/job-items.component';
+export * from './lib/components/priced-items/priced-items.component';
+export * from './lib/components/quoted-items/quoted-items.component';

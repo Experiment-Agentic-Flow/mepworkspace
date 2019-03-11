@@ -8,8 +8,8 @@ import { Component } from "@angular/core";
 export class SummaryNavigationComponent {
 
   menuData = [
-    { text: 'Piping Items', link: 'summary/piping-items', dataTest : 'piping-items-link', width: '120px'},
-    { text: 'Job Items, Equip., Misc.', link: 'summary/job-items', dataTest : 'job-items-link', width: '190px'}
+    { text: 'Priced Items', link: 'summary/priced-items', dataTest : 'priced-items-link', width: '120px'},
+    { text: 'Quoted Items', link: 'summary/quoted-items', dataTest : 'quoted-items-link', width: '120px'}
   ];
 
   constructor() { }
