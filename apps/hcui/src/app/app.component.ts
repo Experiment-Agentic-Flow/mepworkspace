@@ -32,7 +32,7 @@ export class AppComponent implements OnInit {
   ngOnInit() {
 
     this.showBusy$ = this.store.select(state => state.isBusy);
-      
+
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));
     });
@@ -45,6 +45,7 @@ export class AppComponent implements OnInit {
       { text: 'Ticksheet', link: '/ticksheet' ,dataTest : 'ticksheet-link' },
       { text: 'Closeout', link: '/closeout' , dataTest : 'closeout-link' },
       { text: 'Picklist', link: '/picklist', dataTest : 'systems-link'},
+      { text: 'UI Components', link: '/uicommon', dataTest : 'systems-link'},
     ];
   }
 

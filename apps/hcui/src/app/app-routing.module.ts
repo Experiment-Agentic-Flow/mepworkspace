@@ -20,7 +20,8 @@ import { PipingItemsResolverService } from './services/piping-items-resolver.ser
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
 import { TakeoffResolverService } from '@hcworkspace/persist';
 import { SystemsResolverService, SystemsetupResolveService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
- 
+import { uiCommonRoutes } from '@hcworkspace/ui-common';
+
 
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
@@ -58,6 +59,7 @@ const appRoutes: Routes = [
     },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
     { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService] },
+    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     {
         path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard],
         resolve: {
