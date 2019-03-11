@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
-import { NewJobItemViewModel } from '../../models/newitem-model';
-import { PicklistsFacade } from '@hcworkspace/persist';
+import { PicklistsFacade, NewJobItemViewModel, TicksheetService } from '@hcworkspace/persist';
+
 
 @Component({
   selector: 'mep-job-item',
@@ -10,17 +10,20 @@ import { PicklistsFacade } from '@hcworkspace/persist';
 })
 export class JobItemComponent implements OnInit {
 
-  jobItemPicklists$ = this.picklistFacade.jobItemPicklists$;
-  takeoffPicklistId$ = this.picklistFacade.takeoffPicklistId$;
 
+  allJobItemPicklists$ = this.picklistFacade.allJobItemPicklists$;
+  //takeoffPicklistId$ = this.picklistFacade.takeoffPicklistId$;
+   
+  @Input() isJobItem: boolean;
   @Input() jobItem: NewJobItemViewModel;
   @Output() createItem: EventEmitter<NewJobItemViewModel> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
 
   @ViewChild(DxFormComponent) jobItemForm: DxFormComponent;
-  constructor(private picklistFacade: PicklistsFacade) { }
+  constructor(private picklistFacade: PicklistsFacade, private ticksheetService: TicksheetService ) { }
 
   ngOnInit() {
+
   }
 
   onFormSubmit() {

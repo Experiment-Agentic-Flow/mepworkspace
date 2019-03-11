@@ -217,13 +217,13 @@ export function configureReducer(
       }
     }
     break;
-    case ConfigureMaterialActionTypes.CreateNewItem: {
-      state = {
-        ...state, 
-        loadedConfigureMaterialParts: false,
-      };
-    }
-    break;
+    // case ConfigureMaterialActionTypes.CreateNewItem: {
+    //   state = {
+    //     ...state, 
+    //     loadedConfigureMaterialParts: false,
+    //   };
+    // }
+    // break;
     case ConfigureMaterialActionTypes.CreateNewBDItem: {
       state = {
         ...state, 
