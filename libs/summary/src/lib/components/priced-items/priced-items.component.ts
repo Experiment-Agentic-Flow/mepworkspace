@@ -1,11 +1,10 @@
-import { Component, OnInit, ViewChild } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
 import { UpdatablePropertyNames } from "../../+state/summary.reducer";
-import { DxDataGridComponent } from "devextreme-angular";
 
 @Component({
   selector: 'mep-priced-items',
@@ -13,16 +12,17 @@ import { DxDataGridComponent } from "devextreme-angular";
 })
 export class PricedItemsComponent implements OnInit {
 
+  
   public dataSource;
+  
+  constructor(private summaryFacade: SummaryFacade) { 
 
-  @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent
-
-  constructor(private summaryFacade: SummaryFacade) { }
-
-  ngOnInit(): void {
-
+  }
+  
+  ngOnInit() {
+    
     this.summaryFacade.pricedItems$.subscribe((data) => {
-
+      
       this.dataSource = new DataSource({
         store: new ArrayStore(
           {
@@ -45,8 +45,9 @@ export class PricedItemsComponent implements OnInit {
         }
       case 'netPrice':
         {
-          this.summaryFacade.updatePricedItemNetPrice(key, Object.values(update)[0]);
+          this.summaryFacade.updatePricedItemNetPrice(key,Object.values(update)[0]);
         }
     }
   }
+
 }

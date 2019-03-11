@@ -11,11 +11,12 @@ export class PricedItemsPage {
     gridEditInputBox = browser.element(by.css('input[id^="dx-col-"]'));
     selectAllCheckbox = this.pricedItemsHeadersTable.element(by.className('dx-checkbox-icon'));
     cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
-    invalidValueErrorMessage = browser.element(by.className('dx-invalid-message dx-invalid-message-always dx-datagrid-invalid-message dx-overlay dx-widget dx-visibility-change-handler'));
+    invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
     colummChooserButton = browser.element(by.css('div[title="Column Chooser"]'))
     columnChooserDialogue = browser.element(by.cssContainingText('div','Column Chooser'))
 
-    getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox dx-datagrid-checkbox-size dx-checkbox dx-widget"]')) }
+
+    getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
     getAllColumnsInARow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
     getMaterialColumn(row): any { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')).get(2) }
     getMaterialImageTagForARow(row): any { return this.getMaterialColumn(row).element(by.tagName('img')) }

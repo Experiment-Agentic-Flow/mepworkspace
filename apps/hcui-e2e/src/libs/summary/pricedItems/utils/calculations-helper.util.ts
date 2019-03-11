@@ -55,3 +55,29 @@ export function isCorrectDiscountMultiplierDisplayed(row): promise.Promise<boole
         })
     })
 }
+
+export function recalculateNetPrice(row) : promise.Promise<string> { 
+    const pricedItemsPage = new PricedItemsPage();
+
+    return pricedItemsPage.getRequiredCellValue(row,'price-value').then((priceValue)=>{
+        const price = parseFloat(priceValue);
+        return pricedItemsPage.getRequiredCellValue(row, 'discount-multiplier-value').then((discountMultiplierValue)=>{
+            const discountMultiplier = parseFloat(discountMultiplierValue);
+            let recalculatedNetPrice : string;
+            recalculatedNetPrice = (price * discountMultiplier).toFixed(2);
+            return recalculatedNetPrice;
+        })       
+    })
+}
+
+export function isCorrectNetPriceDisplayed(row): promise.Promise<boolean> {
+    const pricedItemsPage = new PricedItemsPage();
+
+    return pricedItemsPage.getRequiredCellValue(row, 'net-price-value').then((actualNetPrice)=>{
+       
+        return recalculateNetPrice(row).then((expectedNetPrice)=>{
+            if(expectedNetPrice === actualNetPrice) return true;
+            else return false;
+        })
+    })
+}
