@@ -9,10 +9,11 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { TakeoffPartView } from '../models/takeoffPart.model';
 import { SearchResultsViewModel } from '../models/searchView-model';
 import { FlatSystemsView } from '../models/flatSystem.model';
-import { CreateCustomItemModel } from '../models/customitem-model';
+import { CreateJobItemModel } from '../models/newitem-model';
 import { CreateCustomBDItemModel } from '../models/custombditem-model';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
+
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +24,7 @@ export class TicksheetService {
   // first time call from app to get that first value
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
   onItemToSearch = this.itemToSearch.asObservable();
-  
+
   constructor(@Inject(PersistConfigService) private env: PersistConfig, 
       private httpClient: HttpClient, 
       private estimatesFacade: EstimatesFacade,
@@ -64,10 +65,10 @@ export class TicksheetService {
     return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/picklist/listpicklistparts/' + takeoffPicklistId);
   }
 
-  addCustomItem(customItem: CreateCustomItemModel, estimateId: string, takeoffPicklistId: string): Observable<string> {
+  addCustomItem(customItem: CreateJobItemModel, estimateId: string, takeoffPicklistId: string): Observable<string> {
     customItem.estimateId = estimateId;
     customItem.picklistId = takeoffPicklistId;
-    return this.httpClient.post<string>(this.env.estimateURI + '/picklist/addcustomitem/', customItem, {responseType: 'text' as 'json'});
+    return this.httpClient.post<string>(this.env.estimateURI + '/picklist/addjobitem/', customItem, {responseType: 'text' as 'json'});
   }
 
   addBDItem(fittingId: string, estimateId: string, picklistId: string): Observable<string> {

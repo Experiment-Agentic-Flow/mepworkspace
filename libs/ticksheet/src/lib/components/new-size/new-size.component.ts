@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
-import { CustomSizeViewModel } from '../../models/newitem-model';
+import { CustomSizeViewModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-new-size',
