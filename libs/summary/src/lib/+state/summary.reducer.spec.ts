@@ -65,7 +65,7 @@ describe('Summary Reducer', () => {
       expect(currentState.pricedItems.filter(item => item.id === 'id')[0].netPrice).toBe(5);
     });
 
-    it('should recalculate discount multiplier field when processing UpdatePricedItemNetPrice action when price >0', () => {
+    it('should recalculate discount multiplier field when processing  UpdatePricedItemNetPrice action', () => {
 
       const state: SummaryState = {
         pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }],

@@ -34,8 +34,8 @@ describe('Priced Items - Discount Multiplier Tests', () => {
         })
     })    
 
-    it('Test 3 - ensure that "Discount Multiplier" grid cell throws an error when a value greater than 9.99 is entered', ()=>{
-        pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'10');
+    it('Test 3 - ensure that "Discount Multiplier" grid cell throws an error when a value greater than 99.999 is entered', ()=>{
+        pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'100');
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage)=>{
             expect(invalidValueErrorMessage).toBe(true);
         })
@@ -43,7 +43,7 @@ describe('Priced Items - Discount Multiplier Tests', () => {
 
     it('Test 4 - ensure that error message text is correct when "Discount Multiplier" grid cell is blanked out ', () => {
         pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
-            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.01 and 9.99');
+            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.001 and 99.999');
         })
     })     
 

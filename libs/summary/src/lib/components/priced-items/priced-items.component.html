@@ -1,6 +1,6 @@
-<div style="padding-top: 12px" >
-  <!--(onEditorPreparing)="onEditorPreparing($event)" (onFocusedCellChanging)="onFocusedCellChanging($event)"-->
-  <dx-data-grid #dataGrid id="priced-items-grid" [dataSource]="dataSource" showRowLines="true">
+<div style="padding-top: 12px">
+
+  <dx-data-grid id="priced-items-grid" [dataSource]="dataSource" showRowLines="true">
     <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
     
     <dxo-column-chooser
@@ -13,6 +13,7 @@
     <dxi-column type="selection" [showInColumnChooser]="false"></dxi-column>
     
     <dxi-column dataField="system" headerCellTemplate= "systemHeader" cellTemplate="systemCell" [allowEditing]="false" width="150" [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="system" headerCellTemplate= "systemHeader" cellTemplate="systemCell" [allowEditing]="false" width="150" [showInColumnChooser]="false" ></dxi-column>
     
     <dxi-column dataField="material" headerCellTemplate="materialHeader" cellTemplate="materialCell" [allowEditing]="false" [width]="150" [visible]="false"></dxi-column>
 
@@ -29,7 +30,7 @@
     <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="priceCell" [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
 
     <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
-      <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.01 and 9.99"></dxi-validation-rule>
+      <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
@@ -108,8 +109,7 @@
     </div>
 
     <div *dxTemplate="let cell of 'discountMultiplierCell'">
-      <span *ngIf="cell.data.price > 0; else noPrice" data-test="discount-multiplier-value">{{cell.data.discountMultiplier.toFixed(3)}}</span>
-      <ng-template #noPrice><span data-test="discount-multiplier-value">N/A</span></ng-template>
+      <span data-test="discount-multiplier-value">{{cell.data.discountMultiplier.toFixed(3)}}</span>
     </div>
     
     <div *dxTemplate="let cell of 'netPriceCell'">

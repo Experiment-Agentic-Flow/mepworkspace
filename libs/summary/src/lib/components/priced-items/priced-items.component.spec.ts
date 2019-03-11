@@ -75,5 +75,4 @@ describe('Priced items component', () => {
     
   })
 
-  
 });
