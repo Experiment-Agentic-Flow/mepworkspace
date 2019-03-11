@@ -75,7 +75,5 @@ describe('Priced items component', () => {
     
   })
 
-  it('should set editorOptions to readonly for discountMultiplier if list price is 0', () => {
-  });
-
+  
 });

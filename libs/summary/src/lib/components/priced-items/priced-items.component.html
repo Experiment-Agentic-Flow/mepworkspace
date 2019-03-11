@@ -29,10 +29,8 @@
     <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="priceCell" [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
 
     <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
-      <!--<dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.01 and 9.99"></dxi-validation-rule>-->
-      <dxi-validation-rule type="numeric" ignoreEmptyValue="false"></dxi-validation-rule>
-      <dxi-validation-rule type="custom" ignoreEmptyValue="false" [validationCallback]="validateDiscountMultiplier"></dxi-validation-rule>
-      <!---><dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>-->
+      <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.01 and 9.99"></dxi-validation-rule>
+      <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="netPriceCell" [width]="80" [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
