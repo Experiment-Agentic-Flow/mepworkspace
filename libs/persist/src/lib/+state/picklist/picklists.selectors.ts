@@ -6,35 +6,35 @@ import { PICKLISTS_FEATURE_KEY, PicklistsState } from './picklists.reducer';
 const getPicklistsState = createFeatureSelector<PicklistsState>(PICKLISTS_FEATURE_KEY);
 
 //begin loaded
-const getLoaded = createSelector(getPicklistsState, 
+const getLoaded = createSelector(getPicklistsState,
   (state: PicklistsState) => state.loaded);
 
-  const getAllPicklists = createSelector(
-    getPicklistsState, 
-    getLoaded, 
-    (state: PicklistsState, isLoaded) => {
-      return isLoaded ? state.list : [];
+const getAllPicklists = createSelector(
+  getPicklistsState,
+  getLoaded,
+  (state: PicklistsState, isLoaded) => {
+    return isLoaded ? state.list : [];
   });
 
-  //end loaded
+//end loaded
 
-  //begin loaded picklists for tenant
-  const getLoadedPicklistsForTenant = createSelector(getPicklistsState, 
-    (state: PicklistsState) => state.loadedPicklistForTenant);
+//begin loaded picklists for tenant
+const getLoadedPicklistsForTenant = createSelector(getPicklistsState,
+  (state: PicklistsState) => state.loadedPicklistForTenant);
 
-    const getAllPicklistsForTenant = createSelector(
-      getPicklistsState, 
-      getLoadedPicklistsForTenant, 
-      (state: PicklistsState, isLoaded) => {
-        return isLoaded ? state.listPicklistForTenant : [];
-    });
+const getAllPicklistsForTenant = createSelector(
+  getPicklistsState,
+  getLoadedPicklistsForTenant,
+  (state: PicklistsState, isLoaded) => {
+    return isLoaded ? state.listPicklistForTenant : [];
+  });
 //end loaded picklists for tenant
 
-const getError = createSelector(getPicklistsState, 
+const getError = createSelector(getPicklistsState,
   (state: PicklistsState) => state.error);
 
 const getloadedFlatSystems = createSelector(
-  getPicklistsState, 
+  getPicklistsState,
   (state: PicklistsState) => state.loadedFlatSystems
 );
 
@@ -52,15 +52,14 @@ const getAllPicklistParts = createSelector(
   }
 );
 
-
 const getAllFlatSystems = createSelector(
-  getPicklistsState, 
+  getPicklistsState,
   getloadedFlatSystems,
   (state: PicklistsState, isLoaded) => {
-    return isLoaded ? state.listFlatSystems: [];
-} );
+    return isLoaded ? state.listFlatSystems : [];
+  });
 
-const getTakeoffPicklistId = createSelector( 
+const getTakeoffPicklistId = createSelector(
   getPicklistsState,
   (state: PicklistsState) => state.takeoffPicklistId
 );
@@ -93,9 +92,28 @@ const getJobItemPicklists = createSelector(
   getAllFlatSystems,
   getloadedFlatSystems,
   (lists: FlatSystemsView[], flatLoaded) => {
-    return flatLoaded ? lists.filter( x => x.jobItem) : [];
+    return flatLoaded ? lists.filter(x => x.jobItem) : [];
+
   }
-)
+);
+
+const getNonJobItemPicklists = createSelector(
+  getAllFlatSystems,
+  getloadedFlatSystems,
+  (lists: FlatSystemsView[], flatLoaded) => {
+    return flatLoaded ? lists.filter(x => !x.jobItem) : [];
+  }
+);
+
+
+const getAllJobItemPicklists = createSelector(
+  getAllFlatSystems,
+  getloadedFlatSystems,
+  (lists: FlatSystemsView[], flatLoaded) => {
+    return flatLoaded ? lists : [];
+
+  }
+);
 
 export const picklistsQuery = {
   getLoaded,
@@ -112,5 +130,7 @@ export const picklistsQuery = {
   getTakeoffPicklistId,
   getAllItemSizes,
   getTakeoffItemPricing,
-  getJobItemPicklists
+  getJobItemPicklists,
+  getNonJobItemPicklists,
+  getAllJobItemPicklists
 };

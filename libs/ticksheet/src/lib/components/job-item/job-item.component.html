@@ -2,7 +2,8 @@
     <dx-form #jobItemForm [formData]="jobItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
     validationGroup="jobItemData">
 
-    <dxi-item dataField="picklistId" [label]="{text: 'Choose job item'}" editorType="dxSelectBox" [editorOptions]="{items: (jobItemPicklists$ | async), value: (takeoffPicklistId$ | async), displayExpr: 'picklistName', valueExpr: 'picklistId' }">
+    <dxi-item dataField="picklistId" [label]="{text: 'Choose job item'}" editorType="dxSelectBox" 
+    [editorOptions]="{items: ( allJobItemPicklists$ | async), displayExpr: 'picklistName', valueExpr: 'picklistId' }">
       <dxi-validation-rule type="required" message="Job Item is required"></dxi-validation-rule>
     </dxi-item>
 
