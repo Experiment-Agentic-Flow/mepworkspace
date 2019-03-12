@@ -12,19 +12,10 @@ export class PricedItemsPage {
     selectAllCheckbox = this.pricedItemsHeadersTable.element(by.className('dx-checkbox-icon'));
     cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
     invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
-    colummChooserButton = browser.element(by.css('div[title="Column Chooser"]'))
-    columnChooserDialogue = browser.element(by.cssContainingText('div','Column Chooser'))
-
+    allMaterialImages = browser.element.all(by.css('img[data-test="material-image"]'))
 
     getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
     getAllColumnsInARow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
-    getMaterialColumn(row): any { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')).get(2) }
-    getMaterialImageTagForARow(row): any { return this.getMaterialColumn(row).element(by.tagName('img')) }
-
-    clickColumnChooserButton() : void {
-        this.colummChooserButton.click();
-        browserWaitUntilVisibilityOf(this.columnChooserDialogue,5000)
-    }
 
     selectSelectAllRowsCheckbox(): void {
         this.selectAllCheckbox.click();
@@ -169,15 +160,18 @@ export class PricedItemsPage {
         });
         this.gridEditInputBox.clear();
         this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
+    } 
+
+    getNumberOfMaterailImages() : promise.Promise<number> { 
+        return this.allMaterialImages.count();
     }
 
-
-    getAllMaterialImages(): promise.Promise<string[]> {
-        return this.getNumberOfDisplayedRowsInPricedItemsDataTable().then((noOfDisplayedRows) => {
+    getAllMaterialImages() : promise.Promise<string[]> {
+        return this.getNumberOfMaterailImages().then((noOfImages)=>{
             const allMaterialImages: string[] = [];
-            for (let i = 0; i < noOfDisplayedRows; i++) {
-                this.getMaterialImageTagForARow(i).getAttribute('src').then((materialImage) => {
-                    allMaterialImages.push(materialImage);
+            for(let i=0; i<noOfImages; i++){
+                this.allMaterialImages.get(i).getAttribute('src').then((materialImageUrl)=>{
+                    allMaterialImages.push(materialImageUrl);
                 })
             }
             return allMaterialImages;
