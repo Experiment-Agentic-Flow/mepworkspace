@@ -43,4 +43,11 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         expect(isCorrectTotalPriceDisplayed(0)).toBeTruthy();
     })
     
+    it('Test 5 - ensure that net price is  is rounded up to nearest value when net price is changed', ()=>{
+        pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'99.966');
+        pricedItemsPage.clickOutsideOfGridCell();
+        pricedItemsPage.getRequiredCellValue(0,'net-price-value').then((netPrice)=>{
+            expect(netPrice).toEqual('299.90');
+        })
+    })
 })
