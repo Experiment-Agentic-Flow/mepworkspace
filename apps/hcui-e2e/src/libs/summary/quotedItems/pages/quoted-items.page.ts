@@ -19,24 +19,19 @@ export class QuotedItemsPage {
         return this.getAllItemsFromItemNameColumnForAGroupCategory(groupCategory).count();
     }
 
-    /*getItemNamesOfItemsInAGroupCategory(groupCategory) : promise.Promise<string[]>{
-        return this.getAllItemsFromItemNameColumnForAGroupCategory(groupCategory).then((items)=>{
-            const allItemNames : string[] =[];
-            items.forEach((item)=>{
-                item.getText().then((itemName)=>{
-                    allItemNames.push(itemName);
-                })
-            })
-            return  allItemNames;
-        })
-    }*/
-    /*getRequiredGroupCategory(requiredGroupCategory) : ElementArrayFinder{
-        return this.allGroupCategoryHeaderRowsInItemsFromTakeoffDataGrid.filter((groupCategory)=>{
-            return groupCategory.getText().then((categoryName)=>{
-                return categoryName === requiredGroupCategory
+    getAllItemNamesFromAGroupCategory(groupCategory) : promise.Promise<string[]>{
+        return this.getNumberOfItemsInAGroupCategory(groupCategory).then((noOfItems)=>{
+            return this.getAllItemsFromItemNameColumnForAGroupCategory(groupCategory).then((items)=>{
+                const allItemNames : string[] =[];
+                for(let i=0; i<noOfItems; i++){
+                    items[i].getText().then((itemName)=>{
+                        allItemNames.push(itemName);
+                    })
+                }
+                return  allItemNames;
             })            
-        })
-    }*/
+        })        
+    }
 
     getNumberOfAllGroupCategoryHeaderRows() : promise.Promise<number> {
         return this.allGroupCategoryHeaderRowsInItemsDataGrid.count();
