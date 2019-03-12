@@ -43,8 +43,6 @@
           "configurations": {
             "dev": {
             },
-            "stg": {
-            },
             "prod": {
               "optimization": true,
               "outputHashing": "all",
