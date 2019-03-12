@@ -19,7 +19,6 @@ export class LoginPage {
         this.password.sendKeys(password);
 
         this.signInButton.click();
-        browser.sleep(1000)
-        //browserWaitUntilUrlIs(browser.baseUrl,10000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/estimates',10000);
     }
 }
