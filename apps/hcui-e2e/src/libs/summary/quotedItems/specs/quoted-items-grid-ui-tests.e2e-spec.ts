@@ -15,14 +15,14 @@ describe('Quoted Items Tests', () => {
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        /*createNewEstimates(estimateName);*/
+        createNewEstimates(estimateName);
         secondaryNavigationPage.clickSummaryLink();
         summaryPage.clickQuotedItemsLink();
     })
 
-    /*afterAll(()=>{
+    afterAll(()=>{
         deleteAllEstimates();
-    })*/
+    })
 
     it('Test 1 - ensure that items from takeoff grid has correct number of columns', ()=>{
         expect(quotedItemsPage.getNumberOfColumnsInItemsFromTakeoffGrid()).toEqual(2);
@@ -40,7 +40,9 @@ describe('Quoted Items Tests', () => {
         expect(quotedItemsPage.getNumberOfItemsInAGroupCategory('Equipment')).toEqual(3);
     })
 
-    /*it('Test 5 - ensure that item names are correct in Equipment group category', ()=>{
-        expect(quotedItemsPage.getAllItemsFromItemNameColumnForAGroupCategory('Equipment')).toEqual(['']);
-    })*/
+    it('Test 5 - ensure that item names are correct in Equipment group category', ()=>{
+        expect(quotedItemsPage.getAllItemNamesFromAGroupCategory('Equipment')).toEqual([ 'Another quoted item with a very very very very very long description',
+        'Another quoted item',
+        'Another quoted item' ]);
+    })
 })
