@@ -6,6 +6,8 @@ export class QuotedItemsPage {
     itemsHeadersGrid = this.itemsGrid.element(by.css('div[class^="dx-datagrid-headers"]'));
     allColumnsInItemsHeadersGrid = this.itemsHeadersGrid.all(by.css('td[id^="dx-col-"]'));
     allGroupCategoryHeaderRowsInItemsDataGrid = this.itemsDataGrid.all(by.css('div[data-test-group-header="category"]'))
+    collapseGroup = this.itemsDataGrid.all(by.css('div[class="dx-datagrid-group-opened"]')).first();
+    expandGroup = this.itemsDataGrid.all(by.css('div[class="dx-datagrid-group-closed"]')).first();
 
     getAllItemsFromItemNameColumnForAGroupCategory(groupCategory) : ElementArrayFinder{ 
         return this.itemsDataGrid.all(by.css('div[data-test-group="'+groupCategory+'"]')).filter((items)=>{
@@ -15,11 +17,19 @@ export class QuotedItemsPage {
         })
     } 
 
+    getAllQuantitiesFromQtyColumnFromAGroupCategory(groupCategory) : ElementArrayFinder{
+        return this.itemsDataGrid.all(by.css('div[data-test-group="'+groupCategory+'"]')).filter((items)=>{
+            return items.getAttribute('data-test-field').then((column)=>{
+                return column === 'quantity';
+            })
+        })
+    }
+
     getNumberOfItemsInAGroupCategory(groupCategory) : promise.Promise<number> {
         return this.getAllItemsFromItemNameColumnForAGroupCategory(groupCategory).count();
     }
 
-    getAllItemNamesFromAGroupCategory(groupCategory) : promise.Promise<string[]>{
+    getAllItemNamesFromAGroupCategory(groupCategory) : promise.Promise<string[]> {
         return this.getNumberOfItemsInAGroupCategory(groupCategory).then((noOfItems)=>{
             return this.getAllItemsFromItemNameColumnForAGroupCategory(groupCategory).then((items)=>{
                 const allItemNames : string[] =[];
@@ -31,6 +41,20 @@ export class QuotedItemsPage {
                 return  allItemNames;
             })            
         })        
+    }
+
+    getAllQuantitiesFromAGroupCategory(groupCategory) : promise.Promise<string[]> {
+        return this.getNumberOfItemsInAGroupCategory(groupCategory).then((noOfItems)=>{
+            return this.getAllQuantitiesFromQtyColumnFromAGroupCategory(groupCategory).then((itemQuantities)=>{
+                const quantities : string[] =[];
+                for(let i=0; i<noOfItems; i++){
+                    itemQuantities[i].getText().then((itemQuantity)=>{
+                        quantities.push(itemQuantity);
+                    })
+                }
+                return  quantities;
+            })            
+        })
     }
 
     getNumberOfAllGroupCategoryHeaderRows() : promise.Promise<number> {

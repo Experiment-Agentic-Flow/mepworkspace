@@ -13,8 +13,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-      //'./src/**/*.e2e-spec.ts',
-      './src/**/quoted-items-grid-ui-tests.e2e-spec.ts',
+      './src/**/*.e2e-spec.ts',
+      //'./src/**/quoted-items-grid-ui-tests.e2e-spec.ts',
       //'./src/**/piping-items-calculation-tests.e2e-spec.ts'
       //'./src/**/piping-items-quote-multiplier-column-tests.e2e-spec.ts',
       //'./src/**/piping-items-net-cost-column-tests.e2e-spec.ts'
