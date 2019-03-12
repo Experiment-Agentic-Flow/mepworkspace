@@ -49,4 +49,14 @@ describe('Priced Items - Changing Net Price Tests', () => {
         expect(isCorrectDiscountMultiplierDisplayed(0)).toBeTruthy();
     })
     
+    it('Test 6 - ensure that discount multiplier value is correct when net price is changed to a value which leads to discount multiplier being greater than permitted value', ()=>{
+        pricedItemsPage.getRequiredCellValue(0,'discount-multiplier-value').then((discountMultiplier)=>{
+            expect(discountMultiplier).toEqual('100.000');
+        })
+    })
+
+    it('Test 7 - ensure that net price can be changed after discount mulitplier is greater than permitted value', ()=>{
+        pricedItemsPage.enterNewValueInGridCell(0,"net-price-value",'400.00');
+        expect(pricedItemsPage.isCancelChangesIconDisplayed()).toBeFalsy();
+    })
 })
