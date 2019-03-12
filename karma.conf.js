@@ -29,11 +29,11 @@ module.exports = () => {
     port: 9877,
     colors: true,
     logLevel: constants.LOG_INFO,
-    autoWatch: true,
-    browsers: ['Chrome'],
-    //browsers: ['ChromeHeadless'],
+    autoWatch: false,
+    //browsers: ['Chrome'],
+    browsers: ['ChromeHeadless'],
     browserNoActivityTimeout: 100000,
     failOnEmptyTestSuite: false,
-    singleRun: false
+    singleRun: true
   };
 };
