@@ -58,5 +58,17 @@ describe('Priced Items - Changing Net Price Tests', () => {
     it('FAILING !! - Test 7 - ensure that net price can be changed after discount mulitplier is greater than permitted value', ()=>{
         pricedItemsPage.enterNewValueInGridCell(0,"net-price-value",'400.00');
         expect(pricedItemsPage.isCancelChangesIconDisplayed()).toBeFalsy();
+        pricedItemsPage.clickCancelChangesIcon();
+        pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'1.00');
+        pricedItemsPage.clickOutsideOfGridCell();
     })
+
+    it(' Test 8 - ensure that discount multiplier is rounded up to nearest value when net price is changed', ()=>{
+        pricedItemsPage.enterNewValueInGridCell(0,"net-price-value",'269.99');
+        pricedItemsPage.clickOutsideOfGridCell();
+        pricedItemsPage.getRequiredCellValue(0,'discount-multiplier-value').then((discountMultiplier)=>{
+            expect(discountMultiplier).toEqual('89.997');
+        })
+    })
+
 })
