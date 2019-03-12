@@ -2,6 +2,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { browser } from "protractor";
 
 const dateFormat = require('dateformat');
 
@@ -36,8 +37,9 @@ describe('Priced Items - Grid Tests', () => {
         pricedItemsPage.getColumnHeadersInPricedItemsGrid().then((headerText)=>{
             expect(headerText).toEqual(['',
             'System',
-            'Item Description',
+            'Material',            
             'Item Type',
+            'Item Description',
             'Size',
             'Manufacturer',
             'Quantity',
@@ -45,7 +47,6 @@ describe('Priced Items - Grid Tests', () => {
             'Discount\nMultiplier',
             'Net\nPrice ($)',
             'Labor\n(hrs)',
-            'Labor\nFactor',
             'Total\nPrice ($)',
             'Total\nLabor (hrs)'])
         })
@@ -55,8 +56,9 @@ describe('Priced Items - Grid Tests', () => {
         expect(pricedItemsPage.getAllCellValuesForRow(0)).toEqual([
             { null : '' } ,
             {  'system-value': 'Domestic hot water' },
-            {  'item-description-value':'Reducer' },
+            { 'material-value' : ' Copper (Sweat)'},
             {  'item-type-value':'Fitting' },
+            {  'item-description-value':'Reducer' },
             {  'size-value':'1/4"' },
             {  'manufacturer-value':'Elkhart' },
             {  'quantity-value': '10 ' },
@@ -64,47 +66,50 @@ describe('Priced Items - Grid Tests', () => {
             {  'discount-multiplier-value': '1.000' },
             {  'net-price-value': '3.00' },
             {  'labor-value': '1.000' },
-            {  'labor-factor-value': '1.000' },
             {  'total-price-value': '30.00' },
             {  'total-labor-value': '10.000' }
         ])
     })
 
-    /*it('Test 6 - ensure that correct image is displayed for Material', ()=>{
+    it('Test 6 - ensure that images are displayed for all the items', ()=>{
+        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(2);
+    })
+
+    it('Test 7 - ensure that correct image is displayed for Material', ()=>{
         pricedItemsPage.getAllMaterialImages().then((materialImages)=>{
             expect(materialImages).toEqual([browser.baseUrl + '/assets/images/material_icon_abs.png',browser.baseUrl + '/assets/images/material_icon_abs.png'])
         })
-    })*/
+    })
 
-    it('Test 7 - ensure that "System" grid cell is not editable', ()=>{
+    it('Test 8 - ensure that "System" grid cell is not editable', ()=>{
         pricedItemsPage.isGridCellEditable(0,"system-value").then((gridCellIsEditable)=>{
             expect(gridCellIsEditable).toBe(false);
         })
     })    
 
-    it('Test 8 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
+    it('Test 9 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
         pricedItemsPage.enterNewValueInGridCell(1,"discount-multiplier-value",'9.99');
         pricedItemsPage.clickOutsideOfGridCell();
         expect(pricedItemsPage.getRequiredCellValue(1, "discount-multiplier-value")).toEqual('9.990')
     })
 
-    it('Test 9 - ensure that new value can be entered for "Net price"', ()=>{
+    it('Test 10 - ensure that new value can be entered for "Net price"', ()=>{
         pricedItemsPage.enterNewValueInGridCell(1,"net-price-value",'9');
         pricedItemsPage.clickOutsideOfGridCell();
         expect(pricedItemsPage.getRequiredCellValue(1, "net-price-value")).toEqual('9.00')
     })
 
-    it('Test 10 - ensure that correct row is selected when select row is checked', ()=>{
+    it('Test 11 - ensure that correct row is selected when select row is checked', ()=>{
         pricedItemsPage.selectSelectRowCheckbox(0);
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['true','false']);
     })
 
-    it('Test 11 - ensure that all rows are selected when select all rows is checked', ()=>{
+    it('Test 12 - ensure that all rows are selected when select all rows is checked', ()=>{
         pricedItemsPage.selectSelectAllRowsCheckbox();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['true','true']);
     })
 
-    it('Test 12 - ensure that all rows are de-selected when select all rows is unchecked', ()=>{
+    it('Test 13 - ensure that all rows are de-selected when select all rows is unchecked', ()=>{
         pricedItemsPage.selectSelectAllRowsCheckbox();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['false','false']);
     })
