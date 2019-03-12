@@ -45,4 +45,26 @@ describe('Quoted Items Tests', () => {
         'Another quoted item',
         'Another quoted item' ]);
     })
+
+    it('Test 6 - ensure that item quantities are correct in Equipment group category', ()=>{
+        expect(quotedItemsPage.getAllQuantitiesFromAGroupCategory('Equipment')).toEqual([ '7','1','1' ]);
+    })
+
+    it('Test 7 - ensure that item names are correct in Quoted item group category', ()=>{
+        expect(quotedItemsPage.getAllItemNamesFromAGroupCategory('Quoted item')).toEqual([ 'Another quoted item']);
+    })
+
+    it('Test 8 - ensure that item quantities are correct in Quoted item group category', ()=>{
+        expect(quotedItemsPage.getAllQuantitiesFromAGroupCategory('Quoted item')).toEqual([ '23' ]);
+    })
+
+    it('Test 9 - ensure that a group category can be collapsed', ()=>{
+        quotedItemsPage.collapseGroup.click();
+        expect(quotedItemsPage.getNumberOfItemsInAGroupCategory('Equipment')).toEqual(0);
+    })
+
+    it('Test 10 - ensure that a group category can be expanded', ()=>{
+        quotedItemsPage.expandGroup.click();
+        expect(quotedItemsPage.getNumberOfItemsInAGroupCategory('Equipment')).toEqual(3);
+    })
 })
