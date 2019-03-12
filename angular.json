@@ -43,6 +43,8 @@
           "configurations": {
             "dev": {
             },
+            "stg": {
+            },
             "prod": {
               "optimization": true,
               "outputHashing": "all",
@@ -64,6 +66,9 @@
           "configurations": {
             "dev": {
               "browserTarget": "hcui:build:dev"
+            },
+            "stg": {
+              "browserTarget": "hcui:build:stg"
             },
             "prod": {
               "browserTarget": "hcui:build:prod"
