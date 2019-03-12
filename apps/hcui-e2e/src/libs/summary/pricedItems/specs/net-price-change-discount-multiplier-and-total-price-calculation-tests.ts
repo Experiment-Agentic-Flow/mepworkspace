@@ -55,7 +55,7 @@ describe('Priced Items - Changing Net Price Tests', () => {
         })
     })
 
-    it('Test 7 - ensure that net price can be changed after discount mulitplier is greater than permitted value', ()=>{
+    it('FAILING !! - Test 7 - ensure that net price can be changed after discount mulitplier is greater than permitted value', ()=>{
         pricedItemsPage.enterNewValueInGridCell(0,"net-price-value",'400.00');
         expect(pricedItemsPage.isCancelChangesIconDisplayed()).toBeFalsy();
     })
