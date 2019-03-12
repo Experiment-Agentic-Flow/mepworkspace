@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ConfigureMaterialState, ConfigureMaterialView } from './configurematerial.reducer';
 import { configureMaterialQuery } from './configurematerial.selectors';
-import { CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected, UnloadPricing, CreateNewItem, LoadConfigureMaterialByContext, LoadConfigureItemByContext, LoadConfigureMaterialByEstimate, CreateNewBDItem, ReloadConfigureMaterialForEstimate } from './configurematerial.actions';
-import { CustomItem } from '@hcworkspace/persist';
+import { CreateConfigureMaterial, ConfigureMaterialDelete, EditConfigureMaterial, LoadConfigureMaterialFlat, ConfigureMaterialSelected, LoadConfigureMaterialParts, TakeoffItemSelected, ResetSelectedMaterial, ItemSizeSelected, UnloadPricing, LoadConfigureMaterialByContext, LoadConfigureItemByContext, LoadConfigureMaterialByEstimate, CreateNewBDItem, ReloadConfigureMaterialForEstimate } from './configurematerial.actions';
+//import { CustomItem } from '@hcworkspace/persist';
  
 @Injectable({
   providedIn: 'root'
@@ -80,9 +80,9 @@ export class ConfigureMaterialFacade {
     this.store.dispatch(new UnloadPricing());
   }
 
-  createNewItem(item: CustomItem) {
-    this.store.dispatch(new CreateNewItem(item));
-  }
+  // createNewItem(item: CustomItem) {
+  //   this.store.dispatch(new CreateNewItem(item));
+  // }
   
   createNewBDItem(fittingEntryId: string){
     this.store.dispatch(new CreateNewBDItem(fittingEntryId));
