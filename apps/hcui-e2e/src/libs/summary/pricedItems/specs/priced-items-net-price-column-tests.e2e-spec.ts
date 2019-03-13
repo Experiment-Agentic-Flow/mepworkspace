@@ -89,4 +89,46 @@ describe('Priced Items - Net Price Column Tests', () => {
         })
     })
 
+    it('Test 11 - ensure that "Net Price ($)" grid cell throws an error when 0 is entered', () => {
+        pricedItemsPage.enterNewValueInGridCell(1, "net-price-value", '0');
+        pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
+            expect(invalidValueErrorMessage).toBe(true);
+        })
+    })
+
+    it('Test 12 - ensure that error message text is correct when  0 is entered in "Net Price ($)" grid cell', () => {
+        pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
+            expect(errorMessageText).toEqual('Net price must be between 0.01 and 99999.00');
+        })
+    })
+
+    it('Test 13 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', () => {
+        pricedItemsPage.clickCancelChangesIcon();
+        pricedItemsPage.clickOutsideOfGridCell();
+        pricedItemsPage.getRequiredCellValue(1, "net-price-value").then((netPrice) => {
+            expect(netPrice).toEqual('5432.00');
+        })
+    })
+
+    it('Test 14 - ensure that "Net Price ($)" grid cell throws an error when negative is entered', () => {
+        pricedItemsPage.enterNewValueInGridCell(1, "net-price-value", '-1.00');
+        pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
+            expect(invalidValueErrorMessage).toBe(true);
+        })
+    })
+
+    it('Test 15 - ensure that error message text is correct when  -1 is entered in "Net Price ($)" grid cell', () => {
+        pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
+            expect(errorMessageText).toEqual('Net price must be between 0.01 and 99999.00');
+        })
+    })
+
+    it('Test 16 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', () => {
+        pricedItemsPage.clickCancelChangesIcon();
+        pricedItemsPage.clickOutsideOfGridCell();
+        pricedItemsPage.getRequiredCellValue(1, "net-price-value").then((netPrice) => {
+            expect(netPrice).toEqual('5432.00');
+        })
+    })
+
 });
