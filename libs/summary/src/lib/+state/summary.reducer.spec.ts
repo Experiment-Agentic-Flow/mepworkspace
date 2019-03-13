@@ -1,4 +1,4 @@
-import { PricedItemsLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice } from './summary.actions';
+import { PricedItemsLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours } from './summary.actions';
 import { SummaryState, initialState, summaryReducer } from './summary.reducer';
 
 describe('Summary Reducer', () => {
@@ -76,7 +76,20 @@ describe('Summary Reducer', () => {
       const action = new UpdatePricedItemNetPrice({ id: 'id', netPrice: 5 });
       const currentState=summaryReducer(state, action);
       expect(currentState.pricedItems.filter(item => item.id === 'id')[0].discountMultiplier).toBe(0.5);
+    });
 
+
+    it('should update labor hours field when processing UpdatePricedItemLaborHours action', () => {
+      
+      const state: SummaryState = {
+        pricedItems: [<any>{ id: 'id', labourHours: 5}],
+        pricedItemsLoaded: true
+      };
+      summaryReducer(state, <any>{});
+
+      const action = new UpdatePricedItemLaborHours({ id: 'id', laborHours: 10 });
+      const currentState=summaryReducer(state, action);
+      expect(currentState.pricedItems.filter(item => item.id === 'id')[0].laborHours).toBe(10);
     });
 
   });

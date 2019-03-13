@@ -18,7 +18,7 @@ describe('Priced Item view model',()=>{
     priceUnit: 'ea',
     discountMultiplier: 1.0,
     netPrice: 2.0,
-    labor: 1,
+    laborHours: 1,
     laborFactor: 1.0
   }
   
@@ -38,7 +38,7 @@ describe('Priced Item view model',()=>{
 
   it('should calculate the labor total', () => {
     const subject = new PricedItemViewModel(pricedItem);
-    const total = pricedItem.quantity * pricedItem.labor * pricedItem.laborFactor;
+    const total = pricedItem.quantity * pricedItem.laborHours * pricedItem.laborFactor;
     expect(subject.totalLabor).toEqual(total);
 
   });

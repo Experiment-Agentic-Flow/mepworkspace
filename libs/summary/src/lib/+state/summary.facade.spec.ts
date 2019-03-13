@@ -1,18 +1,8 @@
-import { NgModule } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/nx/testing';
-
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store, MemoizedSelector } from '@ngrx/store';
-
-import { NxModule } from '@nrwl/nx';
-
-import { SummaryEffects } from './summary.effects';
+import { Store, MemoizedSelector } from '@ngrx/store';
 import { SummaryFacade } from './summary.facade';
-import { SummaryState, initialState, summaryReducer } from './summary.reducer';
+import { SummaryState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { PricedItemsLoaded, LoadPricedItems, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice } from './summary.actions';
-
+import { LoadPricedItems, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 import { PricedItem } from '../models/priced-item.model';
 
@@ -99,4 +89,16 @@ describe('SummaryFacade', () => {
     
     expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemNetPrice({ id: 'id', netPrice: 10}));
   });
+
+  it('updatePricedItemLaborHours should dispatch an UpdatePricedItemLaborHours action', () => {
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.updatePricedItemLaborHours('id', 5);
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemLaborHours({ id: 'id', laborHours: 5 }));
+  });
+
 });

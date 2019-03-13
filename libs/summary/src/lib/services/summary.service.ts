@@ -25,7 +25,7 @@ export class SummaryService {
         priceUnit: 'ea',
         discountMultiplier: 1.0,
         netPrice: 3.0,
-        labor: 1,
+        laborHours: 1,
         laborFactor: 1.0
       },
       {
@@ -43,7 +43,7 @@ export class SummaryService {
         priceUnit: "ft",
         discountMultiplier: 1.0,
         netPrice: 2.0,
-        labor: .5,
+        laborHours: .5,
         laborFactor: 1.0
       }
     ]).pipe(delay(1)); // ensure service returns data async to simulate a real service
