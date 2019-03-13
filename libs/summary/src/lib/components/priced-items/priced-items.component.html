@@ -29,19 +29,19 @@
     <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="priceCell" [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
 
     <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
-      <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
+      <dxi-validation-rule type="range" min="0.01" max="99.999" reevaluate="true" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
+      <dxi-validation-rule type="required" reevaluate="true" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="netPriceCell" [width]="80" [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
-      <dxi-validation-rule type="range" min="0.01" max="99999.00" message="Net price must be between 0.01 and 99999.00" ></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
+      <dxi-validation-rule type="range" reevaluate="true" min="0.001" max="99999.00" message="Net price must be between 0.01 and 99999.00" ></dxi-validation-rule>
+      <dxi-validation-rule type="required" reevaluate="true" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="laborHoursCell" [width]="90"  [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
-      <dxi-validation-rule type="range" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
-      <dxi-validation-rule type="numeric" message="Labor must be a number"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="Labor is a required value"></dxi-validation-rule>
+      <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
+      <dxi-validation-rule type="numeric" reevaluate="true" message="Labor must be a number"></dxi-validation-rule>
+      <dxi-validation-rule type="required" reevaluate="true" message="Labor is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="totalPriceCell" [width]="80" [allowEditing]="false" alignment="left"  [showInColumnChooser]="false"></dxi-column>
