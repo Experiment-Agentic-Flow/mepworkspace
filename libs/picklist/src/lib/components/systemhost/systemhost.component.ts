@@ -61,7 +61,8 @@ export class SystemhostComponent implements OnInit {
   }
 
   addPicklist() {
-    this.systemSetupViewModel.pickLists.push({ id: '',
+    this.systemSetupViewModel.pickLists.push({ 
+        id: '',
         context: null,
         name: null,
         used: false,
@@ -70,7 +71,7 @@ export class SystemhostComponent implements OnInit {
         tid: null,
         createdDate: null,
         modifiedDate: null,
-       jobItem: false});
+        jobItem: false});
     }
 
   removeSystem() {
