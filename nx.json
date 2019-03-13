@@ -70,6 +70,12 @@
     },
     "share": {
       "tags": []
+    },
+    "twineui": {
+      "tags": []
+    },
+    "twineui-e2e": {
+      "tags": []
     }
   }
 }

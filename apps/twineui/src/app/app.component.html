@@ -1,0 +1,16 @@
+<div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100">
+  <div class="row nav fixed-top p-2">
+    <div class="col">
+      Twine UI
+    </div>
+    <div class="col text-right">
+      <mep-active-user></mep-active-user>
+    </div>
+  </div>
+
+  <mep-parentnav [menuData]="menuData" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
+
+  <div id="main-content" class="h-100" [ngStyle]="{ 'margin-top': hideMenu ? '50px' : '100px' }" >
+    <router-outlet ></router-outlet>
+  </div>
+</div>
