@@ -26,13 +26,10 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
-import { RedirectGuard } from './services/redirect.guard';
 import { BusyModule } from '@hcworkspace/busy';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule } from '@hcworkspace/summary';
-import { SummaryResolverService } from './services/summary-resolver.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -40,9 +37,7 @@ const env = browserWindow['__environment'] || {}
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
   providers: [
-    DrawingsResolverService,
-    EstimatesResolverService,
-    SummaryResolverService
+    DrawingsResolverService
   ],
   imports: [
     BusyModule,

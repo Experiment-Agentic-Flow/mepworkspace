@@ -14,11 +14,12 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
       './src/**/*.e2e-spec.ts',
-      //'./src/**/quoted-items-grid-ui-tests.e2e-spec.ts',
-      //'./src/**/piping-items-calculation-tests.e2e-spec.ts'
-      //'./src/**/piping-items-quote-multiplier-column-tests.e2e-spec.ts',
-      //'./src/**/piping-items-net-cost-column-tests.e2e-spec.ts'
-      //'./src/**/piping-items-grid-tests.e2e-spec.ts'
+      //'./src/**/priced-items-calculation-tests.e2e-spec.ts',
+      //'./src/**/priced-items-discount-multiplier-column-tests.e2e-spec.ts',
+      //'./src/**/priced-items-net-price-column-tests.e2e-spec.ts',
+      //'./src/**/priced-items-grid-tests.e2e-spec.ts',
+      //'./src/**/discount-multiplier-change-net-price-and-total-price-calculation-tests.ts',
+      //'./src/**/net-price-change-discount-multiplier-and-total-price-calculation-tests.ts'
       //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
       //'./src/**/tile-thumbnail-tests.e2e-spec.ts'
       //'./src/**/reorder-multi-page-drawings-tests.e2e-spec.ts'

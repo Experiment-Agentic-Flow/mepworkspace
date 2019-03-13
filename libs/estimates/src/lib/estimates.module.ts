@@ -13,15 +13,22 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { ToastModule } from '@hcworkspace/toast';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
-import { EditComponent } from './components/edit/edit.component';
 import { StartsWithPipe, ContainsPipe } from './components/view/list-filters.pipe';
 import { StoreModule } from '@ngrx/store';
 import { estimatesReducer, initialStateEst, EstimatesEffects } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
+import { EstimatesResolverService } from './services/estimates-resolver.service';
+import { UserResolverService } from './services/user-resolver.service';
+
+
 export const estimatesRoutes: Route[] = [ 
-  {path: '', component: EstimatesComponent, canActivate: [AuthguardService]},
-  {path: 'edit', component: EditComponent, canActivate: [AuthguardService]}
+  { path: '', component: EstimatesComponent, canActivate: [AuthguardService],
+    resolve: {
+      EstimatesResolverService,
+      user: UserResolverService
+    }
+  }
 ];
 
 @NgModule({
@@ -35,14 +42,14 @@ export const estimatesRoutes: Route[] = [
       initialState: initialStateEst
     }),
     EffectsModule.forFeature([EstimatesEffects]),
-
     DevExtremeModule,
     ToastModule
   ],
   declarations: [
     EstimatesComponent, CreateComponent, EstimatesnavComponent, 
-    ViewComponent, NewestimateComponent, EditComponent, StartsWithPipe, ContainsPipe, 
+    ViewComponent, NewestimateComponent, StartsWithPipe, ContainsPipe, 
     EstimateNameComponent
-  ]
+  ],
+  providers: [EstimatesResolverService, UserResolverService]
 })
 export class EstimatesModule {  }

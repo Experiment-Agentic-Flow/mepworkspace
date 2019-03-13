@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -22,14 +22,16 @@ export class PricedItemsComponent implements OnInit {
           {
             data: data.map(pricedItem => new PricedItemViewModel(pricedItem)),
             key: 'id',
-            onUpdating: (key,update)=>this.dataSourceUpdating(key,update)
+            onUpdating: (key, update) => this.dataSourceUpdating(key, update)
           })
       });
       this.dataSource.load().done(() => { });
     });
   }
   
-  dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {    
+
+  dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
+
     switch (Object.keys(update)[0]) {
       case 'discountMultiplier':
         {

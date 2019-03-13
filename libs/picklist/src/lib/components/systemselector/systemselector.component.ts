@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input } from '@angular/core';
-import { SystemSetupViewModel } from '@hcworkspace/persist';
+import { SystemSetupViewModel, MeasurementSystem } from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
@@ -20,7 +20,7 @@ export class SystemselectorComponent implements OnInit {
   newSystemName: string;
   popupVisible = false;
   newSystem: any;
-  uoms: string[] = ['Imperial (feet, inches)', 'Metric (centimeters, meters)'];
+  uoms: string[];
   submitButtonOptions: any = {
     text: "Save System",
     type: 'default',
@@ -32,10 +32,20 @@ export class SystemselectorComponent implements OnInit {
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit() {
+    this.initUomOptions();
     this.systems = this.route.snapshot.data['systemsetuptenant'];
     this.selectBox.open();
   }
 
+  initUomOptions() {
+    const units = Array<string>();
+    for (const key in MeasurementSystem) {
+      if (MeasurementSystem.hasOwnProperty(key)) {
+        units.push(MeasurementSystem[key].toString());
+      }
+    }
+    this.uoms = units;
+  }
 
   addTag(name) {
     return { name: name, tag: true };
@@ -60,13 +70,13 @@ export class SystemselectorComponent implements OnInit {
         estimateId: '',
         name: this.newSystemName,
         color: "#ff0000", //just a default color of red
-        uom: null,
         createdDate: null,
         modifiedDate: null,
         delete: false,
         pickLists: null,
         update: false, // used in app to indicate if this object is in update mode
-        jobItem: false
+        jobItem: false,
+        measurementSystem: null
       }
 
       this.systemSelected.emit(newEstimateSystemFromTenant);
@@ -91,7 +101,7 @@ export class SystemselectorComponent implements OnInit {
       estimateId: '',
       name: this.newSystem.name,
       color: "#ff0000", //just a default color of red
-      uom: this.newSystem.uom,
+      measurementSystem: this.newSystem.measurementSystem,
       createdDate: null,
       modifiedDate: null,
       delete: false,

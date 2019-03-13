@@ -1,6 +1,6 @@
-import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, Input } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService,  SearchResultsViewModel, FittingDataFilter } from '@hcworkspace/persist';
+import { TicksheetService,  SearchResultsViewModel, FittingDataFilter, MeasurementSystem } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
  
@@ -12,14 +12,13 @@ import { DomSanitizer } from '@angular/platform-browser';
   styleUrls: ['./search-item.component.scss']
 })
 export class SearchItemComponent implements OnInit {
-
-  @Output() createNewItem: EventEmitter<string> = new EventEmitter();
+  @Output() createJobItem: EventEmitter<string> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<string> = new EventEmitter();
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
 
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
   @ViewChild('searchForm') searchForm: DxFormComponent;
-  searchItem = { searchTerm: '' };
+  searchItem = { searchTerm: ''};
   showSearchResults = false;
   createItemText: string;
 
@@ -30,6 +29,7 @@ export class SearchItemComponent implements OnInit {
   constructor(private ticksheetService: TicksheetService, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
+    //this.searchItem.searchTerm = this.searchTerm;
     this.btnSelectItem.disabled = true;
     this.initSearchTerm();
   }
@@ -84,14 +84,14 @@ export class SearchItemComponent implements OnInit {
     }, 50);
   }
 
-  onCreateNewItem() {
-    this.createNewItem.emit(this.searchItem.searchTerm);
+  onCreateJobItem() {
+    this.createJobItem.emit(this.searchItem.searchTerm);
   }
 
   onSearch() {
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
-      unitsName: "Imperial", //this.system.uom.indexOf("Imperial") === 0 ? "Imperial" : "Metric",
+      measurementSystem : MeasurementSystem.UsScale,
       startRecordIndex: 0,
       recordCount: 1000
     }

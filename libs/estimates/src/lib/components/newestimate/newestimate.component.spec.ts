@@ -1,129 +1,72 @@
-// import { EstimatesFacade } from '@hcworkspace/persist';
-// import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel } from '@hcworkspace/persist';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { DevExtremeModule } from 'devextreme-angular';
 
-// import { NewestimateComponent } from './newestimate.component';
-// import { Component, Input } from '@angular/core';
-// import { RouterTestingModule } from '@angular/router/testing';
-// import { Store } from '@ngrx/store';
-// import { of } from 'rxjs';
-// import { DxButtonModule } from 'devextreme-angular';
+import { NewestimateComponent } from './newestimate.component';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
 
-// // tslint:disable-next-line:component-selector
-// @Component({ selector: 'dx-form', template: '' })
-// class DxFormStubComponent {
-//   @Input() formData;
-//   @Input() showValidationSummary;
-//   @Input() showColonAfterLabel;
-// }
+describe('NewestimateComponent', () => {
+  let component: NewestimateComponent;
+  let fixture: ComponentFixture<NewestimateComponent>;
 
-// // tslint:disable-next-line:component-selector
-// @Component({ selector: 'dxi-item', template: '' })
-// class DxItemStubComponent {
-//   @Input() visible;
-//   @Input() label;
-//   @Input() editorOptions;
-//   @Input() buttonOptions;
-// }
+  beforeEach(async(() => {
+    const storeStub = {
+      select() { return of(); }
+    }
+    const estimateFacadeStub = {
+      allEstimates$: of([]),
+      createEstimate: () => {},
+      editEstimate: () => {}
+    };
 
-// // tslint:disable-next-line:component-selector
-// @Component({ selector: 'dxo-label', template: '' })
-// class DxLabelStubComponent {
-//   @Input() visible;
-// }
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, DevExtremeModule, HttpClientTestingModule],
+      declarations: [ NewestimateComponent ],
+      providers: [
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        {provide: PersistConfigService, useValue: {}},
+        { provide: Store, useFactory: () => storeStub }
+      ]
+    }).compileComponents();
+  }));
 
-// // tslint:disable-next-line:component-selector
-// @Component({ selector: 'dxi-validation-rule', template: '' })
-// class DxValidationRuleStubComponent {
-//   @Input() validationCallback;
-// }
+  beforeEach(() => {
+    fixture = TestBed.createComponent(NewestimateComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-// describe('NewestimateComponent', () => {
-//   let component: NewestimateComponent;
-//   let fixture: ComponentFixture<NewestimateComponent>;
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
 
-//   beforeEach(async(() => {
-//     const storeStub = {
-//       select() { return of(); }
-//     }
-//     const estimateFacadeStub = {
-//       allEstimates$: of([]),
-//       createEstimate: () => {},
-//       editEstimate: () => {}
-//     };
+  it('should validate CallBack EstimateId Not Taken', () => {
+    const e = {isValid: true};
+    expect(component.estimates$).toBeTruthy();
+    expect(e.isValid).toBeDefined();
+  });
 
-//     TestBed.configureTestingModule({
-//       imports: [RouterTestingModule, DxButtonModule],
-//       declarations: [ NewestimateComponent, DxFormStubComponent, DxItemStubComponent, DxLabelStubComponent, DxValidationRuleStubComponent ],
-//       providers: [
-//         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-//         { provide: Store, useFactory: () => storeStub }
-//       ]
-//     }).compileComponents();
-//   }));
+  it('should create estimate on Form Submit', () => {
 
-//   beforeEach(() => {
-//     fixture = TestBed.createComponent(NewestimateComponent);
-//     component = fixture.componentInstance;
-//     fixture.detectChanges();
-//   });
+    component.estimateViewModel = new EstimateViewModel('smokey');
 
-//   it('should create', () => {
-//     expect(component).toBeTruthy();
-//   });
+    component.estimateForm = <any>{ instance: { resetValues() {} } };
 
-//   it('should validate CallBack EstimateId Not Taken', () => {
-//     const e = {isValid: true};
-//     expect(component.estimates$).toBeTruthy();
-//     expect(e.isValid).toBeDefined();
-//   });
+    const estimateFacadeStub = TestBed.get(EstimatesFacade);
+    const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
 
-//   it('should assign values to buttonOptionsCreate', () => {
+    component.onFormSubmit();
 
-//     expect(component.buttonOptionsCreate).toBeTruthy();
-//     });
+    expect(newEstimateSpy).toHaveBeenCalled();
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateViewModel.id = '124';
 
-//   it('should create estimate on Form Submit', () => {
+    const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
+    component.onFormSubmit();
 
-//     component.user = "test";
-//     component.newEstimate = {
-//       id: null,
-//       name: "test",
-//       isDeleted: false,
-//       systemOfMeasurement: "test",
-//       projectId: null,
-//       estimateid: "test",
-//       estimatorName: "test",
-//       dueDate: null,
-//       createdDate: null
-//     };
-//     component.estimateForm = <any>{ instance: { resetValues() {} } };
-
-//     const estimateFacadeStub = TestBed.get(EstimatesFacade);
-//     const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
-
-//     component.onFormSubmit();
-
-//     //expect(newEstimateSpy).toHaveBeenCalled();
-//     //expect(component.saved.emit(true)).toHaveBeenCalled();
-//     //expect(component.estimateForm.instance.resetValues()).toHaveBeenCalled();
-
-//     component.newEstimate = {
-//       id: "123",
-//       name: "test",
-//       isDeleted: false,
-//       systemOfMeasurement: "test",
-//       projectId: null,
-//       estimateid: "test",
-//       estimatorName: "test",
-//       dueDate: null,
-//       createdDate: null
-//     };
-//     component.user = "test";
-//     const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
-//     component.onFormSubmit();
-
-//     // expect(editstimateSpy).toHaveBeenCalled();
-//     //expect(component.saved.emit(true)).toHaveBeenCalled();
-//     //expect(component.estimateForm.instance.resetValues()).toHaveBeenCalled();
-//     });
-//  });
+    expect(editstimateSpy).toHaveBeenCalled();
+    });
+ });
