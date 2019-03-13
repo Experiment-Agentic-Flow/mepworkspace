@@ -1,7 +1,7 @@
 import { PricedItem } from "./priced-item.model";
 import { PricedItemViewModel } from "./priced-item.view-model";
 
-describe('Priced Item view model',()=>{
+describe('Priced Item view model', () => {
 
   const pricedItem: PricedItem = {
     id: '1',
@@ -21,10 +21,10 @@ describe('Priced Item view model',()=>{
     laborHours: 1,
     laborFactor: 1.0
   }
-  
+
   it('should populate the view model from the priced item', () => {
 
-    const subject=new PricedItemViewModel(pricedItem);
+    const subject = new PricedItemViewModel(pricedItem);
     expect(subject).toEqual(jasmine.objectContaining(pricedItem));
 
   });
@@ -32,7 +32,7 @@ describe('Priced Item view model',()=>{
   it('should calculate the price total', () => {
 
     const subject = new PricedItemViewModel(pricedItem);
-    const total=pricedItem.price * pricedItem.discountMultiplier * pricedItem.quantity;
+    const total = pricedItem.price * pricedItem.discountMultiplier * pricedItem.quantity;
     expect(subject.totalPrice).toEqual(total);
   });
 
