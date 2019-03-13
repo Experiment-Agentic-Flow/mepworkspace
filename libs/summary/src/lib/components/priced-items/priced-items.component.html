@@ -1,0 +1,133 @@
+<div style="padding-top: 12px">
+
+  <dx-data-grid id="priced-items-grid" [dataSource]="dataSource" showRowLines="true">
+    <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
+    
+    <dxo-column-chooser
+          [enabled]="true"
+          mode="select"> 
+    </dxo-column-chooser>
+    
+    <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+    
+    <dxi-column type="selection" [showInColumnChooser]="false"></dxi-column>
+    
+    <dxi-column dataField="system" headerCellTemplate= "systemHeader" cellTemplate="systemCell" [allowEditing]="false" width="150" [showInColumnChooser]="false"></dxi-column>
+    
+    <dxi-column dataField="material" headerCellTemplate="materialHeader" cellTemplate="materialCell" [allowEditing]="false" [width]="150" ></dxi-column>
+
+    <dxi-column dataField="itemType" headerCellTemplate="itemTypeHeader" cellTemplate="itemTypeCell"  [width]="80" [allowEditing]="false" [showInColumnChooser]="false"></dxi-column>
+
+    <dxi-column dataField="itemDescription" headerCellTemplate="itemDescriptionHeader" cellTemplate="itemDescriptionCell" [allowEditing]="false" [showInColumnChooser]="false"></dxi-column>
+
+    <dxi-column dataField="size" headerCellTemplate="sizeHeader" cellTemplate="sizeCell"  [width]="70" [allowEditing]="false" [showInColumnChooser]="false"></dxi-column>
+
+    <dxi-column dataField="manufacturer" headerCellTemplate="manufacturerHeader" cellTemplate="manufacturerCell"  [allowEditing]="false" width="120" [showInColumnChooser]="false"></dxi-column>
+
+    <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="quantityCell" [width]="100" [allowEditing]="false"  alignment="left" [showInColumnChooser]="false"></dxi-column>
+      
+    <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="priceCell" [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
+
+    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
+      <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
+      <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
+    </dxi-column>
+
+    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="netPriceCell" [width]="80" [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
+      <dxi-validation-rule type="range" min="0.01" max="99999.00" message="Net price must be between 0.01 and 99999.00" ></dxi-validation-rule>
+      <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
+    </dxi-column>
+
+    <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="laborCell" [width]="90"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
+
+    <dxi-column dataField="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="totalPriceCell" [width]="80" [allowEditing]="false" alignment="left"  [showInColumnChooser]="false"></dxi-column>
+
+    <dxi-column dataField="totalLabor" headerCellTemplate="totalLaborHeader" cellTemplate="totalLaborCell" [width]="90" [allowEditing]="false" alignment="left"  [showInColumnChooser]="false"></dxi-column>
+      
+    <div *dxTemplate="let info of 'systemHeader'"><span data-test="system-header">System</span></div>
+
+    <div *dxTemplate="let info of 'materialHeader'"><span data-test="material-header">Material</span></div>
+
+    <div *dxTemplate="let info of 'itemDescriptionHeader'"><span data-test="item-description-header">Item Description</span></div>
+
+    <div *dxTemplate="let info of 'itemTypeHeader'"><span data-test="item-type-header">Item Type</span></div>
+
+    <div *dxTemplate="let info of 'sizeHeader'"><span data-test="size-header">Size</span></div>
+    
+    <div *dxTemplate="let info of 'manufacturerHeader'"><span data-test="manufacturer-header">Manufacturer</span></div>
+    
+    <div *dxTemplate="let info of 'quantityHeader'"><span data-test="quantity-header">Quantity</span></div>
+
+    <div *dxTemplate="let info of 'priceHeader'"><span data-test="price-header">Price ($)</span></div>
+
+    <div *dxTemplate="let info of 'discountMultiplierHeader'"><span data-test="discount-multiplier-header">Discount<br>Multiplier</span></div>
+
+    <div *dxTemplate="let info of 'netPriceHeader'"><span data-test="net-price-header">Net<br>Price ($)</span></div>
+
+    <div *dxTemplate="let info of 'laborHeader'"><span data-test="labor-header">Labor<br>(hrs)</span></div>
+
+    <div *dxTemplate="let info of 'laborFactorHeader'"><span data-test="labor-factor-header">Labor<br>Factor</span></div>
+
+    <div *dxTemplate="let info of 'totalPriceHeader'"><span data-test="total-price-header">Total<br>Price ($)</span></div>
+
+    <div *dxTemplate="let info of 'totalLaborHeader'"><span data-test="total-labor-header">Total<br>Labor (hrs)</span></div>
+    
+    <div *dxTemplate="let cell of 'systemCell'">
+      <span data-test="system-value">{{cell.data.system}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'materialCell'">
+      <img src="assets/images/material_icon_abs.png" data-test="material-image" />&nbsp;<span
+        data-test="material-value">{{cell.data.material}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'itemDescriptionCell'">
+      <span data-test="item-description-value">{{cell.data.itemDescription}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'itemTypeCell'">
+      <span data-test="item-type-value">{{cell.data.itemType}}</span>
+    </div>
+    
+    <div *dxTemplate="let cell of 'sizeCell'">
+      <span data-test="size-value">{{cell.data.size}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'manufacturerCell'">
+      <span data-test="manufacturer-value">{{cell.data.manufacturer}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'quantityCell'">
+      <span data-test="quantity-value">{{cell.data.quantity}}</span>&nbsp;{{cell.data.quantityUnit}}
+    </div>
+
+    <div *dxTemplate="let cell of 'priceCell'">
+      <span data-test="price-value">{{cell.data.price.toFixed(2)}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'discountMultiplierCell'">
+      <span data-test="discount-multiplier-value">{{cell.data.discountMultiplier.toFixed(3)}}</span>
+    </div>
+    
+    <div *dxTemplate="let cell of 'netPriceCell'">
+      <span data-test="net-price-value">{{cell.data.netPrice.toFixed(2)}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'laborCell'">
+      <span data-test="labor-value">{{cell.data.labor.toFixed(3)}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'laborFactorCell'">
+      <span data-test="labor-factor-value">{{cell.data.laborFactor.toFixed(3)}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'totalPriceCell'">
+      <span data-test="total-price-value">{{cell.data.totalPrice.toFixed(2)}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'totalLaborCell'">
+      <span data-test="total-labor-value">{{cell.data.totalLabor.toFixed(3)}}</span>
+    </div>
+
+  </dx-data-grid>
+</div>

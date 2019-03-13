@@ -1,5 +1,5 @@
 import { Observable, of } from "rxjs";
-import { PipingItem } from "../models/piping-item.model";
+import { PricedItem } from "../models/priced-item.model";
 import { Injectable } from "@angular/core";
 import { delay } from "rxjs/operators";
 
@@ -7,52 +7,46 @@ import { delay } from "rxjs/operators";
 @Injectable()
 export class SummaryService {
 
-  getPipingItems(): Observable<PipingItem[]> {
+  getPricedItems(): Observable<PricedItem[]> {
 
     return of([
       {
-        id: '123',
+        id: '1',
         system: 'Domestic hot water',
         material: 'Copper (Sweat)',
         materialImage: '',
-        itemName: 'Reducer',
+        itemDescription: 'Reducer',
         itemType: 'Fitting',
         manufacturer: 'Elkhart',
         size: '1/4"',
         quantity: 10,
         quantityUnit: '',
-        listPrice: 2.0,
-        listPriceUnit: 'ea',
-        quotedDiscount: 100,
-        quotedNetPrice: 2,
+        price: 3.0,
+        priceUnit: 'ea',
+        discountMultiplier: 1.0,
+        netPrice: 3.0,
         labor: 1,
-        laborUnit: 'hr',
-        laborAdjustment: 100,
-        priceTotal: 20.0,
-        laborTotal: 10
+        laborFactor: 1.0
       },
       {
-        id: '123',
+        id: '2',
         system: 'Chilled water',
         material: 'Cast Iron (Weld)',
         materialImage: '',
-        itemName: 'Pipe',
+        itemDescription: 'Pipe',
         itemType: 'Pipe',
         manufacturer: 'Mueller',
         size: '1/2"',
         quantity: 10,
         quantityUnit: 'ft',
-        listPrice: 2.0,
-        listPriceUnit: "ft",
-        quotedDiscount: 100,
-        quotedNetPrice: 2,
+        price: 2.0,
+        priceUnit: "ft",
+        discountMultiplier: 1.0,
+        netPrice: 2.0,
         labor: .5,
-        laborUnit: 'hr',
-        laborAdjustment: 100,
-        priceTotal: 20.0,
-        laborTotal: 10
+        laborFactor: 1.0
       }
-    ]).pipe(delay(1));
+    ]).pipe(delay(1)); // ensure service returns data async to simulate a real service
     
   
   }
