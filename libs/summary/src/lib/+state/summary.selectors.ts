@@ -4,15 +4,20 @@ import { SUMMARY_FEATURE_KEY, SummaryState } from './summary.reducer';
 
 const getSummaryState = createFeatureSelector<SummaryState>(SUMMARY_FEATURE_KEY);
 
-const getPricedItemsLoaded = createSelector(getSummaryState, (state: SummaryState) => state.pricedItemsLoaded);
+const getSummaryLoaded = createSelector(getSummaryState, (state: SummaryState) => state.summaryLoaded);
 const getError = createSelector(getSummaryState, (state: SummaryState) => state.error);
 
-const getPricedItems = createSelector(getSummaryState, getPricedItemsLoaded, (state: SummaryState, isLoaded) => {
-  return isLoaded ? state.pricedItems : [];
+const getPricedItems = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
+  return isLoaded ? state.summary.pricedItems : [];
+});
+
+const getQuotedItems = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
+  return isLoaded ? state.summary.quotedItems : [];
 });
 
 export const summaryQuery = {
-  getPricedItemsLoaded,
+  getSummaryLoaded,
   getError,
   getPricedItems,
+  getQuotedItems
 };

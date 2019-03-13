@@ -3,7 +3,7 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { SummaryPartialState } from './summary.reducer';
-import { SummaryActionTypes, LoadPricedItems, PricedItemsLoaded, PricedItemsLoadError } from './summary.actions';
+import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, tap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
@@ -18,16 +18,16 @@ export class SummaryEffects {
     private toastService: ToastService
   ) { }
   @Effect()
-  loadPricedItems$ = this.dataPersistence.fetch(SummaryActionTypes.LoadPricedItems, {
-    run: (action: LoadPricedItems, state: SummaryPartialState) => {
+  loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
+    run: (action: LoadSummary, state: SummaryPartialState) => {
         return this.summaryService
-          .getPricedItems().pipe(
-            map(data => new PricedItemsLoaded(data)));
+          .getSummary('1').pipe(
+            map(data => new SummaryLoaded(data)));
     },
 
-    onError: (action: LoadPricedItems, error) => {
+    onError: (action: LoadSummary, error) => {
       this.toastService.error('Error loading priced items');
-      return new PricedItemsLoadError(error);
+      return new SummaryLoadError(error);
     }
   });
 
