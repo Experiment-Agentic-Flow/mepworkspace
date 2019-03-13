@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 396 396" style="enable-background:new 0 0 396 396;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#F4F4F5;}
+	.st1{fill:none;stroke:#E5A97C;stroke-width:4.72;stroke-miterlimit:10;}
+	.st2{fill:#C59160;}
+	.st3{fill:#A3A3AF;}
+	.st4{fill:#8D8D96;}
+	.st5{opacity:0.5;fill:#5A5868;enable-background:new    ;}
+	.st6{fill:#8D8C97;}
+	.st7{fill:#9C9CA6;}
+	.st8{fill:#929299;}
+	.st9{opacity:0.3;fill:#5A5868;enable-background:new    ;}
+	.st10{fill:#808089;}
+	.st11{opacity:0.85;fill:#5A5868;enable-background:new    ;}
+	.st12{opacity:0.4;fill:#5A5868;enable-background:new    ;}
+	.st13{fill:#EBECEF;}
+	.st14{fill:#F6F7F9;}
+	.st15{fill:#DD9F72;}
+	.st16{fill:#D09869;}
+	.st17{fill:#EAA978;}
+</style>
+<title>illlustrations</title>
+<g id="scale_flat">
+	<circle class="st0" cx="195.4" cy="209.6" r="141.2"/>
+	<g id="bottomRopes">
+		<path id="rope_underneathLEFT" class="st1" d="M112.3,126.4c13.3,1.7,25.6,67,25.6,67"/>
+		<path id="rope_underneathRIGHT" class="st1" d="M279.8,125.9c13.3,1.7,25.6,67,25.6,67"/>
+	</g>
+	<polygon class="st2" points="121.6,142.4 126.4,141.7 127.7,145.4 123.1,146.4 	"/>
+	<polygon class="st2" points="288.7,141.3 293.5,140.5 294.8,144.2 290.3,145.3 	"/>
+	<g id="arms">
+		<path class="st3" d="M355.2,95.7c-22.7,42.7-75.8,58.8-118.5,36.1c-12.1-6.4-22.5-15.6-30.3-26.8l-19.2,1.5
+			c-28.3,39.2-83,48.1-122.2,19.8c-10.9-7.8-19.8-18-26.1-29.8c-0.5-0.9-0.1-2,0.8-2.5c0.3-0.1,0.6-0.2,0.9-0.2l11.8,0.2
+			c0.6,0,1.2,0.3,1.5,0.9c21.8,34.4,67.4,44.6,101.9,22.8c13.5-8.5,23.8-21.2,29.5-36.1l23.9-0.2c14.8,38,57.6,56.8,95.6,42
+			c14.7-5.7,27.1-16,35.5-29.2c0.3-0.5,0.9-0.9,1.5-0.9l11.8-0.2c1,0,1.9,0.8,1.9,1.8C355.5,95.1,355.4,95.4,355.2,95.7z"/>
+		<g id="armshadows">
+			<path id="shadowRightarm" class="st4" d="M355.3,95.7c-22.7,42.7-75.8,58.8-118.5,36.1c-12.1-6.4-22.5-15.6-30.3-26.8V93.7
+				c7.9,11.5,17.8,21.4,29.3,29.3c12.2,8.2,31.4,11.6,43.8,11.6c13.5,0,32.9-6,47.3-17.1c8.4-6.7,15.5-15,20.8-24.4l6.1-0.1
+				c1,0,1.8,0.9,1.8,1.9C355.5,95.1,355.5,95.4,355.3,95.7z"/>
+			<path id="shadow_leftArm" class="st4" d="M38.5,96.4c15.2,28.5,45,46.4,77.3,46.4c29.5,0,55.6-13.9,71.5-36.3V93.7
+				c0,0-10.8,17.6-29.2,30.1c-12.2,8.2-31.4,11.6-43.8,11.6c-13.5,0-32.9-6-47.3-17.1c-8.4-6.7-15.5-15-20.8-24.4l-6.1-0.1
+				c-1,0-1.9,0.8-1.9,1.8C38.2,95.8,38.3,96.2,38.5,96.4z"/>
+		</g>
+	</g>
+	<path class="st5" d="M266.2,141.5l4.8,0.4c1-2.8,5-11.2,8.7-13.6l-3.7-0.9L266.2,141.5z"/>
+	<path class="st5" d="M98.9,141.2l5.3,0.9c0.4-2.7,5.4-11.5,8-13.1l-3.7-1.1L98.9,141.2z"/>
+	<g id="POLE">
+		<rect id="shadow_pole" x="187.3" y="78" class="st6" width="19.2" height="202.4"/>
+	</g>
+	<rect id="highlightPolw" x="196.9" y="78" class="st7" width="9.6" height="202.4"/>
+	<g id="ellipseShadows">
+		<path id="shadowRight" class="st5" d="M337.8,97.8c2.3,3.5,6.1,5.6,10.3,5.6c0.9,0,1.8-0.1,2.7-0.2l1.4-2.1l-12.9-5.6L337.8,97.8z
+			"/>
+		<path id="shadow" class="st5" d="M210.4,84.4c-3.5,2.7-9.1,4.2-13.8,4.2c-4.5,0-9-1.3-12.7-3.8l1.5-4l23.4-0.4L210.4,84.4z"/>
+		<path id="shadowLeft" class="st5" d="M57.1,99.3c-2.4,2.6-5.8,4.1-9.3,4.1c-2.1,0.1-4.3-0.3-6.1-1.3c0,0-1.7-2.9-1.8-3
+			s14.8-3.1,14.8-3.1L57.1,99.3z"/>
+	</g>
+	<g id="base">
+		<path class="st6" d="M128.6,296.2h136.3c3.1,0,5.7,2.5,5.7,5.7l0,0v16.5l0,0H122.9l0,0v-16.6C123,298.7,125.5,296.2,128.6,296.2z"
+			/>
+		<path class="st7" d="M156.2,280.4h81.3c3.1,0,5.7,2.5,5.7,5.7l0,0v10l0,0h-92.7l0,0v-10C150.5,283,153.1,280.4,156.2,280.4
+			L156.2,280.4z"/>
+		<path class="st8" d="M242.1,282.9c0.6,0.9,1,2,1,3.2v10h-92.7C207.2,294.3,221.2,291.8,242.1,282.9z"/>
+		<rect id="shadow_topBase" x="187.3" y="279" class="st9" width="19.2" height="1.4"/>
+		<path id="shadowLargeBase" class="st10" d="M268.9,297.8c1.1,1.1,1.7,2.5,1.7,4v16.5H122.9C183.5,317.6,249.4,312,268.9,297.8z"/>
+		<rect id="shadowBottom" x="122.9" y="317.6" class="st11" width="147.6" height="1.9"/>
+		<rect id="shadow_topBase-2" x="150.4" y="295.1" class="st12" width="92.8" height="1"/>
+	</g>
+	<g id="ellipses">
+		<g id="centerEllipse">
+			<circle class="st7" cx="196.9" cy="65.6" r="20.4"/>
+			<g id="center_jewel">
+				<circle class="st13" cx="196.9" cy="65.6" r="13.4"/>
+				<path class="st14" d="M196.9,52.2c7.4,0.2,13.2,6.4,13,13.8c-0.2,7.1-5.9,12.8-13,13V52.2z"/>
+			</g>
+		</g>
+		<g id="rightEllipse">
+			<circle class="st7" cx="348.9" cy="89.8" r="12.5"/>
+			<g id="rightJewel">
+				<circle class="st13" cx="348.9" cy="89.8" r="6.8"/>
+				<path class="st14" d="M348.8,82.9c3.8,0,6.8,3.1,6.8,6.8s-3.1,6.8-6.8,6.8l0,0V82.9z"/>
+			</g>
+		</g>
+		<g id="leftEllipse">
+			<circle class="st7" cx="47.1" cy="89.8" r="12.5"/>
+			<g id="leftJewel">
+				<circle class="st13" cx="47.1" cy="89.8" r="6.8"/>
+				<path class="st14" d="M47.1,82.9c3.8,0,6.8,3.1,6.8,6.8s-3.1,6.8-6.8,6.8l0,0V82.9z"/>
+			</g>
+		</g>
+	</g>
+	<g id="topRopes">
+		<path id="ropeUptopLEFT" class="st1" d="M84.4,195.6c0,0,14.6-70.8,27.9-69.2"/>
+		<path id="ropeUptopRIGHT" class="st1" d="M251.8,195c0,0,14.6-70.8,27.9-69.2"/>
+	</g>
+	<g id="bowls">
+		<g id="bowl_right">
+			<path id="bowl" class="st15" d="M322.4,192.2c0,12.9-18.5,23.4-41.4,23.4s-41.4-10.4-41.4-23.4H322.4z"/>
+			<path id="shadow-2" class="st16" d="M290.6,214.9c-29.5,3.7-51-9-51-22.7C259,206.2,265.2,209.9,290.6,214.9z"/>
+			<path id="highlight" class="st17" d="M314.4,195.8c0.9,1.2-1.7,5.3-6.7,9s-10.7,5.5-11.6,4.3s4.4-2.6,9.5-6.3
+				S313.6,194.5,314.4,195.8z"/>
+		</g>
+		<g id="bowl_left">
+			<path id="bowl-2" class="st15" d="M154.1,192.2c0,12.9-18.5,23.4-41.4,23.4s-41.4-10.4-41.4-23.4H154.1z"/>
+			<path id="shadow-3" class="st16" d="M122.4,214.9c-29.5,3.7-51-9-51-22.7C90.7,206.2,96.9,209.9,122.4,214.9z"/>
+			<path id="highlight-2" class="st17" d="M146.2,195.8c0.9,1.2-1.7,5.3-6.7,9s-10.7,5.5-11.6,4.3s4.4-2.6,9.4-6.3
+				S145.3,194.5,146.2,195.8z"/>
+		</g>
+	</g>
+</g>
+</svg>

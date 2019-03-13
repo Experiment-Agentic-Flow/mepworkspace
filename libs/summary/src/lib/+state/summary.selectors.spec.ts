@@ -1,11 +1,11 @@
-import { SummaryState } from './summary.reducer';
+import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
 
 describe('Summary Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getPricedItemById = it => it['id'];
 
-  let storeState;
+  let storeState: { [SUMMARY_FEATURE_KEY]: SummaryState};
 
   beforeEach(() => {
     const createPricedItem = (id: string, name = '') => ({
@@ -14,10 +14,11 @@ describe('Summary Selectors', () => {
     });
     storeState = {
       summary: {
-        pricedItems: [createPricedItem('item-1'), createPricedItem('item-2'), createPricedItem('item-3')],
-        selectedId: 'item-2',
+        summary: <any>{
+          pricedItems: [createPricedItem('item-1'), createPricedItem('item-2'), createPricedItem('item-3')]
+        },
         error: ERROR_MSG,
-        pricedItemsLoaded: true
+        summaryLoaded: true
       }
     };
   });
@@ -31,8 +32,39 @@ describe('Summary Selectors', () => {
       expect(selId).toBe('item-2');
     });
 
-    it("getLoaded() should return the current 'loaded' status", () => {
-      const result = summaryQuery.getPricedItemsLoaded(storeState);
+    it('getPricedItems() should return an empty array if summary is not loaded', () => {
+      const results = summaryQuery.getPricedItems(<any>{
+        [SUMMARY_FEATURE_KEY]: {
+          summaryLoaded: false
+        }
+      });
+
+      expect(results).toEqual([]);
+    });
+
+    it('getQuotedItems() should return the list of quoted items', () => {
+      const results = summaryQuery.getQuotedItems(<any>{
+        [SUMMARY_FEATURE_KEY]: {
+          summary: { quotedItems: [{ id: 'quoted-item-1' }, { id: 'quoted-item-2' }] },
+          summaryLoaded: true
+        }
+      });
+
+      expect(results).toEqual(<any>[{ id: 'quoted-item-1' }, { id: 'quoted-item-2' }]);
+    });
+
+    it('getQuotedItems() should return an empty array if summary is not loaded', () => {
+      const results = summaryQuery.getQuotedItems(<any>{
+        [SUMMARY_FEATURE_KEY]: {
+          summaryLoaded: false
+        }
+      });
+
+      expect(results).toEqual([]);
+    });
+
+    it("getSummaryLoaded() should return the current 'loaded' status", () => {
+      const result = summaryQuery.getSummaryLoaded(storeState);
 
       expect(result).toBe(true);
     });
