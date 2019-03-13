@@ -38,11 +38,7 @@ export class AppComponent implements OnInit {
     });
 
     this.menuData = [
-      { text: 'Landing', link: '/landing', dataTest : 'drawings-link' }
+      { text: 'Dashboard', link: '/dashboard', dataTest : 'dashboard-link' }
     ];
-  }
-
-  onCurrentRouteChanged(route){
-    this.hideMenu = route === '/takeoff'  ? true : false;
   }
 }
