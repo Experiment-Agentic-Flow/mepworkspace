@@ -4,19 +4,19 @@ import { Store } from '@ngrx/store';
 
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadPricedItems,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier } from './summary.actions';
-import { PricedItem } from '../models/priced-item.model';
+import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier } from './summary.actions';
 
 @Injectable()
 export class SummaryFacade {
 
-  pricedItemsLoaded$ = this.store.select(summaryQuery.getPricedItemsLoaded);
+  summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
   pricedItems$ = this.store.select(summaryQuery.getPricedItems);
+  quotedItems$ = this.store.select(summaryQuery.getQuotedItems);
 
   constructor(private store: Store<SummaryPartialState>) {}
 
-  loadPricedItems() {
-    this.store.dispatch(new LoadPricedItems());
+  loadSummary() {
+    this.store.dispatch(new LoadSummary());
   }
 
   updatePricedItemDiscountMultiplier(id: string, discountMultiplier: number) {
