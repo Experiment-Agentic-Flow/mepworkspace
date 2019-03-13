@@ -1,4 +1,4 @@
-import { CustomItem } from './../../ticksheet/models/customItemModel';
+//import { CustomItem } from './../../ticksheet/models/customItemModel';
 import { PricingViewModel } from './../../item/models/pricingview-model';
 import { Action } from '@ngrx/store';
 import { ConfigureMaterialView } from './configurematerial.reducer';
@@ -213,10 +213,10 @@ export class UnloadPricing implements Action {
   readonly type = ConfigureMaterialActionTypes.UnloadPricing;
 }
 
-export class CreateNewItem implements Action {
-  readonly type = ConfigureMaterialActionTypes.CreateNewItem;
-  constructor(public payload: CustomItem) {}
-}
+// export class CreateNewItem implements Action {
+//   readonly type = ConfigureMaterialActionTypes.CreateNewItem;
+//   constructor(public payload: CustomItem) {}
+// }
 
 export class CustomItemAdded implements Action {
   readonly type = ConfigureMaterialActionTypes.CustomItemAdded;
@@ -275,7 +275,7 @@ export type ConfigureMaterialAction =
   | SelectedItemPriceLoaded
   | SelectedItemPriceLoadedError
   | UnloadPricing
-  | CreateNewItem
+ // | CreateNewItem
   | CustomItemAdded
   | CreateNewItemError
   | CreateNewBDItem
@@ -316,7 +316,7 @@ export const fromConfigureActions = {
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
   UnloadPricing,
-  CreateNewItem,
+  //CreateNewItem,
   CustomItemAdded,
   CreateNewItemError,
   CreateNewBDItem,

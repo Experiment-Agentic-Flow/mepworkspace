@@ -3,7 +3,7 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { SummaryPartialState } from './summary.reducer';
-import { SummaryActionTypes, LoadPipingItems, PipingItemsLoaded, PipingItemsLoadError } from './summary.actions';
+import { SummaryActionTypes, LoadPricedItems, PricedItemsLoaded, PricedItemsLoadError } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, tap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
@@ -18,16 +18,16 @@ export class SummaryEffects {
     private toastService: ToastService
   ) { }
   @Effect()
-  loadPipingItems$ = this.dataPersistence.fetch(SummaryActionTypes.LoadPipingItems, {
-    run: (action: LoadPipingItems, state: SummaryPartialState) => {
+  loadPricedItems$ = this.dataPersistence.fetch(SummaryActionTypes.LoadPricedItems, {
+    run: (action: LoadPricedItems, state: SummaryPartialState) => {
         return this.summaryService
-          .getPipingItems().pipe(
-            map(data => new PipingItemsLoaded(data)));
+          .getPricedItems().pipe(
+            map(data => new PricedItemsLoaded(data)));
     },
 
-    onError: (action: LoadPipingItems, error) => {
-      this.toastService.error('Error loading piping items');
-      return new PipingItemsLoadError(error);
+    onError: (action: LoadPricedItems, error) => {
+      this.toastService.error('Error loading priced items');
+      return new PricedItemsLoadError(error);
     }
   });
 

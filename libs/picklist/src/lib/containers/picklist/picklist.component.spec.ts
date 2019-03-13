@@ -38,7 +38,7 @@ describe('PicklistComponent', () => {
       declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent ],
       providers: [
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
-         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {} }) },
       ]
     })
     .compileComponents();

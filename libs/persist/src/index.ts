@@ -60,8 +60,7 @@ export * from './lib/authenticate/model/sessionToken.model';
 export * from './lib/authenticate/services/credential.service';
 export * from './lib/authenticate/services/httpintercept.service';
 export * from './lib/ticksheet/models/takeoffPart.model';
-export * from './lib/ticksheet/models/customItemModel';
-export * from './lib/ticksheet/models/customitem-model';
+export * from './lib/ticksheet/models/newitem-model';
 export * from './lib/ticksheet/models/searchView-model';
 
 export * from './lib/license/services/rest-license.service';
@@ -94,4 +93,3 @@ export * from './lib/+state/picklist/picklists.effects';
 
 export * from './lib/takeoff/services/takeoff-resolver.service';
 export * from './lib/ticksheet/models/flatSystem.model';
-export * from './lib/ticksheet/models/createjobitem-model';
