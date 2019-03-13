@@ -32,7 +32,9 @@ import { RedirectGuard } from './services/redirect.guard';
 import { BusyModule } from '@hcworkspace/busy';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule } from '@hcworkspace/summary';
+import { TwinePersistModule } from '@hcworkspace/twine-persist';
 import { PricedItemsResolverService } from './services/priced-items-resolver.service';
+import { TwineDashboardModule } from '@hcworkspace/twine-dashboard';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -40,9 +42,7 @@ const env = browserWindow['__environment'] || {}
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
   providers: [
-    DrawingsResolverService,
-    EstimatesResolverService,
-    PricedItemsResolverService
+
   ],
   imports: [
     BusyModule,
@@ -64,13 +64,15 @@ const env = browserWindow['__environment'] || {}
     PicklistModule,
     PersistModule.forRoot(persistConfig),
     LicenseModule,
+    TwineDashboardModule,
+    TwinePersistModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
-    AppRoutingModule 
+    AppRoutingModule
 
   ],
   bootstrap: [AppComponent]
