@@ -3,9 +3,9 @@ import {
   EstimatesState,
   Estimate,
   initialStateEst,
-  estimatesReducer
+  estimatesReducer,
+  MeasurementSystem
 } from './estimates.reducer';
-import { Action } from '@ngrx/store';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
@@ -15,13 +15,13 @@ describe('Estimates Reducer', () => {
      createEstimates = (id: string, //uniqueid
       name: string,
       isDeleted: boolean,
-      systemOfMeasurement: string,
+      measurementSystem: MeasurementSystem,
       projectId: string,
       estimateid: string,
       estimatorName: string,
       dueDate: Date ): Estimate => ({
       id,
-      name: name || `name-${id}`, isDeleted: isDeleted,systemOfMeasurement: systemOfMeasurement,
+      name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName, 
       dueDate: dueDate,
       createdDate: new Date()
@@ -31,8 +31,8 @@ describe('Estimates Reducer', () => {
   describe('valid Estimates actions ', () => {
     it('should return set the list of known Estimates', () => {
       const estimatess = [
-        createEstimates('PRODUCT-AAA', 'name', false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date()),
-        createEstimates('PRODUCT-BBB', 'name', false,'systemOfMeasurement', 'projectId', 'estimateid', 'estimatorname', new Date())
+        createEstimates('PRODUCT-AAA', 'name', false,MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+        createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date())
       ];
       const action = new EstimatesLoaded(estimatess);
       const result: EstimatesState = estimatesReducer(initialStateEst, action);

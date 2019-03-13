@@ -30,13 +30,13 @@ export class SystemhostComponent implements OnInit {
       estimateId: null,
       name: null,
       color: null,
-      uom: null,
       createdDate: null,
       modifiedDate: null,
       delete: false,
       pickLists: null,
       update: false,
-      jobItem:false
+      jobItem:false,
+      measurementSystem: null
     }
   }
 
@@ -67,6 +67,7 @@ export class SystemhostComponent implements OnInit {
         used: false,
         imageBase64: null,//doesn't apply to the dummy row we're adding
         estimateId: null,
+        tid: null,
         createdDate: null,
         modifiedDate: null,
        jobItem: false});

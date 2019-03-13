@@ -32,10 +32,19 @@ const getSelectedEstimate = createSelector(
     return result ? Object.assign({}, result) : undefined;
   }
 );
+const getSelectedEstimateMeasurementSystem = createSelector(
+  getAllEstimates,
+  getSelectedId,
+  (estimates, id) => {
+    const target = estimates.find(pkp => pkp['id'] === id);
+    return target ? target.measurementSystem : undefined;
+  }
+)
 
 export const estimatesQuery = {
   getLoaded,
   getError,
   getAllEstimates,
-  getSelectedEstimate
+  getSelectedEstimate,
+  getSelectedEstimateMeasurementSystem
 };

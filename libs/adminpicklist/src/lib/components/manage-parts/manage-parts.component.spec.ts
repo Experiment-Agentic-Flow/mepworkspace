@@ -2,7 +2,7 @@ import {  DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePartsComponent } from './manage-parts.component';
 import { Component, Input } from '@angular/core';
-import { PersistConfigService, PickListViewModel, Fitting, ItemService } from '@hcworkspace/persist';
+import { PersistConfigService, PickListViewModel, Fitting, ItemService, MeasurementSystem } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
 @Component({ selector: 'mep-search-item', template: '' })
@@ -60,7 +60,7 @@ beforeEach(() => {
   estimateId: null,
   name: null,
   color:null,
-  uom: null,
+  measurementSystem: MeasurementSystem.MetricScale,
   createdDate: null,
   modifiedDate: null,
   delete: false,

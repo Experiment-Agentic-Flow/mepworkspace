@@ -12,6 +12,7 @@ class PicklistData implements PickListViewModel {
   used: boolean;
   imageBase64: string;
   estimateId: string;
+  tid: string;
   parts: Hardware[];
   systems: string[];
   createdDate: Date | string | null;

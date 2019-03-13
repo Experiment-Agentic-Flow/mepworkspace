@@ -16,13 +16,14 @@ import { QuotedItemsComponent } from './components/quoted-items/quoted-items.com
 import { SummaryService } from './services/summary.service';
 import { ToastModule } from '@hcworkspace/toast';
 import { ItemsFromTakeoffComponent } from './components/items-from-takeoff/items-from-takeoff.component';
+import { SummaryResolverService } from './services/summary-resolver.service';
 
 
 export const summaryRoutes: Route[] =
   [
-    { path: '',  canActivate: [AuthguardService], component: SummaryComponent,
+    { path: '',  canActivate: [AuthguardService], component: SummaryComponent, resolve: [SummaryResolverService],
       children: [
-        { path: '', component: PricedItemsComponent },
+        { path: '', component: PricedItemsComponent, },
         { path: 'priced-items', component: PricedItemsComponent },
         { path: 'quoted-items', component: QuotedItemsComponent }
       ]
@@ -45,7 +46,7 @@ export const summaryRoutes: Route[] =
   exports : [
     SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent
   ],
-  providers: [SummaryFacade, SummaryService]
+  providers: [SummaryFacade, SummaryService, SummaryResolverService]
 })
 export class SummaryModule {
   static forRoot(config: SummaryConfig): ModuleWithProviders {

@@ -2,6 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistUpdateComponent } from './picklist-update.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { MeasurementSystem } from '@hcworkspace/persist';
 
 describe('PicklistUpdateComponent', () => {
   let subject: PicklistUpdateComponent;
@@ -27,7 +28,7 @@ describe('PicklistUpdateComponent', () => {
       estimateId: null,
       name: null,
       color: 'blue',
-      uom: null,
+      measurementSystem: MeasurementSystem.MetricScale,
       createdDate: null,
       modifiedDate: null,
       delete: false,

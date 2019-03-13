@@ -1,6 +1,6 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { map, withLatestFrom, filter, tap, switchMapTo, take } from 'rxjs/operators';
+import { map, filter, switchMapTo, take } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
 @Component({

@@ -1,5 +1,5 @@
 <form (submit)="onFormSubmit()">
-  <dx-form #estimateForm [formData]="newEstimate" 
+  <dx-form #estimateForm [formData]="estimateViewModel" 
   [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true">
     <dxi-item dataField="id" [visible]="false" validationGroup="estimateData">
       <dxo-label [visible]="false"></dxo-label>
@@ -25,7 +25,7 @@
     message="Bid date must be today or greater and within a year">
 </dxi-validation-rule>
     </dxi-item>
-    <dxi-item dataField="systemOfMeasurement" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}"
+    <dxi-item dataField="measurementSystem" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}"
       [label]="{text: 'Units'}">
       <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
     </dxi-item>

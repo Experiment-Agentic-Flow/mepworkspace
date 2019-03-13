@@ -73,7 +73,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
         },
         {
           property: 'discountMultiplier',
-          value: action.payload.netPrice / item.netPrice
+          value: action.payload.netPrice / item.price
         }
       ];
 

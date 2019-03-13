@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { Estimate } from  '@hcworkspace/persist'
+import { EstimateViewModel } from '@hcworkspace/persist';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-create',
@@ -8,25 +8,29 @@ import { Estimate } from  '@hcworkspace/persist'
   styleUrls: ['./create.component.scss']
 })
 export class CreateComponent implements OnInit {
-  estimtateCreateFormValues: Estimate = {
-    id: null, name: null, estimateid: null, estimatorName: null,
-    dueDate: null, systemOfMeasurement: null, isDeleted: false, projectId: null,
-    createdDate: null
-  };
+  estimateViewModel: EstimateViewModel;
+  user: string;
+
   popupVisible: boolean;
 
-  constructor(private router: Router,
-  ) { }
+  constructor(private route: ActivatedRoute) {}
 
   ngOnInit() {
+    this.user  = this.route.snapshot.data['user'];
+    
+    console.log("user = " + this.user);
   }
 
   onEstimateCreated() {
     this.popupVisible = false;
   }
 
-  onEstimateSaveCanceled(){
+  onEstimateSaveCanceled() {
     this.popupVisible = false;
   }
-  
+
+  createEstimate() {
+    this.estimateViewModel = new EstimateViewModel(this.user);
+    this.popupVisible = true;
+  }
 }
