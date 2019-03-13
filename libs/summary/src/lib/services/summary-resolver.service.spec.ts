@@ -6,7 +6,7 @@ import { hot, getTestScheduler, cold } from 'jasmine-marbles';
 import { Observable, of, throwError, empty } from 'rxjs';
 import { Store } from '@ngrx/store';
 
-describe('Priced Items Resolver Service', () => {
+describe('Summary Resolver Service', () => {
 
   let subject: SummaryResolverService;
   let actions$: Observable<any> = <any>{ };
@@ -42,7 +42,7 @@ describe('Priced Items Resolver Service', () => {
     const summaryFacadeSpy = spyOn(summaryFacade, 'loadSummary');
     actions$ = hot('a', { a: new SummaryLoaded(<any>{}) });
 
-    spyOnProperty(summaryFacade, 'sumamryLoaded$').and.returnValue(hot('-bc', { b: false, c: true }));
+    spyOnProperty(summaryFacade, 'summaryLoaded$').and.returnValue(hot('-bc', { b: false, c: true }));
     
     const expected$ = hot('--(d|))', { d: true });
 

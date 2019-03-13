@@ -66,6 +66,6 @@ export class SummaryService {
     const summary = this.mockData.find(d => d.id === id);
     if(!summary) { throwError(new HttpErrorResponse({ status: 404 })) }
 
-    return of(summary).pipe(delay(500)); // ensure service returns data async to simulate a real service
+    return of(summary).pipe(delay(10)); // ensure service returns data async to simulate a real service
   }
 }
