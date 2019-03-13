@@ -4,7 +4,7 @@ import { DxiBreakModule } from 'devextreme-angular/ui/nested/break-dxi';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
-export type UpdatablePropertyNames = "netPrice" |  "discountMultiplier"
+export type UpdatablePropertyNames = "netPrice" |  "discountMultiplier" | 'laborHours'
 export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames >;
 
 interface UpdateType {
@@ -61,7 +61,6 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       
     }
 
-
     case SummaryActionTypes.UpdatePricedItemNetPrice: {
 
       const item = state.pricedItems.find(p => p.id === action.payload.id);
@@ -83,6 +82,23 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       };
 
       break;
+    }
+    case SummaryActionTypes.UpdatePricedItemLaborHours: {
+
+      const update: UpdateType[] = [
+        {
+          property: 'laborHours',
+          value: action.payload.laborHours
+        }
+      ];
+
+      state = {
+        ...state,
+        pricedItems: setProperties(state.pricedItems, action.payload.id, update)
+      }
+  
+      break;
+      
     }
 
   }
