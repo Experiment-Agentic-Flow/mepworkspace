@@ -43,7 +43,7 @@ describe('Priced Items - Discount Multiplier Tests', () => {
 
     it('Test 4 - ensure that error message text is correct when "Discount Multiplier" grid cell is blanked out ', () => {
         pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
-            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.001 and 99.999');
+            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.01 and 99.999');
         })
     })     
 
@@ -77,6 +77,46 @@ describe('Priced Items - Discount Multiplier Tests', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.getRequiredCellValue(1,"discount-multiplier-value").then((discountMultiplier)=>{
             expect(discountMultiplier).toEqual('1.000');
+        })
+    })
+
+    it('Test 10 - ensure that an error message is displayed when "Discount Multiplier" is set to -1', ()=>{
+        pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'-1.000');
+        pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage)=>{
+            expect(invalidValueErrorMessage).toBe(true);
+        })
+    })
+
+    it('Test 11 - ensure that correct error message is displayed when "Discount Multiplier" is set to -1', ()=>{
+        pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
+            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.01 and 99.999');
+        })
+    })
+
+    it('Test 12 - ensure that "Discount Multiplier" edit can be cancelled', ()=>{
+        pricedItemsPage.clickCancelChangesIcon();
+        pricedItemsPage.getRequiredCellValue(0,"discount-multiplier-value").then((discountMultiplier)=>{
+            expect(discountMultiplier).toEqual('9.990');
+        })
+    })
+
+    it('Test 13 - ensure that an error message is displayed when "Discount Multiplier" is set to less than lower value allowed', ()=>{
+        pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'0.001');
+        pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage)=>{
+            expect(invalidValueErrorMessage).toBe(true);
+        })
+    })
+
+    it('Test 14 - ensure that correct error message is displayed when "Discount Multiplier" is set to -1', ()=>{
+        pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
+            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.01 and 99.999');
+        })
+    })
+
+    it('Test 15 - ensure that "Discount Multiplier" edit can be cancelled', ()=>{
+        pricedItemsPage.clickCancelChangesIcon();
+        pricedItemsPage.getRequiredCellValue(0,"discount-multiplier-value").then((discountMultiplier)=>{
+            expect(discountMultiplier).toEqual('9.990');
         })
     })
 });

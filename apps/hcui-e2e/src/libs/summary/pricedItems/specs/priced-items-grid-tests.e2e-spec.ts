@@ -65,7 +65,7 @@ describe('Priced Items - Grid Tests', () => {
             {  'price-value': '3.00' },
             {  'discount-multiplier-value': '1.000' },
             {  'net-price-value': '3.00' },
-            {  'labor-value': '1.000' },
+            {  'labor-hours-value': '1.000' },
             {  'total-price-value': '30.00' },
             {  'total-labor-value': '10.000' }
         ])
