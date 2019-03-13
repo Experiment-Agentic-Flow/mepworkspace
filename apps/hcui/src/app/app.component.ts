@@ -31,17 +31,16 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     const routeStarted$ = this.router.events.pipe(
-      filter(event => event instanceof NavigationStart),
-      tap((val)=> console.log(`route started propagated ${val}`)),
+      filter(event => event instanceof NavigationStart)
     );
     const routeFinished$ = this.router.events.pipe(
       filter(event => (event instanceof NavigationEnd) || (event instanceof NavigationCancel) || (event instanceof NavigationError)),
-      tap((val)=> console.log(`route finished propagated ${val}`)),
       mapTo(false)
     );
 
-    // busy when navigation has started but does not complete within 250ms.
-    this.showBusy$ = merge(routeStarted$.pipe(switchMapTo(race(of(true).pipe(delay(250)), routeFinished$))), routeFinished$).pipe(distinct());
+    // start race for route to finish before 250ms, if it does not then busy will emit true. Route finished event will always cause an emission of false.
+    const routeBusy$ = merge(race(of(true).pipe(delay(250)), routeFinished$), routeFinished$).pipe(distinct());  
+    this.showBusy$ = routeStarted$.pipe(switchMapTo(routeBusy$));
 
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));

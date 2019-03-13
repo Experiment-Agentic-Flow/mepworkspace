@@ -105,7 +105,7 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
       fixture.componentInstance.ngOnInit();
       
-      expectObservable(fixture.componentInstance.showBusy$).toBe('- 100ms a', { a: false })
+      expectObservable(fixture.componentInstance.showBusy$).toBe('- 100ms (a)', { a: false})
     });
     
   });
