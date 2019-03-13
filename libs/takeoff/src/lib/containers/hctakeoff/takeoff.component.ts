@@ -143,6 +143,31 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       if(activeScale && !this.activeScale || activeScale && this.activeScale && this.activeScale.id !== activeScale.id){
         this.setScale(activeScale);
       }
+      else if(activeScale=== undefined || activeScale ===null){
+        const defaultScale = {
+            id:'defaultscale',
+            identifier: {},
+            name: 'No Scale',
+            scaleType: 'NoScale',
+            screenLength: 1,
+            order: 0,
+            screenUoM: {
+                id: 'defaultuom1',
+                name: 'Inches',
+                abbreviation: 'In',
+                isMetric: false
+            },
+            drawingLength: 10,
+            drawingUoM: {
+                id: 'defaultuom2',
+                name: 'Feet',
+                abbreviation: 'ft',
+                isMetric: false
+            }
+
+        };
+        this.setScale(defaultScale);
+      }
     })
 
     this.takeoffSub = this.takeoffFacade.loaded$

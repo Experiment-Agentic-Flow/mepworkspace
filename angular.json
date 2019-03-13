@@ -68,7 +68,7 @@
               "browserTarget": "hcui:build:dev"
             },
             "stg": {
-              "browserTarget": "hcui:build:stg"
+                "browserTarget": "hcui:build:stg"
             },
             "prod": {
               "browserTarget": "hcui:build:prod"
