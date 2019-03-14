@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
-import { estimatesRoutes, EstimateNameComponent, UserResolverService } from '@hcworkspace/estimates';
+import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
 import { accountRoutes } from '@hcworkspace/account';
 
 import { CustomersComponent, CustomerGuard } from '@hcworkspace/license';
@@ -12,15 +12,14 @@ import { materialRoutes } from '@hcworkspace/material';
 import { picklistRoutes } from '@hcworkspace/picklist';
 import { itemRoutes } from '@hcworkspace/item';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
-import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
 import { closeoutRoutes } from '@hcworkspace/closeout';
 import { summaryRoutes } from '@hcworkspace/summary';
-import { PricedItemsResolverService } from './services/priced-items-resolver.service';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
 import { TakeoffResolverService } from '@hcworkspace/persist';
 import { SystemsResolverService, SystemsetupResolveService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
- 
+
+
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 
 const appRoutes: Routes = [
@@ -29,10 +28,7 @@ const appRoutes: Routes = [
     { path: '', component: CustomersComponent, canActivate: [AuthguardService, CustomerGuard] },
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
-    { path: 'estimates', children: [...estimatesRoutes], canActivate: [AuthguardService], resolve: {
-        EstimatesResolverService,
-        user: UserResolverService,
-    } },
+    { path: 'estimates', children: [...estimatesRoutes] },
     { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
     {
         path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [AuthguardService],
@@ -42,7 +38,7 @@ const appRoutes: Routes = [
         path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [AuthguardService],
         resolve: { TakeoffResolverService }
     },
-    { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ], canActivate: [AuthguardService], resolve: [PricedItemsResolverService] } ,
+    { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ] } ,
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
     { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     {
@@ -70,7 +66,9 @@ const appRoutes: Routes = [
 @NgModule({
     providers: [RedirectGuard],
     declarations: [RedirectGuard],
-    imports: [RouterModule.forRoot(appRoutes, {scrollPositionRestoration: 'enabled' })],
+    imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
     exports: [RouterModule]
 })
-export class AppRoutingModule { }
+export class AppRoutingModule { 
+
+}

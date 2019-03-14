@@ -6,8 +6,6 @@ import { Observable } from 'rxjs';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError, DrawingScalesLoaded } from '@hcworkspace/drawings';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Store } from '@ngrx/store';
-import { AppBusy } from '../+state/app.actions';
 
 describe('DrawingsResolverService', () => {
 
@@ -24,17 +22,13 @@ describe('DrawingsResolverService', () => {
       get scalesLoaded$() { return; }
     };
     const router: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
-    const storeStub = {
-      dispatch() { }
-    }
-
+    
     TestBed.configureTestingModule({
 
       providers: [
         DrawingsResolverService,
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: Router, useFactory: () => router },
-        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$)
       ]
     });
@@ -185,55 +179,5 @@ describe('DrawingsResolverService', () => {
 
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
 
-  });
-
-  it('should toggle the app busy state when fetching data was successful', (done) => {
-    // Arrange
-    const storeStub = TestBed.get(Store);
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
-
-    const router = TestBed.get(Router);
-    spyOn(router, 'navigate');
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { from: 'estimates' } } });
-
-    const drawingsLoaded = new DrawingsLoaded([]);
-    const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
-    actions$ = hot('(ab)', { a: drawingsLoaded, b: scalesLoaded });
-
-    const drawingsFacade = TestBed.get(DrawingsFacade);
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('-a', { a: true }));
-    spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('-a', { a: true }));
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('-a', { a: [] }));
-
-    // Act
-    const expected$ = hot('-(e|)', { e: true });
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-
-    // Assert
-    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new AppBusy(true));
-    expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(new AppBusy(false));
-    done();
-  });
-
-  it('should toggle the app busy state when fetching data was NOT successful', (done) => {
-    const storeStub = TestBed.get(Store);
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
-
-    const router = TestBed.get(Router);
-    spyOn(router, 'navigate');
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { from: 'estimates' } } });
-
-    const drawingsFacade = TestBed.get(DrawingsFacade);
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('-'));
-
-    actions$ = hot('a', { a: new DrawingsLoadError('error') });
-
-    subject.resolve(<any>{}, <any>{}).subscribe(null, () => { });
-
-    getTestScheduler().flush();
-
-    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new AppBusy(true));
-    expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(new AppBusy(false));
-    done();
   });
 });

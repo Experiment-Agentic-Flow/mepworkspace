@@ -11,7 +11,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { SummaryEffects } from './summary.effects';
-import { LoadPricedItems, PricedItemsLoaded, PricedItemsLoadError } from './summary.actions';
+import { SummaryLoaded, SummaryLoadError, LoadSummary } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/toast';
 
@@ -22,7 +22,7 @@ describe('SummaryEffects', () => {
   beforeEach(() => {
 
     const summaryService: SummaryService = <any>{
-      getPricedItems() { return of() }
+      getSummary() { return of() }
     };
   
     const toastServiceStub = <any>{
@@ -43,30 +43,33 @@ describe('SummaryEffects', () => {
     
   });
 
-  it('should dispatch a LoadPricedItems action and return an observable of priced items', () => {
+  it('should dispatch a SummaryLoaded action and return an observable of SummaryLoaded', () => {
 
-    const summaryService = TestBed.get(SummaryService);
-    const subject = TestBed.get(SummaryEffects);
-    const pricedItems = ['priced item 1', 'priced items 2'];
-    spyOn(summaryService, 'getPricedItems').and.returnValue(of(pricedItems));
-    actions$ = hot('-a-|', { a: new LoadPricedItems() });
+    const summaryService: SummaryService = TestBed.get(SummaryService);
+    const subject: SummaryEffects = TestBed.get(SummaryEffects);
+    const summary = {
+      id: '1',
+      pricedItems: ['priced item 1', 'priced items 2'],
+      quoteItems: ['quoted item 1', 'quoted item 2']};
+    spyOn(summaryService, 'getSummary').and.returnValue(of(summary));
+    actions$ = hot('-a-|', { a: new LoadSummary() });
 
-    expect(subject.loadPricedItems$).toBeObservable(hot('-a-|', { a: new PricedItemsLoaded(<any>pricedItems) }));
+    expect(subject.loadSummary$).toBeObservable(hot('-a-|', { a: new SummaryLoaded(<any>summary) }));
   });
 
-  it('should handle errors by returning a priced items load error action and notify the user', () => {
+  it('should handle errors by returning a SummaryLoadError action and notify the user', () => {
 
-    const summaryService = TestBed.get(SummaryService);
-    const subject = TestBed.get(SummaryEffects);
-    spyOn(summaryService, 'getPricedItems').and.returnValue(throwError('error loading priced items'));
+    const summaryService: SummaryService = TestBed.get(SummaryService);
+    const subject: SummaryEffects = TestBed.get(SummaryEffects);
+    spyOn(summaryService, 'getSummary').and.returnValue(throwError('error loading priced items'));
     
     const toastServiceStub = TestBed.get(ToastService);
     const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
 
-    actions$ = hot('a', { a: new LoadPricedItems() });
+    actions$ = hot('a', { a: new LoadSummary() });
 
-    expect(subject.loadPricedItems$).toBeObservable(
-      hot('a', { a: new PricedItemsLoadError('error loading priced items') })
+    expect(subject.loadSummary$).toBeObservable(
+      hot('a', { a: new SummaryLoadError('error loading priced items') })
     );
     expect(toastSpy).toHaveBeenCalled();
   });
