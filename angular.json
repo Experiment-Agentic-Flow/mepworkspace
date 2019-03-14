@@ -909,6 +909,117 @@
         }
       },
       "schematics": {}
+    },
+    "oldtwine": {
+      "root": "apps/oldtwine/",
+      "sourceRoot": "apps/oldtwine/src",
+      "projectType": "application",
+      "prefix": "hcworkspace",
+      "schematics": {},
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/apps/oldtwine",
+            "index": "apps/oldtwine/src/index.html",
+            "main": "apps/oldtwine/src/main.ts",
+            "polyfills": "apps/oldtwine/src/polyfills.ts",
+            "tsConfig": "apps/oldtwine/tsconfig.app.json",
+            "assets": ["apps/oldtwine/src/favicon.ico", "apps/oldtwine/src/assets"],
+            "styles": ["apps/oldtwine/src/styles.css"],
+            "scripts": [],
+            "es5BrowserSupport": true
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/oldtwine/src/environments/environment.ts",
+                  "with": "apps/oldtwine/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                }
+              ]
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "browserTarget": "oldtwine:build"
+          },
+          "configurations": {
+            "production": {
+              "browserTarget": "oldtwine:build:production"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "oldtwine:build"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "apps/oldtwine/src/test.ts",
+            "polyfills": "apps/oldtwine/src/polyfills.ts",
+            "tsConfig": "apps/oldtwine/tsconfig.spec.json",
+            "karmaConfig": "apps/oldtwine/karma.conf.js",
+            "styles": ["apps/oldtwine/src/styles.css"],
+            "scripts": [],
+            "assets": ["apps/oldtwine/src/favicon.ico", "apps/oldtwine/src/assets"]
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["apps/oldtwine/tsconfig.app.json", "apps/oldtwine/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
+          }
+        }
+      }
+    },
+    "oldtwine-e2e": {
+      "root": "apps/oldtwine-e2e",
+      "projectType": "application",
+      "prefix": "",
+      "architect": {
+        "e2e": {
+          "builder": "@angular-devkit/build-angular:protractor",
+          "options": {
+            "protractorConfig": "apps/oldtwine-e2e/protractor.conf.js",
+            "devServerTarget": "oldtwine:serve"
+          },
+          "configurations": {
+            "production": {
+              "devServerTarget": "oldtwine:serve:production"
+            }
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": "apps/oldtwine-e2e/tsconfig.e2e.json",
+            "exclude": ["**/node_modules/**"]
+          }
+        }
+      }
     }
   },
   "cli": {
