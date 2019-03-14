@@ -44,7 +44,7 @@ import { ReactiveFormsModule } from '@angular/forms'
 import { InputRefDirective } from './reactive/InputRefDirective'
 import { TextInput1Component } from './reactive/TextInput1Component'
 import { TestFormComponent } from './reactive/TestFormComponent'
-import { ClickOnKeysDirective } from "common/directives/ClickOnKeysDirective";
+import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirective";
 
 // This module defines the components that make up the spreadsheet's context menu.
 @NgModule({

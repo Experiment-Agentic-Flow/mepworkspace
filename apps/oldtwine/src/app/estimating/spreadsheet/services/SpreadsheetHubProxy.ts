@@ -2,7 +2,7 @@
 import { Injectable } from "@angular/core";
 import { Location } from "@angular/common";
 import { HubConnectionOptions, HubUser, MultiUserHubProxy } from "@trimble/signalr";
-import { GridMultiUserManager, GridMultiUserHubClient, GridMultiUserHubServer } from "common/multiuser/specialized/GridMultiUserManager";
+import { GridMultiUserManager, GridMultiUserHubClient, GridMultiUserHubServer } from "../../../../common/multiuser/specialized/GridMultiUserManager";
 import { WindowProvider } from "../../../../common/utilities/WindowProvider";
 
 import { EstimateDto } from "../../dto/Estimate";

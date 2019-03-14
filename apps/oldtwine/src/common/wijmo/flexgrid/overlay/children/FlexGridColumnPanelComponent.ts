@@ -2,7 +2,7 @@
 import { Column } from 'wijmo/wijmo.grid'
 import { FlexGridOverlayVisualChildComponent } from '../../../../../common/wijmo/flexgrid/overlay/children/FlexGridOverlayChildComponent'
 import { GridLocationFinder, GridPanelType, OverlayBounds, GridColumn } from '../../../../../common/grid/overlay/GridOverlayUtilities'
-import { SpreadsheetComponent } from 'estimating/spreadsheet/components/SpreadsheetComponent';
+import { SpreadsheetComponent } from '../../../../../app/estimating/spreadsheet/components/SpreadsheetComponent';
 
 /**
  * Provides a base class for a component that can place a panel capable of hosting
@@ -13,7 +13,7 @@ import { SpreadsheetComponent } from 'estimating/spreadsheet/components/Spreadsh
 export abstract class FlexGridColumnPanelComponent extends FlexGridOverlayVisualChildComponent {
 
     static readonly columnIdPrefix = "flexgridcolumnpanel";
-    
+
     protected currentColumn: Column | null;
     protected insertRight = false;
 
@@ -103,14 +103,14 @@ export abstract class FlexGridColumnPanelComponent extends FlexGridOverlayVisual
     protected createColumnPanel(columnIndex: number) {
 
         // If there is an existing panel open and it is before the new insert location
-        // we need to change the new insert location to account for when we close the 
+        // we need to change the new insert location to account for when we close the
         // existing panel.
         if (this.currentColumn != null && this.currentColumn.index < columnIndex)
             columnIndex--;
 
         // Make sure the panel is hidden and that any existing panel column is hidden.
         this.close();
-        
+
         // Create our placeholder column.  The panel visual will be placed over this.
         const column = new Column();
         // name is lost somewhere in gridWrapper, so use binding for now
@@ -131,7 +131,7 @@ export abstract class FlexGridColumnPanelComponent extends FlexGridOverlayVisual
         this.currentColumn = column;
 
         // Insert the column into the grid.
-        // NOTE:  The FlexGrid remembers this direct insert even if the angular bound 
+        // NOTE:  The FlexGrid remembers this direct insert even if the angular bound
         // column collection changes.  It appears to keep the correct index location as well.
         //this.flexGrid.columns.insert(columnIndex, column);
         // Use gridWrapper instead; see InsertColumnMenuComponent for details

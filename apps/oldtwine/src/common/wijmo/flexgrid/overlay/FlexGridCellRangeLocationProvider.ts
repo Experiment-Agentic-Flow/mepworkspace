@@ -1,9 +1,9 @@
-﻿import { GridLocationFinder, GridOverlayElementLocationProvider, GridPanelType, OverlayBounds } from "common/grid/overlay/GridOverlayUtilities"
+﻿import { GridLocationFinder, GridOverlayElementLocationProvider, GridPanelType, OverlayBounds } from "../../../../common/grid/overlay/GridOverlayUtilities"
 import { FlexGrid } from "wijmo/wijmo.grid"
 import { SelectionCellRange } from '../../../../common/grid/selection/SelectionCellRange'
 
 /**
- * A location provider that uses a 
+ * A location provider that uses a
  */
 export class FlexGridCellRangeLocationProvider implements GridOverlayElementLocationProvider {
 
@@ -16,7 +16,7 @@ export class FlexGridCellRangeLocationProvider implements GridOverlayElementLoca
 
     getElementLocation(locationFinder: GridLocationFinder): OverlayBounds | null {
 
-        const rangeInView = this.rangeIntersectViewRange();        
+        const rangeInView = this.rangeIntersectViewRange();
         const topLeft = locationFinder.getCellBounds(this._panelType, rangeInView.topRow, rangeInView.leftColumn);
         if (topLeft == null)
             return null;
@@ -24,7 +24,7 @@ export class FlexGridCellRangeLocationProvider implements GridOverlayElementLoca
         const bottomRight = locationFinder.getCellBounds(this._panelType, rangeInView.bottomRow, rangeInView.rightColumn);
         if (bottomRight == null)
             return null;
-        
+
         const bounds = new OverlayBounds(
             topLeft.topLeft.x,
             topLeft.topLeft.y,
@@ -47,6 +47,6 @@ export class FlexGridCellRangeLocationProvider implements GridOverlayElementLoca
             Math.max(viewRange.topRow, this._range.topRow),
             Math.max(viewRange.leftCol, this._range.leftColumn),
             Math.min(viewRange.bottomRow, this._range.bottomRow),
-            Math.min(viewRange.rightCol, this._range.rightColumn))        
+            Math.min(viewRange.rightCol, this._range.rightColumn))
     }
 }

@@ -11,7 +11,7 @@ import { ProjectClientDto } from "./dto/ProjectClient"
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
 import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
-import { LocaleFormats } from "estimating/spreadsheet/data/Region"
+import { LocaleFormats } from "./spreadsheet/data/Region"
 import { ProjectTypeDto } from "./dto/ProjectType"
 
 @Component({

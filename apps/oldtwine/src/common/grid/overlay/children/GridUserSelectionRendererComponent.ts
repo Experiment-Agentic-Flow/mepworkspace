@@ -4,7 +4,7 @@ import { GridColumn, GridRow } from '../GridOverlayUtilities'
 import { GridOverlayElement } from '../GridOverlayElement'
 import { GridOverlayChildComponent } from '../GridOverlayComponent'
 import { HubUser } from '@trimble/signalr'
-import { CellIdentifier } from 'common/grid/Cell'
+import { CellIdentifier } from '../../../../common/grid/Cell'
 //import { GridUserSource, UserSelectionChangedArgs } from 'common/multiuser/specialized/GridMultiUserManager'
 import { CellLocationProvider } from '../location/CellLocationProvider'
 
@@ -14,7 +14,7 @@ import { CellLocationProvider } from '../location/CellLocationProvider'
 interface UserData {
     user: HubUser;
     element: GridOverlayElement;
-    locationProvider: CellLocationProvider; 
+    locationProvider: CellLocationProvider;
 }
 
 /**
@@ -54,7 +54,7 @@ export class GridUserSelectionRendererComponent extends GridOverlayChildComponen
     ngAfterViewInit() {
         if (this._selectionTemplate == null)
             throw new Error(`${this.constructor.name} requires a child template element defining what selelection looks like.`);
-        
+
         if (this._gridUserSource == null)
             throw new Error(`${this.constructor.name} property "gridUserSource" must be bound to an instance of GridUserSource.`);
 
@@ -100,7 +100,7 @@ export class GridUserSelectionRendererComponent extends GridOverlayChildComponen
             userData.element.setZIndex(this._zIndex + 1);
         } else {
             userData.element.setZIndex(this._zIndex);
-        }        
+        }
         userData.element.show();
         this._userDataByUserConnectionId.set(user.connectionId, userData);
     }

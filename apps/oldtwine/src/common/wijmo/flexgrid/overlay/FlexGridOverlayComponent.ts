@@ -4,7 +4,7 @@
 } from "@angular/core"
 
 import { EventArgs } from "wijmo/wijmo"
-import { Point } from "common/drawing/Point"
+import { Point } from "../../../../common/drawing/Point"
 import { FlexGrid, GridPanel, Column, Row } from "wijmo/wijmo.grid"
 import { GridOverlayComponent } from "../../../../common/grid/overlay/GridOverlayComponent"
 import { OverlayBounds, GridPanelType, GridRow, GridColumn } from "../../../../common/grid/overlay/GridOverlayUtilities"
@@ -38,7 +38,7 @@ export class FlexGridOverlayComponent extends GridOverlayComponent implements Af
 
     @Input("flexGrid") _flexGrid: FlexGrid;
     get flexGrid(): FlexGrid { return this._flexGrid; }
-    
+
     constructor(
         _hostElement: ElementRef,
         _htmlRenderer: Renderer2,
@@ -64,7 +64,7 @@ export class FlexGridOverlayComponent extends GridOverlayComponent implements Af
 
         // Move the overlay into the FlexGrid.
         this._htmlRenderer.setStyle(this._hostElement.nativeElement, "position", "absolute");
-        const location = this.flexGrid.hostElement.getBoundingClientRect();        
+        const location = this.flexGrid.hostElement.getBoundingClientRect();
 
         // These event handlers allow use to repositon the overlay
         // and redraw the elements when appropriate.
@@ -79,7 +79,7 @@ export class FlexGridOverlayComponent extends GridOverlayComponent implements Af
             });
 
         // Update the overlay location and size.
-        this.updateOverlayLocation();      
+        this.updateOverlayLocation();
     }
 
     /**
@@ -96,9 +96,9 @@ export class FlexGridOverlayComponent extends GridOverlayComponent implements Af
 
         let verticalScrollBarPadding = 0;
         if (targetElement.scrollHeight > targetElement.clientHeight)
-            verticalScrollBarPadding = this._windowProvider.getBrowserVerticalScrollBarWidth(); 
+            verticalScrollBarPadding = this._windowProvider.getBrowserVerticalScrollBarWidth();
 
-        var height = targetElement.clientHeight - horizontalScrollBarPadding; 
+        var height = targetElement.clientHeight - horizontalScrollBarPadding;
         var width = targetElement.clientWidth - verticalScrollBarPadding;
 
         // We put the overlay over its parent;
@@ -115,7 +115,7 @@ export class FlexGridOverlayComponent extends GridOverlayComponent implements Af
         this._childElementComponents.forEach(c => c.instance.update());
     }
 
-    // See GridLocationFinder definition.    
+    // See GridLocationFinder definition.
     protected getColumn(panelType: GridPanelType, columnFinder: { (column: any): boolean }): GridColumn | null {
         const gridPanel = this.getPanel(panelType);
         const wrapper = new FlexGridColumnWrapper();
@@ -128,7 +128,7 @@ export class FlexGridOverlayComponent extends GridOverlayComponent implements Af
         return null;
     }
 
-    // See GridLocationFinder definition. 
+    // See GridLocationFinder definition.
     protected getRow(panelType: GridPanelType, rowFinder: { (row: any): boolean }): GridRow | null {
         const gridPanel = this.getPanel(panelType);
         const wrapper = new FlexGridRowWrapper();
@@ -141,7 +141,7 @@ export class FlexGridOverlayComponent extends GridOverlayComponent implements Af
         return null;
     }
 
-    // See GridLocationFinder definition.    
+    // See GridLocationFinder definition.
     protected getColumnIndex(panelType: GridPanelType, columnFinder: { (column: any): boolean }): number | null {
         const column = this.getColumn(panelType, columnFinder);
         if (column != null)
@@ -150,26 +150,26 @@ export class FlexGridOverlayComponent extends GridOverlayComponent implements Af
         return null;
     }
 
-    // See GridLocationFinder definition. 
+    // See GridLocationFinder definition.
     protected getRowIndex(panelType: GridPanelType, rowFinder: { (row: any): boolean }): number | null {
         const row = this.getRow(panelType, rowFinder);
         if (row != null)
             return row.index;
 
-        return null;     
+        return null;
     }
 
-    // See GridLocationFinder definition. 
+    // See GridLocationFinder definition.
     protected getCellBounds(panelType: GridPanelType, row: number, column: number): OverlayBounds | null {
 
         const panel = this.getPanel(panelType);
-        const element = panel.getCellElement(row, column);  
+        const element = panel.getCellElement(row, column);
         if (element == null)
             return null;
 
         const panelOffset = this.getPanelOffset(panelType, panel);
         // TODO: Do we need to pass in padding here?
-        const scrollOffset = this.getPanelScrollOffset(panelType, panel);         
+        const scrollOffset = this.getPanelScrollOffset(panelType, panel);
 
         const left = element.offsetLeft + panelOffset.x - scrollOffset.x - this._cellPadding;
         const top = element.offsetTop + panelOffset.y - scrollOffset.y - this._cellPadding;
@@ -179,15 +179,15 @@ export class FlexGridOverlayComponent extends GridOverlayComponent implements Af
         const panelBounds = this.getPanelBounds(panelType);
         const bounds = new OverlayBounds(left, top, right, bottom);
         // It is possible that the cell element is outside of the area that is
-        // defined by the grid panel bounds.  Here we figure out the visible area 
-        // for the cell bounds.  The interested party can use these values to 
+        // defined by the grid panel bounds.  Here we figure out the visible area
+        // for the cell bounds.  The interested party can use these values to
         // clip the visual.
         bounds.applyVisibleArea(panelBounds);
-        
-        return bounds;    
+
+        return bounds;
     }
 
-    // See GridLocationFinder definition. 
+    // See GridLocationFinder definition.
     protected getGridBounds(): OverlayBounds {
 
         const element = <HTMLElement>this._hostElement.nativeElement;
@@ -276,7 +276,7 @@ export class FlexGridOverlayComponent extends GridOverlayComponent implements Af
                 // Need to figure out the correct values for the other panels.
                 throw new Error(`getPanelScrollOffset not yet implemented for ${panelType}.`);
         }
-     // + 
+     // +
     }
 
     /**
