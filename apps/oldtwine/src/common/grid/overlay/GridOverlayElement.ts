@@ -5,7 +5,7 @@ import {
 } from "@angular/core"
 import { GridOverlayElementOwner } from "./GridOverlayComponent"
 import { GridOverlayElementLocationProvider } from "./GridOverlayUtilities"
-import "common/extensions/ArrayExtensions"
+import "../../extensions/ArrayExtensions"
 
 // TODO: (ED - 121217) Create a GridOverlayVisualElement and move _setVisual to that class.  Make GridOverlayElement abstract.
 /**
@@ -26,9 +26,9 @@ export class GridOverlayElement {
     private _show: boolean;
     private _locationProvider: GridOverlayElementLocationProvider;
 
-    constructor( 
-        protected _clipContainer: ViewContainerRef,      
-        protected _htmlRenderer: Renderer2) {     
+    constructor(
+        protected _clipContainer: ViewContainerRef,
+        protected _htmlRenderer: Renderer2) {
 
         // We want the host element to hide overflow, so we can use it for clipping the visual element.
         this._htmlRenderer.setStyle(this.clipElement, "overflow", "hidden");
@@ -83,18 +83,18 @@ export class GridOverlayElement {
         if (this._owner != null)
             throw new Error("Owner has already been set.");
 
-        this._owner = owner;   
+        this._owner = owner;
     }
 
     _setVisual(element: HTMLElement) {
 
-        // Check the element count to see if a visual has been set.  
+        // Check the element count to see if a visual has been set.
         // There is always 1 template element.
         if (this.clipElement.childElementCount > 1)
             throw new Error("Visual already set");
 
         this._htmlRenderer.appendChild(this.clipElement, element);
-        this._htmlRenderer.setStyle(element, "position", "absolute"); 
+        this._htmlRenderer.setStyle(element, "position", "absolute");
     }
 
     setZIndex(index: number): void {
@@ -123,7 +123,7 @@ export class GridOverlayElement {
      */
     update() {
 
-        // If this element can be drawn and the the draw succeeds, 
+        // If this element can be drawn and the the draw succeeds,
         // then make sure the element is displayed.
         // If the element can't be drawn or the draw fails,
         // then make sure the element is not displayed.
@@ -136,7 +136,7 @@ export class GridOverlayElement {
      * the element can no longer be used.
      */
     remove() {
-        this._owner.remove(this);        
+        this._owner.remove(this);
     }
 
     /**
@@ -187,7 +187,7 @@ export class GridOverlayElement {
             // TODO: Scroll right when inserting right to last column
             console.log(`Unable to place element.  ${e}`);
             return false;
-        }  
+        }
     }
 
     /**
@@ -233,7 +233,7 @@ export class GridOverlayComponentElement<T> extends GridOverlayElement {
 
         const componentFactory = this._componentFactoryResolver.resolveComponentFactory(componentType);
         this._component = this._visualContainer.createComponent(componentFactory);
-        this._htmlRenderer.setStyle(this._component.location.nativeElement, "position", "absolute"); 
+        this._htmlRenderer.setStyle(this._component.location.nativeElement, "position", "absolute");
     }
 
     /**

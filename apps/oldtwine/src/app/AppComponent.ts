@@ -11,7 +11,7 @@ import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
 import { LocalizationManager } from "../common/localization/LocalizationManager";
 import { Globalize } from "wijmo/wijmo";
 
-import "common/extensions/ArrayExtensions";
+import "../common/extensions/ArrayExtensions";
 import { RoleDto } from "../common/dto/Role";
 import { UserDto } from "../common/dto/User";
 import { ProjectDto } from "./estimating/dto/Project";

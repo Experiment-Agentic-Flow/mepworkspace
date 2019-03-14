@@ -11,8 +11,8 @@ import { AppStartupComponent } from "./AppStartupComponent";
 import * as $ from "jquery";
 (<any>window).jQuery = $;
 (<any>window).$ = $;
-import "common/extensions/ExtensionsModule";
-import "common/wijmo/extensions/CellRangeExtensions"
+import "./common/extensions/ExtensionsModule";
+import "./common/wijmo/extensions/CellRangeExtensions"
 import { RequireAccountGuard } from "./RequireAccountGuard";
 
 interface Account {

@@ -4,7 +4,7 @@ import { Location } from "@angular/common";
 import { WindowProvider } from "../../common/utilities/WindowProvider";
 import { UserSystems } from "../../common/utilities/UserSystems"
 import { Key } from "wijmo/wijmo";
-import "common/extensions/ObjectExtensions";
+import "../../common/extensions/ObjectExtensions";
 
 // User icon component
 @Component({

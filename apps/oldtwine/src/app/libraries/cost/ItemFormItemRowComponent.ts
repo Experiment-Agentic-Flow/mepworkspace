@@ -78,7 +78,7 @@ export class ItemFormItemRowComponent implements OnInit {
             let valueChanged = (id: string, fieldName: string, newValue: any) => {
                 if (this.estimateItem && this.estimateItem.estimate) {
                     if (fieldName == EstimateItem.nameof("costItems")) {
-                        let selectedIds: number[] | number | undefined = undefined; // = newValue;
+                        let selectedIds: number[] | undefined = undefined; // = newValue;
                         if (Array.isArray(newValue))
                             selectedIds = newValue;
                         else if (typeof newValue == "number")

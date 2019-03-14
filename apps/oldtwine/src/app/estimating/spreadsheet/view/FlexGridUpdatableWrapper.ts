@@ -5,7 +5,7 @@ import { CellRangeEventArgs, Column, FlexGrid, Row } from 'wijmo/wijmo.grid'
 import { EstimateItem } from "../data/EstimateItem"
 import { SpreadsheetUserManager } from "../services/SpreadsheetHubProxy"
 import { ViewRec } from "./ViewUtils";
-import "common/wijmo/flexgrid/FlexGridExtensions";
+import "../../../../common/wijmo/flexgrid/FlexGridExtensions";
 
 export class FlexGridUpdatableWrapper implements UpdatableGrid {
 
