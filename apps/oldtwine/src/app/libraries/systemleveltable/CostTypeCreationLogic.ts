@@ -1,9 +1,9 @@
-import { FileHelper } from "common/utilities/FileHelper"
-import { EstimateCostTypeDto } from "estimating/dto/EstimateCostType"
-import { ErrorStringFromTemplate } from "common/localization/ErrorStringFromTemplate"
-import { NomenclatureManager, NomenclatureItems } from "common/localization/NomenclatureManager"
-import { TextInputLogic } from "common/components/TextInputLogic";
-import { EstimateCostTypeServiceClient } from "estimating/serviceClients/EstimateCostTypeServiceClient";
+import { FileHelper } from "../../../common/utilities/FileHelper"
+import { EstimateCostTypeDto } from "../../estimating/dto/EstimateCostType"
+import { ErrorStringFromTemplate } from "../../../common/localization/ErrorStringFromTemplate"
+import { NomenclatureManager, NomenclatureItems } from "../../../common/localization/NomenclatureManager"
+import { TextInputLogic } from "../../../common/components/TextInputLogic";
+import { EstimateCostTypeServiceClient } from "../../estimating/serviceClients/EstimateCostTypeServiceClient";
 
 export const costTypeConsts = {
     maxLengths: {
@@ -27,7 +27,7 @@ export class CostTypeCreationLogic {
         this.costCategoryName = new TextInputLogic();
         this.waitingForAddNewRowToComplete = false;
         this.costCategoryName.validatorKey = () => this.validateNameKey();
-       
+
     }
 
     public consts = costTypeConsts;
@@ -93,6 +93,6 @@ export class CostTypeCreationLogic {
         this.costCategoryName.errorCode = "";
         return true;
     }
-  
+
 }
 

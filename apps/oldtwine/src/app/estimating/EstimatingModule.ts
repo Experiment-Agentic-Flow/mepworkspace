@@ -5,7 +5,7 @@ import { DomSanitizer } from "@angular/platform-browser";
 import { RouterModule } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { MatIconModule, MatIconRegistry } from "@angular/material";
-import { CommonComponentsModule } from "common/components/CommonComponentsModule";
+import { CommonComponentsModule } from "../../common/components/CommonComponentsModule";
 
 import { EstimateSpreadsheetModule } from "./spreadsheet/EstimateSpreadsheetModule";
 import { BimModule } from "./bim/BimModule";
@@ -36,14 +36,14 @@ import { Viewer3DComponent } from './Viewer3DComponent';
 import { WizardStep3Component } from './WizardStep3Component';
 
 // May move these to root module
-import { SettingsManager } from "common/settings/SettingsManager";
+import { SettingsManager } from "../../common/settings/SettingsManager";
 import { ViewerSettings } from "./ViewerSettings"
 
 import { EstimatingSvgCollection } from "./images/EstimatingSvgCollection";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { LoadingModule } from "ngx-loading";
-import { ComboTitleModule } from "common/components/combotitle/ComboTitleModule";
-import { DateFormatPipe } from "app/estimating/DateFormatPipe";
+import { ComboTitleModule } from "../../common/components/combotitle/ComboTitleModule";
+import { DateFormatPipe } from "./DateFormatPipe";
 
 @NgModule({
     imports: [

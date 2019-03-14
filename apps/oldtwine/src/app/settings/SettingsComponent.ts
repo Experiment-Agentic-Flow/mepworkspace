@@ -1,6 +1,6 @@
 import { Component } from "@angular/core"
-import { SettingsManager } from "common/settings/SettingsManager"
-import { ViewerSettings } from "estimating/ViewerSettings"
+import { SettingsManager } from "../../common/settings/SettingsManager"
+import { ViewerSettings } from "../estimating/ViewerSettings"
 
 @Component({
     selector: "settings",

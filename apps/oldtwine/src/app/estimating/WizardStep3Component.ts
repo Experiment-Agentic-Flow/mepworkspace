@@ -1,16 +1,16 @@
 import { Component, Input } from "@angular/core"
 import { ProjectCreationLogic, projectComponentConsts, WizardHelper } from "./ProjectCreationLogic"
-import { TextInputLogic } from "common/components/TextInputLogic"
+import { TextInputLogic } from "../../common/components/TextInputLogic"
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
 import { ProjectArchitectServiceClient } from "./serviceClients/ProjectArchitectServiceClient"
 import { ProjectClientServiceClient } from "./serviceClients/ProjectClientServiceClient"
-import { NameSearchProvider, PlaceSearchProvider, NameSearchType, SuggestionSelection, SearchProvider } from "common/components/autoComplete/SearchProviders"
+import { NameSearchProvider, PlaceSearchProvider, NameSearchType, SuggestionSelection, SearchProvider } from "../../common/components/autoComplete/SearchProviders"
 import { ProjectDto } from "./dto/Project"
 import { ProjectArchitectDto } from "./dto/ProjectArchitect"
 import { ProjectClientDto } from "./dto/ProjectClient"
-import { LocalizationManager } from "common/localization/LocalizationManager"
-import { DateTimeFormats } from "common/localization/DateTimeFormats"
-import { NomenclatureManager, NomenclatureItems } from "common/localization/NomenclatureManager"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 import { LocaleFormats } from "estimating/spreadsheet/data/Region"
 import { ProjectTypeDto } from "./dto/ProjectType"
 
@@ -173,7 +173,7 @@ export class WizardStep3Component {
 
         this.updateProject(values);
     }
-    
+
     // Helpers
     // Backend has problem updating whole project, so partial update for now
     private updateProject(values: object) {
@@ -276,6 +276,6 @@ export class WizardStep3Component {
 
             alert(message);
         }
-    
+
     }
 }

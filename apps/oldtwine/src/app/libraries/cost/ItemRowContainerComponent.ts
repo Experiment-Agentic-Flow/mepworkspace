@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild } from "@angular/core"
-import { ItemRow } from "app/libraries/cost/CostLibraryComponent"
-import { TabsComponent } from "common/components/TabsComponent"
+import { ItemRow } from "./CostLibraryComponent"
+import { TabsComponent } from "../../../common/components/TabsComponent"
 
 @Component({
     selector: "item-row-container",

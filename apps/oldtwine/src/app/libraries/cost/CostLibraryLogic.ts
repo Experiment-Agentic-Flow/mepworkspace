@@ -1,14 +1,14 @@
-import { StringPair } from "app/estimating/StringPair"
-import { EstimateDto } from "app/estimating/dto/Estimate"
-import { EstimateWbsTypeDto } from "app/estimating/dto/EstimateWbsType"
-import { EstimateCostCenterDto } from "app/estimating/dto/EstimateCostCenter"
-import { TextInputLogic } from "common/components/TextInputLogic"
-import { NameSearchProvider } from "common/components/autoComplete/SearchProviders"
-import { Estimate } from "app/estimating/spreadsheet/data/Estimate"
-import { WbsItem } from "app/estimating/spreadsheet/data/WbsItem";
-import { WbsType } from "app/estimating/spreadsheet/data/WbsType";
-import { WbsTypeFlags } from 'app/estimating/dto/WbsTypeFlags';
-import { CostCenter } from "app/estimating/spreadsheet/data/CostCenter";
+import { StringPair } from "../../estimating/StringPair"
+import { EstimateDto } from "../../estimating/dto/Estimate"
+import { EstimateWbsTypeDto } from "../../estimating/dto/EstimateWbsType"
+import { EstimateCostCenterDto } from "../../estimating/dto/EstimateCostCenter"
+import { TextInputLogic } from "../../../common/components/TextInputLogic"
+import { NameSearchProvider } from "../../../common/components/autoComplete/SearchProviders"
+import { Estimate } from "../../estimating/spreadsheet/data/Estimate"
+import { WbsItem } from "../../estimating/spreadsheet/data/WbsItem";
+import { WbsType } from "../../estimating/spreadsheet/data/WbsType";
+import { WbsTypeFlags } from '../../estimating/dto/WbsTypeFlags';
+import { CostCenter } from "../../estimating/spreadsheet/data/CostCenter";
 
 // Logic for CostLibraryComponent
 export class CostLibraryLogic {
@@ -179,7 +179,7 @@ export class CostLibraryLogic {
                 let wbsItem = new WbsType(library, i + 1, Object.throwIfUndefined(sys.name), Object.throwIfUndefined(sys.code), Object.throwIfUndefined(sys.wbsTypeFlags));
                 this.library.wbsTypes.add(wbsItem);
             }
-                
+
             console.log(`Added ${this.library.wbsItems.length} mock wbs types to lib`);
         }
 
@@ -206,7 +206,7 @@ export class CostLibraryLogic {
         this.costCenterSearchLogic.errorCode = "";
         return true;
     }
-    
+
     removeWbsType(wbsType: WbsType): void {
         // TODO: Actually remove.
         alert(`TODO: Delete wbs type ${wbsType.name}`);

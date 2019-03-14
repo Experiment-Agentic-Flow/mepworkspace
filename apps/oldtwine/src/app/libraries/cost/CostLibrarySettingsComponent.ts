@@ -1,9 +1,9 @@
 import { Component, Input } from "@angular/core";
-import { Estimate } from "app/estimating/spreadsheet/data/Estimate";
-import { WbsType } from "app/estimating/spreadsheet/data/WbsType";
-import { CostCenter } from "app/estimating/spreadsheet/data/CostCenter";
-import { CostLibraryLogic } from "app/libraries/cost/CostLibraryLogic";
-import { DateTimeFormats } from "common/localization/DateTimeFormats";
+import { Estimate } from "../../estimating/spreadsheet/data/Estimate";
+import { WbsType } from "../../estimating/spreadsheet/data/WbsType";
+import { CostCenter } from "../../estimating/spreadsheet/data/CostCenter";
+import { CostLibraryLogic } from "../../libraries/cost/CostLibraryLogic";
+import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 
 /**
  * Settings panel for Cost Libraries.

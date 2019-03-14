@@ -6,14 +6,14 @@ import { HttpModule } from "@angular/http";
 import { HttpClientModule } from "@angular/common/http";
 import { MatIconModule, MatIconRegistry } from "@angular/material";
 
-import { CommonComponentsModule } from "common/components/CommonComponentsModule";
+import { CommonComponentsModule } from "../common/components/CommonComponentsModule";
 
 import { WijmoLicensing } from "./WijmoLicensing";
 import { WjGridModule } from "wijmo/wijmo.angular2.grid";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { WjChartModule } from "wijmo/wijmo.angular2.chart";
 
-import { AppRoutingModule } from "app/AppRoutingModule";
+import { AppRoutingModule } from "./AppRoutingModule";
 
 import { AppComponent } from "./AppComponent";
 import { AppLocComponent } from "./AppLocComponent";
@@ -22,16 +22,16 @@ import { UserComponent } from "./shared/UserComponent";
 import { UserProfileComponent, SafePipe } from "./shared/UserProfileComponent";
 import { NavMenuComponent } from "./shared/NavMenuComponent";
 import { SettingsComponent } from "./settings/SettingsComponent"
-import { ComboTitleModule } from "common/components/combotitle/ComboTitleModule";
+import { ComboTitleModule } from "../common/components/combotitle/ComboTitleModule";
 
-import { SettingsManager } from "common/settings/SettingsManager";
+import { SettingsManager } from "../common/settings/SettingsManager";
 
-import { CommonSvgIconCollection } from "app/images/CommonSvgIconCollection";
-import { NavigationSvgIconCollection } from "app/images/NavigationSvgIconCollection";
-import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection";
+import { CommonSvgIconCollection } from "./images/CommonSvgIconCollection";
+import { NavigationSvgIconCollection } from "./images/NavigationSvgIconCollection";
+import { WizardSvgIconCollection } from "./images/WizardSvgIconCollection";
 
 // For development experimentation.
-import { SandBoxModule } from "app/sandbox/SandBoxModule";
+import { SandBoxModule } from "./sandbox/SandBoxModule";
 
 @NgModule({
     imports: [

@@ -3,10 +3,10 @@ import { ProjectFolderTypes } from "./dto/ProjectFolderTypes"
 import { ConnectFolderItemDto } from "./dto/ConnectFolderItem"
 import { ProjectDto } from "./dto/Project"
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
-import { TextInputLogic } from "common/components/TextInputLogic"
-import { DropdownItem } from "common/components/BaseDropdown"
+import { TextInputLogic } from "../../common/components/TextInputLogic"
+import { DropdownItem } from "../../common/components/BaseDropdown"
 import { StringPair } from "./StringPair"
-import { SortingColumnHeadersLogic } from "common/components/SortingColumnHeaderComponent";
+import { SortingColumnHeadersLogic } from "../../common/components/SortingColumnHeaderComponent";
 
 export class ConnectFolderItemWrapper {
     item: ConnectFolderItemDto;
@@ -22,7 +22,7 @@ export class ConnectFolderItemWrapper {
         this.action = "";
         this.icon = this.getIconName(cfItem.itemType);
         this.descriptionLogic = new TextInputLogic();
-        this.descriptionLogic.setInitialValue(cfItem.description ? cfItem.description : ""); 
+        this.descriptionLogic.setInitialValue(cfItem.description ? cfItem.description : "");
     }
 
     isFile() {

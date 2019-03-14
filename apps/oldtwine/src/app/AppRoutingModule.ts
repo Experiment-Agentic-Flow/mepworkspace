@@ -6,9 +6,9 @@ import { RouterModule } from '@angular/router';
 //import { LibrariesRoutingModule } from "app/libraries/LibrariesRoutingModule";
 //import { CostHistoryRoutingModule } from "app/costhistory/CostHistoryRoutingModule";
 
-import { AppComponent } from "app/AppComponent";
-import { SettingsComponent } from "app/settings/SettingsComponent";
-import { UserProfileComponent } from "app/shared/UserProfileComponent";
+import { AppComponent } from "./AppComponent";
+import { SettingsComponent } from "./settings/SettingsComponent";
+import { UserProfileComponent } from "./shared/UserProfileComponent";
 
 @NgModule({
     imports: [

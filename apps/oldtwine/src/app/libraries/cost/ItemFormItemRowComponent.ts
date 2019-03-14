@@ -1,32 +1,32 @@
 import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core"
-import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic"
-import { AutoCompleteComponent } from "common/components/AutoCompleteComponent"
-import { ComboBoxComponent } from "common/components/ComboBoxComponent"
-import { TextInputComponent } from "common/components/TextInputComponent"
-import { CostItem } from "app/estimating/spreadsheet/data/CostItem"
-import { CostType, CostTypeFlags } from "app/estimating/spreadsheet/data/CostType"
-import { WbsItem } from "app/estimating/spreadsheet/data/WbsItem"
-import { WbsType, WbsTypeFlags } from "app/estimating/spreadsheet/data/WbsType"
-import { EstimateItem } from "app/estimating/spreadsheet/data/EstimateItem"
+import { TextInputLogic, TextInputLogicMode } from "../../../common/components/TextInputLogic"
+import { AutoCompleteComponent } from "../../../common/components/AutoCompleteComponent"
+import { ComboBoxComponent } from "../../../common/components/ComboBoxComponent"
+import { TextInputComponent } from "../../../common/components/TextInputComponent"
+import { CostItem } from "../../estimating/spreadsheet/data/CostItem"
+import { CostType, CostTypeFlags } from "../../estimating/spreadsheet/data/CostType"
+import { WbsItem } from "../../estimating/spreadsheet/data/WbsItem"
+import { WbsType, WbsTypeFlags } from "../../estimating/spreadsheet/data/WbsType"
+import { EstimateItem } from "../../estimating/spreadsheet/data/EstimateItem"
 
 //import { RoleDto } from "common/dto/Role"
-import { RoleServiceClient } from "common/serviceClients/RoleServiceClient"
+import { RoleServiceClient } from "../../../common/serviceClients/RoleServiceClient"
 import { HttpErrorResponse } from "@angular/common/http"
 import { throwError, Observable } from "rxjs"
 import { catchError } from "rxjs/operators"
 import { DataType } from 'wijmo/wijmo'
-import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
-import { DataEntryLogic, DataEntryInfo } from "common/components/DataEntryLogic"
-import { SelectableMember } from "common/components/DataEntryLogic"
-import { ViewUtils } from "app/estimating/spreadsheet/view/ViewUtils"
-import { DataEntryMode } from "app/estimating/spreadsheet/data/FieldInfo"
-import { ItemRow } from "app/libraries/cost/CostLibraryComponent"
-import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
+import { NameSearchType, SearchProvider, SuggestionSelection } from "../../../common/components/autoComplete/SearchProviders"
+import { DataEntryLogic, DataEntryInfo } from "../../../common/components/DataEntryLogic"
+import { SelectableMember } from "../../../common/components/DataEntryLogic"
+import { ViewUtils } from "../../estimating/spreadsheet/view/ViewUtils"
+import { DataEntryMode } from "../../estimating/spreadsheet/data/FieldInfo"
+import { ItemRow } from "./CostLibraryComponent"
+import { ColumnInfo } from '../../estimating/spreadsheet/view/ViewInfo'
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
     // See https://angular.io/guide/attribute-directives
-    selector: "item-form-item-row", 
+    selector: "item-form-item-row",
     templateUrl: "./ItemFormItemRowComponent.html",
     styleUrls: [
         "./ItemFormItemRowComponent.css"
@@ -103,7 +103,7 @@ export class ItemFormItemRowComponent implements OnInit {
                 if (entry.fieldName == EstimateItem.nameof("costItems")) {
                     const logic = new DataEntryLogic(elementId, undefined, entry, valueChanged);
                     logic.comboBoxSource = this.estimateItem.estimate ? this.estimateItem.estimate.costTypes.getAll() : [];
-                    logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(); 
+                    logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds();
 
                     //logic.alwaysShowLabel = false;
                     this.dataEntryLogics.push(logic);
@@ -138,7 +138,7 @@ export class ItemFormItemRowComponent implements OnInit {
         if (viewInfo)
             columnInfos = viewInfo.columns;
 
-        return columnInfos;              
+        return columnInfos;
     }
 
     validateItemCodeOnKey(): boolean {
@@ -147,7 +147,7 @@ export class ItemFormItemRowComponent implements OnInit {
 
         if (itemCode && !itemCode.isAlphaNumericSpecials()) {
             errorCode = "FieldDataError_FieldMustBeSpecial";
-        } 
+        }
 
         this.textInputLogicItemCode.errorCode = errorCode;
         return errorCode == "";
@@ -157,7 +157,7 @@ export class ItemFormItemRowComponent implements OnInit {
         const itemCode = this.textInputLogicItemCode.value;
         let errorCode = "";
         let errorArgs = {};
-        
+
 
         // check if code is unique
         if (this.estimateItem && this.estimateItem.estimate) {

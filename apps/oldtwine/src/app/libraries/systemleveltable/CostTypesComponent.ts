@@ -2,17 +2,17 @@ import { Component, Input } from "@angular/core";
 import { Router, ActivatedRoute } from "@angular/router";
 import { Location } from "@angular/common";
 import { OnInit } from "@angular/core";
-import { DateTimeFormats } from "common/localization/DateTimeFormats";
-import { LocalizationManager } from "common/localization/LocalizationManager";
-import { NomenclatureItems, NomenclatureManager } from "common/localization/NomenclatureManager";
+import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
+import { LocalizationManager } from "../../../common/localization/LocalizationManager";
+import { NomenclatureItems, NomenclatureManager } from "../../../common/localization/NomenclatureManager";
 import { BehaviorSubject, concat } from "rxjs";
 import { Key } from "wijmo/wijmo";
-import { DropdownItem } from "common/components/BaseDropdown"
-import { MoreKeys } from "common/components/MoreMenuComponent";
-import { EstimateCostTypeDto } from "estimating/dto/EstimateCostType";
-import { EstimateCostTypeServiceClient } from "estimating/serviceClients/EstimateCostTypeServiceClient";
-import { SnackbarEntryActionType,SnackbarEntry,SnackbarEntryMessageType } from "common/snackbar/SnackbarEntry";
-import {SnackbarService} from "common/snackbar/SnackbarService";
+import { DropdownItem } from "../../../common/components/BaseDropdown"
+import { MoreKeys } from "../../../common/components/MoreMenuComponent";
+import { EstimateCostTypeDto } from "../../estimating/dto/EstimateCostType";
+import { EstimateCostTypeServiceClient } from "../../estimating/serviceClients/EstimateCostTypeServiceClient";
+import { SnackbarEntryActionType,SnackbarEntry,SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
+import {SnackbarService} from "../../../common/snackbar/SnackbarService";
 
 @Component({
     selector: 'cost-type',
@@ -93,12 +93,12 @@ export class CostTypesComponent {
         const duplicateEntry = new DropdownItem(LocalizationManager.getElementText("Duplicate"));
         duplicateEntry.key = MoreKeys.Duplicate;
         available.push(duplicateEntry);
-    
+
         if (this.costCategories.length !== 1) {
             const deleteEntry = new DropdownItem(LocalizationManager.getElementText("Generic_Delete"));
             deleteEntry.key = MoreKeys.Delete;
             available.push(deleteEntry);
-        } 
+        }
         return available;
     }
 
@@ -288,5 +288,5 @@ export class CostTypesComponent {
             this.costCategories.reverse();
         }
     }
-   
+
 }

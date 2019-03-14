@@ -1,21 +1,21 @@
 import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
-import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
-import { AutoCompleteComponent } from "common/components/AutoCompleteComponent";
-import { ComboBoxComponent } from "common/components/ComboBoxComponent";
-import { TextInputComponent } from "common/components/TextInputComponent";
-import { EstimateItem } from "app/estimating/spreadsheet/data/EstimateItem";
-import { WbsItem } from "app/estimating/spreadsheet/data/WbsItem";
-import { WbsType, WbsTypeFlags } from "app/estimating/spreadsheet/data/WbsType";
+import { TextInputLogic, TextInputLogicMode } from "../../../common/components/TextInputLogic";
+import { AutoCompleteComponent } from "../../../common/components/AutoCompleteComponent";
+import { ComboBoxComponent } from "../../../common/components/ComboBoxComponent";
+import { TextInputComponent } from "../../../common/components/TextInputComponent";
+import { EstimateItem } from "../../estimating/spreadsheet/data/EstimateItem";
+import { WbsItem } from "../../estimating/spreadsheet/data/WbsItem";
+import { WbsType, WbsTypeFlags } from "../../estimating/spreadsheet/data/WbsType";
 
 //import { RoleDto } from "common/dto/Role";
-import { RoleServiceClient } from "common/serviceClients/RoleServiceClient";
+import { RoleServiceClient } from "../../../common/serviceClients/RoleServiceClient";
 import { HttpErrorResponse } from "@angular/common/http";
 import { throwError, Observable } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DataType } from 'wijmo/wijmo';
-import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
-import { DataEntryLogic, DataEntryInfo } from "common/components/DataEntryLogic";
-import { DataEntryMode } from "app/estimating/spreadsheet/data/FieldInfo";
+import { NameSearchType, SearchProvider, SuggestionSelection } from "../../../common/components/autoComplete/SearchProviders"
+import { DataEntryLogic, DataEntryInfo } from "../../../common/components/DataEntryLogic";
+import { DataEntryMode } from "../../estimating/spreadsheet/data/FieldInfo";
 
 @Component({
     selector: "item-form-wbs-row", // [] is required in selector for the component to be used as table row

@@ -1,7 +1,7 @@
-import { NomenclatureItems, NomenclatureManager } from "common/localization/NomenclatureManager";
-import { TextInputLogic } from "common/components/TextInputLogic";
-import { EstimateDto } from "app/estimating/dto/Estimate";
-import { EstimateServiceClient } from "app/estimating/serviceClients/EstimateServiceClient";
+import { NomenclatureItems, NomenclatureManager } from "../../../common/localization/NomenclatureManager";
+import { TextInputLogic } from "../../../common/components/TextInputLogic";
+import { EstimateDto } from "../../estimating/dto/Estimate";
+import { EstimateServiceClient } from "../../estimating/serviceClients/EstimateServiceClient";
 
 export const CostLibraryCreationComponentConsts = {
     maxLengths: {
@@ -12,7 +12,7 @@ export const CostLibraryCreationComponentConsts = {
     }
 }
 
-export class CostLibraryCreationLogic {    
+export class CostLibraryCreationLogic {
     nomenclatureManager: NomenclatureManager;
     consts = CostLibraryCreationComponentConsts;
     public name: TextInputLogic;
@@ -34,7 +34,7 @@ export class CostLibraryCreationLogic {
         this.name.validatorBlur = () => this.validateNameBlur();
     }
 
-    
+
 
     validateNameBlur(): boolean {
         if (this.costLibraries && this.name.dirty) {
@@ -66,7 +66,7 @@ export class CostLibraryCreationLogic {
         else {
             this.name.value = this.defaultName.format(this.Id.toString());
             return;
-        }      
+        }
     }
 
     get nomenclatureAssetTypeCostLibrary(): string {

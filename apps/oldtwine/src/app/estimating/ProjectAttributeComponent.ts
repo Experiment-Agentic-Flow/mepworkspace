@@ -1,7 +1,7 @@
 import { Component, Input } from "@angular/core"
 import { ProjectCreationLogic } from "./ProjectCreationLogic"
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
-import { DateTimeFormats } from "common/localization/DateTimeFormats"
+import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
 
 @Component({
     selector: 'project-attribute',

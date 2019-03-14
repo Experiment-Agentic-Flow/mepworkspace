@@ -4,8 +4,8 @@ import { Location } from "@angular/common";
 import { filter } from "rxjs/operators"
 import { HeaderMenuService } from "../shared/HeaderMenuService";
 import { Key } from "wijmo/wijmo";
-import { ProjectServiceClient } from "app/estimating/serviceClients/ProjectServiceClient";
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { ProjectServiceClient } from "../estimating/serviceClients/ProjectServiceClient";
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 
 @Component({
     selector: "nav-menu",

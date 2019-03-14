@@ -3,28 +3,26 @@ import { Location } from "@angular/common";
 import { ActivatedRoute, Router } from "@angular/router"
 import { EstimateDto } from "./dto/Estimate"
 import { EstimateServiceClient } from "./serviceClients/EstimateServiceClient"
-import { UserSystems } from "common/utilities/UserSystems"
+import { UserSystems } from "../../common/utilities/UserSystems"
 import { ProjectDto } from "./dto/Project"
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
 import { EstimateButtonsComponent } from "./EstimateButtonsComponent";
 import { Key } from "wijmo/wijmo";
 import { DateTime } from "wijmo/wijmo";
 //import { DatePipe } from '@angular/common';
-import { ActivityServiceClient } from "app/estimating/serviceClients/ActivityServiceClient";
-import { ActivityInfoDto } from "common/dto/ActivityInfo";
-import { UserAuditEntriesDto } from "common/dto/UserAuditEntries";
-import { ActivityFeedDto } from "common/dto/ActivityFeed";
-import { AuditChangeType } from "common/dto/AuditChangeType";
-import { ActivityFeedsByRange } from "app/estimating/ActivityFeedsByRange"
+import { ActivityServiceClient } from "./serviceClients/ActivityServiceClient";
+import { UserAuditEntriesDto } from "../../common/dto/UserAuditEntries";
+import { ActivityFeedDto } from "../../common/dto/ActivityFeed";
+import { AuditChangeType } from "../../common/dto/AuditChangeType";
+import { ActivityFeedsByRange } from "./ActivityFeedsByRange"
 import { BehaviorSubject } from "rxjs";
 import { debug } from "util";
 //import { Estimate } from "app/estimating/spreadsheet/data/Estimate";
-import { LocalizationManager } from "common/localization/LocalizationManager"
-import { DateTimeFormats } from "common/localization/DateTimeFormats"
-import { NomenclatureManager, NomenclatureItems } from "common/localization/NomenclatureManager"
-import { ActivityFeedUtils } from "app/estimating/ActivityFeedUtils"
-import { SortingColumnHeadersLogic } from "common/components/SortingColumnHeaderComponent";
-import { WaitingTextLogic } from "common/components/WaitingTextLogic";
+import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
+import { ActivityFeedUtils } from "./ActivityFeedUtils"
+import { SortingColumnHeadersLogic } from "../../common/components/SortingColumnHeaderComponent";
+import { WaitingTextLogic } from "../../common/components/WaitingTextLogic";
 
 @Component({
     selector: "estimates",
@@ -73,7 +71,7 @@ export class EstimatesComponent implements OnInit {
     }
 
     // Note:these fields are most likely real nomenclature, i.e. we will probably all customers to
-    // rename these field in their settings. 
+    // rename these field in their settings.
     // Therefore, they are not something that require localization per se.
 
     // TODO: replace with a nomenclature manager
@@ -121,7 +119,7 @@ export class EstimatesComponent implements OnInit {
                         /*
                         if (this.estimates) {
                             this.estimates.sort((a, b) => new Date(b.lastModifiedOn as Date).getTime() - new Date(a.lastModifiedOn as Date).getTime());
-                            // To set the lastest estimate selected 
+                            // To set the lastest estimate selected
                             this.estimate = this.estimates[0];
 
                         }

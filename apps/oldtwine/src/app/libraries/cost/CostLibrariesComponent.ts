@@ -1,11 +1,11 @@
 import { Component } from "@angular/core"
 import { Router } from "@angular/router"
-import { LocalizationManager } from "common/localization/LocalizationManager"
-import { DropdownItem } from "common/components/BaseDropdown"
-import { EstimateServiceClient } from "app/estimating/serviceClients/EstimateServiceClient"
-import { EstimateDto } from 'app/estimating/dto/Estimate'
-import { DateTimeFormats } from "common/localization/DateTimeFormats"
-import { MoreKeys } from "common/components/MoreMenuComponent";
+import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { DropdownItem } from "../../../common/components/BaseDropdown"
+import { EstimateServiceClient } from "../../estimating/serviceClients/EstimateServiceClient"
+import { EstimateDto } from '../../estimating/dto/Estimate'
+import { DateTimeFormats } from "../../../common/localization/DateTimeFormats"
+import { MoreKeys } from "../../../common/components/MoreMenuComponent";
 
 @Component({
     selector: "cost-libraries",

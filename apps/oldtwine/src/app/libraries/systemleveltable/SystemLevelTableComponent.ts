@@ -1,24 +1,24 @@
 import { Component, Input } from "@angular/core";
 import { Router, ActivatedRoute } from "@angular/router";
-import { Location } from "@angular/common";
-import { OnInit } from "@angular/core";
-import { ActivityFeedsByRange } from "app/estimating/ActivityFeedsByRange";
-import { ActivityFeedUtils } from "app/estimating/ActivityFeedUtils";
-import { ActivityServiceClient } from "app/estimating/serviceClients/ActivityServiceClient";
-import { ActivityFeedDto } from "common/dto/ActivityFeed";
-import { AuditChangeType } from "common/dto/AuditChangeType";
-import { UserAuditEntriesDto } from "common/dto/UserAuditEntries";
-import { DateTimeFormats } from "common/localization/DateTimeFormats";
-import { LocalizationManager } from "common/localization/LocalizationManager";
-import { NomenclatureItems, NomenclatureManager } from "common/localization/NomenclatureManager";
-import { UserSystems } from "common/utilities/UserSystems";
-import { EstimateDto } from "estimating/dto/Estimate";
-import { ProjectDto } from "estimating/dto/Project";
-import { EstimateServiceClient } from "estimating/serviceClients/EstimateServiceClient";
-import { ProjectServiceClient } from "estimating/serviceClients/ProjectServiceClient";
-import { BehaviorSubject } from "rxjs";
-import { Key } from "wijmo/wijmo";
-import { DropdownItem } from "common/components/BaseDropdown"
+// import { Location } from "@angular/common";
+// import { OnInit } from "@angular/core";
+// import { ActivityFeedsByRange } from "app/estimating/ActivityFeedsByRange";
+// import { ActivityFeedUtils } from "app/estimating/ActivityFeedUtils";
+// import { ActivityServiceClient } from "app/estimating/serviceClients/ActivityServiceClient";
+// import { ActivityFeedDto } from "common/dto/ActivityFeed";
+// import { AuditChangeType } from "common/dto/AuditChangeType";
+// import { UserAuditEntriesDto } from "common/dto/UserAuditEntries";
+// import { DateTimeFormats } from "common/localization/DateTimeFormats";
+import { LocalizationManager } from "../../../common/localization/LocalizationManager";
+// import { NomenclatureItems, NomenclatureManager } from "common/localization/NomenclatureManager";
+// import { UserSystems } from "common/utilities/UserSystems";
+// import { EstimateDto } from "estimating/dto/Estimate";
+// import { ProjectDto } from "estimating/dto/Project";
+// import { EstimateServiceClient } from "estimating/serviceClients/EstimateServiceClient";
+// import { ProjectServiceClient } from "estimating/serviceClients/ProjectServiceClient";
+// import { BehaviorSubject } from "rxjs";
+// import { Key } from "wijmo/wijmo";
+import { DropdownItem } from "../../../common/components/BaseDropdown"
 
 @Component({
     selector: 'system-level-table',

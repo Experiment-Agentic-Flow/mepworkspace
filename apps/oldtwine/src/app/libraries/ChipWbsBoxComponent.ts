@@ -2,12 +2,12 @@ import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRe
 import { Key } from "wijmo/wijmo";
 
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipComponent } from "./ChipComponent"
-import { TextInputLogic } from "common/components/TextInputLogic"
-import { SearchProvider } from "common/components/autoComplete/SearchProviders"
-import { EstimateWbsDto } from "app/estimating/dto/EstimateWbs"
-import { EstimateCostCenterDto } from "app/estimating/dto/EstimateCostCenter";
-import { NomenclatureManager, NomenclatureItems } from "common/localization/NomenclatureManager";
-import { ErrorMessagesComponent } from "common/components/ErrorMessagesComponent";
+import { TextInputLogic } from "../../common/components/TextInputLogic"
+import { SearchProvider } from "../../common/components/autoComplete/SearchProviders"
+import { EstimateWbsDto } from "../estimating/dto/EstimateWbs"
+import { EstimateCostCenterDto } from "../estimating/dto/EstimateCostCenter";
+import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager";
+import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
 
 // Chip in WBS bounding box in cost library creation wizard
 @Component({
@@ -32,7 +32,7 @@ export class ChipWbsBoxComponent {
     @Output() onCostCenter = new EventEmitter<any>();
     @Output() onCostcenterRemove = new EventEmitter<any>();
     @Output() onTogglePlaceholder = new EventEmitter<any>();
-    //For Input Field 
+    //For Input Field
     @Input() backgroundColor: string;
     @Input() cssBorderBottom: string;
     placeHolderCache: string;

@@ -2,19 +2,19 @@ import { Component, ViewChild, ChangeDetectorRef } from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { Location } from "@angular/common";
 import { Router, ActivatedRoute } from "@angular/router"
-import { EstimateServiceClient } from "app/estimating/serviceClients/EstimateServiceClient"
+import { EstimateServiceClient } from "../../estimating/serviceClients/EstimateServiceClient"
 
-import { EstimateDto } from "app/estimating/dto/Estimate";
-import { Estimate } from "app/estimating/spreadsheet/data/Estimate";
-import { EstimateWbsTypeDto } from "app/estimating/dto/EstimateWbsType"
-import { EstimateCostCenterDto } from "app/estimating/dto/EstimateCostCenter"
-import { EstimateWbsServiceClient } from "app/estimating/serviceClients/EstimateWbsServiceClient"
+import { EstimateDto } from "../../estimating/dto/Estimate";
+import { Estimate } from "../../estimating/spreadsheet/data/Estimate";
+import { EstimateWbsTypeDto } from "../../estimating/dto/EstimateWbsType"
+import { EstimateCostCenterDto } from "../../estimating/dto/EstimateCostCenter"
+import { EstimateWbsServiceClient } from "../../estimating/serviceClients/EstimateWbsServiceClient"
 // TODO: Cost center stuff
-import { CostLibraryCreationLogic } from "app/libraries/cost/CostLibraryCreationLogic"
+import { CostLibraryCreationLogic } from "../../libraries/cost/CostLibraryCreationLogic"
 import { Type1ChipConfig, Type2ChipConfig, ChipItem } from "../ChipComponent"
-import { ChipWbsBoxComponent } from "app/libraries/ChipWbsBoxComponent"
-import { NomenclatureManager, NomenclatureItems } from "common/localization/NomenclatureManager";
-import { ErrorMessagesComponent } from "common/components/ErrorMessagesComponent";
+import { ChipWbsBoxComponent } from "../../libraries/ChipWbsBoxComponent"
+import { NomenclatureManager, NomenclatureItems } from "../../../common/localization/NomenclatureManager";
+import { ErrorMessagesComponent } from "../../../common/components/ErrorMessagesComponent";
 
 @Component({
     selector: "cost-library-creation",
@@ -52,7 +52,7 @@ export class CostLibraryCreationComponent extends CostLibraryCreationLogic {
         enableMultiDimentional: "Enable multi-dimensional pricing for items",
         multiPricingOn: "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
         formViewTitle: "Work in Form View",
-        formViewDescription: "In this view, you will work with friendly form fields in order to add items, specify cost types and applicable work breakdown structures",
+        formViewDescription: "In this view, you will work with friendly form fields in order to add items, specify cost types and ../..licable work breakdown structures",
         gridViewTitle: "Work in Grid View",
         gridViewDescription: "In this view, you will work in a traditional grid where item properties can be defined as columns"
     }
@@ -197,7 +197,7 @@ export class CostLibraryCreationComponent extends CostLibraryCreationLogic {
 
     addCostCenters(value: string, costcenter: ChipWbsBoxComponent) {
         let center = new EstimateCostCenterDto();
-        //TODO: Assign Id 
+        //TODO: Assign Id
         center.name = value;
         this.costCenters.push(center);
         costcenter.addChip(center, true);

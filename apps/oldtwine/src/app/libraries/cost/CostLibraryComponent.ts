@@ -1,29 +1,29 @@
 import { Component, ViewChild, ElementRef } from "@angular/core"
 import { ActivatedRoute } from "@angular/router"
 import * as wjcCore from 'wijmo/wijmo'
-import { StringPair } from "app/estimating/StringPair"
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { StringPair } from "../../estimating/StringPair"
+import { LocalizationManager } from "../../../common/localization/LocalizationManager"
 
-import { EstimateDto } from "app/estimating/dto/Estimate"
-import { EstimateCostCenterDto } from "app/estimating/dto/EstimateCostCenter"
-import { EstimateServiceClient } from "app/estimating/serviceClients/EstimateServiceClient"
-import { EstimateWbsTypeServiceClient } from "app/estimating/serviceClients/EstimateWbsTypeServiceClient"
-import { CostCenterServiceClient } from "app/estimating/serviceClients/CostCenterServiceClient"
+import { EstimateDto } from "../../estimating/dto/Estimate"
+import { EstimateCostCenterDto } from "../../estimating/dto/EstimateCostCenter"
+import { EstimateServiceClient } from "../../estimating/serviceClients/EstimateServiceClient"
+import { EstimateWbsTypeServiceClient } from "../../estimating/serviceClients/EstimateWbsTypeServiceClient"
+import { CostCenterServiceClient } from "../../estimating/serviceClients/CostCenterServiceClient"
 
 import { ChipItem, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig, ChipSelection } from "../ChipComponent"
-import { NameSearchProvider } from "common/components/autoComplete/SearchProviders"
+import { NameSearchProvider } from "../../../common/components/autoComplete/SearchProviders"
 import { CostLibraryLogic } from "./CostLibraryLogic"
-import { ChipPanelComponent } from "app/libraries/ChipPanelComponent"
+import { ChipPanelComponent } from "../../libraries/ChipPanelComponent"
 import { CostLibraryItemsComponent } from "./CostLibraryItemsComponent"
 
-import { Estimate } from "app/estimating/spreadsheet/data/Estimate";
-import { EstimateItem } from "app/estimating/spreadsheet/data/EstimateItem";
-import { CostItem } from "app/estimating/spreadsheet/data/CostItem";
-import { CostCenter } from "app/estimating/spreadsheet/data/CostCenter";
-import { CostType, CostTypeFlags } from "app/estimating/spreadsheet/data/CostType";
-import { WbsItem } from "app/estimating/spreadsheet/data/WbsItem";
-import { WbsType, WbsTypeFlags } from "app/estimating/spreadsheet/data/WbsType";
-import { EstimateLoader, EstimateLoaderLoadMode } from "app/estimating/spreadsheet/services/EstimateLoader";
+import { Estimate } from "../../estimating/spreadsheet/data/Estimate";
+import { EstimateItem } from "../../estimating/spreadsheet/data/EstimateItem";
+import { CostItem } from "../../estimating/spreadsheet/data/CostItem";
+import { CostCenter } from "../../estimating/spreadsheet/data/CostCenter";
+import { CostType, CostTypeFlags } from "../../estimating/spreadsheet/data/CostType";
+import { WbsItem } from "../../estimating/spreadsheet/data/WbsItem";
+import { WbsType, WbsTypeFlags } from "../../estimating/spreadsheet/data/WbsType";
+import { EstimateLoader, EstimateLoaderLoadMode } from "../../estimating/spreadsheet/services/EstimateLoader";
 
 @Component({
     selector: "cost-library",
@@ -46,7 +46,7 @@ export class CostLibraryComponent extends CostLibraryLogic {
         "common:gridon",
         "common:filtericon"
     ];
-    
+
     // Use settings panel to rename or remove
     readonly wbsTypeChipConfig = new Type2ChipConfig();
     readonly costCenterChipConfig = new Type2ChipConfig();
@@ -69,14 +69,14 @@ export class CostLibraryComponent extends CostLibraryLogic {
             this.costLibraryLoaded(estimate);
         });
     }
-    
+
     ngOnInit() {
         this.route.paramMap
             .subscribe(params => {
                 // TODO: Reset internal states
 
                 let libraryId = parseInt(this.route.snapshot.params["libraryId"]);
-                
+
                 if (libraryId > 0) {
                     this.estimateLoader.load(libraryId, EstimateLoaderLoadMode.EditCostLibraryItems);
                 } else {

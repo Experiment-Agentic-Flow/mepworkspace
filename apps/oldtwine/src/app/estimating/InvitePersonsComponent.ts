@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from "@angular/core"
 import { Location } from "@angular/common";
 import { Key } from "wijmo/wijmo"
 import { PersonToInvite, InvitePersonsLogic, ProjectRole } from "./InvitePersonsLogic"
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 
 @Component({
     selector: "invite-persons",

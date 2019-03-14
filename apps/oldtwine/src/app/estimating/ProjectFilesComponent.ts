@@ -4,8 +4,8 @@ import { ActivatedRoute } from "@angular/router"
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
 import { FileHelper } from "../../common/utilities/FileHelper"
 import { FileContainer } from "./FileContainer"
-import { WindowProvider } from 'common/utilities/WindowProvider'
-import { SettingsManager } from 'common/settings/SettingsManager'
+import { WindowProvider } from '../../common/utilities/WindowProvider'
+import { SettingsManager } from '../../common/settings/SettingsManager'
 import { ViewerSettings } from './ViewerSettings'
 import { BimViewerComponent } from "./bim/BimViewerComponent"
 
@@ -161,7 +161,7 @@ export class ProjectFilesComponent extends FileContainer implements OnInit {
                 return;
             });
     }
-    
+
     closeViewer() {
         this.showViewer = false;
     }

@@ -9,16 +9,16 @@ import { ProjectCreationLogic } from "./ProjectCreationLogic"
 import { ProjectTypeServiceClient } from "./serviceClients/ProjectTypeServiceClient"
 import { ProjectArchitectServiceClient } from "./serviceClients/ProjectArchitectServiceClient"
 import { ProjectClientServiceClient } from "./serviceClients/ProjectClientServiceClient"
-import { ActivityServiceClient } from "app/estimating/serviceClients/ActivityServiceClient";
+import { ActivityServiceClient } from "./serviceClients/ActivityServiceClient";
 import { ConnectFolderItemDto } from "./dto/ConnectFolderItem"
 import { ConnectFolderItemWrapper, FolderLogic } from "./FolderLogic"
-import { LocalizationManager } from "common/localization/LocalizationManager"
-import { ActivityFeedDto} from "common/dto/ActivityFeed";
-import { ActivityFeedsByRange } from "app/estimating/ActivityFeedsByRange"
-import { ActivityFeedUtils } from "app/estimating/ActivityFeedUtils"
-import { NomenclatureManager, NomenclatureItems } from "common/localization/NomenclatureManager"
-import { DateTimeFormats } from "common/localization/DateTimeFormats"
-import { DropdownItem } from "common/components/BaseDropdown";
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { ActivityFeedDto} from "../../common/dto/ActivityFeed";
+import { ActivityFeedsByRange } from "./ActivityFeedsByRange"
+import { ActivityFeedUtils } from "./ActivityFeedUtils"
+import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
+import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { DropdownItem } from "../../common/components/BaseDropdown";
 
 export class ItemModifiedBy {
     connectId: string;
@@ -52,7 +52,7 @@ export class ProjectComponent implements OnInit {
     auditChanges: ActivityFeedsByRange[];
     showFilter = false;
     showList = false;
-   
+
     constructor(
         private readonly _nomenclatureManager: NomenclatureManager,
         private readonly dateTimeFormats: DateTimeFormats,
@@ -69,7 +69,7 @@ export class ProjectComponent implements OnInit {
     }
 
     // Note:these fields are most likely real nomenclature, i.e. we will probably allow customers to
-    // rename these field in their settings. 
+    // rename these field in their settings.
     // Therefore, they are not something that require localization per se.
 
     get nomenclatureAssetTypeEstimate(): string {

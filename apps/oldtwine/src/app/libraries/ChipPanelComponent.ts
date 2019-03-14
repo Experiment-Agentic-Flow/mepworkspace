@@ -3,9 +3,9 @@ import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Key } from "wijmo/wijmo"
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "./ChipComponent"
-import { TextInputLogic } from "common/components/TextInputLogic"
-import { NameSearchProvider, SuggestionSelection, SearchProvider } from "common/components/autoComplete/SearchProviders"
-import { EstimatingEntity } from "app/estimating/dto/EstimatingEntity"
+import { TextInputLogic } from "../../common/components/TextInputLogic"
+import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../common/components/autoComplete/SearchProviders"
+import { EstimatingEntity } from "../estimating/dto/EstimatingEntity"
 
 // Chip panel for WBS and cost center
 // To be used in cost lib pages like https://projects.invisionapp.com/d/main#/console/16365116/339908939/preview
@@ -93,7 +93,7 @@ export class ChipPanelComponent {
         if (!this.hasMouse)
             this.adding = false;
     }
-    
+
     saveChip(chipId: string) {
         const item = this.items.firstOrDefault(i => i.id == chipId);
         if (item) {

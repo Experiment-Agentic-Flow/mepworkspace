@@ -2,7 +2,7 @@ import { Component, Input } from "@angular/core"
 import { ProjectDto } from "./dto/Project"
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
 import { ItemModifiedBy } from "./ProjectComponent"
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 
 class FilterItem {
     value: string;
@@ -130,7 +130,7 @@ export class ProjectFiltersComponent {
         // Filter project items on TC side by calling TCC.Search
         // For estimate filter, check if project (root folder or its children) have estimate folders
         // For others, check if project has files w/ given extensions (pdf/skp/docx/zip)
-        // TODO: 
+        // TODO:
         // 1. Hide grid and display filter results. See TC for example
         // 2. Communication w/ others
         const input = new SearchInput();

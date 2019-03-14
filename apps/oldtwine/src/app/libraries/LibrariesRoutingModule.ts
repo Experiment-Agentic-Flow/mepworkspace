@@ -1,11 +1,11 @@
 import { NgModule } from "@angular/core";
 import { RouterModule } from "@angular/router";
 import { LibrariesModule } from "./LibrariesModule";
-import { CostLibrariesComponent } from "app/libraries/cost/CostLibrariesComponent";
-import { CostLibraryComponent } from "app/libraries/cost/CostLibraryComponent";
-import { LibrariesComponent } from "app/libraries/LibrariesComponent";
-import { CostLibraryCreationComponent } from "app/libraries/cost/CostLibraryCreationComponent";
-import { CostTypesComponent } from "app/libraries/systemleveltable/CostTypesComponent";
+import { CostLibrariesComponent } from "../libraries/cost/CostLibrariesComponent";
+import { CostLibraryComponent } from "../libraries/cost/CostLibraryComponent";
+import { LibrariesComponent } from "../libraries/LibrariesComponent";
+import { CostLibraryCreationComponent } from "../libraries/cost/CostLibraryCreationComponent";
+import { CostTypesComponent } from "../libraries/systemleveltable/CostTypesComponent";
 
 @NgModule({
     imports: [
