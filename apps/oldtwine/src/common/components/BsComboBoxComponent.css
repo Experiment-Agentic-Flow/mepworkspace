@@ -1,0 +1,35 @@
+.combo-outer {
+    background-color: white;
+}
+
+.combo-icon {
+    color: black;
+    height: 24px;
+    width: 24px;
+    /* Debug only
+    border: 1px solid black;*/
+}
+
+.placeholder-text {
+    font-style: italic;
+    white-space: nowrap;
+    color: #9D9DA6;
+}
+
+.selected-text {
+    font-style: inherit;
+    white-space: nowrap;
+}
+
+.align-item {
+    display: flex;
+    outline-width: 0px;
+    align-items: center;
+    padding: 6px 0 6px 12px;
+}
+
+.bs-combo:focus {
+    outline: none;
+    border: 0px solid #e2e2e7;
+    background: #e2e2e7 !important;
+}
