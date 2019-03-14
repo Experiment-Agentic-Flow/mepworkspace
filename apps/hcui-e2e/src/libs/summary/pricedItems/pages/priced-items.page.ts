@@ -1,7 +1,24 @@
-import { browser, by, promise, protractor, ElementArrayFinder } from 'protractor';
+import { browser, by, promise, protractor, ElementArrayFinder, ElementFinder } from 'protractor';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
+export enum GridColumns {
+    System = "system-value",
+    Material = "material-value",
+    ItemType = "item-type-value",
+    ItemDescription = "item-description-value",
+    Size = "size-value",
+    Manufacturer = "manufacturer-value",
+    Quantity = "quantity-value",
+    Price = "price-value",
+    DiscountMultiplier = "discount-multiplier-value",
+    NetPrice = "net-price-value",
+    Labor = "labor-hours-value",
+    TotalPrice = "total-price-value",
+    TotalLabor = "total-labor-value",
+};
+
 export class PricedItemsPage {
+
     pricedItemsGrid = browser.element(by.id('priced-items-grid'));
     pricedItemsHeadersTable = this.pricedItemsGrid.element(by.className('dx-datagrid-headers dx-datagrid-nowrap'));
     allColumnsInPricedItemsGrid = this.pricedItemsHeadersTable.all(by.tagName('td'));
@@ -14,6 +31,8 @@ export class PricedItemsPage {
     invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
     allMaterialImages = browser.element.all(by.css('img[data-test="material-image"]'))
 
+    getRequiredCell(row, gridColumn): ElementFinder { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row) }
+    getRequiredCellValue(row, gridColumn: GridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row).getText() }
     getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
     getAllColumnsInARow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
 
@@ -113,43 +132,23 @@ export class PricedItemsPage {
     }
 
     getAllCellValuesForRow(row): promise.Promise<string[]> {
-        return this.getAllColumnsInARow(row).then((allColumns) => {
+        return this.getAllColumnsInARow(row).then((allColumns)=>{
             const allCellValues = [];
-            for (let i = 0; i < allColumns.length; i++) {
-                const colDataTestTagCellValuePair = {};
-
-                allColumns[i].getText().then((cellValue) => {
-                    allColumns[i].element(by.tagName('span')).getAttribute("data-test").then((dataTestTag) => {
-                        colDataTestTagCellValuePair[dataTestTag] = cellValue
-                    })
-                })
-                allCellValues.push(colDataTestTagCellValuePair);
-            }
-            return allCellValues;
+            for(let i=1; i<allColumns.length-1; i++){
+                Object.keys(GridColumns).forEach((key) => {
+                    const columnValuePair = {};
+                    this.getRequiredCellValue(row, GridColumns[key]).then((cellValue) => {
+                        columnValuePair[key] = cellValue;
+                        allCellValues.push(columnValuePair);
+                    })  
+               })
+                return allCellValues;
+            }                
         })
-    }
-
-    getRequiredCell(row, colNameDataTest: string): ElementArrayFinder {
-        return this.getAllColumnsInARow(row).filter((column) => {
-            return column.element(by.tagName('span')).getAttribute("data-test").then((requiredCol) => {
-                return requiredCol === colNameDataTest;
-            });
-        })
-    }
-
-    getRequiredCellValue(row, colNameDataTest: string): promise.Promise<string> {
-        return this.getRequiredCell(row, colNameDataTest).then((requiredeCell) => {
-            return requiredeCell[0].getText().then((cellValue) => {
-                return cellValue;
-            });
-        })
-
     }
 
     clickRequiredCell(row, colNameDataTest: string): void {
-        this.getRequiredCell(row, colNameDataTest).then((requiredCell) => {
-            requiredCell[0].click();
-        })
+        this.getRequiredCell(row, colNameDataTest).click();
     }
 
     enterNewValueInGridCell(row, colNameDataTest: string, newValue): void {
@@ -160,17 +159,17 @@ export class PricedItemsPage {
         });
         this.gridEditInputBox.clear();
         this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
-    } 
+    }
 
-    getNumberOfMaterailImages() : promise.Promise<number> { 
+    getNumberOfMaterailImages(): promise.Promise<number> {
         return this.allMaterialImages.count();
     }
 
-    getAllMaterialImages() : promise.Promise<string[]> {
-        return this.getNumberOfMaterailImages().then((noOfImages)=>{
+    getAllMaterialImages(): promise.Promise<string[]> {
+        return this.getNumberOfMaterailImages().then((noOfImages) => {
             const allMaterialImages: string[] = [];
-            for(let i=0; i<noOfImages; i++){
-                this.allMaterialImages.get(i).getAttribute('src').then((materialImageUrl)=>{
+            for (let i = 0; i < noOfImages; i++) {
+                this.allMaterialImages.get(i).getAttribute('src').then((materialImageUrl) => {
                     allMaterialImages.push(materialImageUrl);
                 })
             }

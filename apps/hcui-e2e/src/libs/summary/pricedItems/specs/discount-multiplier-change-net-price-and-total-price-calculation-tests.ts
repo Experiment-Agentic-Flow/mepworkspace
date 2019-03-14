@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PricedItemsPage } from "../pages/priced-items.page";
+import { PricedItemsPage, GridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { isCorrectTotalPriceDisplayed,  isCorrectNetPriceDisplayed } from "../utils/calculations-helper.util";
 
@@ -24,7 +24,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
     it('Test 1 - ensure that net price is calculated correctly when discount multiplier is changed', ()=>{
         pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'9.99');
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(0,'net-price-value').then((netPrice)=>{
+        pricedItemsPage.getRequiredCellValue(0,GridColumns.NetPrice).then((netPrice)=>{
             expect(netPrice).toEqual('29.97');
         })
     })  
@@ -34,7 +34,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
     }) 
 
    it('Test 3 - ensure that total price is correct after discount multiplier is changed', ()=>{
-        pricedItemsPage.getRequiredCellValue(0, 'total-price-value').then((totalPrice)=>{
+        pricedItemsPage.getRequiredCellValue(0, GridColumns.TotalPrice).then((totalPrice)=>{
             expect(totalPrice).toEqual('299.70')
         })
     }) 
@@ -46,7 +46,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
     it('Test 5 - ensure that net price is  is rounded up to nearest value when net price is changed', ()=>{
         pricedItemsPage.enterNewValueInGridCell(0,"discount-multiplier-value",'99.966');
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(0,'net-price-value').then((netPrice)=>{
+        pricedItemsPage.getRequiredCellValue(0,GridColumns.NetPrice).then((netPrice)=>{
             expect(netPrice).toEqual('299.90');
         })
     })
