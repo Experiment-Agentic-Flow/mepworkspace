@@ -1,8 +1,8 @@
 import { Injectable, EventEmitter } from "@angular/core";
 import { BaseSettings } from "./BaseSettings"
 import { SettingsLogic } from "./SettingsLogic"
-import { UserSettingsServiceClient } from "app/estimating/serviceClients/UserSettingsServiceClient"
-import { UserSettingsDto } from "common/dto/UserSettings"
+import { UserSettingsServiceClient } from "../../app/estimating/serviceClients/UserSettingsServiceClient"
+import { UserSettingsDto } from "../../common/dto/UserSettings"
 
 // User setting manager
 @Injectable({ providedIn: "root" })

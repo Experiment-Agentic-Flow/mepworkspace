@@ -1,7 +1,7 @@
 // this is an experiment
 
 import { Component, Input, Output, ChangeDetectorRef, EventEmitter } from "@angular/core"
-import { ErrorStringFromTemplate } from "common/localization/ErrorStringFromTemplate"
+import { ErrorStringFromTemplate } from "../../common/localization/ErrorStringFromTemplate"
 
 @Component({
     selector: "error-messages",

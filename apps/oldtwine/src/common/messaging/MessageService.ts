@@ -1,5 +1,5 @@
 ﻿import { Injectable } from '@angular/core'
-import { WindowProvider } from 'common/utilities/WindowProvider'
+import { WindowProvider } from '../../common/utilities/WindowProvider'
 
 /**
  * Provides an implementation of IMessageService that acts

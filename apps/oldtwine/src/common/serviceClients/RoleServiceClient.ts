@@ -3,10 +3,10 @@ import { HttpClient } from "@angular/common/http"
 import { Location } from "@angular/common"
 import { Observable, Subject } from "rxjs"
 import { of as toObservable } from "rxjs/observable/of";
-import { EntityServiceClient } from "common/serviceClients/EntityServiceClient"
-import { AdminAreaAndSetNames } from "common/serviceClients/AdminAreaAndSetNames"
-import { RoleDto } from "common/dto/Role";
-import { PermissionDto } from "common/dto/Permission";
+import { EntityServiceClient } from "../../common/serviceClients/EntityServiceClient"
+import { AdminAreaAndSetNames } from "../../common/serviceClients/AdminAreaAndSetNames"
+import { RoleDto } from "../../common/dto/Role";
+import { PermissionDto } from "../../common/dto/Permission";
 
 // Just for DI
 // TODO: RoleDto

@@ -1,5 +1,5 @@
 import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges } from "@angular/core";
-import { LocalizationManager } from "common/localization/LocalizationManager";
+import { LocalizationManager } from "../../common/localization/LocalizationManager";
 import { retry } from "rxjs/operators";
 import { Key } from "wijmo/wijmo";
 import { forEach } from "@angular/router/src/utils/collection";

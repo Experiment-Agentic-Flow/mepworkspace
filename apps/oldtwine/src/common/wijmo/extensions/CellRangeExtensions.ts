@@ -1,6 +1,6 @@
 ﻿
 import { CellRange, FlexGrid } from 'wijmo/wijmo.grid'
-import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
+import { SelectionCellRange } from '../../../common/grid/selection/SelectionCellRange'
 
 // Define extensions to CellRange.
 declare module 'wijmo/wijmo.grid' {

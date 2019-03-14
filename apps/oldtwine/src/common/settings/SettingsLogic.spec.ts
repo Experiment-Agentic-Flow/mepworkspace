@@ -1,6 +1,6 @@
 import { SettingsLogic } from "./SettingsLogic"
-import { BaseSettings } from 'common/settings/BaseSettings';
-import { UserSettingsDto } from "common/dto/UserSettings"
+import { BaseSettings } from '../../common/settings/BaseSettings';
+import { UserSettingsDto } from "../../common/dto/UserSettings"
 import { ViewerSettings } from 'estimating/ViewerSettings'
 import '../extensions/ObjectExtensions';
 

@@ -1,9 +1,9 @@
 ﻿import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, Renderer2, forwardRef} from '@angular/core'
 
 import { CellEditEndingEventArgs, CellRange, FlexGrid } from 'wijmo/wijmo.grid'
-import { GridOverlayComponent, GridOverlayChildComponent } from "common/grid/overlay/GridOverlayComponent"
-import { OverlayBounds, GridPanelType, GridLocationFinder } from "common/grid/overlay/GridOverlayUtilities"
-import { FlexGridOverlayVisualChildComponent } from "common/wijmo/flexgrid/overlay/children/FlexGridOverlayChildComponent"
+import { GridOverlayComponent, GridOverlayChildComponent } from "../../../../../common/grid/overlay/GridOverlayComponent"
+import { OverlayBounds, GridPanelType, GridLocationFinder } from "../../../../../common/grid/overlay/GridOverlayUtilities"
+import { FlexGridOverlayVisualChildComponent } from "../../../../../common/wijmo/flexgrid/overlay/children/FlexGridOverlayChildComponent"
 
 /**
  * Arguments related to the beginning of a cell edit.

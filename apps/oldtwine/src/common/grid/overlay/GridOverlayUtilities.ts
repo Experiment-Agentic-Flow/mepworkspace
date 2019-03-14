@@ -1,4 +1,4 @@
-﻿import { Rectangle } from "common/drawing/Rectangle"
+﻿import { Rectangle } from "../../../common/drawing/Rectangle"
 
 /**
  * Values representing the different areas of a grid.

@@ -3,9 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { Location } from '@angular/common';
 import { Observable, Subject } from "rxjs";
 import { of as toObservable } from "rxjs/observable/of";
-import { EntityServiceClient } from "common/serviceClients/EntityServiceClient"
-import { AdminAreaAndSetNames } from "common/serviceClients/AdminAreaAndSetNames"
-import { DivisionDto } from 'common/dto/Division'
+import { EntityServiceClient } from "../../common/serviceClients/EntityServiceClient"
+import { AdminAreaAndSetNames } from "../../common/serviceClients/AdminAreaAndSetNames"
+import { DivisionDto } from '../../common/dto/Division'
 
 // Just for DI
 @Injectable({ providedIn: "root" })

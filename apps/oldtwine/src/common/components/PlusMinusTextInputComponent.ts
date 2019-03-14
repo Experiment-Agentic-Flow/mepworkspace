@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef } from "@angular/core"
 import { Key } from "wijmo/wijmo"
-import { TextInputComponent } from "common/components/TextInputComponent"
-import { ErrorMessagesComponent } from "common/components/ErrorMessagesComponent";
+import { TextInputComponent } from "../../common/components/TextInputComponent"
+import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
 
 @Component({
     selector: "plusminus-text-input",

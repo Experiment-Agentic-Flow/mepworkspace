@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
 //import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
 import { DataEntryLogic, DataEntryInfo } from "./DataEntryLogic";
-import { DataEntryMode } from "app/estimating/spreadsheet/data/FieldInfo";
+import { DataEntryMode } from "../../app/estimating/spreadsheet/data/FieldInfo";
 //import { AutoCompleteComponent } from "common/components/AutoCompleteComponent";
 //import { ComboBoxComponent } from "common/components/ComboBoxComponent";
 //import { TextInputComponent } from "common/components/TextInputComponent";
