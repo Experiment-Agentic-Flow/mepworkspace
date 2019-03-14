@@ -1,5 +1,5 @@
 import { NameSearchProvider } from "./SearchProviders"
-import { ProjectArchitectDto } from "app/estimating/dto/ProjectArchitect"
+import { ProjectArchitectDto } from "../../../app/estimating/dto/ProjectArchitect"
 
 describe("ArchitectSearchProvider", () => {
     let subject: NameSearchProvider<ProjectArchitectDto>;

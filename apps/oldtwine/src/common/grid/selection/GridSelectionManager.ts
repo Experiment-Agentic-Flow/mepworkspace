@@ -1,5 +1,5 @@
-import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
-import { Cell } from 'common/grid/Cell'
+import { SelectionCellRange } from '../../../common/grid/selection/SelectionCellRange'
+import { Cell } from '../../../common/grid/Cell'
 import { Observable, Subject } from "rxjs";
 
 /**

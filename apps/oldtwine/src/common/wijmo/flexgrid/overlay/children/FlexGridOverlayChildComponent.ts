@@ -1,5 +1,5 @@
-﻿import { GridOverlayComponent, GridOverlayChildComponent } from "common/grid/overlay/GridOverlayComponent"
-import { GridOverlayVisualChildComponent } from "common/grid/overlay/children/GridOverlayVisualChildComponent"
+﻿import { GridOverlayComponent, GridOverlayChildComponent } from "../../../../../common/grid/overlay/GridOverlayComponent"
+import { GridOverlayVisualChildComponent } from "../../../../../common/grid/overlay/children/GridOverlayVisualChildComponent"
 import { FlexGridOverlayComponent } from "../FlexGridOverlayComponent"
 import { FlexGrid } from "wijmo/wijmo.grid"
 

@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild } from "@angular/core"
 import { TextInputLogic } from "./TextInputLogic"
-import { ErrorMessagesComponent } from "common/components/ErrorMessagesComponent"
+import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent"
 
 @Component({
     selector: "text-input-error",

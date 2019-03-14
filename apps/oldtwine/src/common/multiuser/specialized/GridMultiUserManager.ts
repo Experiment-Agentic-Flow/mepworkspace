@@ -1,6 +1,6 @@
 
 import { HubConnectionOptions, HubUser, MultiUserHubClient, MultiUserHubProxy, MultiUserHubServer, MultiUserManager } from '@trimble/signalr'
-import { CellIdentifier } from 'common/grid/Cell';
+import { CellIdentifier } from '../../../common/grid/Cell';
 import { Observable, Subject } from "rxjs";
 
 

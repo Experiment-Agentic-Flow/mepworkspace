@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, OnInit, ViewChild, OnChanges, SimpleChanges, SimpleChange, ChangeDetectorRef} from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { TextInputLogic } from "./TextInputLogic"
-import { ErrorMessagesComponent } from "common/components/ErrorMessagesComponent";
+import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
 
 @Component({
     selector: "text-input",

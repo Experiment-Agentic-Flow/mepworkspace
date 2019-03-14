@@ -1,6 +1,6 @@
 import { Type } from "@angular/core";
 import { BaseSettings } from "./BaseSettings"
-import { UserSettingsDto } from "common/dto/UserSettings"
+import { UserSettingsDto } from "../../common/dto/UserSettings"
 
 // User setting logic w/o relying on client
 export class SettingsLogic {

@@ -1,9 +1,9 @@
-import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
+import { TextInputLogic, TextInputLogicMode } from "../../common/components/TextInputLogic";
 import { DataType } from 'wijmo/wijmo';
-import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
-import { FieldValueRec } from 'app/estimating/spreadsheet/view/ViewUtils'
-import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-import { DataEntryMode } from "app/estimating/spreadsheet/data/FieldInfo";
+import { NameSearchType, SearchProvider, SuggestionSelection } from "../../common/components/autoComplete/SearchProviders"
+import { FieldValueRec } from '../../app/estimating/spreadsheet/view/ViewUtils'
+import { ColumnInfo } from '../../app/estimating/spreadsheet/view/ViewInfo'
+import { DataEntryMode } from "../../app/estimating/spreadsheet/data/FieldInfo";
 
 export class DataEntryLogic {
     textInputLogic: TextInputLogic;

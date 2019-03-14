@@ -8,7 +8,7 @@ import { RouterModule } from "@angular/router"
 //import { BreadcrumbComponent } from './BreadcrumbComponent'
 import { AttributeListPanelComponent, Attribute } from "./containers/AttributeListPanelComponent"
 import { AutoCompleteComponent } from "./AutoCompleteComponent"
-import { BannerComponent } from "common/banner/BannerComponent"
+import { BannerComponent } from "../../common/banner/BannerComponent"
 import { BaseComboComponent } from "./BaseComboComponent"
 import { BsComboBoxComponent } from "./BsComboBoxComponent"
 import { BsDropdownComponent } from "./BsDropdownComponent"
@@ -20,13 +20,13 @@ import { ExpandoRowContainerComponent } from "./containers/ExpandoRowContainerCo
 import { FilterComboBoxComponent } from "./FilterComboBoxComponent"
 import { FilterComponent } from "./FilterComponent"
 import { IconButtonComponent } from "./buttons/IconButtonComponent"
-import { MoreMenuComponent } from "common/components/MoreMenuComponent";
+import { MoreMenuComponent } from "../../common/components/MoreMenuComponent";
 import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent"
 import { PrimaryButtonComponent } from "./buttons/PrimaryButtonComponent"
 import { SecondaryButtonComponent } from "./buttons/SecondaryButtonComponent"
 import { SectionHeaderContainerComponent } from "./containers/SectionHeaderContainerComponent"
-import { SidePanelComponent } from "common/components/containers/SidePanelComponent";
-import { SnackbarComponent } from "common/snackbar/SnackbarComponent"
+import { SidePanelComponent } from "../../common/components/containers/SidePanelComponent";
+import { SnackbarComponent } from "../../common/snackbar/SnackbarComponent"
 import { TabComponent, TabsComponent } from "./TabsComponent";
 import { InputLabelComponent } from "./InputLabelComponent"
 import { TextInputComponent } from "./TextInputComponent"

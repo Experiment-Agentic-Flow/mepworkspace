@@ -1,7 +1,7 @@
 ﻿import { ElementRef, Renderer2 } from '@angular/core'
 import { Column } from 'wijmo/wijmo.grid'
-import { FlexGridOverlayVisualChildComponent } from 'common/wijmo/flexgrid/overlay/children/FlexGridOverlayChildComponent'
-import { GridLocationFinder, GridPanelType, OverlayBounds, GridColumn } from 'common/grid/overlay/GridOverlayUtilities'
+import { FlexGridOverlayVisualChildComponent } from '../../../../../common/wijmo/flexgrid/overlay/children/FlexGridOverlayChildComponent'
+import { GridLocationFinder, GridPanelType, OverlayBounds, GridColumn } from '../../../../../common/grid/overlay/GridOverlayUtilities'
 import { SpreadsheetComponent } from 'estimating/spreadsheet/components/SpreadsheetComponent';
 
 /**
