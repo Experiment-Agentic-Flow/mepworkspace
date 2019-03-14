@@ -2,28 +2,18 @@ import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from "@ng
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from "ngrx-store-localstorage";
 import { AuthActionTypes } from "@hcworkspace/persist";
-import { AppBusy, AppAction, AppActionTypes } from "./app.actions";
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
-  isBusy: boolean
 }
 
 export const reducers: ActionReducerMap<AppState> = {
   router: fromRouter.routerReducer,
-  isBusy: busyReducer
 };
 
-export function busyReducer(state: boolean = false, action: AppAction): boolean {
-  switch(action.type) {
-    case(AppActionTypes.Busy):
-      return action.isBusy;
-  }
-  return state;
-}
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
