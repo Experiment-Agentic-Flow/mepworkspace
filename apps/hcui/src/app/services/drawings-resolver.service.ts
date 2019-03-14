@@ -4,14 +4,11 @@ import { of, throwError, merge, zip, combineLatest } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
 import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, switchMapTo, tap, filter, switchMap, take, race, finalize } from 'rxjs/operators';
-import { Store } from '@ngrx/store';
-import { AppState } from '../+state/app.reducer';
-import { AppBusy } from '../+state/app.actions';
 
 @Injectable()
 export class DrawingsResolverService implements Resolve<boolean> {
 
-  constructor(private drawingsFacade: DrawingsFacade, private actions$: Actions, private router: Router, private store: Store<AppState>) {
+  constructor(private drawingsFacade: DrawingsFacade, private actions$: Actions, private router: Router) {
 
   }
 
@@ -25,8 +22,6 @@ export class DrawingsResolverService implements Resolve<boolean> {
     if (from !== 'estimates') {
         return of(true);
     }
-
-    this.store.dispatch(new AppBusy(true))
 
     const success$ = zip(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoaded)),
@@ -50,6 +45,6 @@ export class DrawingsResolverService implements Resolve<boolean> {
 
     // Using merge over race due to an issue with race typings not allowing pipeable operators when 
     // one of the observable<T> is observable never.
-    return merge(success$, error$).pipe(take(1), finalize(()=> this.store.dispatch(new AppBusy(false))));
+    return merge(success$, error$).pipe(take(1));
   }
 }
