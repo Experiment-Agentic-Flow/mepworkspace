@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 
-import { GridOverlayModule } from 'common/grid/overlay/GridOverlayModule';
+import { GridOverlayModule } from '../../../../common/grid/overlay/GridOverlayModule';
 
 import { FlexGridOverlayComponent } from './FlexGridOverlayComponent';
 import { FlexGridInputComponent } from './children/FlexGridInputComponent';

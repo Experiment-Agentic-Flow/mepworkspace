@@ -1,9 +1,9 @@
-import { ConnectHelper } from "common/utilities/ConnectHelper"
+import { ConnectHelper } from "../../common/utilities/ConnectHelper"
 import { Injectable } from "@angular/core";
-import { UserServiceClient } from "common/serviceClients/UserServiceClient";
-import { UserDto } from "common/dto/User";
-import { DivisionDto } from "common/dto/Division";
-import { RoleDto } from "common/dto/Role";
+import { UserServiceClient } from "../../common/serviceClients/UserServiceClient";
+import { UserDto } from "../../common/dto/User";
+import { DivisionDto } from "../../common/dto/Division";
+import { RoleDto } from "../../common/dto/Role";
 
 import "common/extensions/ObjectExtensions";
 

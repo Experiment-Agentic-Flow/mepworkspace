@@ -1,13 +1,13 @@
 ﻿import { AfterViewInit, Component, ViewContainerRef, ElementRef, Input, Renderer2, TemplateRef, ContentChild, forwardRef } from '@angular/core'
 
-import { GridOverlayChildComponent } from 'common/grid/overlay/GridOverlayComponent'
-import { GridOverlayElement } from 'common/grid/overlay/GridOverlayElement'
-import { GridPanelType } from 'common/grid/overlay/GridOverlayUtilities'
-import { FlexGridOverlayChildComponent } from 'common/wijmo/flexgrid/overlay/children/FlexGridOverlayChildComponent'
-import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
-import { SelectionChangedEventArgs, SelectionChangeType } from 'common/grid/selection/GridSelectionManager'
-import { FlexGridSelectionManager} from 'common/wijmo/flexgrid/selection/FlexGridSelectionManager'
-import { FlexGridCellRangeLocationProvider } from 'common/wijmo/flexgrid/overlay/FlexGridCellRangeLocationProvider'
+import { GridOverlayChildComponent } from '../../../../../common/grid/overlay/GridOverlayComponent'
+import { GridOverlayElement } from '../../../../../common/grid/overlay/GridOverlayElement'
+import { GridPanelType } from '../../../../../common/grid/overlay/GridOverlayUtilities'
+import { FlexGridOverlayChildComponent } from '../../../../../common/wijmo/flexgrid/overlay/children/FlexGridOverlayChildComponent'
+import { SelectionCellRange } from '../../../../../common/grid/selection/SelectionCellRange'
+import { SelectionChangedEventArgs, SelectionChangeType } from '../../../../../common/grid/selection/GridSelectionManager'
+import { FlexGridSelectionManager} from '../../../../../common/wijmo/flexgrid/selection/FlexGridSelectionManager'
+import { FlexGridCellRangeLocationProvider } from '../../../../../common/wijmo/flexgrid/overlay/FlexGridCellRangeLocationProvider'
 
 /**
  * This class draws the cell selection boundaries specified by the cell ranges of a FlexGridSelectionManager.

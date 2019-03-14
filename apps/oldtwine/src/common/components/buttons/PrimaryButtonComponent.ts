@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core"
 import { Router } from "@angular/router"
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../common/localization/LocalizationManager"
 import { TextButton } from "./TextButton"
 
 // Primary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
