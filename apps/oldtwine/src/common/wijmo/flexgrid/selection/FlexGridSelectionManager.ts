@@ -2,7 +2,7 @@
 import { GridSelectionManager, SelectionChangeType } from '../../../../common/grid/selection/GridSelectionManager'
 import { SelectionCellRange } from '../../../../common/grid/selection/SelectionCellRange'
 import { CellRange, FlexGrid } from 'wijmo/wijmo.grid'
-import 'common/wijmo/extensions/CellRangeExtensions'
+import '../../extensions/CellRangeExtensions'
 
 export abstract class FlexGridSelectionManager extends GridSelectionManager {
 
@@ -29,7 +29,7 @@ export abstract class FlexGridSelectionManager extends GridSelectionManager {
 }
 
 /**
- * An implementation of FlexGridSelectionManager that simply wraps the existing 
+ * An implementation of FlexGridSelectionManager that simply wraps the existing
  * FlexGrid selection functionality.
  */
 export class FlexGridWrapperSelectionManager extends FlexGridSelectionManager {
@@ -54,7 +54,7 @@ export class FlexGridWrapperSelectionManager extends FlexGridSelectionManager {
     }
 
     set selection(ranges: Array<SelectionCellRange> | null) {
-        
+
         this._selection = ranges;
 
         if (this._selection == null || this._selection.length == 0)

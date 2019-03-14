@@ -5,7 +5,7 @@
 import { GridOverlayElement, GridOverlayComponentElement, GridOverlayTemplateElement } from "./GridOverlayElement"
 import { GridLocationFinder, GridPanelType, OverlayBounds, GridColumn, GridRow } from "./GridOverlayUtilities"
 
-import "common/extensions/ArrayExtensions"
+import "../../extensions/ArrayExtensions"
 
 /**
  * A base implementation of an overlay component for a grid.
@@ -25,14 +25,14 @@ export abstract class GridOverlayComponent implements AfterViewInit, AfterConten
 
     protected _childElementComponents = new Array<ComponentRef<GridOverlayElement>>();
     private _owner: GridOverlayElementOwner;
-    private _locationFinder: GridLocationFinder;    
+    private _locationFinder: GridLocationFinder;
     private _isReady: boolean;
 
     constructor(
         protected _htmlRenderer: Renderer2,
         protected _hostElement: ElementRef,
         protected _componentFactoryResolver: ComponentFactoryResolver) {
-        
+
         // Don't allow overlay elements to draw outside of the overlay.
         this._htmlRenderer.setStyle(this._hostElement.nativeElement, "overflow", "hidden");
         // Overlay should always be absolutely positioned.
@@ -92,7 +92,7 @@ export abstract class GridOverlayComponent implements AfterViewInit, AfterConten
         const overlayElement = this.addByType(GridOverlayElement);
         overlayElement._setOwner(this._owner);
         overlayElement._setVisual(element);
-        return overlayElement;     
+        return overlayElement;
     }
 
     // TODO: Need to test to see if this works.  Haven't needed it yet.
@@ -101,7 +101,7 @@ export abstract class GridOverlayComponent implements AfterViewInit, AfterConten
      * @param componentType {Type<T>} - The type of componenet to add.
      * @returns {GridOverlayElement} - An overlay element that represents the added element and can be used to manipulate it.
      */
-    addComponent<T>(componentType: Type<T>): GridOverlayComponentElement<T> {        
+    addComponent<T>(componentType: Type<T>): GridOverlayComponentElement<T> {
         const overlayElement = this.addByType(GridOverlayComponentElement);
         overlayElement._setOwner(this._owner);
         overlayElement._setComponent(componentType);
@@ -134,22 +134,22 @@ export abstract class GridOverlayComponent implements AfterViewInit, AfterConten
         return component.instance;
     }
 
-    // See GridLocationFinder definition.    
+    // See GridLocationFinder definition.
     protected abstract getColumn(panel: GridPanelType, columnFinder: { (column: any): boolean }): any;
 
-    // See GridLocationFinder definition. 
+    // See GridLocationFinder definition.
     protected abstract getRow(panel: GridPanelType, rowFinder: { (row: any): boolean }): any;
 
-    // See GridLocationFinder definition.    
+    // See GridLocationFinder definition.
     protected abstract getColumnIndex(panel: GridPanelType, columnFinder: { (column: any): boolean }): number | null;
 
-    // See GridLocationFinder definition. 
+    // See GridLocationFinder definition.
     protected abstract getRowIndex(panel: GridPanelType, rowFinder: { (row: any): boolean }): number | null;
 
-    // See GridLocationFinder definition. 
+    // See GridLocationFinder definition.
     protected abstract getCellBounds(panel: GridPanelType, row: number, column: number): OverlayBounds | null;
 
-    // See GridLocationFinder definition. 
+    // See GridLocationFinder definition.
     protected abstract getGridBounds(): OverlayBounds | null;
 
     // See GridLocationFinder definition.

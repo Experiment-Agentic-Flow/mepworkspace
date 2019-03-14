@@ -17,7 +17,7 @@ import { FilterSource } from "../common/components/FilterComponent"
 import { WaitingTextLogic } from "../common/components/WaitingTextLogic";
 import { DivisionServiceClient } from "../common/serviceClients/DivisionServiceClient";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
-import "common/extensions/ObjectExtensions";
+import "../common/extensions/ObjectExtensions";
 import { DateTimeFormats } from "../common/localization/DateTimeFormats";
 import { SortingColumnHeadersLogic } from "../common/components/SortingColumnHeaderComponent";
 // Users component

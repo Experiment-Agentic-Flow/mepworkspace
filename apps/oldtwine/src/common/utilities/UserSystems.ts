@@ -5,7 +5,7 @@ import { UserDto } from "../../common/dto/User";
 import { DivisionDto } from "../../common/dto/Division";
 import { RoleDto } from "../../common/dto/Role";
 
-import "common/extensions/ObjectExtensions";
+import "../../common/extensions/ObjectExtensions";
 
 // Helper to hold current user info and available server systems
 // It doesn't depend on global var twineUser which causes problem for unit tests
@@ -56,7 +56,7 @@ export class UserSystems {
     get name(): string { return Object.throwIfUndefined(this.user.userName); }
 
     get email(): string { return Object.throwIfUndefined(this.user.email); }
-    
+
     get userId(): string { return Object.throwIfUndefined(this.user.uuid); }
 
     get roleName(): string { return Object.throwIfUndefined(this.role.name); }

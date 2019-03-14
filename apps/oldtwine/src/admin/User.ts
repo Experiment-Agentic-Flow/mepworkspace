@@ -2,7 +2,7 @@ import { UserDto } from "../common/dto/User";
 import { RoleDto } from "../common/dto/Role";
 import { DivisionDto } from "../common/dto/Division";
 
-import "common/extensions/ObjectExtensions";
+import "../common/extensions/ObjectExtensions";
 
 export class User {
     static nameof = (name: keyof User) => name;

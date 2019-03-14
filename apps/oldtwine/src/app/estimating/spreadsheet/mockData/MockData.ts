@@ -17,7 +17,7 @@ import { WbsTypeFlags } from '../data/WbsType';
 import { StatusBarEntry } from '../data/StatusBarEntry';
 import { DataType } from 'wijmo/wijmo';
 import { ConditionCriteria, ViewInfoKeys } from '../view/ViewInfo'
-import { DataEntryMode } from "../../data/FieldInfo";
+import { DataEntryMode } from "../data/FieldInfo";
 
 // Data from winest - a table and a filter
 

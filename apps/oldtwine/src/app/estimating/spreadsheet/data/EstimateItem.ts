@@ -17,7 +17,7 @@ import { RepositoryById } from "./RepositoryById";
 import { ViewUtils, ViewRecGroupType } from "../view/ViewUtils"
 import { FieldUtils, FieldsLoader, FieldInfo } from "./FieldInfo"
 import { ViewSortInfo } from "../view/ViewInfo"
-import "common/extensions/ArrayExtensions";
+import "../../../../common/extensions/ArrayExtensions";
 
 export class EstimateItemBase extends EstimatingEntity {
     formulaId: number;
@@ -92,7 +92,7 @@ export class EstimateItem extends EstimateItemBase {
         //this.formulaVariableValues = new RepositoryById<FormulaVariableValue>(fvv => this.addFormulaVariableValue(this, fvv), undefined);
 
 		this._passTable = undefined;
-        
+
         // TODO remove this once we have this sorted out in the correct place
         if (this.takeoffQuantityMultiplier == 0)
             this.takeoffQuantityMultiplier = 1;
@@ -613,7 +613,7 @@ export class EstimateItem extends EstimateItemBase {
         let takeoffQuantityAdjusted = Object.defaultIfUndefined<number>(this.takeoffQuantityAdjusted, 0);
 
         // these fields are pain in the neck because we need to distribute changes to
-        // all the costItems  
+        // all the costItems
         const isUnitPrice = totalUnitPriceChanged;
         let totalsAbs = 0;
         let defaultCostItem: CostItem | undefined;
@@ -704,14 +704,14 @@ export class EstimateItem extends EstimateItemBase {
         });
     }
 
-    // The change has already been applied to the record, we just pass in the field that was changed.  As far as I can 
-    // see, this is sufficent (and much easier).  If we discover at some point that we need to 
+    // The change has already been applied to the record, we just pass in the field that was changed.  As far as I can
+    // see, this is sufficent (and much easier).  If we discover at some point that we need to
     // pass in an oldValue and newValue, then we will have to rework this
     public recalcOnFieldChange(fieldNameChanged: string): void {
         const isGroupRow = this instanceof EstimateItemGroupRow;
         let recalcGrandTotal = true;
 
-        // lets see if it is a costItem field 
+        // lets see if it is a costItem field
         let cifn = this.getCostItemAndFieldName(fieldNameChanged);
         if (cifn) {
             let costItem = cifn.costItem;
@@ -892,8 +892,8 @@ export class EstimateItem extends EstimateItemBase {
         return allowed;
     }
 
-    // Is this the kind of field on a record that we want to always sort to the bottom because it is unassigned/empty/0?  
-    // An example is a typical WbsType, that has a "(none)" wbsItem.  Any EstimateItem attached to the (none) wbsItem 
+    // Is this the kind of field on a record that we want to always sort to the bottom because it is unassigned/empty/0?
+    // An example is a typical WbsType, that has a "(none)" wbsItem.  Any EstimateItem attached to the (none) wbsItem
     // should sort to the bottom of the view
     isUnassignedField(fieldName: string): boolean {
         let wifn = this.getWbsItemAndFieldName(fieldName);
@@ -1005,7 +1005,7 @@ export class EstimateItem extends EstimateItemBase {
         return this._passTable;
     }
 
- 
+
     private addFormulaPass(estimateItem: EstimateItem, formulaPass: FormulaPass) {
         formulaPass.estimateItem = estimateItem;
         formulaPass.itemId = formulaPass.estimateItem.id;
@@ -1094,7 +1094,7 @@ export class EstimateItem extends EstimateItemBase {
         }
     }
 
-    // this is the equivalent of IsLaborItem(), IsMaterialItem(), etc, but called with cost type code arg 
+    // this is the equivalent of IsLaborItem(), IsMaterialItem(), etc, but called with cost type code arg
     public itemIsOfCostType(costTypeOrCode: string | CostType): boolean {
 
         if (this.costItemsByCode == undefined)
@@ -1111,7 +1111,7 @@ export class EstimateItem extends EstimateItemBase {
         if (code === undefined || code === "")
             return false;
 
-        let costItem: CostItem = this.costItemsByCode[code]; 
+        let costItem: CostItem = this.costItemsByCode[code];
         if (costItem == undefined || !(costItem instanceof CostItem))
             return false;
 
@@ -1174,7 +1174,7 @@ export class CostHistory {
 export class EstimateItemGroupRow extends EstimateItem {
     private _takeoffQuantity: number;
     private _takeoffUnit: string;
-    
+
     constructor(estimateOrEstimateId: number | Estimate, id: number = 0) {
         super(estimateOrEstimateId, id);
         this._takeoffQuantity = 0;
@@ -1283,7 +1283,7 @@ export class EstimateItemGroupRow extends EstimateItem {
     getFieldValue(fieldName: string): any {
         let viewSortInfo = this.sorts as ViewSortInfo[];
 
-        fieldName = ViewUtils.getOverrideFieldName(this, fieldName, viewSortInfo); 
+        fieldName = ViewUtils.getOverrideFieldName(this, fieldName, viewSortInfo);
 
         let cifn = this.getCostItemAndFieldName(fieldName);
         if (cifn) {

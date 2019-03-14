@@ -33,6 +33,8 @@ import { WizardSvgIconCollection } from "./images/WizardSvgIconCollection";
 // For development experimentation.
 import { SandBoxModule } from "./sandbox/SandBoxModule";
 
+declare var require: any;
+
 @NgModule({
     imports: [
         CommonModule,

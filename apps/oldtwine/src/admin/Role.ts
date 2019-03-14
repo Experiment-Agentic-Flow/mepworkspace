@@ -1,7 +1,7 @@
 import { Permission } from "./Permission";
 import { RoleDto } from "../common/dto/Role";
 
-import "common/extensions/ObjectExtensions";
+import "../common/extensions/ObjectExtensions";
 
 interface RolePartUpdator {
     update: () => void;
