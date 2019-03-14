@@ -1,14 +1,14 @@
 
 
 import { CostTypeFlags } from './CostTypeFlags';
-import { CostCategoryTypeFlags } from 'app/estimating/dto/CostCategoryTypeFlags';
+import { CostCategoryTypeFlags } from './CostCategoryTypeFlags';
 
-export class EstimateCostTypeDto {       
+export class EstimateCostTypeDto {
 
     isLocked: boolean;
 
     static typeId: string = "51667EA1-3F61-45CC-8797-FC83DA7092CB";
-    
+
     keys?: any[];
     id: number;
     hasValidId?: boolean;

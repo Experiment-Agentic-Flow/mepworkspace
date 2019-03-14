@@ -8,7 +8,7 @@ import { TextInputLogic, TextInputLogicMode } from "../../common/components/Text
 import { NameSearchProvider, PlaceSearchProvider } from "../../common/components/autoComplete/SearchProviders"
 import { SearchPersonLogic } from "./SearchPersonLogic"
 import { ErrorStringFromTemplate } from "../../common/localization/ErrorStringFromTemplate"
-import { LocaleFormats } from "estimating/spreadsheet/data/Region"
+import { LocaleFormats } from "./spreadsheet/data/Region"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 
 export const projectComponentConsts = {

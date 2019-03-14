@@ -1,5 +1,5 @@
 import { BaseInputLogic } from "./BaseInputLogic"
-import { LocaleFormats } from "estimating/spreadsheet/data/Region"
+import { LocaleFormats } from "../../app/estimating/spreadsheet/data/Region"
 
 export class TextInputLogic extends BaseInputLogic {
     constructor(logicMode: TextInputLogicMode = TextInputLogicMode.Text, floatingPointFormat: string = "") {

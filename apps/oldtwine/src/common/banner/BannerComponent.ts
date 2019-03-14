@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core"
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 import { BannerService, BannerEntry } from "./BannerService"
 import { BannerItemServiceClient } from "./BannerItemServiceClient"
 

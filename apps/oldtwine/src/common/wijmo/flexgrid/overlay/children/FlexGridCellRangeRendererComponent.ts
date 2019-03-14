@@ -1,7 +1,7 @@
 ﻿import { AfterViewInit, Component, ElementRef, Input, Renderer2, forwardRef } from '@angular/core'
 
 import { GridOverlayChildComponent } from '../../../../../common/grid/overlay/GridOverlayComponent'
-import { GridOverlayElementLocationProvider, GridLocationFinder, GridPanelType, OverlayBounds } from 'common/grid/overlay/GridOverlayUtilities'
+import { GridOverlayElementLocationProvider, GridLocationFinder, GridPanelType, OverlayBounds } from '../../../../../common/grid/overlay/GridOverlayUtilities'
 import { FlexGridOverlayVisualChildComponent } from './FlexGridOverlayChildComponent'
 import { FlexGridCellRangeLocationProvider } from '../FlexGridCellRangeLocationProvider'
 import { SelectionCellRange } from '../../../../../common/grid/selection/SelectionCellRange'
@@ -20,7 +20,7 @@ export class FlexGridCellRangeRendererComponent extends FlexGridOverlayVisualChi
 
     /**
      * Sets the range to which this component will render.
-     */ 
+     */
     @Input("range") _range: SelectionCellRange;
 
     /**
@@ -35,11 +35,11 @@ export class FlexGridCellRangeRendererComponent extends FlexGridOverlayVisualChi
 
     private _cellRangeLocationProvider: GridOverlayElementLocationProvider;
 
-    constructor(        
+    constructor(
         hostElement: ElementRef,
         htmlRenderer: Renderer2) {
         super(hostElement, htmlRenderer);
-    }   
+    }
 
     ngAfterViewInit() {
         if (this._range == null)
@@ -47,7 +47,7 @@ export class FlexGridCellRangeRendererComponent extends FlexGridOverlayVisualChi
 
         this._cellRangeLocationProvider =
             new FlexGridCellRangeLocationProvider(this.flexGrid, this._range, this._panelType);
-    } 
+    }
 
     protected getElementLocation(locationFinder: GridLocationFinder): OverlayBounds | null {
         return this._cellRangeLocationProvider.getElementLocation(locationFinder);

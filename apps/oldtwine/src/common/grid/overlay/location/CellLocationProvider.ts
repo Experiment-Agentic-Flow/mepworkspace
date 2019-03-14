@@ -1,5 +1,5 @@
 ﻿import { GridLocationFinder, GridOverlayElementLocationProvider, GridPanelType, OverlayBounds, GridColumn, GridRow } from "../GridOverlayUtilities"
-import { CellIdentifier } from 'common/grid/Cell'
+import { CellIdentifier } from '../../../../common/grid/Cell'
 
 /**
  * An implementation of GridLocationFinder that finds a location by using a provided
@@ -8,7 +8,7 @@ import { CellIdentifier } from 'common/grid/Cell'
 export class CellLocationProvider implements GridOverlayElementLocationProvider {
 
     /**
-     * 
+     *
      * @param _rowFinder {(row:GridRow, cell: Cell) => boolean} - The function for finding the row that matches the cell.
      * @param _columnFinder {(column: GridColumn, cell: Cell) => boolean} - The function for finding the column that matches the cell.
      */
