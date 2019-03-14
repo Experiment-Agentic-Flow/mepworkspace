@@ -1,19 +1,19 @@
 import { NgModule } from "@angular/core";
 import { RouterModule } from "@angular/router";
 import { EstimatingModule } from "./EstimatingModule";
-import { ProjectsComponent } from "app/estimating/ProjectsComponent";
-import { CreateEstimateComponent } from "app/estimating/CreateEstimateComponent";
-import { EstimateCreationComponent } from "app/estimating/EstimateCreationComponent";
-import { EstimatesComponent } from "app/estimating/EstimatesComponent";
-import { PageComponent } from "app/estimating/spreadsheet/components/PageComponent";
-import { EstimateFilesComponent } from "app/estimating/EstimateFilesComponent";
-import { ProjectComponent } from "app/estimating/ProjectComponent";
-import { ProjectSettingComponent } from "app/estimating/ProjectSettingComponent";
-import { ProjectFilesComponent } from "app/estimating/ProjectFilesComponent";
-import { ProjectMembersComponent } from "app/estimating/ProjectMembersComponent";
-import { Viewer3DComponent } from "app/estimating/Viewer3DComponent";
-import { FolderComponent } from "app/estimating/FolderComponent";
-import { ProjectCreationComponent } from "app/estimating/ProjectCreationComponent";
+import { ProjectsComponent } from "./ProjectsComponent";
+import { CreateEstimateComponent } from "./CreateEstimateComponent";
+import { EstimateCreationComponent } from "./EstimateCreationComponent";
+import { EstimatesComponent } from "./EstimatesComponent";
+import { PageComponent } from "./spreadsheet/components/PageComponent";
+import { EstimateFilesComponent } from "./EstimateFilesComponent";
+import { ProjectComponent } from "./ProjectComponent";
+import { ProjectSettingComponent } from "./ProjectSettingComponent";
+import { ProjectFilesComponent } from "./ProjectFilesComponent";
+import { ProjectMembersComponent } from "./ProjectMembersComponent";
+import { Viewer3DComponent } from "./Viewer3DComponent";
+import { FolderComponent } from "./FolderComponent";
+import { ProjectCreationComponent } from "./ProjectCreationComponent";
 
 @NgModule({
     imports: [

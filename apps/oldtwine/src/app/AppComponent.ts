@@ -3,18 +3,18 @@ import { Router, NavigationEnd } from "@angular/router";
 import { filter } from "rxjs/operators";
 import { forkJoin } from "rxjs";
 
-import { UserSystems } from "common/utilities/UserSystems";
-import { ProjectServiceClient } from "app/estimating/serviceClients/ProjectServiceClient";
-import { UserServiceClient } from "common/serviceClients/UserServiceClient";
-import { RoleServiceClient } from "common/serviceClients/RoleServiceClient";
+import { UserSystems } from "../common/utilities/UserSystems";
+import { ProjectServiceClient } from "./estimating/serviceClients/ProjectServiceClient";
+import { UserServiceClient } from "../common/serviceClients/UserServiceClient";
+import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
 
-import { LocalizationManager } from "common/localization/LocalizationManager";
+import { LocalizationManager } from "../common/localization/LocalizationManager";
 import { Globalize } from "wijmo/wijmo";
 
 import "common/extensions/ArrayExtensions";
-import { RoleDto } from "common/dto/Role";
-import { UserDto } from "common/dto/User";
-import { ProjectDto } from "app/estimating/dto/Project";
+import { RoleDto } from "../common/dto/Role";
+import { UserDto } from "../common/dto/User";
+import { ProjectDto } from "./estimating/dto/Project";
 //import 'wijmo/cultures/wijmo.culture.de';
 
 @Component({
@@ -62,7 +62,7 @@ export class AppComponent implements OnInit {
                 const projects = results[0] as ProjectDto[];
                 const roles = results[1] as RoleDto[];
                 const users = results[2] as UserDto[];
-                
+
                 // Do this after above since it'll emit event
                 this.projectClient.setProjectsAndNames(projects as ProjectDto[]);
 

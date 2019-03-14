@@ -3,7 +3,7 @@ import { Location } from "@angular/common"
 import { ActivatedRoute } from "@angular/router"
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
 import { FileContainer } from "./FileContainer"
-import { FileHelper } from "common/utilities/FileHelper"
+import { FileHelper } from "../../common/utilities/FileHelper"
 
 @Component({
     selector: 'project-setting',

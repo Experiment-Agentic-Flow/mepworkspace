@@ -1,8 +1,8 @@
 import { Router } from "@angular/router"
 import { Component, ViewChild, Injectable, EventEmitter } from "@angular/core";
 import { Location } from "@angular/common";
-import { WindowProvider } from "common/utilities/WindowProvider";
-import { UserSystems } from "common/utilities/UserSystems"
+import { WindowProvider } from "../../common/utilities/WindowProvider";
+import { UserSystems } from "../../common/utilities/UserSystems"
 import { Key } from "wijmo/wijmo";
 import "common/extensions/ObjectExtensions";
 
@@ -33,7 +33,7 @@ export class UserComponent {
     get firstLetter(): string {
         return this._userSystems.firstLetter;
     }
-    
+
     get email(): string {
         return this._userSystems.email;
     }

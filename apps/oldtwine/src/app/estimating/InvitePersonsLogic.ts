@@ -1,7 +1,7 @@
 import { Location } from "@angular/common";
-import { UserSystems } from "common/utilities/UserSystems"
-import { RoleDto } from "common/dto/Role"
-import { UserAvatarComponent } from "common/components/UserAvatarComponent"
+import { UserSystems } from "../../common/utilities/UserSystems"
+import { RoleDto } from "../../common/dto/Role"
+import { UserAvatarComponent } from "../../common/components/UserAvatarComponent"
 
 export class ProjectRole {
     constructor(id: number, name: string, nameKey: string) {
@@ -24,7 +24,7 @@ export class PersonToInvite {
             this.email = value;
         this.role = role;
     }
-    
+
     isOwner = false;
 
     // TC Person
@@ -75,7 +75,7 @@ export class InvitePersonsLogic {
     // Persons in the list box, w/ me 1st one as project owner
     readonly listedPersons = new Array<PersonToInvite>();
     roles: Array<ProjectRole> = [];
-    
+
     constructor(private readonly userSystems: UserSystems) { }
 
     location: Location;
@@ -105,7 +105,7 @@ export class InvitePersonsLogic {
                 lower = personOrEmail.email.toLowerCase();
 
             return this.listedPersons.firstOrDefault(lp => lp.matches(lower)) !== null;
-        }   
+        }
 
         lower = personOrEmail.toLowerCase();
         for (let i = 0; i < this.listedPersons.length; i++) {

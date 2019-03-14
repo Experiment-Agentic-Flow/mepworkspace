@@ -4,7 +4,7 @@ import { Router } from "@angular/router"
 import { ProjectDto } from "./dto/Project"
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
 import { UserSystems } from "../../common/utilities/UserSystems"
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 
 @Component({
     selector: "projects",

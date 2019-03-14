@@ -1,6 +1,6 @@
 import { EventEmitter } from "@angular/core"
-import { BaseInputLogic } from "common/components/BaseInputLogic"
-import { UserDto } from "common/dto/User"
+import { BaseInputLogic } from "../../common/components/BaseInputLogic"
+import { UserDto } from "../../common/dto/User"
 
 export const emailInputState = {
     none: 0,
@@ -15,7 +15,7 @@ export class SearchPersonLogic extends BaseInputLogic {
 
     // Emit TC Person OR email
     personSelected = new EventEmitter<any>();
-    
+
     init(members: UserDto[]) {
         if (members !== undefined && members !== null)
             members.forEach(m => {

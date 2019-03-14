@@ -1,4 +1,4 @@
-﻿import { BaseSettings } from 'common/settings/BaseSettings';
+﻿import { BaseSettings } from '../../common/settings/BaseSettings';
 
 export class ViewerSettings extends BaseSettings {
     upgrade(source: object): boolean {

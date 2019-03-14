@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core"
-import { StringPair } from "app/estimating/StringPair"
+import { StringPair } from "../estimating/StringPair"
 
 // TODO: Share it w/ other app components
 @Component({

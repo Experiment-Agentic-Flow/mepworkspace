@@ -8,25 +8,25 @@ import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
 import { ProjectTypeServiceClient } from "./serviceClients/ProjectTypeServiceClient"
 import { ProjectArchitectServiceClient } from "./serviceClients/ProjectArchitectServiceClient"
 import { ProjectClientServiceClient } from "./serviceClients/ProjectClientServiceClient"
-import { RoleServiceClient } from "common/serviceClients/RoleServiceClient"
-import { UserServiceClient } from "common/serviceClients/UserServiceClient"
+import { RoleServiceClient } from "../../common/serviceClients/RoleServiceClient"
+import { UserServiceClient } from "../../common/serviceClients/UserServiceClient"
 import { forkJoin } from "rxjs"
 
 import { SearchPersonLogic } from "./SearchPersonLogic"
 import { InvitePersonsLogic, ProjectRole, PersonToInvite } from "./InvitePersonsLogic"
 import { ProjectCreationLogic, WizardHelper } from "./ProjectCreationLogic"
-import { NameSearchType, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
-import { UserSystems } from "common/utilities/UserSystems"
-import { FileHelper } from "common/utilities/FileHelper"
+import { NameSearchType, SuggestionSelection } from "../../common/components/autoComplete/SearchProviders"
+import { UserSystems } from "../../common/utilities/UserSystems"
+import { FileHelper } from "../../common/utilities/FileHelper"
 import { ProjectArchitectDto } from "./dto/ProjectArchitect"
 import { ProjectClientDto } from "./dto/ProjectClient"
-import { ProjectTypeDto } from "app/estimating/dto/ProjectType";
+import { ProjectTypeDto } from "./dto/ProjectType";
 
-import { LocalizationManager } from "common/localization/LocalizationManager"
-import { NomenclatureManager, NomenclatureItems } from "common/localization/NomenclatureManager"
-import { ProjectDto } from "app/estimating/dto/Project";
-import { ErrorMessagesComponent } from "common/components/ErrorMessagesComponent";
-import { DateTimeFormats } from "common/localization/DateTimeFormats"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
+import { ProjectDto } from "./dto/Project";
+import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
+import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
 
 @Component({
     selector: "project-creation",
@@ -130,7 +130,7 @@ export class ProjectCreationComponent extends ProjectCreationLogic implements On
     }
 
     private onProjectsLoaded() {
-        this.myProject = this.projectClient.myProject == undefined ? this.personalProject : this.projectClient.myProject;        
+        this.myProject = this.projectClient.myProject == undefined ? this.personalProject : this.projectClient.myProject;
 
         forkJoin(
             this.userClient.get(),
@@ -462,7 +462,7 @@ export class ProjectCreationComponent extends ProjectCreationLogic implements On
             });
     }
 
-    // Common stuff
+    // ../../common stuff
     busy = false;
     // Message to display during creation
     message: string;

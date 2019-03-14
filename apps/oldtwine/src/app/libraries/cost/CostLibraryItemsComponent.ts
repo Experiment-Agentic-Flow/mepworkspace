@@ -1,19 +1,19 @@
 import { Component, Input, EventEmitter, Output, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from "@angular/core"
 import * as wjcCore from 'wijmo/wijmo'
-import { EstimateDto } from "app/estimating/dto/Estimate"
-import { EstimateItemDto } from "app/estimating/dto/EstimateItem"
-import { EstimateItemServiceClient } from "app/estimating/serviceClients/EstimateItemServiceClient"
-import { CostCenterServiceClient } from "app/estimating/serviceClients/CostCenterServiceClient"
-import { Estimate } from "app/estimating/spreadsheet/data/Estimate"
-import { EstimateItem } from "app/estimating/spreadsheet/data/EstimateItem"
-import { CostItem } from "app/estimating/spreadsheet/data/CostItem"
-import { CostCenter } from "app/estimating/spreadsheet/data/CostCenter"
-import { CostType, CostTypeFlags } from "app/estimating/spreadsheet/data/CostType"
-import { ColumnInfo } from "app/estimating/spreadsheet/view/ViewInfo"
-import { ViewUtils } from "app/estimating/spreadsheet/view/ViewUtils"
-import { WbsItem } from "app/estimating/spreadsheet/data/WbsItem"
-import { WbsType, WbsTypeFlags } from "app/estimating/spreadsheet/data/WbsType"
-import { EstimateLoader, EstimateLoaderLoadMode } from "app/estimating/spreadsheet/services/EstimateLoader"
+import { EstimateDto } from "../../estimating/dto/Estimate"
+import { EstimateItemDto } from "../../estimating/dto/EstimateItem"
+import { EstimateItemServiceClient } from "../../estimating/serviceClients/EstimateItemServiceClient"
+import { CostCenterServiceClient } from "../../estimating/serviceClients/CostCenterServiceClient"
+import { Estimate } from "../../estimating/spreadsheet/data/Estimate"
+import { EstimateItem } from "../../estimating/spreadsheet/data/EstimateItem"
+import { CostItem } from "../../estimating/spreadsheet/data/CostItem"
+import { CostCenter } from "../../estimating/spreadsheet/data/CostCenter"
+import { CostType, CostTypeFlags } from "../../estimating/spreadsheet/data/CostType"
+import { ColumnInfo } from "../../estimating/spreadsheet/view/ViewInfo"
+import { ViewUtils } from "../../estimating/spreadsheet/view/ViewUtils"
+import { WbsItem } from "../../estimating/spreadsheet/data/WbsItem"
+import { WbsType, WbsTypeFlags } from "../../estimating/spreadsheet/data/WbsType"
+import { EstimateLoader, EstimateLoaderLoadMode } from "../../estimating/spreadsheet/services/EstimateLoader"
 import { ItemRow } from "./CostLibraryComponent";
 
 // Component for cost library item grid/form for parallel dev/test
@@ -103,7 +103,7 @@ export class CostLibraryItemsComponent {
                 tempCostItem1.costType = this.library.costTypes.getAll()[0];
                 tempCostItem1.costTypeId = tempCostItem1.costType.id;
                 itemRow.costItems.push(tempCostItem1);
-        
+
                 this.itemRows.push(itemRow);
         */
         //this.itemClient.add(estimateItem).subscribe(data => {
@@ -117,7 +117,7 @@ export class CostLibraryItemsComponent {
     }
 
     // See this for updated array for cdkVirtualFor
-    // https://stackblitz.com/edit/angular-f8kyeb?file=src%2Fapp%2Fcdk-virtual-scroll-custom-strategy-example.ts
+    // https://stackblitz.com/edit/angular-f8kyeb?file=src%2F../..%2Fcdk-virtual-scroll-custom-strategy-example.ts
     private addItemCompleted(estimateItemDto: EstimateItemDto) {
         //console.log(`addItemCompleted: ei: id=${estimateItemDto.id}, code=${estimateItemDto.itemCode}`)
         if (estimateItemDto.id != undefined) {

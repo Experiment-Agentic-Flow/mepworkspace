@@ -1,16 +1,16 @@
 import { Router } from "@angular/router";
-import { NomenclatureManager } from "common/localization/NomenclatureManager";
-import { DropdownItem } from "common/components/BaseDropdown"
-import { ErrorMessagesComponent } from "common/components/ErrorMessagesComponent";
-import { EstimateCostTypeDto } from "app/estimating/dto/EstimateCostType";
+import { NomenclatureManager } from "../../../common/localization/NomenclatureManager";
+import { DropdownItem } from "../../../common/components/BaseDropdown"
+import { ErrorMessagesComponent } from "../../../common/components/ErrorMessagesComponent";
+import { EstimateCostTypeDto } from "../../estimating/dto/EstimateCostType";
 import { Component, ViewChild, Input, Output, EventEmitter } from "@angular/core";
-import { TextInputLogic } from "common/components/TextInputLogic";
-import { MoreKeys } from "common/components/MoreMenuComponent";
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from "common/snackbar/SnackbarEntry";
-import { SnackbarService } from "common/snackbar/SnackbarService";
-import { LocalizationManager } from "common/localization/LocalizationManager"
-import { WaitingTextLogic } from "common/components/WaitingTextLogic";
-import { EstimateCostTypeServiceClient } from "estimating/serviceClients/EstimateCostTypeServiceClient";
+import { TextInputLogic } from "../../../common/components/TextInputLogic";
+import { MoreKeys } from "../../../common/components/MoreMenuComponent";
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
+import { SnackbarService } from "../../../common/snackbar/SnackbarService";
+import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { WaitingTextLogic } from "../../../common/components/WaitingTextLogic";
+import { EstimateCostTypeServiceClient } from "../../estimating/serviceClients/EstimateCostTypeServiceClient";
 import { CostTypeCreationLogic } from "./CostTypeCreationLogic";
 
 export class CostTypeDto {

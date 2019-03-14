@@ -1,25 +1,25 @@
 import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
-import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
-import { AutoCompleteComponent } from "common/components/AutoCompleteComponent";
-import { ComboBoxComponent } from "common/components/ComboBoxComponent";
-import { TextInputComponent } from "common/components/TextInputComponent";
-import { CostItem } from "app/estimating/spreadsheet/data/CostItem";
-import { CostType, CostTypeFlags } from "app/estimating/spreadsheet/data/CostType";
-import { WbsItem } from "app/estimating/spreadsheet/data/WbsItem";
-import { WbsType, WbsTypeFlags } from "app/estimating/spreadsheet/data/WbsType";
-import { EstimateItem } from "app/estimating/spreadsheet/data/EstimateItem";
+import { TextInputLogic, TextInputLogicMode } from "../../../common/components/TextInputLogic";
+import { AutoCompleteComponent } from "../../../common/components/AutoCompleteComponent";
+import { ComboBoxComponent } from "../../../common/components/ComboBoxComponent";
+import { TextInputComponent } from "../../../common/components/TextInputComponent";
+import { CostItem } from "../../estimating/spreadsheet/data/CostItem";
+import { CostType, CostTypeFlags } from "../../estimating/spreadsheet/data/CostType";
+import { WbsItem } from "../../estimating/spreadsheet/data/WbsItem";
+import { WbsType, WbsTypeFlags } from "../../estimating/spreadsheet/data/WbsType";
+import { EstimateItem } from "../../estimating/spreadsheet/data/EstimateItem";
 
-//import { RoleDto } from "common/dto/Role";
-import { RoleServiceClient } from "common/serviceClients/RoleServiceClient";
+//import { RoleDto } from "../../../common/dto/Role";
+import { RoleServiceClient } from "../../../common/serviceClients/RoleServiceClient";
 import { HttpErrorResponse } from "@angular/common/http";
 import { throwError, Observable } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DataType } from 'wijmo/wijmo';
-import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
-import { DataEntryLogic, DataEntryInfo } from "common/components/DataEntryLogic";
-import { ViewUtils } from "app/estimating/spreadsheet/view/ViewUtils";
-import { DataEntryMode } from "app/estimating/spreadsheet/data/FieldInfo";
-import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
+import { NameSearchType, SearchProvider, SuggestionSelection } from "../../../common/components/autoComplete/SearchProviders"
+import { DataEntryLogic, DataEntryInfo } from "../../../common/components/DataEntryLogic";
+import { ViewUtils } from "../../estimating/spreadsheet/view/ViewUtils";
+import { DataEntryMode } from "../../estimating/spreadsheet/data/FieldInfo";
+import { ColumnInfo } from '../../estimating/spreadsheet/view/ViewInfo'
 
 @Component({
     selector: "item-form-cost-row", // [] is required in selector for the component to be used as table row
@@ -55,7 +55,7 @@ export class ItemFormCostRowComponent implements OnInit {
     ngOnInit() {
         let jccWbsType: WbsType | undefined = undefined;
 
-        // deal with prodUnits and JobCostCategory which require special handling  
+        // deal with prodUnits and JobCostCategory which require special handling
         if (this.estimateItem && this.estimateItem.estimate) {
             if (this.estimateItem && this.estimateItem.estimate && this.estimateItem.estimate.prodUnits)
                 this._prodUnits = this.estimateItem.estimate.prodUnits;

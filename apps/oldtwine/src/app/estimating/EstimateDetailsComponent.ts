@@ -6,23 +6,20 @@ import { ActivatedRoute } from "@angular/router"
 import { EstimateServiceClient } from "./serviceClients/EstimateServiceClient"
 import { EstimatesComponent } from "./EstimatesComponent"
 import { Pipe, PipeTransform } from '@angular/core'
-import { NameSearchType, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
+import { NameSearchType, SuggestionSelection } from "../../common/components/autoComplete/SearchProviders"
 import { LeadEstimatorDto } from "./dto/LeadEstimator"
 import { LeadEstimatorServiceClient } from "./serviceClients/LeadEstimatorServiceClient"
 import { ProjectDto } from "./dto/Project"
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 
-import { SmartCategoryQuestionServiceClient, SmartCategoryAnswerServiceClient, systemQuestionNames } from "estimating/serviceClients/SmartCategoryServiceClients"
-import { SmartCategoryQuestionDto } from "estimating/dto/SmartCategoryQuestion"
-import { SmartCategoryAnswerDto } from "app/estimating/dto/SmartCategoryAnswer";
-import { WizardHelper } from "app/estimating/ProjectCreationLogic";
-import { error } from "util";
-import { TextInputLogic } from "common/components/TextInputLogic";
+import { SmartCategoryQuestionServiceClient, SmartCategoryAnswerServiceClient, systemQuestionNames } from "./serviceClients/SmartCategoryServiceClients"
+import { SmartCategoryQuestionDto } from "./dto/SmartCategoryQuestion"
+import { SmartCategoryAnswerDto } from "./dto/SmartCategoryAnswer";
+import { WizardHelper } from "./ProjectCreationLogic";
 import { BehaviorSubject } from "rxjs";
-import { Estimate } from "app/estimating/spreadsheet/data/Estimate";
 import { WjInputDate, WjInputDateTime } from "wijmo/wijmo.angular2.input";
-import { ErrorMessagesComponent } from "common/components/ErrorMessagesComponent";
-import { DateTimeFormats } from "common/localization/DateTimeFormats"
+import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
+import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
 
 @Component({
     selector: "estimate-details",
@@ -77,13 +74,13 @@ export class EstimateDetailsComponent extends EstimateCreationLogic implements O
             }
         }
     }
-    
+
     initialize(): void {
         this.estimateCopy = new EstimateDto();
         if (this.estimateDetails.id) {
             // Copying the object to remove references
             this.estimateCopy = Object.assign({}, this.estimateDetails);
-            if (this.estimateCopy && this.estimateCopy.id) {                
+            if (this.estimateCopy && this.estimateCopy.id) {
                 let today = new Date();
                 if (this.estimateCopy.dateDue) {
                     this.estimateCopy.dateDue = new Date(this.estimateCopy.dateDue.toString().indexOf('Z') == -1 ? this.estimateCopy.dateDue.toString() + 'Z' : this.estimateCopy.dateDue.toString());
@@ -191,7 +188,7 @@ export class EstimateDetailsComponent extends EstimateCreationLogic implements O
                                     }, error => this.estimatorClient.logError("Error getting lead estimator", error));
                                 }
                                 else {
-                                    this.estimatorLogic.value = "";                                    
+                                    this.estimatorLogic.value = "";
                                 }
 
                                 // duration
@@ -199,7 +196,7 @@ export class EstimateDetailsComponent extends EstimateCreationLogic implements O
 
                                 let projectDurationAnswer = this._answers.find(i => i.smartCategoryQuestionId == question.id);
                                 let duration = Object.throwIfUndefined(projectDurationAnswer ? projectDurationAnswer.numberValue : 365);
-                                this.durationLogic.value = duration.toString();                                    
+                                this.durationLogic.value = duration.toString();
 
                                 // For future custom SC
                                 //this.qnas = new Array<QnA>();
@@ -289,7 +286,7 @@ export class EstimateDetailsComponent extends EstimateCreationLogic implements O
                 data => {
                     this.estimator = data as LeadEstimatorDto;
                     this.estimatorSearchProvider.addItem(this.estimator);
-                    this.estimatorSearchProvider.reloadSuggestions();                   
+                    this.estimatorSearchProvider.reloadSuggestions();
                 },
                 error => this.estimatorClient.logError(`Error adding lead estimator: ${name}`, error));
         } else if (create === WizardHelper.Update) {
@@ -316,11 +313,11 @@ export class EstimateDetailsComponent extends EstimateCreationLogic implements O
         this.estimateCopy.size = size;
         this.estimateCopy.unit = this.unit.value;
         const answers = new Array<object>();
-       
+
 
         // Step 1 stuff
         // TODO figure this out, based on the notion that there is no fixed labor type or equip type and there could be more than 2 types with rate tables
-       
+
         if (this.rateTable1Id > 0) {
             let laborrateTableValue = IdNamePair.getById(this.rateTable1Entries, this.rateTable1Id);
             this.estimateCopy.laborRateTable = laborrateTableValue.name;
@@ -336,7 +333,7 @@ export class EstimateDetailsComponent extends EstimateCreationLogic implements O
         else {
             this.estimateCopy.equipmentRateTable = "";
         }
-        
+
 
         let typeQuestion = this.questions.mustFind(q => q.name == systemQuestionNames.estimateType);
         // MC expects array, even for single-select

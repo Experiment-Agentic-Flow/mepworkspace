@@ -1,8 +1,8 @@
 import { Component, Input, AfterViewInit, ViewChild } from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { SearchPersonLogic, emailInputState } from "./SearchPersonLogic"
-import { BaseComboComponent } from "common/components/BaseComboComponent"
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { BaseComboComponent } from "../../common/components/BaseComboComponent"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 //import { ErrorMessagesComponent } from "app/estimating/ErrorMessagesComponent";
 
 @Component({
@@ -106,7 +106,7 @@ export class SearchPersonComponent extends BaseComboComponent<any> implements Af
     onFocus() {
         this.searchPersonLogic.focused = true;
     }
-    
+
     onFocusOut() {
         // Input focus out
         if (this.foundPersons.length > 0) {
@@ -123,7 +123,7 @@ export class SearchPersonComponent extends BaseComboComponent<any> implements Af
         if (this.hoverRow === undefined && this.input.isEmail())
             this.inputEmail()
     }
-	
+
 	// Keyboard scrolling
     onKeyDown(event: KeyboardEvent) {
         //console.log(`sp(${this.id}).onKeyDown: ${event.keyCode}`);
@@ -156,7 +156,7 @@ export class SearchPersonComponent extends BaseComboComponent<any> implements Af
             this.divPerson.focus();
             return;
         }
-        
+
         this.selectPerson(this.input);
     }
 

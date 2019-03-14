@@ -1,19 +1,19 @@
-import { FileHelper } from "common/utilities/FileHelper"
+import { FileHelper } from "../../common/utilities/FileHelper"
 import { ProjectDto } from "./dto/Project"
 import { ProjectTypeDto } from "./dto/ProjectType"
 import { ProjectArchitectDto } from "./dto/ProjectArchitect"
 import { ProjectClientDto } from "./dto/ProjectClient"
-import { UserDto } from "common/dto/User"
-import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic"
-import { NameSearchProvider, PlaceSearchProvider } from "common/components/autoComplete/SearchProviders"
+import { UserDto } from "../../common/dto/User"
+import { TextInputLogic, TextInputLogicMode } from "../../common/components/TextInputLogic"
+import { NameSearchProvider, PlaceSearchProvider } from "../../common/components/autoComplete/SearchProviders"
 import { SearchPersonLogic } from "./SearchPersonLogic"
-import { ErrorStringFromTemplate } from "common/localization/ErrorStringFromTemplate"
+import { ErrorStringFromTemplate } from "../../common/localization/ErrorStringFromTemplate"
 import { LocaleFormats } from "estimating/spreadsheet/data/Region"
-import { NomenclatureManager, NomenclatureItems } from "common/localization/NomenclatureManager"
+import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 
 export const projectComponentConsts = {
 
-    // these are element ids in the HTML that we reference for autocomplete 
+    // these are element ids in the HTML that we reference for autocomplete
     autoCompleteIds: {
         location: "location",
         architect: "architect",
@@ -273,7 +273,7 @@ export class ProjectCreationLogic {
             return true;
         }
 
-        // largest useful max integer is approx 9E^16, so we will go with 15 here 
+        // largest useful max integer is approx 9E^16, so we will go with 15 here
         let maxLength = 15;
 
         if (logic.value.length > maxLength) {
