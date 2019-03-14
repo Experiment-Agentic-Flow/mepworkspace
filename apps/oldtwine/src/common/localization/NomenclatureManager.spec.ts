@@ -1,5 +1,5 @@
 import { NomenclatureManager, NomenclatureItems } from "./NomenclatureManager"
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 
 describe(NomenclatureManager.name, () => {
    let localizationManager = new LocalizationManager();

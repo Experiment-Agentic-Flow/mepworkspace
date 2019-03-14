@@ -1,7 +1,7 @@
 ﻿import { Injectable } from '@angular/core'
 
-import { SelectionChangeType } from 'common/grid/selection/GridSelectionManager'
-import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
+import { SelectionChangeType } from '../../../../common/grid/selection/GridSelectionManager'
+import { SelectionCellRange } from '../../../../common/grid/selection/SelectionCellRange'
 import { FlexGridSelectionManager } from './FlexGridSelectionManager'
 import { CellRangeEventArgs, FlexGrid } from 'wijmo/wijmo.grid'
 

@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener, AfterViewInit } from "@angular/core";
-import { FilterComponent } from "common/components/FilterComponent";
+import { FilterComponent } from "../../common/components/FilterComponent";
 
 
 class FilterItem {

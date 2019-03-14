@@ -1,6 +1,6 @@
 ﻿import { GridLocationFinder, GridOverlayElementLocationProvider, GridPanelType, OverlayBounds } from "common/grid/overlay/GridOverlayUtilities"
 import { FlexGrid } from "wijmo/wijmo.grid"
-import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
+import { SelectionCellRange } from '../../../../common/grid/selection/SelectionCellRange'
 
 /**
  * A location provider that uses a 

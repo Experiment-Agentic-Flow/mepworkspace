@@ -6,9 +6,9 @@
 import { EventArgs } from "wijmo/wijmo"
 import { Point } from "common/drawing/Point"
 import { FlexGrid, GridPanel, Column, Row } from "wijmo/wijmo.grid"
-import { GridOverlayComponent } from "common/grid/overlay/GridOverlayComponent"
-import { OverlayBounds, GridPanelType, GridRow, GridColumn } from "common/grid/overlay/GridOverlayUtilities"
-import { WindowProvider } from "common/utilities/WindowProvider"
+import { GridOverlayComponent } from "../../../../common/grid/overlay/GridOverlayComponent"
+import { OverlayBounds, GridPanelType, GridRow, GridColumn } from "../../../../common/grid/overlay/GridOverlayUtilities"
+import { WindowProvider } from "../../../../common/utilities/WindowProvider"
 
 class FlexGridColumnWrapper implements GridColumn {
     raw: Column;

@@ -1,6 +1,6 @@
 ﻿
-import { GridSelectionManager, SelectionChangeType } from 'common/grid/selection/GridSelectionManager'
-import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
+import { GridSelectionManager, SelectionChangeType } from '../../../../common/grid/selection/GridSelectionManager'
+import { SelectionCellRange } from '../../../../common/grid/selection/SelectionCellRange'
 import { CellRange, FlexGrid } from 'wijmo/wijmo.grid'
 import 'common/wijmo/extensions/CellRangeExtensions'
 

@@ -1,10 +1,10 @@
 ﻿import { AfterViewInit, Component, ElementRef, Input, Renderer2, forwardRef } from '@angular/core'
 
-import { GridOverlayChildComponent } from 'common/grid/overlay/GridOverlayComponent'
+import { GridOverlayChildComponent } from '../../../../../common/grid/overlay/GridOverlayComponent'
 import { GridOverlayElementLocationProvider, GridLocationFinder, GridPanelType, OverlayBounds } from 'common/grid/overlay/GridOverlayUtilities'
 import { FlexGridOverlayVisualChildComponent } from './FlexGridOverlayChildComponent'
 import { FlexGridCellRangeLocationProvider } from '../FlexGridCellRangeLocationProvider'
-import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
+import { SelectionCellRange } from '../../../../../common/grid/selection/SelectionCellRange'
 
 /**
  * This class draws the content over the cell range that is bound to the range input.

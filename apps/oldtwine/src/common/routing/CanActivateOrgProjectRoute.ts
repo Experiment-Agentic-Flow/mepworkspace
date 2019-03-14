@@ -1,6 +1,6 @@
 ﻿import { Injectable } from '@angular/core'
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router'
-import { CanActivateOrgRoute } from 'common/routing/CanActivateOrgRoute'
+import { CanActivateOrgRoute } from '../../common/routing/CanActivateOrgRoute'
 
 @Injectable({ providedIn: "root" })
 export class CanActivateOrgProjectRoute extends CanActivateOrgRoute {

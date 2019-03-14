@@ -4,8 +4,8 @@ import { Location } from '@angular/common';
 import { Observable } from "rxjs";
 // TODO
 //import { AreaAndSetNames } from './AreaAndSetNames';
-import { EntityServiceClient } from 'common/serviceClients/EntityServiceClient';
-import { BannerRecipientDto } from 'common/dto/BannerRecipient'
+import { EntityServiceClient } from '../../common/serviceClients/EntityServiceClient';
+import { BannerRecipientDto } from '../../common/dto/BannerRecipient'
 
 // Just for DI
 @Injectable({ providedIn: "root" })

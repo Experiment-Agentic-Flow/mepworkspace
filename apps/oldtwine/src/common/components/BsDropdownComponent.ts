@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, ContentChild, TemplateRef, SimpleChanges } from "@angular/core"
 import { Router } from "@angular/router"
-import { LocalizationManager } from "common/localization/LocalizationManager"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 import { BaseDropdown, DropdownItem, BsBaseItem } from "./BaseDropdown"
 
 // Declarative drop down menu based on Bootstrap 4 and supporting built-in types and objects with text/key properties

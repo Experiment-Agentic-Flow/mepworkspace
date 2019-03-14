@@ -2,12 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Location } from '@angular/common';
 import { Observable, ReplaySubject } from "rxjs";
-import { UserDto } from 'common/dto/User';
-import { RoleDto } from "common/dto/Role";
-import { DivisionDto } from 'common/dto/Division'
-import { DivisionUsersDto } from "common/dto/DivisionUsers";
-import { EntityServiceClient } from "common/serviceClients/EntityServiceClient"
-import { AdminAreaAndSetNames } from "common/serviceClients/AdminAreaAndSetNames"
+import { UserDto } from '../../common/dto/User';
+import { RoleDto } from "../../common/dto/Role";
+import { DivisionDto } from '../../common/dto/Division'
+import { DivisionUsersDto } from "../../common/dto/DivisionUsers";
+import { EntityServiceClient } from "../../common/serviceClients/EntityServiceClient"
+import { AdminAreaAndSetNames } from "../../common/serviceClients/AdminAreaAndSetNames"
 
 // For Admin SPA
 // TODO: Factor out caching and share w/ Project client
