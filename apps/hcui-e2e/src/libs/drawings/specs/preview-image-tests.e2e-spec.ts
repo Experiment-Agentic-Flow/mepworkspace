@@ -29,6 +29,7 @@ describe('Preview image tests', ()=>{
     it('Test 1 - Should display a loading indicator while the preview image is being loaded', ()=> {
         drawingsPage.clickDrawingThumbnail(1);        
         expect(previewImagePopUpPage.isBusyIndicatorDisplayedOnPreviewImagePopUp()).toBe(true); 
+        expect(previewImagePopUpPage.isPreviewPopupDisplayed()).toBe(true);
     });
 
     it('Test 2 - Should display the preview image once loaded', ()=> {

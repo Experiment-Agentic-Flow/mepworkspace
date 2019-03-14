@@ -8,6 +8,11 @@ export class PreviewImagePopUpPage {
     previewImage = browser.element(by.id('preview-image'));
     previewImageCloseButton = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
 
+    isPreviewPopupDisplayed() : any {
+        if(this.previewPopup.isDisplayed()) return true;
+        else return false;
+    }
+
     isBusyIndicatorDisplayedOnPreviewImagePopUp() : any {
         const busyIndicatorPage = new BusyIndicatorPage();
         return busyIndicatorPage.isBusyIndicatorDisplayed();
@@ -20,7 +25,7 @@ export class PreviewImagePopUpPage {
     }
 
     getPreviewImageTitle() {
-        return this.previewPopup.getAttribute('ng-reflect-title');
+        return this.previewPopup.getAttribute('value');
     };
 
     getAllPreviewImageTitles(): any {
