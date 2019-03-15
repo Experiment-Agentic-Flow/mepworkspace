@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ViewChild } from "@angular/core";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -11,13 +11,16 @@ import { UpdatablePropertyNames } from "../../+state/summary.reducer";
   templateUrl: './priced-items.component.html'
 })
 export class PricedItemsComponent implements OnInit {
+    
   public dataSource;
-  
+  public currentDate = Date.now();
+
   constructor(private summaryFacade: SummaryFacade) { }
   
   ngOnInit() {
     this.summaryFacade.pricedItems$.subscribe((data) => {  
       this.dataSource = new DataSource({
+        
         store: new ArrayStore(
           {
             data: data.map(pricedItem => new PricedItemViewModel(pricedItem)),
@@ -45,4 +48,13 @@ export class PricedItemsComponent implements OnInit {
     }
   }
 
+  onExporting (e) {
+    e.component.beginUpdate();
+    e.component.columnOption("priceUnit", "visible", true);
+  };
+
+  onExported (e) {
+    e.component.columnOption("priceUnit", "visible", false);
+    e.component.endUpdate();
+  }
 }
