@@ -68,7 +68,7 @@
               </div>
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
                   <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250" [dataSource]="groupedSystems" [value]="sys.data.picklistId" valueExpr="picklistId"
-                    [grouped]="true" displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
+                    [grouped]="true" displayExpr="name" [readOnly]="sys.data.quantity >0" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
                     (onContentReady)="onSysSelContentReady($event, sys)"
                     (onValueChanged)="systemChanged($event, sys, sys.setValue)"><!--sys.setValue sets the materialId column value!!-->
 
@@ -99,7 +99,7 @@
               <label  title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
             </div>
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
-              <ng-select class="ticksheetItemSelect" #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName"
+              <ng-select class="ticksheetItemSelect" [disabled]="ekp.data.quantity >0" #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName"
                   bindValue="fittingEntryId" groupBy="product" [(ngModel)]="ekp.data.fittingEntryId"
                   appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
                   placeholder="Enter Item"  [addTag]="addTag" addTagText="Search and Create:">
