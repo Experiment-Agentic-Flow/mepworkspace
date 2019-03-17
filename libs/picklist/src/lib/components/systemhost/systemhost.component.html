@@ -26,7 +26,7 @@
             </div>
             <div *ngFor="let item of systemSetupViewModel.pickLists; let i = index">
                 <div style="padding-left: 60px">
-                        <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.id
+                        <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.tid
                         (removePicklistSelected)="onRemovePicklistSelected(i)" [used]=item.used [beforeSavingPicklist]="isValid">
                       </mep-picklistedit>
                    
