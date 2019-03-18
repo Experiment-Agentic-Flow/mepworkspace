@@ -4,8 +4,8 @@ import { TakeoffSummary } from '../models/takeoff-summary.model';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
-export type UpdatablePropertyNames = "netPrice" |  "discountMultiplier"
-export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames >;
+export type UpdatablePropertyNames = 'netPrice' |  'discountMultiplier' | 'laborHours'
+export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames>;
 
 interface UpdateType {
   property: PricedItemUpdatableProperties,
@@ -61,7 +61,6 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       
     }
 
-
     case SummaryActionTypes.UpdatePricedItemNetPrice: {
 
       const item = state.summary.pricedItems.find(p => p.id === action.payload.id);
@@ -85,6 +84,23 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       break;
     }
 
+    case SummaryActionTypes.UpdatePricedItemLaborHours: {
+
+      const update: UpdateType[] = [
+        {
+          property: 'laborHours',
+          value: action.payload.laborHours
+        }
+      ];
+
+      state = {
+        ...state,
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, action.payload.id, update) }
+      };
+  
+      break;
+      
+    }
   }
   return state;
 }
