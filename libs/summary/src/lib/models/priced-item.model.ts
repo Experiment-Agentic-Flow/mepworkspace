@@ -14,7 +14,7 @@ export class PricedItem {
   priceUnit: string;
   discountMultiplier: number;
   netPrice: number;
-  labor: number;
+  laborHours: number;
   laborFactor: number;
 
 }
