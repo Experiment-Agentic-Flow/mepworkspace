@@ -93,3 +93,11 @@ export class DxoColumnChooserTestDoubleComponent {
   @Input() mode;
   @Input() enabled;
 }
+
+// tslint:disable-next-line: component-selector
+@Component({ selector: 'dxo-export', template: '' })
+export class DxoExportTestDoubleComponent {
+ @Input() enabled;
+ @Input() fileName;
+ @Input()allowExportSelectedData
+}

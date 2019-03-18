@@ -29,7 +29,11 @@ export class PricedItemsPage {
     selectAllCheckbox = this.pricedItemsHeadersTable.element(by.className('dx-checkbox-icon'));
     cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
     invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
-    allMaterialImages = browser.element.all(by.css('img[data-test="material-image"]'))
+    allMaterialImages = browser.element.all(by.css('img[data-test="material-image"]'));
+    exportButton = this.pricedItemsGrid.element(by.css('div[title="Export"]'));
+    subMenu = browser.element(by.css('div[class="dx-submenu"]'));
+    exportAllDataMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text','Export all data'));
+    exportSelectedRowsMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text','Export selected rows'));
 
     getRequiredCellValue(row, gridColumn: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row).getText() }
 
@@ -46,6 +50,20 @@ export class PricedItemsPage {
 
     selectAllRows(): void {
         this.selectAllCheckbox.click();
+    }
+
+    clickExportButton() : void {
+        this.exportButton.click();
+        browserWaitUntilVisibilityOf(this.subMenu,1000);
+    }
+
+    isSubMenuDisplayed() : promise.Promise<boolean> {
+        return this.subMenu.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+
     }
 
     getErrorMessageText(): promise.Promise<string> {

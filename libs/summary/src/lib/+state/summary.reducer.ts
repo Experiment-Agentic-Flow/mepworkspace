@@ -5,7 +5,7 @@ import { TakeoffSummary } from '../models/takeoff-summary.model';
 export const SUMMARY_FEATURE_KEY = 'summary';
 
 export type UpdatablePropertyNames = 'netPrice' |  'discountMultiplier' | 'laborHours'
-export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames >;
+export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames>;
 
 interface UpdateType {
   property: PricedItemUpdatableProperties,
