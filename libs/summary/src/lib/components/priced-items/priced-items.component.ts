@@ -8,7 +8,8 @@ import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 
 @Component({
   selector: 'mep-priced-items',
-  templateUrl: './priced-items.component.html'
+  templateUrl: './priced-items.component.html',
+  styleUrls: ['./priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit {
   public dataSource;
