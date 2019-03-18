@@ -1,7 +1,7 @@
 import { browser, by, promise, protractor, ElementArrayFinder, ElementFinder } from 'protractor';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
-export enum GridColumns {
+export enum PricedItemsGridColumns {
     System = "system-value",
     Material = "material-value",
     ItemType = "item-type-value",
@@ -32,11 +32,11 @@ export class PricedItemsPage {
     allMaterialImages = browser.element.all(by.css('img[data-test="material-image"]'))
 
     getRequiredCell(row, gridColumn): ElementFinder { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row) }
-    getRequiredCellValue(row, gridColumn: GridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row).getText() }
+    getRequiredCellValue(row, gridColumn: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row).getText() }
     getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
-    getAllColumnsInARow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
+    getAllColumnsForRow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
 
-    selectSelectAllRowsCheckbox(): void {
+    selectAllRows(): void {
         this.selectAllCheckbox.click();
     }
 
@@ -131,20 +131,16 @@ export class PricedItemsPage {
         })
     }
 
-    getAllCellValuesForRow(row): promise.Promise<string[]> {
-        return this.getAllColumnsInARow(row).then((allColumns)=>{
-            const allCellValues = [];
-            for(let i=1; i<allColumns.length-1; i++){
-                Object.keys(GridColumns).forEach((key) => {
-                    const columnValuePair = {};
-                    this.getRequiredCellValue(row, GridColumns[key]).then((cellValue) => {
-                        columnValuePair[key] = cellValue;
-                        allCellValues.push(columnValuePair);
-                    })  
-               })
-                return allCellValues;
-            }                
+    getAllCellValuesForRow(row): promise.Promise<{ [prop: string]: string }[]> {
+        const allCellValues = [];
+        Object.keys(PricedItemsGridColumns).forEach((key) => {
+            const columnValuePair = {};
+            allCellValues.push(this.getRequiredCellValue(row, PricedItemsGridColumns[key]).then((cellValue) => {
+                columnValuePair[key] = cellValue;
+                return columnValuePair;
+            }))
         })
+        return Promise.all(allCellValues);
     }
 
     clickRequiredCell(row, colNameDataTest: string): void {
@@ -187,7 +183,7 @@ export class PricedItemsPage {
     }
 
     clickOutsideOfGridCell(): void {
-        this.getAllColumnsInARow(0).then((allColumns) => {
+        this.getAllColumnsForRow(0).then((allColumns) => {
             allColumns[1].click();
         })
         browserWaitUntilInvisibilityOf(this.gridEditInputBox, 1000)

@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PricedItemsPage, GridColumns } from "../pages/priced-items.page";
+import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 
 const dateFormat = require('dateformat');
@@ -21,13 +21,13 @@ describe('Priced Items - Net Price Column Tests', () => {
     })
 
     it('Test 1 - ensure that "Net Price ($)" grid cell is editable', () => {
-        pricedItemsPage.isGridCellEditable(1, GridColumns.NetPrice).then((gridCellIsEditable) => {
+        pricedItemsPage.isGridCellEditable(1, PricedItemsGridColumns.NetPrice).then((gridCellIsEditable) => {
             expect(gridCellIsEditable).toBe(true);
         })
     })
 
     it('Test 2 - ensure that "Net Price ($)" grid cell throws an error when a value greater than 99,999.0 is entered', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, GridColumns.NetPrice, '100000');
+        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '100000');
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })
@@ -49,15 +49,15 @@ describe('Priced Items - Net Price Column Tests', () => {
     it('Test 5 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(1, GridColumns.NetPrice).then((netPrice) => {
+        pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
             expect(netPrice).toEqual('2.00');
         })
     })
 
     it('Test 6 - ensure that new value can be entered for "Net Price ($)"', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, GridColumns.NetPrice, '5432');
+        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '5432');
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(1, GridColumns.NetPrice).then((netPrice) => {
+        pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
             expect(netPrice).toEqual('5432.00');
         })
     })
@@ -84,13 +84,13 @@ describe('Priced Items - Net Price Column Tests', () => {
     it('Test 10 - ensure that "Net Price ($)" grid cell edit can be cancelled on error ', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(1, GridColumns.NetPrice).then((netPrice) => {
+        pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
             expect(netPrice).toEqual('5432.00');
         })
     })
 
     it('Test 11 - ensure that "Net Price ($)" grid cell throws an error when 0 is entered', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, GridColumns.NetPrice, '0');
+        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '0');
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })
@@ -105,13 +105,13 @@ describe('Priced Items - Net Price Column Tests', () => {
     it('Test 13 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(1, GridColumns.NetPrice).then((netPrice) => {
+        pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
             expect(netPrice).toEqual('5432.00');
         })
     })
 
     it('Test 14 - ensure that "Net Price ($)" grid cell throws an error when negative is entered', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, GridColumns.NetPrice, '-1.00');
+        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '-1.00');
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })
@@ -126,7 +126,7 @@ describe('Priced Items - Net Price Column Tests', () => {
     it('Test 16 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(1, GridColumns.NetPrice).then((netPrice) => {
+        pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
             expect(netPrice).toEqual('5432.00');
         })
     })

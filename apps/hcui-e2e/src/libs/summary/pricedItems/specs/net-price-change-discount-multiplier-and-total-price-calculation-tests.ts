@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PricedItemsPage, GridColumns } from "../pages/priced-items.page";
+import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { isCorrectTotalPriceDisplayed,  isCorrectDiscountMultiplierDisplayed, recalculateTotalPrice } from "../utils/calculations-helper.util";
 
@@ -22,10 +22,10 @@ describe('Priced Items - Changing Net Price Tests', () => {
     })
 
     it('Test 1 - ensure that discount multiplier is calculated correctly when net price is changed', ()=>{
-        pricedItemsPage.enterNewValueInGridCell(0,GridColumns.NetPrice,'99.99');
+        pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.NetPrice,'99.99');
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(0,GridColumns.DiscountMultiplier).then((discountMultiplier)=>{
-            expect(discountMultiplier).toEqual('33.330');
+        pricedItemsPage.getRequiredCellValue(0,PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier)=>{
+            expect(discountMultiplier).toEqual('49.995');
         })
     })  
     
@@ -34,7 +34,7 @@ describe('Priced Items - Changing Net Price Tests', () => {
     }) 
 
    it('Test 3 - ensure that total price is correct after net price is changed', ()=>{
-        pricedItemsPage.getRequiredCellValue(0, GridColumns.TotalPrice).then((totalPrice)=>{
+        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice).then((totalPrice)=>{
             expect(totalPrice).toEqual('999.90')
         })
     }) 
@@ -44,30 +44,30 @@ describe('Priced Items - Changing Net Price Tests', () => {
     })
 
     it('Test 5 - ensure that net price can be changed to a value which leads to recalculated discount multiplier value to be greater than permitted value', ()=>{
-        pricedItemsPage.enterNewValueInGridCell(0,GridColumns.NetPrice,'300.00');
+        pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.NetPrice,'300.00');
         pricedItemsPage.clickOutsideOfGridCell();
         expect(isCorrectDiscountMultiplierDisplayed(0)).toBeTruthy();
     })
     
     it('Test 6 - ensure that discount multiplier value is correct when net price is changed to a value which leads to discount multiplier being greater than permitted value', ()=>{
-        pricedItemsPage.getRequiredCellValue(0,GridColumns.DiscountMultiplier).then((discountMultiplier)=>{
-            expect(discountMultiplier).toEqual('100.000');
+        pricedItemsPage.getRequiredCellValue(0,PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier)=>{
+            expect(discountMultiplier).toEqual('150.000');
         })
     })
 
     it('FAILING !! - Test 7 - ensure that net price can be changed after discount mulitplier is greater than permitted value', ()=>{
-        pricedItemsPage.enterNewValueInGridCell(0,GridColumns.NetPrice,'400.00');
+        pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.NetPrice,'400.00');
         expect(pricedItemsPage.isCancelChangesIconDisplayed()).toBeFalsy();
         pricedItemsPage.clickCancelChangesIcon();
-        pricedItemsPage.enterNewValueInGridCell(0,GridColumns.DiscountMultiplier,'1.00');
+        pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.DiscountMultiplier,'1.00');
         pricedItemsPage.clickOutsideOfGridCell();
     })
 
     it(' Test 8 - ensure that discount multiplier is rounded up to nearest value when net price is changed', ()=>{
-        pricedItemsPage.enterNewValueInGridCell(0,GridColumns.NetPrice,'269.99');
+        pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.NetPrice,'269.99');
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(0,GridColumns.DiscountMultiplier).then((discountMultiplier)=>{
-            expect(discountMultiplier).toEqual('89.997');
+        pricedItemsPage.getRequiredCellValue(0,PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier)=>{
+            expect(discountMultiplier).toEqual('134.995');
         })
     })
 

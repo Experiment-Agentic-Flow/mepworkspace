@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PricedItemsPage, GridColumns } from "../pages/priced-items.page";
+import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
 
@@ -52,7 +52,7 @@ describe('Priced Items - Grid Tests', () => {
         })
     })
 
-    it('Test 5 - ensure that correct grid cell values are displayed', ()=>{
+    it('FAILING !!! Test 5 - ensure that correct grid cell values are displayed', ()=>{
         expect(pricedItemsPage.getAllCellValuesForRow(0)).toEqual([       
         {  'System': 'Domestic hot water' },
         { 'Material' : 'Copper (Sweat)'},
@@ -80,21 +80,21 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 8 - ensure that "System" grid cell is not editable', ()=>{
-        pricedItemsPage.isGridCellEditable(0,GridColumns.System).then((gridCellIsEditable)=>{
+        pricedItemsPage.isGridCellEditable(0,PricedItemsGridColumns.System).then((gridCellIsEditable)=>{
             expect(gridCellIsEditable).toBe(false);
         })
     })    
 
     it('Test 9 - ensure that new value can be entered for "Discount Multiplier"', ()=>{
-        pricedItemsPage.enterNewValueInGridCell(1,GridColumns.DiscountMultiplier,'9.99');
+        pricedItemsPage.enterNewValueInGridCell(1,PricedItemsGridColumns.DiscountMultiplier,'9.99');
         pricedItemsPage.clickOutsideOfGridCell();
-        expect(pricedItemsPage.getRequiredCellValue(1, GridColumns.DiscountMultiplier)).toEqual('9.990')
+        expect(pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier)).toEqual('9.990')
     })
 
     it('Test 10 - ensure that new value can be entered for "Net price"', ()=>{
-        pricedItemsPage.enterNewValueInGridCell(1,GridColumns.NetPrice,'9');
+        pricedItemsPage.enterNewValueInGridCell(1,PricedItemsGridColumns.NetPrice,'9');
         pricedItemsPage.clickOutsideOfGridCell();
-        expect(pricedItemsPage.getRequiredCellValue(1, GridColumns.NetPrice)).toEqual('9.00')
+        expect(pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice)).toEqual('9.00')
     })
 
     it('Test 11 - ensure that correct row is selected when select row is checked', ()=>{
@@ -103,12 +103,12 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 12 - ensure that all rows are selected when select all rows is checked', ()=>{
-        pricedItemsPage.selectSelectAllRowsCheckbox();
+        pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['true','true']);
     })
 
     it('Test 13 - ensure that all rows are de-selected when select all rows is unchecked', ()=>{
-        pricedItemsPage.selectSelectAllRowsCheckbox();
+        pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['false','false']);
     })
 });
