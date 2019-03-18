@@ -63,7 +63,7 @@ describe('Priced Items - Net Price Column Tests', () => {
     })
 
     it('Test 7 - ensure that an error message is displayed when "Net Price ($)" grid cell is blanked out ', () => {
-        pricedItemsPage.clearGridUsingBackspace(1, "net-price-value");
+        pricedItemsPage.clearGridUsingBackspace(1, PricedItemsGridColumns.NetPrice);
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })

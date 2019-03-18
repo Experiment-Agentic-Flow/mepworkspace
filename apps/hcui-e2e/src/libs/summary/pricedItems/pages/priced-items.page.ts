@@ -31,10 +31,18 @@ export class PricedItemsPage {
     invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
     allMaterialImages = browser.element.all(by.css('img[data-test="material-image"]'))
 
-    getRequiredCell(row, gridColumn): ElementFinder { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row) }
     getRequiredCellValue(row, gridColumn: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row).getText() }
-    getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
-    getAllColumnsForRow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
+
+    private getRequiredCell(row, gridColumn): ElementFinder { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row) }
+    private getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
+    private getAllColumnsForRow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
+    
+    private clickRequiredCell(row, colNameDataTest: PricedItemsGridColumns): void {
+        this.getRequiredCell(row, colNameDataTest).click();
+    }
+    private clickGridInputbox(): any {
+        this.gridEditInputBox.click();
+    }
 
     selectAllRows(): void {
         this.selectAllCheckbox.click();
@@ -42,10 +50,6 @@ export class PricedItemsPage {
 
     getErrorMessageText(): promise.Promise<string> {
         return this.invalidValueErrorMessage.getText();
-    }
-
-    clickGridInputbox(): any {
-        this.gridEditInputBox.click();
     }
 
     isInvalidValueErrorMessageDisplayed(): promise.Promise<boolean> {
@@ -66,9 +70,9 @@ export class PricedItemsPage {
         })
     }
 
-    clearGridUsingBackspace(row, colDataTest): void {
-        this.getRequiredCellValue(row, colDataTest).then((existingText) => {
-            this.clickRequiredCell(row, colDataTest);
+    clearGridUsingBackspace(row, column: PricedItemsGridColumns): void {
+        this.getRequiredCellValue(row, column).then((existingText) => {
+            this.clickRequiredCell(row, column);
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000)
             for (let i = 0; i < existingText.length; i++) {
                 this.gridEditInputBox.sendKeys(protractor.Key.BACK_SPACE);
@@ -94,7 +98,7 @@ export class PricedItemsPage {
         })
     }
 
-    selectSelectRowCheckbox(row): void {
+    selectRow(row): void {
         this.getAllSelectRowCheckboxes().then((allCheckboxes) => {
             allCheckboxes[row].click();
         })
@@ -143,14 +147,10 @@ export class PricedItemsPage {
         return Promise.all(allCellValues);
     }
 
-    clickRequiredCell(row, colNameDataTest: string): void {
-        this.getRequiredCell(row, colNameDataTest).click();
-    }
-
-    enterNewValueInGridCell(row, colNameDataTest: string, newValue): void {
+    enterNewValueInGridCell(row, column: PricedItemsGridColumns, newValue): void {
         this.gridEditInputBox.isDisplayed().then(() => {
         }, () => {
-            this.clickRequiredCell(row, colNameDataTest);
+            this.clickRequiredCell(row, column);
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
         });
         this.gridEditInputBox.clear();
@@ -173,8 +173,8 @@ export class PricedItemsPage {
         })
     }
 
-    isGridCellEditable(row, colNameDataTest: string): promise.Promise<boolean> {
-        this.clickRequiredCell(row, colNameDataTest);
+    isGridCellEditable(row, column: PricedItemsGridColumns): promise.Promise<boolean> {
+        this.clickRequiredCell(row, column);
         return this.gridEditInputBox.isDisplayed().then(() => {
             return true;
         }, () => {
