@@ -1,7 +1,24 @@
-import { browser, by, promise, protractor, ElementArrayFinder } from 'protractor';
+import { browser, by, promise, protractor, ElementArrayFinder, ElementFinder } from 'protractor';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
+export enum PricedItemsGridColumns {
+    System = "system-value",
+    Material = "material-value",
+    ItemType = "item-type-value",
+    ItemDescription = "item-description-value",
+    Size = "size-value",
+    Manufacturer = "manufacturer-value",
+    Quantity = "quantity-value",
+    Price = "price-value",
+    DiscountMultiplier = "discount-multiplier-value",
+    NetPrice = "net-price-value",
+    Labor = "labor-hours-value",
+    TotalPrice = "total-price-value",
+    TotalLabor = "total-labor-value",
+};
+
 export class PricedItemsPage {
+
     pricedItemsGrid = browser.element(by.id('priced-items-grid'));
     pricedItemsHeadersTable = this.pricedItemsGrid.element(by.className('dx-datagrid-headers dx-datagrid-nowrap'));
     allColumnsInPricedItemsGrid = this.pricedItemsHeadersTable.all(by.tagName('td'));
@@ -14,19 +31,25 @@ export class PricedItemsPage {
     invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
     allMaterialImages = browser.element.all(by.css('img[data-test="material-image"]'))
 
-    getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
-    getAllColumnsInARow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
+    getRequiredCellValue(row, gridColumn: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row).getText() }
 
-    selectSelectAllRowsCheckbox(): void {
+    private getRequiredCell(row, gridColumn): ElementFinder { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row) }
+    private getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
+    private getAllColumnsForRow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
+    
+    private clickRequiredCell(row, colNameDataTest: PricedItemsGridColumns): void {
+        this.getRequiredCell(row, colNameDataTest).click();
+    }
+    private clickGridInputbox(): any {
+        this.gridEditInputBox.click();
+    }
+
+    selectAllRows(): void {
         this.selectAllCheckbox.click();
     }
 
     getErrorMessageText(): promise.Promise<string> {
         return this.invalidValueErrorMessage.getText();
-    }
-
-    clickGridInputbox(): any {
-        this.gridEditInputBox.click();
     }
 
     isInvalidValueErrorMessageDisplayed(): promise.Promise<boolean> {
@@ -47,9 +70,9 @@ export class PricedItemsPage {
         })
     }
 
-    clearGridUsingBackspace(row, colDataTest): void {
-        this.getRequiredCellValue(row, colDataTest).then((existingText) => {
-            this.clickRequiredCell(row, colDataTest);
+    clearGridUsingBackspace(row, column: PricedItemsGridColumns): void {
+        this.getRequiredCellValue(row, column).then((existingText) => {
+            this.clickRequiredCell(row, column);
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000)
             for (let i = 0; i < existingText.length; i++) {
                 this.gridEditInputBox.sendKeys(protractor.Key.BACK_SPACE);
@@ -75,7 +98,7 @@ export class PricedItemsPage {
         })
     }
 
-    selectSelectRowCheckbox(row): void {
+    selectRow(row): void {
         this.getAllSelectRowCheckboxes().then((allCheckboxes) => {
             allCheckboxes[row].click();
         })
@@ -112,65 +135,37 @@ export class PricedItemsPage {
         })
     }
 
-    getAllCellValuesForRow(row): promise.Promise<string[]> {
-        return this.getAllColumnsInARow(row).then((allColumns) => {
-            const allCellValues = [];
-            for (let i = 0; i < allColumns.length; i++) {
-                const colDataTestTagCellValuePair = {};
-
-                allColumns[i].getText().then((cellValue) => {
-                    allColumns[i].element(by.tagName('span')).getAttribute("data-test").then((dataTestTag) => {
-                        colDataTestTagCellValuePair[dataTestTag] = cellValue
-                    })
-                })
-                allCellValues.push(colDataTestTagCellValuePair);
-            }
-            return allCellValues;
+    getAllCellValuesForRow(row): promise.Promise<{ [prop: string]: string }[]> {
+        const allCellValues = [];
+        Object.keys(PricedItemsGridColumns).forEach((key) => {
+            const columnValuePair = {};
+            allCellValues.push(this.getRequiredCellValue(row, PricedItemsGridColumns[key]).then((cellValue) => {
+                columnValuePair[key] = cellValue;
+                return columnValuePair;
+            }))
         })
+        return Promise.all(allCellValues);
     }
 
-    getRequiredCell(row, colNameDataTest: string): ElementArrayFinder {
-        return this.getAllColumnsInARow(row).filter((column) => {
-            return column.element(by.tagName('span')).getAttribute("data-test").then((requiredCol) => {
-                return requiredCol === colNameDataTest;
-            });
-        })
-    }
-
-    getRequiredCellValue(row, colNameDataTest: string): promise.Promise<string> {
-        return this.getRequiredCell(row, colNameDataTest).then((requiredeCell) => {
-            return requiredeCell[0].getText().then((cellValue) => {
-                return cellValue;
-            });
-        })
-
-    }
-
-    clickRequiredCell(row, colNameDataTest: string): void {
-        this.getRequiredCell(row, colNameDataTest).then((requiredCell) => {
-            requiredCell[0].click();
-        })
-    }
-
-    enterNewValueInGridCell(row, colNameDataTest: string, newValue): void {
+    enterNewValueInGridCell(row, column: PricedItemsGridColumns, newValue): void {
         this.gridEditInputBox.isDisplayed().then(() => {
         }, () => {
-            this.clickRequiredCell(row, colNameDataTest);
+            this.clickRequiredCell(row, column);
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
         });
         this.gridEditInputBox.clear();
         this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
-    } 
+    }
 
-    getNumberOfMaterailImages() : promise.Promise<number> { 
+    getNumberOfMaterailImages(): promise.Promise<number> {
         return this.allMaterialImages.count();
     }
 
-    getAllMaterialImages() : promise.Promise<string[]> {
-        return this.getNumberOfMaterailImages().then((noOfImages)=>{
+    getAllMaterialImages(): promise.Promise<string[]> {
+        return this.getNumberOfMaterailImages().then((noOfImages) => {
             const allMaterialImages: string[] = [];
-            for(let i=0; i<noOfImages; i++){
-                this.allMaterialImages.get(i).getAttribute('src').then((materialImageUrl)=>{
+            for (let i = 0; i < noOfImages; i++) {
+                this.allMaterialImages.get(i).getAttribute('src').then((materialImageUrl) => {
                     allMaterialImages.push(materialImageUrl);
                 })
             }
@@ -178,8 +173,8 @@ export class PricedItemsPage {
         })
     }
 
-    isGridCellEditable(row, colNameDataTest: string): promise.Promise<boolean> {
-        this.clickRequiredCell(row, colNameDataTest);
+    isGridCellEditable(row, column: PricedItemsGridColumns): promise.Promise<boolean> {
+        this.clickRequiredCell(row, column);
         return this.gridEditInputBox.isDisplayed().then(() => {
             return true;
         }, () => {
@@ -188,7 +183,7 @@ export class PricedItemsPage {
     }
 
     clickOutsideOfGridCell(): void {
-        this.getAllColumnsInARow(0).then((allColumns) => {
+        this.getAllColumnsForRow(0).then((allColumns) => {
             allColumns[1].click();
         })
         browserWaitUntilInvisibilityOf(this.gridEditInputBox, 1000)
