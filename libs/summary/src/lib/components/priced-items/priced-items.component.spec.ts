@@ -2,9 +2,8 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import { of } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
-
 
 describe('Priced items component', () => {
 
@@ -76,6 +75,46 @@ describe('Priced items component', () => {
     
   })
 
+  describe('export data', ()=> {
+    it('should show the unit column when export is starting',()=>{
+
+      // Arrange
+     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+     const eventData = {  
+       component: { 
+         beginUpdate() {}, 
+         columnOption() {},  
+       } 
+     }
+     const optionsSpy = spyOn(eventData.component, 'columnOption');
+     
+      // Act
+     subject.onExporting(eventData);
+ 
+     // Asert
+     expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
+   })
+ 
+   it('should hide the unit column when export has finished',()=> {
+ 
+     // Arrange
+     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+     const eventData = {  
+       component: { 
+         endUpdate() {}, 
+         columnOption() {},  
+       } 
+     }
+     const optionsSpy = spyOn(eventData.component, 'columnOption');
+ 
+     // Act
+     subject.onExported(eventData);
+ 
+     // Assert
+     expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
+   })
+  })  
+
   it('should call the facade to update the labor when the value is changed in the grid', () => {
 
     const summaryFacade = TestBed.get(SummaryFacade);
@@ -86,5 +125,4 @@ describe('Priced items component', () => {
     expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 5.0);
 
   });
-
 });

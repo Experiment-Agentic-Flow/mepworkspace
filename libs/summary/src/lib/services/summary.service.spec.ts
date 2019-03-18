@@ -41,7 +41,7 @@ describe('Summary Services', () => {
                 system: 'Domestic hot water',
                 material: 'Copper (Sweat)',
                 materialImage: '',
-                itemDescription: 'Reducer khgvjklhg klhghklg klhgjklgh ghklj hklghykl4 gklgh kgyjhig jkfg jkf jkgf jkgf jkgf jkf jkgf j fguj f jkf jkf jkg gfjkgf',
+                itemDescription: 'Some item with a fairly long name',
                 itemType: 'Fitting',
                 manufacturer: 'Elkhart',
                 size: '1/4"',

@@ -1,6 +1,13 @@
 <div style="padding-top: 12px">
 
-  <dx-data-grid id="priced-items-grid" [dataSource]="dataSource" showRowLines="true">
+  <dx-data-grid id="priced-items-grid" 
+    [dataSource]="dataSource" showRowLines="true"  
+    (onSelectionChanged)="selectionChanged($event)" 
+    (onExporting)="onExporting($event)"
+    (onExported)="onExported($event)">
+    
+    <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"></dxo-export>
+
     <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
     
     <dxo-column-chooser
@@ -27,6 +34,9 @@
     <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="quantityCell" [width]="100" [allowEditing]="false"  alignment="left" [showInColumnChooser]="false"></dxi-column>
       
     <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="priceCell" [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
+
+    <dxi-column dataField="priceUnit" headerCellTemplate="priceUnitHeader" cellTemplate="priceUnitCell" [width]="70"  [allowEditing]="false" alignment="left" 
+      [showInColumnChooser]="false" [visible]="false"></dxi-column>
 
     <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
       <dxi-validation-rule type="range" min="0.01" max="99.999" reevaluate="true" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.01 and 99.999"></dxi-validation-rule>
@@ -64,6 +74,8 @@
 
     <div *dxTemplate="let info of 'priceHeader'"><span data-test="price-header">Price ($)</span></div>
 
+    <div *dxTemplate="let info of 'priceUnitHeader'"><span data-test="price-unit-header">Price<br>Unit</span></div>
+
     <div *dxTemplate="let info of 'discountMultiplierHeader'"><span data-test="discount-multiplier-header">Discount<br>Multiplier</span></div>
 
     <div *dxTemplate="let info of 'netPriceHeader'"><span data-test="net-price-header">Net<br>Price ($)</span></div>
@@ -79,8 +91,8 @@
     </div>
 
     <div *dxTemplate="let cell of 'materialCell'">
-      <img src="assets/images/material_icon_abs.png" data-test="material-image" />&nbsp;<span
-        data-test="material-value">{{cell.data.material}}</span>
+      <img src="assets/images/material_icon_abs.png" data-test="material-image" />&nbsp;
+      <span data-test="material-value">{{cell.data.material}}</span>
     </div>
 
     <div *dxTemplate="let cell of 'itemDescriptionCell'">
@@ -105,6 +117,10 @@
 
     <div *dxTemplate="let cell of 'priceCell'">
       <span data-test="price-value">{{cell.data.price.toFixed(2)}}</span>
+    </div>
+
+    <div *dxTemplate="let cell of 'priceUnitCell'">
+      <span data-test="price-unit-value">{{cell.data.priceUnit}}</span>
     </div>
 
     <div *dxTemplate="let cell of 'discountMultiplierCell'">
