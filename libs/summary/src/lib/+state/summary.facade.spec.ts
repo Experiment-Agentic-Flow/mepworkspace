@@ -2,7 +2,7 @@ import { Store, MemoizedSelector } from '@ngrx/store';
 import { SummaryFacade } from './summary.facade';
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice } from './summary.actions';
+import { LoadSummary, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 import { PricedItem } from '../models/priced-item.model';
 import { cold } from 'jasmine-marbles';
@@ -116,4 +116,16 @@ describe('SummaryFacade', () => {
     
     expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemNetPrice({ id: 'id', netPrice: 10}));
   });
+
+  it('updatePricedItemLaborHours should dispatch an UpdatePricedItemLaborHours action', () => {
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.updatePricedItemLaborHours('id', 5);
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemLaborHours({ id: 'id', laborHours: 5 }));
+  });
+
 });
