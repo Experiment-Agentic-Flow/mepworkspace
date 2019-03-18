@@ -15,7 +15,8 @@ describe('Priced items component', () => {
         return of();
       },
       updatePricedItemDiscountMultiplier(id, value) { },
-      updatePricedItemNetPrice(id, value) { }
+      updatePricedItemNetPrice(id, value) { },
+      updatePricedItemLaborHours(id, value) { }
     };
 
     TestBed.configureTestingModule({
@@ -74,5 +75,16 @@ describe('Priced items component', () => {
     expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 0.75);
     
   })
+
+  it('should call the facade to update the labor when the value is changed in the grid', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
+    subject.dataSourceUpdating('id', {laborHours: 5.0 });
+    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 5.0);
+
+  });
 
 });

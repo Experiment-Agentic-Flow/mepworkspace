@@ -40,7 +40,13 @@ export class PricedItemsComponent implements OnInit {
         }
       case 'netPrice':
         {
-          this.summaryFacade.updatePricedItemNetPrice(key,Object.values(update)[0]);
+          this.summaryFacade.updatePricedItemNetPrice(key, Object.values(update)[0]);
+          break;
+        }
+      case 'laborHours':
+        {
+          this.summaryFacade.updatePricedItemLaborHours(key, Object.values(update)[0]);
+          break;
         }
     }
   }

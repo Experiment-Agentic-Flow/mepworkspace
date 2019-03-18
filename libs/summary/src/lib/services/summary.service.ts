@@ -26,7 +26,7 @@ export class SummaryService {
           priceUnit: 'ea',
           discountMultiplier: 0.8,
           netPrice: 2.0,
-          labor: 1,
+          laborHours: 1,
           laborFactor: 1.0
         },
         {
@@ -44,7 +44,7 @@ export class SummaryService {
           priceUnit: "ft",
           discountMultiplier: 0.5,
           netPrice: 2.0,
-          labor: .5,
+          laborHours: .5,
           laborFactor: 1.0
         }
       ],
