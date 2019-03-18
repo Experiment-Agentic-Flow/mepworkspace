@@ -21,7 +21,8 @@ exports.config = {
       //'./src/**/priced-items-net-price-column-tests.e2e-spec.ts',
       //'./src/**/priced-items-grid-tests.e2e-spec.ts',
       //'./src/**/discount-multiplier-change-net-price-and-total-price-calculation-tests.ts',
-      //'./src/**/net-price-change-discount-multiplier-and-total-price-calculation-tests.ts'
+      //'./src/**/net-price-change-discount-multiplier-and-total-price-calculation-tests.ts',
+      //'./src/**/priced-items-labor-column-tests.e2e-spec.ts'
       //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
       //'./src/**/tile-thumbnail-tests.e2e-spec.ts'
       //'./src/**/reorder-multi-page-drawings-tests.e2e-spec.ts'
@@ -56,7 +57,7 @@ exports.config = {
     'browserName': 'chrome',
      chromeOptions: {
       args: [
-        //"--headless", "--disable-gpu", "--window-size=1920,1080"
+        "--disable-gpu", "--window-size=1920,1080"
       ]
     },
   },

@@ -4,8 +4,6 @@ import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
-import { By } from "@angular/platform-browser";
-
 
 describe('Priced items component', () => {
 
@@ -16,7 +14,8 @@ describe('Priced items component', () => {
         return of();
       },
       updatePricedItemDiscountMultiplier(id, value) { },
-      updatePricedItemNetPrice(id, value) { }
+      updatePricedItemNetPrice(id, value) { },
+      updatePricedItemLaborHours(id, value) { }
     };
 
     TestBed.configureTestingModule({
@@ -115,4 +114,15 @@ describe('Priced items component', () => {
      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
    })
   })  
+
+  it('should call the facade to update the labor when the value is changed in the grid', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
+    subject.dataSourceUpdating('id', {laborHours: 5.0 });
+    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 5.0);
+
+  });
 });

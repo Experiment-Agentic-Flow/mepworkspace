@@ -20,7 +20,7 @@ export class PreviewImagePopUpPage {
     }
 
     getPreviewImageTitle() {
-        return this.previewPopup.getAttribute('ng-reflect-title');
+        return this.previewPopup.getAttribute('value');
     };
 
     getAllPreviewImageTitles(): any {
