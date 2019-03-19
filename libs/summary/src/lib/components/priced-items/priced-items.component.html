@@ -54,7 +54,7 @@
       [width]="100" [allowEditing]="false"  alignment="left" [showInColumnChooser]="false">
     </dxi-column>
       
-    <dxi-column dataField="price" headerCellTemplate="defaultHeaderCell" cellTemplate="twoDecimalCell" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="twoDecimalCell" groupCellTemplate="groupedHeaderCell" 
       [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false">
     </dxi-column>
 
@@ -93,15 +93,17 @@
         {{cell.column.caption}}
     </div>
 
-    <div *dxTemplate="let cell of 'discountMultiplierHeader'"><span [attr.data-test-group-header]="cell.column.dataField">Discount<br>Multiplier</span></div>
+    <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">Price ($)</div>
 
-    <div *dxTemplate="let cell of 'netPriceHeader'"><span [attr.data-test-group-header]="cell.column.dataField">Net<br>Price ($)</span></div>
+    <div *dxTemplate="let cell of 'discountMultiplierHeader'" [attr.data-test-header]="cell.column.dataField">Discount<br>Multiplier</div>
 
-    <div *dxTemplate="let cell of 'laborHoursHeader'"><span [attr.data-test-group-header]="cell.column.dataField">Labor<br>(hrs)</span></div>
+    <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">Net<br>Price ($)</div>
 
-    <div *dxTemplate="let cell of 'totalPriceHeader'"><span [attr.data-test-group-header]="cell.column.dataField">Total<br>Price ($)</span></div>
+    <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">Labor<br>(hrs)</div>
 
-    <div *dxTemplate="let cell of 'totalLaborHeader'"><span [attr.data-test-group-header]="cell.column.dataField">Total<br>Labor (hrs)</span></div>
+    <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>Price ($)</div>
+
+    <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>Labor (hrs)</div>
     
     <!-- Cell Templates-->
     <div *dxTemplate="let cell of 'defaultCell'"
