@@ -20,6 +20,7 @@
     window.__environment.honeycombProductSKU = "HON-LCC-PROD-D";
     window.__environment.drawingConvertURI = "https://dev-services.trimbleplatform.ninja/conversions";
     window.__environment.summaryURI = "";
+    window.__environment.socketsURI = "";
 
     // local
     //window.__environment.authenicationURI = "http://localhost:5000/authentications";

@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SocketComponent } from './containers/socket/socket.component';
 import { SocketService } from './services/socket.service';
@@ -8,6 +8,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { SOCKETS_FEATURE_KEY, initialState as socketsInitialState, socketsReducer } from './+state/sockets.reducer';
 import { SocketsEffects } from './+state/sockets.effects';
 import { WssProvider } from './interfaces/Iwss';
+import { SocketsConfig } from './config/sockets.config';
 
 @NgModule({
   imports: [
@@ -16,6 +17,14 @@ import { WssProvider } from './interfaces/Iwss';
     EffectsModule.forFeature([SocketsEffects])
   ],
   declarations: [SocketComponent, ConnectedStatusComponent],
-  providers: [SocketService, WssProvider]
+  providers: [SocketService, WssProvider],
+  exports:[SocketComponent, ConnectedStatusComponent]
 })
-export class SocketsModule {}
+export class SocketsModule {
+  static forRoot(config: SocketsConfig): ModuleWithProviders {
+    return {
+      ngModule: SocketsModule,
+      providers: [{ provide: SocketsConfig, useValue: config }]
+    };
+  }
+}

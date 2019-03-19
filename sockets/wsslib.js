@@ -16,12 +16,22 @@ System.register("MessageType", [], function (exports_1, context_1) {
         }
     };
 });
-System.register("IMessage", [], function (exports_2, context_2) {
+System.register("Message", [], function (exports_2, context_2) {
     "use strict";
+    var Message;
     var __moduleName = context_2 && context_2.id;
     return {
         setters: [],
         execute: function () {
+            Message = class Message {
+                constructor(type, key) {
+                    this.type = type;
+                    this.key = key;
+                    this.type = type;
+                    this.key = key;
+                }
+            };
+            exports_2("Message", Message);
         }
     };
 });
@@ -43,21 +53,24 @@ System.register("IConnectionListener", [], function (exports_4, context_4) {
         }
     };
 });
-System.register("Connect", ["MessageType"], function (exports_5, context_5) {
+System.register("Connect", ["MessageType", "Message"], function (exports_5, context_5) {
     "use strict";
-    var MessageType_1, Connect, WssConnection;
+    var MessageType_1, Message_1, Connect, WssConnection;
     var __moduleName = context_5 && context_5.id;
     return {
         setters: [
             function (MessageType_1_1) {
                 MessageType_1 = MessageType_1_1;
+            },
+            function (Message_1_1) {
+                Message_1 = Message_1_1;
             }
         ],
         execute: function () {
             Connect = class Connect {
-                static toServer(url, listener, messageKeyPrefix, protocols) {
+                static toServer(url, accessToken, listener, messageKeyPrefix, protocols) {
                     const connection = new WssConnection();
-                    connection.connect(url, listener, messageKeyPrefix, protocols);
+                    connection.connect(url, accessToken, listener, messageKeyPrefix, protocols);
                     return connection;
                 }
             };
@@ -66,7 +79,7 @@ System.register("Connect", ["MessageType"], function (exports_5, context_5) {
                 get rawSocket() {
                     return this.socket;
                 }
-                connect(url, listener, messageKeyPrefix, protocols) {
+                connect(url, accessToken, listener, messageKeyPrefix, protocols) {
                     this.listener = listener;
                     this.messageKeyPrefix = messageKeyPrefix;
                     const s = this.socket = new WebSocket(url, protocols);
@@ -74,6 +87,7 @@ System.register("Connect", ["MessageType"], function (exports_5, context_5) {
                     s.onclose = this.onSocketClose;
                     s.onerror = this.onSocketError;
                     s.onmessage = this.onSocketMessage;
+                    this.sendMessage(new Message_1.Message(MessageType_1.MessageType.WsAuth, accessToken));
                 }
                 sendMessage(message) {
                     if (this.needsPrefix(message.type)) {
@@ -115,7 +129,7 @@ System.register("Connect", ["MessageType"], function (exports_5, context_5) {
         }
     };
 });
-System.register("exports", ["Connect", "MessageType"], function (exports_6, context_6) {
+System.register("exports", ["Connect", "Message", "MessageType"], function (exports_6, context_6) {
     "use strict";
     var __moduleName = context_6 && context_6.id;
     function exportStar_1(m) {
@@ -129,6 +143,9 @@ System.register("exports", ["Connect", "MessageType"], function (exports_6, cont
         setters: [
             function (Connect_1_1) {
                 exportStar_1(Connect_1_1);
+            },
+            function (Message_2_1) {
+                exportStar_1(Message_2_1);
             },
             function (MessageType_2_1) {
                 exportStar_1(MessageType_2_1);

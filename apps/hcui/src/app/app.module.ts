@@ -30,6 +30,8 @@ import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { BusyModule } from '@hcworkspace/busy';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule } from '@hcworkspace/summary';
+import { SocketsModule } from '@hcworkspace/sockets';
+import { socketsConfig } from './module-configs/socketsConfig';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -57,6 +59,7 @@ const env = browserWindow['__environment'] || {}
     SummaryModule,
     CloseoutModule,
     PicklistModule,
+    SocketsModule.forRoot(socketsConfig),
     PersistModule.forRoot(persistConfig),
     LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
@@ -65,7 +68,7 @@ const env = browserWindow['__environment'] || {}
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
-    AppRoutingModule 
+    AppRoutingModule
 
   ],
   bootstrap: [AppComponent]
