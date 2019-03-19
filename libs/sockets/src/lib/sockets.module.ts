@@ -7,6 +7,7 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { SOCKETS_FEATURE_KEY, initialState as socketsInitialState, socketsReducer } from './+state/sockets.reducer';
 import { SocketsEffects } from './+state/sockets.effects';
+import { WssProvider } from './interfaces/Iwss';
 
 @NgModule({
   imports: [
@@ -15,6 +16,6 @@ import { SocketsEffects } from './+state/sockets.effects';
     EffectsModule.forFeature([SocketsEffects])
   ],
   declarations: [SocketComponent, ConnectedStatusComponent],
-  providers: [SocketService]
+  providers: [SocketService, WssProvider]
 })
 export class SocketsModule {}
