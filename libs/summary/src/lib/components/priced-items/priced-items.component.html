@@ -1,6 +1,14 @@
 <div style="padding-top: 12px">
 
-  <dx-data-grid id="priced-items-grid" [dataSource]="dataSource" showRowLines="true" showBorder="true">
+  <dx-data-grid id="priced-items-grid" 
+    [dataSource]="dataSource" showRowLines="true"  
+    (onSelectionChanged)="selectionChanged($event)" 
+    (onExporting)="onExporting($event)"
+    (onExported)="onExported($event)"
+    [showBorders]="true">
+    
+    <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"></dxo-export>
+
     <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
     
     <dxo-column-chooser
@@ -37,6 +45,9 @@
       
     <dxi-column dataField="price" headerCellTemplate="headerCellTemplate" cellTemplate="twoDecimalCellTemplate" [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
 
+    <dxi-column dataField="priceUnit" headerCellTemplate="priceUnitHeader" cellTemplate="priceUnitCell" [width]="70"  [allowEditing]="false" alignment="left" 
+      [showInColumnChooser]="false" [visible]="false"></dxi-column>
+
     <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="threeDecimalCellTemplate" [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
       <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule> 
@@ -47,14 +58,17 @@
       <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
-    <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="threeDecimalCellTemplate" [width]="90"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="threeDecimalCellTemplate" [width]="90"  [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
+        <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
+        <dxi-validation-rule type="numeric" reevaluate="true" message="Labor must be a number"></dxi-validation-rule>
+        <dxi-validation-rule type="required" reevaluate="true" message="Labor is a required value"></dxi-validation-rule>
+    </dxi-column>
 
     <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="twoDecimalCellTemplate" [width]="80" [allowEditing]="false" alignment="left"  [showInColumnChooser]="false"></dxi-column>
 
     <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader" cellTemplate="threeDecimalCellTemplate" [width]="90" [allowEditing]="false" alignment="left"  [showInColumnChooser]="false"></dxi-column>
       
     <!-- Column Header Templates-->
-
     <div *dxTemplate="let cell of 'headerCellTemplate'" [attr.data-test-header]="cell.column.dataField">
         {{cell.column.caption}}
     </div>
@@ -63,9 +77,7 @@
 
     <div *dxTemplate="let cell of 'netPriceHeader'"><span [attr.data-test-group-header]="cell.column.dataField">Net<br>Price ($)</span></div>
 
-    <div *dxTemplate="let cell of 'laborHeader'"><span [attr.data-test-group-header]="cell.column.dataField">Labor<br>(hrs)</span></div>
-
-    <div *dxTemplate="let cell of 'laborFactorHeader'"><span [attr.data-test-group-header]="cell.column.dataField">Labor<br>Factor</span></div>
+    <div *dxTemplate="let cell of 'laborHoursHeader'"><span [attr.data-test-group-header]="cell.column.dataField">Labor<br>(hrs)</span></div>
 
     <div *dxTemplate="let cell of 'totalPriceHeader'"><span [attr.data-test-group-header]="cell.column.dataField">Total<br>Price ($)</span></div>
 
