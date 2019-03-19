@@ -41,7 +41,7 @@ describe('Summary Services', () => {
                 system: 'Domestic hot water',
                 material: 'Copper (Sweat)',
                 materialImage: '',
-                itemDescription: 'Reducer khgvjklhg klhghklg klhgjklgh ghklj hklghykl4 gklgh kgyjhig jkfg jkf jkgf jkgf jkgf jkf jkgf j fguj f jkf jkf jkg gfjkgf',
+                itemDescription: 'Some item with a fairly long name',
                 itemType: 'Fitting',
                 manufacturer: 'Elkhart',
                 size: '1/4"',
@@ -51,7 +51,7 @@ describe('Summary Services', () => {
                 priceUnit: 'ea',
                 discountMultiplier: 0.8,
                 netPrice: 2.0,
-                labor: 1,
+                laborHours: 1,
                 laborFactor: 1.0
               },
               {
@@ -69,7 +69,7 @@ describe('Summary Services', () => {
                 priceUnit: "ft",
                 discountMultiplier: 0.5,
                 netPrice: 2.0,
-                labor: .5,
+                laborHours: .5,
                 laborFactor: 1.0
               }
             ],

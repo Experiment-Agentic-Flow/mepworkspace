@@ -93,7 +93,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.onloadPriceAndLabor();
   }
 
-  createCustomItem(itemName: string, picklistId: string) {    
+  createCustomItem(itemName: string, picklistId: string) {
     this.createJobItem = new NewJobItemViewModel();
     this.createJobItem.itemName = itemName;
     this.createJobItem.picklistId = picklistId;
@@ -171,6 +171,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
           this.picklistService.selectTakeoffItem(target);
         }
       });
+
+
+
+  }
+
+  onSysSelContentReady(e, sys) {
+    if(sys.data.quantity >0) {
+      e.component.disabled= true;
+    }
   }
 
   setDrawMode(drawMode) {
