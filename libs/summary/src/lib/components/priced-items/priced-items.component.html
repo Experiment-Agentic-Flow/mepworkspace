@@ -29,44 +29,44 @@
     <!-- Column Definitions-->
     <dxi-column type="selection" [showInColumnChooser]="false"></dxi-column>
     
-    <dxi-column dataField="system" headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate" [allowEditing]="false" width="150" [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="system" headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate" groupCellTemplate="groupCellTemplate" [allowEditing]="false" width="150" [showInColumnChooser]="false"></dxi-column>
     
-    <dxi-column dataField="material" headerCellTemplate="headerCellTemplate" cellTemplate="materialCell" [allowEditing]="false" [width]="150" ></dxi-column>
+    <dxi-column dataField="material" headerCellTemplate="headerCellTemplate" cellTemplate="materialCell" groupCellTemplate="groupCellTemplate" [allowEditing]="false" [width]="150" ></dxi-column>
 
-    <dxi-column dataField="itemType" headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate" [width]="80" [allowEditing]="false" [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="itemType" headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate" groupCellTemplate="groupCellTemplate" [width]="80" [allowEditing]="false" [showInColumnChooser]="false"></dxi-column>
 
-    <dxi-column dataField="itemDescription" headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate" [allowEditing]="false" [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="itemDescription" headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate" groupCellTemplate="groupCellTemplate" [allowEditing]="false" [showInColumnChooser]="false"></dxi-column>
 
-    <dxi-column dataField="size" headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate" [width]="70" [allowEditing]="false" [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="size" headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate" groupCellTemplate="groupCellTemplate" [width]="70" [allowEditing]="false" [showInColumnChooser]="false"></dxi-column>
 
-    <dxi-column dataField="manufacturer" headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate"  [allowEditing]="false" width="120" [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="manufacturer" headerCellTemplate="headerCellTemplate" cellTemplate="cellTemplate" groupCellTemplate="groupCellTemplate"  [allowEditing]="false" width="120" [showInColumnChooser]="false"></dxi-column>
 
-    <dxi-column dataField="quantity" headerCellTemplate="headerCellTemplate" cellTemplate="quantityCell" [width]="100" [allowEditing]="false"  alignment="left" [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="quantity" headerCellTemplate="headerCellTemplate" cellTemplate="quantityCell" groupCellTemplate="groupCellTemplate" [width]="100" [allowEditing]="false"  alignment="left" [showInColumnChooser]="false"></dxi-column>
       
-    <dxi-column dataField="price" headerCellTemplate="headerCellTemplate" cellTemplate="twoDecimalCellTemplate" [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="price" headerCellTemplate="headerCellTemplate" cellTemplate="twoDecimalCellTemplate" groupCellTemplate="groupCellTemplate" [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false"></dxi-column>
 
-    <dxi-column dataField="priceUnit" headerCellTemplate="priceUnitHeader" cellTemplate="priceUnitCell" [width]="70"  [allowEditing]="false" alignment="left" 
+    <dxi-column dataField="priceUnit" headerCellTemplate="priceUnitHeader" cellTemplate="priceUnitCell" groupCellTemplate="groupCellTemplate" [width]="70"  [allowEditing]="false" alignment="left" 
       [showInColumnChooser]="false" [visible]="false"></dxi-column>
 
-    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="threeDecimalCellTemplate" [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
+    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="threeDecimalCellTemplate" groupCellTemplate="groupCellTemplate" [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
       <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule> 
     </dxi-column>
 
-    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="twoDecimalCellTemplate" [width]="80" [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
+    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="twoDecimalCellTemplate" groupCellTemplate="groupCellTemplate" [width]="80" [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
       <dxi-validation-rule type="range" min="0.01" max="99999.00" message="Net price must be between 0.01 and 99999.00" ></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
-    <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="threeDecimalCellTemplate" [width]="90"  [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
+    <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="threeDecimalCellTemplate" groupCellTemplate="groupCellTemplate" [width]="90"  [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
         <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
         <dxi-validation-rule type="numeric" reevaluate="true" message="Labor must be a number"></dxi-validation-rule>
         <dxi-validation-rule type="required" reevaluate="true" message="Labor is a required value"></dxi-validation-rule>
     </dxi-column>
 
-    <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="twoDecimalCellTemplate" [width]="80" [allowEditing]="false" alignment="left"  [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="twoDecimalCellTemplate" groupCellTemplate="groupCellTemplate" [width]="80" [allowEditing]="false" alignment="left"  [showInColumnChooser]="false"></dxi-column>
 
-    <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader" cellTemplate="threeDecimalCellTemplate" [width]="90" [allowEditing]="false" alignment="left"  [showInColumnChooser]="false"></dxi-column>
+    <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader" cellTemplate="threeDecimalCellTemplate" groupCellTemplate="groupCellTemplate" [width]="90" [allowEditing]="false" alignment="left"  [showInColumnChooser]="false"></dxi-column>
       
     <!-- Column Header Templates-->
     <div *dxTemplate="let cell of 'headerCellTemplate'" [attr.data-test-header]="cell.column.dataField">
@@ -91,13 +91,16 @@
       {{cell.text}}
     </div>
 
-    <div *dxTemplate="let cell of 'materialCell'" [attr.data-test-row]="cell.rowIndex">
+    <div *dxTemplate="let cell of 'materialCell'" 
+      [attr.data-test-row]="cell.rowIndex" 
+      [attr.data-test-field]="cell.column.dataField">
       <!-- When grouping is applied phantom images are bein displayed in the group footer. Hiding when there is no actual data backing the cell  -->
-      <img *ngIf="cell.data.material" src="assets/images/material_icon_abs.png" data-test-field="material-image" />&nbsp;
-      <span [attr.data-test-field]="cell.column.dataField">{{cell.data.material}}</span>
+      <img *ngIf="cell.data.material" src="assets/images/material_icon_abs.png"/>&nbsp;
+      {{cell.data.material}}
     </div>
 
-    <div *dxTemplate="let cell of 'quantityCell'" [attr.data-test-field]="cell.column.dataField">
+    <div *dxTemplate="let cell of 'quantityCell'" 
+      [attr.data-test-field]="cell.column.dataField">
       {{cell.data.quantity}}&nbsp;{{cell.data.quantityUnit}}
     </div>
 
@@ -112,5 +115,10 @@
       [attr.data-test-field]="cell.column.dataField">
         {{cell.value?.toFixed(3)}}
     </div>
+
+    <!-- Group Header Template -->
+    <div *dxTemplate="let cell of 'groupCellTemplate'" [attr.data-test-group-header]="cell.column.dataField">
+        {{cell.text}}
+      </div>
   </dx-data-grid>
 </div>
