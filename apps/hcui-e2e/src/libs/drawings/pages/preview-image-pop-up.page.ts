@@ -5,6 +5,7 @@ import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
 
 export class PreviewImagePopUpPage {
     previewPopup = browser.element(by.id('preview-popup'));
+    previewImageTitle = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-label'));
     previewImage = browser.element(by.id('preview-image'));
     previewImageCloseButton = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
 
@@ -20,7 +21,7 @@ export class PreviewImagePopUpPage {
     }
 
     getPreviewImageTitle() {
-        return this.previewPopup.getAttribute('value');
+        return this.previewImageTitle.getText();
     };
 
     getAllPreviewImageTitles(): any {
@@ -38,6 +39,4 @@ export class PreviewImagePopUpPage {
             return previewImageTitles;
         })
     }
-
-
 }
