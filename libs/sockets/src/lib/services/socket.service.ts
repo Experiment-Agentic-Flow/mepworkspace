@@ -11,7 +11,7 @@ export class SocketService {
   incomingEvent: any;
 
   constructor(
-    @Inject(Wss) private wss: IWss,
+
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,

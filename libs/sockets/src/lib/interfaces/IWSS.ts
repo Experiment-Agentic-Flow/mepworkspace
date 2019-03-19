@@ -1,7 +1,8 @@
 import { InjectionToken, ValueProvider } from '@angular/core';
 
 interface IWss {
-  connect: (url, listener, messageKeyPrefix, protocols) => void;
+
+  Connect: IConnect;
   sendMessage: (message: any) => void;
   close: (code, reason) => void;
   needsPrefix: (type) => void;
@@ -11,7 +12,11 @@ interface IWss {
   onSocketError: (type) => void;
 }
 
-const Wss: InjectionToken<IWss> = new InjectionToken<IWss>('Wss');
-const WssProvider: ValueProvider = { provide: Wss, useValue: window['Wss'] };
+interface IConnect {
+  toServer: (url, accessToken, listener, messageKeyPrefix, protocols) => void;
+}
+
+const Wss: InjectionToken<IWss> = new InjectionToken<IWss>('wss');
+const WssProvider: ValueProvider = { provide: Wss, useValue: window['wss'] };
 
 export { IWss, Wss, WssProvider };
