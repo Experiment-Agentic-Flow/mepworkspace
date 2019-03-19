@@ -73,7 +73,6 @@
     
 
     <!-- Cell Templates-->
-
     <div *dxTemplate="let cell of 'cellTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField">
@@ -86,8 +85,8 @@
       <span [attr.data-test-field]="cell.column.dataField">{{cell.data.material}}</span>
     </div>
 
-    <div *dxTemplate="let cell of 'quantityCell'">
-      <span [attr.data-test-field]="cell.column.dataField">{{cell.data.quantity}}</span>&nbsp;{{cell.data.quantityUnit}}
+    <div *dxTemplate="let cell of 'quantityCell'" [attr.data-test-field]="cell.column.dataField">
+      {{cell.data.quantity}}&nbsp;{{cell.data.quantityUnit}}
     </div>
 
     <div *dxTemplate="let cell of 'twoDecimalCellTemplate'" 
