@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier } from './summary.actions';
+import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours} from './summary.actions';
 
 @Injectable()
 export class SummaryFacade {
@@ -25,6 +25,10 @@ export class SummaryFacade {
 
   updatePricedItemNetPrice(id: string, netPrice : number) {
     this.store.dispatch(new UpdatePricedItemNetPrice({ id, netPrice }));
+  }
+
+  updatePricedItemLaborHours(id: string, laborHours: number) {
+    this.store.dispatch(new UpdatePricedItemLaborHours({ id, laborHours }));
   }
 
 }

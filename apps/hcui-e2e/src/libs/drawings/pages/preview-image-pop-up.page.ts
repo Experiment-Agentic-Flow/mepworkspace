@@ -39,6 +39,4 @@ export class PreviewImagePopUpPage {
             return previewImageTitles;
         })
     }
-
-
 }

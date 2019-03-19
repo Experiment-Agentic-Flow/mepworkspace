@@ -11,7 +11,7 @@ export class PricedItemViewModel extends PricedItem {
     super();
     Object.assign(this, pricedItem);
     this.totalPrice = this.price * this.discountMultiplier * this.quantity;
-    this.totalLabor = this.labor * this.laborFactor * this.quantity;
+    this.totalLabor = this.laborHours * this.laborFactor * this.quantity;
     
   }
 
