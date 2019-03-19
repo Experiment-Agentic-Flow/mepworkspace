@@ -9,6 +9,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 export class SummaryService {
   private mockData: TakeoffSummary[] = [
     {
+      
       id: "1",
       pricedItems: [
         {
@@ -102,7 +103,7 @@ export class SummaryService {
           laborFactor: 0.25
         },
         {
-          id: '1',
+          id: '6',
           system: 'Domestic hot water',
           material: 'Copper (Sweat)',
           materialImage: '',
@@ -130,6 +131,32 @@ export class SummaryService {
         { id: '7', category: 'Miscellaneous', name: 'Another quoted item', quantity: 1 },
         { id: '8', category: 'Miscellaneous', name: 'Another quoted item', quantity: 2 },
         { id: '9', category: 'Miscellaneous', name: 'Another quoted item', quantity: 3 }  
+      ]
+    },
+    {
+      id: "2",
+      pricedItems: [
+        {
+          id: '1',
+          system: 'Domestic hot water',
+          material: 'Copper (Sweat)',
+          materialImage: '',
+          itemDescription: 'Reducer',
+          itemType: 'Fitting',
+          manufacturer: 'Elkhart',
+          size: '1/4"',
+          quantity: 10,
+          quantityUnit: '',
+          price: 2.0,
+          priceUnit: 'ea',
+          discountMultiplier: 0.8,
+          netPrice: 2.0,
+          laborHours: 1,
+          laborFactor: 1.0
+        }
+      ],
+      quotedItems: [
+        { id: '1', category: 'Quoted item catagory with a very very long description.', name: 'Some kind of job item.', quantity: 87 }
       ]
     }
   ];
