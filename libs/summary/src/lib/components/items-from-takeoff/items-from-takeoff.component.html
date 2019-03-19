@@ -2,7 +2,7 @@
   <h4>Items from takeoff</h4>
   <dx-data-grid id="gridContainer"
     [dataSource]="quotedItems | async"
-    showBorders="true">
+    [showBorders]="true">
 
     <dxi-column dataField="category" groupIndex="0" dataType="string"
                 groupCellTemplate="groupCellTemplate">

@@ -2,7 +2,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import { of } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
-import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
 
 describe('Priced items component', () => {
