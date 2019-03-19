@@ -68,7 +68,8 @@
               </div>
             <div *dxTemplate="let sys of 'systemsEditTemplate'">
                   <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250" [dataSource]="groupedSystems" [value]="sys.data.picklistId" valueExpr="picklistId"
-                    [grouped]="true" displayExpr="name" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
+                    [grouped]="true" displayExpr="name" [readOnly]="sys.data.quantity >0" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
+                    (onContentReady)="onSysSelContentReady($event, sys)"
                     (onValueChanged)="systemChanged($event, sys, sys.setValue)"><!--sys.setValue sets the materialId column value!!-->
 
                     <!-- edit mode primary field -->
@@ -98,13 +99,13 @@
               <label  title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
             </div>
             <div *dxTemplate="let ekp of 'fooEditTemplate'">
-              <ng-select class="ticksheetItemSelect" #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName" 
-                  bindValue="fittingEntryId" groupBy="product" [(ngModel)]="ekp.data.fittingEntryId" 
+              <ng-select class="ticksheetItemSelect" [disabled]="ekp.data.quantity >0" #groupedItemsSelectBox [items]="configureMaterialParts$ | async" bindLabel="itemName"
+                  bindValue="fittingEntryId" groupBy="product" [(ngModel)]="ekp.data.fittingEntryId"
                   appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
                   placeholder="Enter Item"  [addTag]="addTag" addTagText="Search and Create:">
 
                   <ng-template ng-option-tmp let-item="item">
-                    {{item.itemName}} 
+                    {{item.itemName}}
                   </ng-template>
                   <ng-template ng-footer-tmp let-search="searchTerm"  >
                     <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
@@ -124,20 +125,20 @@
 
 
             <div *dxTemplate="let ekp of 'barEditTemplate'">
-      
+
               <div *ngIf="ekp.data.customItem === false">
                 <dx-select-box #sizesSelectBox [dataSource]="sizes$ | async" [value]="ekp.data.sizeId" (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">
                 </dx-select-box>
               </div>
               <div *ngIf="ekp.data.customItem" style="width: 120px">
-                <ng-select class="ticksheetItemSelect" #sizesSelectBoxNg [items]="sizes$ | async" [addTag]="addTagSize" addTagText="Create New Size:" appendTo="dx-data-grid" 
+                <ng-select class="ticksheetItemSelect" #sizesSelectBoxNg [items]="sizes$ | async" [addTag]="addTagSize" addTagText="Create New Size:" appendTo="dx-data-grid"
                   [(ngModel)]="ekp.data.sizeId" (change)="itemSizeChanged($event, ekp, ekp.setValue)">
 
                   <ng-template ng-footer-tmp let-search="searchTerm">
                       <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
                         Create New Size: {{search}}
                         <!-- <a [routerLink]="" (click)="onCreateNewSize($event, search)" >Create New Size: {{search}}</a> -->
-                      </div>   
+                      </div>
                   </ng-template>
                 </ng-select>
               </div>
@@ -233,7 +234,7 @@
   </div>
 </div>
 
-  
+
   <dx-popup [width]="900" [height]="940" [showTitle]="true" title="Let's see if the item already exists" [resizeEnabled]="true" [shading]="false" [dragEnabled]="true"
     [(visible)]="searchVisible">
     <div *dxTemplate="let data of 'content'">
