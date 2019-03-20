@@ -44,17 +44,26 @@
             "dev": {
             },
             "stg": {
+                "optimization": true,
+                "outputHashing": "all",
+                "sourceMap": false,
+                "extractCss": true,
+                "namedChunks": false,
+                "aot": true,
+                "extractLicenses": true,
+                "vendorChunk": false,
+                "buildOptimizer": true
             },
             "prod": {
-              "optimization": true,
+              "optimization": false,
               "outputHashing": "all",
               "sourceMap": false,
               "extractCss": true,
               "namedChunks": false,
-              "aot": true,
+              "aot": false,
               "extractLicenses": true,
               "vendorChunk": false,
-              "buildOptimizer": true
+              "buildOptimizer": false
             }
           }
         },
@@ -68,7 +77,7 @@
               "browserTarget": "hcui:build:dev"
             },
             "stg": {
-              "browserTarget": "hcui:build:stg"
+                "browserTarget": "hcui:build:stg"
             },
             "prod": {
               "browserTarget": "hcui:build:prod"

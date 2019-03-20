@@ -6,7 +6,7 @@ import { uploadSingleFile, uploadFilesOneByOne } from '../utils/upload-helper.ut
 
 const dateFormat = require('dateformat');
 
-describe('Drawing Conversion Tests - Edit Drawing Test', () => {
+describe('Drawing conversion - Edit drawing tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimateName = 'DrawingConversionEditDrawing' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
 

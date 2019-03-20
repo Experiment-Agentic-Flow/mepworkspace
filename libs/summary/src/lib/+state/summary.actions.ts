@@ -1,26 +1,27 @@
 import { Action } from '@ngrx/store';
-import { PricedItem } from '../models/priced-item.model';
+import { TakeoffSummary } from '../models/takeoff-summary.model';
 
 export enum SummaryActionTypes {
-  LoadPricedItems = '[Summary] Load Priced Items',
-  PricedItemsLoaded = '[Summary] Priced Items Loaded',
-  PricedItemsLoadError = '[Summary] Priced Items Load Error',
+  LoadSummary = '[Summary] Load',
+  SummaryLoaded = '[Summary] Loaded',
+  SummaryLoadError = '[Summary] Error',
   UpdatePricedItemDiscountMultiplier = '[Summary] Update Priced Item Discount Multiplier',
-  UpdatePricedItemNetPrice = '[Summary] Update Priced Net Price',
+  UpdatePricedItemNetPrice = '[Summary] Update Priced Item Net Price',
+  UpdatePricedItemLaborHours = '[Summary] Update Priced Item Labor Hours'
 }
 
-export class LoadPricedItems implements Action {
-  readonly type = SummaryActionTypes.LoadPricedItems;
+export class LoadSummary implements Action {
+  readonly type = SummaryActionTypes.LoadSummary;
 }
 
-export class PricedItemsLoadError implements Action {
-  readonly type = SummaryActionTypes.PricedItemsLoadError;
+export class SummaryLoadError implements Action {
+  readonly type = SummaryActionTypes.SummaryLoadError;
   constructor(public payload: any) {}
 }
 
-export class PricedItemsLoaded implements Action {
-  readonly type = SummaryActionTypes.PricedItemsLoaded;
-  constructor(public payload: PricedItem[]) {}
+export class SummaryLoaded implements Action {
+  readonly type = SummaryActionTypes.SummaryLoaded;
+  constructor(public summary: TakeoffSummary) {}
 }
 
 export class UpdatePricedItemDiscountMultiplier implements Action {
@@ -33,12 +34,18 @@ export class UpdatePricedItemNetPrice implements Action {
   constructor(public payload: { id: string, netPrice: number }) { }
 }
 
-export type SummaryAction = LoadPricedItems | PricedItemsLoaded | PricedItemsLoadError | UpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice;
+export class UpdatePricedItemLaborHours implements Action {
+  readonly type = SummaryActionTypes.UpdatePricedItemLaborHours;
+  constructor(public payload: { id: string, laborHours: number }) { }
+}
+
+export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours;
 
 export const fromSummaryActions = {
-  LoadPricedItems,
-  PricedItemsLoaded,
-  PricedItemsLoadError,
+  LoadSummary,
+  SummaryLoaded,
+  SummaryLoadError,
   UpdatePricedItemDiscountMultiplier,
-  UpdatePricedItemNetPrice
+  UpdatePricedItemNetPrice,
+  UpdatePricedItemLaborHours
 };

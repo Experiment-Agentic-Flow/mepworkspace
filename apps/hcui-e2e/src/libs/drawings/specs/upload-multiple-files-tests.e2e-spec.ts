@@ -22,13 +22,13 @@ describe('Upload multiple files tests', ()=>{
         deleteAllEstimates();
     });
 
-    it('Test 1 - ensure that correct number of rows are displayed and enusre that drawing names are correct', ()=> {
+    it('FAILING !! - Test 1 - ensure that correct number of rows are displayed and enusre that drawing names are correct', ()=> {
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
         expect(drawingsPage.getAllDrawingNames()).toContain('E3.03 Level 3 Lighting Plan');
         expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan');        
     }) 
 
-    it('Test 2 - ensure that uploaded files are saved in estimate', ()=> {    
+    it('FAILING !! - Test 2 - ensure that uploaded files are saved in estimate', ()=> {    
         drawingsPage.clickBackToEstimatesButton();        
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
@@ -37,7 +37,7 @@ describe('Upload multiple files tests', ()=>{
         expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan');
     });
 
-    it('Test 3 - ensure that for duplicate filenames, Page 1 is suffixed', ()=> {    
+    it('FAILING !! - Test 3 - ensure that for duplicate filenames, Page 1 is suffixed', ()=> {    
         uploadFilesOneByOne('E3.04 Level 4 Lighting Plan.pdf');
         expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan','E3.04 Level 4 Lighting Plan','E3.03 Level 3 Lighting Plan_1'])
     });
