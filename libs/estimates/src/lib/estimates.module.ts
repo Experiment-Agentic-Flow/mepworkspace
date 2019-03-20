@@ -18,7 +18,10 @@ import { StoreModule } from '@ngrx/store';
 import { estimatesReducer, initialStateEst, EstimatesEffects } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
-export const estimatesRoutes: Route[] = [ 
+import { UiCommonModule } from '@hcworkspace/ui-common';
+
+
+export const estimatesRoutes: Route[] = [
   {path: '', component: EstimatesComponent, canActivate: [AuthguardService]}
 ];
 
@@ -28,6 +31,7 @@ export const estimatesRoutes: Route[] = [
     CommonModule,
     RouterModule,
     HttpClientModule,
+    UiCommonModule,
     AngularFontAwesomeModule,
     StoreModule.forFeature('estimates', estimatesReducer, {
       initialState: initialStateEst
@@ -38,8 +42,8 @@ export const estimatesRoutes: Route[] = [
     ToastModule
   ],
   declarations: [
-    EstimatesComponent, CreateComponent, EstimatesnavComponent, 
-    ViewComponent, NewestimateComponent, StartsWithPipe, ContainsPipe, 
+    EstimatesComponent, CreateComponent, EstimatesnavComponent,
+    ViewComponent, NewestimateComponent, StartsWithPipe, ContainsPipe,
     EstimateNameComponent
   ]
 })

@@ -22,4 +22,9 @@ describe('TrimbleButtonComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  // it('should call function on click', () => {
+  //   component.onButtonClick();
+  //   expect(component.popupVisible).toEqual(true);
+  // });
 });

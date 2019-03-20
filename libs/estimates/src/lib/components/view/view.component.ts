@@ -6,6 +6,7 @@ import { confirm } from 'devextreme/ui/dialog';
 import { map } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/toast';
 import { ActivatedRoute } from '@angular/router';
+import { UiCommonModule} from '@hcworkspace/ui-common';
 
 @Component({
   selector: 'mep-view',

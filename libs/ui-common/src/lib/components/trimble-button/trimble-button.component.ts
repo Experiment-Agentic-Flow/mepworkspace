@@ -8,16 +8,19 @@ import { isListLikeIterable } from '@angular/core/src/change_detection/change_de
 })
 export class TrimbleButtonComponent implements OnInit {
 
-  @Input() label = null;
-  @Output() btnEvent = new EventEmitter<any>();
+  @Input() className = ''; // default value if none is passed
+  @Input() type = 'button'; // default value if none is passed
+  @Input() disabled = false; // default value if none is passed
+  @Output() onClick = new EventEmitter<any>();
+
 
   constructor() { }
 
   ngOnInit() {
   }
 
-  onBtnClick($event){
-    this.btnEvent.emit($event);
+  onButtonClick($event){
+    this.onClick.emit($event);
   }
 
 }

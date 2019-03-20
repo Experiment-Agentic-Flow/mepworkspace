@@ -31,4 +31,8 @@ export class CreateComponent implements OnInit {
     this.estimateViewModel = new EstimateViewModel(this.user);
     this.popupVisible = true;
   }
+
+  testButton(){
+    console.log("Testing")
+  }
 }
