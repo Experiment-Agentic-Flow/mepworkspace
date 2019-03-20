@@ -23,7 +23,7 @@ describe('Navigation header displays selected estimate name tests', () => {
         deleteAllEstimates();
     });
 
-    it('Test 1 - Should display the selected estimate name in the central navigation header when the systems/materials route is active', () => {
+    it('Test 1 - Should display the selected estimate name in the central navigation header when the systems/picklist route is active', () => {
         secondaryNavigationPage.clickSystemsLink();
         expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });
