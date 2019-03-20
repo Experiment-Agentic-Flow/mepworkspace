@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ViewChild } from "@angular/core";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -9,21 +9,19 @@ import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 @Component({
   selector: 'mep-priced-items',
   templateUrl: './priced-items.component.html',
+  styleUrls: ['./priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit {
-
-  
+    
   public dataSource;
-  
-  constructor(private summaryFacade: SummaryFacade) { 
+  public currentDate = Date.now();
 
-  }
+  constructor(private summaryFacade: SummaryFacade) { }
   
   ngOnInit() {
-    
-    this.summaryFacade.pricedItems$.subscribe((data) => {
-      
+    this.summaryFacade.pricedItems$.subscribe((data) => {  
       this.dataSource = new DataSource({
+        
         store: new ArrayStore(
           {
             data: data.map(pricedItem => new PricedItemViewModel(pricedItem)),
@@ -34,6 +32,7 @@ export class PricedItemsComponent implements OnInit {
       this.dataSource.load().done(() => { });
     });
   }
+  
 
   dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
 
@@ -45,9 +44,24 @@ export class PricedItemsComponent implements OnInit {
         }
       case 'netPrice':
         {
-          this.summaryFacade.updatePricedItemNetPrice(key,Object.values(update)[0]);
+          this.summaryFacade.updatePricedItemNetPrice(key, Object.values(update)[0]);
+          break;
+        }
+      case 'laborHours':
+        {
+          this.summaryFacade.updatePricedItemLaborHours(key, Object.values(update)[0]);
+          break;
         }
     }
   }
 
+  onExporting (e) {
+    e.component.beginUpdate();
+    e.component.columnOption("priceUnit", "visible", true);
+  };
+
+  onExported (e) {
+    e.component.columnOption("priceUnit", "visible", false);
+    e.component.endUpdate();
+  }
 }

@@ -48,6 +48,7 @@ export class ViewComponent implements OnInit {
   }
 
   createEstimate() {
+    console.log("user b = " + this.user);
     this.estimateViewModel = new EstimateViewModel(this.user);
     this.popupVisible = true;
   }
