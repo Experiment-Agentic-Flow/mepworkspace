@@ -160,12 +160,12 @@
     <div class="col-8"></div>
     <div class="col-2">
       <h5> Equipment Initial Cost</h5>
-      <h4> {{(equipment | async)?.equipmentInitialCost | currency}}</h4>
+      <h4> {{currencyCode}}{{(equipment | async)?.equipmentInitialCost.toFixed(2)}}</h4>
     </div>
     <!-- <h5>&nbsp;&nbsp;|&nbsp;&nbsp;</h5>   -->
     <div class="col-2">
       <h5> Equipment Cost Total</h5>
-      <h4> {{(equipment | async)?.equipmentTotalCost | currency}}</h4>
+      <h4> {{currencyCode}}{{(equipment | async)?.equipmentTotalCost.toFixed(2)}}</h4>
     </div>
   </div>
 </div>
