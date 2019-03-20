@@ -10,6 +10,7 @@ import { Component, Input, Pipe, PipeTransform } from '@angular/core';
 import { hot } from 'jasmine-marbles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { UiCommonModule } from '@hcworkspace/ui-common';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -24,9 +25,9 @@ describe('ViewComponent', () => {
   let component: ViewComponent;
   let fixture: ComponentFixture<ViewComponent>;
 
-  beforeEach(async(() => { 
-    const storeStub = { 
-      select() {} 
+  beforeEach(async(() => {
+    const storeStub = {
+      select() {}
     }
     const estimateFacadeStub = <any>{
       get selectedEstimates$() { return of([]); },
@@ -72,7 +73,7 @@ describe('ViewComponent', () => {
     fixture = TestBed.createComponent(ViewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  
+
   });
 
   it('should create', () => {
@@ -104,7 +105,7 @@ describe('ViewComponent', () => {
           { createdDate: new Date(2001, 1, 1) },
           { createdDate: new Date(2001, 1, 3) },
           { createdDate: new Date(2001, 1, 6) }] }))
-    
+
       const subject = TestBed.createComponent(ViewComponent).componentInstance;
 
       expect(subject.estimates$).toBeObservable(hot('a|', { a: [
@@ -116,13 +117,13 @@ describe('ViewComponent', () => {
     });
   });
 
- 
+
   it('should provide a filter that filters on estimate name set to the search search term', () => {
 
     // Arrange
     const containsSpy= spyOn(ContainsPipeStub.prototype, 'transform').and.returnValue([]);
     const subject = fixture.componentInstance;
-    
+
     // Act
     subject.onFilterChanged('filter');
     fixture.detectChanges();
@@ -130,7 +131,7 @@ describe('ViewComponent', () => {
     // Assert
     expect(containsSpy).toHaveBeenCalledWith([], { name: 'filter'})
   });
-  
+
   it('should set popup visible to true when onEstimateCreated is called', () => {
     component.createEstimate();
     expect(component.popupVisible).toEqual(true);
@@ -159,12 +160,12 @@ describe('ViewComponent', () => {
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
-    const configureMaterialFacadeStub = TestBed.get(ConfigureMaterialFacade);    
+    const configureMaterialFacadeStub = TestBed.get(ConfigureMaterialFacade);
     spyOn(configureMaterialFacadeStub, 'loadAllConfigureMaterialByEstimate').and.callThrough();
     component.selectEstimate("1");
-    
+
     expect(component.estimates$).toBeTruthy();
-    component.selectedEstimate = estimate;      
+    component.selectedEstimate = estimate;
     component.selectedIndex = index;
     fixture.detectChanges();
   });

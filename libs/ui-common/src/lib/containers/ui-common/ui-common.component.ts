@@ -13,7 +13,9 @@ export class UiCommonComponent implements OnInit {
   }
 
   btnEventHandler(event){
-    console.log(event);
+    console.log("Button clicked");
   }
+
+
 
 }
