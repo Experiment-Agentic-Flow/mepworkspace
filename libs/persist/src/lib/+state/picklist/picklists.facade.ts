@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { PicklistsPartialState, SystemSetupViewModel } from './picklists.reducer';
-import { LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected, CreateNewItem, CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem } from './picklists.actions';
+import { LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected, 
+        CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
 import {  } from './picklists.actions';
-import { CreateCustomItemModel } from '../../ticksheet/models/customitem-model';
 import { CreateJobItemModel } from '@hcworkspace/persist';
 import { CustomSizeData } from '../../item/models/picklist.model';
 
@@ -29,6 +29,8 @@ export class PicklistsFacade {
   takeoffItemPricing$ = this.store.pipe(select(picklistsQuery.getTakeoffItemPricing));
 
   jobItemPicklists$ = this.store.pipe( select (picklistsQuery.getJobItemPicklists));
+  nonJobItemPicklists$ = this.store.pipe( select (picklistsQuery.getNonJobItemPicklists));
+  allJobItemPicklists$ = this.store.pipe( select (picklistsQuery.getAllJobItemPicklists));
 
   constructor(private store: Store<PicklistsPartialState>) {}
 
@@ -63,11 +65,6 @@ export class PicklistsFacade {
   selectTakeoffItem(id: string) {
     this.store.dispatch(new TakeoffItemSelected(id));
   }
-
-  createNewItem(item: CreateCustomItemModel) {
-    this.store.dispatch(new CreateNewItem(item));
-  }
-
   createNewJobItem(item: CreateJobItemModel) {
     this.store.dispatch(new CreateNewJobItem(item));
   }
