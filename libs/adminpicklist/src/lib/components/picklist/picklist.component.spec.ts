@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { PicklistComponent } from './picklist.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { Input, Component } from '@angular/core';

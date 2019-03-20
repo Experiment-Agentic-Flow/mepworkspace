@@ -46,11 +46,6 @@ export class ManagePartsComponent implements OnInit {
 
 
   ngOnInit() {
-    //for debugging
-    //const myselectedPicklist = this.selectedPicklist;
-    //const manufacturersList = this.manufacturers;
-    //const myPicklist = this.allpicklists;
-    //this.fittings = new Array<Fitting>();
     this.systempicklists = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
     //start the stream to listen for updates to the parts that roll up to a picklist
     //fired from parent call after we add a BD item via behavior subject

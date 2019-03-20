@@ -1,7 +1,10 @@
+import { DxButtonModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { EquipmentComponent } from './equipment.component';
-import { DxDataGridModule } from 'devextreme-angular';
+import { Observable } from 'rxjs';
+import { EquipmentPayloadModel } from '@hcworkspace/persist';
+ 
 
 describe('EquipmentComponent', () => {
   let component: EquipmentComponent;
@@ -9,7 +12,7 @@ describe('EquipmentComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports:[DxDataGridModule],
+      imports:[NgxDatatableModule, DxButtonModule],
       declarations: [ EquipmentComponent ]
     })
     .compileComponents();
@@ -18,6 +21,9 @@ describe('EquipmentComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EquipmentComponent);
     component = fixture.componentInstance;
+ 
+    const equipmentVar = new Observable<EquipmentPayloadModel>();
+    component.equipment = equipmentVar;
     fixture.detectChanges();
   });
 
