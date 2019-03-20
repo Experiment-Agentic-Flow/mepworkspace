@@ -64,4 +64,8 @@ export class PricedItemsComponent implements OnInit {
     e.component.columnOption("priceUnit", "visible", false);
     e.component.endUpdate();
   }
+
+  customizeSummaryTotals(e) {
+    return parseInt(e.value).toFixed(2);
+  }
 }
