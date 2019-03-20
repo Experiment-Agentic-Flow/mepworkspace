@@ -32,13 +32,7 @@ export class CloseoutComponent implements OnInit {
     //devnote: note that EquipmentResolverService ensures that this has already loaded before we get to this page
     this.equipmentPayloadModel = this.closeoutFacade.equipment$;
     this.equipmentViewModel = this.closeoutFacade.equipmentList$;
-    // this.equipmentPayloadModel.subscribe(x => {
-    //   const xvar = x;
-    // });
 
-    //  this.generalExpensePayloadModel.subscribe(x => {
-    //   const xvar = x;
-    // });
     this.generalExpensePayloadModel = this.closeoutFacade.generalExpense$;
     this.generalExpenseViewModel =  this.closeoutFacade.generalExpenseList$;
     this.subContractors = this.closeoutFacade.subContractors$;
@@ -56,7 +50,7 @@ export class CloseoutComponent implements OnInit {
 
   showPanel(panel) {
     this.selectedPanel = panel;
-    console.log("selectedPanel: " + this.selectedPanel);
+    //console.log("selectedPanel: " + this.selectedPanel);
     switch (panel) {
       case 'equipment':
         this.nextButtonText = 'General Expense';
