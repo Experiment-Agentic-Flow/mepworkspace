@@ -82,7 +82,10 @@ export * from './lib/+state/closeout/closeout.effects';
 export * from './lib/+state/closeout/closeout.facade';
 export * from './lib/+state/closeout/closeout.selectors';
 export * from './lib/+state/closeout/closeout.reducer';
+export * from './lib/+state/closeout/models/equipment';
+export * from './lib/+state/closeout/models/generalExpense';
 export * from './lib/license/models/entitlement-model';
+
 
 export * from './lib/item/models/picklist.model';
 export * from './lib/+state/picklist/picklists.facade';

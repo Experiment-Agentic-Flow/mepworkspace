@@ -1,3 +1,4 @@
+import { EquipmentResolverService, GeneralExpenseResolverService } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
@@ -51,7 +52,11 @@ const appRoutes: Routes = [
         data: { context: 'TENANT' }
     },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
-    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService] },
+    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService],
+    resolve: {
+        equipments: EquipmentResolverService, 
+        generalexpenses: GeneralExpenseResolverService     
+    }, },
     {
         path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard],
         resolve: {
