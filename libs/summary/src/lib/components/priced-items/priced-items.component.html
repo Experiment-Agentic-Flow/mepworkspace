@@ -20,11 +20,11 @@
     
     <dxo-summary>
       <dxi-group-item column="totalPrice" summaryType="sum" 
-        [customizeText]="formatSummaryTotals" 
+        [customizeText]="formatPriceSummaryTotal" 
         displayFormat="{0}" [showInGroupFooter]="false" [alignByColumn]="true">
       </dxi-group-item>
       <dxi-group-item column="totalLabor" summaryType="sum" displayFormat="{0}" 
-        [customizeText]="formatSummaryTotals"
+        [customizeText]="formatLaborSummaryTotal"
         [showInGroupFooter]="false" [alignByColumn]="true">
       </dxi-group-item>
     </dxo-summary>
@@ -100,7 +100,7 @@
 
     <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
       [width]="90" [allowEditing]="false" alignment="right" [showInColumnChooser]="false">
-      <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+      <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
     </dxi-column>
       
     <!-- Column Header Templates-->

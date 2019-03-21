@@ -64,11 +64,14 @@ export class PricedItemsComponent implements OnInit {
     e.component.endUpdate();
   }
 
-  onRowExpanding(e) {
-    const index = this.expandedGroups.indexOf(e.key[0]);
-    if(index === -1) {
-      this.expandedGroups.push(e.key[0]);
-    }
+  onRowExpanding(e: { key: string[]}) {
+
+    e.key.forEach((key) => {
+      const index = this.expandedGroups.indexOf(key);
+      if(index === -1) {
+        this.expandedGroups.push(key);
+      }
+    });
   }
 
   onRowCollapsing(e) {
@@ -77,10 +80,16 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onContentReady(e) {
-    this.expandedGroups.forEach(key => e.component.expandRow([key]));
+    this.expandedGroups.forEach(key => { 
+      e.component.expandRow([key])
+    });
   }
 
-  formatSummaryTotals(e) {
+  formatPriceSummaryTotal(e) {
     return parseFloat(e.value).toFixed(2);
+  }
+
+  formatLaborSummaryTotal(e) {
+    return parseFloat(e.value).toFixed(3);
   }
 }
