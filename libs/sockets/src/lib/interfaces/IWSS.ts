@@ -16,7 +16,7 @@ interface IConnect {
   toServer: (url, accessToken, listener, messageKeyPrefix, protocols) => void;
 }
 
-const Wss: InjectionToken<IWss> = new InjectionToken<IWss>('wss');
-const WssProvider: ValueProvider = { provide: Wss, useValue: window['wss'] };
+const Wss: InjectionToken<IWss> = new InjectionToken<IWss>('Wss');
+const WssProvider: ValueProvider = { provide: Wss, useValue: window['Wss'] };
 
 export { IWss, Wss, WssProvider };
