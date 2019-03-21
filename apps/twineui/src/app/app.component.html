@@ -1,16 +1,23 @@
-<div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100">
-  <div class="row nav fixed-top p-2">
-    <div class="col">
-      Twine UI
+<div class='row noscrollbar h-100' [mepBusy]="showBusy$ | async" mepBusySize="large">
+   <div class="col d-flex flex-column">
+    <div class="row" *ngIf="!isModal" style="background-color: magenta">
+      <div class="col">
+        <!-- <twine-header></twine-header> -->
+        Header here
+      </div>
     </div>
-    <div class="col text-right">
-      <mep-active-user></mep-active-user>
+    <div class='row flex-grow-1'>
+        <div class='col-auto' *ngIf="!isModal" style="background-color: orangered">
+            <!-- <nav-menu></nav-menu> -->
+            Nav menu here.
+        </div>
+        <!-- general.css controls overflow -->
+        <!-- Snackbar requires relative position -->
+        <div class='col' [style.overflow-y]="isModal? 'auto' : 'inherit'" style="background-color:cornflowerblue;" >
+            <!-- <banner></banner> -->
+            <router-outlet></router-outlet>
+            <!-- <snackbar></snackbar> -->
+        </div>
     </div>
-  </div>
-
-  <mep-parentnav [menuData]="menuData"></mep-parentnav>
-
-  <div id="main-content" class="h-100" [ngStyle]="{ 'margin-top': hideMenu ? '50px' : '100px' }" >
-    <router-outlet ></router-outlet>
-  </div>
+   </div>
 </div>

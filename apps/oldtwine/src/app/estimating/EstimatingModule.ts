@@ -22,6 +22,7 @@ import { EstimatesComponent } from './EstimatesComponent';
 import { EstimatesHeaderComponent } from './EstimatesHeaderComponent';
 import { FolderComponent } from './FolderComponent';
 import { InvitePersonsComponent } from './InvitePersonsComponent';
+import { PageComponent } from "./spreadsheet/components/PageComponent";
 import { ProjectAttributeComponent } from './ProjectAttributeComponent';
 import { ProjectButtonsComponent } from './ProjectButtonsComponent';
 import { ProjectComponent } from './ProjectComponent';
@@ -44,6 +45,26 @@ import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { LoadingModule } from "ngx-loading";
 import { ComboTitleModule } from "../../common/components/combotitle/ComboTitleModule";
 import { DateFormatPipe } from "./DateFormatPipe";
+
+export const estimatingRoutes = [
+    { path: "", component: ProjectsComponent, pathMatch: "full" },
+    { path: "create", component: ProjectCreationComponent },
+    { path: "create/dashboard", component: ProjectCreationComponent },
+    // TODO: Remove when no longer needed.
+    { path: ":projectId/oldcreateestimate", component: CreateEstimateComponent },
+    { path: ":projectId/estimates", component: EstimatesComponent },
+    { path: ":projectId/estimates/create", component: EstimateCreationComponent },
+    { path: ":projectId/estimates/create/dashboard", component: EstimateCreationComponent },
+    { path: ":projectId/estimates/:estimateId/spreadsheet", component: PageComponent },
+    { path: ":projectId/estimates/:estimateId/files", component: EstimateFilesComponent },
+    { path: ":projectId", component: ProjectComponent },
+    { path: ":projectId/setting", component: ProjectSettingComponent },
+    { path: ":projectId/files", component: ProjectFilesComponent },
+    { path: ":projectId/members", component: ProjectMembersComponent },
+    { path: ":projectId/viewer3d/:fileId", component: Viewer3DComponent },
+    { path: ":projectId/folders/:folderId", component: FolderComponent },
+    { path: "**", redirectTo: "" }
+];
 
 @NgModule({
     imports: [

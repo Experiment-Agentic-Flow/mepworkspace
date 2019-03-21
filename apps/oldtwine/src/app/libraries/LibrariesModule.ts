@@ -34,6 +34,15 @@ import { LibraryButtonsComponent } from "../libraries/LibraryButtonsComponent";
 import { SystemLevelTableComponent } from "../libraries/systemleveltable/SystemLevelTableComponent";
 import { CostTypeTableRowComponent } from '../libraries/systemleveltable/CostTypeTableRowComponent'
 
+export const librariesRoutes = [
+    { path: "", component: LibrariesComponent },
+    { path: "costs/create", component: CostLibraryCreationComponent },
+    { path: "cost", component: CostLibrariesComponent },
+    { path: "costs/:libraryId", component: CostLibraryComponent },
+    { path: "cost/costtypetable", component: CostTypesComponent },
+    { path: "**", redirectTo: "" }
+];
+
 @NgModule({
     imports: [
         CommonModule,

@@ -43,7 +43,8 @@ export class ApiHttpClientBase {
 
     // Helpers
     protected getApiUri(requestTarget: string): string {
-        return this.location.prepareExternalUrl(`${this.api}/${requestTarget}`);
+        // TODO: FIX! local service location hard coded for now.
+        return `http://localhost:60431/${this.api}/${requestTarget}`;
     }
 
     protected apiPath = "api";
@@ -67,7 +68,8 @@ export class AreaServiceClient extends ApiHttpClientBase {
     }
 
     get apiRequestUri(): string {
-        return this.location.prepareExternalUrl(`${this.api}/${this.baseRequestUri}`);
+        // TODO: FIX! local service location hard coded for now.
+        return `http://localhost:60431/${this.api}/${this.baseRequestUri}`;
     }
 
     protected _baseRequestUri: string;

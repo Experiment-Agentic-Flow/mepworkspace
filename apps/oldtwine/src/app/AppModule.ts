@@ -5,6 +5,7 @@ import { FormsModule } from "@angular/forms";
 import { HttpModule } from "@angular/http";
 import { HttpClientModule } from "@angular/common/http";
 import { MatIconModule, MatIconRegistry } from "@angular/material";
+import { RouterModule } from "@angular/router";
 
 import { CommonComponentsModule } from "../common/components/CommonComponentsModule";
 
@@ -12,8 +13,6 @@ import { WijmoLicensing } from "./WijmoLicensing";
 import { WjGridModule } from "wijmo/wijmo.angular2.grid";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { WjChartModule } from "wijmo/wijmo.angular2.chart";
-
-import { AppRoutingModule } from "./AppRoutingModule";
 
 import { AppComponent } from "./AppComponent";
 import { AppLocComponent } from "./AppLocComponent";
@@ -30,10 +29,32 @@ import { CommonSvgIconCollection } from "./images/CommonSvgIconCollection";
 import { NavigationSvgIconCollection } from "./images/NavigationSvgIconCollection";
 import { WizardSvgIconCollection } from "./images/WizardSvgIconCollection";
 
+import { DashboardModule, dashboardRoutes } from "./dashboard/DashboardModule";
+import { EstimatingModule, estimatingRoutes,  } from "./estimating/EstimatingModule";
+import { LibrariesModule, librariesRoutes  } from "./libraries/LibrariesModule";
+import { CostHistoryModule, costHistoryRoutes } from "./costhistory/CostHistoryModule";
+
 // For development experimentation.
 import { SandBoxModule } from "./sandbox/SandBoxModule";
 
 declare var require: any;
+
+export const appRoutes = [
+    {
+        path: "", component: AppComponent,
+        children: [
+            { path: "", redirectTo: "dashboard", pathMatch: "full" },
+            { path: "dashboard", children:  dashboardRoutes },
+            { path: "projects", children: estimatingRoutes },
+            { path: "libraries", children: librariesRoutes },
+            { path: "costhistory", children: costHistoryRoutes },
+            { path: "settings", component: SettingsComponent },
+            { path: "user-profile", component: UserProfileComponent },
+            { path: "**", redirectTo: "" }
+        ]
+    },
+    { path: "**", redirectTo: "dashboard" }
+]
 
 @NgModule({
     imports: [
@@ -41,6 +62,7 @@ declare var require: any;
         HttpModule,
         HttpClientModule,
         FormsModule,
+        RouterModule,
         // Other
         MatIconModule,
         ComboTitleModule,
@@ -49,8 +71,11 @@ declare var require: any;
         WjChartModule,
         WjGridModule,
         WjInputModule,
-        // Routes
-        AppRoutingModule
+        // Twine Modules
+        DashboardModule,
+        EstimatingModule,
+        LibrariesModule,
+        CostHistoryModule
     ],
     declarations: [
         AppComponent,
