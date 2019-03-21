@@ -127,17 +127,30 @@ describe('Priced items component', () => {
   });
   
   describe('grid functions', ()=> {
-    it('should format the summary totals to two decimal places when the value is a whole number',()=> {
+    it('should format the price summary totals to two decimal places when the value is a whole number',()=> {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const eventData = { value: '100' }
 
       // Act
-      const result = subject.formatSummaryTotals(eventData);
+      const result = subject.formatPriceSummaryTotal(eventData);
   
       // Assert
       expect(result).toEqual("100.00");
+    })
+
+    it('should format the labour summary totals to two decimal places when the value is a whole number',()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventData = { value: '100' }
+
+      // Act
+      const result = subject.formatLaborSummaryTotal(eventData);
+  
+      // Assert
+      expect(result).toEqual("100.000");
     })
 
     it('should ONLY re-expand columns that were previously expanded',()=> {
