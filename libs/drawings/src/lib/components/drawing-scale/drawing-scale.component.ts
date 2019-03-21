@@ -133,7 +133,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   setCalibratedScale() {
     if (this.calculatedScale) {
-      this.calculatedScale.name = 'Custom';
+      this.calculatedScale.name = 'Custom: ' + this.activeDrawing.name;
       this.calculatedScale.id = this.toolsService.newGuid();
       this.calculatedScale.drawingId = this.activeDrawing.id;
       this.drawingsFacade.saveCalibratedDrawingScale(this.calculatedScale);

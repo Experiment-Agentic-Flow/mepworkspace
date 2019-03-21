@@ -4,17 +4,31 @@ import { Store } from '@ngrx/store';
 
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadPipingItems } from './summary.actions';
+import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours} from './summary.actions';
 
 @Injectable()
 export class SummaryFacade {
 
-  pipingItemsLoaded$ = this.store.select(summaryQuery.getPipingItemsLoaded);
-  pipingItems$ = this.store.select(summaryQuery.getPipingItems);
+  summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
+  pricedItems$ = this.store.select(summaryQuery.getPricedItems);
+  quotedItems$ = this.store.select(summaryQuery.getQuotedItems);
 
   constructor(private store: Store<SummaryPartialState>) {}
 
-  loadPipingItems() {
-    this.store.dispatch(new LoadPipingItems());
+  loadSummary() {
+    this.store.dispatch(new LoadSummary());
   }
+
+  updatePricedItemDiscountMultiplier(id: string, discountMultiplier: number) {
+    this.store.dispatch(new UpdatePricedItemDiscountMultiplier({ id, discountMultiplier }));
+  }
+
+  updatePricedItemNetPrice(id: string, netPrice : number) {
+    this.store.dispatch(new UpdatePricedItemNetPrice({ id, netPrice }));
+  }
+
+  updatePricedItemLaborHours(id: string, laborHours: number) {
+    this.store.dispatch(new UpdatePricedItemLaborHours({ id, laborHours }));
+  }
+
 }

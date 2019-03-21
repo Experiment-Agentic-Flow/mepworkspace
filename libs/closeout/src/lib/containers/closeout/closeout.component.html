@@ -7,13 +7,15 @@
             <button (click)="showPanel('labor')" [ngClass]="{'active': showLabor}" class="btn btn-link midwidth">
               Labor
             </button>
-            <button (click)="showPanel('equipment')" [ngClass]="{'active': showEquipment}" class="btn btn-link midwidth">
-              Equipment
+            <button (click)="showPanel('equipment')" [ngClass]="{'active': showEquipment}"
+              class="btn btn-link midwidth">
+              Rental Equipment
             </button>
             <button (click)="showPanel('ge')" [ngClass]="{'active': showGE}" class="btn btn-link midwidth">
               General Expense
             </button>
-            <button (click)="showPanel('subContractors')" [ngClass]="{'active': showSubContractors}" class="btn btn-link midwidth">
+            <button (click)="showPanel('subContractors')" [ngClass]="{'active': showSubContractors}"
+              class="btn btn-link midwidth">
               Sub-contractors
             </button>
             <button (click)="showPanel('final')" [ngClass]="{'active': showFinal}" class="btn btn-link midwidth">
@@ -34,7 +36,8 @@
       <div *ngIf="showEquipment" class="row">
         <div class="col py-2"></div>
         <div class="col-6 py-2">
-          <mep-equipment [equipment]="equipment | async"></mep-equipment>
+          <mep-equipment [equipment]="equipmentPayloadModel" [equipmentList]="equipmentViewModel"
+            (saveEquipment)="onSaveEquipment($event)"></mep-equipment>
         </div>
         <div class="col py-2"></div>
       </div>
@@ -42,7 +45,9 @@
       <div *ngIf="showGE" class="row">
         <div class="col py-2"></div>
         <div class="col-6 py-2">
-          <mep-gna [generalExpenses]="generalExpenses | async"></mep-gna>
+          <mep-generalexpense [generalExpense]="generalExpensePayloadModel"
+            [generalExpenseList]="generalExpenseViewModel" (saveGeneralExpense)="onSaveGeneralExpense($event)">
+          </mep-generalexpense>
         </div>
         <div class="col py-2"></div>
       </div>
@@ -65,4 +70,41 @@
 
     </div>
   </div>
+
+  <div class="row" id="closeoutSummaryPanel">
+    <div class="col-sm-3"></div>
+    <div class="col-sm-2">
+      <button (click)="showPreviousPanel()" class="btn btn-link midwidth" id="btnPrevious">
+        <h4>
+          < Back </h4> </button> 
+    </div> 
+    <!-- <div *ngIf="selectedPanel===final">  -->
+    <div class="col-md-1 text-right">
+      <div *ngIf="selectedPanel==='final'">
+            <h5> Total Markup</h5>
+            <h4>$ pending</h4>
+            <!--devnote: example format of how this field should be anchored to the page-->
+            <!-- <h4>{{currencyCode}}{{(generalExpense | async)?.generalExpenseTotalCost.toFixed(2)}}</h4> -->
+          </div>
+    </div>
+    <div class="col-sm-1 text-right">
+        <div *ngIf="selectedPanel==='final'">
+      <h5> Total Labor Hours</h5>
+      <h4>$ pending</h4>
+    </div></div>
+    <div class="col-sm-1 text-right">
+        <div *ngIf="selectedPanel==='final'">
+      <h5> Project Total</h5>
+      <h4>$ pending</h4>
+    </div>
+    </div>
+  <!-- </div> -->
+    <div class="col-sm-1 text-right">
+      <button (click)="showNextPanel()" class="btn midwidth btn-primary" id="btnNext">
+        {{nextButtonText}}
+      </button>
+    </div>
+    <div class="col-sm-4"></div>
+  </div>
+
 </div>

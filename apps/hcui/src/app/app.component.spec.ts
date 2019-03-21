@@ -3,9 +3,12 @@ import { AppComponent } from './app.component';
 import { Component, Input, Directive } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
-import { of, empty } from 'rxjs';
+import { of, empty, ReplaySubject, BehaviorSubject } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { getTestScheduler } from 'jasmine-marbles';
+import { getTestScheduler, hot, cold } from 'jasmine-marbles';
+import { Router, NavigationStart, NavigationEnd } from '@angular/router';
+import * as operators from 'rxjs/operators';
+import { TestScheduler } from 'rxjs/testing';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -43,12 +46,17 @@ describe('AppComponent', () => {
       select() { return empty(); }
     }
 
+    const routerStub = {
+      get events() { return empty(); }
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective],
       providers: [
         { provide: Store, useFactory: () => storeStub },
+        { provide: Router, useFactory: () => routerStub },
       ]
     }).compileComponents();
   }));
@@ -61,21 +69,46 @@ describe('AppComponent', () => {
     expect(subject).toBeTruthy();
   }));
 
-  it('should display a large busy indicator when the app is busy', async(() => {
-    const storeStub = TestBed.get(Store);
-    spyOn(storeStub, 'select').and.returnValue(of(true))
-    const fixture = TestBed.createComponent(AppComponent);
+  it('should toggle a busy indicator when app navigation is taking longer than the specified duration', () => {
 
-    const mepBusy = fixture.debugElement
-      .queryAll(By.directive(BusyStubDirective))
-      .map(e => e.injector.get(BusyStubDirective))[0];
+    const router = TestBed.get(Router);
 
-    fixture.detectChanges();
+    const scheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+    
+    // tslint:disable-next-line:no-shadowed-variable
+    scheduler.run(({ hot, expectObservable }) => {
+      
+      // emit navigation start, wait 300ms and then emit navigation end.
+      spyOnProperty(router, 'events').and.returnValue(hot('a 300ms b', { a: new NavigationStart(1, ''), b: new NavigationEnd(1, '', '') }));
+      
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      
+      expectObservable(fixture.componentInstance.showBusy$).toBe('250ms a 50ms b', { a: true, b: false })
+    });
+  });
 
-    getTestScheduler().flush();
-    expect(mepBusy.mepBusySize).toBe('large')
-    expect(mepBusy.mepBusy).toBeTruthy();
-  }));
+  it('should NOT display a busy indicator if app navigation completes within the specified duration', () => {
+    const router = TestBed.get(Router);
+    
+    const scheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
+    // tslint:disable-next-line:no-shadowed-variable
+    scheduler.run(({ hot, expectObservable }) => {
+      
+      // emit navigation start, wait 100ms and then emit navigation end.
+      spyOnProperty(router, 'events').and.returnValue(hot('a 100ms b', { a: new NavigationStart(1, ''), b: new NavigationEnd(1, '', '') }));
+      
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      expectObservable(fixture.componentInstance.showBusy$).toBe('- 100ms (a)', { a: false})
+    });
+    
+  });
 
   it('main content div should have margin-top: 50px when menu is hidden', () => {
     const fixture = TestBed.createComponent(AppComponent);

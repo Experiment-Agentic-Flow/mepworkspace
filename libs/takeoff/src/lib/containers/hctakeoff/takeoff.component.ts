@@ -2,6 +2,7 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
+import { Router } from '@angular/router';
 import {
   ToolsService,
   TOOL_CATEGORY,
@@ -104,7 +105,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -142,6 +144,31 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.activeScaleSub = this.drawingsFacade.activeDrawingScale$.subscribe(activeScale =>{
       if(activeScale && !this.activeScale || activeScale && this.activeScale && this.activeScale.id !== activeScale.id){
         this.setScale(activeScale);
+      }
+      else if(activeScale=== undefined || activeScale ===null){
+        const defaultScale = {
+            id:'defaultscale',
+            identifier: {},
+            name: 'No Scale',
+            scaleType: 'NoScale',
+            screenLength: 1,
+            order: 0,
+            screenUoM: {
+                id: 'defaultuom1',
+                name: 'Inches',
+                abbreviation: 'In',
+                isMetric: false
+            },
+            drawingLength: 10,
+            drawingUoM: {
+                id: 'defaultuom2',
+                name: 'Feet',
+                abbreviation: 'ft',
+                isMetric: false
+            }
+
+        };
+        this.setScale(defaultScale);
       }
     })
 
@@ -583,6 +610,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     } else {
       this.hoverInfo = null;
     }
+  }
+
+  navigateCloseout() {
+    this.router.navigate(['closeout']);
   }
 
   ngOnDestroy() {
