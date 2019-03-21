@@ -8,6 +8,11 @@ import { CommonComponentsModule } from "../../common/components/CommonComponents
 
 import { CostHistoryComponent } from "./CostHistoryComponent";
 
+export const costHistoryRoutes = [
+    { path: "", component: CostHistoryComponent },
+    { path: "**", redirectTo: "" }
+];
+
 @NgModule({
     imports: [
         CommonModule,

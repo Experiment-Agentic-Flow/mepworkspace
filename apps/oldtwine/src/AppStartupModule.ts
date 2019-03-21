@@ -3,8 +3,18 @@ import { CommonModule, Location } from "@angular/common";
 import { HttpModule } from "@angular/http";
 import { HttpClientModule } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
-import { RouterModule, PreloadAllModules } from "@angular/router";
+import { RouterModule } from "@angular/router";
+import { StoreModule } from '@ngrx/store';
+import { NxModule } from "@nrwl/nx";
+
+import { AppModule, appRoutes } from "./app/AppModule";
+import { AdminModule, adminRoutes } from "./admin/AdminModule";
+
 import { AppStartupComponent } from "./AppStartupComponent";
+
+import { reducers, metaReducers } from './+state/app.reducer';
+import { RedirectGuard } from './redirect.guard';
+import { AuthenticateModule, LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
 
 // Global libraries and extensions that are used throughout the application.
 
@@ -13,7 +23,11 @@ import * as $ from "jquery";
 (<any>window).$ = $;
 import "./common/extensions/ExtensionsModule";
 import "./common/wijmo/extensions/CellRangeExtensions"
-import { RequireAccountGuard } from "./RequireAccountGuard";
+import { LicenseGuard } from "./license.guard";
+import { PersistModule } from "@hcworkspace/persist";
+import { persistConfig } from "./module-configs/persistConfig";
+import { EffectsModule } from "@ngrx/effects";
+import { OrchestrationEffects } from "./+state/orchestration.effects";
 
 interface Account {
     name: string;
@@ -36,10 +50,19 @@ interface Account {
         CommonModule,
         HttpModule,
         HttpClientModule,
+        NxModule.forRoot(),
+        AuthenticateModule,
+        AppModule,
+        AdminModule,
+        PersistModule.forRoot(persistConfig),
+        StoreModule.forRoot (reducers, {metaReducers} ),
+        EffectsModule.forRoot([OrchestrationEffects]),
         RouterModule.forRoot([
-            { path: "selectaccount", loadChildren: "./accountselect/AccountSelectModule#AccountSelectModule" },
-            { path: "admin", loadChildren: "./admin/AdminModule#AdminModule", canLoad: [RequireAccountGuard] },
-            { path: "", loadChildren: "./app/AppModule#AppModule", canLoad: [RequireAccountGuard] },
+            { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
+            { path: 'login', component: LoginComponent },
+            { path: 'login/:code', component: LoginComponent },
+            { path: "admin", children: adminRoutes, canActivate: [AuthguardService, LicenseGuard] },
+            { path: "", children: appRoutes, canActivate: [AuthguardService, LicenseGuard] },
             { path: "**", redirectTo: "" }
         ], {
             initialNavigation: 'enabled'
@@ -47,12 +70,14 @@ interface Account {
         })
     ],
     declarations: [
-        AppStartupComponent
+        AppStartupComponent,
+        RedirectGuard
     ],
     // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
     entryComponents: [
     ],
     providers: [
+        RedirectGuard,
         { provide: 'BASE_URL', useFactory: getBaseUrl }
     ],
     bootstrap: [AppStartupComponent]

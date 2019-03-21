@@ -41,4 +41,6 @@ export class AppComponent implements OnInit {
       { text: 'Dashboard', link: '/dashboard', dataTest : 'dashboard-link' }
     ];
   }
+
+  isModal = false;
 }

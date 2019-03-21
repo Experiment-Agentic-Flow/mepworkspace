@@ -1,0 +1,5 @@
+/* Remove margins and paddings from all rows and columns in the component by default */
+.row, .col, [class*="col-"] {
+    padding: 0;
+    margin: 0;
+}

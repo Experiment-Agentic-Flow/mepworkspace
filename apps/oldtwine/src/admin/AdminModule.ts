@@ -1,10 +1,10 @@
 import { NgModule, Inject} from "@angular/core";
-import { BrowserModule, DomSanitizer } from '@angular/platform-browser'
+import { DomSanitizer } from '@angular/platform-browser'
 import { CommonModule, Location, APP_BASE_HREF } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { HttpModule } from "@angular/http";
 import { HttpClientModule } from "@angular/common/http";
-import { RouterModule } from "@angular/router";
+import { RouterModule, Routes } from "@angular/router";
 import { MatIconModule, MatIconRegistry } from "@angular/material";
 
 import { CommonComponentsModule } from "../common/components/CommonComponentsModule";
@@ -33,29 +33,31 @@ import { WizardSvgIconCollection } from "../app/images/WizardSvgIconCollection";
 import { EstimatingSvgCollection } from "../app/estimating/images/EstimatingSvgCollection";
 import { UserFilterPipe } from "./UserFilterPipe";
 
+export const adminRoutes: Routes = [
+    {
+        path: "", component: AdminComponent,
+        children: [
+            { path: "", redirectTo: "dashboard", pathMatch: "full" },
+            { path: "dashboard", component: AdminDashboardComponent },
+            { path: "roles", component: RolesComponent },
+            { path: "users", component: UsersComponent },
+            { path: "companysettings", component: AdminCompanyComponent },
+            { path: "**", redirectTo: "" }
+        ]
+    },
+    { path: "**", redirectTo: "" }
+];
+
 @NgModule({
     imports: [
         CommonModule,
         HttpModule,
         HttpClientModule,
         FormsModule,
+        RouterModule,
         MatIconModule,
         LoadingModule,
-        CommonComponentsModule,
-        RouterModule.forChild([
-            {
-                path: "", component: AdminComponent,
-                children: [
-                    { path: "", redirectTo: "dashboard", pathMatch: "full" },
-                    { path: "dashboard", component: AdminDashboardComponent },
-                    { path: "roles", component: RolesComponent },
-                    { path: "users", component: UsersComponent },
-                    { path: "companysettings", component: AdminCompanyComponent },
-                    { path: "**", redirectTo: "" }
-                ]
-            },
-            { path: "**", redirectTo: "" }
-        ])
+        CommonComponentsModule
     ],
     declarations: [
         AdminComponent,

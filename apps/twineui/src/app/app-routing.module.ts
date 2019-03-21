@@ -11,7 +11,8 @@ import { dashboardRoutes } from '@hcworkspace/twine-dashboard';
 const appRoutes: Routes = [
 
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-    { path: '', component: CustomersComponent, canActivate: [AuthguardService, CustomerGuard] },
+    //{ path: '', component: CustomersComponent, canActivate: [AuthguardService, CustomerGuard] },
+    { path: '', redirectTo: 'dashboard', pathMatch: 'full'},
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'dashboard', children: [...dashboardRoutes], canActivate: [AuthguardService] }

@@ -8,6 +8,11 @@ import { DashboardComponent } from "./DashboardComponent";
 import { ComboTitleModule } from "../../common/components/combotitle/ComboTitleModule";
 import { CommonComponentsModule } from "../../common/components/CommonComponentsModule";
 
+export const dashboardRoutes = [
+    { path: "", component: DashboardComponent },
+    { path: "**", redirectTo: "" }
+];
+
 @NgModule({
     imports: [
         CommonModule,
