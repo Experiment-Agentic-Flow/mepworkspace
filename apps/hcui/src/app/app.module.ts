@@ -29,8 +29,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { BusyModule } from '@hcworkspace/busy';
 import { CloseoutModule } from '@hcworkspace/closeout';
-import { SummaryModule, PipingItemsComponent } from '@hcworkspace/summary';
-import { PipingItemsResolverService } from './services/piping-items-resolver.service';
+import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 
 const browserWindow = window || {};
