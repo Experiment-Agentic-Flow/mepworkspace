@@ -81,3 +81,35 @@ export function isCorrectNetPriceDisplayed(row): promise.Promise<boolean> {
         })
     })
 }
+
+export function calculateTotalPriceSummary(): promise.Promise<number> {
+    const pricedItemsPage = new PricedItemsPage();
+
+    return pricedItemsPage.getNumberOfAllDataRows().then((numberOfRows) => {
+        let totalPrice = 0;
+        const totalPriceArray = [];
+        for (let i = 0; i <numberOfRows; i++) {
+            totalPriceArray.push(recalculateTotalPrice(i).then((totalPriceForRow) => {
+                totalPrice = parseFloat(totalPriceForRow) + totalPrice;
+
+                return totalPrice;
+            }))
+        }
+        return Promise.all(totalPriceArray).then(results => {
+            return results[results.length-1];
+        });
+    })
+}
+
+export function isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(groupHeaderRowIndex,groupLevel : number=0): promise.Promise<boolean> {
+    const pricedItemsPage = new PricedItemsPage();
+
+    return pricedItemsPage.getAllColumnValuesForGroupHeaderRow(groupHeaderRowIndex).then((allValues) => {
+        const totalPriceColumnIndex = 2+groupLevel;
+        const displayedTotalPriceSummary = parseFloat(allValues[totalPriceColumnIndex]);
+        return calculateTotalPriceSummary().then((expectedSummaryTotalPrice) => {
+            if (expectedSummaryTotalPrice === displayedTotalPriceSummary) return true;
+            else return false;
+        })
+    })
+}
