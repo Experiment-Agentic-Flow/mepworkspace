@@ -84,7 +84,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.estimateSystems.find(p => p.name.toLowerCase() === systemName.toLowerCase() && p.id !== id);
+    const selectedSystem = this.estimateSystems.find(p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }
