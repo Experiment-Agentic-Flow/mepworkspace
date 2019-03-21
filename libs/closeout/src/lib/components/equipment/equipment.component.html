@@ -11,7 +11,7 @@
 <div class="datatable">
   <header style="padding-bottom: 8px;">
     <div class="text-center" id="rcorners2">
-      <dx-button id="btnAddEquipment" text="+ Add Equipment" (onClick)="addEquipment();$event.stopPropagation;">
+      <dx-button id="btnAddEquipment" text="+ Add Rental Equipment" (onClick)="addEquipment();$event.stopPropagation;">
       </dx-button>
     </div>
   </header>
@@ -71,11 +71,11 @@
       <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
         <span title="Double click to edit" (dblclick)="editing[rowIndex + '-rentalRate'] = true"
           *ngIf="!editing[rowIndex + '-rentalRate']">
-          {{value.toFixed(2)}}
+          {{value}}
         </span>
 
         <input autofocus (blur)="updateValue($event, 'rentalRate', rowIndex)" *ngIf="editing[rowIndex+ '-rentalRate']"
-          type="number" [value]="value" name="rentalRate" />
+          type="number" step="0.25"  [value]="value" name="rentalRate" onchange="javascript:this.value=parseFloat(this.value).toFixed(2);"/>
       </ng-template>
     </ngx-datatable-column>
 
