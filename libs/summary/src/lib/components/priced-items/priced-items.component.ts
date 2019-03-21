@@ -65,14 +65,14 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onRowExpanding(e) {
-    var index = this.expandedGroups.indexOf(e.key[0]);
+    const index = this.expandedGroups.indexOf(e.key[0]);
     if(index === -1) {
       this.expandedGroups.push(e.key[0]);
     }
   }
 
   onRowCollapsing(e) {
-    var index = this.expandedGroups.indexOf(e.key[0]);
+    const index = this.expandedGroups.indexOf(e.key[0]);
     this.expandedGroups.splice(index, 1);
   }
 
@@ -81,6 +81,6 @@ export class PricedItemsComponent implements OnInit {
   }
 
   formatSummaryTotals(e) {
-    return parseInt(e.value).toFixed(2);
+    return parseFloat(e.value).toFixed(2);
   }
 }
