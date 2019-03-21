@@ -21,7 +21,7 @@ describe('Priced Items - Grid Tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that ub-menu is displayed when clicked on Export button', ()=>{
+    it('Test 1 - ensure that sub-menu is displayed when clicked on Export button', ()=>{
         pricedItemsPage.clickExportButton();
         expect(pricedItemsPage.isSubMenuDisplayed()).toBe(true);
     })
