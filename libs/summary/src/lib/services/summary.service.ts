@@ -64,7 +64,7 @@ export class SummaryService {
           discountMultiplier: 1.0,
           netPrice: 0.5,
           laborHours: 1,
-          laborFactor: 0.25
+          laborFactor: 1
         },
         {
           id: '4',
@@ -82,7 +82,7 @@ export class SummaryService {
           discountMultiplier: 1.0,
           netPrice: 0.5,
           laborHours: 0.5,
-          laborFactor: 0.25
+          laborFactor: 1
         },
         {
           id: '5',
@@ -100,7 +100,7 @@ export class SummaryService {
           discountMultiplier: 1.0,
           netPrice: 3,
           laborHours: 0.5,
-          laborFactor: 0.25
+          laborFactor: 1
         },
         {
           id: '6',
