@@ -75,7 +75,7 @@
         </span>
 
         <input autofocus (blur)="updateValue($event, 'rentalRate', rowIndex)" *ngIf="editing[rowIndex+ '-rentalRate']"
-          type="number" step="0.25"  [value]="value" name="rentalRate" onchange="javascript:this.value=parseFloat(this.value).toFixed(2);"/>
+          type="number" step="0.25" [value]="value" name="rentalRate" onchange="javascript:this.value=parseFloat(this.value).toFixed(2);"/>
       </ng-template>
     </ngx-datatable-column>
 
