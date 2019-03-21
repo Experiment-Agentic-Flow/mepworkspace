@@ -1,5 +1,5 @@
 <form (submit)="onFormSubmit()">
-  <dx-form #estimateForm [formData]="estimateViewModel" 
+  <dx-form #estimateForm [formData]="estimateViewModel"
   [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true">
     <dxi-item dataField="id" [visible]="false" validationGroup="estimateData">
       <dxo-label [visible]="false"></dxo-label>
@@ -18,7 +18,7 @@
     <dxi-item dataField="dueDate" editorType="dxDateBox" [label]="{text: 'Bid date & time'}"
    [editorOptions]="{ placeholder: 'Select', type: 'datetime', width: '100%', invalidDateMessage: 'The date must have the following format: mm/dd/yyyy' }">
     <!-- <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate" message="Bid date is out of range."></dxi-validation-rule> -->
-<dxi-validation-rule 
+<dxi-validation-rule
     type="range"
     [min]="minDate"
     [max]="maxDate"
@@ -29,7 +29,7 @@
       [label]="{text: 'Units'}">
       <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
     </dxi-item>
-    <dxi-item 
+    <dxi-item
     itemType="button"
     horizontalAlignment="left"
     [buttonOptions]="buttonSaveOptions">
@@ -39,7 +39,6 @@
 </form>
   <div style="text-align: center; padding: 8px">
     <span style="padding-right: 10px">
-      <dx-button text="Cancel" (onClick)="onCancel()" id="estimateCancelButton"></dx-button>
+      <trimble-button className="btn-secondary" (onClick)="onCancel()"  id="estimateCancelButton">Cancel</trimble-button>
     </span>
   </div>
-

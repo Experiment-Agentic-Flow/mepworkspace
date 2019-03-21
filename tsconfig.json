@@ -30,15 +30,10 @@
       "@hcworkspace/closeout": ["libs/closeout/src/index.ts"],
       "@hcworkspace/sockets": ["libs/sockets/src/index.ts"],
       "@hcworkspace/summary": ["libs/summary/src/index.ts"],
-      "@hcworkspace/adminpicklist": [
-        "libs/adminpicklist/src/index.ts"
-      ],
-      "@hcworkspace/picklist": [
-        "libs/picklist/src/index.ts"
-      ],
-      "@hcworkspace/share": [
-        "libs/share/src/index.ts"
-      ]
+      "@hcworkspace/adminpicklist": ["libs/adminpicklist/src/index.ts"],
+      "@hcworkspace/picklist": ["libs/picklist/src/index.ts"],
+      "@hcworkspace/share": ["libs/share/src/index.ts"],
+      "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
