@@ -19,6 +19,7 @@ import { summaryRoutes } from '@hcworkspace/summary';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
 import { TakeoffResolverService } from '@hcworkspace/persist';
 import { SystemsResolverService, SystemsetupResolveService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
+import { uiCommonRoutes } from '@hcworkspace/ui-common';
 
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
@@ -52,10 +53,11 @@ const appRoutes: Routes = [
         data: { context: 'TENANT' }
     },
     { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
+    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService],
     resolve: {
-        equipments: EquipmentResolverService, 
-        generalexpenses: GeneralExpenseResolverService     
+        equipments: EquipmentResolverService,
+        generalexpenses: GeneralExpenseResolverService
     }, },
     {
         path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard],
@@ -74,6 +76,6 @@ const appRoutes: Routes = [
     imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
     exports: [RouterModule]
 })
-export class AppRoutingModule { 
+export class AppRoutingModule {
 
 }

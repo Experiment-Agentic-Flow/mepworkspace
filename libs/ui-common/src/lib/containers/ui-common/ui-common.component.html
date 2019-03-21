@@ -1,0 +1,18 @@
+<div class="container-fluid h-100" style="padding-top:10px;">
+  <div class="row flex-x1-nowrap h-90 w-80 white-bg">
+    <div class="col">
+      <h3>Common UI Components</h3>
+      <br>
+      <h4>buttons</h4>
+      <!-- <trimble-button [label]="'mynewbutton'" (btnEvent)="btnEventHandler($event)"></trimble-button> -->
+
+      <p><trimble-button className="btn-primary" (onClick)="btnEventHandler()">Primary button</trimble-button></p>
+      <p><trimble-button className="btn-secondary" (onClick)="btnEventHandler()">Secondary button</trimble-button></p>
+      <p><trimble-button className="btn-delete" (onClick)="btnEventHandler()">Delete button</trimble-button></p>
+      <p><trimble-button className="--small btn-primary" (onClick)="btnEventHandler()">Small primary</trimble-button></p>
+      <p><trimble-button className="--small btn-secondary" (onClick)="btnEventHandler()">Small secondary</trimble-button></p>
+
+
+    </div>
+  </div>
+</div>
