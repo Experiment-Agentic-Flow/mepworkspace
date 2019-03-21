@@ -1,11 +1,14 @@
 <div style="padding-top: 12px">
 
   <dx-data-grid id="priced-items-grid" 
-    [dataSource]="dataSource" showRowLines="true"  
+    [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
     (onSelectionChanged)="selectionChanged($event)" 
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
-    [showBorders]="true">
+    (onRowExpanding)="onRowExpanding($event)"
+    (onRowCollapsing)="onRowCollapsing($event)"
+    (onContentReady)="onContentReady($event)">
+
     
     <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"></dxo-export>
 
@@ -18,11 +21,11 @@
     
     <dxo-summary>
       <dxi-group-item column="totalPrice" summaryType="sum" 
-        [customizeText]="customizeSummaryTotals" 
+        [customizeText]="formatSummaryTotals" 
         displayFormat="{0}" [showInGroupFooter]="false" [alignByColumn]="true">
       </dxi-group-item>
       <dxi-group-item column="totalLabor" summaryType="sum" displayFormat="{0}" 
-        [customizeText]="customizeSummaryTotals"
+        [customizeText]="formatSummaryTotals"
         [showInGroupFooter]="false" [alignByColumn]="true">
       </dxi-group-item>
     </dxo-summary>
