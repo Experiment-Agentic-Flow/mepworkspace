@@ -36,11 +36,11 @@
       <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
         <span title="Double click to edit" (dblclick)="editing[rowIndex + '-cost'] = true"
           *ngIf="!editing[rowIndex + '-cost']">
-          {{value.toFixed(2)}}
+          {{value}}
         </span>
 
         <input autofocus (blur)="updateValue($event, 'cost', rowIndex)" *ngIf="editing[rowIndex+ '-cost']" type="number"
-          [value]="value" name="cost" />
+        type="number" step="0.25"  name="cost" onchange="javascript:this.value=parseFloat(this.value).toFixed(2);"/>
       </ng-template>
     </ngx-datatable-column>
 
@@ -54,7 +54,7 @@
       <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
         <span title="Double click to edit" (dblclick)="editing[rowIndex + '-tax'] = true"
           *ngIf="!editing[rowIndex + '-tax']">
-          {{value/100 | percent}}
+          {{value}}
         </span>
         <input autofocus (blur)="updateValue($event, 'tax', rowIndex)" *ngIf="editing[rowIndex+ '-tax']" type="number"
           [value]="value" name="tax" />
@@ -64,7 +64,7 @@
       <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
         <span title="Double click to edit" (dblclick)="editing[rowIndex + '-overhead'] = true"
           *ngIf="!editing[rowIndex + '-overhead']">
-          {{value/100 | percent}}
+          {{value}}
         </span>
         <input autofocus (blur)="updateValue($event, 'overhead', rowIndex)" *ngIf="editing[rowIndex+ '-overhead']"
           type="number" [value]="value" />
@@ -75,7 +75,7 @@
       <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
         <span title="Double click to edit" (dblclick)="editing[rowIndex + '-markup'] = true"
           *ngIf="!editing[rowIndex + '-markup']">
-          {{value/100 | percent}}
+          {{value}}
         </span>
         <input autofocus (blur)="updateValue($event, 'markup', rowIndex)" *ngIf="editing[rowIndex+ '-markup']"
           type="number" [value]="value" name="markup" />
