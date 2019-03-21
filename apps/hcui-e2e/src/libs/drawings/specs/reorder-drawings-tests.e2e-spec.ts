@@ -11,7 +11,7 @@ import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 
 const dateFormat = require('dateformat');
 
-describe('ReorderDrawingsTests', ()=>{
+describe('Reorder drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();

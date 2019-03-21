@@ -1,0 +1,45 @@
+import { PricedItem } from "./priced-item.model";
+import { PricedItemViewModel } from "./priced-item.view-model";
+
+describe('Priced Item view model', () => {
+
+  const pricedItem: PricedItem = {
+    id: '1',
+    system: 'Domestic hot water',
+    material: 'Copper (Sweat)',
+    materialImage: '',
+    itemDescription: 'Reducer',
+    itemType: 'Fitting',
+    manufacturer: 'Elkhart',
+    size: '1/4"',
+    quantity: 10,
+    quantityUnit: '',
+    price: 2.0,
+    priceUnit: 'ea',
+    discountMultiplier: 1.0,
+    netPrice: 2.0,
+    laborHours: 1,
+    laborFactor: 1.0
+  }
+
+  it('should populate the view model from the priced item', () => {
+
+    const subject = new PricedItemViewModel(pricedItem);
+    expect(subject).toEqual(jasmine.objectContaining(pricedItem));
+
+  });
+
+  it('should calculate the price total', () => {
+
+    const subject = new PricedItemViewModel(pricedItem);
+    const total = pricedItem.price * pricedItem.discountMultiplier * pricedItem.quantity;
+    expect(subject.totalPrice).toEqual(total);
+  });
+
+  it('should calculate the labor total', () => {
+    const subject = new PricedItemViewModel(pricedItem);
+    const total = pricedItem.quantity * pricedItem.laborHours * pricedItem.laborFactor;
+    expect(subject.totalLabor).toEqual(total);
+
+  });
+});

@@ -1,14 +1,14 @@
 import { browser, by, promise } from 'protractor';
 
 export class SummaryPage {
-    pipingItemsLink = browser.element(by.css('[data-test="piping-items-link"]'))
-    jobItemsLink = browser.element(by.css('[data-test="job-items-link"]'))
+    pricedItemsLink = browser.element(by.css('[data-test="priced-items-link"]'))
+    quotedItemsLink = browser.element(by.css('[data-test="quoted-items-link"]'))
 
-    clickJobItemsLink() : void {
-        this.jobItemsLink.click();
+    clickPricedItemsLink() : void {
+        this.pricedItemsLink.click();
     }
 
-    clickPipingItemsLink() : void {
-        this.pipingItemsLink.click();
+    clickQuotedItemsLink() : void {
+        this.quotedItemsLink.click();
     }
 }

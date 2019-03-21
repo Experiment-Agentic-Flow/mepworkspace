@@ -11,23 +11,23 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { SummaryEffects } from './summary.effects';
-import { LoadPipingItems, PipingItemsLoaded, PipingItemsLoadError } from './summary.actions';
+import { SummaryLoaded, SummaryLoadError, LoadSummary } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/toast';
 
 describe('SummaryEffects', () => {
   let actions$: Observable<any>;
   
-  const summaryService: SummaryService = <any>{
-    getPipingItems() { return of() }
-  };
-
-  const toastServiceStub = <any>{
-    error(message:string) { }
-  }
 
   beforeEach(() => {
-    
+
+    const summaryService: SummaryService = <any>{
+      getSummary() { return of() }
+    };
+  
+    const toastServiceStub = <any>{
+      error(message:string) { }
+    }
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -43,30 +43,33 @@ describe('SummaryEffects', () => {
     
   });
 
-  it('should dispatch a LoadPipingItems action and return an observable of piping items', () => {
+  it('should dispatch a SummaryLoaded action and return an observable of SummaryLoaded', () => {
 
-    const summaryService = TestBed.get(SummaryService);
-    const subject = TestBed.get(SummaryEffects);
-    const pipingItems = ['piping item 1', 'piping items 2'];
-    spyOn(summaryService, 'getPipingItems').and.returnValue(of(pipingItems));
-    actions$ = hot('-a-|', { a: new LoadPipingItems() });
+    const summaryService: SummaryService = TestBed.get(SummaryService);
+    const subject: SummaryEffects = TestBed.get(SummaryEffects);
+    const summary = {
+      id: '1',
+      pricedItems: ['priced item 1', 'priced items 2'],
+      quoteItems: ['quoted item 1', 'quoted item 2']};
+    spyOn(summaryService, 'getSummary').and.returnValue(of(summary));
+    actions$ = hot('-a-|', { a: new LoadSummary() });
 
-    expect(subject.loadPipingItems$).toBeObservable(hot('-a-|', { a: new PipingItemsLoaded(<any>pipingItems) }));
+    expect(subject.loadSummary$).toBeObservable(hot('-a-|', { a: new SummaryLoaded(<any>summary) }));
   });
 
-  it('should handle errors by returning a piping items load error action and notify the user', () => {
+  it('should handle errors by returning a SummaryLoadError action and notify the user', () => {
 
-    const summaryService = TestBed.get(SummaryService);
-    const subject = TestBed.get(SummaryEffects);
-    spyOn(summaryService, 'getPipingItems').and.returnValue(throwError('error loading piping items'));
+    const summaryService: SummaryService = TestBed.get(SummaryService);
+    const subject: SummaryEffects = TestBed.get(SummaryEffects);
+    spyOn(summaryService, 'getSummary').and.returnValue(throwError('error loading priced items'));
     
     const toastServiceStub = TestBed.get(ToastService);
     const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
 
-    actions$ = hot('a', { a: new LoadPipingItems() });
+    actions$ = hot('a', { a: new LoadSummary() });
 
-    expect(subject.loadPipingItems$).toBeObservable(
-      hot('a', { a: new PipingItemsLoadError('error loading piping items') })
+    expect(subject.loadSummary$).toBeObservable(
+      hot('a', { a: new SummaryLoadError('error loading priced items') })
     );
     expect(toastSpy).toHaveBeenCalled();
   });
