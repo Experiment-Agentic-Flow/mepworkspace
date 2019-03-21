@@ -124,5 +124,48 @@ describe('Priced items component', () => {
      // Assert
      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
    })
-  })  
+  });
+  
+  describe('grid functions', ()=> {
+    it('should format the summary totals to two decimal places',()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventData = { value: '100' }
+
+      // Act
+      var result = subject.formatSummaryTotals(eventData);
+  
+      // Assert
+      expect(result).toEqual("100.00");
+    })
+
+    fit('should ONLY re-expand columns that were previously expanded',()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventData = {  
+        component: { 
+          expandRow() {}
+        } 
+      };
+
+      const expandSpy = spyOn(eventData.component, 'expandRow');
+
+      subject.onRowExpanding({ key: ['row-1']});
+      subject.onRowExpanding({ key: ['row-2']});
+      subject.onRowExpanding({ key: ['row-3']});
+      subject.onRowCollapsing({ key: ['row-3']});
+
+      // Act
+      subject.onContentReady(eventData);
+  
+      // Assert
+      expect(expandSpy).toHaveBeenCalledTimes(2);
+      expect(expandSpy.calls.allArgs()).toEqual([
+        [['row-1']], 
+        [['row-2']]
+      ]);
+    })
+  });
 });
