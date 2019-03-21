@@ -127,20 +127,20 @@ describe('Priced items component', () => {
   });
   
   describe('grid functions', ()=> {
-    it('should format the summary totals to two decimal places',()=> {
+    it('should format the summary totals to two decimal places when the value is a whole number',()=> {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const eventData = { value: '100' }
 
       // Act
-      var result = subject.formatSummaryTotals(eventData);
+      const result = subject.formatSummaryTotals(eventData);
   
       // Assert
       expect(result).toEqual("100.00");
     })
 
-    fit('should ONLY re-expand columns that were previously expanded',()=> {
+    it('should ONLY re-expand columns that were previously expanded',()=> {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
