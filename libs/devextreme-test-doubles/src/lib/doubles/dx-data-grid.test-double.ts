@@ -11,6 +11,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() columnAutoWidth;
   @Input() hoverStateEnabled;
   @Input() showBorders;
+  
 
   instance = {
     cellValue: () => { },
@@ -130,5 +131,13 @@ export class DxiGroupItemTestDoubleComponent {
   @Input() displayFormat;
   @Input() showInGroupFooter;
   @Input() alignByColumn;
+  @Input() customizeText;
 
+}
+
+// tslint:disable-next-line: component-selector
+@Component({ selector: 'dxo-format', template: '' })
+export class DxoFormatTestDoubleComponent {
+  @Input() type;
+  @Input() precision;
 }
