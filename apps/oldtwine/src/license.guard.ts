@@ -22,25 +22,24 @@ export class LicenseGuard implements CanActivate {
     }
 
     canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
-        // TODO: Make actual license API call.
-        return of<boolean>(true);
-
+        
         if (LicenseGuard._isLicensed)
             return of<boolean>(true);
 
+        // (ED - 032219) Hard coded URL for now.
         return this._httpClient
-            .get<boolean>("api/common/users/me/licensed")
+            .get<boolean>("http://localhost:60321/api/common/users/me/licensed")
             .pipe(
                 // TODO: Might consider using retry operator here to avoid nasty failures.
                 map(data => {
-                    if (data != undefined) {
                         // NOTE: Intellisense complains about not being able to convert Object to Account, but data should be Account.
                         // I think it is an issue in the resharper intellisense.
                         LicenseGuard._isLicensed = true;
                         return LicenseGuard._isLicensed;
-                    }
-
-                    return false;
+                }),
+                catchError(error => {
+                    console.log(error);
+                    return of<boolean>(false);
                 }));
     }
 }

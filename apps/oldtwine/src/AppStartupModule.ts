@@ -15,6 +15,14 @@ import { AppStartupComponent } from "./AppStartupComponent";
 import { reducers, metaReducers } from './+state/app.reducer';
 import { RedirectGuard } from './redirect.guard';
 import { AuthenticateModule, LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
+import { LicenseGuard } from "./license.guard";
+import { PersistModule } from "@hcworkspace/persist";
+import { persistConfig } from "./module-configs/persistConfig";
+import { EffectsModule } from "@ngrx/effects";
+import { OrchestrationEffects } from "./+state/orchestration.effects";
+
+const browserWindow = window || {};
+const env = browserWindow['__environment'] || {}
 
 // Global libraries and extensions that are used throughout the application.
 
@@ -23,11 +31,6 @@ import * as $ from "jquery";
 (<any>window).$ = $;
 import "./common/extensions/ExtensionsModule";
 import "./common/wijmo/extensions/CellRangeExtensions"
-import { LicenseGuard } from "./license.guard";
-import { PersistModule } from "@hcworkspace/persist";
-import { persistConfig } from "./module-configs/persistConfig";
-import { EffectsModule } from "@ngrx/effects";
-import { OrchestrationEffects } from "./+state/orchestration.effects";
 
 interface Account {
     name: string;
@@ -40,6 +43,7 @@ interface Account {
  *
  * 1.   Default: Go to the main Twine application if an active account exists for the user.
  * 2.   /admin: Go to the Twine admin portal if an active account exists for the user.
+ * (ED - 032119) #3 is no longer pertinent.
  * 3.   /selectaccount: Allows the user to select an active account if multiple are available.
  *      If the user does not have an active account, they will be directed here before being
  *      able to navigate anywhere else.
@@ -77,8 +81,7 @@ interface Account {
     entryComponents: [
     ],
     providers: [
-        RedirectGuard,
-        { provide: 'BASE_URL', useFactory: getBaseUrl }
+        RedirectGuard
     ],
     bootstrap: [AppStartupComponent]
 })
