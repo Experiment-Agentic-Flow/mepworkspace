@@ -6,3 +6,9 @@ export interface TakeoffSummary {
   pricedItems: PricedItem[];
   quotedItems: QuotedItem[];
 }
+
+export interface SummaryModel extends TakeoffSummary {
+
+  selectedPricedItems: string[];
+  
+}

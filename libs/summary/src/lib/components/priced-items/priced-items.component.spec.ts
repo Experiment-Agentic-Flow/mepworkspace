@@ -15,7 +15,8 @@ describe('Priced items component', () => {
       },
       updatePricedItemDiscountMultiplier(id, value) { },
       updatePricedItemNetPrice(id, value) { },
-      updatePricedItemLaborHours(id, value) { }
+      updatePricedItemLaborHours(id, value) { },
+      updateSelectedPricedItems(ids) { }
     };
 
     TestBed.configureTestingModule({
@@ -180,5 +181,21 @@ describe('Priced items component', () => {
         [['row-2']]
       ]);
     })
+  });
+
+  it('onSelectionChanged should call the facade to update the selected items ', () => {
+
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake((items) => { });
+
+    const eventData = {
+      selectedRowKeys: ['item-1', 'item-2']
+    }
+    
+    subject.onSelectionChanged(eventData);
+
+    expect(summaryFacadeSpy).toHaveBeenCalledWith(eventData.selectedRowKeys);
+
   });
 });

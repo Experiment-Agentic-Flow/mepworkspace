@@ -29,11 +29,16 @@ module.exports = () => {
     port: 9877,
     colors: true,
     logLevel: constants.LOG_INFO,
-    autoWatch: false,
+    autoWatch: true,
     //browsers: ['Chrome'],
-    browsers: ['ChromeHeadless'],
+    browsers: ['ChromeHeadless','DevChrome'],
     browserNoActivityTimeout: 100000,
     failOnEmptyTestSuite: false,
-    singleRun: true
+    singleRun: false,
+    customLaunchers: {
+      DevChrome: {
+        base: 'ChromeCanary'
+      }
+    }
   };
 };

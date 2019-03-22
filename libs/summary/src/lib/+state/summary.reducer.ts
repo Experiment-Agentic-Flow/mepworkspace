@@ -1,6 +1,6 @@
 import { SummaryAction, SummaryActionTypes } from './summary.actions';
 import { PricedItem } from '../models/priced-item.model';
-import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { TakeoffSummary, SummaryModel } from '../models/takeoff-summary.model';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
@@ -12,8 +12,9 @@ interface UpdateType {
   value: any
 }
 
+
 export interface SummaryState {
-  summary: TakeoffSummary;
+  summary: SummaryModel;
   summaryLoaded: boolean; // has the Summary list been loaded
   error?: any; // last none error (if any)
 }
@@ -32,7 +33,9 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
     case SummaryActionTypes.SummaryLoaded: {
       state = {
         ...state,
-        summary: action.summary,
+        summary: {
+          ...action.summary, ...{ selectedPricedItems: [] }
+        },
         summaryLoaded: true
       };
       break;
@@ -101,6 +104,16 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       break;
       
     }
+    case SummaryActionTypes.UpdateSelectedPricedItems: {
+
+      state = {
+        ...state,
+        summary: { ...state.summary, selectedPricedItems: action.payload.ids }
+      }
+
+      break;
+    }
+  
   }
   return state;
 }

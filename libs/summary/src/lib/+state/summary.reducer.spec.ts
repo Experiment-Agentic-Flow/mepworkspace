@@ -1,6 +1,6 @@
-import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours } from './summary.actions';
+import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems } from './summary.actions';
 import { SummaryState, initialState, summaryReducer } from './summary.reducer';
-import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { TakeoffSummary, SummaryModel } from '../models/takeoff-summary.model';
 
 describe('Summary Reducer', () => {
   
@@ -16,12 +16,12 @@ describe('Summary Reducer', () => {
 
   describe('valid summary actions ', () => {
     it('should set the summary when passed SummaryLoaded', () => {
-      const summary: TakeoffSummary = <any>{};
+      const summary: SummaryModel = <any>{selectedPricedItems:[]};
       const action = new SummaryLoaded(summary);
       const result: SummaryState = summaryReducer(initialState, action);
 
       expect(result.summaryLoaded).toBe(true);
-      expect(result.summary).toBe(summary);
+      expect(result.summary).toEqual(summary);
     });
   });
 
@@ -93,6 +93,19 @@ describe('Summary Reducer', () => {
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].laborHours).toBe(10);
     });
 
+  });
+
+  it('should update the selected priced items when processing UpdatedSelectedPricedItems action', () => {
+  
+    const state: SummaryState = <any>{
+      summary: { selectedPricedItems: ['item-1', 'item-3'] },
+      summaryLoaded: true
+      
+    };
+
+    const action = new UpdateSelectedPricedItems({ ids: ['item-2', 'item-4'] });
+    const currentState=summaryReducer(state, action);
+    expect(currentState.summary.selectedPricedItems).toEqual(['item-2', 'item-4']);
   });
 
   describe('unknown action', () => {
