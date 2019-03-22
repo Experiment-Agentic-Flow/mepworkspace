@@ -31,7 +31,9 @@ export class UserSystems {
         this.division.name = "None";
 
         userServiceClient.getMe().subscribe(
-            user => this.user = user,
+            // TODO: FIX! // If the user returned is null, just stick with the current.  
+            // Just temporary until auth is hooked up to TID staging.
+            user => this.user = user || this.user, 
             error => console.log(error));
 
         userServiceClient.getMyRole().subscribe(

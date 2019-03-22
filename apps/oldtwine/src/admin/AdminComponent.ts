@@ -29,7 +29,8 @@ export class AdminComponent implements OnInit {
     }
 
     get avatar() {
-        return `url(${this._location.prepareExternalUrl("/tpaas/userprofile/me/avatar")})`;
+        // TODO: FIX! Hard coded for now.
+        return `url(http://localhost:60321/tpaas/userprofile/me/avatar)`;
     }
 
     get firstLetter(): string {
