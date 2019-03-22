@@ -7,7 +7,8 @@ export enum SummaryActionTypes {
   SummaryLoadError = '[Summary] Error',
   UpdatePricedItemDiscountMultiplier = '[Summary] Update Priced Item Discount Multiplier',
   UpdatePricedItemNetPrice = '[Summary] Update Priced Item Net Price',
-  UpdatePricedItemLaborHours = '[Summary] Update Priced Item Labor Hours'
+  UpdatePricedItemLaborHours = '[Summary] Update Priced Item Labor Hours',
+  UpdateSelectedPricedItems = '[Summary] Update Selected Priced Items'
 }
 
 export class LoadSummary implements Action {
@@ -39,7 +40,12 @@ export class UpdatePricedItemLaborHours implements Action {
   constructor(public payload: { id: string, laborHours: number }) { }
 }
 
-export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours;
+export class UpdateSelectedPricedItems implements Action {
+
+  readonly type = SummaryActionTypes.UpdateSelectedPricedItems;
+  constructor(public payload: { ids: string[] }) { }
+}
+export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -47,5 +53,6 @@ export const fromSummaryActions = {
   SummaryLoadError,
   UpdatePricedItemDiscountMultiplier,
   UpdatePricedItemNetPrice,
-  UpdatePricedItemLaborHours
+  UpdatePricedItemLaborHours,
+  UpdateSelectedPricedItems
 };

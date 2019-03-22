@@ -158,7 +158,8 @@ export class SummaryService {
       quotedItems: [
         { id: '1', category: 'Quoted item catagory with a very very long description.', name: 'Some kind of job item.', quantity: 87 }
       ]
-    }
+    },
+    
   ];
 
   getSummary(id: string): Observable<TakeoffSummary> {

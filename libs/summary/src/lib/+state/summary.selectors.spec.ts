@@ -15,7 +15,8 @@ describe('Summary Selectors', () => {
     storeState = {
       summary: {
         summary: <any>{
-          pricedItems: [createPricedItem('item-1'), createPricedItem('item-2'), createPricedItem('item-3')]
+          pricedItems: [createPricedItem('item-1'), createPricedItem('item-2'), createPricedItem('item-3')],
+          selectedPricedItems: ['item-1', 'item-3']
         },
         error: ERROR_MSG,
         summaryLoaded: true
@@ -41,6 +42,24 @@ describe('Summary Selectors', () => {
 
       expect(results).toEqual([]);
     });
+
+    it('getSelectedPricedItems() should return the ids of all selected priced items', () => {
+
+      const selectedItems = ['item-1', 'item-3'];
+      
+      const results = summaryQuery.getSelectedPricedItems(
+        <any>{
+          [SUMMARY_FEATURE_KEY]: {
+            summaryLoaded: true,
+            summary: { selectedPricedItems: selectedItems }
+          }
+        });
+      
+      expect(results).toEqual(selectedItems);
+
+    });
+
+    
 
     it('getQuotedItems() should return the list of quoted items', () => {
       const results = summaryQuery.getQuotedItems(<any>{

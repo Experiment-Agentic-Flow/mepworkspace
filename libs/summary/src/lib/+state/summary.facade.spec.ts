@@ -6,6 +6,7 @@ import { LoadSummary, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPri
 import { of, EMPTY } from 'rxjs';
 import { PricedItem } from '../models/priced-item.model';
 import { cold } from 'jasmine-marbles';
+import { QuotedItem } from '../models/quoted-item.model';
 
 
 describe('SummaryFacade', () => {
@@ -22,7 +23,7 @@ describe('SummaryFacade', () => {
   it('loadSummary should dispatch a LoadSummary action', () => {
 
     const dispatchSpy = spyOn(storeStub, 'dispatch');
-    
+
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.loadSummary();
@@ -34,39 +35,54 @@ describe('SummaryFacade', () => {
   it('pricedItems$ should return the priced items from the store', done => {
 
     const pricedItems = ['priced item 1', 'priced item 2'];
-    const summarySpy = spyOn(summaryQuery, 'getSummaryLoaded');
 
     spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, PricedItem[]>) => {
-      return of(selector({
-        [SUMMARY_FEATURE_KEY]:  {
-          summary: { pricedItems },
-          summaryLoaded: true
-        }
-      }));
+      if (selector === summaryQuery.getPricedItems) {
+        return of(pricedItems);
+      }
     });
-    
+
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.pricedItems$.subscribe(data => {
       expect(data).toEqual(<any>pricedItems);
-      expect(summarySpy).toHaveBeenCalled();
+      done();
+    });
+  });
+
+  it('selectedPricedItems$ should return the ids of priced items which are currently selected from the store', done => {
+
+    const selectedItems = ['priced item 1', 'priced item 2'];
+
+    spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, string[]>) => {
+      if (selector === summaryQuery.getSelectedPricedItems) {
+        return of(selectedItems);
+      }
+    });
+
+    const subject = new SummaryFacade(<any>storeStub);
+    
+    subject.selectedPricedItems$.subscribe(data => {
+      expect(data).toEqual(<any>selectedItems);
       done();
     });
   });
 
   it('quotedItems$ should return the quoted items from the store', () => {
 
-    const quotedItems = [{ id: 'quoted-item-1' }, { id: 'quoted-item-2'}];
+    const quotedItems = [{ id: 'quoted-item-1' }, { id: 'quoted-item-2' }];
 
-    spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, PricedItem[]>) => {
-      return cold('a', { a: selector({
-        [SUMMARY_FEATURE_KEY]:  {
-          summary: { quotedItems },
-          summaryLoaded: true
-        }
-      })});
+    spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, QuotedItem[]>) => {
+      return cold('a', {
+        a: selector({
+          [SUMMARY_FEATURE_KEY]: {
+            summary: { quotedItems },
+            summaryLoaded: true
+          }
+        })
+      });
     });
-    
+
     const subject = new SummaryFacade(<any>storeStub);
 
     expect(subject.quotedItems$).toBeObservable(cold('a', { a: quotedItems }));
@@ -98,23 +114,23 @@ describe('SummaryFacade', () => {
   it('updatePricedItemDiscountMultiplier should dispatch an UpdatePricedItemDiscountMultiplier action', () => {
 
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    
+
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.updatePricedItemDiscountMultiplier('id', 0.8);
-    
-    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.8}));
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.8 }));
   });
 
   it('updatePricedItemNetPrice should dispatch an UpdatePricedItemNetPrice action', () => {
 
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    
+
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.updatePricedItemNetPrice('id', 10);
-    
-    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemNetPrice({ id: 'id', netPrice: 10}));
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemNetPrice({ id: 'id', netPrice: 10 }));
   });
 
   it('updatePricedItemLaborHours should dispatch an UpdatePricedItemLaborHours action', () => {
@@ -128,4 +144,13 @@ describe('SummaryFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemLaborHours({ id: 'id', laborHours: 5 }));
   });
 
+  it('updateSelectedPricedItems should dispatch an UpdateSelectedPricedItems action', () => {
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.updateSelectedPricedItems(['id 1', 'id 2', 'id 3']);
+
+  });
 });

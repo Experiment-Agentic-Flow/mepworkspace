@@ -92,4 +92,10 @@ export class PricedItemsComponent implements OnInit {
   formatLaborSummaryTotal(e) {
     return parseFloat(e.value).toFixed(3);
   }
+
+  onSelectionChanged(e) {
+
+    this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
+
+  }
 }

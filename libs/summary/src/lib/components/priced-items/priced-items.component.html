@@ -2,7 +2,7 @@
 
   <dx-data-grid id="priced-items-grid" 
     [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
-    (onSelectionChanged)="selectionChanged($event)" 
+    (onSelectionChanged)="onSelectionChanged($event)" 
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
     (onRowExpanding)="onRowExpanding($event)"
