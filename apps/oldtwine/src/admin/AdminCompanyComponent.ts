@@ -141,7 +141,8 @@ export class AdminCompanyComponent {
     }
 
     avatar(id) {
-        return `url(${this._location.prepareExternalUrl("/tpaas/userprofile/"+id+"/avatar")})`;
+        // TODO: FIX! Hard coded for now.
+        return `url(http://localhost:60321/tpaas/userprofile/${id}/avatar)`;
     }
 
     firstLetter(): string {

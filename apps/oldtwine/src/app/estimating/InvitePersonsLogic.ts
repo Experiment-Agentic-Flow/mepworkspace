@@ -54,18 +54,21 @@ export class PersonToInvite {
 
     setThumbnail(location: Location) {
         if (this.isOwner)
-            this.thumbnail = `url(${location.prepareExternalUrl("/tpaas/userprofile/me/avatar")})`;
+            // TODO: FIX! Hard coded for now.
+            this.thumbnail = `url(http://localhost:60321/tpaas/userprofile/me/avatar)`;
         else if (this.person)
         {
             // person is either UserDto or TC Person
             if (this.person.uuid) {
                 // Quotes required for GUID
-                this.thumbnail = `url("${location.prepareExternalUrl("/tpaas/userprofile/" + this.person.uuid + "/avatar")}")`;
+                // TODO: FIX! Hard coded for now.
+                this.thumbnail = `url("http://localhost:60321/tpaas/userprofile/${this.person.uuid}/avatar")`;
             } else {
                 this.thumbnail = `url(${this.person.thumbnail})`;
             }
         }
         else
+            // TODO: FIX! What should this URL be now?
             this.thumbnail = `url(${location.prepareExternalUrl("/assets/images/" + UserAvatarComponent.constEmailMember)})`;
         //console.log(`setThumbnail: ${this.thumbnail}`)
     }

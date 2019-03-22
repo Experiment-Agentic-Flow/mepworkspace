@@ -262,7 +262,8 @@ export class EstimatesComponent implements OnInit {
         return est[0].isDeleted;
     }
     avatar(val: string) {
-        return `url(${this.location.prepareExternalUrl("/tpaas/userprofile/" + val + "/avatar")})`;
+        // TODO: FIX! Hard coded for now.
+        return `url(http://localhost:60321/tpaas/userprofile/${val}/avatar)`;
     }
 
     onTabKeyEstimate(event: KeyboardEvent, x: EstimateDto) {
