@@ -1,4 +1,4 @@
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { takeWhile } from 'rxjs/operators';

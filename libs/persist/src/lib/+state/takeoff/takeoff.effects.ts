@@ -1,4 +1,4 @@
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';

@@ -2,7 +2,7 @@ import { ConfigureItemView } from './../../material/models/configureitem.model';
 import { Injectable, Inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { catchError } from 'rxjs/operators';
 import { PersistConfigService } from './persist-config.service';
 import { PersistConfig } from '../models/PersistConfig';

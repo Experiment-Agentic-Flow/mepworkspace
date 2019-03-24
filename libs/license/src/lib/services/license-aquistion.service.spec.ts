@@ -3,7 +3,7 @@ import { LicenseAcquisitionService } from './license-aquistion.service';
 import { CustomerFacade, RestLicenseService, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { EntitlementFacade } from '@hcworkspace/license';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 
 class MockLicenseStub {
   hcSKU = jasmine.createSpy('honeycombsku');

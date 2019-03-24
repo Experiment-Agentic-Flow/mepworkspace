@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CustomerFacade, LicenseFacade, RestLicenseService } from '@hcworkspace/persist';
 import { EntitlementFacade } from '../+state/entitlement.facade';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { withLatestFrom, takeWhile } from 'rxjs/operators';
 
 @Injectable({

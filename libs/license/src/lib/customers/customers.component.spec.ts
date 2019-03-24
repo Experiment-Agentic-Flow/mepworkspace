@@ -5,7 +5,7 @@ import { CustomersComponent } from './customers.component';
 import { of } from 'rxjs';
 import { LicenseFacade, RestLicenseService, CustomerFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { EntitlementFacade } from '../+state/entitlement.facade';
 
 class MockLicenseStub {

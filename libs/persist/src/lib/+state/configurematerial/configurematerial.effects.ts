@@ -44,7 +44,7 @@ import {
 } from './configurematerial.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { ItemService } from '../../item/services/item.service';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 
 
 //TODO: need to map Configure to a ConfigureView acting as datacontract between restapi

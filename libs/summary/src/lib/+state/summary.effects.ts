@@ -6,7 +6,7 @@ import { SummaryPartialState } from './summary.reducer';
 import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, tap } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Injectable()
 export class SummaryEffects {
