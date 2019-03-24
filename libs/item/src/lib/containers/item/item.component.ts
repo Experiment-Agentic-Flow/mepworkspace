@@ -1,7 +1,7 @@
 import { FittingView, ConfigureItemView, Fitting, Part, FittingDetailCustomer, RestConfigureService, FittingCatalog, ConfigureMaterialView, MaterialJointView, BinPart, MaterialViewModel } from '@hcworkspace/persist';
 import { EnvironmentEnum, AuthFacade } from '@hcworkspace/persist';
 import { flatMap, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RestSystemService, Material, Joint, ItemService, ScheduleFittings, FittingDetail, PartsBin } from '@hcworkspace/persist';

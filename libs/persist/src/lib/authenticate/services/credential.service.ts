@@ -1,4 +1,4 @@
-import { ToastService } from '@hcworkspace/toast'
+import { ToastService } from '@hcworkspace/utils-common'
 import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';

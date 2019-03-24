@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewEncapsulation, Input, Output, EventEmitter, Inject } from '@angular/core';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { GeneralExpensePayloadModel, GeneralExpenseViewModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { LOCALE_ID } from '@angular/core';

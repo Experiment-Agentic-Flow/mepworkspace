@@ -1,7 +1,7 @@
 import { PersistConfigService } from './../../config/services/persist-config.service';
 import { Injectable, Inject } from '@angular/core';
 import { catchError } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';

@@ -1,5 +1,5 @@
 import { CustomerFacade, Customer, LicenseFacade } from '@hcworkspace/persist';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EntitlementFacade } from '../+state/entitlement.facade';
 import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';

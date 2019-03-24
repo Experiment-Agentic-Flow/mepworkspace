@@ -24,7 +24,7 @@ import {
   CreateJobItemModel,
 } from '@hcworkspace/persist';
 
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 
 

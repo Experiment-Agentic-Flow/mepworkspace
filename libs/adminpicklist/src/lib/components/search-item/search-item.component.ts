@@ -3,7 +3,7 @@ import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
 import { TicksheetService, SearchResultsViewModel, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService, System } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { DomSanitizer } from '@angular/platform-browser';
 import { FittingDataFilter } from '@hcworkspace/persist';
 

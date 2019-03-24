@@ -4,7 +4,7 @@ import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
 import { map } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { ActivatedRoute } from '@angular/router';
 import { UiCommonModule} from '@hcworkspace/ui-common';
 

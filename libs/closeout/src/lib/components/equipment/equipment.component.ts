@@ -1,5 +1,5 @@
 
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { Component, OnInit, Input, Output, EventEmitter, ViewEncapsulation, InjectionToken, Inject} from '@angular/core';
 import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';

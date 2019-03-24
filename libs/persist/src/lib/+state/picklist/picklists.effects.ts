@@ -13,7 +13,7 @@ import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionType
           CreateNewJobItem, 
           CreateNewItemError} from './picklists.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
 
 

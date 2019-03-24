@@ -1,14 +1,14 @@
 import { async, TestBed } from '@angular/core/testing';
-import { ToastModule } from './toast.module';
+import { UtilsCommonModule } from './utils-common.module';
 
-describe('ToastModule', () => {
+describe('UtilsCommonModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ToastModule]
+      imports: [UtilsCommonModule]
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(ToastModule).toBeDefined();
+    expect(UtilsCommonModule).toBeDefined();
   });
 });

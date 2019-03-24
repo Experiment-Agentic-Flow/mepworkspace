@@ -5,7 +5,7 @@ import { Injectable, Inject } from '@angular/core';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { HttpClient } from '@angular/common/http';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { CatalogFolder } from '../models/folder-model';
 import { catchError } from 'rxjs/operators';
 import { ScheduleFittings } from '../models/scheduleFittings-model';
@@ -180,7 +180,7 @@ export class ItemService {
       catchError(this.handleError('save seeed picklists', null))
     );
   }
- 
+
   addCustomsize(payload: CustomSizeData): Observable<string[]> {
     return this.httpClient.post<string[]>(this.config.estimateURI + '/picklist/addcustomsize', payload);
   }

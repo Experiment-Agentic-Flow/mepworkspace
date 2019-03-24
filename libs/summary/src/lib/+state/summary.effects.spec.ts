@@ -13,7 +13,7 @@ import { hot } from '@nrwl/nx/testing';
 import { SummaryEffects } from './summary.effects';
 import { SummaryLoaded, SummaryLoadError, LoadSummary } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('SummaryEffects', () => {
   let actions$: Observable<any>;

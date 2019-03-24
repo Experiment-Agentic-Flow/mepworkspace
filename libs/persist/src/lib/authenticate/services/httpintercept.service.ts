@@ -1,6 +1,6 @@
 
 import {switchMap, take,  catchError } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngrx/store';

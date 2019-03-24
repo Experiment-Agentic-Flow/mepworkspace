@@ -19,7 +19,7 @@ import {
 
 } from 'devextreme-angular';
 
-import { ToastModule } from '@hcworkspace/toast';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { StoreModule } from '@ngrx/store';
@@ -47,7 +47,7 @@ export const drawingRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     BrowserAnimationsModule,
-    ToastModule,
+    UtilsCommonModule,
     BusyModule,
     DxLoadIndicatorModule,
     DxTemplateModule,
