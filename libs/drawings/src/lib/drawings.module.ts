@@ -33,7 +33,6 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
-import { BusyModule } from '@hcworkspace/busy';
 import { AutoFocusDirective } from './directives/auto-focus.directive';
 
 export const drawingRoutes: Route[] = [
@@ -48,7 +47,6 @@ export const drawingRoutes: Route[] = [
     HttpClientModule,
     BrowserAnimationsModule,
     UtilsCommonModule,
-    BusyModule,
     DxLoadIndicatorModule,
     DxTemplateModule,
     DxPopupModule,
