@@ -27,7 +27,7 @@ import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
-import { BusyModule } from '@hcworkspace/busy';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -41,7 +41,7 @@ const env = browserWindow['__environment'] || {}
     DrawingsResolverService
   ],
   imports: [
-    BusyModule,
+    UtilsCommonModule,
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
