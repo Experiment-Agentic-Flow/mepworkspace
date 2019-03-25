@@ -15,7 +15,7 @@ export class PricedItemsComponent implements OnInit {
 
   public dataSource;
   public currentDate = Date.now();
-  public expandedGroups = [];
+  public expandedGroups : string[][] = [];
 
   constructor(private summaryFacade: SummaryFacade) { }
 
@@ -65,23 +65,20 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onRowExpanding(e: { key: string[]}) {
-
-    e.key.forEach((key) => {
-      const index = this.expandedGroups.indexOf(key);
-      if(index === -1) {
-        this.expandedGroups.push(key);
-      }
-    });
+    const index = this.expandedGroups.findIndex(key => key.toString() === e.key.toString());
+    if(index === -1) {
+      this.expandedGroups.push(e.key)
+    }
   }
 
   onRowCollapsing(e) {
-    const index = this.expandedGroups.indexOf(e.key[0]);
+    const index = this.expandedGroups.findIndex(key => key.toString() === e.key.toString());
     this.expandedGroups.splice(index, 1);
   }
 
   onContentReady(e) {
-    this.expandedGroups.forEach(key => { 
-      e.component.expandRow([key])
+    this.expandedGroups.forEach(groupKeys => { 
+        e.component.expandRow(groupKeys)
     });
   }
 
