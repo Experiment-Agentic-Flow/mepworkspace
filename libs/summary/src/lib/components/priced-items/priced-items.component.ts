@@ -13,9 +13,10 @@ import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 })
 export class PricedItemsComponent implements OnInit {
 
-  public dataSource;
-  public currentDate = Date.now();
-  public expandedGroups = [];
+  dataSource;
+  currentDate = Date.now();
+  expandedGroups = [];
+  currentFilter = { key: "auto", name: "Immediately" };
 
   constructor(private summaryFacade: SummaryFacade) { }
 
