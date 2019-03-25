@@ -16,7 +16,7 @@ export class PricedItemsComponent implements OnInit {
   dataSource;
   currentDate = Date.now();
   expandedGroups = [];
-  currentFilter = { key: "auto", name: "Immediately" };
+  currentFilter = { key: 'auto', name: 'Immediately' };
 
   constructor(private summaryFacade: SummaryFacade) { }
 
@@ -57,11 +57,11 @@ export class PricedItemsComponent implements OnInit {
 
   onExporting(e) {
     e.component.beginUpdate();
-    e.component.columnOption("priceUnit", "visible", true);
+    e.component.columnOption('priceUnit', 'visible', true);
   };
 
   onExported(e) {
-    e.component.columnOption("priceUnit", "visible", false);
+    e.component.columnOption('priceUnit', 'visible', false);
     e.component.endUpdate();
   }
 
