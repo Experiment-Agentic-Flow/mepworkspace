@@ -17,6 +17,7 @@ import { SummaryService } from './services/summary.service';
 import { ToastModule } from '@hcworkspace/toast';
 import { ItemsFromTakeoffComponent } from './components/items-from-takeoff/items-from-takeoff.component';
 import { SummaryResolverService } from './services/summary-resolver.service';
+import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
 
 
 export const summaryRoutes: Route[] =
@@ -42,7 +43,7 @@ export const summaryRoutes: Route[] =
     
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent
+    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
   ],
   exports : [
     SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent
