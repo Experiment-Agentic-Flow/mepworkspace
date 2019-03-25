@@ -20,8 +20,8 @@ export class SummaryFacade {
     this.store.dispatch(new LoadSummary());
   }
 
-  updatePricedItemDiscountMultiplier(id: string, discountMultiplier: number) {
-    this.store.dispatch(new UpdatePricedItemDiscountMultiplier({ id, discountMultiplier }));
+  updatePricedItemDiscountMultiplier(ids: string[], discountMultiplier: number) {
+    this.store.dispatch(new UpdatePricedItemDiscountMultiplier({ ids, discountMultiplier }));
   }
 
   updatePricedItemNetPrice(id: string, netPrice : number) {

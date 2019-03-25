@@ -34,7 +34,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const action = new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.5 });
       const currentState=summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].discountMultiplier).toBe(0.5);
 
@@ -48,7 +48,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const action = new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.5 });
       const currentState=summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].netPrice).toBe(5);
     });    
@@ -115,4 +115,5 @@ describe('Summary Reducer', () => {
       expect(result).toBe(initialState);
     });
   });
+
 });

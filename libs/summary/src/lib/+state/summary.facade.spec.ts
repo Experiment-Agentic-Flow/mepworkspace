@@ -117,10 +117,12 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.updatePricedItemDiscountMultiplier('id', 0.8);
+    subject.updatePricedItemDiscountMultiplier(['id'], 0.8);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.8 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.8 }));
   });
+
+
 
   it('updatePricedItemNetPrice should dispatch an UpdatePricedItemNetPrice action', () => {
 
