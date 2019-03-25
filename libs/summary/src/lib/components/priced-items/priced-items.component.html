@@ -130,7 +130,7 @@
     <div *dxTemplate="let cell of 'materialCell'" 
       [attr.data-test-row]="cell.rowIndex" 
       [attr.data-test-field]="cell.column.dataField">
-      <!-- When grouping is applied phantom images are bein displayed in the group footer. Hiding when there is no actual data backing the cell  -->
+      <!-- When grouping is applied phantom images are being displayed in the group footer. Hiding when there is no actual data backing the cell  -->
       <img *ngIf="cell.data.material" src="assets/images/material_icon_abs.png"/>&nbsp;{{cell.data.material}}
     </div>
 
@@ -144,4 +144,17 @@
         {{cell.text}}
     </div>
   </dx-data-grid>
+  <div class="row"*ngIf="selectedItemsCount$ | async as count">
+    <div class="col text-left" style="padding-top: 2px">
+        <dx-button 
+          *ngIf="count > 0"
+          text="Apply discount multiplier to {{count}} items"  
+          type="default" 
+          class="btn btn-primary float-right" 
+          id="apply-discount-multiplier"
+          data-test="apply-discount-multiplier"
+          (onClick)="showDiscountDialog($event)">
+        </dx-button>
+    </div>
+  </div>
 </div>

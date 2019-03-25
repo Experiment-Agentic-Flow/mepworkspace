@@ -5,6 +5,8 @@ import ArrayStore from 'devextreme/data/array_store';
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
 import { UpdatablePropertyNames } from "../../+state/summary.reducer";
+import { map, tap } from "rxjs/operators";
+import { Observable } from "rxjs";
 
 @Component({
   selector: 'mep-priced-items',
@@ -38,7 +40,7 @@ export class PricedItemsComponent implements OnInit {
     switch (Object.keys(update)[0]) {
       case 'discountMultiplier':
         {
-          this.summaryFacade.updatePricedItemDiscountMultiplier(key, Object.values(update)[0]);
+          this.summaryFacade.updatePricedItemDiscountMultiplier([key], Object.values(update)[0]);
           break;
         }
       case 'netPrice':
@@ -52,6 +54,10 @@ export class PricedItemsComponent implements OnInit {
           break;
         }
     }
+  }
+
+  get selectedItemsCount$():Observable<number> {
+    return this.summaryFacade.selectedPricedItems$.pipe(map(items => items.length));
   }
 
   onExporting(e) {

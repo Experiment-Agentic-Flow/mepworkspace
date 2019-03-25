@@ -7,9 +7,14 @@ export const SUMMARY_FEATURE_KEY = 'summary';
 export type UpdatablePropertyNames = 'netPrice' |  'discountMultiplier' | 'laborHours'
 export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames>;
 
-interface UpdateType {
+interface UpdateItem {
   property: PricedItemUpdatableProperties,
   value: any
+}
+
+interface Update {
+  id: any
+  updateItems: UpdateItem[]
 }
 
 
@@ -43,21 +48,27 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
     case SummaryActionTypes.UpdatePricedItemDiscountMultiplier: {
       
-      const item = state.summary.pricedItems.find(p => p.id === action.payload.id);
-
-      const update: UpdateType[] = [
+      const items = state.summary.pricedItems.filter(item => action.payload.ids.indexOf(item.id) >= 0);
+      const update: Update[] = [];
+      items.forEach(item => update.push(
         {
-          property: 'discountMultiplier',
-          value: action.payload.discountMultiplier
-        },
-        {
-          property: 'netPrice',
-          value: item.price * action.payload.discountMultiplier
-        }];
+          id: item.id,
+          updateItems: [   
+            {
+              property: 'discountMultiplier',
+              value: action.payload.discountMultiplier
+            },
+            {
+              property: 'netPrice',
+              value: item.price * action.payload.discountMultiplier
+            }
+          ]
+        }
+      ));
 
       state = {
         ...state,
-        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, action.payload.id, update) }
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems,update) }
       };
       
       break;
@@ -68,20 +79,24 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
       const item = state.summary.pricedItems.find(p => p.id === action.payload.id);
 
-      const update: UpdateType[] = [
-        {
-          property: 'netPrice',
-          value: action.payload.netPrice
-        },
-        {
-          property: 'discountMultiplier',
-          value: action.payload.netPrice / item.price
-        }
-      ];
+      const update: Update=
+      {
+        id: item.id,
+        updateItems: [
+          {
+            property: 'netPrice',
+            value: action.payload.netPrice
+          },
+          {
+            property: 'discountMultiplier',
+            value: action.payload.netPrice / item.price
+          }
+        ]
+      };
 
       state = {
         ...state,
-        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, action.payload.id, update) }
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, update) }
       };
 
       break;
@@ -89,16 +104,20 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
     case SummaryActionTypes.UpdatePricedItemLaborHours: {
 
-      const update: UpdateType[] = [
-        {
-          property: 'laborHours',
-          value: action.payload.laborHours
-        }
-      ];
+      const update: Update = 
+      {
+        id: action.payload.id,
+        updateItems: [
+          {
+            property: 'laborHours',
+            value: action.payload.laborHours
+          }
+        ]
+      };
 
       state = {
         ...state,
-        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, action.payload.id, update) }
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, update) }
       };
   
       break;
@@ -119,12 +138,17 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 }
 
 
-function setProperties<k extends PricedItemUpdatableProperties>(items: PricedItem[], id: string, keyValues: { property: k, value: PricedItem[k] }[]) {
-  const i = items.findIndex(p => p.id === id);
-  const newItem = { ...items[i] };
-  keyValues.forEach(kv => {
-    newItem[kv.property] = kv.value;
+function setProperties<T extends { id: any }>(items: T[], updates: Update | Update[]): T[] {
+  const updatesList = [...updates];
+  const indexes = updatesList.map(update => items.findIndex(item=>item.id===update.id));
+  indexes.forEach(index => {
+    const newItem = { ...items[index] };
+    updatesList.forEach(update => {
+        update.updateItems.forEach(updateItem => {
+          newItem[updateItem.property] = updateItem.value;
+      });
+    });
+    items[index] = newItem;
   });
-  items[i] = newItem;
   return [...items];
 }

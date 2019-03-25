@@ -87,6 +87,9 @@ describe('Priced items component', () => {
 
   });
 
+  it('selectedItemsCount$ should return the number of selected items from state', () => {
+  });
+
   describe('export data', ()=> {
     it('should show the unit column when export is starting',()=>{
 

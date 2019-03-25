@@ -27,7 +27,7 @@ export class SummaryLoaded implements Action {
 
 export class UpdatePricedItemDiscountMultiplier implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemDiscountMultiplier;
-  constructor(public payload: { id: string, discountMultiplier: number }) { }
+  constructor(public payload: { ids: string[], discountMultiplier: number }) { }
 }
 
 export class UpdatePricedItemNetPrice implements Action {
