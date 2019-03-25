@@ -1,8 +1,171 @@
-<dx-data-grid
+<!-- <dx-data-grid
     [dataSource]="equipment"
     keyExpr="id">
     <dxi-column dataField="name"></dxi-column>
     <dxi-column dataField="rentalLength"></dxi-column>
     <dxi-column dataField="rateType"></dxi-column>
     <dxi-column dataField="rentalRate"></dxi-column>
-</dx-data-grid>
+</dx-data-grid> -->
+<!-- [rowHeight]="'auto'" -->
+
+<div class="datatable">
+  <header style="padding-bottom: 8px;">
+    <div class="text-center" id="rcorners2">
+      <dx-button id="btnAddEquipment" text="+ Add Rental Equipment" (onClick)="addEquipment();$event.stopPropagation;">
+      </dx-button>
+    </div>
+  </header>
+  <ngx-datatable [rows]="(equipment | async)?.equipmentList" [columnMode]="'force'" [footerHeight]="200"
+    class="material striped" [rowHeight]="50" class="material" [selected]="selected" [selectionType]="'cell'"
+    (select)="onSelect($event)" (activate)="onActivate($event)" class="material" [scrollbarV]="true">
+
+    <ngx-datatable-column name="" prop="equipment" [width]="250" [cellClass]="'my-leftaligned-cell'">
+      <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
+        <span title="Double click to edit" (dblclick)="editing[rowIndex + '-equipment'] = true"
+          *ngIf="!editing[rowIndex + '-equipment']">
+          {{value}}
+        </span>
+        <input autofocus (blur)="updateValue($event, 'equipment', rowIndex)" *ngIf="editing[rowIndex+ '-equipment']"
+          type="text" [value]="value" name="equipment" />
+      </ng-template>
+    </ngx-datatable-column>
+
+    <ngx-datatable-column name="Qty" prop="quantity" [cellClass]="'my-rightaligned-cell'">
+      <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
+        <span title="Double click to edit" (dblclick)="editing[rowIndex + '-quantity'] = true"
+          *ngIf="!editing[rowIndex + '-quantity']">
+          {{value | number:'1.2-2'}}
+        </span>
+        <input autofocus (blur)="updateValue($event, 'quantity', rowIndex)" *ngIf="editing[rowIndex+ '-quantity']"
+          type="number" [value]="value" name="quantity" />
+      </ng-template>
+    </ngx-datatable-column>
+
+    <ngx-datatable-column name="Rental Length" prop="rentalLength" [cellClass]="'my-rightaligned-cell'">
+      <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
+        <span title="Double click to edit" (dblclick)="editing[rowIndex + '-rentalLength'] = true"
+          *ngIf="!editing[rowIndex + '-rentalLength']" class="container-fluid">
+          {{value | number:'1.2-2'}}
+        </span>
+        <input autofocus (blur)="updateValue($event, 'rentalLength', rowIndex)" required
+          *ngIf="editing[rowIndex+ '-rentalLength']" type="number" [value]="value" name="rentalLength" />
+      </ng-template>
+    </ngx-datatable-column>
+
+
+    <!--devnote: selectbox edits https://github.com/swimlane/ngx-datatable/blob/master/demo/basic/inline.component.ts-->
+    <ngx-datatable-column name="Rate Type" prop="rateType" [cellClass]="'my-centered-cell'">
+      <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-row="row" let-value="value">
+        <span title="Double click to edit" (dblclick)="editing[rowIndex + '-rateType'] = true"
+          *ngIf="!editing[rowIndex + '-rateType']">
+          {{value}}
+        </span>
+        <select *ngIf="editing[rowIndex + '-rateType']" (blur)="editing[rowIndex + '-rateType'] = false"
+          (change)="updateValue($event, 'rateType', rowIndex)" [value]="value">
+          <option *ngFor="let type of rateTypes" [value]="type">{{type}}</option>
+        </select>
+      </ng-template>
+    </ngx-datatable-column>
+
+    <ngx-datatable-column name="Rental Rate ({{currencyCode}})" prop="rentalRate" [cellClass]="'my-rightaligned-cell'">
+      <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
+        <span title="Double click to edit" (dblclick)="editing[rowIndex + '-rentalRate'] = true"
+          *ngIf="!editing[rowIndex + '-rentalRate']">
+          {{value | number:'1.2-2'}}
+        </span>
+
+        <input autofocus (blur)="updateValue($event, 'rentalRate', rowIndex)" *ngIf="editing[rowIndex+ '-rentalRate']"
+          type="number" step="0.25" [value]="value" name="rentalRate" onchange="javascript:this.value=parseFloat(this.value).toFixed(2);"/>
+      </ng-template>
+    </ngx-datatable-column>
+
+    <ngx-datatable-column  name="Sub-Total ({{currencyCode}})" prop="initialTotal" [cellClass]="'my-custom-cell my-rightaligned-cell'">
+      <ng-template ngx-datatable-cell-template let-value="value">
+        {{value.toFixed(2) | number:'1.2-2'}}
+      </ng-template>
+    </ngx-datatable-column>
+
+    <ngx-datatable-column name="Tax %" prop="tax" [cellClass]="'my-rightaligned-cell'">
+      <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
+        <span title="Double click to edit" (dblclick)="editing[rowIndex + '-tax'] = true"
+          *ngIf="!editing[rowIndex + '-tax']">
+          {{value}}
+        </span>
+        <input autofocus (blur)="updateValue($event, 'tax', rowIndex)" *ngIf="editing[rowIndex+ '-tax']" type="number"
+          [value]="value" name="tax" />
+      </ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column name="Overhead %" prop="overhead" [cellClass]="'my-rightaligned-cell'">
+      <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
+        <span title="Double click to edit" (dblclick)="editing[rowIndex + '-overhead'] = true"
+          *ngIf="!editing[rowIndex + '-overhead']">
+          {{value}}
+        </span>
+        <input autofocus (blur)="updateValue($event, 'overhead', rowIndex)" *ngIf="editing[rowIndex+ '-overhead']"
+          type="number" [value]="value" />
+      </ng-template>
+    </ngx-datatable-column>
+
+    <ngx-datatable-column name="Markup %" prop="markup" [cellClass]="'my-rightaligned-cell'">
+      <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
+        <span title="Double click to edit" (dblclick)="editing[rowIndex + '-markup'] = true"
+          *ngIf="!editing[rowIndex + '-markup']">
+          {{value}}
+        </span>
+        <input autofocus (blur)="updateValue($event, 'markup', rowIndex)" *ngIf="editing[rowIndex+ '-markup']"
+          type="number" [value]="value" name="markup" />
+      </ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column name="Total ({{currencyCode}})" prop="adjustedTotal" [cellClass]="'my-custom-cell-bold my-rightaligned-cell'">
+      <ng-template ngx-datatable-cell-template let-value="value">
+        {{value.toFixed(2) | number:'1.2-2'}}
+      </ng-template>
+    </ngx-datatable-column>
+
+
+    <ngx-datatable-column [cellClass]="'my-centered-cell'">
+      <ng-template ngx-datatable-cell-template let-rowIndex="rowIndex" let-value="value" let-row="row">
+        <span (click)="deleteEquipment(rowIndex)">
+          <img src="assets/images/delete_icon.png" />
+        </span>
+        <label for="trashEquipment_1{{rowIndex}}"></label>
+      </ng-template>
+    </ngx-datatable-column>
+
+    <!-- <ngx-datatable-column name="" prop="id" [hidden]="true" [cellClass]="'desktop-hidden'"> -->
+    <ng-template ngx-datatable-cell-template let-value="value">
+      <span class="desktop-hidden">{{value}}</span>
+    </ng-template>
+    <!-- </ngx-datatable-column> -->
+
+    <!-- <ngx-datatable-column name="" prop="estimateId" [cellClass]="'desktop-hidden'"> -->
+    <ng-template ngx-datatable-cell-template let-value="value">
+      <span class="desktop-hidden">{{value}}</span>
+    </ng-template>
+    <!-- </ngx-datatable-column> -->
+    <ngx-datatable-footer>
+      <ng-template ngx-datatable-footer-template>
+
+      </ng-template>
+    </ngx-datatable-footer>
+  </ngx-datatable>
+
+  <!-- <ng-template #hdrTpl let-column="column" >
+      <strong>Fancy</strong>: Sub-Total {{currenceySymbol}}  
+    </ng-template> -->
+
+  <hr style="width:100%" />
+  <div class="row">
+
+    <div class="col-8"></div>
+    <div class="col-2">
+      <h5> Equipment Initial Cost</h5>
+      <h4> {{currencyCode}}{{(equipment | async)?.equipmentInitialCost.toFixed(2) | number:'1.2-2'}}</h4>
+    </div>
+    <!-- <h5>&nbsp;&nbsp;|&nbsp;&nbsp;</h5>   -->
+    <div class="col-2">
+      <h5> Equipment Cost Total</h5>
+      <h4> {{currencyCode}}{{(equipment | async)?.equipmentTotalCost.toFixed(2) |  number:'1.2-2'}}</h4>
+    </div>
+  </div>
+</div>

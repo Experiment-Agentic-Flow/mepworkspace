@@ -1,7 +1,22 @@
-export interface GeneralExpense {
+
+export interface GeneralExpensePayloadModel {
   id: string;
-  name?: string;
-  quantity?: number;
-  cost?: number;
-  total?: number;
+  estimateId: string;
+  generalExpenseList: GeneralExpenseViewModel[];
+  generalExpenseInitialCost: number;
+  generalExpenseTotalCost: number;
+}
+
+export interface GeneralExpenseViewModel {
+  id: string;
+  estimateId: string;
+  generalExpense: string;
+  quantity: number;
+  cost: number;
+  initialTotal: number;
+  tax: number;                    // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+  overhead: number;
+  markup: number;
+  adjustedTotal: number;
+  delete: boolean;
 }

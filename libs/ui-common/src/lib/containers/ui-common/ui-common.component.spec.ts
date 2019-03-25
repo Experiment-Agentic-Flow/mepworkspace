@@ -1,22 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GnaComponent } from './gna.component';
-import { DxDataGridModule } from 'devextreme-angular';
+import { UiCommonComponent } from './ui-common.component';
 
-describe('GnaComponent', () => {
-  let component: GnaComponent;
-  let fixture: ComponentFixture<GnaComponent>;
+describe('UiCommonComponent', () => {
+  let component: UiCommonComponent;
+  let fixture: ComponentFixture<UiCommonComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports:[DxDataGridModule],
-      declarations: [ GnaComponent ]
+      declarations: [ UiCommonComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(GnaComponent);
+    fixture = TestBed.createComponent(UiCommonComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -24,4 +22,5 @@ describe('GnaComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
 });
