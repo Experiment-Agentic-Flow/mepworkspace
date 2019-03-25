@@ -10,6 +10,8 @@ export class DxDataGridTestDoubleComponent {
   @Input() filterSyncEnabled;
   @Input() columnAutoWidth;
   @Input() hoverStateEnabled;
+  @Input() showBorders;
+  
 
   instance = {
     cellValue: () => { },
@@ -63,7 +65,7 @@ export class DxoTextsTestDoubleComponent {
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dxi-column', template: '' })
-export class DxoColumnTestDoubleComponent {
+export class DxiColumnTestDoubleComponent {
   @Input() visible;
   @Input() setCellValue;
   @Input() allowFiltering;
@@ -100,4 +102,42 @@ export class DxoExportTestDoubleComponent {
  @Input() enabled;
  @Input() fileName;
  @Input()allowExportSelectedData
+}
+
+// tslint:disable-next-line: component-selector
+@Component({ selector: 'dxo-grouping', template: '' })
+export class DxoGroupingTestDoubleComponent {
+ @Input() contextMenuEnabled;
+ @Input() autoExpandAll;
+ @Input() expandMode
+}
+
+// tslint:disable-next-line: component-selector
+@Component({ selector: 'dxo-group-panel', template: '' })
+export class DxoGroupPanelTestDoubleComponent {
+ @Input() visible;
+}
+
+// tslint:disable-next-line: component-selector
+@Component({ selector: 'dxo-summary', template: '' })
+export class DxoSummaryTestDoubleComponent {
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dxi-group-item', template: '' })
+export class DxiGroupItemTestDoubleComponent {
+  @Input() column;
+  @Input() summaryType;
+  @Input() displayFormat;
+  @Input() showInGroupFooter;
+  @Input() alignByColumn;
+  @Input() customizeText;
+
+}
+
+// tslint:disable-next-line: component-selector
+@Component({ selector: 'dxo-format', template: '' })
+export class DxoFormatTestDoubleComponent {
+  @Input() type;
+  @Input() precision;
 }

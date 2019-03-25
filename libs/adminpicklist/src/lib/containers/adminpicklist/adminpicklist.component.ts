@@ -37,7 +37,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.systems  = this.route.snapshot.data['systems'];
+    this.systems = this.route.snapshot.data['systems'];
     this.systemspicklist = this.route.snapshot.data['systempicklists'];
     this.manufacturers = this.route.snapshot.data['manufacturers'];
     this.allpicklists = this.route.snapshot.data['allpicklists'];
@@ -53,8 +53,8 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   onSaveSystems(e: SystemViewModel[]) {
     this.picklistService.saveSeedSystems(e).subscribe(succ => {
-      if(succ !== null){
-      this.systems = succ;
+      if (succ !== null) {
+        this.systems = succ;
       }
     },
       err => {
@@ -66,19 +66,24 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.createNewSystemPopupVisible = true;
   }
 
-  onPublishPicklists(e){
+  onPublishPicklists(e) {
     this.picklistService.publishPicklists().subscribe(succ => {
-    this.toastService.success("Picklists published.");
+      this.toastService.success("Picklists published.");
     },
       err => {
         console.log(err);
       });
   }
 
-  
-  onDiscardDirtyPicklists(e){
+  onDiscardDirtyPicklists(e) {
     this.picklistService.discardDirtyPicklists(ContextSetting.Seed).subscribe(succ => {
-    this.toastService.success("Dirty picklists discarded.");
+      this.systems = this.systems.filter(x => x.context === ContextSetting.Seed);
+      // const deletedPicklists = this.allpicklists.filter(x => x.context === ContextSetting.Seed);
+      // deletedPicklists.forEach(y => {
+      //   //need to wake up the picklist deleted behavior subject
+      //   this.picklistService.picklistSentToDelete(y);
+      // });
+      this.toastService.success("Dirty picklists discarded.");
     },
       err => {
         console.log(err);
@@ -142,7 +147,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDeleteSystemSelected(e: SystemViewModel) {
-    confirm('Are you sure you want to Delete the System: ' +e.name + '? ', 'Delete System').then((result) => {
+    confirm('Are you sure you want to Delete the System: ' + e.name + '? ', 'Delete System').then((result) => {
       if (result) {
         const deleteRecIndex = this.systems.findIndex(x => x.id === e.id);
         this.systems[deleteRecIndex] = e;
@@ -193,15 +198,15 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   //that has the system removed from it's picklist>system string array
   //then save the picklists to back end
   onDeleteSelectedPicklist(e: PickListViewModel) {
-    confirm('Are you sure you want to Delete the Picklist: ' +e.name +  '? ', 'Delete Picklist: ').then((result) => {
+    confirm('Are you sure you want to Delete the Picklist: ' + e.name + '? ', 'Delete Picklist: ').then((result) => {
       if (result) {
         const picklistDeleteIndex = this.allpicklists.findIndex(y => y.id === e.id);
         this.allpicklists[picklistDeleteIndex] = e;
         this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
           this.allpicklists = succ;
-         //need to wake up the picklist deleted behavior subject
-         this.picklistService.picklistSentToDelete(e);
-         this.toastService.success("Picklist removed.");
+          //need to wake up the picklist deleted behavior subject
+          this.picklistService.picklistSentToDelete(e);
+          this.toastService.success("Picklist removed.");
         },
           err => {
             console.log(err);
@@ -219,7 +224,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     // find any system except for (the proposed system itself when editing existing) that uses this name already
     if (this.systems) //won't have any on the very first system
     {
-      const target = this.systems.find(p => p.name.toLowerCase() === systemName.toLowerCase() && p.id !== id);
+      const target = this.systems.find(p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id);
       if (!target) {
         isValid = true;
       }
@@ -237,7 +242,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     // find any system except for (the proposed system itself when editing existing) that uses this name already
     if (this.allpicklists.length > 0)//won't have any on the very first picklist
     {
-      const target = this.allpicklists.find(p => p.name.toLowerCase() === e.picklistName.toLowerCase() && p.id !== e.id && p.systems.indexOf(e.systemId) !== -1);
+      const target = this.allpicklists.find(p => p.name.toLowerCase().trim() === e.picklistName.toLowerCase().trim() && p.id !== e.id && p.systems.indexOf(e.systemId) !== -1);
       if (!target) {
         this.picklistNameUnique = true;
       }

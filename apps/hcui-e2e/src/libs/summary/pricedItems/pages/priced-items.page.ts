@@ -2,25 +2,24 @@ import { browser, by, promise, protractor, ElementArrayFinder, ElementFinder } f
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
 export enum PricedItemsGridColumns {
-    System = "system-value",
-    Material = "material-value",
-    ItemType = "item-type-value",
-    ItemDescription = "item-description-value",
-    Size = "size-value",
-    Manufacturer = "manufacturer-value",
-    Quantity = "quantity-value",
-    Price = "price-value",
-    DiscountMultiplier = "discount-multiplier-value",
-    NetPrice = "net-price-value",
-    Labor = "labor-hours-value",
-    TotalPrice = "total-price-value",
-    TotalLabor = "total-labor-value",
+    System = "system",
+    Material = "material",
+    ItemType = "itemType",
+    ItemDescription = "itemDescription",
+    Size = "size",
+    Manufacturer = "manufacturer",
+    Quantity = "quantity",
+    Price = "price",
+    DiscountMultiplier = "discountMultiplier",
+    NetPrice = "netPrice",
+    Labor = "laborHours",
+    TotalPrice = "totalPrice",
+    TotalLabor = "totalLabor",
 };
 
 export class PricedItemsPage {
-
     pricedItemsGrid = browser.element(by.id('priced-items-grid'));
-    pricedItemsHeadersTable = this.pricedItemsGrid.element(by.className('dx-datagrid-headers dx-datagrid-nowrap'));
+    pricedItemsHeadersTable = this.pricedItemsGrid.element(by.css('div[class^="dx-datagrid-headers dx-datagrid-nowrap"]'));
     allColumnsInPricedItemsGrid = this.pricedItemsHeadersTable.all(by.tagName('td'));
     allRowsInPricedItemsHeadersTable = this.pricedItemsHeadersTable.all(by.tagName('tr'));
     pricedItemsDataTable = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap'));
@@ -29,18 +28,28 @@ export class PricedItemsPage {
     selectAllCheckbox = this.pricedItemsHeadersTable.element(by.className('dx-checkbox-icon'));
     cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
     invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
-    allMaterialImages = browser.element.all(by.css('img[data-test="material-image"]'));
+    allMaterialImages = browser.element.all(by.css('img[data-test-field="material-image"]'));
     exportButton = this.pricedItemsGrid.element(by.css('div[title="Export"]'));
     subMenu = browser.element(by.css('div[class="dx-submenu"]'));
-    exportAllDataMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text','Export all data'));
-    exportSelectedRowsMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text','Export selected rows'));
+    exportAllDataMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text', 'Export all data'));
+    exportSelectedRowsMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text', 'Export selected rows'));
+    headerPanel = this.pricedItemsGrid.element(by.className('dx-datagrid-header-panel'));
+    allGroupHeaderRows = this.pricedItemsDataTable.all(by.css('tr[class^="dx-row dx-column-lines"]'));
+    allDataRows = this.pricedItemsDataTable.all(by.css('tr[class^="dx-row dx-data-row"]'));
+    subMenuPopup = browser.element(by.className('dx-submenu'));
+    ungroupSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup'));
+    ungroupAllSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup All'))
+    groupPanel = this.pricedItemsGrid.element(by.className('dx-datagrid-group-panel'));
 
-    getRequiredCellValue(row, gridColumn: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row).getText() }
+    getRequiredCellValue(row, gridColumn: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + gridColumn + '"]')).get(row).getText() }
 
-    private getRequiredCell(row, gridColumn): ElementFinder { return this.pricedItemsDataTable.all(by.css('[data-test="' + gridColumn + '"]')).get(row) }
+    private getColumnHeaderCellFor(gridColumn: PricedItemsGridColumns): ElementFinder { return this.pricedItemsHeadersTable.all(by.css('[data-test-header="' + gridColumn + '"]')).first() };
+    private getAllColumnsInGroupHeaderRow(headerRowIndex): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('tr[class^="dx-row dx-column-lines dx-group-row"]')).get(headerRowIndex).all(by.tagName("td")); }
+    private getAllGroupHeaderRowsGroupedByColumn(groupedByColumn: PricedItemsGridColumns): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + groupedByColumn + '"]')) }
+    private getRequiredCell(row, gridColumn): ElementFinder { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + gridColumn + '"]')).get(row) }
     private getAllSelectRowCheckboxes(): any { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
     private getAllColumnsForRow(row): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(row).all(by.tagName('td')) };
-    
+
     private clickRequiredCell(row, colNameDataTest: PricedItemsGridColumns): void {
         this.getRequiredCell(row, colNameDataTest).click();
     }
@@ -48,19 +57,83 @@ export class PricedItemsPage {
         this.gridEditInputBox.click();
     }
 
+    private getGroupHeaderRowGroupedByWithText(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText): ElementArrayFinder {
+        return this.getAllGroupHeaderRowsGroupedByColumn(groupedByColumn).filter((headerRow) => {
+            return headerRow.getText().then((headerRowText) => {
+                return headerRowText === requiredHeaderRowText;
+            })
+        })
+    }
+    
+    getAllColumnValuesForGroupHeaderRow(headerRowIndex): promise.Promise<string[]> {
+        return this.getAllColumnsInGroupHeaderRow(headerRowIndex).then((allColumns) => {
+            const columnValues: string[] = [];
+            for (let i = 0; i <= allColumns.length - 1; i++) {
+                allColumns[i].getText().then((columnValue) => {
+                    columnValues.push(columnValue)
+                })
+            }
+            return columnValues;
+        })
+    }
+
+    getNumberOfAllDataRows(): promise.Promise<number> {
+        return this.allDataRows.count();
+    }
+
+    getNumberOfAllDisplayedDataRows(): promise.Promise<number> {
+        return this.getNumberOfAllDataRows().then((numberOfAllRows) => {
+            let numberOfDisplayedDataRows = 0;
+            for (let i = 0; i < numberOfAllRows; i++) {
+                this.allDataRows.get(i).isDisplayed().then(() => {
+                    numberOfDisplayedDataRows = numberOfDisplayedDataRows + 1;
+                })
+            }
+            return numberOfDisplayedDataRows;
+        })
+    }
+
+    clickGroupHeaderRowGroupedByWithText(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText): void {
+        this.getGroupHeaderRowGroupedByWithText(groupedByColumn, requiredHeaderRowText).first().click();
+    }
+
+    getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn): promise.Promise<number> {
+        return this.getAllGroupHeaderRowsGroupedByColumn(groupedByColumn).count();
+    }
+
+    getAllGroupHeadersGroupedByColumn(groupedByColumn): promise.Promise<string[]> {
+        return this.getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn).then((noOfGroupRows) => {
+            const allGroupHeaders: string[] = [];
+            for (let i = 0; i < noOfGroupRows; i++) {
+                this.getAllGroupHeaderRowsGroupedByColumn(groupedByColumn).get(i).getText().then((groupHeader) => {
+                    allGroupHeaders.push(groupHeader);
+                })
+            }
+            return allGroupHeaders;
+        })
+    }
+
+    getTextInHeaderPanel(): promise.Promise<string> {
+        return this.headerPanel.getText();
+    }
+
+    dragAndDropColumnHeaderToGroupByArea(gridColumn: PricedItemsGridColumns): void {
+        browser.actions().dragAndDrop(this.getColumnHeaderCellFor(gridColumn), this.headerPanel).perform();
+    }
+
     selectAllRows(): void {
         this.selectAllCheckbox.click();
     }
 
-    clickExportButton() : void {
+    clickExportButton(): void {
         this.exportButton.click();
-        browserWaitUntilVisibilityOf(this.subMenu,1000);
+        browserWaitUntilVisibilityOf(this.subMenu, 1000);
     }
 
-    isSubMenuDisplayed() : promise.Promise<boolean> {
-        return this.subMenu.isDisplayed().then(()=>{
+    isSubMenuDisplayed(): promise.Promise<boolean> {
+        return this.subMenu.isDisplayed().then(() => {
             return true;
-        },()=>{
+        }, () => {
             return false;
         })
 
