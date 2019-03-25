@@ -32,7 +32,8 @@
       "@hcworkspace/picklist": ["libs/picklist/src/index.ts"],
       "@hcworkspace/share": ["libs/share/src/index.ts"],
       "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"],
-      "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"]
+      "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
+      "@hcworkspace/logger": ["libs/logger/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
