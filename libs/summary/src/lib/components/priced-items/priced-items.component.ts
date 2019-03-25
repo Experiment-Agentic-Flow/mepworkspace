@@ -104,4 +104,10 @@ export class PricedItemsComponent implements OnInit {
     this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
 
   }
+
+  showApplyDiscountDialog(e) {
+
+    alert('discount dialog!!');
+    
+  }
 }
