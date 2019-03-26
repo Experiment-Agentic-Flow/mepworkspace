@@ -13,7 +13,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-      './src/**/*.e2e-spec.ts', 
+      './src/**/*.e2e-spec.ts',
+      //'./src/**/apply-discount-multiplier-tests.e2e-spec.ts' 
       // './src/**/priced-items-grouping-by-columns-tests.e2e-spec.ts',
       // './src/**/priced-items-ungrouping-tests.e2e-spec.ts',
       // './src/**/priced-items-multi-level-grouping-by-columns-tests.e2e-spec.ts',
