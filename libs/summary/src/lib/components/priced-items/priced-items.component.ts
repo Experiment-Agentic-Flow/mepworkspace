@@ -66,7 +66,8 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onRowExpanding(e: { key: string[]}) {
-
+    console.log("onExpand");
+    console.dir(e.key);
     e.key.forEach((key) => {
       const index = this.expandedGroups.indexOf(key);
       if(index === -1) {
@@ -76,13 +77,18 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onRowCollapsing(e) {
+    console.log("onCollapse");
+    console.dir(e.key);
+
     const index = this.expandedGroups.indexOf(e.key[0]);
     this.expandedGroups.splice(index, 1);
   }
 
   onContentReady(e) {
     this.expandedGroups.forEach(key => { 
-      e.component.expandRow([key])
+      console.log("expanding..");
+      console.dir(key);
+      e.component.expandRow(key)
     });
   }
 
