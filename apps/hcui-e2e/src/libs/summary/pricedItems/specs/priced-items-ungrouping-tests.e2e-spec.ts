@@ -27,7 +27,7 @@ describe('Priced Items - Ungrouping Tests', () => {
 
     it('Test 1 - ensure that data can be ungrouped by dragging and dropping a column', ()=>{
         pricedItemsPage.dragAndDropGroupedByColumnToHeaderRow(PricedItemsGridColumns.System);
-        pricedItemsPage.getColumnHeadersInPricedItemsGrid().then((headerText)=>{
+        pricedItemsPage.getColumnHeadersInGrid().then((headerText)=>{
             expect(headerText).toEqual([' ',
             '',
             'System',            
@@ -49,7 +49,7 @@ describe('Priced Items - Ungrouping Tests', () => {
     
     it('Test 2 - ensure that data can be ungrouped by right clicking on a group and selecting ungroup', ()=>{
         pricedItemsPage.ungroupColumn(PricedItemsGridColumns.Material);
-        pricedItemsPage.getColumnHeadersInPricedItemsGrid().then((headerText)=>{
+        pricedItemsPage.getColumnHeadersInGrid().then((headerText)=>{
             expect(headerText).toEqual([' ',
             '',
             'Material',            
@@ -70,7 +70,7 @@ describe('Priced Items - Ungrouping Tests', () => {
 
     it('Test 3 - ensure that data can be ungrouped by right clicking on a group and selecting ungroup all', ()=>{
         pricedItemsPage.ungroupAllColumns(PricedItemsGridColumns.Material);
-        pricedItemsPage.getColumnHeadersInPricedItemsGrid().then((headerText)=>{
+        pricedItemsPage.getColumnHeadersInGrid().then((headerText)=>{
             expect(headerText).toEqual(['',
             'System',
             'Material',            

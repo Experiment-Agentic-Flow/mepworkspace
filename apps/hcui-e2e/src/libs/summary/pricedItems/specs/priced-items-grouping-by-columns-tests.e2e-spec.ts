@@ -29,7 +29,7 @@ describe('Priced Items - Grouping extension Tests', () => {
     
     it('Test 2 - ensure that column header can be dragged and dropped ', ()=>{ 
         pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);       
-        pricedItemsPage.getColumnHeadersInPricedItemsGrid().then((headerText)=>{
+        pricedItemsPage.getColumnHeadersInGrid().then((headerText)=>{
             expect(headerText).toEqual([' ',
             '',
             'Material',            

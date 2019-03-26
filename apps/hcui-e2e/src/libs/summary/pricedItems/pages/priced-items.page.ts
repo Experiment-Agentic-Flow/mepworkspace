@@ -40,10 +40,11 @@ export class PricedItemsPage {
     ungroupMenuPopup = browser.element(by.className('dx-submenu'));
     ungroupSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup'));
     ungroupAllSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup All'));
+    pricedItemsSearchBox = this.pricedItemsGrid.element(by.css('input[class="dx-texteditor-input"]'));
+    searchBoxClearIcon = this.pricedItemsGrid.element(by.css('span[class="dx-icon dx-icon-clear"]'));
 
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText() }
     
-    private getAllDisabledRightClickMenuElements(column: PricedItemsGridColumns): ElementArrayFinder { return browser.element(by.className('dx-menu-items-container')).all(by.css('div[class^="dx-state-disabled "]'))}
     private getAllGroupedByColumnsInHeaderPanel(): ElementArrayFinder { return this.groupPanel.all(by.css('div[class="dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action"]')) }
     private getColumnHeaderCell(column: PricedItemsGridColumns): ElementFinder { return this.pricedItemsHeadersTable.all(by.css('[data-test-header="' + column + '"]')).first() };
     private getAllGroupHeaderRows(column: PricedItemsGridColumns): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]')) }
@@ -77,22 +78,23 @@ export class PricedItemsPage {
         browser.actions().click(protractor.Button.RIGHT).perform();
     }
 
-    getAllDisabledRightClickMenus(column): promise.Promise<string[]> {
-        this.rightClickOnColumnHeader(PricedItemsGridColumns.System);
-        return this.getAllDisabledRightClickMenuElements(column).then((menus)=>{
-            const disabledRightClickMenus : string[] =[];
-            for(let i=0; i<menus.length; i++){
-                menus[i].getText().then((menuText)=>{
-                    disabledRightClickMenus.push(menuText);
-                })
-            }
-            return disabledRightClickMenus;
-        })
+    enterTextInSearchBox(text): void {
+        this.pricedItemsSearchBox.click();
+        this.pricedItemsSearchBox.sendKeys(text);
     }
 
-    rightClickOnColumnHeader(column: PricedItemsGridColumns): void {        
-            browser.actions().mouseMove(this.getColumnHeaderCell(column)).perform();
-            browser.actions().click(protractor.Button.RIGHT).perform();
+    clearTextInSearchBox(): void {
+        this.searchBoxClearIcon.click();
+    }
+
+    clearSearchBoxUsingBackspace(): void {
+        this.pricedItemsSearchBox.click();
+        this.pricedItemsSearchBox.getAttribute('value').then((existingText)=>{
+            for (let i = 0; i < existingText.length; i++) {
+                this.pricedItemsSearchBox.sendKeys(protractor.Key.BACK_SPACE);
+            }
+            this.pricedItemsSearchBox.sendKeys(protractor.Key.ENTER);
+        })
     }
 
     ungroupColumn(column: PricedItemsGridColumns): void {
@@ -146,7 +148,7 @@ export class PricedItemsPage {
         })
     }
 
-    collapseGroup(groupedByColumn, requiredHeaderRowText): void {
+    collapseGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText): void {
         this.isGroupExpanded(groupedByColumn, requiredHeaderRowText).then((groupExpanded) => {
             if (groupExpanded === true) {
                 this.getGroupHeaderRowGroupedByWithText(groupedByColumn, requiredHeaderRowText).click();
@@ -154,7 +156,7 @@ export class PricedItemsPage {
         })
     }
 
-    expandGroup(groupedByColumn, requiredHeaderRowText): void {
+    expandGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText): void {
         this.isGroupExpanded(groupedByColumn, requiredHeaderRowText).then((groupExpanded) => {
             if (groupExpanded === true) { }
             else {
@@ -163,11 +165,11 @@ export class PricedItemsPage {
         })
     }
 
-    getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn): promise.Promise<number> {
+    getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn: PricedItemsGridColumns): promise.Promise<number> {
         return this.getAllGroupHeaderRows(groupedByColumn).count();
     }
 
-    getAllGroupHeadersGroupedByColumn(groupedByColumn): promise.Promise<string[]> {
+    getAllGroupHeadersGroupedByColumn(groupedByColumn: PricedItemsGridColumns): promise.Promise<string[]> {
         return this.getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn).then((noOfGroupRows) => {
             const allGroupHeaders: string[] = [];
             for (let i = 0; i < noOfGroupRows; i++) {
@@ -202,7 +204,6 @@ export class PricedItemsPage {
         }, () => {
             return false;
         })
-
     }
 
     getErrorMessageText(): promise.Promise<string> {
@@ -257,26 +258,25 @@ export class PricedItemsPage {
         })
     }
 
-    getNumberOfRowsInPricedItemsHeadersTable(): promise.Promise<number> {
+    getNumberOfRowsInHeadersTable(): promise.Promise<number> {
         return this.allRowsInPricedItemsHeadersTable.count();
     }
 
-    getNumberOfColumnsInPricedItemsGrid(): promise.Promise<number> {
+    getNumberOfColumnsInGrid(): promise.Promise<number> {
         return this.allColumnsInPricedItemsGrid.count();
     }
 
-    getColumnHeadersInPricedItemsGrid(): promise.Promise<string[]> {
-        return this.getNumberOfColumnsInPricedItemsGrid().then((numberOfColumns) => {
+    getColumnHeadersInGrid(): promise.Promise<string[]> {
+        return this.getNumberOfColumnsInGrid().then((numberOfColumns) => {
             const headers: promise.Promise<string>[] = [];
             for (let i = 0; i <= numberOfColumns - 1; i++) {
                 headers.push(this.allColumnsInPricedItemsGrid.get(i).getText())
             }
-            return Promise.all(headers)
-            ;
-        })
+            return Promise.all(headers);
+        });
     }
 
-    getNumberOfDisplayedRowsInPricedItemsDataTable(): promise.Promise<number> {
+    getNumberOfDisplayedRowsInDataTable(): promise.Promise<number> {
         return this.allRowsInPricedItemsDataTable.count().then((numberOfAllRows) => {
             let numberOfDisplayedRows = 0;
             const numberOfDisplayedRowsArray = [];

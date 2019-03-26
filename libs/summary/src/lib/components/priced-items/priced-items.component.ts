@@ -13,10 +13,11 @@ import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 })
 export class PricedItemsComponent implements OnInit {
 
-  public dataSource;
-  public currentDate = Date.now();
-  public expandedGroups : string[][] = [];
-
+  dataSource;
+  currentDate = Date.now();
+  expandedGroups : string[][] = [];
+  currentFilter = { key: 'auto', name: 'Immediately' };
+  
   constructor(private summaryFacade: SummaryFacade) { }
 
   ngOnInit() {
@@ -56,11 +57,11 @@ export class PricedItemsComponent implements OnInit {
 
   onExporting(e) {
     e.component.beginUpdate();
-    e.component.columnOption("priceUnit", "visible", true);
+    e.component.columnOption('priceUnit', 'visible', true);
   };
 
   onExported(e) {
-    e.component.columnOption("priceUnit", "visible", false);
+    e.component.columnOption('priceUnit', 'visible', false);
     e.component.endUpdate();
   }
 
@@ -77,7 +78,7 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onContentReady(e) {
-    this.expandedGroups.forEach(groupKeys => { 
+    this.expandedGroups.forEach(groupKeys => {
         e.component.expandRow(groupKeys)
     });
   }
