@@ -28,7 +28,7 @@ export class LogsLoaded implements Action {
 
 export class AddLog implements Action {
   readonly type = LogsActionTypes.AddLog;
-  constructor(public payload: Log) {}
+  constructor(public logType:string, public message: string) {}
 }
 
 export class LogAdded implements Action {

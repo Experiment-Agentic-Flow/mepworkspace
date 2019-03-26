@@ -28,7 +28,7 @@ export class LogsEffects {
   @Effect()
   saveLog$ = this.dataPersistence.pessimisticUpdate(LogsActionTypes.AddLog, {
     run: (action: AddLog) => {
-      return this.loggerService.saveLog(action.payload).pipe(
+      return this.loggerService.saveLog(action.logType, action.message).pipe(
         map ( data => {
           return new LogAdded(data);
         })
