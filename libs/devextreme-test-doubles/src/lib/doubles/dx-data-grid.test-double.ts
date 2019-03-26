@@ -141,3 +141,10 @@ export class DxoFormatTestDoubleComponent {
   @Input() type;
   @Input() precision;
 }
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dxo-scrolling', template: '' })
+export class DxoScrollingTestDoubleComponent {
+  @Input() mode;
+}
+
