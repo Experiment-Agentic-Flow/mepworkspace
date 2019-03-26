@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { LogsPartialState, Log } from './logs.reducer';
 import { logsQuery } from './logs.selectors';
-import { LogAdded } from './logs.actions';
+import { LogAdded, AddLog } from './logs.actions';
 
 @Injectable({
   providedIn: 'root'
@@ -17,8 +17,8 @@ export class LogsFacade {
 
   constructor(private store: Store<LogsPartialState>) { }
 
-  saveLog(log: Log){
-    this.store.dispatch(new LogAdded(log));
+  saveLog(type: string, message: string){
+    this.store.dispatch(new AddLog(type, message));
   }
 
 }

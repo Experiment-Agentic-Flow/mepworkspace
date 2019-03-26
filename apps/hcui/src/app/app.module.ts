@@ -31,6 +31,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { LoggerModule } from '@hcworkspace/logger';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -59,6 +60,7 @@ const env = browserWindow['__environment'] || {}
     CloseoutModule,
     PicklistModule,
     UiCommonModule,
+    LoggerModule,
     PersistModule.forRoot(persistConfig),
     LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),

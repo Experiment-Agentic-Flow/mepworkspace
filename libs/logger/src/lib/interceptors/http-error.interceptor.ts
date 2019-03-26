@@ -8,15 +8,16 @@ import {
  } from '@angular/common/http';
  import { Observable, throwError } from 'rxjs';
  import { retry, catchError } from 'rxjs/operators';
-import { ToastService } from '../services/toast/toast.service';
 import { Injectable } from '@angular/core';
+import { LoggerService } from '../services/logger.service';
+import { LogsFacade } from '../+state/logs.facade';
 
 @Injectable({
   providedIn: 'root'
 })
  export class HttpErrorInterceptor implements HttpInterceptor {
 
-  constructor(private toastService: ToastService) {
+  constructor(private logsFacade: LogsFacade) {
 
   }
 
@@ -33,7 +34,7 @@ import { Injectable } from '@angular/core';
             // server-side error
             errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
           }
-          this.toastService.error(errorMessage);
+          this.logsFacade.saveLog('error', errorMessage);
           return throwError(errorMessage);
         })
       )
