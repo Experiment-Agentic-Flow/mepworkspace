@@ -40,6 +40,8 @@ export class PricedItemsPage {
     ungroupSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup'));
     ungroupAllSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup All'))
     groupPanel = this.pricedItemsGrid.element(by.className('dx-datagrid-group-panel'));
+    pricedItemsSearchBox = this.pricedItemsGrid.element(by.css('input[class="dx-texteditor-input"]'));
+    searchBoxClearIcon = this.pricedItemsGrid.element(by.css('span[class="dx-icon dx-icon-clear"]'));
 
     getRequiredCellValue(row, gridColumn: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + gridColumn + '"]')).get(row).getText() }
 
@@ -64,7 +66,28 @@ export class PricedItemsPage {
             })
         })
     }
-    
+
+    enterTextInPricedItemsSearchBox(text): void {
+        this.pricedItemsSearchBox.click();
+        this.pricedItemsSearchBox.sendKeys(text);
+    }
+
+    clearTextInSearchBox(): void {
+        this.searchBoxClearIcon.click();
+    }
+
+    clearSearchBoxUsingBackspace(): void {
+        this.pricedItemsSearchBox.click();
+        this.pricedItemsSearchBox.getAttribute('value').then((existingText)=>{
+            for (let i = 0; i < existingText.length; i++) {
+                this.pricedItemsSearchBox.sendKeys(protractor.Key.BACK_SPACE);
+            }
+            this.pricedItemsSearchBox.sendKeys(protractor.Key.ENTER);
+        })
+        
+
+    }
+
     getAllColumnValuesForGroupHeaderRow(headerRowIndex): promise.Promise<string[]> {
         return this.getAllColumnsInGroupHeaderRow(headerRowIndex).then((allColumns) => {
             const columnValues: string[] = [];
@@ -79,18 +102,6 @@ export class PricedItemsPage {
 
     getNumberOfAllDataRows(): promise.Promise<number> {
         return this.allDataRows.count();
-    }
-
-    getNumberOfAllDisplayedDataRows(): promise.Promise<number> {
-        return this.getNumberOfAllDataRows().then((numberOfAllRows) => {
-            let numberOfDisplayedDataRows = 0;
-            for (let i = 0; i < numberOfAllRows; i++) {
-                this.allDataRows.get(i).isDisplayed().then(() => {
-                    numberOfDisplayedDataRows = numberOfDisplayedDataRows + 1;
-                })
-            }
-            return numberOfDisplayedDataRows;
-        })
     }
 
     clickGroupHeaderRowGroupedByWithText(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText): void {
