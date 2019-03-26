@@ -9,6 +9,8 @@
     (onRowCollapsing)="onRowCollapsing($event)"
     (onContentReady)="onContentReady($event)">
 
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
+
     <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"></dxo-export>
 
     <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
@@ -130,7 +132,7 @@
     <div *dxTemplate="let cell of 'materialCell'" 
       [attr.data-test-row]="cell.rowIndex" 
       [attr.data-test-field]="cell.column.dataField">
-      <!-- When grouping is applied phantom images are bein displayed in the group footer. Hiding when there is no actual data backing the cell  -->
+      <!-- When grouping is applied phantom images are being displayed in the group footer. Hiding when there is no actual data backing the cell  -->
       <img *ngIf="cell.data.material" src="assets/images/material_icon_abs.png"/>&nbsp;{{cell.data.material}}
     </div>
 
