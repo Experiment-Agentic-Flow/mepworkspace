@@ -55,10 +55,10 @@ describe('Priced Items - Net Price Column Tests', () => {
     })
 
     it('Test 6 - ensure that new value can be entered for "Net Price ($)"', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '5432');
+        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '5,432');
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual('5432.00');
+            expect(netPrice).toEqual('5,432.00');
         })
     })
 
@@ -85,7 +85,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual('5432.00');
+            expect(netPrice).toEqual('5,432.00');
         })
     })
 
@@ -106,7 +106,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual('5432.00');
+            expect(netPrice).toEqual('5,432.00');
         })
     })
 
@@ -127,7 +127,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual('5432.00');
+            expect(netPrice).toEqual('5,432.00');
         })
     })
 
