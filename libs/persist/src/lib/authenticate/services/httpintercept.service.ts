@@ -1,6 +1,6 @@
 
 import {switchMap, take,  catchError } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/utils-common';
+import { LogsFacade } from '@hcworkspace/logger';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngrx/store';
@@ -16,7 +16,7 @@ export class HttpinterceptService implements HttpInterceptor {
     // private copiedRequest: HttpRequest<any>
 
     constructor(private router: Router, private store: Store<{auth: AuthState}>,
-        private toastService: ToastService) { }
+        private logsFacade: LogsFacade) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         //console.log('Intercepted', request);
@@ -35,27 +35,34 @@ export class HttpinterceptService implements HttpInterceptor {
             switchMap((authState: AuthState) => {
                 // devnote: have to dummy the header because mepvalidaton looks for a not null bearer
                 // token value regardless if the endpoint requires authorization
-                let headerValue = 'dummyToken'; 
+                let headerValue = 'dummyToken';
                 // dev note..if logic here so we don't fail on login page where we don't yet have the accessToken
                 if (authState.authenticated) {
                     headerValue = 'Bearer ' + `${authState.token.accessToken}`;
                 }
-             
+
                 const copiedRequest = request.clone({
                     setHeaders: {
                         'Authorization': headerValue
                     },
                 });
-                 
+
                 return next.handle(copiedRequest).pipe(
                     catchError(err => {
-                        if (err instanceof HttpErrorResponse && err.status === 0) {
-                            console.log('Check Your Internet Connection And Try again Later');
-                            this.toastService.error('error status 0: ' + err.status);
-                        } else if (err instanceof HttpErrorResponse && err.status === 401) {
-                            this.toastService.error('error status 401: ' + err.status);
-                            this.router.navigate(['login']);
 
+                      let errorMessage = '';
+                      if (err.error instanceof ErrorEvent) {
+                        // client-side error
+                        errorMessage = `Error: ${err.error.message}`;
+                      } else {
+                        // server-side error
+                        errorMessage = `Error Code: ${err.status}\nMessage: ${err.message}`;
+                      }
+
+                      this.logsFacade.saveLog('error', err.message);
+
+                        if (err instanceof HttpErrorResponse && err.status === 401) {
+                            this.router.navigate(['login']);
                         }
                         return throwError(err);
                     })

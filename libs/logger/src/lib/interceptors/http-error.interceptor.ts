@@ -9,7 +9,7 @@ import {
  import { Observable, throwError } from 'rxjs';
  import { retry, catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { LoggerService } from '../services/logger.service';
+
 import { LogsFacade } from '../+state/logs.facade';
 
 @Injectable({
@@ -24,7 +24,6 @@ import { LogsFacade } from '../+state/logs.facade';
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(request)
       .pipe(
-        retry(1),
         catchError((error: HttpErrorResponse) => {
           let errorMessage = '';
           if (error.error instanceof ErrorEvent) {

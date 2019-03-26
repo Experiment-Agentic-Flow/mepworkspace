@@ -13,7 +13,8 @@ export const LOGS_FEATURE_KEY = 'logs';
 /* tslint:disable:no-empty-interface */
 export interface Log {
   id: string;
-  error: string;
+  type: string;
+  message: string;
   occured: Date;
 }
 
