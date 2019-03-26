@@ -21,12 +21,12 @@ describe('Priced Items - Search Tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that correct number of rows are displayed when searched on "System" column', () => {
+    it('Test 1 - ensure that correct number of rows are displayed when searching on "System" column', () => {
         pricedItemsPage.enterTextInSearchBox('Cold');
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
     })
 
-    it('Test 2 - ensure that data is correct when searched on "System" column', () => {
+    it('Test 2 - ensure that data is correct when searching on "System" column', () => {
         expect(pricedItemsPage.getAllCellValuesForRow(0)).toEqual([
             { 'System': 'Cold water' },
             { 'Material': ' Copper (Sweat)' },
@@ -45,37 +45,37 @@ describe('Priced Items - Search Tests', () => {
 
     it('Test 3 - ensure that correct number of rows are displayed when text in search box is cleared', () => {
         pricedItemsPage.clearTextInSearchBox();
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(6);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(17);
     })
 
-    it('Test 4 - ensure that correct number of rows are displayed when searched on ""Material" column', () => {
+    it('Test 4 - ensure that correct number of rows are displayed when searching on "Material" column', () => {
         pricedItemsPage.enterTextInSearchBox('Weld');
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(6);
     })
 
     it('Test 5 - ensure that search box can be cleared using backspace', () => {
         pricedItemsPage.clearSearchBoxUsingBackspace();
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(6);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(17);
     })
 
-    it('Test 6 - correct number of rows are displayed when searched on "Item Type" column', () => {
+    it('Test 6 - correct number of rows are displayed when searching on "Item Type" column', () => {
         pricedItemsPage.enterTextInSearchBox('Fitting');
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(4);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(12);
     })
 
-    it('Test 7 - correct number of rows are displayed when searched on "Item Description" column', () => {
+    it('Test 7 - correct number of rows are displayed when searching on "Item Description" column', () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('45')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(1);
-    })
-
-    it('Test 8 - correct number of rows are displayed when searched on "Manufacturer" column', () => {
-        pricedItemsPage.clearTextInSearchBox();
-        pricedItemsPage.enterTextInSearchBox('Elk')
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
     })
 
-    it('Test 9 - ensure that no data to display is handled well', () => {
+    it('Test 8 - correct number of rows are displayed when searching on "Manufacturer" column', () => {
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('Elk')
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(9);
+    })
+
+    it('Test 9 - ensure that no data is displayed when searching for item that does not exist', () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('test')
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
