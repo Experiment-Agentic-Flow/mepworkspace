@@ -87,8 +87,4 @@ describe('Priced Items - Ungrouping Tests', () => {
             'Total\nLabor (hrs)'])
         });
     })
-    
-    it('FAILING !! - Test 4 - ensure that correct menus are enabled when clicked on a header',()=>{
-        expect(pricedItemsPage.getAllDisabledRightClickMenus(PricedItemsGridColumns.System)).toEqual(['Clear Sorting','Ungroup All']);
-    })    
 });

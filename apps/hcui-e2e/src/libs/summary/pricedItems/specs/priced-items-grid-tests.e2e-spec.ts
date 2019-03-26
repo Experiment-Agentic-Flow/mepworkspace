@@ -106,16 +106,16 @@ describe('Priced Items - Grid Tests', () => {
 
     it('Test 11 - ensure that correct row is selected when select row is checked', () => {
         pricedItemsPage.selectRow(0);
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['true', 'false','false', 'false','false', 'false']);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, false,false, false,false, false]);
     })
 
     it('Test 12 - ensure that all rows are selected when select all rows is checked', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['true', 'true','true', 'true','true', 'true']);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, true,true, true,true, true]);
     })
 
     it('Test 13 - ensure that all rows are de-selected when select all rows is unchecked', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['false', 'false','false', 'false','false', 'false']);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([false, false,false, false,false, false]);
     })
 });
