@@ -67,7 +67,7 @@ export class PricedItemsPage {
         })
     }
 
-    enterTextInPricedItemsSearchBox(text): void {
+    enterTextInSearchBox(text): void {
         this.pricedItemsSearchBox.click();
         this.pricedItemsSearchBox.sendKeys(text);
     }
@@ -84,8 +84,6 @@ export class PricedItemsPage {
             }
             this.pricedItemsSearchBox.sendKeys(protractor.Key.ENTER);
         })
-        
-
     }
 
     getAllColumnValuesForGroupHeaderRow(headerRowIndex): promise.Promise<string[]> {
@@ -147,7 +145,6 @@ export class PricedItemsPage {
         }, () => {
             return false;
         })
-
     }
 
     getErrorMessageText(): promise.Promise<string> {
@@ -206,16 +203,16 @@ export class PricedItemsPage {
         })
     }
 
-    getNumberOfRowsInPricedItemsHeadersTable(): promise.Promise<number> {
+    getNumberOfRowsInHeadersTable(): promise.Promise<number> {
         return this.allRowsInPricedItemsHeadersTable.count();
     }
 
-    getNumberOfColumnsInPricedItemsGrid(): promise.Promise<number> {
+    getNumberOfColumnsInGrid(): promise.Promise<number> {
         return this.allColumnsInPricedItemsGrid.count();
     }
 
-    getColumnHeadersInPricedItemsGrid(): promise.Promise<string[]> {
-        return this.getNumberOfColumnsInPricedItemsGrid().then((numberOfColumns) => {
+    getColumnHeadersInGrid(): promise.Promise<string[]> {
+        return this.getNumberOfColumnsInGrid().then((numberOfColumns) => {
             const headers: string[] = [];
             for (let i = 0; i <= numberOfColumns - 1; i++) {
                 this.allColumnsInPricedItemsGrid.get(i).getText().then((headerText) => {
@@ -226,7 +223,7 @@ export class PricedItemsPage {
         })
     }
 
-    getNumberOfDisplayedRowsInPricedItemsDataTable(): promise.Promise<number> {
+    getNumberOfDisplayedRowsInDataTable(): promise.Promise<number> {
         return this.allRowsInPricedItemsDataTable.count().then((numberOfAllRows) => {
             let numberOfDisplayedRows = 0;
             for (let i = 0; i < numberOfAllRows - 1; i++) {

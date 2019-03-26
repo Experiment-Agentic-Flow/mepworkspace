@@ -22,19 +22,19 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 1 - ensure that only one header row is displayed', () => {
-        expect(pricedItemsPage.getNumberOfRowsInPricedItemsHeadersTable()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfRowsInHeadersTable()).toEqual(1);
     })
 
     it('Test 2 - ensure that correct number of rows are displayed in priced items data table', () => {
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInPricedItemsDataTable()).toEqual(2);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(18);
     })
 
     it('Test 3 - ensure that correct number of columns are  displayed in priced items table', () => {
-        expect(pricedItemsPage.getNumberOfColumnsInPricedItemsGrid()).toEqual(14);
+        expect(pricedItemsPage.getNumberOfColumnsInGrid()).toEqual(14);
     })
 
     it('Test 4 - esnure that all header texts are correct', () => {
-        pricedItemsPage.getColumnHeadersInPricedItemsGrid().then((headerText) => {
+        pricedItemsPage.getColumnHeadersInGrid().then((headerText) => {
             expect(headerText).toEqual(['',
                 'System',
                 'Material',
@@ -61,16 +61,16 @@ describe('Priced Items - Grid Tests', () => {
             { 'Size': '1/4"' },
             { 'Manufacturer': 'Elkhart' },
             { 'Quantity': '10' },
-            { 'Price': '3.00' },
-            { 'DiscountMultiplier': '1.000' },
-            { 'NetPrice': '3.00' },
+            { 'Price': '2.00' },
+            { 'DiscountMultiplier': '0.800' },
+            { 'NetPrice': '2.00' },
             { 'Labor': '1.000' },
-            { 'TotalPrice': '30.00' },
+            { 'TotalPrice': '16.00' },
             { 'TotalLabor': '10.000' }])
     })
 
     it('Test 6 - ensure that images are displayed for all the items', () => {
-        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(2);
+        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(18);
     })
 
     it('Test 7 - ensure that correct image is displayed for Material', () => {
