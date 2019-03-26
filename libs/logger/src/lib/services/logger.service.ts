@@ -16,16 +16,17 @@ export class LoggerService {
 
   getLogs(){
     //logic to get logs here
-    return of(this.getMockErrors());
+    return of(this.getMockLogs());
   }
 
   saveLog(type: string, message: string): Observable<Log> {
     let log: Log = {
       id: '',
-      error: type + ': ' + message,
+      type: type,
+      message: type + ': ' + message,
       occured: new Date()
     }
-    this.toastService.error(log.error);
+    this.toastService.error(log.message);
     //does nothing but return log for now, redux adds 'new' log to state, replace with below when api is ready
     return of(log);
   //   return this.httpClient.post<Log>(this.env.loggerURI + '/estimate',log).pipe(
@@ -36,16 +37,18 @@ export class LoggerService {
 
 
 
- private getMockErrors() {
+ private getMockLogs() {
     const mockErrors: Array<Log> = [
       {
         id: 'mocklog1',
-        error: 'Mock Error 1',
+        type: 'error',
+        message: 'Mock Error 1',
         occured: new Date()
       },
       {
         id: 'mocklog2',
-        error: 'Mock Error 1',
+        type: 'success',
+        message: 'Mock Success 1',
         occured: new Date()
       },
     ];

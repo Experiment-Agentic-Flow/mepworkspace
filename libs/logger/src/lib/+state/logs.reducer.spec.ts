@@ -8,7 +8,8 @@ describe('Logs Reducer', () => {
   beforeEach(() => {
     createLogs = (id: string, error = '', occured =new Date() ): Log => ({
       id,
-      error: error || `name-${id}`,
+      type: '',
+      message: error || `name-${id}`,
       occured: occured || new Date()
     });
   });
