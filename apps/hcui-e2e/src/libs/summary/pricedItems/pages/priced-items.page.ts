@@ -35,11 +35,11 @@ export class PricedItemsPage {
     exportSelectedRowsMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text', 'Export selected rows'));
     headerPanel = this.pricedItemsGrid.element(by.className('dx-datagrid-header-panel'));
     groupPanel = this.pricedItemsGrid.element(by.className('dx-datagrid-group-panel'));
-    allGroupHeaderRows = this.pricedItemsDataTable.all(by.css('tr[class^="dx-row dx-column-lines"]'));
     allDataRows = this.pricedItemsDataTable.all(by.css('tr[class^="dx-row dx-data-row"]'));
     ungroupMenuPopup = browser.element(by.className('dx-submenu'));
     ungroupSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup'));
     ungroupAllSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup All'));
+    applyDiscountMultiplierButton = browser.element(by.id('apply-discount-multiplier'));
 
     getRequiredCellValue(row, gridColumn: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + gridColumn + '"]')).get(row).getText() }
     
@@ -77,6 +77,20 @@ export class PricedItemsPage {
     private rightClickOnColumnInGroupPanel(columnInGroupPanel: PricedItemsGridColumns): void {
         browser.actions().mouseMove(this.getColumnInGroupPanel(columnInGroupPanel)).perform();
         browser.actions().click(protractor.Button.RIGHT).perform();
+    }
+
+    isApplyDiscountMultiplierButtonDisplayed() : promise.Promise<boolean> {
+        return this.applyDiscountMultiplierButton.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
+
+    getTextDisplayedOnApplyDiscountMultiplierButton(): promise.Promise<string> {
+        return this.applyDiscountMultiplierButton.getText().then((buttonText)=>{
+            return buttonText;
+        })
     }
 
     getAllDisabledRightClickMenus(column): promise.Promise<string[]> {
