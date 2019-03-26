@@ -24,8 +24,15 @@ export class AppComponent implements OnInit {
 
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe(() => {
+      .subscribe((event: NavigationEnd) => {
        this.showVerticalMenu = false;
+       this.isModal = false;
+       AppComponent.modalPaths.forEach(path => {
+        if (event.url.indexOf(path) !== -1) {
+            this.isModal = true;
+            return;
+        }
+    });
       });
   }
 
@@ -43,4 +50,7 @@ export class AppComponent implements OnInit {
   }
 
   isModal = false;
+
+    // This module's modal paths
+    private static modalPaths = ["libraries/costs/create"];
 }

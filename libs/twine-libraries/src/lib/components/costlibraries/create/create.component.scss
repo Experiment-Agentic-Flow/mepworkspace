@@ -1,0 +1,91 @@
+/*esc button styles*/
+
+::ng-deep .escape-icon svg g use {
+  fill: currentColor;
+}
+
+.escape-icon {
+  font-size: 47px;
+  color: #009AD9;
+  cursor: pointer;
+  margin-left: -9px;
+}
+
+::ng-deep .escape-icon {
+  color: #009AD9;
+}
+
+.esc-text {
+  height: 27px;
+  width: 30px;
+  color: #009AD9;
+  font-family: "Open Sans";
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 27px;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  float: right;
+  width: 40px;
+  margin: 14px 28px 14px 14px;
+  color: #363545;
+}
+
+.text-input-parent, .content {
+  width: 546px;
+}
+
+.content {
+  margin: 103px auto;
+}
+
+.centerVertical {
+  display: -webkit-box;  /* OLD - iOS 6-, Safari 3.1-6, BB7 */
+  display: -ms-flexbox;  /* TWEENER - IE 10 */
+  display: -webkit-flex; /* NEW - Safari 6.1+. iOS 7.1+, BB10 */
+  display: flex;         /* NEW, Spec - Firefox, Chrome, Opera */
+  align-items: center;
+}
+
+.create-new-costlibrary {
+  height: 33px;
+  color: #363545;
+  font-family: "Open Sans";
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 33px;
+}
+
+.center-item {
+  width: 100%;
+  text-align: center;
+}
+
+.cost-step-indicator {
+  margin-left: 250px;
+  margin-top: 25px;
+  height: 54px;
+  width: 190px;
+}
+
+/*Wiazrd1 Styles*/
+.cost-center-content {
+  height: 24px;
+  width: 100%;
+  color: #363545;
+  font-family: "Open Sans";
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.multi-pricing-on {
+  height: 44px;
+  width: 100%;
+  color: #979797;
+  font-family: "Open Sans";
+  font-size: 16px;
+  line-height: 22px;
+  margin-top: 8px;
+}

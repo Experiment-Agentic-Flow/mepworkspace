@@ -1,19 +1,21 @@
 <div class='row noscrollbar h-100' [mepBusy]="showBusy$ | async" mepBusySize="large">
    <div class="col d-flex flex-column">
-    <div class="row" *ngIf="!isModal" style="background-color: magenta">
+    <div class="row" *ngIf="!isModal" style="background-color: white">
       <div class="col">
         <!-- <twine-header></twine-header> -->
         Header here
       </div>
     </div>
     <div class='row flex-grow-1'>
-        <div class='col-auto' *ngIf="!isModal" style="background-color: orangered">
+        <div class='col-auto' *ngIf="!isModal" style="background-color: #363545">
             <!-- <nav-menu></nav-menu> -->
-            Nav menu here.
+            <a routerLink="/libraries" routerLinkActive="active" class="btn btn-link" style="width:112px">
+              Libraries
+            </a>
         </div>
         <!-- general.css controls overflow -->
         <!-- Snackbar requires relative position -->
-        <div class='col' [style.overflow-y]="isModal? 'auto' : 'inherit'" style="background-color:cornflowerblue;" >
+        <div class='col' [style.overflow-y]="isModal? 'auto' : 'inherit'" style="background-color:rgb(225, 227, 231);" >
             <!-- <banner></banner> -->
             <router-outlet></router-outlet>
             <!-- <snackbar></snackbar> -->
