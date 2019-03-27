@@ -1,6 +1,7 @@
 <div style="padding-top: 12px">
 
   <dx-data-grid id="priced-items-grid" 
+    [selectedRowKeys]="selectedPricedItems$ | async"
     [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
     (onSelectionChanged)="onSelectionChanged($event)" 
     (onExporting)="onExporting($event)"
@@ -144,17 +145,7 @@
         {{cell.text}}
     </div>
   </dx-data-grid>
-  <div class="row"*ngIf="selectedItemsCount$ | async as count">
-    <div class="col text-left" style="padding-top: 2px">
-        <dx-button 
-          *ngIf="count > 0"
-          text="Apply discount multiplier to {{count}} items"  
-          type="default" 
-          class="btn btn-primary float-right" 
-          id="apply-discount-multiplier"
-          data-test="apply-discount-multiplier"
-          (onClick)="showApplyDiscountDialog($event)">
-        </dx-button>
-    </div>
-  </div>
+  
+  <mep-apply-discount></mep-apply-discount>
+
 </div>

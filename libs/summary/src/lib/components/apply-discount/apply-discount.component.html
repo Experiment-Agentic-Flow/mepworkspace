@@ -1,3 +1,40 @@
-<p>
-  apply-discount works!
-</p>
+ <div class="row" *ngIf="selectedItemsCount$ | async as count">
+  <div class="col text-left" style="padding-top: 2px">
+      <dx-button 
+        *ngIf="count>0"
+        class="btn btn-primary" 
+        id="apply-discount-multiplier"
+        data-test="apply-discount-multiplier"
+        (onClick)="showApplyDiscountDialog($event)"
+        text="Apply discount multiplier to {{count}} item(s)">
+      </dx-button>
+  </div>
+</div>
+
+<dx-popup 
+title="Change discount multiplier"
+[showCloseButton]="false"
+[showTitle]="true"
+[(visible)]="showDialog"
+[closeOnBackButton]="false"
+[closeOnOutsideClick]="false"
+[dragEnabled]="false"
+width="400px"
+height="250px"
+contentTemplate="applyDiscountTemplate">
+  <div *dxTemplate="let data of 'applyDiscountTemplate'">
+    <dx-validation-group #discountValidation id="discountValidation">
+    Multiplier:<dx-text-box id="discountValue"  [(value)]="discountValue" data-test="discount-value">
+      <dx-validator>
+          <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
+      </dx-validator>  
+    </dx-text-box>
+    <div class="mt-3"></div>
+    <dx-button class="btn btn-primary" data-test="cancel-apply-discount" text="Cancel" (onClick)="cancelDialog($event)"></dx-button>&nbsp;
+    <dx-button class="btn btn-primary" data-test="change-multiplier" text="Change multiplier" (onClick)="applyDiscount($event)"></dx-button>
+    <div class="my-5"></div>
+    <dx-validation-summary></dx-validation-summary>
+  </dx-validation-group>
+  </div>
+</dx-popup>

@@ -2,7 +2,7 @@ import { Store, MemoizedSelector } from '@ngrx/store';
 import { SummaryFacade } from './summary.facade';
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours } from './summary.actions';
+import { LoadSummary, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, BulkUpdatePricedItemDiscountMultiplier } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 import { PricedItem } from '../models/priced-item.model';
 import { cold } from 'jasmine-marbles';
@@ -55,14 +55,14 @@ describe('SummaryFacade', () => {
     const selectedItems = ['priced item 1', 'priced item 2'];
 
     spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, string[]>) => {
-      if (selector === summaryQuery.getSelectedPricedItems) {
+      if (selector === summaryQuery.getSelectedPricedItemIds) {
         return of(selectedItems);
       }
     });
 
     const subject = new SummaryFacade(<any>storeStub);
     
-    subject.selectedPricedItems$.subscribe(data => {
+    subject.selectedPricedItemIds$.subscribe(data => {
       expect(data).toEqual(<any>selectedItems);
       done();
     });
@@ -117,12 +117,21 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.updatePricedItemDiscountMultiplier(['id'], 0.8);
+    subject.updatePricedItemDiscountMultiplier('id', 0.8);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.8 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.8 }));
   });
 
+  it('bulkUpdatePricedItemDiscountMultiplier should dispatch a BulkUpdatePricedItemDiscountMultiplier action', () => {
 
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.bulkUpdatePricedItemDiscountMultiplier(0.8);
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.8 }));
+  });
 
   it('updatePricedItemNetPrice should dispatch an UpdatePricedItemNetPrice action', () => {
 

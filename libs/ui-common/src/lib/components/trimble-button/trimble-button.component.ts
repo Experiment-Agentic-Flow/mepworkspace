@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { isListLikeIterable } from '@angular/core/src/change_detection/change_detection_util';
 
 @Component({
+// tslint:disable-next-line: component-selector
   selector: 'trimble-button',
   templateUrl: './trimble-button.component.html',
   styleUrls: ['./trimble-button.component.scss']
