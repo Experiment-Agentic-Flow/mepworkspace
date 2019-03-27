@@ -33,7 +33,6 @@ import { BusyModule } from '@hcworkspace/busy';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule } from '@hcworkspace/summary';
 import { TwinePersistModule } from '@hcworkspace/twine-persist';
-import { PricedItemsResolverService } from './services/priced-items-resolver.service';
 import { TwineDashboardModule } from '@hcworkspace/twine-dashboard';
 import { TwineLibrariesModule } from '@hcworkspace/twine-libraries';
 
