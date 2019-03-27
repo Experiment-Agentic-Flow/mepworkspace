@@ -22,19 +22,19 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 1 - ensure that only one header row is displayed', () => {
-        expect(pricedItemsPage.getNumberOfRowsInPricedItemsHeadersTable()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfRowsInHeadersTable()).toEqual(1);
     })
 
     it('Test 2 - ensure that correct number of rows are displayed in priced items data table', () => {
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInPricedItemsDataTable()).toEqual(6);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(18);
     })
 
     it('Test 3 - ensure that correct number of columns are  displayed in priced items table', () => {
-        expect(pricedItemsPage.getNumberOfColumnsInPricedItemsGrid()).toEqual(14);
+        expect(pricedItemsPage.getNumberOfColumnsInGrid()).toEqual(14);
     })
 
     it('Test 4 - esnure that all header texts are correct', () => {
-        pricedItemsPage.getColumnHeadersInPricedItemsGrid().then((headerText) => {
+        pricedItemsPage.getColumnHeadersInGrid().then((headerText) => {
             expect(headerText).toEqual(['',
                 'System',
                 'Material',
@@ -60,7 +60,7 @@ describe('Priced Items - Grid Tests', () => {
             { 'ItemDescription': 'Reducer' },
             { 'Size': '1/4"' },
             { 'Manufacturer': 'Elkhart' },
-            { 'Quantity': '10 ' },
+            { 'Quantity': '10' },
             { 'Price': '2.00' },
             { 'DiscountMultiplier': '0.800' },
             { 'NetPrice': '2.00' },
@@ -70,7 +70,7 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 6 - ensure that images are displayed for all the items', () => {
-        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(6);
+        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(18);
     })
 
     it('Test 7 - ensure that correct image is displayed for Material', () => {
@@ -106,16 +106,16 @@ describe('Priced Items - Grid Tests', () => {
 
     it('Test 11 - ensure that correct row is selected when select row is checked', () => {
         pricedItemsPage.selectRow(0);
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['true', 'false','false', 'false','false', 'false']);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, false,false, false,false, false]);
     })
 
     it('Test 12 - ensure that all rows are selected when select all rows is checked', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['true', 'true','true', 'true','true', 'true']);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, true,true, true,true, true]);
     })
 
     it('Test 13 - ensure that all rows are de-selected when select all rows is unchecked', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(['false', 'false','false', 'false','false', 'false']);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([false, false,false, false,false, false]);
     })
 });
