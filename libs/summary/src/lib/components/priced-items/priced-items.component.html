@@ -147,18 +147,27 @@
 </div>
 
 <footer class="d-flex">
-  <a [routerLink]="['/takeoff']" class="mr-auto p-2 btn">
+  <a [routerLink]="['/takeoff']" class="mr-auto p-2 btn btn-link align-self-center" data-test="back-takeoff">
     <i class="fas fa-chevron-left"></i>
     Back
   </a>
-  <div class="p-1">
-    <h5>LABOR</h5>
-    {{ totalLaborHours | async }}
+
+  <div class="d-flex control-panel px-3">
+    <div class="p-1 align-self-center">
+      <h5 class="text-left mb-0">LABOR</h5>
+      <span class="value" data-test="total-labor">{{ totalLaborHours$ | async }}</span> hrs
+    </div>
+    <div class="seperator align-self-center mx-2"></div>
+    <div class="p-1 align-self-center">
+      <h5 class="text-left mb-0">MATERIAL</h5>
+      <span class="value" data-test="total-material">${{ totalMaterialCost$ | async }}</span>
+    </div>
+
+    <div class="m-2 align-self-center">
+      <trimble-button className="btn-action" data-test="button-export">Export all items</trimble-button>
+    </div>
+    <div class="m-2 align-self-center">
+      <a class="btn btn-primary" data-test="button-next" [routerLink]="['../quoted-items']">Next: Job items, Equip., Misc.</a>
+    </div>
   </div>
-  <div class="p-1">
-    <h5>MATERIAL</h5>
-    {{ totalMaterialCost | async }}
-  </div>
-  <button class="m-2 btn btn-secondary">Export all items</button>
-  <button class="m-2 btn btn-primary">Next: Job items, Equip., Misc.</button>
 </footer>

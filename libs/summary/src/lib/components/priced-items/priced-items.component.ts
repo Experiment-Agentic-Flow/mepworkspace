@@ -2,9 +2,11 @@ import { Component, OnInit, ViewChild } from "@angular/core";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { PricedItemViewModel } from "../../models/priced-item.view-model";
+import { PricedItemViewModel, calculateTotalLabor, calculateTotalPrice } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
 import { UpdatablePropertyNames } from "../../+state/summary.reducer";
+import { Observable } from "rxjs";
+import { map } from "rxjs/operators";
 
 @Component({
   selector: 'mep-priced-items',
@@ -15,10 +17,20 @@ export class PricedItemsComponent implements OnInit {
   public dataSource;
   public currentDate = Date.now();
   public expandedGroups = [];
+  public totalLaborHours$: Observable<number>;
+  public totalMaterialCost$: Observable<number>;
 
   constructor(private summaryFacade: SummaryFacade) { }
 
   ngOnInit() {
+    this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
+      map(items => items.reduce((current, item) => current + calculateTotalLabor(item), 0))
+    );
+
+    this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
+      map(items => items.reduce((current, item) => current + calculateTotalPrice(item), 0))
+    );
+
     this.summaryFacade.pricedItems$.subscribe((data) => {
       this.dataSource = new DataSource({
         store: new ArrayStore(
