@@ -1,6 +1,6 @@
 import { Component, Input } from "@angular/core";
 
-// tslint:disable-next-line:component-selector
+
 @Component({ selector: 'dx-popup', template: '' })
 export class DxPopupTestDoubleComponent {
   @Input() width;
@@ -15,7 +15,6 @@ export class DxPopupTestDoubleComponent {
   @Input() showCloseButton;
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-position', template: '' })
 export class DxoPositionTestDoubleComponent {
 }

@@ -1,6 +1,5 @@
 import { Component, Input } from "@angular/core";
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-form', template: '' })
 export class DxFormTestDoubleComponent {
     @Input() formData;
@@ -12,13 +11,11 @@ export class DxFormTestDoubleComponent {
     }
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-label', template: '' })
 export class DxoLabelTestDoubleComponent {
     @Input() visible;  
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxi-item', template: '' })
 export class DxiItemTestDoubleComponent {
     @Input() visible;
