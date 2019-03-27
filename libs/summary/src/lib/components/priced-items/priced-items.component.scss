@@ -1,4 +1,5 @@
 ::ng-deep #priced-items-grid {
+    min-height: 70vh;
     max-height: 70vh;
 }
 ::ng-deep td[role='columnheader']:not(:first-child) {
