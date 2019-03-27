@@ -6,7 +6,7 @@ import { PricedItemViewModel, calculateTotalLabor, calculateTotalPrice } from ".
 import { PricedItem } from "../../models/priced-item.model";
 import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 import { Observable } from "rxjs";
-import { map } from "rxjs/operators";
+import { map, tap } from "rxjs/operators";
 
 @Component({
   selector: 'mep-priced-items',
@@ -14,10 +14,10 @@ import { map } from "rxjs/operators";
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit {
-  public dataSource;
   public currentDate = Date.now();
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
+  public dataSource$: Observable<DataSource>;
   public expandedGroups: string[][] = [];
   public currentFilter = { key: 'auto', name: 'Immediately' };
   
@@ -32,17 +32,15 @@ export class PricedItemsComponent implements OnInit {
       map(items => items.reduce((current, item) => current + calculateTotalPrice(item), 0))
     );
 
-    this.summaryFacade.pricedItems$.subscribe((data) => {
-      this.dataSource = new DataSource({
-        store: new ArrayStore(
-          {
-            data: data.map(pricedItem => new PricedItemViewModel(pricedItem)),
-            key: 'id',
-            onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-          })
-      });
-      this.dataSource.load().done(() => { });
-    });
+    this.dataSource$ = this.summaryFacade.pricedItems$.pipe(
+      map(data => new DataSource({
+        store: new ArrayStore({
+          data: data.map(pricedItem => new PricedItemViewModel(pricedItem)),
+          key: 'id',
+          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
+        })
+      }))
+    );
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
