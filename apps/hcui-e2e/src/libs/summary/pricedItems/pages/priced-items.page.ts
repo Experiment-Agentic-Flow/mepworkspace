@@ -35,13 +35,13 @@ export class PricedItemsPage {
     exportSelectedRowsMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text', 'Export selected rows'));
     headerPanel = this.pricedItemsGrid.element(by.className('dx-datagrid-header-panel'));
     groupPanel = this.pricedItemsGrid.element(by.className('dx-datagrid-group-panel'));
-    allGroupHeaderRows = this.pricedItemsDataTable.all(by.css('tr[class^="dx-row dx-column-lines"]'));
     allDataRows = this.pricedItemsDataTable.all(by.css('tr[class^="dx-row dx-data-row"]'));
     ungroupMenuPopup = browser.element(by.className('dx-submenu'));
     ungroupSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup'));
     ungroupAllSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup All'));
     pricedItemsSearchBox = this.pricedItemsGrid.element(by.css('input[class="dx-texteditor-input"]'));
     searchBoxClearIcon = this.pricedItemsGrid.element(by.css('span[class="dx-icon dx-icon-clear"]'));
+    applyDiscountMultiplierButton = browser.element(by.id('apply-discount-multiplier'));
 
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText() }
     
@@ -78,9 +78,22 @@ export class PricedItemsPage {
         browser.actions().click(protractor.Button.RIGHT).perform();
     }
 
-    enterTextInSearchBox(text): void {
-        this.pricedItemsSearchBox.click();
-        this.pricedItemsSearchBox.sendKeys(text);
+  enterTextInSearchBox(text): void {
+    this.pricedItemsSearchBox.click();
+    this.pricedItemsSearchBox.sendKeys(text);
+  }
+    isApplyDiscountMultiplierButtonDisplayed() : promise.Promise<boolean> {
+        return this.applyDiscountMultiplierButton.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
+
+    getTextDisplayedOnApplyDiscountMultiplierButton(): promise.Promise<string> {
+        return this.applyDiscountMultiplierButton.getText().then((buttonText)=>{
+            return buttonText;
+        })
     }
 
     clearTextInSearchBox(): void {
