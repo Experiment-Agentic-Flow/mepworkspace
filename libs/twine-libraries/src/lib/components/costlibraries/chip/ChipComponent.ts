@@ -65,7 +65,7 @@ export class Type3ChipConfig extends BaseChipConfig {
 export class ChipItem {
     static type1RightIcon = "common:chipremove";
     static type3RightIcon = "common:chipdown";
-    static checkLeftIcon = "wizard:tickmark";
+    static checkLeftIcon = "icon-star";
 
     // Inputs
     // Could be that of WBS if unique, or prefix w/ panel's
@@ -150,90 +150,90 @@ export class ChipSelection {
 export class ChipSelectionLogic {
     multiple = false;
 
-    // Click to select a a chip, and click again to deselect it; shift-click to select multiple. Doesn't support control-click.
-    // chipClicked(chipId: string, shiftKey: boolean, items: ChipItem[]): ChipSelection {
-    //     let selection = new ChipSelection();
+    //Click to select a a chip, and click again to deselect it; shift-click to select multiple. Doesn't support control-click.
+    chipClicked(chipId: string, shiftKey: boolean, items: ChipItem[]): ChipSelection {
+        let selection = new ChipSelection();
 
-    //     if (!this.multiple) {
-    //         const current = items.firstOrDefault(i => i.isSelected);
-    //         if (current && current.id !== chipId) {
-    //             current.deselect();
-    //             selection.addedToDeselected = [current.id];
-    //         }
+        if (!this.multiple) {
+            const current = items.firstOrDefault(i => i.isSelected);
+            if (current && current.id !== chipId) {
+                current.deselect();
+                selection.addedToDeselected = [current.id];
+            }
 
-    //         if (!current || current.id !== chipId) {
-    //             let item = items.mustFind(i => i.id === chipId);
-    //             item.select();
-    //             selection.addedToSelected = [item.id];
-    //         }
-    //         return selection;
-    //     }
+            if (!current || current.id !== chipId) {
+                let item = items.mustFind(i => i.id === chipId);
+                item.select();
+                selection.addedToSelected = [item.id];
+            }
+            return selection;
+        }
 
-    //     let item: ChipItem;
-    //     if (!shiftKey) {
-    //         item = items.mustFind(i => i.id === chipId);
-    //         if (item.isSelected) {
-    //             item.deselect();
-    //             selection.addedToDeselected = [item.id];
-    //         }
-    //         else {
-    //             item.select();
-    //             selection.addedToSelected = [item.id];
-    //         }
+        let item: ChipItem;
+        if (!shiftKey) {
+            item = items.mustFind(i => i.id === chipId);
+            if (item.isSelected) {
+                item.deselect();
+                selection.addedToDeselected = [item.id];
+            }
+            else {
+                item.select();
+                selection.addedToSelected = [item.id];
+            }
 
-    //         selection.selected = [];
-    //         selection.deselected = [];
+            selection.selected = [];
+            selection.deselected = [];
 
-    //         items.forEach(i => {
-    //             if (i.isSelected)
-    //                 selection.selected.push(i.id);
-    //             else
-    //                 selection.deselected.push(i.id);
-    //         });
+            items.forEach(i => {
+                if (i.isSelected)
+                    selection.selected.push(i.id);
+                else
+                    selection.deselected.push(i.id);
+            });
 
-    //         return selection;
-    //     }
+            return selection;
+        }
 
-    //     let first = -1;
-    //     for (let i = 0; i < items.length; i++) {
-    //         if (items[i].isSelected) {
-    //             first = i;
-    //             break;
-    //         }
-    //     }
+        let first = -1;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].isSelected) {
+                first = i;
+                break;
+            }
+        }
 
-    //     item = items.mustFind(i => i.id === chipId);
-    //     if (first == -1) {
-    //         item.select();
-    //         selection.selected = [item.id];
-    //     }
-    //     else {
-    //         let last = items.indexOf(item);
-    //         if (first > last) {
-    //             let tmp = first;
-    //             first = last;
-    //             last = tmp;
-    //         }
+        item = items.mustFind(i => i.id === chipId);
+        if (first == -1) {
+            item.select();
+            selection.selected = [item.id];
+        }
+        else {
+            let last = items.indexOf(item);
+            if (first > last) {
+                let tmp = first;
+                first = last;
+                last = tmp;
+            }
 
-    //         selection.selected = [];
-    //         for (let i = first; i <= last; i++) {
-    //             items[i].select();
-    //             selection.selected.push(items[i].id);
-    //         }
-    //     }
+            selection.selected = [];
+            for (let i = first; i <= last; i++) {
+                items[i].select();
+                selection.selected.push(items[i].id);
+            }
+        }
 
-    //     selection.selected = [];
-    //     selection.deselected = [];
+        selection.selected = [];
+        selection.deselected = [];
 
-    //     items.forEach(i => {
-    //         if (i.isSelected)
-    //             selection.selected.push(i.id);
-    //         else
-    //             selection.deselected.push(i.id);
-    //     });
+        items.forEach(i => {
+            if (i.isSelected)
+                selection.selected.push(i.id);
+            else
+                selection.deselected.push(i.id);
+        });
 
-    //     return selection;
-    // }
+        return selection;
+    }
 }
 
 // Simple component for chip (WBS/cost center); caller must handle chip removal and update

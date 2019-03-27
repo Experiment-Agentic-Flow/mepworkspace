@@ -26,7 +26,7 @@
         <chip-wbsbox id="cl-wizard-wbs"
                      [config]="wizardWbsChipConfig"
                      [multiple]="true"
-                     [itemsSource]="systemWbses"
+                     [itemsSource]="systemWbses | async"
                      style="width: 100%"
                      wbsBoxTitle="Choose Work breakdown structures (WBS)"></chip-wbsbox>
     </div>
