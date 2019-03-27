@@ -163,13 +163,11 @@ function getDiscountMultiplierUpdate(items: PricedItem[], discountMultiplier: nu
 function setProperties<T extends { id: any }>(items: T[], updates: Update[] | Update): T[] {
   
   const updatesList = [...updates];
-  const indexes = updatesList.map(update => items.findIndex(item=>item.id===update.id));
-  indexes.forEach(index => {
+  updatesList.forEach(update => {
+    const index = items.findIndex(item => item.id === update.id);
     const newItem = { ...items[index] };
-    updatesList.forEach(update => {
-        update.updateItems.forEach(updateItem => {
-          newItem[updateItem.property] = updateItem.value;
-      });
+    update.updateItems.forEach(updateItem => {
+        newItem[updateItem.property] = updateItem.value;
     });
     items[index] = newItem;
   });
