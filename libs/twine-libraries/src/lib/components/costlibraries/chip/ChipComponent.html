@@ -4,7 +4,7 @@
      (dblclick)="edit()" (click)="chipClicked($event)" (keydown)="onKeyDown($event)">
 
     <div class="chip-icon">
-        <mat-icon *ngIf="showLeftIcon; else noLeftIcon" id="{{id}}-chip-left-icon" [svgIcon]="leftIcon" class="chip-left-icon"></mat-icon>
+        <mat-icon *ngIf="showLeftIcon; else noLeftIcon" id="{{id}}-chip-left-icon" [fontIcon]="leftIcon" class="chip-left-icon"></mat-icon>
     </div>
 
     <span id="{{id}}-text" class="chip-text useEllipses" [style.color]="textColor" [title]="item.text">{{item.text}}</span>

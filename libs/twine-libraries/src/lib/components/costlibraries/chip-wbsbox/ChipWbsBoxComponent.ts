@@ -69,31 +69,31 @@ export class ChipWbsBoxComponent {
     }
 
     private addChips() {
-        // this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { this.addChip(i, true) });
+        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { this.addChip(i, true) });
     }
 
     saveChip(chipId: string) {
-        // const item = this.items.firstOrDefault(i => i.id == chipId);
-        // if (item)
-        //     console.log(`TODO: Save chip: ${chipId}, ${item.text}`);
+        const item = this.items.firstOrDefault(i => i.id == chipId);
+        if (item)
+            console.log(`TODO: Save chip: ${chipId}, ${item.text}`);
     }
 
     removeChip(chipId: string) {
-        // const item = this.items.firstOrDefault(i => i.id == chipId);
-        // if (item) {
-        //     console.log(`TODO: Handle removed chip ${chipId}`);
-        //     this.items.remove(item);
-        //     this.placeHolderText();
-        //     this.calculateWidth();
-        // }
-        // if (this.onCostcenterRemove) {
-        //     this.onCostcenterRemove.emit(item);
-        // }
+        const item = this.items.firstOrDefault(i => i.id == chipId);
+        if (item) {
+            console.log(`TODO: Handle removed chip ${chipId}`);
+            this.items.remove(item);
+            this.placeHolderText();
+            this.calculateWidth();
+        }
+        if (this.onCostcenterRemove) {
+            this.onCostcenterRemove.emit(item);
+        }
     }
 
     chipClicked(arg: [string, MouseEvent]) {
-        // Just use default impl.
-        // this.chipSelector.chipClicked(arg[0], arg[1].shiftKey, this.items);
+      //  Just use default impl.
+        this.chipSelector.chipClicked(arg[0], arg[1].shiftKey, this.items);
     }
 
     // public for unit test, which will call updateMultiRow separately
