@@ -9,6 +9,6 @@ export interface TakeoffSummary {
 
 export interface SummaryModel extends TakeoffSummary {
 
-  selectedPricedItems: string[];
+  selectedPricedItemIds: string[];
   
 }

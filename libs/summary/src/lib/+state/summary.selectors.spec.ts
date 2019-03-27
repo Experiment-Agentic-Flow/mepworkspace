@@ -47,11 +47,11 @@ describe('Summary Selectors', () => {
 
       const selectedItems = ['item-1', 'item-3'];
       
-      const results = summaryQuery.getSelectedPricedItems(
+      const results = summaryQuery.getSelectedPricedItemIds(
         <any>{
           [SUMMARY_FEATURE_KEY]: {
             summaryLoaded: true,
-            summary: { selectedPricedItems: selectedItems }
+            summary: { selectedPricedItemIds: selectedItems }
           }
         });
       

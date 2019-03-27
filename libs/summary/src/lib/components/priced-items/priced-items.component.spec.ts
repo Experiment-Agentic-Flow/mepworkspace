@@ -4,6 +4,7 @@ import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
+import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
 
 describe('Priced items component', () => {
 
@@ -21,7 +22,8 @@ describe('Priced items component', () => {
 
     TestBed.configureTestingModule({
       declarations: [
-        PricedItemsComponent
+        PricedItemsComponent,
+        ApplyDiscountComponent
       ],
       imports: [DevextremeTestDoublesModule],
       providers: [
@@ -85,9 +87,6 @@ describe('Priced items component', () => {
     subject.dataSourceUpdating('id', {laborHours: 5.0 });
     expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 5.0);
 
-  });
-
-  it('selectedItemsCount$ should return the number of selected items from state', () => {
   });
 
   describe('export data', ()=> {

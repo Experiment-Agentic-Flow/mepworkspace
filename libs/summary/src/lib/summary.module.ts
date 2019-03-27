@@ -11,7 +11,8 @@ import { SummaryComponent } from './containers/summary.component';
 import { PricedItemsComponent } from './components/priced-items/priced-items.component';
 import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import { SummaryConfig } from './config/summary.config';
-import { DxDataGridModule, DxButtonModule } from 'devextreme-angular';
+import { DxDataGridModule, DxPopupModule, DxTextBoxModule, DxButtonModule, DxValidatorModule, DxValidationSummaryModule, DxValidationGroupModule } from 'devextreme-angular';
+import { UiCommonModule } from '@hcworkspace/ui-common';
 import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
 import { SummaryService } from './services/summary.service';
 import { ToastModule } from '@hcworkspace/toast';
@@ -36,7 +37,12 @@ export const summaryRoutes: Route[] =
     CommonModule,
     RouterModule,
     DxDataGridModule,
+    DxPopupModule,
+    DxTextBoxModule,
     DxButtonModule,
+    DxValidatorModule,
+    DxValidationGroupModule,
+    DxValidationSummaryModule,
     ToastModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
     EffectsModule.forFeature([SummaryEffects])
@@ -46,7 +52,7 @@ export const summaryRoutes: Route[] =
     SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
   ],
   exports : [
-    SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent
+    SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
   ],
   providers: [SummaryFacade, SummaryService, SummaryResolverService]
 })

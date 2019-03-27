@@ -27,14 +27,6 @@ export class DxiItemTestDoubleComponent {
     @Input() buttonOptions;
 }
 
-// tslint:disable-next-line:component-selector
 
-// tslint:disable-next-line:component-selector
-@Component({ selector: 'dx-validator', template: '' })
-export class DxValidatorRuleTestDoubleComponent {
-}
 
-// tslint:disable-next-line:component-selector
-@Component({ selector: 'dx-validation-summary', template: '' })
-export class DxValidationSummaryTestDoubleComponent {
-}
+
