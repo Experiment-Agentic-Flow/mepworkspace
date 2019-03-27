@@ -9,6 +9,18 @@
     (onRowCollapsing)="onRowCollapsing($event)"
     (onContentReady)="onContentReady($event)">
 
+    <dxo-search-panel
+        [visible]="true" 
+        [width]="240" 
+        placeholder="Search...">
+    </dxo-search-panel>
+    <dxo-filter-row 
+        [visible]="false" 
+        [applyFilter]="currentFilter">
+    </dxo-filter-row>
+
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
+
     <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"></dxo-export>
 
     <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
@@ -47,46 +59,46 @@
     </dxi-column>
 
     <dxi-column dataField="itemDescription" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
-      [allowEditing]="false" [showInColumnChooser]="false">
+      [allowEditing]="false" [allowGrouping]="false" [showInColumnChooser]="false">
     </dxi-column>
 
     <dxi-column dataField="size" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="70" [allowEditing]="false" [showInColumnChooser]="false">
+      [width]="70" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [showInColumnChooser]="false">
     </dxi-column>
 
     <dxi-column dataField="manufacturer" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
-      width="120" [allowEditing]="false"  [showInColumnChooser]="false">
+      width="120" [allowEditing]="false" [showInColumnChooser]="false">
     </dxi-column>
 
     <dxi-column dataField="quantity" headerCellTemplate="defaultHeaderCell" cellTemplate="quantityCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="100" [allowEditing]="false"  alignment="left" [showInColumnChooser]="false">
+      [width]="100" [allowEditing]="false" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false">
     </dxi-column>
       
     <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false">
+      [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false">
       <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
     </dxi-column>
 
     <dxi-column dataField="priceUnit" headerCellTemplate="priceUnitHeader" cellTemplate="priceUnitCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="70"  [allowEditing]="false" alignment="left" [showInColumnChooser]="false" [visible]="false">
+      [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [visible]="false">
     </dxi-column>
 
     <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="80" [allowEditing]="true"  alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
+      [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule> 
     </dxi-column>
 
     <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="80" [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
+      [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
         <dxi-validation-rule type="range" min="0.01" max="99999.00" message="Net price must be between 0.01 and 99999.00" ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="70" [allowEditing]="true" alignment="left" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
+      [width]="70" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
         <dxi-validation-rule type="numeric" reevaluate="true" message="Labor must be a number"></dxi-validation-rule>
@@ -94,12 +106,12 @@
     </dxi-column>
 
     <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="false" alignment="right"  [showInColumnChooser]="false">
+      [width]="80" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right"  [showInColumnChooser]="false">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
     </dxi-column>
 
     <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="90" [allowEditing]="false" alignment="right" [showInColumnChooser]="false">
+      [width]="90" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right" [showInColumnChooser]="false">
       <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
     </dxi-column>
       
@@ -130,7 +142,7 @@
     <div *dxTemplate="let cell of 'materialCell'" 
       [attr.data-test-row]="cell.rowIndex" 
       [attr.data-test-field]="cell.column.dataField">
-      <!-- When grouping is applied phantom images are bein displayed in the group footer. Hiding when there is no actual data backing the cell  -->
+      <!-- When grouping is applied phantom images are being displayed in the group footer. Hiding when there is no actual data backing the cell  -->
       <img *ngIf="cell.data.material" src="assets/images/material_icon_abs.png"/>&nbsp;{{cell.data.material}}
     </div>
 
