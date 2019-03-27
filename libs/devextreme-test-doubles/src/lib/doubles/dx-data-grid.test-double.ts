@@ -80,6 +80,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() showInColumnChooser;
   @Input() editorOptions;
   @Input() allowSearch;
+  @Input() allowGrouping;
 
 }
 
