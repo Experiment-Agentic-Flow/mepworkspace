@@ -1,6 +1,6 @@
 ::ng-deep #priced-items-grid {
     max-height: 70vh;
 }
-::ng-deep td .dx-command-select:not(:first-child) {
+::ng-deep td .dx-command-select:not(.dx-command-select) {
     text-align: left!important;
 }
