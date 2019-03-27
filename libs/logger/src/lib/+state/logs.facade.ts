@@ -21,7 +21,7 @@ export class LogsFacade {
     this.store.dispatch(new LoadLogs());
   }
 
-  saveLog(type: string, message: string){
+  saveLog(message: string, type = 'info'){
     this.store.dispatch(new AddLog(type, message));
   }
 

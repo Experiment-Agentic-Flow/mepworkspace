@@ -33,7 +33,7 @@ import { LogsFacade } from '../+state/logs.facade';
             // server-side error
             errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
           }
-          this.logsFacade.saveLog('error', errorMessage);
+          this.logsFacade.saveLog(errorMessage, 'error');
           return throwError(errorMessage);
         })
       )

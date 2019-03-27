@@ -1,12 +1,12 @@
 
-import { ToastService } from '@hcworkspace/utils-common';
 import { Component, OnInit, Input, Output, EventEmitter, ViewEncapsulation, InjectionToken, Inject} from '@angular/core';
 import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { Pipe, PipeTransform } from '@angular/core';
 import { getCurrencySymbol, getLocaleCurrencySymbol } from '@angular/common';
 import { LOCALE_ID } from '@angular/core';
- 
+import { LogsFacade } from '@hcworkspace/logger';
+
 
 @Component({
   selector: 'mep-equipment',
@@ -20,7 +20,7 @@ export class EquipmentComponent implements OnInit {
   @Input() equipment: Observable<EquipmentPayloadModel>;
   @Input() equipmentList: Observable<EquipmentViewModel>;
   @Output() saveEquipment: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
-   
+
 
   newEquipment: EquipmentViewModel = {
     id: null,
@@ -38,7 +38,7 @@ export class EquipmentComponent implements OnInit {
     delete: false
   };
 
-  currencyCode: string;  
+  currencyCode: string;
   editing = {};
   selected: any[] = [];
 
@@ -47,12 +47,12 @@ export class EquipmentComponent implements OnInit {
   updatedEquipmentPayload: EquipmentPayloadModel
   rateTypes: string[];
   columns = [];
-  constructor(private toastService: ToastService, @Inject(LOCALE_ID) public locale: string) {
+  constructor(private logsFacade: LogsFacade, @Inject(LOCALE_ID) public locale: string) {
     this.addEquipment = this.addEquipment.bind(this);
   }
 
   ngOnInit() {
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);  
+    this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.rows = this.equipmentList;
     //devnote: so we can update and send to parent
     this.equipment.subscribe(x => {
@@ -79,7 +79,7 @@ export class EquipmentComponent implements OnInit {
       this.editing[rowIndex + '-' + cell] = false;
       //alert(cell + ' value is required');
       const msg = cell + ' value is required';
-      this.toastService.warning(msg);
+      this.logsFacade.saveLog(msg, 'warning');
     }
     if (inputsAreValid) {
       this.editing[rowIndex + '-' + cell] = false;

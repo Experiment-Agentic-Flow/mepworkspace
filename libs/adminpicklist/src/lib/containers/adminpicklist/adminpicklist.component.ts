@@ -1,4 +1,4 @@
-import { ToastService } from '@hcworkspace/utils-common';
+import { LogsFacade } from '@hcworkspace/logger';
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Fitting, FittingDetail, ItemService, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/persist';
@@ -33,7 +33,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   selectedtextMatchScore: number;
   picklistNameUnique: boolean;
   partUnique: boolean;
-  constructor(private route: ActivatedRoute, private picklistService: ItemService, private toastService: ToastService) {
+  constructor(private route: ActivatedRoute, private picklistService: ItemService, private logsFacade: LogsFacade) {
   }
 
   ngOnInit() {
@@ -68,7 +68,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   onPublishPicklists(e) {
     this.picklistService.publishPicklists().subscribe(succ => {
-      this.toastService.success("Picklists published.");
+      this.logsFacade.saveLog("Picklists published.", 'success');
     },
       err => {
         console.log(err);
@@ -83,7 +83,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       //   //need to wake up the picklist deleted behavior subject
       //   this.picklistService.picklistSentToDelete(y);
       // });
-      this.toastService.success("Dirty picklists discarded.");
+      this.logsFacade.saveLog("Dirty picklists discarded.", 'success');
     },
       err => {
         console.log(err);
@@ -136,7 +136,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.onSaveSystemWithPicklist(picklistToAddPart);
   }
 
-  //devnote: turns out we can likely get rid of this all the way 
+  //devnote: turns out we can likely get rid of this all the way
   //from it's origin, keeping for now in case we want a toast message
   //like: Picklist [picklist name] selected
   onSelectedPicklistEmit(e: PickListViewModel) {
@@ -170,7 +170,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     {
       const targetPicklist = this.allpicklists.find(x => x.id === e.id);
       const updatedPicklistIndex = this.allpicklists.findIndex(x => x.id === targetPicklist.id);
-      this.allpicklists[updatedPicklistIndex] = e;//note: will have the systemid in it if they imported a picklist per 
+      this.allpicklists[updatedPicklistIndex] = e;//note: will have the systemid in it if they imported a picklist per
       //importing a picklist is essentially attributing the pickllist's system collection with the imported picklist
     }
     else //inserting picklist
@@ -182,7 +182,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       this.allpicklists = succ;
       const updatedPicklist = this.allpicklists.find(x => x.name === e.name)
       this.picklistService.picklistSentToUpdate(updatedPicklist);
-      this.toastService.success("Picklist saved.");
+      this.logsFacade.saveLog("Picklist saved.", "success");
     },
       err => {
         console.log(err);
@@ -190,7 +190,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   //note: input to this method as emitted from manage parts component
-  //where picklist was removed actually removes the systemid from 
+  //where picklist was removed actually removes the systemid from
   //the picklist's system string array
   //so here we find the picklist that was acted upon (system id removed)
   //from allpicklists
@@ -206,7 +206,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
           this.allpicklists = succ;
           //need to wake up the picklist deleted behavior subject
           this.picklistService.picklistSentToDelete(e);
-          this.toastService.success("Picklist removed.");
+          this.logsFacade.saveLog("Picklist removed.", "success");
         },
           err => {
             console.log(err);
