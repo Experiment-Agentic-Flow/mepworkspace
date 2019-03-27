@@ -15,6 +15,29 @@ export class ToastService {
 }
   constructor() { }
 
+  createToast(msg: string, type: string) {
+    switch (type) {
+      case 'info':
+        this.info(msg);
+        break;
+      case 'error':
+        this.error(msg);
+        break;
+      case 'success':
+        this.success(msg);
+        break;
+      case 'warning':
+        this.warning(msg);
+        break;
+      case 'custom':
+        this.custom(msg);
+        break;
+      default:
+        this.info(msg);
+        break;
+    }
+  }
+
   info(msg: string) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'info';

@@ -1,9 +1,9 @@
 import { Component, OnInit, ViewEncapsulation, Input, Output, EventEmitter, Inject } from '@angular/core';
-import { ToastService } from '@hcworkspace/utils-common';
 import { GeneralExpensePayloadModel, GeneralExpenseViewModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { LOCALE_ID } from '@angular/core';
 import { getLocaleCurrencySymbol } from '@angular/common';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Component({
   selector: 'mep-generalexpense',
@@ -16,7 +16,7 @@ export class GeneralExpenseComponent implements OnInit {
   @Input() generalExpense: Observable<GeneralExpensePayloadModel>;
   @Input() generalExpenseList: Observable<GeneralExpenseViewModel>;
   @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
-   
+
    newGeneralExpense: GeneralExpenseViewModel = {
     id: null,
     estimateId: null,
@@ -31,21 +31,21 @@ export class GeneralExpenseComponent implements OnInit {
     delete: false
   };
 
-  currencyCode: string; 
+  currencyCode: string;
   editing = {};
   selected: any[] = [];
-  
+
   generwalExpensePayloadModel: GeneralExpensePayloadModel;
   rows: Observable<GeneralExpenseViewModel>;
   updatedGeneralExpensePayload: GeneralExpensePayloadModel
   rateTypes: string[];
-  
-  constructor(private toastService: ToastService, @Inject(LOCALE_ID) public locale: string) {
+
+  constructor(private logsFacade: LogsFacade, @Inject(LOCALE_ID) public locale: string) {
     this.addGeneralExpense = this.addGeneralExpense.bind(this);
   }
 
   ngOnInit() {
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);  
+    this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.rows = this.generalExpenseList;
     //devnote: so we can update and send to parent
     this.generalExpense.subscribe(x => {
@@ -61,7 +61,7 @@ export class GeneralExpenseComponent implements OnInit {
       this.editing[rowIndex + '-' + cell] = false;
       //alert(cell + ' value is required');
       const msg = cell + ' value is required';
-      this.toastService.warning(msg);
+      this.logsFacade.saveLog(msg, 'warning');
     }
     if (inputsAreValid) {
       this.editing[rowIndex + '-' + cell] = false;
@@ -114,7 +114,7 @@ export class GeneralExpenseComponent implements OnInit {
           return false;
         };
         return true;
-      };    
+      };
   }
 
 }

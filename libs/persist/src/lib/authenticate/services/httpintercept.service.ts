@@ -59,7 +59,7 @@ export class HttpinterceptService implements HttpInterceptor {
                         errorMessage = `Error Code: ${err.status}\nMessage: ${err.message}`;
                       }
 
-                      this.logsFacade.saveLog('error', err.message);
+                      this.logsFacade.saveLog(err.message, 'error');
 
                         if (err instanceof HttpErrorResponse && err.status === 401) {
                             this.router.navigate(['login']);
