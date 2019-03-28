@@ -1,13 +1,13 @@
 import { FittingView, ConfigureItemView, Fitting, Part, FittingDetailCustomer, RestConfigureService, FittingCatalog, ConfigureMaterialView, MaterialJointView, BinPart, MaterialViewModel } from '@hcworkspace/persist';
 import { EnvironmentEnum, AuthFacade } from '@hcworkspace/persist';
 import { flatMap, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/utils-common';
 import { ConfigureMaterialFacade } from '@hcworkspace/persist';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RestSystemService, Material, Joint, ItemService, ScheduleFittings, FittingDetail, PartsBin } from '@hcworkspace/persist';
 import { Observable, of } from 'rxjs';
 import { SystemCategory } from '../../models/systemcategory.model';
 import { confirm } from 'devextreme/ui/dialog';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Component({
   selector: 'mep-item',
@@ -76,7 +76,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   removeFromCatalog: boolean;
 
 
-  constructor(private toastService: ToastService,
+  constructor(private logsFacade: LogsFacade,
     private itemService: ItemService,
     private restSystemService: RestSystemService,
     private restConfigureService: RestConfigureService,
@@ -173,11 +173,11 @@ export class ItemComponent implements OnInit, OnDestroy {
         this.onSystemSelected(data.id, false);
         const systemList = this.configureMaterialList.find(rec => rec.id === data.id);
         systemList.systemColor = data.systemColor;
-        this.toastService.success("System Saved");
+        this.logsFacade.saveLog("System Saved", "success");
       },
       (error) => {
         console.error(error.error);
-        this.toastService.error("Error Saving System");
+        this.logsFacade.saveLog("Error Saving System", "error");
       }
     );
 
@@ -191,11 +191,11 @@ export class ItemComponent implements OnInit, OnDestroy {
           if (systemCategory.configurematerialview.id) {
             this.onSystemSelected(systemCategory.configurematerialview.id, false);
           }
-          this.toastService.success("Material Category(s) Created");
+          this.logsFacade.saveLog("Material Category(s) Created", "success");
         },
         (error) => {
           console.error(error.error);
-          this.toastService.error("Error Creating Material Category(s)");
+          this.logsFacade.saveLog("Error Creating Material Category(s)", "error");
         }
       );
     }
@@ -258,7 +258,7 @@ export class ItemComponent implements OnInit, OnDestroy {
 
     this.partDuplicateIndex = targetTab.parts.findIndex(x => x.fittingMetaData.fittingEntryId === targetPart.fittingMetaData.fittingEntryId);
     if (this.partDuplicateIndex !== -1) {
-      this.toastService.warning("Item already exists in catalog.")
+      this.logsFacade.saveLog("Item already exists in catalog.", "warning")
       return;
     }
     targetTab.parts.push(targetPart);
@@ -293,7 +293,7 @@ export class ItemComponent implements OnInit, OnDestroy {
   }
   onDeleteSystem(configureMaterialId: string) {
 
-    //for the non-ron persona, we have to delete from 
+    //for the non-ron persona, we have to delete from
     //mongo and reduce on it in data persistence
     //this.configureFacade.deleteConfigure(id);
     //actually, the non-ron pesona can't delete systems from
@@ -313,11 +313,11 @@ export class ItemComponent implements OnInit, OnDestroy {
             const configureMaterialDelete = this.configureMaterialList.findIndex(x => x.id === configureMaterialId);
             this.configureMaterialList.splice(configureMaterialDelete, 1);
             this.selectedConfigureMaterial = this.configureMaterialList[0]; //pick the zeroth to default to
-            this.toastService.success("System and Category(s) Deleted");
+            this.logsFacade.saveLog("System and Category(s) Deleted", "success");
           },
           (error) => {
             console.error(error.error);
-            this.toastService.error("Error Deleting System and Category(s)");
+            this.logsFacade.saveLog("Error Deleting System and Category(s)", "error");
           }
         );
       }

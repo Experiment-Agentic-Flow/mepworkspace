@@ -2,8 +2,8 @@
   <button class="btn btn-link" (click)="showLogs()"><i class="fas fa-exclamation-triangle"></i></button>
   <dx-popup
       class="popup"
-      [width]="300"
-      [height]="250"
+      [width]="500"
+      [height]="750"
       [showTitle]="true"
       title="User Logs"
       [dragEnabled]="false"
@@ -12,7 +12,6 @@
       <div *dxTemplate="let data of 'content'">
           <dx-list #list
           [dataSource]="userLogs | async"
-          [height]="400"
           [selectionMode]="'none'">
           <div *dxTemplate="let item of 'item'">
                   <div>{{item.type}}</div>

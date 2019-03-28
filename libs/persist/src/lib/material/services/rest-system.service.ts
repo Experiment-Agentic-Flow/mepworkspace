@@ -1,15 +1,13 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable ,  of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { ToastService } from '@hcworkspace/utils-common';
 import { catchError } from 'rxjs/operators';
-import { Material } from '../models/material.model';
-import { Joint } from '../models/joint.model';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { ConfigureItemView } from '../../material/models/configureitem.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { MaterialViewModel } from '../models/materialinstall.model';
+import { LogsFacade } from '@hcworkspace/logger';
 @Injectable({
   providedIn: 'root'
 })
@@ -18,7 +16,7 @@ export class RestSystemService {
   public ConfigureMaterialList: ConfigureMaterialView[];
   public MaterialInstall: MaterialViewModel[];
 
-  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) { }
 
   initConfigureMaterials(data: ConfigureMaterialView[]) {
     this.ConfigureMaterialList = data;
@@ -63,7 +61,7 @@ export class RestSystemService {
       console.error(error); // log to console instead
 
       // TODO: better job of transforming error for user consumption
-      this.toastService.error(`${operation} failed: ${error.message}`);
+      this.logsFacade.saveLog('${operation} failed: ${error.message}', 'error');
       // Let the app keep running by returning an empty result.
       return of(result as T);
     };
