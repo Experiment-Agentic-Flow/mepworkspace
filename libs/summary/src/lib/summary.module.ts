@@ -11,7 +11,10 @@ import { SummaryComponent } from './containers/summary.component';
 import { PricedItemsComponent } from './components/priced-items/priced-items.component';
 import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import { SummaryConfig } from './config/summary.config';
-import { DxDataGridModule, DxPopupModule, DxTextBoxModule, DxButtonModule, DxValidatorModule, DxValidationSummaryModule, DxValidationGroupModule } from 'devextreme-angular';
+import {
+  DxDataGridModule, DxPopupModule, DxButtonModule,
+  DxValidatorModule, DxValidationSummaryModule, DxValidationGroupModule, DxNumberBoxModule
+} from 'devextreme-angular';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
 import { SummaryService } from './services/summary.service';
@@ -38,7 +41,7 @@ export const summaryRoutes: Route[] =
     RouterModule,
     DxDataGridModule,
     DxPopupModule,
-    DxTextBoxModule,
+    DxNumberBoxModule,
     DxButtonModule,
     DxValidatorModule,
     DxValidationGroupModule,

@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { SummaryFacade } from '../../+state/summary.facade';
-import {  DxValidationGroupComponent } from 'devextreme-angular';
+import {  DxValidationGroupComponent, DxNumberBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-apply-discount',
@@ -12,18 +12,32 @@ import {  DxValidationGroupComponent } from 'devextreme-angular';
 export class ApplyDiscountComponent implements OnInit {
 
   showDialog = false;
-  discountValue  = '1.0';
+  discountValue  = '1.000';
 
   @ViewChild('discountValidation') discountValidator: DxValidationGroupComponent;
+  @ViewChild('discountControl') discountControl: DxNumberBoxComponent;
 
   constructor(private summaryFacade: SummaryFacade) { }
 
   ngOnInit() {
+    this.discountControl.format = { formatter: this.formatValue, parser: this.parseValue };
   }
 
   showApplyDiscountDialog(e) {
-    this.discountValue = '1.0';
+    this.discountValue = '1.000';
     this.showDialog = true;
+  }
+
+  logValue() {
+    console.log(this.discountControl.text);
+  }
+
+  formatValue(value) {
+    return parseFloat(value) > 0 ? String(parseFloat(value).toFixed(3)): '';
+  }
+
+  parseValue(value: string) {
+    return parseFloat(value);
   }
 
   applyDiscount(e) {
