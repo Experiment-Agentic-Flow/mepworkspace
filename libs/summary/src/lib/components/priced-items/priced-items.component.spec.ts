@@ -127,7 +127,7 @@ describe('Priced items component', () => {
   });
   
   describe('grid functions', ()=> {
-    it('should format the price summary totals to two decimal places when the value is a whole number',()=> {
+    it('formatPriceSummaryTotal, should format the price summary totals to two decimal places when the value is a whole number',()=> {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -140,7 +140,7 @@ describe('Priced items component', () => {
       expect(result).toEqual("100.00");
     })
 
-    it('should format the labour summary totals to two decimal places when the value is a whole number',()=> {
+    it('formatLaborSummaryTotal, should format the labour summary totals to two decimal places when the value is a whole number',()=> {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -153,7 +153,7 @@ describe('Priced items component', () => {
       expect(result).toEqual("100.000");
     })
 
-    it('should ONLY re-expand columns that were in an expanded state before the grid refreshed', ()=> {
+    it('onContentReady, should ONLY re-expand columns that were in an expanded state before the grid refreshed', ()=> {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -179,6 +179,176 @@ describe('Priced items component', () => {
         [['grouped-row-1']], 
         [['grouped-row-1', 'grouped-row-2']]
       ]);
+    })
+
+    fit('toggleGroupRowSelection - should select all rows in the group when in a collapsed state', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventArgs = {  
+        component: { 
+          selectRows() {},
+        },
+        data: {
+          collapsedItems: [{ id: '1' }, { id: '2' }]
+        }
+      };
+
+      const selectRowsSpy = spyOn(eventArgs.component, 'selectRows');
+
+      // Act
+      subject.toggleGroupRowSelection(true, eventArgs);
+  
+      // Assert
+      expect(selectRowsSpy).toHaveBeenCalledTimes(1);
+      const result = selectRowsSpy.calls.argsFor(0)[0];
+      expect(result).toEqual(['1', '2']);
+    })
+
+    fit('toggleGroupRowSelection - should de-select all rows in the group when in a collapsed state', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventArgs = {  
+        component: { 
+          deselectRows() {},
+        },
+        data: {
+          collapsedItems: [{ id: '1' }, { id: '2' }]
+        }
+      };
+
+      const deselectRowsSpy = spyOn(eventArgs.component, 'deselectRows');
+
+      // Act
+      subject.toggleGroupRowSelection(false, eventArgs);
+  
+      // Assert
+      expect(deselectRowsSpy).toHaveBeenCalledTimes(1);
+      const result = deselectRowsSpy.calls.argsFor(0)[0];
+      expect(result).toEqual(['1', '2']);
+    })
+
+    fit('toggleGroupRowSelection - should select all rows in the group when in an expanded state', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventArgs = {  
+        component: { 
+          selectRows() {},
+        },
+        data: {
+          items: [{ id: '1' }, { id: '2' }]
+        }
+      };
+
+      const selectRowsSpy = spyOn(eventArgs.component, 'selectRows');
+
+      // Act
+      subject.toggleGroupRowSelection(true, eventArgs);
+  
+      // Assert
+      expect(selectRowsSpy).toHaveBeenCalledTimes(1);
+      const result = selectRowsSpy.calls.argsFor(0)[0];
+      expect(result).toEqual(['1', '2']);
+    })
+
+    fit('toggleGroupRowSelection - should de-select all rows in the group when in an expanded state', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventArgs = {
+        component: { 
+          deselectRows() {},
+        },
+        data: {
+          items: [{ id: '1' }, { id: '2' }]
+        }
+      };
+
+      const deselectRowsSpy = spyOn(eventArgs.component, 'deselectRows');
+
+      // Act
+      subject.toggleGroupRowSelection(false, eventArgs);
+  
+      // Assert
+      expect(deselectRowsSpy).toHaveBeenCalledTimes(1);
+      const result = deselectRowsSpy.calls.argsFor(0)[0];
+      expect(result).toEqual(['1', '2']);
+    })
+    
+    fit('toggleGroupRowSelection - should ensure the selected state of other groups is not lost', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventArgs = {
+        component: { 
+          selectRows() {},
+        },
+        data: {
+          items: [{ id: '1' }]
+        }
+      };
+
+      const selectRowsSpy = spyOn(eventArgs.component, 'selectRows');
+
+      // Act
+      subject.toggleGroupRowSelection(true, eventArgs);
+  
+      // Assert
+      expect(selectRowsSpy).toHaveBeenCalledTimes(1);
+      const result = selectRowsSpy.calls.argsFor(0)[1];
+      expect(result).toEqual(true);
+    })
+
+    fit('toggleGroupRowSelection - should update the selected state of the group', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventArgs = {
+        component: {
+          selectRows() {},
+          deselectRows() {},
+        },
+        data: { items: [] },
+        value: 'group name'
+      };
+
+      // Act & Assert
+      subject.toggleGroupRowSelection(true, eventArgs);
+      expect(subject.isGroupSelected('group name')).toBeTruthy();
+
+      subject.toggleGroupRowSelection(false, eventArgs);
+      expect(subject.isGroupSelected('group name')).toBeFalsy();
+    })
+
+    fit('isGroupSelected - should return a default value of false when a group has never been selected', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isGroupSelected('group name')).toBeFalsy();
+    })
+
+    fit('selectAll - should mark all groups as selected when selecting all items.', () => {
+
+      // Arrange
+      const eventArgs = { currentSelectedRowsKeys: ['1']  }
+      
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      
+      // Act
+      subject.onSelectionChanged(eventArgs);
+
+
+    })
+
+    fit('selectAll - should mark all groups as unselected when deselecting all items.', () => {
+
+      const eventArgs = { currentSelectedRowsKeys: []  }
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.onSelectionChanged(eventArgs)
     })
   });
 });

@@ -17,7 +17,9 @@ export class PricedItemsComponent implements OnInit {
   currentDate = Date.now();
   expandedGroups : string[][] = [];
   currentFilter = { key: 'auto', name: 'Immediately' };
+  groupSelectedState : { [key: string] : boolean } = { };
   
+
   constructor(private summaryFacade: SummaryFacade) { }
 
   ngOnInit() {
@@ -33,6 +35,39 @@ export class PricedItemsComponent implements OnInit {
       this.dataSource.load().done(() => { });
     });
   }
+
+  onOptionChanged(e) {
+    console.dir(e);
+
+    if(e.fullName === "columns[1].groupIndex" && e.value === -1) {
+      //ungrouped
+    }
+  }
+
+  isGroupSelected(groupName: string) {
+    return this.groupSelectedState[groupName] ? true : false;
+  }
+
+  toggleGroupRowSelection(isChecked, cell) {
+    const groupedItems: PricedItemViewModel[] = cell.data.collapsedItems ? cell.data.collapsedItems : cell.data.items;
+    const groupedKeys = groupedItems.map(model => model.id);
+
+    this.groupSelectedState[cell.value] = isChecked;
+    isChecked ? cell.component.selectRows(groupedKeys, true) : cell.component.deselectRows(groupedKeys);
+  }
+
+  onSelectionChanged(e) {
+    console.dir(e);
+
+    if(e.currentSelectedRowsKeys.length > 0) {
+
+    }
+    else {
+
+    }
+    
+  }
+  
 
   dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
 
