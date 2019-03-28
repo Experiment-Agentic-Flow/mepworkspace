@@ -9,30 +9,27 @@ export enum CloseoutActionTypes {
   LoadAllLaborTotals = '[Closeout] Load All Labor Totals',
   AllLaborTotalsLoaded = '[Closeout] All Labor Totals Loaded',
   AllLaborTotalsLoadError = '[Closeout] All Labor Totals Load Error',
-
   LoadEquipment = '[Closeout] Load Equipment',
   EquipmentLoaded = '[Closeout] Equipment Loaded',
   EquipmentLoadError = '[Closeout] Equipment Load Error',
-
   CreateEquipmentPayloadModel = '[Closeout] Save Equipment',
   CreateEquipmentPayloadModelSaved = '[Closeout] Equipment Saved',
   CreateEquipmentPayloadModelSaveError = '[Closeout] Equipment Save Error',
-
   LoadGeneralExpense = '[Closeout] Load General Expense',
   GeneralExpenseLoaded = '[Closeout] General Expense Loaded',
   GeneralExpenseLoadError = '[Closeout] General Expense Load Error',
-
   CreateGeneralExpensePayloadModel = '[Closeout] Save General Expense',
   CreateGeneralExpensePayloadModelSaveError = '[Closeout] General Expense Saved',
   CreateGeneralExpensePayloadModelSaved = '[Closeout] General Expense Save Error',
-
   LoadSubContractors = '[Closeout] Load Sub-Contractors',
   SubContractorsLoaded = '[Closeout] Sub-Contractors Loaded',
   SubContractorsLoadError = '[Closeout] Sub-Contractors Load Error',
-
   LoadFinalPricing = '[Closeout] Load Final Pricing',
   FinalPricingLoaded = '[Closeout] Final Pricing Loaded',
-  FinalPricingLoadError = '[Closeout] Final Pricing Load Error'
+  FinalPricingLoadError = '[Closeout] Final Pricing Load Error',
+  CloseoutDataInitialized = '[Closeout] CloseoutDataInitialized',
+  CloseoutDataInitializedError = "[Closeout] CloseoutDataInitializedError",
+  InitCloseoutData = "[Closeout] InitCloseoutData"
 }
 
 
@@ -147,6 +144,22 @@ export class FinalPricingLoadError implements Action {
   constructor(public payload: any) { }
 }
 
+export class InitCloseoutData implements Action {
+  readonly type = CloseoutActionTypes.InitCloseoutData;
+  constructor(public payload: string) { }
+}
+
+
+export class CloseoutDataInitialized implements Action {
+  readonly type = CloseoutActionTypes.CloseoutDataInitialized;
+}
+
+export class CloseoutDataInitializedError implements Action {
+  readonly type = CloseoutActionTypes.CloseoutDataInitializedError;
+  constructor(public payload: any) { }
+}
+
+
 export type CloseoutAction =
   LoadAllLaborTotals |
   AllLaborTotalsLoaded |
@@ -175,7 +188,11 @@ export type CloseoutAction =
 
   LoadFinalPricing |
   FinalPricingLoaded |
-  FinalPricingLoadError;
+  FinalPricingLoadError |
+  
+  InitCloseoutData |
+  CloseoutDataInitialized |
+  CloseoutDataInitializedError;
 
 
 export const fromCloseoutActions = {
@@ -205,5 +222,9 @@ export const fromCloseoutActions = {
 
   LoadFinalPricing,
   FinalPricingLoaded,
-  FinalPricingLoadError
+  FinalPricingLoadError, 
+
+  InitCloseoutData,
+  CloseoutDataInitialized,
+  CloseoutDataInitializedError
 };

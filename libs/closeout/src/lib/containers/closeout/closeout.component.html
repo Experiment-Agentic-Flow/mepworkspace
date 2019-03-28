@@ -36,8 +36,8 @@
       <div *ngIf="showEquipment" class="row">
         <div class="col py-2"></div>
         <div class="col-6 py-2">
-          <mep-equipment [equipment]="equipmentPayloadModel" [equipmentList]="equipmentViewModel"
-            (saveEquipment)="onSaveEquipment($event)"></mep-equipment>
+            <mep-equipmenttab 
+            (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
         </div>
         <div class="col py-2"></div>
       </div>
@@ -45,9 +45,8 @@
       <div *ngIf="showGE" class="row">
         <div class="col py-2"></div>
         <div class="col-6 py-2">
-          <mep-generalexpense [generalExpense]="generalExpensePayloadModel"
-            [generalExpenseList]="generalExpenseViewModel" (saveGeneralExpense)="onSaveGeneralExpense($event)">
-          </mep-generalexpense>
+          <mep-getab (saveGeneralExpense)="onSaveGeneralExpense($event)">
+          </mep-getab>
         </div>
         <div class="col py-2"></div>
       </div>
