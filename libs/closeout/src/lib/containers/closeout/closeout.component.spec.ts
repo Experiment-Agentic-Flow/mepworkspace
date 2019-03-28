@@ -5,19 +5,13 @@ import { Store } from '@ngrx/store';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { Input, Output, Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-@Component({ selector: 'mep-generalexpense', template: '' })
+@Component({ selector: 'mep-getab', template: '' })
 class GeneralExpenseDoubleComponent {
-  @Input() generalExpense;
-  @Input() generalExpenseList;
-  @Input() manufacturers;
   @Output() saveGeneralExpense;
 }
 
-@Component({ selector: 'mep-equipment', template: '' })
+@Component({ selector: 'mep-equipmenttab', template: '' })
 class EquipmentDoubleComponent {
-  @Input() equipment;
-  @Input() equipmentList;
-  @Input() manufacturers;
   @Output() saveEquipment;
 }
 @Component({ selector: 'mep-labor', template: '' })
