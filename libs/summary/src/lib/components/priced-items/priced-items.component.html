@@ -1,26 +1,28 @@
-<div style="padding-top: 12px">
+<div style="padding-top: 12px;">
 
   <dx-data-grid id="priced-items-grid" 
-    [selectedRowKeys]="selectedPricedItems$ | async"
-    (onSelectionChanged)="onSelectionChanged($event)" 
+  
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
     (onRowExpanding)="onRowExpanding($event)"
     (onRowCollapsing)="onRowCollapsing($event)"
-    (onContentReady)="onContentReady($event)">
+    (onContentReady)="onContentReady($event)"
+    (onSelectionChanged)="onSelectionChanged($event)"
+    [selectedRowKeys]="selectedPricedItems$ | async">
+
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
 
     <dxo-search-panel
         [visible]="true" 
         [width]="240" 
         placeholder="Search...">
     </dxo-search-panel>
+
     <dxo-filter-row 
         [visible]="false" 
         [applyFilter]="currentFilter">
     </dxo-filter-row>
-
-    <dxo-scrolling mode="virtual"></dxo-scrolling>
 
     <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"></dxo-export>
 
