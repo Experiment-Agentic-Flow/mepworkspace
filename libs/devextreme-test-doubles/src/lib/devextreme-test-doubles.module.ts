@@ -14,7 +14,7 @@ import { DxPopupTestDoubleComponent, DxoPositionTestDoubleComponent} from './dou
 import { DxResizableTestDoubleComponent } from './doubles/dx-resizable.test-double';
 import { DxTooltipTestDoubleComponent } from './doubles/dx-tooltip.test-double';
 import { DxiValidationRuleTestDoubleComponent } from './doubles/dxi-validationrule.test-double';
-
+import { DxLookupTestDoubleComponent} from './doubles/dx-lookup.test-double'
 const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent,
   DxoFilterPanelTestDoubleComponent, DxoPagingTestDoubleComponent, DxiColumnTestDoubleComponent,
   DxPopupTestDoubleComponent, DxButtonTestDoubleComponent, DxFormTestDoubleComponent, DxoLabelTestDoubleComponent,
@@ -25,7 +25,7 @@ const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleCompon
   DxResizableTestDoubleComponent, DxoPositionTestDoubleComponent, DxValidationSummaryTestDoubleComponent,
   DxTooltipTestDoubleComponent, DxoSelectionTestDoubleComponent, DxoColumnChooserTestDoubleComponent, DxoExportTestDoubleComponent,
   DxiGroupItemTestDoubleComponent, DxoGroupPanelTestDoubleComponent, DxoSummaryTestDoubleComponent, DxoGroupingTestDoubleComponent,
-  DxoFormatTestDoubleComponent, DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent
+  DxoFormatTestDoubleComponent, DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxLookupTestDoubleComponent
 ];
 
 

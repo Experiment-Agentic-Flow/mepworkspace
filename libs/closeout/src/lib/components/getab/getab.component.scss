@@ -1,0 +1,22 @@
+::ng-deep tr.dx-header-row>td.dx-datagrid-action {
+    text-align: left !important;
+}
+
+
+#rcorners2 {
+    border-radius: 25px;
+    border: 2px dashed #1f7bb5;
+    padding: 20px;
+    width: 65%;
+    height: 85px;
+  }
+  
+  #btnAddGeneralExpense {
+    background-color: transparent;
+    border: none;
+    color: #1f7bb5;
+  }
+  
+  #btnAddGeneralExpense:hover {
+    background-color: gainsboro;
+  }
