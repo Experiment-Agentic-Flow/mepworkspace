@@ -5,6 +5,19 @@ import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
+import { hot, getTestScheduler } from "jasmine-marbles";
+import { Directive, Input } from "@angular/core";
+import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import { PricedItem } from "../../models/priced-item.model";
+import ArrayStore from 'devextreme/data/array_store';
+
+@Directive({
+  // tslint:disable-next-line:directive-selector
+  selector: '[routerLink]'
+})
+class RouterLinkTestDoubleDirective {
+  @Input() routerLink;
+}
 
 describe('Priced items component', () => {
 
@@ -23,9 +36,10 @@ describe('Priced items component', () => {
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
-        ApplyDiscountComponent
+        ApplyDiscountComponent,
+        RouterLinkTestDoubleDirective
       ],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade }
@@ -38,21 +52,6 @@ describe('Priced items component', () => {
 
     const subject:PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect (subject).toBeTruthy();
-  });
-
-  it('should populate the datasource for the priced items grid on initialisation', () => {
-
-    const summaryFacade = TestBed.get(SummaryFacade);
-    const pricedItems = [{ id: 'priced item 1' }];
-    const summaryFacadeSpy = spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(of(pricedItems));
-
-    const subject:PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
-    subject.ngOnInit();
-    expect(summaryFacadeSpy).toHaveBeenCalled();
-    subject.dataSource.store().totalCount({}).then(count => expect(count).toBe(pricedItems.length));
-    expect(subject.dataSource.items()[0]).toEqual(new PricedItemViewModel(pricedItems[0]));
-
   });
 
   it('should call the facade to update the discount multiplier when the value is changed in the grid',()=>{
@@ -198,6 +197,64 @@ describe('Priced items component', () => {
     subject.onSelectionChanged(eventData);
 
     expect(summaryFacadeSpy).toHaveBeenCalledWith(eventData.selectedRowKeys);
+  });
 
+  describe('totalLaborHours$', () => {
+    it('should be an observable of the total labour hours for all priced items.', () => {
+      const summaryFacade = TestBed.get(SummaryFacade);
+      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: [
+        { laborHours: 1, laborFactor: 1, quantity: 1 },
+        { laborHours: 4, laborFactor: 2, quantity: 3 },
+        { laborHours: 6, laborFactor: 0.5, quantity: 1 },
+        { laborHours: 13, laborFactor: 1, quantity: 5 },
+      ] }));
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      expect(subject.totalLaborHours$).toBeObservable(hot('a', { a: 93 }));
+    });
+  });
+
+  describe('totalMaterialCost$', () => {
+    it('should be an observable of the total cost for all priced items.', () => {
+      const summaryFacade = TestBed.get(SummaryFacade);
+      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: [
+        { netPrice: 234, quantity: 5 },
+        { netPrice: 23, quantity: 12 },
+        { netPrice: 789, quantity: 1 }
+      ] }));
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      expect(subject.totalMaterialCost$).toBeObservable(hot('a', { a: 2235 }));
+    });
+  });
+
+  describe('dataSource$', () => {
+    it('should be an observable returning a data source containing the pricedItems.', async () => {
+      const summaryFacade = TestBed.get(SummaryFacade);
+      const pricedItems = [<PricedItem>{ id: 'priced item 1' }];
+      const summaryFacadeSpy = spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
+  
+      const subject:PricedItemsComponent = TestBed.get(PricedItemsComponent);
+  
+      subject.ngOnInit();
+
+      expect(summaryFacadeSpy).toHaveBeenCalled();
+
+
+      subject.dataSource$.subscribe(
+        value => {
+          expect((<any>value)._store._array).toEqual([new PricedItemViewModel(pricedItems[0])]);
+          expect(value.key()).toEqual('id');
+        },
+        error => {
+          fail(error);
+        });
+
+      getTestScheduler().flush();
+    })
   });
 });

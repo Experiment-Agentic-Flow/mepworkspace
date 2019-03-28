@@ -1,4 +1,5 @@
 /* BOOTSTRAP OVERRIDES */
+@import "colors";
 
 .btn-default {
   background-color: $gray_1;
@@ -30,16 +31,37 @@
   height: 48px;
 }
 
+/*Start Drews css pulled out of the button component (we could do with just having this stuff here and not in two places)*/
+.btn{
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 2px;
+
+  &:disabled{
+    opacity: 0.5;
+  }
+
+  &.--small{
+    font-size: 12px;
+    height: 32px;
+  }
+}
+
 .btn-primary{
-  background-color: $blue_light;
-  color: $white;
+  background-color: $col_blue;
+  color: $col_white;
+
+  &:hover:enabled{
+    background-color: $col_blue_dark;
+  }
+
+  &:disabled {
+    opacity: 0.5;    
+  }
 }
-.btn-primary:hover:enabled{
-  background-color: $blue;
-}
-.btn-primary:disabled{
-  opacity: 0.5;
-}
+/*End Drews css pulled out of the button component*/
 
 .btn-light{
   background-color: $white;

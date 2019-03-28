@@ -1,5 +1,4 @@
 export class PricedItem {
-
   id: string;
   system: string;
   material: string;
@@ -16,5 +15,4 @@ export class PricedItem {
   netPrice: number;
   laborHours: number;
   laborFactor: number;
-
 }
