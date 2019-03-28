@@ -11,7 +11,7 @@ import { SummaryComponent } from './containers/summary.component';
 import { PricedItemsComponent } from './components/priced-items/priced-items.component';
 import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import { SummaryConfig } from './config/summary.config';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule, DxCheckBoxModule } from 'devextreme-angular';
 import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
 import { SummaryService } from './services/summary.service';
 import { ToastModule } from '@hcworkspace/toast';
@@ -35,6 +35,7 @@ export const summaryRoutes: Route[] =
     CommonModule,
     RouterModule,
     DxDataGridModule,
+    DxCheckBoxModule,
     ToastModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
     EffectsModule.forFeature([SummaryEffects])
