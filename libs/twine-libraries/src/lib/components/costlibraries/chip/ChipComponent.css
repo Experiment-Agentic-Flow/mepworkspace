@@ -18,7 +18,7 @@
     /* TODO: Right value */
     max-width: 200px;
     font-size: 12px;
-    line-height: 17px;
+    line-height: 26px;
     margin-left: 2px;
     margin-right: 2px;
 }
@@ -47,4 +47,10 @@
 
 .chip-editor {
     /* TODO: Right spec */
+}
+
+.useEllipses {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

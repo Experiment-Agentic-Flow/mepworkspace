@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
-import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostCenter } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'hcworkspace-create',
@@ -16,7 +16,7 @@ export class CreateComponent implements OnInit {
   wizardWbsChipConfig = new Type2ChipConfig();
   wizardCostCenterChipConfig = new Type1ChipConfig(false);
   systemWbses = null;
-  costCenters = ['cc1', 'cc2'];
+  costCenters: CostCenter[] = [];
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -84,16 +84,15 @@ export class CreateComponent implements OnInit {
   }
 
   addCostCenters(value: string, costcenter: ChipWbsBoxComponent) {
-    let center = new Array();
+    // TODO: Push value to the appropriate model
+    let center: CostCenter = {id: value, name: value};
     //TODO: Assign Id
-    // center.[0] = value;
-    // this.costCenters.push(center);
+    this.costCenters.push(center);
     costcenter.addChip(center, true);
   }
 
   removeCostCenter(chipItem: ChipItem) {
-    // let item = this.costCenters.firstOrDefault(i => i.name == chipItem.text);
-
-    // this.costCenters.remove(item);
+    let item = this.costCenters.firstOrDefault(i => i.name == chipItem.text);
+    this.costCenters.remove(item);
   }
 }
