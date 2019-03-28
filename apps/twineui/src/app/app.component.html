@@ -1,4 +1,4 @@
-<div class='row noscrollbar h-100' [mepBusy]="showBusy$ | async" mepBusySize="large">
+<div class='row noscrollbar h-100' [mepBusy]="showBusy$ | async" mepBusySize="large" [style.overflow-y]="isModal? 'auto' : 'inherit'" >
    <div class="col d-flex flex-column">
     <div class="row" *ngIf="!isModal" style="background-color: white; height: 50px">
       <div class="col">
@@ -10,18 +10,13 @@
     <div class='row flex-grow-1'>
         <div class='col-auto' *ngIf="!isModal" style="background-color: #363545">
             <!-- <nav-menu></nav-menu> -->
-
             <ul *ngFor="let item of menuItems">
-              <li><a routerLink="{{item.link}}" class="btn btn-link">{{item.text}}</a> </li> 
+              <li><a routerLink="{{item.link}}" class="btn btn-link">{{item.text}}</a> </li>
           </ul>
-
-            <!-- <a routerLink="/libraries" routerLinkActive="active" class="btn btn-link" style="width:112px">
-              Libraries
-            </a> -->
         </div>
         <!-- general.css controls overflow -->
         <!-- Snackbar requires relative position -->
-        <div class='col' [style.overflow-y]="isModal? 'auto' : 'inherit'" style="background-color:rgb(225, 227, 231);" >
+        <div class='col' style="background-color:rgb(225, 227, 231);" >
             <!-- <banner></banner> -->
             <router-outlet></router-outlet>
             <!-- <snackbar></snackbar> -->

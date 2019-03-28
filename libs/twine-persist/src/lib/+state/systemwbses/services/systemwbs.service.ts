@@ -17,11 +17,11 @@ export class SystemwbsService {
     const equipment: Array<SystemWbs> = [
       {
         id: 'mockId1',
-        name: 'Wbs 1'
+        name: 'Job Cost Phase'
       },
       {
         id: 'mockId2',
-        name: 'Wbs 2'
+        name: 'Material Class'
       }
     ];
     return equipment;

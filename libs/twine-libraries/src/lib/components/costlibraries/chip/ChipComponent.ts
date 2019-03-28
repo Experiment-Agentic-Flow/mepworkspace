@@ -63,7 +63,7 @@ export class Type3ChipConfig extends BaseChipConfig {
 
 // Chip item for WBS (EstimateWbs?), cost center and the likes
 export class ChipItem {
-    static type1RightIcon = "common:chipremove";
+    static type1RightIcon = "icon-close";
     static type3RightIcon = "common:chipdown";
     static checkLeftIcon = "icon-star";
 

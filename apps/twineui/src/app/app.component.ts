@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrls: ['./app.component.scss', './app.component.css']
 })
 export class AppComponent implements OnInit {
   hideMenu = false;
