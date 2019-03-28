@@ -1,5 +1,5 @@
 <div>
-  <header style="padding-bottom: 8px;">
+  <header style="padding-bottom: 8px;" >
     <div class="text-center" id="rcorners2" style="width: 100%">
       <dx-button id="btnAddEquipment" text="+ Add Rental Equipment" (onClick)="addEquipment();$event.stopPropagation;">
       </dx-button>
@@ -9,8 +9,9 @@
 
 <!-- penciled in here if we turn it up
 (onExporting)="onExporting($event)" (onExported)="onExported($event)" -->
+ 
 <dx-data-grid id="gridContainerEquipment" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
-(onCellPrepared)="onCellPrepared($event)" style="width: 100%">
+(onCellPrepared)="onCellPrepared($event)">
 
 <!-- penciled in here if we turn it up
   <dxo-search-panel [visible]="true" [width]="240" placeholder="Search...">
@@ -49,7 +50,7 @@
     <dxi-validation-rule type="required" message="Rental Length is a required value"></dxi-validation-rule>
   </dxi-column>
 
-  <dxi-column dataField="rateType" caption="Rate Type" dataType="text">
+  <dxi-column dataField="rateType" caption="Rate Type" dataType="text" [width]="85">
     <dxo-lookup [dataSource]="rateTypesData" valueExpr="Value" displayExpr="Text"></dxo-lookup>
     <!-- <dxi-validation-rule type="required" message="Rate Type is a required value"></dxi-validation-rule> -->
   </dxi-column>
@@ -132,7 +133,7 @@
 
 
 </dx-data-grid>
-
+ 
 <hr style="width:100%" />
 <div class="row">
 
