@@ -2,8 +2,8 @@
     text-align: left !important;
 }
 
-.dx-datagrid-revert-tooltip {
-  display: none;
+::ng-deep .dx-revert-button {
+  display: none !important;
 }
 
 #rcorners2 {
