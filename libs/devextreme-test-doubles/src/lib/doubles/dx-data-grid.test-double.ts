@@ -11,6 +11,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() hoverStateEnabled;
   @Input() showBorders;
   @Input() selectedRowKeys;
+  @Input() height;
   
   instance = {
     cellValue: () => { },
