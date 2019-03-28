@@ -10,8 +10,8 @@ export class DxDataGridTestDoubleComponent {
   @Input() columnAutoWidth;
   @Input() hoverStateEnabled;
   @Input() showBorders;
+  @Input() height;
   
-
   instance = {
     cellValue: () => { },
     addRow: () => { },
@@ -80,6 +80,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() showInColumnChooser;
   @Input() editorOptions;
   @Input() allowSearch;
+  @Input() allowGrouping;
 
 }
 
