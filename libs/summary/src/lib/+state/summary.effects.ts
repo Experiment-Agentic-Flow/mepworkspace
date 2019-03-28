@@ -6,7 +6,7 @@ import { SummaryPartialState } from './summary.reducer';
 import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, tap } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/utils-common';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
 export class SummaryEffects {
@@ -15,7 +15,7 @@ export class SummaryEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<SummaryPartialState>,
     private summaryService: SummaryService,
-    private toastService: ToastService
+    private logsFacade: LogsFacade
   ) { }
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
@@ -26,10 +26,10 @@ export class SummaryEffects {
     },
 
     onError: (action: LoadSummary, error) => {
-      this.toastService.error('Error loading priced items');
+      this.logsFacade.saveLog('Error loading priced items', 'error');
       return new SummaryLoadError(error);
     }
   });
 
-  
+
 }

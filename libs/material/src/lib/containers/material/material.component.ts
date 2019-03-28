@@ -24,7 +24,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   selectedEstimateId: string;
   configuredMaterialsForEstimate = new Array<ConfigureMaterialView>();
   configureMaterialItemTenant: ConfigureItemView[];
-  
+
   context: string = EnvironmentEnum.estimate;
 
   constructor(private restSystemService: RestSystemService,
@@ -51,7 +51,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
   //get tenant's already saved systems(saved with ConfigureMaterialView.context === tenant), color, materials, joints
   //but use this.configuredSystem in our bind to mep-systemhostlist
-  //so our allConfigures$ persists only when we interact with the 
+  //so our allConfigures$ persists only when we interact with the
   //configure store versus live stream before changes are persisted
   loadConfiguredMaterialsForEstimate() {
 
@@ -67,7 +67,7 @@ export class MaterialComponent implements OnInit, OnDestroy {
   }
 
   //devnote: load reference data, note that the available list of systems
-  //when adding systems for an estimate are derived ultimately from the nud (new user database)/seed context 
+  //when adding systems for an estimate are derived ultimately from the nud (new user database)/seed context
   //copy of systems to the tenant context when end user logs in and has license
   loadConfigureMaterialsForTenant() {
     this.configureMaterialFacade.loadAllConfigureMaterialByContext(EnvironmentEnum.tenant);
@@ -165,9 +165,6 @@ export class MaterialComponent implements OnInit, OnDestroy {
 
     this.btnGoBack.disabled = false;
     this.configureMaterialFacade.deleteConfigureMaterial(id);
-    //TODO: consider toast message for 
-    //this.toastService.success("System Configuration Deleted");
-    //this.toastService.error("Unable to delete System Configuration");
     this.decsionNextTakeoffBtn();
   }
 

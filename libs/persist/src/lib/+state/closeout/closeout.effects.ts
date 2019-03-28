@@ -4,7 +4,6 @@ import { DataPersistence } from '@nrwl/nx';
 
 import { CloseoutPartialState } from './closeout.reducer';
 import { LoadAllLaborTotals, AllLaborTotalsLoaded, AllLaborTotalsLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSubContractors, SubContractorsLoaded, SubContractorsLoadError, LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError } from './closeout.actions';
-import { ToastService } from '@hcworkspace/utils-common';
 import { CloseoutService } from './services/closeout.service';
 import { map } from 'rxjs/operators';
 
@@ -82,7 +81,7 @@ export class CloseoutEffects {
 
   @Effect()
   saveGeneralExpense$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateGeneralExpensePayloadModel, {
-    run: (action: CreateGeneralExpensePayloadModel, state: any) => {      
+    run: (action: CreateGeneralExpensePayloadModel, state: any) => {
         action.payload.estimateId = state.estimates.selectedId;
         action.payload.generalExpenseList.forEach(x=>x.estimateId = state.estimates.selectedId);
         return this.closeoutService.saveGeneralExpense(action.payload).pipe(
@@ -130,6 +129,5 @@ export class CloseoutEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
-    private toast: ToastService,
     private closeoutService: CloseoutService) {}
 }

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { CustomerFacade, LicenseFacade, RestLicenseService } from '@hcworkspace/persist';
 import { EntitlementFacade } from '../+state/entitlement.facade';
-import { ToastService } from '@hcworkspace/utils-common';
 import { withLatestFrom, takeWhile } from 'rxjs/operators';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +15,7 @@ export class LicenseAcquisitionService {
 
   constructor(private customerService: CustomerFacade,
     private entitlementService: EntitlementFacade,
-    private toastService: ToastService,
+    private logsFacade: LogsFacade,
     private restLicenseService: RestLicenseService,
     private licenseService: LicenseFacade) {
   }
@@ -24,7 +24,7 @@ export class LicenseAcquisitionService {
     this.alive = true;
 
     this.loadEntitlements();
-    
+
     this.onEntitlementsLoaded();
     this.onEntitlementSelected();
     this.onLicenseLoaded();
@@ -50,7 +50,7 @@ export class LicenseAcquisitionService {
             this.entitlementService.selectEntitlement(target.id);
           }
           else {
-            this.toastService.error('Not licensed for Honeycomb');
+            this.logsFacade.saveLog('Not licensed for Honeycomb', 'error');
           }
         }
       });
