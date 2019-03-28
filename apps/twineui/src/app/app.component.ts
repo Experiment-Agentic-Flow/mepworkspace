@@ -14,6 +14,7 @@ export class AppComponent implements OnInit {
   hideMenu = false;
   showVerticalMenu = false;
   menuData= null;
+  menuItems: any[]= null;
   showBusy$: Observable<boolean>
 
   constructor(
@@ -43,6 +44,14 @@ export class AppComponent implements OnInit {
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));
     });
+
+    this.menuItems = [
+      { text: 'Dashboard', link: '/dashboard', dataTest: 'drawings-link' },
+      { text: 'Projects', link: '/dashboard', dataTest: 'systems-link' },
+      { text: 'Estimates', link: '/dashboard', dataTest: 'takeoff-link' },
+      { text: 'Libraries', link: '/libraries', dataTest: 'ticksheet-link' },
+      { text: 'Settings', link: '/dashboard', dataTest: 'summary-link' }
+    ];
 
     this.menuData = [
       { text: 'Dashboard', link: '/dashboard', dataTest : 'dashboard-link' }
