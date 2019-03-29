@@ -8,7 +8,6 @@ import { PerformanceFactoringComponent } from './components/labor/performance-fa
 import { LaborRatesComponent } from './components/labor/labor-rates/labor-rates.component';
 import { IncidentalLaborComponent } from './components/labor/incidental-labor/incidental-labor.component';
 import { IndirectLaborComponent } from './components/labor/indirect-labor/indirect-labor.component';
-import { EquipmentComponent } from './components/equipment/equipment.component';
 import { SubContractorsComponent } from './components/sub-contractors/sub-contractors.component';
 import { FinalPricingComponent } from './components/final-pricing/final-pricing.component';
 import { Route } from '@angular/router';
@@ -20,7 +19,8 @@ import { DxDataGridModule, DxButtonModule } from 'devextreme-angular';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
-import { GeneralExpenseComponent } from './components/generalexpense/generalexpense.component';
+import { GetabComponent } from './components/getab/getab.component';
+import { EquipmenttabComponent} from './components/equipmenttab/equipmenttab.component'
  
 
 export const closeoutRoutes: Route[] = [
@@ -47,10 +47,10 @@ export const closeoutRoutes: Route[] = [
     LaborRatesComponent,
     IncidentalLaborComponent,
     IndirectLaborComponent,
-    EquipmentComponent,
     SubContractorsComponent,
     FinalPricingComponent,
-    GeneralExpenseComponent,
+    EquipmenttabComponent,
+    GetabComponent,
 
   ] 
 })
