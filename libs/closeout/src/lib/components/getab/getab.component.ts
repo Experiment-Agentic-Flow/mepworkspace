@@ -68,41 +68,36 @@ export class GetabComponent implements OnInit {
       case 'generalExpense':
         {
           this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].generalExpense = update.generalExpense;
-          this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
           break;
         }
       case 'quantity':
         {
           this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].quantity = update.quantity;
-          this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
           break;
         }
       case 'cost':
         {
           this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].cost = update.cost;
-          this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
           break;
         }
       case 'tax':
         {
-          this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].tax = update.tax;
-          this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
+          this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].tax = update.tax
           break;
         }
       case 'overhead':
         {
           this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].overhead = update.overhead;
-          this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
           break;
         }
       case 'markup':
         {
           this.updatedGeneralExpensePayload.generalExpenseList[generalExpenseListIndex].markup = update.markup;
-          this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
           break;
         }
-    }
 
+    }
+    this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
   }
 
   addGeneralExpense() {
