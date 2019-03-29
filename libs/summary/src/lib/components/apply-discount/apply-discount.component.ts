@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, AfterViewInit, AfterContentInit } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { SummaryFacade } from '../../+state/summary.facade';
@@ -20,38 +20,38 @@ export class ApplyDiscountComponent implements OnInit {
   constructor(private summaryFacade: SummaryFacade) { }
 
   ngOnInit() {
-    this.discountControl.format = { formatter: this.formatValue, parser: this.parseValue };
   }
 
   showApplyDiscountDialog(e) {
+    this.discountControl.format = { formatter: this.formatValue, parser: this.parseValue };
     this.discountValue = '1.000';
     this.showDialog = true;
   }
 
-  logValue() {
-    console.log(this.discountControl.text);
+  formatValue(value: number) : string {
+    return isNaN(value) ? '' : parseFloat(String(value)).toFixed(3);
   }
 
-  formatValue(value) {
-    return parseFloat(value) > 0 ? String(parseFloat(value).toFixed(3)): '';
-  }
-
-  parseValue(value: string) {
-    return parseFloat(value);
+  parseValue(value: string) : number {
+    return !isNaN(parseFloat(value)) ? parseFloat(value) : undefined;
   }
 
   applyDiscount(e) {
 
     const result = this.discountValidator.instance.validate();
-    
     if (result.isValid) {
-      this.summaryFacade.bulkUpdatePricedItemDiscountMultiplier(parseFloat(this.discountValue));
+      const value = parseFloat(this.discountValue).toFixed(3);
+      this.summaryFacade.bulkUpdatePricedItemDiscountMultiplier(Number(value));
       this.showDialog = false;
     }
   }
 
   cancelDialog(e) {
     this.showDialog = false;
+  }
+
+  deselectAllSelectedItems() {
+    this.summaryFacade.updateSelectedPricedItems([]);
   }
 
   get selectedItemsCount$(): Observable<number> {

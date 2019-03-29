@@ -6,15 +6,19 @@ footer {
     background-color: white;
     border-top: 1px solid #dddddd;
 
-    .btn-link:hover {
+    .btn-link { 
+      padding-top: 10px;
+      &:hover {
         border: none;
+      }
     }
 
+    
     .control-panel {
         background-color: whitesmoke;
         border-left: 1px solid #dddddd;
 
-        .seperator {
+        .separator {
             height: 75%;
             border-left: 1px solid #dddddd; 
         }
