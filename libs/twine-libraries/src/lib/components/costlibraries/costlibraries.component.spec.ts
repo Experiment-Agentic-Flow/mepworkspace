@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CostlibrariesComponent } from './costlibraries.component';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('CostlibrariesComponent', () => {
   let component: CostlibrariesComponent;
@@ -8,7 +9,8 @@ describe('CostlibrariesComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CostlibrariesComponent ]
+      declarations: [ CostlibrariesComponent ],
+      imports:[ RouterTestingModule ]
     })
     .compileComponents();
   }));
