@@ -5,3 +5,25 @@
 ::ng-deep td[role='columnheader']:not(.dx-command-select) {
     text-align: left!important;
 }
+
+.edited-cell-value {
+    border-left: 2px solid blue;
+}
+
+::ng-deep #priced-items-grid table {
+    height: 1px;
+}
+
+::ng-deep #priced-items-grid .dx-row > td {
+    padding: 0;
+    height: 100%;
+
+    > div:not(.image-cell) {
+        height: 100%;
+        padding: 7px 7px 0 7px;
+    }
+
+    > div.image-cell {
+        padding-top: 4px;
+    }
+}

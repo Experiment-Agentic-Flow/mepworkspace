@@ -26,8 +26,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ea',
           discountMultiplier: 0.8,
+          discountMultiplierOriginal: 1,
           netPrice: 2.0,
+          netPriceOriginal: 2.0,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1.0
         },
         {
@@ -44,8 +47,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: "ft",
           discountMultiplier: 0.5,
+          discountMultiplierOriginal: 0.5,
           netPrice: 2.0,
+          netPriceOriginal: 2.0,
           laborHours: .5,
+          laborHoursOriginal: 0.5,
           laborFactor: 1.0
         },
         {
@@ -62,8 +68,11 @@ export class SummaryService {
           price: 0.5,
           priceUnit: 'ea',
           discountMultiplier: 1.0,
+          discountMultiplierOriginal: 1.0,
           netPrice: 0.5,
+          netPriceOriginal: 0.5,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1
         },
         {
@@ -80,8 +89,11 @@ export class SummaryService {
           price: 0.5,
           priceUnit: 'ea',
           discountMultiplier: 1.0,
+          discountMultiplierOriginal: 1.0,
           netPrice: 0.5,
+          netPriceOriginal: 0.5,
           laborHours: 0.5,
+          laborHoursOriginal: 0.5,
           laborFactor: 1
         },
         {
@@ -98,8 +110,11 @@ export class SummaryService {
           price: 3,
           priceUnit: 'ea',
           discountMultiplier: 1.0,
+          discountMultiplierOriginal: 1.0,
           netPrice: 3,
+          netPriceOriginal: 3,
           laborHours: 0.5,
+          laborHoursOriginal: 0.5,
           laborFactor: 1
         },
         {
@@ -116,8 +131,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ft',
           discountMultiplier: 1,
+          discountMultiplierOriginal: 1.0,
           netPrice: 2.0,
+          netPriceOriginal: 2.0,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1.0
         },
 
@@ -135,8 +153,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ea',
           discountMultiplier: 0.8,
+          discountMultiplierOriginal: 0.8,
           netPrice: 2.0,
+          netPriceOriginal: 2.0,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1.0
         },
         {
@@ -153,8 +174,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: "ft",
           discountMultiplier: 0.5,
+          discountMultiplierOriginal: 0.5,
           netPrice: 2.0,
+          netPriceOriginal: 2.0,
           laborHours: .5,
+          laborHoursOriginal: 0.5,
           laborFactor: 1.0
         },
         {
@@ -171,8 +195,11 @@ export class SummaryService {
           price: 0.5,
           priceUnit: 'ea',
           discountMultiplier: 1.0,
+          discountMultiplierOriginal: 1.0,
           netPrice: 0.5,
+          netPriceOriginal: 0.5,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1
         },
         {
@@ -189,8 +216,11 @@ export class SummaryService {
           price: 0.5,
           priceUnit: 'ea',
           discountMultiplier: 1.0,
+          discountMultiplierOriginal: 1.0,
           netPrice: 0.5,
+          netPriceOriginal: 0.5,
           laborHours: 0.5,
+          laborHoursOriginal: 0.5,
           laborFactor: 1
         },
         {
@@ -207,8 +237,11 @@ export class SummaryService {
           price: 3,
           priceUnit: 'ea',
           discountMultiplier: 1.0,
+          discountMultiplierOriginal: 1.0,
           netPrice: 3,
+          netPriceOriginal: 3.0,
           laborHours: 0.5,
+          laborHoursOriginal: 0.5,
           laborFactor: 1
         },
         {
@@ -225,8 +258,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ft',
           discountMultiplier: 1,
+          discountMultiplierOriginal: 1.0,
           netPrice: 2.0,
+          netPriceOriginal: 2.0,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1.0
         },
         //
@@ -244,8 +280,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ea',
           discountMultiplier: 0.8,
+          discountMultiplierOriginal: 0.8,
           netPrice: 2.0,
+          netPriceOriginal: 2.0,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1.0
         },
         {
@@ -262,8 +301,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: "ft",
           discountMultiplier: 0.5,
+          discountMultiplierOriginal: 0.5,
           netPrice: 2.0,
-          laborHours: .5,
+          netPriceOriginal: 2.0,
+          laborHours: 0.5,
+          laborHoursOriginal: 0.5,
           laborFactor: 1.0
         },
         {
@@ -280,8 +322,11 @@ export class SummaryService {
           price: 0.5,
           priceUnit: 'ea',
           discountMultiplier: 1.0,
+          discountMultiplierOriginal: 1.0,
           netPrice: 0.5,
+          netPriceOriginal: 0.5,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1
         },
         {
@@ -298,8 +343,11 @@ export class SummaryService {
           price: 0.5,
           priceUnit: 'ea',
           discountMultiplier: 1.0,
+          discountMultiplierOriginal: 1.0,
           netPrice: 0.5,
+          netPriceOriginal: 0.5,
           laborHours: 0.5,
+          laborHoursOriginal: 0.5,
           laborFactor: 1
         },
         {
@@ -316,8 +364,11 @@ export class SummaryService {
           price: 3,
           priceUnit: 'ea',
           discountMultiplier: 1.0,
+          discountMultiplierOriginal: 1.0,
           netPrice: 3,
+          netPriceOriginal: 3.0,
           laborHours: 0.5,
+          laborHoursOriginal: 0.5,
           laborFactor: 1
         },
         {
@@ -334,8 +385,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ft',
           discountMultiplier: 1,
+          discountMultiplierOriginal: 1.0,
           netPrice: 2.0,
+          netPriceOriginal: 2.0,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1.0
         },
       ],
@@ -368,8 +422,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ea',
           discountMultiplier: 0.8,
+          discountMultiplierOriginal: 0.8,
           netPrice: 2.0,
-          laborHours: 1,
+          netPriceOriginal: 2.0,
+          laborHours: 1, 
+          laborHoursOriginal: 1,
           laborFactor: 1.0
         }
       ],
