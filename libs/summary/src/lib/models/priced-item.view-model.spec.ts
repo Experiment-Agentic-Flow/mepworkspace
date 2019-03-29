@@ -17,16 +17,17 @@ describe('Priced Item view model', () => {
     price: 2.0,
     priceUnit: 'ea',
     discountMultiplier: 1.0,
+    discountMultiplierOriginal: 1.0,
     netPrice: 2.0,
+    netPriceOriginal: 2.0,
     laborHours: 1,
+    laborHoursOriginal: 1,
     laborFactor: 1.0
   }
 
   it('should populate the view model from the priced item', () => {
-
     const subject = new PricedItemViewModel(pricedItem);
     expect(subject).toEqual(jasmine.objectContaining(pricedItem));
-
   });
 
   it('should calculate the price total', () => {

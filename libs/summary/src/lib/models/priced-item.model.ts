@@ -13,8 +13,10 @@ export class PricedItem {
   price: number;
   priceUnit: string;
   discountMultiplier: number;
+  discountMultiplierOriginal: number;
   netPrice: number;
+  netPriceOriginal: number;
   laborHours: number;
+  laborHoursOriginal: number;
   laborFactor: number;
-
 }
