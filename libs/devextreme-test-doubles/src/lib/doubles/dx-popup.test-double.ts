@@ -13,6 +13,7 @@ export class DxPopupTestDoubleComponent {
   @Input() resizeEnabled;
   @Input() shading;
   @Input() showCloseButton;
+  @Input() deferRendering;
 }
 
 @Component({ selector: 'dxo-position', template: '' })

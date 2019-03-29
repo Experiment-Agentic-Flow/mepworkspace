@@ -4,6 +4,23 @@ import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { SummaryFacade } from '../../+state/summary.facade';
 import { cold } from 'jasmine-marbles';
+import { Directive, Input, HostListener } from '@angular/core';
+
+@Directive({
+  // tslint:disable-next-line:directive-selector
+  selector: '[routerLink]'
+})
+export class RouterLinkTestDoubleDirective {
+
+// tslint:disable-next-line: no-input-rename
+  @Input('routerLink') linkParams: any;
+  navigatedTo: any = null;
+  
+  @HostListener('click')
+  onClick() {
+    this.navigatedTo = this.linkParams;
+  }
+}
 
 describe('ApplyDiscountComponent', () => {
 
@@ -11,14 +28,16 @@ describe('ApplyDiscountComponent', () => {
     const summaryFacade = <any>{
       get selectedPricedItemIds$() { return of([]); },
       bulkUpdatePricedItemDiscountMultiplier(discountValue) { },
+      updateSelectedPricedItems([]) { }
     };
 
     TestBed.configureTestingModule({
-      declarations: [ApplyDiscountComponent],
+      declarations: [ApplyDiscountComponent, RouterLinkTestDoubleDirective],
       imports: [DevextremeTestDoublesModule],
       providers: [
         ApplyDiscountComponent,
-        { provide: SummaryFacade, useFactory: () => summaryFacade }
+        { provide: SummaryFacade, useFactory: () => summaryFacade },
+        RouterLinkTestDoubleDirective
       ]
     })
       .compileComponents();
@@ -44,11 +63,44 @@ describe('ApplyDiscountComponent', () => {
   it('showApplyDiscountDialog should show the apply discount dialog', () => {
 
     const subject: ApplyDiscountComponent = TestBed.get(ApplyDiscountComponent);
+    subject.discountControl = <any>{ format: {} };
     subject.showApplyDiscountDialog({});
     expect(subject.showDialog).toBe(true);
 
   });
 
+  describe('formatValue', () => {
+    
+    it('should return empty string if value is NaN', () => {
+
+      const subject = TestBed.get(ApplyDiscountComponent);
+      expect(subject.formatValue(NaN)).toEqual('');
+    });
+
+    it('should return the value formatted to 3 decimal places if incoming value is a valid number', () => {
+
+      const subject = TestBed.get(ApplyDiscountComponent);
+      expect(subject.formatValue(1.234567)).toEqual('1.235');
+
+    });
+    
+  });
+
+  describe('parseValue', () => {
+
+    it('should return undefined if the incoming value is NaN', ()=>{
+
+      const subject = TestBed.get(ApplyDiscountComponent);
+      expect(subject.parseValue(NaN)).toBeUndefined();
+    });
+
+    it('should return the incoming value as a number if it can be parsed as such', () => {
+      const subject = TestBed.get(ApplyDiscountComponent);
+      expect(subject.parseValue('1.234')).toEqual(1.234);
+    });
+
+  });
+  
   describe('applyDiscount', () => {
 
     it('should not call the facade to apply discount multiplier if the validation returns false', () => {
@@ -77,6 +129,9 @@ describe('ApplyDiscountComponent', () => {
           validate: () => ({ isValid: false })
         }
       };
+      subject.discountControl = {
+        format: {}
+      };
       subject.showApplyDiscountDialog();
       subject.applyDiscount({});
       expect(subject.showDialog).toBe(true);
@@ -87,8 +142,11 @@ describe('ApplyDiscountComponent', () => {
 
       const subject = TestBed.get(ApplyDiscountComponent);
       subject.discountValue = '';
+      subject.discountControl = {
+        format: {}
+      };
       subject.showApplyDiscountDialog();
-      expect(subject.discountValue).toBe('1.0');
+      expect(subject.discountValue).toBe('1.000');
     });
 
     it('should hide the dialog when a discount multiplier is applied', () => {
@@ -133,5 +191,15 @@ describe('ApplyDiscountComponent', () => {
     subject.cancelDialog({});
     expect(subject.showDialog).toBe(false);
     
+  });
+
+  it('deselectAllSelectedItems should call the facde to unselect all rows', () => {
+
+    const subject: ApplyDiscountComponent = TestBed.get(ApplyDiscountComponent);
+    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake(([]) => { });
+    subject.deselectAllSelectedItems();
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([]);
+
   });
 });

@@ -61,6 +61,16 @@
     opacity: 0.5;    
   }
 }
+
+//Secondary button
+.btn-secondary{
+  background-color: $col_gray_1;
+  color: $col_trimble_gray;
+
+  &:hover:enabled{
+    background-color: $col_gray_2;
+  }
+}
 /*End Drews css pulled out of the button component*/
 
 .btn-light{
