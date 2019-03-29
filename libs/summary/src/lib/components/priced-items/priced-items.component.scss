@@ -6,8 +6,18 @@
     text-align: left!important;
 }
 
-.edited-cell-value {
-    border-left: 2px solid blue;
+.edited-cell-value1 {
+    border-left: 4px solid blue;
+}
+
+.edited-cell-value2 {
+    color: blue;
+}
+
+.edited-cell-value3::after {
+    content: "*";
+    color: blue;
+    vertical-align: super;
 }
 
 ::ng-deep #priced-items-grid table {
