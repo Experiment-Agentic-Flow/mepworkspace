@@ -17,7 +17,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   createNewSystemPopupVisible: boolean;
   systems: SystemViewModel[];
-  systemspicklist: PickListViewModel[];
   manufacturers: ManufacturerViewModel[];
   allpicklists: PickListViewModel[];
   picklistPartVisible: boolean;
@@ -38,7 +37,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.systems = this.route.snapshot.data['systems'];
-    this.systemspicklist = this.route.snapshot.data['systempicklists'];
     this.manufacturers = this.route.snapshot.data['manufacturers'];
     this.allpicklists = this.route.snapshot.data['allpicklists'];
   }
