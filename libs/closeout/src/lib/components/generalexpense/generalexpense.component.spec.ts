@@ -5,16 +5,22 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
 import { DxButtonModule } from 'devextreme-angular';
 import { GeneralExpensePayloadModel } from '@hcworkspace/persist';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 describe('GeneralExpenseComponent', () => {
   let component: GeneralExpenseComponent;
   let fixture: ComponentFixture<GeneralExpenseComponent>;
+  let storeStub: Store<any>;
 
   beforeEach(async(() => {
+    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     TestBed.configureTestingModule({
       imports: [NgxDatatableModule, HttpClientTestingModule, CommonModule, DxButtonModule],
-      declarations: [ GeneralExpenseComponent ]
+      declarations: [ GeneralExpenseComponent ],
+      providers: [
+        { provide: Store, useFactory: () => storeStub }
+      ]
     })
     .compileComponents();
   }));

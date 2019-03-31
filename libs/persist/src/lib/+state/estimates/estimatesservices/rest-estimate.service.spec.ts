@@ -7,6 +7,7 @@ import { cold } from 'jasmine-marbles';
 import { combineLatest, of, Observable } from 'rxjs';
 import { tap, map } from 'rxjs/operators';
 import { httpStreamMocker } from './http-stream-mocker';
+import { Store } from '@ngrx/store';
 
 describe('RestEstimateService', () => {
   let httpTestingController: HttpTestingController;
@@ -18,6 +19,7 @@ describe('RestEstimateService', () => {
         HttpClientTestingModule
       ],
       providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         RestEstimateService,
         { provide: PersistConfigService, useFactory: () => config }
       ]
@@ -37,7 +39,7 @@ describe('RestEstimateService', () => {
   describe('getFirstDrawingForEstimate', () => {
     it('should make get request to the correct endpoint', inject([RestEstimateService], (service: RestEstimateService) => {
       config.drawingsURI = 'http://www.drawings.com';
-      
+
       service.getFirstDrawingForEstimate('estimate-id').subscribe();
 
       httpTestingController.expectOne({
@@ -48,7 +50,7 @@ describe('RestEstimateService', () => {
 
     it('should return an observable that emits first element of array returned', inject([RestEstimateService], (service: RestEstimateService) => {
       config.drawingsURI = 'http://www.drawings.com';
-      
+
       const test$ = httpStreamMocker(
         httpTestingController,
         service.getFirstDrawingForEstimate('estimate-id'),
@@ -61,7 +63,7 @@ describe('RestEstimateService', () => {
 
     it('should return an observable that emits object with estimateId and thumbnailPath == null if returned array is empty', inject([RestEstimateService], (service: RestEstimateService) => {
       config.drawingsURI = 'http://www.drawings.com';
-      
+
       const test$ = httpStreamMocker(
         httpTestingController,
         service.getFirstDrawingForEstimate('estimate-id'),

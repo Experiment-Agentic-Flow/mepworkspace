@@ -27,7 +27,9 @@ describe('ViewComponent', () => {
 
   beforeEach(async(() => {
     const storeStub = {
-      select() {}
+      select() {},
+      pipe() {},
+      dispatch() {}
     }
     const estimateFacadeStub = <any>{
       get selectedEstimates$() { return of([]); },
@@ -56,8 +58,8 @@ describe('ViewComponent', () => {
         FormsModule,
         HttpClientTestingModule,
         RouterTestingModule,
-        DevextremeTestDoublesModule
-
+        DevextremeTestDoublesModule,
+        UiCommonModule
       ],
       declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent],
       providers: [

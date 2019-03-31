@@ -118,7 +118,7 @@ describe('ItemComponent', () => {
       providers: [
         { provide: RestSystemService, useValue: mockRestService },
         { provide: PersistConfigService, useValue: {}},
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
       ]
     })
     .compileComponents();

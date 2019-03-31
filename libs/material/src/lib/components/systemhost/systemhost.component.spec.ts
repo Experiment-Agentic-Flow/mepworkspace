@@ -14,12 +14,14 @@ import { RestSystemService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { of } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
   @Input() materialInstallList;
-  @Input() selectedMaterial; 
-  @Input() selectedInstall; 
+  @Input() selectedMaterial;
+  @Input() selectedInstall;
 }
 
 class MockRestServiceStub {
@@ -39,7 +41,7 @@ class MockRestServiceStub {
       base64ImageMaterial: '',
       jointId: 0,
       jointName: 'filing',
-      used: false      
+      used: false
     };
 
     const mjlist = new Array<MaterialJointView>();
@@ -50,7 +52,7 @@ class MockRestServiceStub {
           estimateid: '1',
           context: 'SEED',
           systemName: 'cookies',
-          systemColor: 'black',    
+          systemColor: 'black',
           materialJointList: mjlist,
           createdDate: '1/1/2020',
           modifiedDate: '1/1/2020',
@@ -87,7 +89,7 @@ describe('SystemhostComponent', () => {
         HttpClientTestingModule,
         RouterTestingModule,
         DevextremeTestDoublesModule],
-      declarations: [ 
+      declarations: [
         SystemhostComponent,
         MepMaterialInstallTestDoubleComponent,
         MockComponent(SystemselectorComponent),
@@ -95,6 +97,7 @@ describe('SystemhostComponent', () => {
         MockComponent(CompletesystemmaterialComponent)
        ],
        providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         {provide: RestSystemService, useValue: mockRestService}
       ]
     })
@@ -118,7 +121,7 @@ describe('SystemhostComponent', () => {
     //expect(component.materialInstall.length).toBe(1);
   });
 
-   
+
 
   it('should emit on cancel', () => {
     let called = false;
@@ -133,7 +136,8 @@ describe('SystemhostComponent', () => {
     const system: System = {
       id: "0",
       name: 'cookies',
-      color: 'black'
+      color: 'black',
+      context: null
     };
     component.onSystemSelected(system);
     fixture.detectChanges();
@@ -173,7 +177,7 @@ describe('SystemhostComponent', () => {
   it('should select joint', () => {
     const newJoint : InstallType = {
       installTypeID: 3,
-      installType: 'glue' 
+      installType: 'glue'
     };
 
     let configured: ConfigureMaterialView;

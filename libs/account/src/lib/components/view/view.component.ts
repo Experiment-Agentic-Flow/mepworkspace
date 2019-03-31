@@ -44,7 +44,7 @@ export class ViewComponent implements OnInit, OnDestroy {
           }
         });
       };
-      this.userCount = this.combinedUsers.length;
+      this.userCount = this.combinedUsers ? this.combinedUsers.length : 0;
     });
 
   }
