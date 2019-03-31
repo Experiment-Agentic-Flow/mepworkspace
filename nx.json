@@ -20,9 +20,6 @@
     "estimates": {
       "tags": []
     },
-    "toast": {
-      "tags": []
-    },
     "account": {
       "tags": []
     },
@@ -45,9 +42,6 @@
       "tags": []
     },
     "item": {
-      "tags": []
-    },
-    "busy": {
       "tags": []
     },
     "devextreme-test-doubles": {

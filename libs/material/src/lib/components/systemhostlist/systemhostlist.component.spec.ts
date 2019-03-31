@@ -6,6 +6,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { SystemUpdateComponent } from '../system-update/system-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { of } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 
 describe('SystemhostlistComponent', () => {
@@ -23,15 +25,16 @@ describe('SystemhostlistComponent', () => {
         SystemhostlistComponent,
         MockComponent(SystemUpdateComponent)
       ] ,
-      providers: [{ provide: PersistConfigService,
-        useValue: {}}]
-   
+      providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: PersistConfigService, useValue: {}}]
+
     })
       .compileComponents();
   }));
 
   beforeEach(() => {
-    
+
     fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
     component.configuredMaterials = new Array<ConfigureMaterialView>();
@@ -75,8 +78,8 @@ describe('SystemhostlistComponent', () => {
       const indexVal = 0;
       const idVal = "1" ;
       let called = false;
-      
-      
+
+
       component.isUpdating.subscribe((id: string, index: number) => {
         id = idVal;
         index = indexVal;
@@ -87,7 +90,7 @@ describe('SystemhostlistComponent', () => {
       component.onCancelChanged(idVal, indexVal);
       expect(component.configuredMaterials[indexVal].update).toBe(false);
       expect(called).toBe(true);
-     
+
     });
 
 
@@ -124,7 +127,7 @@ describe('SystemhostlistComponent', () => {
       component.isUpdating.subscribe((result: boolean) => {
         called = true;
       });
-       
+
       const configureModelForParam: ConfigureMaterialView = {
         id: null,
         systemName: "test",

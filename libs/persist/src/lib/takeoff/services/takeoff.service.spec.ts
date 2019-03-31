@@ -3,6 +3,8 @@ import { TestBed, inject } from '@angular/core/testing';
 import { TakeoffService } from './takeoff.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService } from '../../config/services/persist-config.service';
+import { of } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 
 describe('TakeoffService', () => {
@@ -17,6 +19,7 @@ describe('TakeoffService', () => {
       imports:[HttpClientTestingModule],
       providers: [
         TakeoffService,
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         {provide: PersistConfigService, useValue: {}}
       ]
     });
