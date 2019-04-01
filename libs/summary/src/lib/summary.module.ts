@@ -17,6 +17,7 @@ import { SummaryService } from './services/summary.service';
 import { ToastModule } from '@hcworkspace/toast';
 import { ItemsFromTakeoffComponent } from './components/items-from-takeoff/items-from-takeoff.component';
 import { SummaryResolverService } from './services/summary-resolver.service';
+import { ShareModule, LocaleService } from '@hcworkspace/share';
 
 
 export const summaryRoutes: Route[] =
@@ -33,6 +34,7 @@ export const summaryRoutes: Route[] =
 @NgModule({
   imports: [
     CommonModule,
+    ShareModule,
     RouterModule,
     DxDataGridModule,
     ToastModule,
