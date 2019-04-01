@@ -24,6 +24,7 @@ export interface Estimate {
   createdDate: Date;
   firstDrawingThumbUri?: string;
   measurementSystem: MeasurementSystem;
+  laborUnits: string;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -32,6 +33,7 @@ export class EstimateViewModel implements Estimate {
   constructor(user: string) {
     this.name = '';
     this.estimatorName = user;
+    this.laborUnits = 'Trimble Labor';
   }
 
   id: string; //uniqueid
@@ -44,6 +46,7 @@ export class EstimateViewModel implements Estimate {
   createdDate: Date;
   firstDrawingThumbUri?: string;
   measurementSystem: MeasurementSystem;
+  laborUnits: string;
 }
 
 
