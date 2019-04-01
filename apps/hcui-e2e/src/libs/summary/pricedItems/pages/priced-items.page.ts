@@ -44,7 +44,7 @@ export class PricedItemsPage {
     searchBoxClearIcon = this.pricedItemsGrid.element(by.css('span[class="dx-icon dx-icon-clear"]'));
 
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText() }
-    
+
     private getAllGroupedByColumnsInHeaderPanel(): ElementArrayFinder { return this.groupPanel.all(by.css('div[class="dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action"]')) }
     private getColumnHeaderCell(column: PricedItemsGridColumns): ElementFinder { return this.pricedItemsHeadersTable.all(by.css('[data-test-header="' + column + '"]')).first() };
     private getAllGroupHeaderRows(column: PricedItemsGridColumns): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]')) }
@@ -78,6 +78,13 @@ export class PricedItemsPage {
         browser.actions().click(protractor.Button.RIGHT).perform();
     }
 
+    isCorrectTextColorDisplayedForCellValue(rowIndex, column: PricedItemsGridColumns): promise.Promise<string> {
+        browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(rowIndex, column) );
+        return this.getGridCell(rowIndex, column).getAttribute('class').then((className) => {
+            return className;
+        })
+    }
+
     enterTextInSearchBox(text): void {
         this.pricedItemsSearchBox.click();
         this.pricedItemsSearchBox.sendKeys(text);
@@ -89,7 +96,7 @@ export class PricedItemsPage {
 
     clearSearchBoxUsingBackspace(): void {
         this.pricedItemsSearchBox.click();
-        this.pricedItemsSearchBox.getAttribute('value').then((existingText)=>{
+        this.pricedItemsSearchBox.getAttribute('value').then((existingText) => {
             for (let i = 0; i < existingText.length; i++) {
                 this.pricedItemsSearchBox.sendKeys(protractor.Key.BACK_SPACE);
             }
@@ -110,7 +117,7 @@ export class PricedItemsPage {
     }
 
     dragAndDropGroupedByColumnToHeaderRow(column: PricedItemsGridColumns): void {
-        browser.actions().dragAndDrop(this.getColumnInGroupPanel(column),this.pricedItemsHeadersTable).perform()
+        browser.actions().dragAndDrop(this.getColumnInGroupPanel(column), this.pricedItemsHeadersTable).perform()
     }
 
     isGroupExpanded(groupedByColumn, requiredHeaderRowText): promise.Promise<boolean> {
@@ -244,9 +251,9 @@ export class PricedItemsPage {
         return this.getAllSelectRowCheckboxes().then((allCheckboxes) => {
             const allSelectRowCheckboxes: promise.Promise<boolean>[] = [];
             for (let i = 0; i < allCheckboxes.length; i++) {
-                allSelectRowCheckboxes.push(allCheckboxes[i].element(by.tagName('input')).getAttribute('value').then((isDisplayed)=>{
+                allSelectRowCheckboxes.push(allCheckboxes[i].element(by.tagName('input')).getAttribute('value').then((isDisplayed) => {
                     return isDisplayed === 'true' ? true : false
-            }))
+                }))
             }
             return Promise.all(allSelectRowCheckboxes);
         })
@@ -280,9 +287,9 @@ export class PricedItemsPage {
         return this.allRowsInPricedItemsDataTable.count().then((numberOfAllRows) => {
             let numberOfDisplayedRows = 0;
             const numberOfDisplayedRowsArray = [];
-            for (let i = 0; i < numberOfAllRows ; i++) {
+            for (let i = 0; i < numberOfAllRows; i++) {
                 numberOfDisplayedRowsArray.push(this.allRowsInPricedItemsDataTable.get(i).isDisplayed().then((isDisplayed) => {
-                    return isDisplayed ? numberOfDisplayedRows++ : numberOfDisplayedRows = numberOfDisplayedRows                    
+                    return isDisplayed ? numberOfDisplayedRows++ : numberOfDisplayedRows = numberOfDisplayedRows
                 }));
             }
             return Promise.all(numberOfDisplayedRowsArray).then(values => values.pop());
