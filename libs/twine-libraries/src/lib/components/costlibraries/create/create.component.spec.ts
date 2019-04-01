@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateComponent } from './create.component';
-import { createComponent } from '@angular/compiler/src/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from "rxjs/testing";
 import { MatIconModule } from '@angular/material';
@@ -48,24 +47,25 @@ describe('CreateComponent', () => {
   it("should have default values", () => {
     expect(component.step).toBe(1);
     expect(component.enableOrDisableButtons).toBeFalsy();
-    // expect(subject.name.value).toBeUndefined();
-    // expect(subject.name.hasError).toBeFalsy();
   });
 
   it("can go to steps 1", () => {
-  component.next();
-  component.previous();
-  expect(component.step).toBe(1);
+   component.next();
+   component.previous();
+   expect(component.step).toBe(1);
 
-  expect(component.currentStepIsFirst == true).toBe(component.step == 1);
+  component.currentStepIsFirst == true;
+   expect(component.step).toBe(1);
 
   });
 
   it("can go to steps 2", () => {
-  component.next();
-  expect(component.step).toBe(2);
+   component.next();
+   expect(component.step).toBe(2);
+ 
+  component.currentStepIsLast == true;
+   expect(component.step).toBe(2);
 
-   expect(component.currentStepIsLast == true).toBe(component.step == 2);
   });
 
   it("enable or disable cost center field", () => {
@@ -77,6 +77,6 @@ describe('CreateComponent', () => {
 
     component.setSwitchOnOrOff();
     expect(component.enableOrDisableButtons).toBeFalsy;
-    });
+  });
 
 });
