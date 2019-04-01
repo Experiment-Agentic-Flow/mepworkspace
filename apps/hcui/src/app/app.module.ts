@@ -15,9 +15,7 @@ import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { MaterialModule } from '@hcworkspace/material';
 import { PersistModule } from '@hcworkspace/persist';
-import { ItemModule } from '@hcworkspace/item';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -54,9 +52,7 @@ const env = browserWindow['__environment'] || {}
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AccountModule,
-    MaterialModule,
     AdminpicklistModule,
-    ItemModule,
     SummaryModule,
     CloseoutModule,
     PicklistModule,

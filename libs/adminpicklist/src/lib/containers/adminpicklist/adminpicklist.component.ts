@@ -2,8 +2,8 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Fitting, FittingDetail, ItemService, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/persist';
-import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { Observable, forkJoin } from 'rxjs';
+import { takeWhile, flatMap } from 'rxjs/operators';
 import { confirm } from 'devextreme/ui/dialog';
 
 
@@ -17,7 +17,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   createNewSystemPopupVisible: boolean;
   systems: SystemViewModel[];
-  systemspicklist: PickListViewModel[];
   manufacturers: ManufacturerViewModel[];
   allpicklists: PickListViewModel[];
   picklistPartVisible: boolean;
@@ -38,7 +37,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.systems = this.route.snapshot.data['systems'];
-    this.systemspicklist = this.route.snapshot.data['systempicklists'];
     this.manufacturers = this.route.snapshot.data['manufacturers'];
     this.allpicklists = this.route.snapshot.data['allpicklists'];
   }
@@ -67,7 +65,9 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onPublishPicklists(e) {
-    this.picklistService.publishPicklists().subscribe(succ => {
+    this.picklistService.publishPicklists().subscribe(data => {
+      this.systems = data.systems;
+      this.allpicklists = data.picklists;
       this.logsFacade.saveLog("Picklists published.", 'success');
     },
       err => {
@@ -76,13 +76,9 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDiscardDirtyPicklists(e) {
-    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).subscribe(succ => {
-      this.systems = this.systems.filter(x => x.context === ContextSetting.Seed);
-      // const deletedPicklists = this.allpicklists.filter(x => x.context === ContextSetting.Seed);
-      // deletedPicklists.forEach(y => {
-      //   //need to wake up the picklist deleted behavior subject
-      //   this.picklistService.picklistSentToDelete(y);
-      // });
+    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).subscribe(data => {
+      this.systems = data.systems;
+      this.allpicklists = data.picklists;
       this.logsFacade.saveLog("Dirty picklists discarded.", 'success');
     },
       err => {

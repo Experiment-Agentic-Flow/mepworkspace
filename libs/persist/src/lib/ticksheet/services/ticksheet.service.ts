@@ -34,17 +34,17 @@ export class TicksheetService {
     this.itemToSearch.next(id);
   }
 
-  getConfiguredMaterials(estimateId : string) : Observable<FlatConfigMaterialView[]> {
-    return this.httpClient.get<FlatConfigMaterialView[]>(this.env.estimateURI + '/configurematerial/listflatconfigurematerial/' + estimateId).pipe(
-      catchError(this.handleError('getConfiguredMaterials', []))
-    );
-  }
+  // getConfiguredMaterials(estimateId : string) : Observable<FlatConfigMaterialView[]> {
+  //   return this.httpClient.get<FlatConfigMaterialView[]>(this.env.estimateURI + '/configurematerial/listflatconfigurematerial/' + estimateId).pipe(
+  //     catchError(this.handleError('getConfiguredMaterials', []))
+  //   );
+  // }
 
-  getConfigureMaterialParts(id: string, estimateId): Observable<TakeoffPartView[]> {
-    return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/configureitem/configurematerialparts/' + id + '/' + estimateId).pipe(
-      catchError(this.handleError('getConfigureMaterialParts', []))
-    )
-  }
+  // getConfigureMaterialParts(id: string, estimateId): Observable<TakeoffPartView[]> {
+  //   return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/configureitem/configurematerialparts/' + id + '/' + estimateId).pipe(
+  //     catchError(this.handleError('getConfigureMaterialParts', []))
+  //   )
+  // }
 
   searchBuildingData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
     return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(

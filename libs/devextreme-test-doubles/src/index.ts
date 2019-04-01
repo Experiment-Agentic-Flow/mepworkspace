@@ -8,3 +8,4 @@ export * from './lib/doubles/dx-select-box.test-double';
 export * from './lib/doubles/dx-template.test-double';
 export * from './lib/doubles/dx-text-box.test-double';
 export * from './lib/doubles/dxi-validationrule.test-double';
+export * from './lib/doubles/dx-lookup.test-double'
