@@ -322,6 +322,13 @@ describe('Priced items component', () => {
       expect(subject.isGroupSelected('group name')).toBeFalsy();
     })
 
+    fit('isGroupSelected - should ', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isGroupSelected('group name')).toBeFalsy();
+    })
+
     fit('isGroupSelected - should return a default value of false when a group has never been selected', ()=> {
  
       // Arrange

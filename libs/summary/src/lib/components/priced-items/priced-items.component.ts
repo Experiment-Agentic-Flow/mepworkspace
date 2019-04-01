@@ -5,6 +5,15 @@ import ArrayStore from 'devextreme/data/array_store';
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
 import { UpdatablePropertyNames } from "../../+state/summary.reducer";
+import { group } from "@angular/animations";
+
+declare interface GroupInfo { 
+  key: string[],
+  groupIndex: number,
+  isCollasped: boolean,
+  rowKeys: string[];
+  loaded: boolean;
+}
 
 @Component({
   selector: 'mep-priced-items',
@@ -15,10 +24,10 @@ export class PricedItemsComponent implements OnInit {
 
   dataSource;
   currentDate = Date.now();
-  expandedGroups : string[][] = [];
   currentFilter = { key: 'auto', name: 'Immediately' };
-  groupSelectedState : { [key: string] : boolean } = { };
-  
+  groupState: { [groupName: string]: GroupInfo } = {};
+  rowSelectionChanging = false;
+  selectedRowKeys = [];
 
   constructor(private summaryFacade: SummaryFacade) { }
 
@@ -37,37 +46,78 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onOptionChanged(e) {
-    console.dir(e);
 
-    if(e.fullName === "columns[1].groupIndex" && e.value === -1) {
-      //ungrouped
+    if (e.fullName.indexOf("groupIndex") > 1 && e.value === -1) {
+      this.groupState = {};
+    }
+    else if (e.fullName.indexOf("groupIndex") > 1 && e.value >= 0) {
+      //e.component.expandAll(e.value - 1);
     }
   }
 
-  isGroupSelected(groupName: string) {
-    return this.groupSelectedState[groupName] ? true : false;
-  }
-
-  toggleGroupRowSelection(isChecked, cell) {
-    const groupedItems: PricedItemViewModel[] = cell.data.collapsedItems ? cell.data.collapsedItems : cell.data.items;
-    const groupedKeys = groupedItems.map(model => model.id);
-
-    this.groupSelectedState[cell.value] = isChecked;
-    isChecked ? cell.component.selectRows(groupedKeys, true) : cell.component.deselectRows(groupedKeys);
-  }
-
-  onSelectionChanged(e) {
-    console.dir(e);
-
-    if(e.currentSelectedRowsKeys.length > 0) {
-
-    }
-    else {
-
-    }
+  onRowPrepared(e) {
     
+    if (e.rowType !== "group") return;
+
+    const groupKey = e.key.toString();
+    if(!this.groupState[groupKey]) {
+      const groupInfo = { 
+        key: e.key,
+        groupIndex: e.groupIndex,
+        isCollasped: e.data.collapsedItems ? true : false,
+        rowKeys: [], // unable get all row keys for group as only visible rows are available.
+        loaded: false // only marked as loaded when all row keys have been identified.
+      };
+      
+      console.dir(e.data);
+      console.log("created group info for " + groupKey);
+      this.groupState[groupKey] = groupInfo;
+    }
   }
-  
+
+  identifyGroupRows(e) {
+
+    const groupInfo = this.groupState[e.key.toString()];
+
+    if(groupInfo && !groupInfo.loaded) {
+
+      console.log("identifying group rows for " + e.key.toString());
+      
+      const groupedRows: any[] = e.data.collapsedItems ? e.data.collapsedItems : e.data.items;
+      console.log(groupedRows)
+      groupInfo.rowKeys = groupedRows.map(model => model.id);
+      groupInfo.loaded = !e.data.isContinuationOnNextPage;
+      groupInfo.isCollasped = true;
+      //e.component.collapseRow(groupInfo.key);
+    }
+  }
+
+  isGroupSelected(e) {
+    const groupInfo = this.groupState[e.key.toString()];
+
+    if(!groupInfo) return;
+
+    let selectedRowCount = 0;
+    for (let i = 0; i < groupInfo.rowKeys.length; i++) {
+      if(this.selectedRowKeys.indexOf(groupInfo.rowKeys[i]) >= 0) {
+        selectedRowCount++;
+      }
+      else if(selectedRowCount > 1) { break; }
+    }
+
+    return (selectedRowCount === groupInfo.rowKeys.length ? true : (selectedRowCount > 0 ? undefined : false));
+  }
+
+  toggleGroupRowSelection(isChecked, e) {
+
+    if (this.rowSelectionChanging || isChecked === undefined) return;
+
+    this.rowSelectionChanging = true;
+
+    const groupedRowKeys = this.groupState[e.key.toString()].rowKeys;
+    isChecked ? e.component.selectRows(groupedRowKeys, true) : e.component.deselectRows(groupedRowKeys);
+    this.rowSelectionChanging = false;
+  }
 
   dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
 
@@ -100,22 +150,26 @@ export class PricedItemsComponent implements OnInit {
     e.component.endUpdate();
   }
 
-  onRowExpanding(e: { key: string[]}) {
-    const index = this.expandedGroups.findIndex(key => key.toString() === e.key.toString());
-    if(index === -1) {
-      this.expandedGroups.push(e.key)
-    }
+  onRowExpanding(e) {
+    this.groupState[e.key.toString()].isCollasped = false;
   }
 
   onRowCollapsing(e) {
-    const index = this.expandedGroups.findIndex(key => key.toString() === e.key.toString());
-    this.expandedGroups.splice(index, 1);
+    this.groupState[e.key.toString()].isCollasped = true;
   }
 
   onContentReady(e) {
-    this.expandedGroups.forEach(groupKeys => {
-        e.component.expandRow(groupKeys)
-    });
+    console.log("onContentReady");
+
+
+    for (const [key, groupInfo] of Object.entries(this.groupState)) {
+      if (groupInfo.isCollasped) {
+        if(e.component.isRowExpanded(groupInfo.key)) {
+          console.log("row expanded, collapsing.." + groupInfo.key.toString())
+          //e.component.collapseRow(groupInfo.key)
+        }
+      }
+    }
   }
 
   formatPriceSummaryTotal(e) {
