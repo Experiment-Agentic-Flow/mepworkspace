@@ -22,7 +22,15 @@ export class SystemwbsService {
       {
         id: 'mockId2',
         name: 'Material Class'
-      }
+      },
+      {
+        id: 'mockId3',
+        name: 'Test'
+      },
+      {
+        id: 'mockId4',
+        name: 'Test1'
+      },
     ];
     return equipment;
   }
