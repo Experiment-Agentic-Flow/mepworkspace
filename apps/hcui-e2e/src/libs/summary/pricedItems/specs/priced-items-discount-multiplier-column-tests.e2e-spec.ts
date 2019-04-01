@@ -43,7 +43,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
 
     it('Test 4 - ensure that error message text is correct when "Discount Multiplier" grid cell is blanked out ', () => {
         pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
-            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.01 and 99.999');
+            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.001 and 99.999');
         })
     })
 
@@ -89,7 +89,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
 
     it('Test 11 - ensure that correct error message is displayed when "Discount Multiplier" is set to -1', () => {
         pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
-            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.01 and 99.999');
+            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.001 and 99.999');
         })
     })
 
@@ -101,7 +101,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
     })
 
     it('Test 13 - ensure that an error message is displayed when "Discount Multiplier" is set to less than lower value allowed', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '0.001');
+        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '0.000');
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })
@@ -109,7 +109,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
 
     it('Test 14 - ensure that correct error message is displayed when "Discount Multiplier" is set to -1', () => {
         pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
-            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.01 and 99.999');
+            expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.001 and 99.999');
         })
     })
 

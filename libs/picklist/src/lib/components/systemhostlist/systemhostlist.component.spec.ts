@@ -42,7 +42,6 @@ describe('SystemhostlistComponent', () => {
     const systemSetupViewModelVar = new Observable<SystemSetupViewModel[]>();
     const tenantPicklistsForEstimateVar = new Observable<PickListSetupViewModel[]>();
     component.systemsForEstimate = systemSetupViewModelVar;
-
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
 
 

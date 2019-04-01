@@ -38,13 +38,7 @@
     "ticksheet": {
       "tags": []
     },
-    "material": {
-      "tags": []
-    },
     "persist": {
-      "tags": []
-    },
-    "item": {
       "tags": []
     },
     "busy": {
@@ -69,6 +63,9 @@
       "tags": []
     },
     "share": {
+      "tags": []
+    },
+    "ui-common": {
       "tags": []
     }
   }

@@ -1,6 +1,5 @@
 import { Component, Input } from "@angular/core";
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-data-grid', template: '' })
 export class DxDataGridTestDoubleComponent {
   @Input() dataSource;
@@ -10,34 +9,40 @@ export class DxDataGridTestDoubleComponent {
   @Input() filterSyncEnabled;
   @Input() columnAutoWidth;
   @Input() hoverStateEnabled;
-
+  @Input() showBorders;
+  @Input() height;
+  
   instance = {
     cellValue: () => { },
     addRow: () => { },
   }
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-header-filter', template: '' })
 export class DxoHeaderFilterTestDoubleComponent {
   @Input() visible;
   @Input() allowSearch;
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-search-panel', template: '' })
 export class DxoSearchPanelTestDoubleComponent {
   @Input() visible;
   @Input() width;
+  @Input() placeholder;
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-filter-panel', template: '' })
 export class DxoFilterPanelTestDoubleComponent {
   @Input() visible;
+  @Input() applyFilter
 }
 
-// tslint:disable-next-line:component-selector
+@Component({ selector: 'dxo-filter-row', template: '' })
+export class DxoFilterRowTestDoubleComponent {
+  @Input() visible;
+  @Input() applyFilter;
+}
+
 @Component({ selector: 'dxo-paging', template: '' })
 export class DxoPagingTestDoubleComponent {
   @Input() enabled;
@@ -45,7 +50,6 @@ export class DxoPagingTestDoubleComponent {
   @Input() pageIndex;
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-editing', template: '' })
 export class DxoEditingTestDoubleComponent {
   @Input() allowUpdating;
@@ -55,15 +59,13 @@ export class DxoEditingTestDoubleComponent {
   @Input() mode;
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-texts', template: '' })
 export class DxoTextsTestDoubleComponent {
   @Input() confirmDeleteMessage;
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxi-column', template: '' })
-export class DxoColumnTestDoubleComponent {
+export class DxiColumnTestDoubleComponent {
   @Input() visible;
   @Input() setCellValue;
   @Input() allowFiltering;
@@ -77,27 +79,66 @@ export class DxoColumnTestDoubleComponent {
   @Input() alignment;
   @Input() showInColumnChooser;
   @Input() editorOptions;
+  @Input() allowSearch;
+  @Input() allowGrouping;
 
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-selection', template: '' })
 export class DxoSelectionTestDoubleComponent {
   @Input() mode;
   @Input() showCheckBoxesMode;
 }
 
-// tslint:disable-next-line: component-selector
 @Component({ selector: 'dxo-column-chooser', template: '' })
 export class DxoColumnChooserTestDoubleComponent {
   @Input() mode;
   @Input() enabled;
 }
 
-// tslint:disable-next-line: component-selector
 @Component({ selector: 'dxo-export', template: '' })
 export class DxoExportTestDoubleComponent {
  @Input() enabled;
  @Input() fileName;
  @Input()allowExportSelectedData
 }
+
+@Component({ selector: 'dxo-grouping', template: '' })
+export class DxoGroupingTestDoubleComponent {
+ @Input() contextMenuEnabled;
+ @Input() autoExpandAll;
+ @Input() expandMode
+}
+
+@Component({ selector: 'dxo-group-panel', template: '' })
+export class DxoGroupPanelTestDoubleComponent {
+ @Input() visible;
+}
+
+@Component({ selector: 'dxo-summary', template: '' })
+export class DxoSummaryTestDoubleComponent {
+}
+
+@Component({ selector: 'dxi-group-item', template: '' })
+export class DxiGroupItemTestDoubleComponent {
+  @Input() column;
+  @Input() summaryType;
+  @Input() displayFormat;
+  @Input() showInGroupFooter;
+  @Input() alignByColumn;
+  @Input() customizeText;
+
+}
+
+@Component({ selector: 'dxo-format', template: '' })
+export class DxoFormatTestDoubleComponent {
+  @Input() type;
+  @Input() precision;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dxo-scrolling', template: '' })
+export class DxoScrollingTestDoubleComponent {
+  @Input() mode;
+}
+

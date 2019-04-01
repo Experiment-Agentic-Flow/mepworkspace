@@ -8,7 +8,7 @@
     window.__environment.consumerKey = "BLmZfjGSUH0AEPp7SEU1z0vNgrQa";
     window.__environment.productId = "93f253ca-db35-432e-829b-1f3edb86c2cd";
     window.__environment.logoutUrl = "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin";
-    window.__environment.closeoutURI = "TBD";
+    window.__environment.closeoutURI = "https://dev-services.trimbleplatform.ninja/closeouts";
     window.__environment.authenicationURI = "https://dev-services.trimbleplatform.ninja/authentications";
     window.__environment.licenseURI = "https://dev-services.trimbleplatform.ninja/licenses";
     window.__environment.takeoffURI = "https://dev-services.trimbleplatform.ninja/takeoffs";
@@ -23,9 +23,10 @@
     window.__environment.socketsURI = "wss://dev-services.trimbleplatform.ninja/sockets/ws";
 
     // local
+    //window.__environment.closeoutURI= "http://localhost:49792/closeouts";
     //window.__environment.authenicationURI = "http://localhost:5000/authentications";
     //window.__environment.licenseURI = "http://localhost:5000/licenses";
-    //window.__environment.estimateURI = "http://localhost:49791/estimates";
+    // window.__environment.estimateURI = "http://localhost:49791/estimates";
     //window.__environment.takeoffURI = "http://localhost:49792/takeoffs";
 
 }(this));

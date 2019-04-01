@@ -147,15 +147,6 @@ export class SystemUpdateComponent implements OnInit {
 
   isPicklistNameValid(picklistId: string): boolean {
 
-    // let isValid: boolean;
-    //const picklistRec = this.systemForEstimate.pickLists.find(p => p.id === picklistId);
-    // const picklistRecords = this.systemForEstimate.pickLists.find(p => p.name === picklistRec.name);
-    // const picklistCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
-    // picklistCollection.push(picklistRecords);
-    //picklistRec ? isValid = false : isValid = true;
-    //return isValid;
-
-
     const picklistRecsCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
     this.trackPicklistSelects.forEach(x => {
       if (x.id === picklistId) {

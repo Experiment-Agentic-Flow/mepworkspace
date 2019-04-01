@@ -15,9 +15,7 @@ import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { MaterialModule } from '@hcworkspace/material';
 import { PersistModule } from '@hcworkspace/persist';
-import { ItemModule } from '@hcworkspace/item';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -29,9 +27,10 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { BusyModule } from '@hcworkspace/busy';
 import { CloseoutModule } from '@hcworkspace/closeout';
-import { SummaryModule } from '@hcworkspace/summary';
 import { SocketsModule } from '@hcworkspace/sockets';
 import { socketsConfig } from './module-configs/socketsConfig';
+import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
+import { UiCommonModule } from '@hcworkspace/ui-common';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -53,13 +52,12 @@ const env = browserWindow['__environment'] || {}
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AccountModule,
-    MaterialModule,
     AdminpicklistModule,
-    ItemModule,
     SummaryModule,
     CloseoutModule,
     PicklistModule,
     SocketsModule.forRoot(socketsConfig),
+    UiCommonModule,
     PersistModule.forRoot(persistConfig),
     LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),

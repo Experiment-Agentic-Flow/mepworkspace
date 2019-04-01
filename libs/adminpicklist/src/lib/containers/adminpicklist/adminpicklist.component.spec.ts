@@ -13,7 +13,6 @@ class MeppicklistDoubleComponent {
   @Input() beforeSavingSystem;
 }
   
-
 describe('AdminpicklistComponent', () => {
   let subject: AdminpicklistComponent;
   let fixture: ComponentFixture<AdminpicklistComponent>;
