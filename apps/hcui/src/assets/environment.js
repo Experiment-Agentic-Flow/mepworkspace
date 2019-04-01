@@ -25,7 +25,7 @@
     //window.__environment.closeoutURI= "http://localhost:49792/closeouts";
     //window.__environment.authenicationURI = "http://localhost:5000/authentications";
     //window.__environment.licenseURI = "http://localhost:5000/licenses";
-    //window.__environment.estimateURI = "http://localhost:49791/estimates";
+    // window.__environment.estimateURI = "http://localhost:49791/estimates";
     //window.__environment.takeoffURI = "http://localhost:49792/takeoffs";
 
 }(this));

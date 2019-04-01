@@ -58,7 +58,7 @@ export class ManagePartsComponent implements OnInit {
     this.picklistService.onPicklistToUpdate.subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
-        this.searchVisible = false;
+        // this.searchVisible = false;
       }
     });
   }
