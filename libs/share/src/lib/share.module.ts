@@ -14,7 +14,7 @@ import { LocaleAwareFormatterPipe } from './pipes/locale-aware-formatter.pipe';
     DevExtremeModule,
     FormsModule],
   declarations: [ColorselectorComponent, MaterialinstallComponent, PicklistselectorComponent, LocaleAwareFormatterPipe],
-  exports: [ColorselectorComponent, MaterialinstallComponent, PicklistselectorComponent]
+  exports: [ColorselectorComponent, MaterialinstallComponent, PicklistselectorComponent, LocaleAwareFormatterPipe]
 })
 
 
