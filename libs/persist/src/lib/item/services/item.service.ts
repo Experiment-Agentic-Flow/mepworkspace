@@ -12,7 +12,7 @@ import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
-import { PickListViewModel, SystemViewModel, CustomSizeData, ContextSetting } from '../models/picklist.model';
+import { PickListViewModel, SystemViewModel, CustomSizeData, ContextSetting, SeedSystemPayload } from '../models/picklist.model';
 @Injectable({
   providedIn: 'root'
 })
@@ -86,14 +86,14 @@ export class ItemService {
     ));
   }
 
-  publishPicklists(){
-    return this.httpClient.get(this.config.estimateURI + '/system/publishseed').pipe(
+  publishPicklists(): Observable<SeedSystemPayload>{
+    return this.httpClient.get<SeedSystemPayload>(this.config.estimateURI + '/system/publishseed').pipe(
       catchError(this.handleError('publishPicklists', null)
       ));
   }
 
-  discardDirtyPicklists(context: ContextSetting){
-    return this.httpClient.get(this.config.estimateURI + '/system/discarddirty/' + context).pipe(
+  discardDirtyPicklists(context: ContextSetting): Observable<SeedSystemPayload>{
+    return this.httpClient.get<SeedSystemPayload>(this.config.estimateURI + '/system/discarddirty/' + context).pipe(
       catchError(this.handleError('discardDirtyPicklists', null)
       ));
   }

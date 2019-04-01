@@ -5,7 +5,6 @@ import { catchError } from 'rxjs/operators';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { ConfigureItemView } from '../../material/models/configureitem.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
-import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { MaterialViewModel } from '../models/materialinstall.model';
 import { LogsFacade } from '@hcworkspace/logger';
 @Injectable({
@@ -13,40 +12,32 @@ import { LogsFacade } from '@hcworkspace/logger';
 })
 export class RestSystemService {
 
-  public ConfigureMaterialList: ConfigureMaterialView[];
-  public MaterialInstall: MaterialViewModel[];
 
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) { }
 
-  initConfigureMaterials(data: ConfigureMaterialView[]) {
-    this.ConfigureMaterialList = data;
-  }
 
-  initMaterialInstall(data: MaterialViewModel[]) {
-    this.MaterialInstall = data;
-  }
 
-  getMaterialInstall(): Observable<MaterialViewModel[]> {
-    return this.httpClient.get<MaterialViewModel[]>(this.config.estimateURI + '/consumer/listallbdmaterial').pipe(
-      catchError(this.handleError('getMaterialInstall', null)
-      ));
-  }
+  // getMaterialInstall(): Observable<MaterialViewModel[]> {
+  //   return this.httpClient.get<MaterialViewModel[]>(this.config.estimateURI + '/consumer/listallbdmaterial').pipe(
+  //     catchError(this.handleError('getMaterialInstall', null)
+  //     ));
+  // }
 
 
 
-  getConfigureMaterials(estimateId: string): Observable<ConfigureMaterialView[]> {
-    return this.httpClient.get<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerials/' + estimateId).pipe(
-      catchError(this.handleError('getConfigureMaterials', []))
-    );
-  }
+  // getConfigureMaterials(estimateId: string): Observable<ConfigureMaterialView[]> {
+  //   return this.httpClient.get<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerials/' + estimateId).pipe(
+  //     catchError(this.handleError('getConfigureMaterials', []))
+  //   );
+  // }
 
 
 
-  addConfigureItem(configureItemView: ConfigureItemView): Observable<ConfigureItemView> {
-    return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/saveconfigureitem', configureItemView).pipe(
-      catchError(this.handleError('addConfigureItem', configureItemView)
-      ));
-  }
+  // addConfigureItem(configureItemView: ConfigureItemView): Observable<ConfigureItemView> {
+  //   return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/saveconfigureitem', configureItemView).pipe(
+  //     catchError(this.handleError('addConfigureItem', configureItemView)
+  //     ));
+  // }
 
   /**
 * Handle Http operation that failed.
