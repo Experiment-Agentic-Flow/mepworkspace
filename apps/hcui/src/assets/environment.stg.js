@@ -18,7 +18,7 @@
     window.__environment.settingsURI = "settingsuri-goes-here";
     window.__environment.drawingsURI = "https://stg-services.trimbleplatform.ninja/drawings";
     window.__environment.drawingScalesURI = "https://stg-services.trimbleplatform.ninja/canvasutilities";
-    window.__environment.closeoutURI = "TBD";
+    window.__environment.closeoutURI = "https://stg-services.trimbleplatform.ninja/closeouts";
     window.__environment.drawingConvertURI = "https://stg-services.trimbleplatform.ninja/conversions";
     window.__environment.summaryURI = "";
     window.__environment.socketsURI = "wss://stg-services.trimbleplatform.ninja/sockets/ws";

@@ -1,3 +1,5 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 var Message = /** @class */ (function () {
     function Message(type, key) {
         this.type = type;
@@ -7,4 +9,5 @@ var Message = /** @class */ (function () {
     }
     return Message;
 }());
-export { Message };
+exports.Message = Message;
+//# sourceMappingURL=Message.js.map

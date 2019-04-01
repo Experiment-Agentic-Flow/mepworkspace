@@ -1,6 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 
-import { AllpicklistsResolveService as AllpicklistsResolveService } from './allpicklists-resolve.service';
+import { AllpicklistsResolveService  } from './allpicklists-resolve.service';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 let allpicklistsResolveService: AllpicklistsResolveService;

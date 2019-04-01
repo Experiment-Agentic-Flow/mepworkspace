@@ -1,3 +1,4 @@
+"use strict";
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -9,8 +10,9 @@ var __assign = (this && this.__assign) || function () {
     };
     return __assign.apply(this, arguments);
 };
-import { MessageType } from './MessageType';
-import { Message } from './Message';
+Object.defineProperty(exports, "__esModule", { value: true });
+var MessageType_1 = require("./MessageType");
+var Message_1 = require("./Message");
 var Connect = /** @class */ (function () {
     function Connect() {
     }
@@ -21,7 +23,7 @@ var Connect = /** @class */ (function () {
     };
     return Connect;
 }());
-export { Connect };
+exports.Connect = Connect;
 var WssConnection = /** @class */ (function () {
     function WssConnection() {
     }
@@ -40,7 +42,7 @@ var WssConnection = /** @class */ (function () {
         s.onclose = this.onSocketClose;
         s.onerror = this.onSocketError;
         s.onmessage = this.onSocketMessage;
-        this.sendMessage(new Message(MessageType.WsAuth, accessToken));
+        this.sendMessage(new Message_1.Message(MessageType_1.MessageType.WsAuth, accessToken));
     };
     WssConnection.prototype.sendMessage = function (message) {
         if (this.needsPrefix(message.type)) {
@@ -53,9 +55,9 @@ var WssConnection = /** @class */ (function () {
         this.socket.close(code, reason);
     };
     WssConnection.prototype.needsPrefix = function (type) {
-        if (type === MessageType.WsSubscribe ||
-            type === MessageType.WsUnsubscribe ||
-            type === MessageType.WsNotify) {
+        if (type === MessageType_1.MessageType.WsSubscribe ||
+            type === MessageType_1.MessageType.WsUnsubscribe ||
+            type === MessageType_1.MessageType.WsNotify) {
             return !!this.messageKeyPrefix;
         }
         return false;
@@ -80,3 +82,4 @@ var WssConnection = /** @class */ (function () {
     };
     return WssConnection;
 }());
+//# sourceMappingURL=Connect.js.map

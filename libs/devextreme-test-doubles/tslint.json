@@ -2,13 +2,13 @@
   "extends": "../../tslint.json",
   "rules": {
     "directive-selector": [
-      true,
+      false,
       "attribute",
       "hcworkspace",
       "camelCase"
     ],
     "component-selector": [
-      true,
+      false,
       "element",
       "hcworkspace",
       "kebab-case"
