@@ -21,6 +21,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   minDate = new Date(); // today!
   maxDate = new Date();
 
+  laborUnits=['Trimble Labor','PHCC Labor','MCAA Labor'];
+
   estimates$ = this.estimateFacade.allEstimates$;
 
   @Input() estimateViewModel: EstimateViewModel;
