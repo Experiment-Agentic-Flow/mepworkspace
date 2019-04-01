@@ -26,7 +26,6 @@ import {
   EstimateEdited,
   EstimateFirstDrawingLoaded} from './estimates.actions';
 import { from, of, merge } from 'rxjs';
-import { InitCloseoutData } from '../../closeout/closeout.actions';
  
 @Injectable()
 export class EstimatesEffects {
@@ -67,8 +66,7 @@ export class EstimatesEffects {
           mergeMap(data =>
             [
               new EstimateCreated(data), 
-              new EstimateSelected(data.id),
-              new InitCloseoutData(data.id)
+              new EstimateSelected(data.id)
             ]
           ));
       },
