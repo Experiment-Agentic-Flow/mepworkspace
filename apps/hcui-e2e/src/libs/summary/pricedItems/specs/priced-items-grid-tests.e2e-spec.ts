@@ -60,10 +60,10 @@ describe('Priced Items - Grid Tests', () => {
             { 'ItemDescription': 'Reducer' },
             { 'Size': '1/4"' },
             { 'Manufacturer': 'Elkhart' },
-            { 'Quantity': '10' },
+            { 'Quantity': '10 ' },
             { 'Price': '2.00' },
             { 'DiscountMultiplier': '0.800' },
-            { 'NetPrice': '2.00' },
+            { 'NetPrice': '1.60' },
             { 'Labor': '1.000' },
             { 'TotalPrice': '16.00' },
             { 'TotalLabor': '10.000' }])
@@ -76,12 +76,12 @@ describe('Priced Items - Grid Tests', () => {
     it('Test 7 - ensure that correct image is displayed for Material', () => {
         pricedItemsPage.getAllMaterialImages().then((materialImages) => {
             expect(materialImages).toEqual([
-                browser.baseUrl + '/assets/images/material_icon_abs.png', 
-                browser.baseUrl + '/assets/images/material_icon_abs.png',
-                browser.baseUrl + '/assets/images/material_icon_abs.png', 
-                browser.baseUrl + '/assets/images/material_icon_abs.png',
-                browser.baseUrl + '/assets/images/material_icon_abs.png', 
-                browser.baseUrl + '/assets/images/material_icon_abs.png',
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', 
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png',
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', 
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png',
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', 
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png',
             ])
         })
     })
@@ -105,17 +105,17 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 11 - ensure that correct row is selected when select row is checked', () => {
-        pricedItemsPage.selectRow(0);
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, false,false, false,false, false]);
+        pricedItemsPage.selectRows(PricedItemsGridColumns.System,0);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
     })
 
     it('Test 12 - ensure that all rows are selected when select all rows is checked', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, true,true, true,true, true]);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]);
     })
 
     it('Test 13 - ensure that all rows are de-selected when select all rows is unchecked', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([false, false,false, false,false, false]);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([false, false, false, false, false, false, false, false, false, false, false, false, false, false,false, false,false, false]);
     })
 });

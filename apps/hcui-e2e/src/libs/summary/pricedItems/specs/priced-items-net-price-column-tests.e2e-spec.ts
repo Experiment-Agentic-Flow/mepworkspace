@@ -50,7 +50,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual('2.00');
+            expect(netPrice).toEqual('1.00');
         })
     })
 
