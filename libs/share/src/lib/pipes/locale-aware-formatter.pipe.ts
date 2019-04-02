@@ -1,6 +1,25 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { LocaleService } from './locale.service';
 
+
+/*
+* Usage
+*
+* {{ 'some text {0:$} more text {1:$}' | localeAwareFormatter:10.23:20 }}
+* Outputs (en-GB/GBP): some text £10.23 more text £20.00
+*
+* Escaping Format Expressions
+*
+* {{ 'some text \\{0:$}' | localeAwareFormatter:10 }}
+* Outputs (en-GB/GBP): some text {0:$}
+*
+* Currency Formatting
+*
+* {0:$}   format arg one as currency in the locale and currency specified by the LocaleService.
+* {:$}    replaced with the symbol for the currency specified by the LocaleService
+* \{0:$}  escaped format expression.
+*
+*/
 @Pipe({
   name: 'localeAwareFormatter'
 })
@@ -8,6 +27,8 @@ export class LocaleAwareFormatterPipe implements PipeTransform {
   constructor(private localeService: LocaleService) { }
 
   transform(value: string, ...args: any[]): string {
+    // Replace all format expressions with formatted values. NB the regex also matches the preceding char (if there is one)
+    // in order to check if the expression is escaped.
     return value.replace(/(^|.)\{[^}]+\}/g, (substring) => {
       // Escaped expression
       if(substring.startsWith('\\')) { return substring.substr(1); }
