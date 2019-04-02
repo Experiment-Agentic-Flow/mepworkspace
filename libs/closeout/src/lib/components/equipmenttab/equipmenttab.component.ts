@@ -2,30 +2,28 @@ import { RateTypeModel } from './../../models/ratetype.model';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import CustomStore from 'devextreme/data/custom_store';
-import { Component, OnInit, Output, EventEmitter, Inject, LOCALE_ID } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Inject, LOCALE_ID, Input } from '@angular/core';
 import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel } from '@hcworkspace/persist';
-import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
-import { getLocaleCurrencySymbol } from '@angular/common';
- 
- 
+import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist'; import { getLocaleCurrencySymbol } from '@angular/common';
+
+
 @Component({
   selector: 'mep-equipmenttab',
   templateUrl: './equipmenttab.component.html',
   styleUrls: ['./equipmenttab.component.scss']
 })
 export class EquipmenttabComponent implements OnInit {
-
+  @Input() currencyCode: string;
   @Output() saveEquipment: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
   dataSource;
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
-  updatedEquipmentPayload: EquipmentPayloadModel
+  updatedEquipmentPayload: EquipmentPayloadModel;
   equipmentAsync = this.closeoutFacade.equipment$;
-  currencyCode: string;
+
   rateTypesData: any;
   newEquipment: EquipmentViewModel = {
     id: null,
-    estimateId: null,
     equipment: '[Add Equipment]',
     quantity: 0,
     rentalLength: 0,
@@ -38,10 +36,11 @@ export class EquipmenttabComponent implements OnInit {
     adjustedTotal: 0,
     delete: false
   };
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
-   
+    //devnote: reference: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/CRUDOperations/Angular/Light/
+    //https://js.devexpress.com/Documentation/ApiReference/Data_Layer/ArrayStore/Configuration/
     this.closeoutFacade.equipment$.subscribe((data) => {
       this.updatedEquipmentPayload = data;
 
@@ -50,7 +49,7 @@ export class EquipmenttabComponent implements OnInit {
           {
             data: data.equipmentList.map(equipmentItem => new NewEquipmentViewModel(equipmentItem)),
             key: 'id',
-            onUpdating: (key, update) => this.dataSourceUpdating(key, update) 
+            onUpdating: (key, update) => this.dataSourceUpdating(key, update)
             //onRemoving: (key) => this.dataSourceDeleting(key)
           }),
       });
@@ -58,9 +57,7 @@ export class EquipmenttabComponent implements OnInit {
       this.dataSource.load().done(() => { });
     });
     this.initRateTypeOptions();
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);
-    //devnote: reference: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/CRUDOperations/Angular/Light/
-    //https://js.devexpress.com/Documentation/ApiReference/Data_Layer/ArrayStore/Configuration/
+
 
   }
   deleteRow(data) {
@@ -71,7 +68,7 @@ export class EquipmenttabComponent implements OnInit {
   //   this.updatedEquipmentPayload.equipmentList[equipmentListIndex].delete = true;
   //   this.saveEquipment.emit(this.updatedEquipmentPayload);
   // }
-  
+
   dataSourceDeleting(index: number) {
     this.updatedEquipmentPayload.equipmentList[index].delete = true;
     this.saveEquipment.emit(this.updatedEquipmentPayload);
@@ -147,12 +144,12 @@ export class EquipmenttabComponent implements OnInit {
     });
 
     this.rateTypesData = {
-        paginate: true,
-        store: new CustomStore({
-            key: "Value",
-            loadMode: "raw",
-            load: () => rateTypeList 
-        })
+      paginate: true,
+      store: new CustomStore({
+        key: "Value",
+        loadMode: "raw",
+        load: () => rateTypeList
+      })
     };
   }
 
@@ -170,5 +167,30 @@ export class EquipmenttabComponent implements OnInit {
       e.cellElement.bgColor = '#f7f8fa';
     }
   }
+ 
+
+
+  //devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
+  //https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html
+  onEditorPreparing(event) {
+    if (event.parentType === 'dataRow' && event.dataField !== 'rateType') {
+        event.editorName = 'dxTextBox';
+      ///  event.editorOptions.mask = 'CCCC';
+        event.editorOptions.onFocusIn = args => {
+          setTimeout(()=>{
+            const input = args.element.querySelector('.dx-texteditor-input');
+            input.select();
+          }, 100)
+        };
+    }
+  }
+
+  onKeyPress(e) {
+    if (e.event.keyCode === 46) {
+      e.event.preventDefault();
+    }
+  }
 
 }
+
+

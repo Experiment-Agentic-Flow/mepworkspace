@@ -1,0 +1,100 @@
+<p>
+  crew rate works!
+</p>
+<dx-data-grid id="gridContainerCrewRate" [dataSource]="dataSource" showRowLines="true" [showBorders]="true" (onCellPrepared)="onCellPrepared($event)"
+[allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)"> 
+
+  <!-- penciled in here if we turn it up
+    <dxo-search-panel [visible]="true" [width]="240" placeholder="Search...">
+  </dxo-search-panel>   -->
+  <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
+  </dxo-filter-row>
+
+  <dxo-scrolling mode="virtual"></dxo-scrolling>
+
+  <!-- penciled in if we turn it up
+  <dxo-export [enabled]="true" fileName="General Expenses {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}"
+    [allowExportSelectedData]="true"></dxo-export> 
+
+  <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>-->
+
+  <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+
+  <!-- Column Definitions-->
+  <!-- <dxi-column type="selection"></dxi-column> -->
+
+  <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+    [allowEditing]="true" width="150">
+    <dxi-validation-rule type="required" message="Feneral Expense is a required value"></dxi-validation-rule>
+  </dxi-column>
+
+  <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
+    [allowEditing]="true" [width]="70" [editorOptions]="{onKeyPress: onKeyPress}"> 
+    <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
+      message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
+    <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
+  </dxi-column>
+
+  <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="defaultCell" width="100"
+    [allowEditing]="true">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+  </dxi-column>
+
+  <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
+    [allowEditing]="true" >
+    <dxi-validation-rule type="range" min="0" max="100" ignoreEmptyValue="false"
+      message="Tax must be a number between 0 and 100"></dxi-validation-rule>
+    <dxi-validation-rule type="required" message="Tax is a required value"></dxi-validation-rule>
+  </dxi-column>
+
+  <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="defaultCell" width="100"
+  [allowEditing]="true">
+  <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+</dxi-column>
+
+ 
+  <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell"
+    width="100" [allowEditing]="false"  alignment="right" [editorOptions]="{format: '#0.00' }">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+  </dxi-column>
+
+ 
+  <!-- Column Header Templates-->
+  <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+    {{cell.column.caption}}
+  </div>
+  <div *dxTemplate="let cell of 'costTotalHeader'" [attr.data-test-header]="cell.column.dataField">Cost
+    ({{currencyCode}})</div>
+    <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">Fringe
+      ({{currencyCode}})</div>
+  <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">Total
+    ({{currencyCode}})</div>
+
+  <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">Qty</div>
+  <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">Burden %</div>
+
+  <!-- Cell Templates-->
+  <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-field]="cell.column.dataField">
+    {{cell.text}}
+  </div>
+
+  <div *dxTemplate="let cell of 'totalCell'" [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-field]="cell.column.dataField">
+    <div>
+      <h6>{{cell.text}}</h6>
+    </div>
+    <!-- doesn't work <div style="font-weight: 900">{{cell.text}}</div>   -->
+  </div>
+
+</dx-data-grid>
+
+<hr style="width:100%" />
+<div class="row">
+
+  <div class="col-8"></div>
+  <div class="col-2">
+    <h5> Crew Cost Per Hour</h5>
+    <h4> {{currencyCode}}{{(laborAsync | async)?.crewCostPerHour.toFixed(2) | number:'1.2-2'}}</h4>
+  </div>
+</div>

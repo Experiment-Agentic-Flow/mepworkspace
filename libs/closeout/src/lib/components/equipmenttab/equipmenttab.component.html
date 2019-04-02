@@ -1,5 +1,5 @@
 <div>
-  <header style="padding-bottom: 8px;" >
+  <header style="padding-bottom: 8px;">
     <div class="text-center" id="rcorners2" style="width: 100%">
       <dx-button id="btnAddEquipment" text="+ Add Rental Equipment" (onClick)="addEquipment();$event.stopPropagation;">
       </dx-button>
@@ -9,11 +9,12 @@
 
 <!-- penciled in here if we turn it up
 (onExporting)="onExporting($event)" (onExported)="onExported($event)" -->
- 
-<dx-data-grid id="gridContainerEquipment" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
-(onCellPrepared)="onCellPrepared($event)">
 
-<!-- penciled in here if we turn it up
+<dx-data-grid id="gridContainerEquipment" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
+  (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
+  (onEditorPreparing)="onEditorPreparing($event)">
+
+  <!-- penciled in here if we turn it up
   <dxo-search-panel [visible]="true" [width]="240" placeholder="Search...">
   </dxo-search-panel> -->
   <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
@@ -36,15 +37,17 @@
     <dxi-validation-rule type="required" message="Equipment is a required value"></dxi-validation-rule>
   </dxi-column>
 
-  <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
-    [allowEditing]="true" [width]="70">
+  <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell" [allowEditing]="true"
+    [width]="70" [editorOptions]="{onKeyPress: onKeyPress}">
+    <dxo-format type="fixedPoint" [precision]="0" ></dxo-format> 
     <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
       message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
   </dxi-column>
 
   <dxi-column dataField="rentalLength" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" [width]="95"
-    [allowEditing]="true">
+    [allowEditing]="true" [editorOptions]="{onKeyPress: onKeyPress}" dataType="number">
+    <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
     <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
       message="Rental Length must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Rental Length is a required value"></dxi-validation-rule>
@@ -59,7 +62,7 @@
     [allowEditing]="true" [allowSearch]="false">
     <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
       message="Rental Rate must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
-    <dxi-validation-rule type="required" message="Tax is a required value"></dxi-validation-rule>
+    <dxi-validation-rule type="required" message="Rental Rate is a required value"></dxi-validation-rule>
   </dxi-column>
 
   <dxi-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="defaultCell" width="100"
@@ -68,28 +71,31 @@
   </dxi-column>
 
   <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell" [width]="100"
-    [allowEditing]="true" >
-    <dxi-validation-rule type="range" min="0" max="100" ignoreEmptyValue="false"
+    [allowEditing]="true" [editorOptions]="{format: '#0.00' }">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+    <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
       message="Tax must be a number between 0 and 100"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Tax is a required value"></dxi-validation-rule>
   </dxi-column>
 
   <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell" [width]="100"
-    [allowEditing]="true"  alignment="right">
-    <dxi-validation-rule type="range" min="0" max="100" ignoreEmptyValue="false"
+    [allowEditing]="true" alignment="right" [editorOptions]="{format: '#0.00' }">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+    <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
       message="Overhead must be a number between 0 and 100"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Overhead is a required value"></dxi-validation-rule>
   </dxi-column>
 
   <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell" [width]="70"
-    [allowEditing]="true"  alignment="right" [visible]="true">
-    <dxi-validation-rule type="range" min="0" max="100" ignoreEmptyValue="false"
+    [allowEditing]="true" alignment="right" [visible]="true" [editorOptions]="{format: '#0.00' }">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+    <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
       message="Markup must be a number between 0 and 100"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Markup is a required value"></dxi-validation-rule>
   </dxi-column>
 
   <dxi-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
-    width="100" [allowEditing]="false"  alignment="right" [editorOptions]="{format: '#0.00' }">
+    width="100" [allowEditing]="false" alignment="right" [editorOptions]="{format: '#0.00' }">
     <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
   </dxi-column>
 
@@ -98,8 +104,7 @@
     <div *dxTemplate="let data of 'commandTemplate'">
       <span style="padding:0;color:#b2b2b7;" (click)="$event.stopPropagation(); deleteRow(data)"
         title="Delete Equipment">
-        <img src="assets/images/delete_icon.png" id="deleteEquipmentImage"
-        title="Delete Equipment">
+        <img src="assets/images/delete_icon.png" id="deleteEquipmentImage" title="Delete Equipment">
       </span>
     </div>
 
@@ -133,7 +138,7 @@
 
 
 </dx-data-grid>
- 
+
 <hr style="width:100%" />
 <div class="row">
 
@@ -148,4 +153,3 @@
     <h4> {{currencyCode}}{{(equipmentAsync | async)?.equipmentTotalCost.toFixed(2) |  number:'1.2-2'}}</h4>
   </div>
 </div>
- 

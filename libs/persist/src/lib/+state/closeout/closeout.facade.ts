@@ -5,17 +5,18 @@ import { select, Store } from '@ngrx/store';
 
 import { CloseoutPartialState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
-import { LoadAllLaborTotals, LoadEquipment, LoadFinalPricing, LoadSubContractors, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel } from './closeout.actions';
+import { LoadEquipment, LoadFinalPricing, LoadSubContractors, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadLabor, CreateLaborPayloadModel } from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
+import { LaborPayloadModel } from './models/labor';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CloseoutFacade {
-  loadedLaborTotals$ = this.store.pipe(select(closeoutQuery.getLoadedLaborTotals));
-  allLaborTotals$ = this.store.pipe(select(closeoutQuery.getAllLaborTotals));
-
-  selectedLaborTotal$ = this.store.pipe(select(closeoutQuery.getSelectedLaborTotal));
+  loadedLabor$ = this.store.pipe(select(closeoutQuery.getLoadedLabor));
+  labor$ = this.store.pipe(select(closeoutQuery.getLabor));
+  crewRateList$ = this.store.pipe(select(closeoutQuery.getCrewRateList));
+  //selectedLaborTotal$ = this.store.pipe(select(closeoutQuery.getSelectedLaborTotal));
 
   loadedEquipment$ = this.store.pipe(select(closeoutQuery.getLoadedEquipment));
   equipment$ = this.store.pipe(select(closeoutQuery.getEquipment));
@@ -34,10 +35,15 @@ export class CloseoutFacade {
 
   constructor(private store: Store<CloseoutPartialState>) { }
 
-  loadAllLaborTotals(estimateId: string) {
-    this.store.dispatch(new LoadAllLaborTotals(estimateId));
+  //BEGIN LABOR
+  loadLabor() {
+    this.store.dispatch(new LoadLabor());
   }
 
+  saveLabor(laborPayloadModel: LaborPayloadModel) {
+    this.store.dispatch(new CreateLaborPayloadModel(laborPayloadModel));
+  }
+  //END LABOR
 
   //BEGIN EQUIPMENT
   loadEquipment() {

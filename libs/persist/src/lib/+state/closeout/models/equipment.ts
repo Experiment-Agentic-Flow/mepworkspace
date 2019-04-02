@@ -11,12 +11,12 @@ export interface EquipmentPayloadModel {
 export enum RateType {
   Hourly = "Hourly",
   Daily = "Daily",
+  Weekly = "Weekly",
   Monthly = "Monthly",
 }
 
 export interface EquipmentViewModel {
   id: string;
-  estimateId: string;
   equipment: string;
   quantity: number;
   rentalLength: number;
@@ -33,7 +33,6 @@ export interface EquipmentViewModel {
 export class NewEquipmentViewModel implements EquipmentViewModel {
 
   id: string;
-  estimateId: string;
   equipment: string;
   quantity: number;
   rentalLength: number;

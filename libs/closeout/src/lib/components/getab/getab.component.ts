@@ -1,8 +1,8 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input } from '@angular/core';
 import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, NewGeneralExpenseViewModel, UpdatablePropertyNamesGeneralExpense } from '@hcworkspace/persist';
-import { getLocaleCurrencySymbol } from '@angular/common';
+
 
 @Component({
   selector: 'mep-getab',
@@ -10,14 +10,13 @@ import { getLocaleCurrencySymbol } from '@angular/common';
   styleUrls: ['./getab.component.scss']
 })
 export class GetabComponent implements OnInit {
-
+  @Input() currencyCode: string; 
   @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
   dataSource;
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
   updatedGeneralExpensePayload: GeneralExpensePayloadModel
   generalExpenseAsync = this.closeoutFacade.generalExpense$;
-  currencyCode: string;
 
   newGeneralExpense: GeneralExpenseViewModel = {
     id: null,
@@ -35,7 +34,7 @@ export class GetabComponent implements OnInit {
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);
+    
     this.closeoutFacade.generalExpense$.subscribe((data) => {
       this.updatedGeneralExpensePayload = data;
 
@@ -118,6 +117,24 @@ export class GetabComponent implements OnInit {
   onCellPrepared(e) {
     if (e.rowType === 'data' && (e.columnIndex === 3 || e.columnIndex === 7)) {
       e.cellElement.bgColor = '#f7f8fa';
+    }
+  }
+
+  onEditorPreparing(event) {
+    if (event.parentType === 'dataRow') {
+        event.editorName = 'dxTextBox';
+        event.editorOptions.onFocusIn = args => {
+          setTimeout(()=>{
+            const input = args.element.querySelector('.dx-texteditor-input');
+            input.select();
+          }, 100)
+        };
+    }
+  }
+
+  onKeyPress(e) {
+    if (e.event.keyCode === 46) {
+      e.event.preventDefault();
     }
   }
 

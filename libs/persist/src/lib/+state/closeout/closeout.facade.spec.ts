@@ -11,9 +11,9 @@ import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 
 import { closeoutQuery } from './closeout.selectors';
-import { LoadAllLaborTotals, AllLaborTotalsLoaded } from './closeout.actions';
+import { LoadLabor, LaborLoaded } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
-import { LaborTotals } from './models/laborTotals';
+import { LaborPayloadModel } from './models/labor';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
@@ -24,12 +24,12 @@ interface TestSchema {
 describe('CloseoutFacade', () => {
   let facade: CloseoutFacade;
   let store: Store<TestSchema>;
-  let createCloseout;
+  const createCloseout: any = null;
 
   beforeEach(() => {
-    createCloseout = (id: string): LaborTotals => ({
-      id
-    });
+    // createCloseout = (id: string): LaborPayloadModel => ({
+    //   id
+    // });
   });
 
   describe('used in NgModule', () => {
@@ -93,7 +93,7 @@ describe('CloseoutFacade', () => {
         expect(laborTotals).toBeFalsy();
         expect(isLoaded).toBe(false);
 
-        store.dispatch(new AllLaborTotalsLoaded(createCloseout('AAA')));
+        store.dispatch(new LaborLoaded(createCloseout('AAA')));
 
         laborTotals = await readFirst(facade.allLaborTotals$);
         isLoaded = await readFirst(facade.loadedLaborTotals$);
