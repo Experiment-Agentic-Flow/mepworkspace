@@ -123,15 +123,15 @@
         {{cell.column.caption}}
     </div>
 
-    <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">Price ($)</div>
+    <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">{{'Price ({:$})' | localeAwareFormatter}}</div>
 
     <div *dxTemplate="let cell of 'discountMultiplierHeader'" [attr.data-test-header]="cell.column.dataField">Discount<br>Multiplier</div>
 
-    <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">Net<br>Price ($)</div>
+    <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">Net<br>{{'Price ({:$})' | localeAwareFormatter}}</div>
 
     <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">Labor<br>(hrs)</div>
 
-    <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>Price ($)</div>
+    <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>{{'Price ({:$})' | localeAwareFormatter}}</div>
 
     <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>Labor (hrs)</div>
     
@@ -201,7 +201,7 @@
     <div class="separator align-self-center mx-2"></div>
     <div class="p-1 align-self-center">
       <h5 class="text-left mb-0">MATERIAL</h5>
-      <span class="value" data-test="total-material">${{ totalMaterialCost$ | async | number:'1.2-2' }}</span>
+      <span class="value" data-test="total-material">{{ '{0:$}' | localeAwareFormatter:(totalMaterialCost$ | async) }}</span>
     </div>
 
     <div class="m-2 align-self-center">
