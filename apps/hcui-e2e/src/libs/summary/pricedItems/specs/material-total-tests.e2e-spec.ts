@@ -11,19 +11,18 @@ const dateFormat = require('dateformat');
 describe('Priced Items - Material total Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimatesPage = new EstimatesPage();
+
     const estimateName = 'pricedItemsMaterialTotalTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        //createNewEstimates(estimateName);
-        estimatesPage.clickOnEstimate(estimateName);
+        createNewEstimates(estimateName);
         secondaryNavigationPage.clickSummaryLink();
     })
 
-    /*afterAll(() => {
+    afterAll(() => {
         deleteAllEstimates();
-    })*/
+    })
 
     it('Test 1 - ensure that material total is calculated correctly when itmes are ungrouped - default value', () => {
         expect(calculateMaterialTotal()).toEqual('424.20');
@@ -64,7 +63,6 @@ describe('Priced Items - Material total Tests', () => {
         pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Copper (Sweat)',1);
         pricedItemsPage.enterNewValueInGridCell(6,PricedItemsGridColumns.NetPrice,99999.00);
         pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.NetPrice,23.33);
-        browser.sleep(5000)
         expect(calculateMaterialTotal()).toEqual('2006739.37');
     })
 
@@ -95,7 +93,7 @@ describe('Priced Items - Material total Tests', () => {
         pricedItemsPage.enterNewValueInGridCell(3,PricedItemsGridColumns.DiscountMultiplier,99.99);
         pricedItemsPage.enterNewValueInGridCell(7,PricedItemsGridColumns.DiscountMultiplier,99.99);
         pricedItemsPage.enterNewValueInGridCell(10,PricedItemsGridColumns.DiscountMultiplier,99.99);
-        expect(calculateMaterialTotal()).toEqual('2016302.08');        
+        expect(calculateMaterialTotal()).toEqual('2016302.09');        
     })
 
     it('Test 13 - ensure that displayed material total is correct when discount multiplier is changed for multiple items when grouped',() => {

@@ -3,56 +3,52 @@ import { FittingDetail, Fitting } from "@hcworkspace/persist";
 
 
 export enum ContextSetting {
-        Seed,           //published: not; this is the dirty copy of seed prior to publishing
-        Tenant,         //published: not; this is the dirty copy of tenant prior to publishing
-        Estimate,       // estimate
-        Seed_Publish,   // published version of seed NUD
-        Tenant_Publish  // published version of tenant NUD
-    }
+    Seed,           //published: not; this is the dirty copy of seed prior to publishing
+    Tenant,         //published: not; this is the dirty copy of tenant prior to publishing
+    Estimate,       // estimate
+    Seed_Publish,   // published version of seed NUD
+    Tenant_Publish  // published version of tenant NUD
+}
 
-    export interface SystemViewModel
-    {
-        id: string;
-        context: ContextSetting;
-        estimateId: string;
-        name: string;
-        color: string;
-        measurementSystem: MeasurementSystem;
-        createdDate: Date | string | null;
-        modifiedDate: Date | string | null;
-        delete: boolean;
-        jobItem: boolean;
-        originalSeedSystemId: string;
-    }
-  
-export interface Hardware
-    {
-        id: string;
-        fittingDetail: FittingDetail;
-        fittingMetaData: Fitting;
-        createdDate: Date | string | null;
-    }
+export interface SystemViewModel {
+    id: string;
+    context: ContextSetting;
+    estimateId: string;
+    name: string;
+    color: string;
+    measurementSystem: MeasurementSystem;
+    createdDate: Date | string | null;
+    modifiedDate: Date | string | null;
+    delete: boolean;
+    jobItem: boolean;
+    originalSeedSystemId: string;
+}
 
-export interface PickListViewModel
-    {
-        id: string;
-        context: ContextSetting;
-        name: string;
-        used: boolean;
-        imageBase64: string;
-        estimateId: string;
-        tid: string;
-        parts: Hardware[];
-        systems: string[];
-        createdDate: Date | string | null;
-        modifiedDate: Date | string | null;
-        jobItem: boolean;
-    }
+export interface Hardware {
+    id: string;
+    fittingDetail: FittingDetail;
+    fittingMetaData: Fitting;
+    createdDate: Date | string | null;
+}
 
-    
-export class PickListViewModelClass implements PickListViewModel
-{
-    constructor(){
+export interface PickListViewModel {
+    id: string;
+    context: ContextSetting;
+    name: string;
+    used: boolean;
+    imageBase64: string;
+    estimateId: string;
+    tid: string;
+    parts: Hardware[];
+    systems: string[];
+    createdDate: Date | string | null;
+    modifiedDate: Date | string | null;
+    jobItem: boolean;
+}
+
+
+export class PickListViewModelClass implements PickListViewModel {
+    constructor() {
         this.name = '';
         this.context = ContextSetting.Seed;
         this.createdDate = null;
@@ -73,10 +69,15 @@ export class PickListViewModelClass implements PickListViewModel
     jobItem: boolean;
 }
 
-    export interface CustomSizeData
-    {
-        laborHours: number;
-        unitPrice: number;
-        itemId: string;
-        size: string;
-    }
+export interface CustomSizeData {
+    laborHours: number;
+    unitPrice: number;
+    itemId: string;
+    size: string;
+}
+
+export interface SeedSystemPayload
+{
+    systems: SystemViewModel[];
+    picklists: PickListViewModel[];
+}

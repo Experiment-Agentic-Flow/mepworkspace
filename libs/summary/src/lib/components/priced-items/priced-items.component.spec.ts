@@ -4,6 +4,7 @@ import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
+import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
 import { hot, getTestScheduler } from "jasmine-marbles";
 import { Directive, Input } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
@@ -28,12 +29,14 @@ describe('Priced items component', () => {
       },
       updatePricedItemDiscountMultiplier(id, value) { },
       updatePricedItemNetPrice(id, value) { },
-      updatePricedItemLaborHours(id, value) { }
+      updatePricedItemLaborHours(id, value) { },
+      updateSelectedPricedItems(ids) { }
     };
 
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
+        ApplyDiscountComponent,
         RouterLinkTestDoubleDirective
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
@@ -179,6 +182,21 @@ describe('Priced items component', () => {
         [['grouped-row-1', 'grouped-row-2']]
       ]);
     })
+  });
+
+  it('onSelectionChanged should call the facade to update the selected items ', () => {
+
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake((items) => { });
+
+    const eventData = {
+      selectedRowKeys: ['item-1', 'item-2']
+    }
+    
+    subject.onSelectionChanged(eventData);
+
+    expect(summaryFacadeSpy).toHaveBeenCalledWith(eventData.selectedRowKeys);
   });
 
   describe('totalLaborHours$', () => {

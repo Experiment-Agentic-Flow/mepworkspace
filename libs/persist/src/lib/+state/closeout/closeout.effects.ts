@@ -3,10 +3,11 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { CloseoutPartialState } from './closeout.reducer';
-import { LoadAllLaborTotals, AllLaborTotalsLoaded, AllLaborTotalsLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSubContractors, SubContractorsLoaded, SubContractorsLoadError, LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError } from './closeout.actions';
+import { LoadAllLaborTotals, AllLaborTotalsLoaded, AllLaborTotalsLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSubContractors, SubContractorsLoaded, SubContractorsLoadError, LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, CloseoutDataInitialized, CloseoutDataInitializedError } from './closeout.actions';
 import { ToastService } from '@hcworkspace/toast';
 import { CloseoutService } from './services/closeout.service';
 import { map } from 'rxjs/operators';
+import { EstimatesActionTypes, EstimateCreated } from '../estimates/estimates/estimates.actions';
 
 @Injectable()
 export class CloseoutEffects {
@@ -125,6 +126,22 @@ export class CloseoutEffects {
       console.error('Error', error);
       return new FinalPricingLoadError(error);
     }
+  });
+
+  @Effect()
+  initializeCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateCreated, {
+    run: (action: EstimateCreated, state: CloseoutPartialState) => {
+      return this.closeoutService.initCloseData(action.payload.id).pipe(
+        map ( data => {
+          return new CloseoutDataInitialized();
+        })
+      )
+    },
+    onError: (action: EstimateCreated, error) => {
+      console.error('Error', error);
+      return new CloseoutDataInitializedError(error);
+    }
+
   });
 
   constructor(

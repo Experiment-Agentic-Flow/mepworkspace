@@ -5,8 +5,8 @@ import ArrayStore from 'devextreme/data/array_store';
 import { PricedItemViewModel, calculateTotalLabor, calculateTotalPrice } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
 import { UpdatablePropertyNames } from "../../+state/summary.reducer";
+import { map, tap, distinctUntilChanged } from "rxjs/operators";
 import { Observable } from "rxjs";
-import { map, tap } from "rxjs/operators";
 
 @Component({
   selector: 'mep-priced-items',
@@ -99,4 +99,15 @@ export class PricedItemsComponent implements OnInit {
   formatLaborSummaryTotal(e) {
     return parseFloat(e.value).toFixed(3);
   }
+
+  onSelectionChanged(e) {
+    this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
+  }
+
+  get selectedPricedItems$() {
+
+    return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
+
+  }
+  
 }
