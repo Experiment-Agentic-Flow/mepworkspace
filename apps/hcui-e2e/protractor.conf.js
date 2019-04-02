@@ -14,6 +14,7 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
       './src/**/*.e2e-spec.ts',
+      //'./src/**/material-total-and-apply-discount-multiplier-test.e2e-spec.ts',
       //'./src/**/labor-total-tests.e2e-spec.ts',
       //'./src/**/material-total-tests.e2e-spec.ts',
       // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
