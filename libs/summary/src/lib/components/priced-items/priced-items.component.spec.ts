@@ -153,10 +153,16 @@ describe('Priced items component', () => {
       expect(result).toEqual("100.000");
     })
 
-    it('onContentReady, should ONLY re-expand columns that were in an expanded state before the grid refreshed', ()=> {
+    it('onContentReady, should ONLY re-expand groups that were in an expanded state before the grid refreshed', ()=> {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.groupState = { 
+        'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true },
+        'grouped-row-1,grouped-row-2': <any>{ key: ['grouped-row-1', 'grouped-row-2'], isExpanded: true },
+        'grouped-row-3': <any>{ key: ['grouped-row-3'], isExpanded: false }
+      }
+
       const eventData = {  
         component: { 
           expandRow() {},
@@ -164,11 +170,6 @@ describe('Priced items component', () => {
       };
 
       const expandSpy = spyOn(eventData.component, 'expandRow');
-
-      subject.onRowExpanding({ key: ['grouped-row-1']});
-      subject.onRowExpanding({ key: ['grouped-row-1', 'grouped-row-2']});
-      subject.onRowExpanding({ key: ['grouped-row-3']});
-      subject.onRowCollapsing({ key: ['grouped-row-3']});
 
       // Act
       subject.onContentReady(eventData);
@@ -179,114 +180,125 @@ describe('Priced items component', () => {
         [['grouped-row-1']], 
         [['grouped-row-1', 'grouped-row-2']]
       ]);
-    })
+    });
 
-    fit('toggleGroupRowSelection - should select all rows in the group when in a collapsed state', ()=> {
+    it('onOptionChanged - should reset the group state when ungrouping all columns at once', () => {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const eventArgs = {  
-        component: { 
-          selectRows() {},
-        },
-        data: {
-          collapsedItems: [{ id: '1' }, { id: '2' }]
-        }
-      };
-
-      const selectRowsSpy = spyOn(eventArgs.component, 'selectRows');
-
-      // Act
-      subject.toggleGroupRowSelection(true, eventArgs);
-  
-      // Assert
-      expect(selectRowsSpy).toHaveBeenCalledTimes(1);
-      const result = selectRowsSpy.calls.argsFor(0)[0];
-      expect(result).toEqual(['1', '2']);
-    })
-
-    fit('toggleGroupRowSelection - should de-select all rows in the group when in a collapsed state', ()=> {
- 
-      // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const eventArgs = {  
-        component: { 
-          deselectRows() {},
-        },
-        data: {
-          collapsedItems: [{ id: '1' }, { id: '2' }]
-        }
-      };
-
-      const deselectRowsSpy = spyOn(eventArgs.component, 'deselectRows');
-
-      // Act
-      subject.toggleGroupRowSelection(false, eventArgs);
-  
-      // Assert
-      expect(deselectRowsSpy).toHaveBeenCalledTimes(1);
-      const result = deselectRowsSpy.calls.argsFor(0)[0];
-      expect(result).toEqual(['1', '2']);
-    })
-
-    fit('toggleGroupRowSelection - should select all rows in the group when in an expanded state', ()=> {
- 
-      // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const eventArgs = {  
-        component: { 
-          selectRows() {},
-        },
-        data: {
-          items: [{ id: '1' }, { id: '2' }]
-        }
-      };
-
-      const selectRowsSpy = spyOn(eventArgs.component, 'selectRows');
-
-      // Act
-      subject.toggleGroupRowSelection(true, eventArgs);
-  
-      // Assert
-      expect(selectRowsSpy).toHaveBeenCalledTimes(1);
-      const result = selectRowsSpy.calls.argsFor(0)[0];
-      expect(result).toEqual(['1', '2']);
-    })
-
-    fit('toggleGroupRowSelection - should de-select all rows in the group when in an expanded state', ()=> {
- 
-      // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const eventArgs = {
-        component: { 
-          deselectRows() {},
-        },
-        data: {
-          items: [{ id: '1' }, { id: '2' }]
-        }
-      };
-
-      const deselectRowsSpy = spyOn(eventArgs.component, 'deselectRows');
-
-      // Act
-      subject.toggleGroupRowSelection(false, eventArgs);
-  
-      // Assert
-      expect(deselectRowsSpy).toHaveBeenCalledTimes(1);
-      const result = deselectRowsSpy.calls.argsFor(0)[0];
-      expect(result).toEqual(['1', '2']);
-    })
+      subject.groupState = { 'Chilled water': <any>{ } }
     
-    fit('toggleGroupRowSelection - should ensure the selected state of other groups is not lost', ()=> {
+      // Act
+      const optionChangedArgs = {
+        fullName: 'columns[0].groupIndex',
+        previousValue: 0
+      };
+      subject.onOptionChanged(optionChangedArgs);
+    
+      // Assert
+      expect(subject.groupState).toEqual({});
+    });
+
+    it('onOptionChanged - should reset the group state when ungrouping a single column', () => {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const eventArgs = {
+      subject.groupState = { 'Chilled water': <any>{ } }
+    
+      // Act
+      const optionChangedArgs = {
+        fullName: 'columns[0].groupIndex',
+        value: -1
+      };
+      subject.onOptionChanged(optionChangedArgs);
+    
+      // Assert
+      expect(subject.groupState).toEqual({});
+    });
+
+    it('toggleGroupRowSelection - should not toggle the group rows when checked value is undefined', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      
+      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2']  } }
+
+      const eventArgs = { 
+        key: ['Chilled water'],
         component: { 
           selectRows() {},
-        },
-        data: {
-          items: [{ id: '1' }]
+        }
+      };
+
+      const selectRowsSpy = spyOn(eventArgs.component, 'selectRows');
+
+      // Act
+      subject.toggleGroupRowSelection(undefined, eventArgs);
+  
+      // Assert
+      expect(selectRowsSpy).not.toHaveBeenCalled();
+    })
+
+    it('toggleGroupRowSelection - should select all rows in the group when the checked value is true', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      
+      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2']  } }
+
+      const eventArgs = { 
+        key: ['Chilled water'],
+        component: { 
+          selectRows() {},
+        }
+      };
+
+      const selectRowsSpy = spyOn(eventArgs.component, 'selectRows');
+
+      // Act
+      subject.toggleGroupRowSelection(true, eventArgs);
+  
+      // Assert
+      expect(selectRowsSpy).toHaveBeenCalledTimes(1);
+      const result = selectRowsSpy.calls.argsFor(0)[0];
+      expect(result).toEqual(['1', '2']);
+    })
+
+    it('toggleGroupRowSelection - should de-select all rows in the group when checked value is false', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2']  } }
+
+      const eventArgs = {
+        key: ['Chilled water'],
+        component: { 
+          deselectRows() {},
+        }
+      };
+
+      const deselectRowsSpy = spyOn(eventArgs.component, 'deselectRows');
+
+      // Act
+      subject.toggleGroupRowSelection(false, eventArgs);
+  
+      // Assert
+      expect(deselectRowsSpy).toHaveBeenCalledTimes(1);
+      const result = deselectRowsSpy.calls.argsFor(0)[0];
+      expect(result).toEqual(['1', '2']);
+    })
+
+    it('toggleGroupRowSelection - should maintain the previously selected rows when selecting rows for the group', ()=> {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      
+      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2']  } }
+
+      const eventArgs = { 
+        key: ['Chilled water'],
+        component: { 
+          selectRows() {},
         }
       };
 
@@ -299,63 +311,161 @@ describe('Priced items component', () => {
       expect(selectRowsSpy).toHaveBeenCalledTimes(1);
       const result = selectRowsSpy.calls.argsFor(0)[1];
       expect(result).toEqual(true);
-    })
+    });
 
-    fit('toggleGroupRowSelection - should update the selected state of the group', ()=> {
+    it('isGroupSelected - should return true when all rows in the group have been selected', () => {
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.selectedRowKeys = ['1', '2']
+      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2']  } }
+
+      const result = subject.isGroupSelected({ key: ['Chilled water'] });
+
+      expect(result).toBeTruthy();
+    });
+
+    it('isGroupSelected - should return false when no rows in the group have been selected', () => {
+       // Arrange
+       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+       subject.selectedRowKeys = []
+       subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2']  } }
+ 
+       const result = subject.isGroupSelected({ key: ['Chilled water'] });
+ 
+       expect(result).toBeFalsy();
+    });
+
+    it('isGroupSelected - should return undefined when only some of the rows in the group have been selected', () => {
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.selectedRowKeys = ['1']
+      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2']  } }
+
+      const result = subject.isGroupSelected({ key: ['Chilled water'] });
+
+      expect(result).toBeUndefined();
+    });
+
+    it('onRowPrepared - should add the groupInfo to state ONLY when a group row is created', () => {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const eventArgs = {
-        component: {
-          selectRows() {},
-          deselectRows() {},
+      subject.groupState = { }
+      
+      const onRowPreparedArgs = { rowType: 'row' }
+      
+      const onGroupRowPreparedArgs = {
+        component: { 
+          getDataSource() { 
+            return { 
+              store() { return { _array: [] } } 
+            } 
+          } 
         },
-        data: { items: [] },
-        value: 'group name'
+        rowType: 'group',
+        key: ['Chilled water'],
+        data: { collapsedItems: ['1'] }
       };
 
       // Act & Assert
-      subject.toggleGroupRowSelection(true, eventArgs);
-      expect(subject.isGroupSelected('group name')).toBeTruthy();
+      subject.onRowPrepared(onRowPreparedArgs);
+      expect(subject.groupState).toEqual({});
 
-      subject.toggleGroupRowSelection(false, eventArgs);
-      expect(subject.isGroupSelected('group name')).toBeFalsy();
-    })
+      subject.onRowPrepared(onGroupRowPreparedArgs);
+      expect(subject.groupState['Chilled water']).toBeDefined();
+    });
 
-    fit('isGroupSelected - should ', ()=> {
+    it('onRowPrepared - should add groupInfo to state with the group key being a string value of the group key array', () => {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      expect(subject.isGroupSelected('group name')).toBeFalsy();
-    })
-
-    fit('isGroupSelected - should return a default value of false when a group has never been selected', ()=> {
- 
-      // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      expect(subject.isGroupSelected('group name')).toBeFalsy();
-    })
-
-    fit('selectAll - should mark all groups as selected when selecting all items.', () => {
-
-      // Arrange
-      const eventArgs = { currentSelectedRowsKeys: ['1']  }
+      subject.groupState = { }
       
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      
+      const onGroupRowPreparedArgs = {
+        rowType: 'group',
+        key: ['Chilled water', 'Copper'],
+        data: { collapsedItems: ['1'] }
+      };
+
       // Act
-      subject.onSelectionChanged(eventArgs);
+      subject.onRowPrepared(onGroupRowPreparedArgs);
+      
+      expect(subject.groupState['Chilled water,Copper']).toBeDefined();
+    });
 
-
-    })
-
-    fit('selectAll - should mark all groups as unselected when deselecting all items.', () => {
-
-      const eventArgs = { currentSelectedRowsKeys: []  }
-
+    it('onRowPrepared - should add groupInfo to state with the group expanded state set to false when the group is collapsed', () => {
+ 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.onSelectionChanged(eventArgs)
-    })
+      subject.groupState = { }
+      
+      const onGroupRowPreparedArgs = {
+        rowType: 'group',
+        key: ['Chilled water', 'Copper'],
+        data: { collapsedItems: ['1'] }
+      };
+
+      // Act
+      subject.onRowPrepared(onGroupRowPreparedArgs);
+      
+      expect(subject.groupState['Chilled water,Copper'].isExpanded).toBeFalsy();
+    });
+
+    it('onRowPrepared - should identify expanded rows for the group being created', () => {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.groupState = { }
+      
+      const onGroupRowPreparedArgs = {
+        rowType: 'group',
+        key: ['Chilled water'],
+        data: { items: [{ id: '1'}] }
+      };
+
+      // Act
+      subject.onRowPrepared(onGroupRowPreparedArgs);
+      
+      expect(subject.groupState['Chilled water'].rowKeys).toEqual(['1']);
+    });
+
+    it('onRowPrepared - should identify collapsed rows for the group being created', () => {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.groupState = { }
+      
+      const onGroupRowPreparedArgs = {
+        rowType: 'group',
+        key: ['Chilled water'],
+        data: { collapsedItems: [{ id: '1'}] }
+      };
+
+      // Act
+      subject.onRowPrepared(onGroupRowPreparedArgs);
+      
+      expect(subject.groupState['Chilled water'].rowKeys).toEqual(['1']);
+    });
+
+    it('onRowPrepared - should identify child rows for the group being created', () => {
+ 
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.groupState = { }
+      
+      const onGroupRowPreparedArgs = {
+        rowType: 'group',
+        key: ['Chilled water'],
+        data: { 
+          collapsedItems: [{ id: '1'}, { items: [{ id: '1.1'}] }] 
+        }
+      };
+
+      // Act
+      subject.onRowPrepared(onGroupRowPreparedArgs);
+      
+      expect(subject.groupState['Chilled water'].rowKeys).toEqual(['1', '1.1']);
+    });
+
   });
 });

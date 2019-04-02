@@ -9,10 +9,8 @@ import { group } from "@angular/animations";
 
 declare interface GroupInfo { 
   key: string[],
-  groupIndex: number,
-  isCollasped: boolean,
+  isExpanded: boolean,
   rowKeys: string[];
-  loaded: boolean;
 }
 
 @Component({
@@ -25,9 +23,9 @@ export class PricedItemsComponent implements OnInit {
   dataSource;
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
-  groupState: { [groupName: string]: GroupInfo } = {};
-  rowSelectionChanging = false;
   selectedRowKeys = [];
+  groupState: { [groupRowKey: string]: GroupInfo } = { };
+  private readonly keyFieldName = 'id';
 
   constructor(private summaryFacade: SummaryFacade) { }
 
@@ -37,86 +35,12 @@ export class PricedItemsComponent implements OnInit {
         store: new ArrayStore(
           {
             data: data.map(pricedItem => new PricedItemViewModel(pricedItem)),
-            key: 'id',
+            key: this.keyFieldName,
             onUpdating: (key, update) => this.dataSourceUpdating(key, update)
           })
       });
       this.dataSource.load().done(() => { });
     });
-  }
-
-  onOptionChanged(e) {
-
-    if (e.fullName.indexOf("groupIndex") > 1 && e.value === -1) {
-      this.groupState = {};
-    }
-    else if (e.fullName.indexOf("groupIndex") > 1 && e.value >= 0) {
-      //e.component.expandAll(e.value - 1);
-    }
-  }
-
-  onRowPrepared(e) {
-    
-    if (e.rowType !== "group") return;
-
-    const groupKey = e.key.toString();
-    if(!this.groupState[groupKey]) {
-      const groupInfo = { 
-        key: e.key,
-        groupIndex: e.groupIndex,
-        isCollasped: e.data.collapsedItems ? true : false,
-        rowKeys: [], // unable get all row keys for group as only visible rows are available.
-        loaded: false // only marked as loaded when all row keys have been identified.
-      };
-      
-      console.dir(e.data);
-      console.log("created group info for " + groupKey);
-      this.groupState[groupKey] = groupInfo;
-    }
-  }
-
-  identifyGroupRows(e) {
-
-    const groupInfo = this.groupState[e.key.toString()];
-
-    if(groupInfo && !groupInfo.loaded) {
-
-      console.log("identifying group rows for " + e.key.toString());
-      
-      const groupedRows: any[] = e.data.collapsedItems ? e.data.collapsedItems : e.data.items;
-      console.log(groupedRows)
-      groupInfo.rowKeys = groupedRows.map(model => model.id);
-      groupInfo.loaded = !e.data.isContinuationOnNextPage;
-      groupInfo.isCollasped = true;
-      //e.component.collapseRow(groupInfo.key);
-    }
-  }
-
-  isGroupSelected(e) {
-    const groupInfo = this.groupState[e.key.toString()];
-
-    if(!groupInfo) return;
-
-    let selectedRowCount = 0;
-    for (let i = 0; i < groupInfo.rowKeys.length; i++) {
-      if(this.selectedRowKeys.indexOf(groupInfo.rowKeys[i]) >= 0) {
-        selectedRowCount++;
-      }
-      else if(selectedRowCount > 1) { break; }
-    }
-
-    return (selectedRowCount === groupInfo.rowKeys.length ? true : (selectedRowCount > 0 ? undefined : false));
-  }
-
-  toggleGroupRowSelection(isChecked, e) {
-
-    if (this.rowSelectionChanging || isChecked === undefined) return;
-
-    this.rowSelectionChanging = true;
-
-    const groupedRowKeys = this.groupState[e.key.toString()].rowKeys;
-    isChecked ? e.component.selectRows(groupedRowKeys, true) : e.component.deselectRows(groupedRowKeys);
-    this.rowSelectionChanging = false;
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
@@ -151,23 +75,18 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onRowExpanding(e) {
-    this.groupState[e.key.toString()].isCollasped = false;
+    console.log(e.key.toString());
+    this.groupState[e.key.toString()].isExpanded = true;
   }
 
   onRowCollapsing(e) {
-    this.groupState[e.key.toString()].isCollasped = true;
+    this.groupState[e.key.toString()].isExpanded = false;
   }
 
   onContentReady(e) {
-    console.log("onContentReady");
-
-
-    for (const [key, groupInfo] of Object.entries(this.groupState)) {
-      if (groupInfo.isCollasped) {
-        if(e.component.isRowExpanded(groupInfo.key)) {
-          console.log("row expanded, collapsing.." + groupInfo.key.toString())
-          //e.component.collapseRow(groupInfo.key)
-        }
+    for (const [_, groupInfo] of Object.entries(this.groupState)) {
+      if (groupInfo.isExpanded) {
+        e.component.expandRow(groupInfo.key)
       }
     }
   }
@@ -178,5 +97,72 @@ export class PricedItemsComponent implements OnInit {
 
   formatLaborSummaryTotal(e) {
     return parseFloat(e.value).toFixed(3);
+  }
+
+  onOptionChanged(e) {
+    // Clear group state on both ungroup all and ungroup of specific column.
+    if (e.fullName.indexOf(".groupIndex") > 1 && ((!e.value && e.previousValue === 0) ||  e.value === -1)) 
+    {
+      this.groupState = {};
+    }
+  }
+
+  isGroupSelected(e) {
+
+    const groupInfo = this.groupState[e.key.toString()];
+
+    if(!groupInfo) return;
+
+    let selectedRowsCount = 0;
+    for (let i = 0; i < groupInfo.rowKeys.length; i++) {
+      if(this.selectedRowKeys.indexOf(groupInfo.rowKeys[i]) >= 0) {
+        selectedRowsCount++;
+      }
+      else if(selectedRowsCount > 1) { break; }
+    }
+
+    return (selectedRowsCount === groupInfo.rowKeys.length ? true : (selectedRowsCount > 0 ? undefined : false));
+  }
+
+  toggleGroupRowSelection(isChecked, e) {
+
+    if(isChecked === undefined) return;
+
+    const groupInfo = this.groupState[e.key.toString()];
+    
+    isChecked ? e.component.selectRows(groupInfo.rowKeys, true) : e.component.deselectRows(groupInfo.rowKeys);
+  }
+
+  onRowPrepared(e) {
+    
+    if (e.rowType !== "group") return;
+    
+    const groupRowKey = e.key.toString();
+
+    if(!this.groupState[groupRowKey]) {
+      const groupInfo = { 
+        key: e.key,        
+        isExpanded: e.data.items ? true : false,
+        rowKeys: [],
+      };
+
+      this.getRowKeysForGroup(groupInfo, e.data);     
+      
+      this.groupState[groupRowKey] = groupInfo;
+    }
+  }
+
+  private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
+
+    const dataItems = groupRowData.items || groupRowData.collapsedItems;
+
+    for (let i = 0; i < dataItems.length; i++) {
+        const childItems = dataItems[i].items || dataItems[i].collapsedItems;
+        if (childItems) {
+          this.getRowKeysForGroup(groupInfo, dataItems[i]);
+        } else {
+          groupInfo.rowKeys.push(dataItems[i][this.keyFieldName]);
+        }
+    }
   }
 }
