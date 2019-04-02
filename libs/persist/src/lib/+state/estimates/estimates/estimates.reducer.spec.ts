@@ -22,10 +22,11 @@ describe('Estimates Reducer', () => {
       dueDate: Date ): Estimate => ({
       id,
       name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
-      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName, 
+      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate,
-      createdDate: new Date()
-    });  
+      createdDate: new Date(),
+      laborUnits: null
+    });
   });
 
   describe('valid Estimates actions ', () => {

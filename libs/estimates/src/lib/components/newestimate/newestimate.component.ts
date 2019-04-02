@@ -1,4 +1,5 @@
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel } from '@hcworkspace/persist';
+
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
@@ -20,6 +21,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   minDate = new Date(); // today!
   maxDate = new Date();
+
+  laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
 
   estimates$ = this.estimateFacade.allEstimates$;
 

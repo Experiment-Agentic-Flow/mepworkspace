@@ -33,7 +33,7 @@ export class CredentialService {
   }
 
   public loginAuthViaTpass(code: string, product: string): any {
-    return this.http.post<SessionToken>(this.env.authenicationURI + '/authentication/' + code + '/' + product,
+    return this.http.post<SessionToken>(this.env.authenticationURI + '/authentication/' + code + '/' + product,
       { headers: new HttpHeaders }).pipe(map(response => {
 
         this.logsFacade.saveLog('User is Authenticated', 'success');
@@ -47,11 +47,11 @@ export class CredentialService {
   }
 
   public isSessionValid(authToken: string): Observable<SessionToken> {
-    return this.http.get<SessionToken>(this.env.authenicationURI + '/authentication/valid/token/' + authToken);
+    return this.http.get<SessionToken>(this.env.authenticationURI + '/authentication/valid/token/' + authToken);
   }
 
   public logout(uuid: string): Observable<boolean> {
-    return this.http.delete<boolean>(this.env.authenicationURI + '/authentication/' + uuid);
+    return this.http.delete<boolean>(this.env.authenticationURI + '/authentication/' + uuid);
   }
 
 
