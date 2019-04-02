@@ -8,7 +8,7 @@
       </div>
     </div>
     <div class='row flex-grow-1'>
-        <div class='col-auto' *ngIf="!isModal" style="background-color: #363545">
+        <div class='col-auto' *ngIf="!isModal" style="background-color: #363545; width: 160px;">
             <!-- <nav-menu></nav-menu> -->
             <ul *ngFor="let item of menuItems">
               <li><a routerLink="{{item.link}}" class="btn btn-link">{{item.text}}</a> </li>
