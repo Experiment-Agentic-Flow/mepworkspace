@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NewSizeComponent } from './new-size.component';
+import { FormsModule } from '@angular/forms';
 
 describe('NewSizeComponent', () => {
   let component: NewSizeComponent;
@@ -8,6 +9,7 @@ describe('NewSizeComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [        FormsModule],
       declarations: [ NewSizeComponent ]
     })
     .compileComponents();

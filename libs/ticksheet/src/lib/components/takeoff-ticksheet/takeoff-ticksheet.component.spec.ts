@@ -7,7 +7,6 @@ import { By, DomSanitizer } from '@angular/platform-browser';
 import {
   PersistConfigService,
   ToolsService,
-  ConfigureMaterialFacade,
   EstimatesFacade,
   TicksheetService
 } from '@hcworkspace/persist';
@@ -17,6 +16,9 @@ import { DrawingsConfig } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
+import { JobItemComponent } from '../job-item/job-item.component';
+import { NewSizeComponent } from '../new-size/new-size.component';
+import { DxSelectBoxModule } from 'devextreme-angular';
 
 @Component({ selector: 'mep-new-item', template: '' })
 class MepNewItemTestDoubleComponent {
@@ -65,7 +67,6 @@ describe('TakeoffTicksheetComponent', () => {
   let fixture: ComponentFixture<TakeoffTicksheetComponent>;
   let inputEl: HTMLElement;
   let estimatesStub: EstimatesFacade;
-  let ConfigureStub: ConfigureMaterialFacade;
 
   estimatesStub = <any>{
     selectedEstimates$: of(['123'])
@@ -95,21 +96,21 @@ describe('TakeoffTicksheetComponent', () => {
     }
   ];
 
-  ConfigureStub = <any>{
-    loadedFlat$: of([]),
-    allConfigureFlat$: of([]),
-    allConfigureMaterialFlat$: of([]),
-    allConfigureMaterialParts$: of([]),
-    selectedSystemMaterial$: of({}),
-    loadedConfigureMaterialParts$: of([]),
-    takeoffItemPricing$: of([{ unitPrice: 1, unitLabor: 1, quantity: 1, priceTotal: 1, laborTotal: 1 }]),
-    unloadPricing() {},
-    loadAllFlat() {},
-    createNewItem(item) {},
-    selectConfigureMaterial(id) {},
-    loadConfigureMaterialParts() {},
-    resetSelectedMaterial() {}
-  };
+  // ConfigureStub = <any>{
+  //   loadedFlat$: of([]),
+  //   allConfigureFlat$: of([]),
+  //   allConfigureMaterialFlat$: of([]),
+  //   allConfigureMaterialParts$: of([]),
+  //   selectedSystemMaterial$: of({}),
+  //   loadedConfigureMaterialParts$: of([]),
+  //   takeoffItemPricing$: of([{ unitPrice: 1, unitLabor: 1, quantity: 1, priceTotal: 1, laborTotal: 1 }]),
+  //   unloadPricing() {},
+  //   loadAllFlat() {},
+  //   createNewItem(item) {},
+  //   selectConfigureMaterial(id) {},
+  //   loadConfigureMaterialParts() {},
+  //   resetSelectedMaterial() {}
+  // };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -118,7 +119,13 @@ describe('TakeoffTicksheetComponent', () => {
         FormsModule,
         DevextremeTestDoublesModule
       ],
-      declarations: [TakeoffTicksheetComponent, MepNewItemTestDoubleComponent, MepSearchItemTestDoubleComponent, NgSelectTestDoubleComponent],
+      declarations: [
+        JobItemComponent,
+        NewSizeComponent,
+        TakeoffTicksheetComponent,
+        MepNewItemTestDoubleComponent,
+        MepSearchItemTestDoubleComponent,
+        NgSelectTestDoubleComponent],
       providers: [
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
@@ -126,7 +133,7 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
         { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
-        { provide: ConfigureMaterialFacade, useValue: ConfigureStub },
+        // { provide: ConfigureMaterialFacade, useValue: ConfigureStub },
         { provide: DrawingsConfig, useValue: {} }
       ]
     }).compileComponents();

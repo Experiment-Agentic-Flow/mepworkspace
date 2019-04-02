@@ -3,3 +3,4 @@ export * from './lib/+state/logs.selectors';
 export * from './lib/+state/logs.facade';
 export * from './lib/logger.module';
 export * from './lib/config/logger.config';
+export * from './lib/services/logger-config.service';
