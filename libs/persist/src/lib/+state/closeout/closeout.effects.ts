@@ -3,7 +3,7 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { CloseoutPartialState } from './closeout.reducer';
-import { LoadAllLaborTotals, AllLaborTotalsLoaded, AllLaborTotalsLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSubContractors, SubContractorsLoaded, SubContractorsLoadError, LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, CloseoutDataInitialized, CloseoutDataInitializedError, InitCloseoutData } from './closeout.actions';
+import { LoadAllLaborTotals, AllLaborTotalsLoaded, AllLaborTotalsLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSubContractors, SubContractorsLoaded, SubContractorsLoadError, LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, CloseoutDataInitialized, CloseoutDataInitializedError } from './closeout.actions';
 import { ToastService } from '@hcworkspace/toast';
 import { CloseoutService } from './services/closeout.service';
 import { map } from 'rxjs/operators';
@@ -129,15 +129,15 @@ export class CloseoutEffects {
   });
 
   @Effect()
-  initializeCloseoutData = this.dataPersistence.fetch(CloseoutActionTypes.InitCloseoutData, {
-    run: (action: InitCloseoutData, state: CloseoutPartialState) => {
-      return this.closeoutService.initCloseData(action.payload).pipe(
+  initializeCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateCreated, {
+    run: (action: EstimateCreated, state: CloseoutPartialState) => {
+      return this.closeoutService.initCloseData(action.payload.id).pipe(
         map ( data => {
           return new CloseoutDataInitialized();
         })
       )
     },
-    onError: (action: InitCloseoutData, error) => {
+    onError: (action: EstimateCreated, error) => {
       console.error('Error', error);
       return new CloseoutDataInitializedError(error);
     }
