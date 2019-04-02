@@ -155,7 +155,8 @@ describe('ViewComponent', () => {
       estimatorName: "test",
       dueDate: null,
       createdDate: null,
-      measurementSystem: null
+      measurementSystem: null,
+      laborUnits: null
     };
     const index = 1;
 

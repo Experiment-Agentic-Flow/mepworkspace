@@ -71,7 +71,7 @@ export class RestLicenseService {
   }
 
   addCustomerClaim(customerId: string): Observable<any> {
-    return this.httpClient.post<any>(this.env.authenicationURI + '/authentication/customer/' + customerId, null).pipe(
+    return this.httpClient.post<any>(this.env.authenticationURI + '/authentication/customer/' + customerId, null).pipe(
       catchError(this.handleError('addCustomerClaim', null))
     );
   }
