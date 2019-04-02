@@ -56,8 +56,6 @@ export class LaborComponent implements OnInit {
           this.updateFooterNav.emit('mep-indirectlabor');
           break;
         }
-
-
     }
   }
 
