@@ -16,21 +16,21 @@ export class SystemwbsService {
   private getMockSystemWbses() {
     const equipment: Array<SystemWbs> = [
       {
-        id: 'mockId1',
+        id: 'id1',
         name: 'Job Cost Phase'
       },
       {
-        id: 'mockId2',
+        id: 'id2',
         name: 'Material Class'
       },
       {
-        id: 'mockId3',
-        name: 'Test'
+        id: 'id3',
+        name: 'Unformat'
       },
       {
-        id: 'mockId4',
-        name: 'Test1'
-      },
+        id: 'id4',
+        name: 'Test'
+      }
     ];
     return equipment;
   }
