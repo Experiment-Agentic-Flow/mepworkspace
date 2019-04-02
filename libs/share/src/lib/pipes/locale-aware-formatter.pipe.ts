@@ -8,11 +8,14 @@ export class LocaleAwareFormatterPipe implements PipeTransform {
   constructor(private localeService: LocaleService) { }
 
   transform(value: string, ...args: any[]): string {
-    return value.replace(
-      /(^|[^\\])\{[^}]+\}/g,
-      (substring) => substring.startsWith('{')
+    return value.replace(/(^|.)\{[^}]+\}/g, (substring) => {
+      // Escaped expression
+      if(substring.startsWith('\\')) { return substring.substr(1); }
+
+      return substring.startsWith('{')
         ? this.formatValue(substring, args)
-        : substring[0] + this.formatValue(substring.substr(1), args));
+        : substring[0] + this.formatValue(substring.substr(1), args);
+    });
   }
 
   private formatValue(valueExp: string, args: any[]): string {
