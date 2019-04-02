@@ -66,7 +66,7 @@ describe('TicksheetComponent', () => {
     deleteAllTakeoffByIds(id: any, ids: any) {},
     saveTakeoff(id: any, model: TakeoffDataModel) {},
     drawingSelected() {},
-
+    unloadTakeoff() {}
   }
 
   drawingFacadeStub = <any> {
