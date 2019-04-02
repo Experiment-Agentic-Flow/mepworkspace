@@ -1,0 +1,13 @@
+import { Component, Input } from "@angular/core";
+
+@Component({
+    selector: 'dx-number-box',
+    template: '',
+})
+export class DxNumberBoxTestDoubleComponent {
+  
+  @Input() showSpinButtons;
+  @Input() value;
+  @Input() validationMessageMode;
+
+}
