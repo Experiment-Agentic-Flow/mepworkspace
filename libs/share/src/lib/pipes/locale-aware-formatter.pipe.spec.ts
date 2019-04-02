@@ -13,10 +13,16 @@ describe('LocaleAwareFormatterPipe', () => {
       expect(result).toBe('Some text with a £');
     });
   
-    it('should NOT replace \\{:$} with the currency symbol specified by the currency code', () => {
+    it('should handle format expressions at the start of format strings', () => {
+      const pipe = new LocaleAwareFormatterPipe({ getCountryCode: () => 'en-GB', getCurrencyCode: () => 'GBP' });
+      const result = pipe.transform('{:$} more text');
+      expect(result).toBe('£ more text');
+    });
+
+    it('should be able to escape format expressions.', () => {
       const pipe = new LocaleAwareFormatterPipe({ getCountryCode: () => 'en-GB', getCurrencyCode: () => 'GBP' });
       const result = pipe.transform('Some text with a \\{:$}');
-      expect(result).toBe('Some text with a \\{:$}');
+      expect(result).toBe('Some text with a {:$}');
     });
   
     it('should NOT replace {:%}', () => {
