@@ -24,10 +24,6 @@ export class DxiItemTestDoubleComponent {
     @Input() buttonOptions;
 }
 
-@Component({ selector: 'dx-validator', template: '' })
-export class DxValidatorRuleTestDoubleComponent {
-}
 
-@Component({ selector: 'dx-validation-summary', template: '' })
-export class DxValidationSummaryTestDoubleComponent {
-}
+
+

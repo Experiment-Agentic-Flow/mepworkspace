@@ -27,7 +27,6 @@
   &:hover:enabled{
     background-color: $col_blue_dark;
   }
-
 }
 
 //Secondary button
@@ -39,6 +38,16 @@
     background-color: $col_gray_2;
   }
 }
+
+.btn-action{
+  background-color: $col_yellow;
+  color: $col_trimble_gray;
+
+  &:hover:enabled{
+    background-color: $col_yellow_dark;
+  }
+}
+
 
 //Delete button
 .btn-delete{

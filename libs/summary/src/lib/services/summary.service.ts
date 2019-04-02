@@ -28,9 +28,9 @@ export class SummaryService {
           discountMultiplier: 0.8,
           discountMultiplierOriginal: 1,
           netPrice: 2.0,
-          netPriceOriginal: 2.0,
+          netPriceOriginal: 2.1,
           laborHours: 1,
-          laborHoursOriginal: 1,
+          laborHoursOriginal: 1.1,
           laborFactor: 1.0
         },
         {
@@ -433,7 +433,8 @@ export class SummaryService {
       quotedItems: [
         { id: '1', category: 'Quoted item catagory with a very very long description.', name: 'Some kind of job item.', quantity: 87 }
       ]
-    }
+    },
+    
   ];
 
   getSummary(id: string): Observable<TakeoffSummary> {

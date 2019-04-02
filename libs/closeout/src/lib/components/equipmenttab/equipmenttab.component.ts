@@ -83,53 +83,46 @@ export class EquipmenttabComponent implements OnInit {
       case 'equipment':
         {
           this.updatedEquipmentPayload.equipmentList[equipmentListIndex].equipment = update.equipment;
-          this.saveEquipment.emit(this.updatedEquipmentPayload);
           break;
         }
       case 'quantity':
         {
           this.updatedEquipmentPayload.equipmentList[equipmentListIndex].quantity = update.quantity;
-          this.saveEquipment.emit(this.updatedEquipmentPayload);
           break;
         }
       case 'rentalLength':
         {
           this.updatedEquipmentPayload.equipmentList[equipmentListIndex].rentalLength = update.rentalLength;
-          this.saveEquipment.emit(this.updatedEquipmentPayload);
           break;
         }
       case 'rateType':
         {
           this.updatedEquipmentPayload.equipmentList[equipmentListIndex].rateType = update.rateType;
-          this.saveEquipment.emit(this.updatedEquipmentPayload);
           break;
         }
       case 'rentalRate':
         {
           this.updatedEquipmentPayload.equipmentList[equipmentListIndex].rentalRate = update.rentalRate;
-          this.saveEquipment.emit(this.updatedEquipmentPayload);
           break;
         }
       case 'tax':
         {
           this.updatedEquipmentPayload.equipmentList[equipmentListIndex].tax = update.tax;
-          this.saveEquipment.emit(this.updatedEquipmentPayload);
           break;
         }
       case 'overhead':
         {
           this.updatedEquipmentPayload.equipmentList[equipmentListIndex].overhead = update.overhead;
-          this.saveEquipment.emit(this.updatedEquipmentPayload);
+
           break;
         }
       case 'markup':
         {
           this.updatedEquipmentPayload.equipmentList[equipmentListIndex].markup = update.markup;
-          this.saveEquipment.emit(this.updatedEquipmentPayload);
           break;
         }
     }
-
+    this.saveEquipment.emit(this.updatedEquipmentPayload);
   }
 
   addEquipment() {
