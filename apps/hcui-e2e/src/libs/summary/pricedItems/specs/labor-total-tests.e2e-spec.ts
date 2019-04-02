@@ -10,19 +10,18 @@ const dateFormat = require('dateformat');
 describe('Priced Items - Labor total Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimatesPage = new EstimatesPage();
+
     const estimateName = 'pricedItemsLaborTotalTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        //createNewEstimates(estimateName);
-        estimatesPage.clickOnEstimate(estimateName);
+        createNewEstimates(estimateName);
         secondaryNavigationPage.clickSummaryLink();
     })
 
-    /*afterAll(() => {
+    afterAll(() => {
         deleteAllEstimates();
-    })*/
+    })
 
     it('Test 1 - ensure that labor total is calculated correctly when itmes are ungrouped', () => {
         expect(calculateLaborTotal()).toEqual('185.000');
@@ -60,7 +59,7 @@ describe('Priced Items - Labor total Tests', () => {
         pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.Material);     
         pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Cast Iron (Weld)');  
         pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Copper (Sweat)');
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Copper (Sweat)');
+        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Copper (Sweat)',1);
         pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.Labor,23.333);
         pricedItemsPage.enterNewValueInGridCell(6,PricedItemsGridColumns.Labor,0);
         expect(calculateLaborTotal()).toEqual('6659.267');

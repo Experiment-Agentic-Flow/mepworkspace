@@ -1,25 +1,28 @@
-<div style="padding-top: 12px">
+<div style="padding-top: 12px;">
 
   <dx-data-grid id="priced-items-grid" 
+
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
-    (onSelectionChanged)="selectionChanged($event)" 
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
     (onRowExpanding)="onRowExpanding($event)"
     (onRowCollapsing)="onRowCollapsing($event)"
-    (onContentReady)="onContentReady($event)">
+    (onContentReady)="onContentReady($event)"
+    (onSelectionChanged)="onSelectionChanged($event)"
+    [selectedRowKeys]="selectedPricedItems$ | async">
+
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
 
     <dxo-search-panel
         [visible]="true" 
         [width]="240" 
         placeholder="Search...">
     </dxo-search-panel>
+
     <dxo-filter-row 
         [visible]="false" 
         [applyFilter]="currentFilter">
     </dxo-filter-row>
-
-    <dxo-scrolling mode="virtual"></dxo-scrolling>
 
     <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"></dxo-export>
 
@@ -83,21 +86,21 @@
       [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [visible]="false">
     </dxi-column>
 
-    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="editableCell1" groupCellTemplate="groupedHeaderCell" 
       [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule> 
     </dxi-column>
 
-    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="editableCell2" groupCellTemplate="groupedHeaderCell" 
       [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
         <dxi-validation-rule type="range" min="0.01" max="99999.00" message="Net price must be between 0.01 and 99999.00" ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
-    <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="editableCell3" groupCellTemplate="groupedHeaderCell" 
       [width]="70" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
@@ -139,7 +142,32 @@
       {{cell.text}}
     </div>
 
-    <div *dxTemplate="let cell of 'materialCell'" 
+    <!-- Editable cell Templates-->
+    <div *dxTemplate="let cell of 'editableCell1'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+      [ngClass]="{'edited-cell-value1': cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original']}">
+      {{cell.text}}
+    </div>
+
+    <!-- Editable cell Templates-->
+    <div *dxTemplate="let cell of 'editableCell2'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+      [ngClass]="{'edited-cell-value2': cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original']}">
+      {{cell.text}}
+    </div>
+
+    <!-- Editable cell Templates-->
+    <div *dxTemplate="let cell of 'editableCell3'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+      [ngClass]="{'edited-cell-value3': cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original']}">
+      {{cell.text}}
+    </div>
+
+    <div *dxTemplate="let cell of 'materialCell'"
+      class="image-cell" 
       [attr.data-test-row]="cell.rowIndex" 
       [attr.data-test-field]="cell.column.dataField">
       <!-- When grouping is applied phantom images are being displayed in the group footer. Hiding when there is no actual data backing the cell  -->
@@ -156,30 +184,31 @@
         {{cell.text}}
     </div>
   </dx-data-grid>
+
 </div>
 
 <footer class="d-flex">
-  <a [routerLink]="['/takeoff']" class="mr-auto p-2 btn btn-link align-self-center" data-test="back-takeoff">
+  <a [routerLink]="['/takeoff']" class="btn btn-link align-self-center" data-test="back-takeoff">
     <i class="fas fa-chevron-left"></i>
     Back
   </a>
-
-  <div class="d-flex control-panel px-3">
-    <div class="p-1 align-self-center">
+  <mep-apply-discount class="align-self-center"></mep-apply-discount>
+  <div class="d-flex ml-auto control-panel px-3">
+    <div class="p-1 align-self-center"> 
       <h5 class="text-left mb-0">LABOR</h5>
-      <span class="value" data-test="total-labor">{{ totalLaborHours$ | async }}</span> hrs
+      <span class="value" data-test="total-labor">{{ totalLaborHours$ | async | number:'1.3-3' }}</span> hrs
     </div>
-    <div class="seperator align-self-center mx-2"></div>
+    <div class="separator align-self-center mx-2"></div>
     <div class="p-1 align-self-center">
       <h5 class="text-left mb-0">MATERIAL</h5>
-      <span class="value" data-test="total-material">${{ totalMaterialCost$ | async }}</span>
+      <span class="value" data-test="total-material">${{ totalMaterialCost$ | async | number:'1.2-2' }}</span>
     </div>
 
     <div class="m-2 align-self-center">
       <trimble-button className="btn-action" data-test="button-export">Export all items</trimble-button>
     </div>
     <div class="m-2 align-self-center">
-      <a class="btn btn-primary" data-test="button-next" [routerLink]="['../quoted-items']">Next: Job items, Equip., Misc.</a>
+      <a class="btn btn-primary" data-test="button-next" [routerLink]="['../quoted-items']">Next: Quoted Items</a>
     </div>
   </div>
 </footer>

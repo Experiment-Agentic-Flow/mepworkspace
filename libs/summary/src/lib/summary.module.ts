@@ -11,12 +11,16 @@ import { SummaryComponent } from './containers/summary.component';
 import { PricedItemsComponent } from './components/priced-items/priced-items.component';
 import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import { SummaryConfig } from './config/summary.config';
-import { DxDataGridModule } from 'devextreme-angular';
+import {
+  DxDataGridModule, DxPopupModule, DxButtonModule,
+  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule
+} from 'devextreme-angular';
 import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
 import { SummaryService } from './services/summary.service';
 import { ToastModule } from '@hcworkspace/toast';
 import { ItemsFromTakeoffComponent } from './components/items-from-takeoff/items-from-takeoff.component';
 import { SummaryResolverService } from './services/summary-resolver.service';
+import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 
 
@@ -37,16 +41,21 @@ export const summaryRoutes: Route[] =
     CommonModule,
     RouterModule,
     DxDataGridModule,
+    DxPopupModule,
+    DxNumberBoxModule,
+    DxButtonModule,
+    DxValidatorModule,
+    DxValidationGroupModule,
     ToastModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
     EffectsModule.forFeature([SummaryEffects])
     
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent
+    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
   ],
   exports : [
-    SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent
+    SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
   ],
   providers: [SummaryFacade, SummaryService, SummaryResolverService]
 })
