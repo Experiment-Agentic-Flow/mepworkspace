@@ -1,11 +1,10 @@
-import { Component, OnInit, ViewChild } from "@angular/core";
+import { Component, OnInit } from "@angular/core";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
 import { UpdatablePropertyNames } from "../../+state/summary.reducer";
-import { group } from "@angular/animations";
 
 declare interface GroupInfo { 
   key: string[],
@@ -75,7 +74,6 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onRowExpanding(e) {
-    console.log(e.key.toString());
     this.groupState[e.key.toString()].isExpanded = true;
   }
 
