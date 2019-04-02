@@ -1,4 +1,3 @@
-import { ToastService } from '@hcworkspace/toast';
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
@@ -7,6 +6,7 @@ import { of } from 'rxjs';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { Estimate } from '../estimates/estimates.reducer';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +14,7 @@ import { Estimate } from '../estimates/estimates.reducer';
 
 export class RestEstimateService {
 
-  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) { }
 
   getEstimates(): Observable<Estimate[]> {
     return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/estimate/list');
@@ -67,7 +67,7 @@ private handleError<T> (operation = 'operation', result?: T) {
     console.error(error); // log to console instead
 
     // TODO: better job of transforming error for user consumption
-    this.toastService.error(`${operation} failed: ${error.message}`);
+    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     // Let the app keep running by returning an empty result.
     return of(result as T);
   };
