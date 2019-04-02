@@ -8,17 +8,19 @@ import {
   PersistConfigService,
   ToolsService,
   EstimatesFacade,
-  TicksheetService
+  TicksheetService,
+  PicklistsFacade
 } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxSelectBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
 import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
 import { DxSelectBoxModule } from 'devextreme-angular';
+import { Store } from '@ngrx/store';
 
 @Component({ selector: 'mep-new-item', template: '' })
 class MepNewItemTestDoubleComponent {
@@ -37,6 +39,7 @@ class NgSelectTestDoubleComponent {
   @Input() addTag;
 
 }
+
 
 class TickSheetStub {
   getMockItems() {
@@ -95,6 +98,17 @@ describe('TakeoffTicksheetComponent', () => {
       estimateId: '2'
     }
   ];
+  let picklistFacadeStub = <any> {
+    allPicklistParts$: of([]),
+    allPicklists$: of([]),
+    takeoffPicklistId$: of({}),
+    unloadPricing() {},
+    loadPickListParts() {},
+    selectTakeoffPicklist() {},
+    loadedFlatSystems$: of([]),
+    allFlatSystems$: of([]),
+    takeoffItemPricing$: of([])
+  };
 
   // ConfigureStub = <any>{
   //   loadedFlat$: of([]),
@@ -125,14 +139,17 @@ describe('TakeoffTicksheetComponent', () => {
         TakeoffTicksheetComponent,
         MepNewItemTestDoubleComponent,
         MepSearchItemTestDoubleComponent,
-        NgSelectTestDoubleComponent],
+        NgSelectTestDoubleComponent
+      ],
       providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
         { provide: TicksheetService, useClass: TickSheetStub },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
         { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
+        { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
         // { provide: ConfigureMaterialFacade, useValue: ConfigureStub },
         { provide: DrawingsConfig, useValue: {} }
       ]

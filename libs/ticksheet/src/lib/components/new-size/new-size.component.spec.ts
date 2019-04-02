@@ -1,7 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NewSizeComponent } from './new-size.component';
-import { FormsModule } from '@angular/forms';
+import { DxFormModule } from 'devextreme-angular';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('NewSizeComponent', () => {
   let component: NewSizeComponent;
@@ -9,7 +10,7 @@ describe('NewSizeComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [        FormsModule],
+      imports: [         DevextremeTestDoublesModule],
       declarations: [ NewSizeComponent ]
     })
     .compileComponents();
