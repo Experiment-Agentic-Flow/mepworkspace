@@ -30,7 +30,6 @@ module.exports = () => {
     colors: true,
     logLevel: constants.LOG_INFO,
     autoWatch: true,
-    //browsers: ['Chrome'],
     browsers: ['ChromeHeadless'],
     browserNoActivityTimeout: 100000,
     failOnEmptyTestSuite: false,

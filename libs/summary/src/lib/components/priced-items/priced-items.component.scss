@@ -1,4 +1,36 @@
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: white;
+    border-top: 1px solid #dddddd;
+
+    .btn-link { 
+      padding-top: 10px;
+      &:hover {
+        border: none;
+      }
+    }
+
+    
+    .control-panel {
+        background-color: whitesmoke;
+        border-left: 1px solid #dddddd;
+
+        .separator {
+            height: 75%;
+            border-left: 1px solid #dddddd; 
+        }
+
+        .value {
+            font-size: 28px;
+        }
+    }
+}
+
 ::ng-deep #priced-items-grid {
+    min-height: 70vh;
     max-height: 70vh;
 }
 ::ng-deep td[role='columnheader']:not(.dx-command-select) {
@@ -9,3 +41,35 @@
 //     width: 16px !important;
 //     height: 16px !important;
 // }
+
+.edited-cell-value1 {
+    border-left: 4px solid blue;
+}
+
+.edited-cell-value2 {
+    color: blue;
+}
+
+.edited-cell-value3::after {
+    content: "*";
+    color: blue;
+    vertical-align: super;
+}
+
+::ng-deep #priced-items-grid table {
+    height: 1px;
+}
+
+::ng-deep #priced-items-grid .dx-row > td {
+    padding: 0;
+    height: 100%;
+
+    > div:not(.image-cell) {
+        height: 100%;
+        padding: 7px 7px 0 7px;
+    }
+
+    > div.image-cell {
+        padding-top: 4px;
+    }
+}

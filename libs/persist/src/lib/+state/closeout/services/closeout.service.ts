@@ -79,6 +79,14 @@ export class CloseoutService {
   }
   //END GENERAL EXPENSE
 
+  initCloseData(estimateId: string): Observable<boolean> {
+    return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, {responseType: 'text' as 'json'}).pipe(
+      catchError(this.handleError('get closeout general expense', null)
+    ));
+
+  }
+
+
   getSubContractors(estimateId): Observable<SubContractors[]> {
     // return this.httpClient
     //   .get(this.config.closeoutUrl + '/subcon' + estimateId)
