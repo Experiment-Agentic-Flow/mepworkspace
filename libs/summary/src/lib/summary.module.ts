@@ -21,6 +21,7 @@ import { SummaryService } from './services/summary.service';
 import { ToastModule } from '@hcworkspace/toast';
 import { ItemsFromTakeoffComponent } from './components/items-from-takeoff/items-from-takeoff.component';
 import { SummaryResolverService } from './services/summary-resolver.service';
+import { ShareModule } from '@hcworkspace/share';
 import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 
@@ -41,6 +42,7 @@ export const summaryRoutes: Route[] =
   imports: [
     UiCommonModule,
     CommonModule,
+    ShareModule,
     RouterModule,
     DxDataGridModule,
     DxCheckBoxModule,
