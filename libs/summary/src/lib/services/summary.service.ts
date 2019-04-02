@@ -406,8 +406,11 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ft',
           discountMultiplier: 1,
+          discountMultiplierOriginal: 1.0,
           netPrice: 2.0,
+          netPriceOriginal: 2.0,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1.0
         },
         {
@@ -424,8 +427,11 @@ export class SummaryService {
           price: 5.0,
           priceUnit: 'ft',
           discountMultiplier: 1,
+          discountMultiplierOriginal: 1.0,
           netPrice: 5.0,
+          netPriceOriginal: 5.0,
           laborHours: 1,
+          laborHoursOriginal: 1,
           laborFactor: 1.0
         },
       ],
