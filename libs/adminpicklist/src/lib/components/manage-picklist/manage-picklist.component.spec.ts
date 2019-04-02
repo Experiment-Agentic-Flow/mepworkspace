@@ -4,12 +4,16 @@ import { ManagePicklistComponent } from './manage-picklist.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { PersistConfigService, MeasurementSystem } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
 
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;
   let fixture: ComponentFixture<ManagePicklistComponent>;
+  let storeStub: Store<any>;
 
   beforeEach(async(() => {
+    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     TestBed.configureTestingModule({
       imports: [
         DevExtremeModule,
@@ -17,6 +21,7 @@ describe('ManagePicklistComponent', () => {
       ],
       declarations: [ManagePicklistComponent],
       providers: [
+        { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
       ]
     })
@@ -39,7 +44,7 @@ describe('ManagePicklistComponent', () => {
       originalSeedSystemId: null,
       measurementSystem: MeasurementSystem.UsScale
     }
-    
+
     const stringOfSystems: string[] = new Array("test1", "test2", "test3", "test4");
   subject.allpicklists = [{
     id: '123',
@@ -69,10 +74,10 @@ describe('ManagePicklistComponent', () => {
     modifiedDate: null,
     jobItem: false
   }];
- 
+
   fixture.detectChanges();
 });
-  
+
 
   it('should create', () => {
     expect(subject).toBeTruthy();

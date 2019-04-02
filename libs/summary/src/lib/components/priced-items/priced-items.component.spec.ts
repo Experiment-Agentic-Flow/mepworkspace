@@ -10,6 +10,7 @@ import { Directive, Input } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import ArrayStore from 'devextreme/data/array_store';
+import { ShareModule } from "@hcworkspace/share";
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -39,7 +40,7 @@ describe('Priced items component', () => {
         ApplyDiscountComponent,
         RouterLinkTestDoubleDirective
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, ShareModule],
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade }
@@ -63,7 +64,7 @@ describe('Priced items component', () => {
     const update = { discountMultiplier : 0.75 };
     subject.dataSourceUpdating('id', update );
     expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 0.75);
-    
+
   })
 
   it('should call the facade to update the net price when the value is changed in the grid',()=>{
@@ -74,7 +75,7 @@ describe('Priced items component', () => {
 
     subject.dataSourceUpdating('id', { netPrice: 0.75 });
     expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 0.75);
-    
+
   })
 
   it('should call the facade to update the labor when the value is changed in the grid', () => {
@@ -93,76 +94,76 @@ describe('Priced items component', () => {
 
       // Arrange
      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-     const eventData = {  
-       component: { 
-         beginUpdate() {}, 
-         columnOption() {},  
-       } 
+     const eventData = {
+       component: {
+         beginUpdate() {},
+         columnOption() {},
+       }
      }
      const optionsSpy = spyOn(eventData.component, 'columnOption');
-     
+
       // Act
      subject.onExporting(eventData);
- 
+
      // Asert
      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
    })
- 
+
    it('should hide the unit column when export has finished',()=> {
- 
+
      // Arrange
      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-     const eventData = {  
-       component: { 
-         endUpdate() {}, 
-         columnOption() {},  
-       } 
+     const eventData = {
+       component: {
+         endUpdate() {},
+         columnOption() {},
+       }
      }
      const optionsSpy = spyOn(eventData.component, 'columnOption');
- 
+
      // Act
      subject.onExported(eventData);
- 
+
      // Assert
      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
    })
   });
-  
+
   describe('grid functions', ()=> {
     it('should format the price summary totals to two decimal places when the value is a whole number',()=> {
- 
+
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const eventData = { value: '100' }
 
       // Act
       const result = subject.formatPriceSummaryTotal(eventData);
-  
+
       // Assert
       expect(result).toEqual("100.00");
     })
 
     it('should format the labour summary totals to two decimal places when the value is a whole number',()=> {
- 
+
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const eventData = { value: '100' }
 
       // Act
       const result = subject.formatLaborSummaryTotal(eventData);
-  
+
       // Assert
       expect(result).toEqual("100.000");
     })
 
     it('should ONLY re-expand columns that were in an expanded state before the grid refreshed', ()=> {
- 
+
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const eventData = {  
-        component: { 
+      const eventData = {
+        component: {
           expandRow() {},
-        } 
+        }
       };
 
       const expandSpy = spyOn(eventData.component, 'expandRow');
@@ -174,11 +175,11 @@ describe('Priced items component', () => {
 
       // Act
       subject.onContentReady(eventData);
-  
+
       // Assert
       expect(expandSpy).toHaveBeenCalledTimes(2);
       expect(expandSpy.calls.allArgs()).toEqual([
-        [['grouped-row-1']], 
+        [['grouped-row-1']],
         [['grouped-row-1', 'grouped-row-2']]
       ]);
     })
@@ -193,7 +194,7 @@ describe('Priced items component', () => {
     const eventData = {
       selectedRowKeys: ['item-1', 'item-2']
     }
-    
+
     subject.onSelectionChanged(eventData);
 
     expect(summaryFacadeSpy).toHaveBeenCalledWith(eventData.selectedRowKeys);
@@ -237,9 +238,9 @@ describe('Priced items component', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
       const pricedItems = [<PricedItem>{ id: 'priced item 1' }];
       const summaryFacadeSpy = spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
-  
+
       const subject:PricedItemsComponent = TestBed.get(PricedItemsComponent);
-  
+
       subject.ngOnInit();
 
       expect(summaryFacadeSpy).toHaveBeenCalled();
