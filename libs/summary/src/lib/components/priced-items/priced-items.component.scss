@@ -1,3 +1,35 @@
+@import '../../../../../ui-common/src/lib/colors.scss';
+
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: white;
+    border-top: 1px solid #dddddd;
+
+    .btn-link { 
+      padding-top: 10px;
+      &:hover {
+        border: none;
+      }
+    }
+
+    .control-panel {
+        background-color: whitesmoke;
+        border-left: 1px solid #dddddd;
+
+        .separator {
+            height: 75%;
+            border-left: 1px solid #dddddd; 
+        }
+
+        .value {
+            font-size: 28px;
+        }
+    }
+}
+
 ::ng-deep #priced-items-grid {
     min-height: 70vh;
     max-height: 70vh;
@@ -6,18 +38,10 @@
     text-align: left!important;
 }
 
-.edited-cell-value1 {
-    border-left: 4px solid blue;
-}
-
-.edited-cell-value2 {
-    color: blue;
-}
-
-.edited-cell-value3::after {
-    content: "*";
-    color: blue;
-    vertical-align: super;
+.edited-cell-value {
+    background-image: url('data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20fill%3D%22%2300437B%22%20x%3D%223px%22%20y%3D%2215%25%22%20width%3D%226px%22%20height%3D%2270%25%22%20rx%3D%223px%22%20ry%3D%223px%22%20/%3E%3C/svg%3E');
+    background-repeat: no-repeat;
+    background-size: cover;
 }
 
 ::ng-deep #priced-items-grid table {
