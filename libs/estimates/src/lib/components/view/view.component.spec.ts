@@ -1,5 +1,5 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate, ConfigureMaterialFacade, EstimateViewModel } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate, EstimateViewModel } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -65,8 +65,7 @@ describe('ViewComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: ConfigureMaterialFacade, useFactory: () => configureMaterialFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -162,8 +161,8 @@ describe('ViewComponent', () => {
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
-    const configureMaterialFacadeStub = TestBed.get(ConfigureMaterialFacade);
-    spyOn(configureMaterialFacadeStub, 'loadAllConfigureMaterialByEstimate').and.callThrough();
+    // const configureMaterialFacadeStub = TestBed.get(ConfigureMaterialFacade);
+    // spyOn(configureMaterialFacadeStub, 'loadAllConfigureMaterialByEstimate').and.callThrough();
     component.selectEstimate("1");
 
     expect(component.estimates$).toBeTruthy();

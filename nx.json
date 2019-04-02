@@ -38,9 +38,6 @@
     "persist": {
       "tags": []
     },
-    "item": {
-      "tags": []
-    },
     "devextreme-test-doubles": {
       "tags": []
     },
