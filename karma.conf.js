@@ -30,15 +30,9 @@ module.exports = () => {
     colors: true,
     logLevel: constants.LOG_INFO,
     autoWatch: true,
-    //browsers: ['Chrome'],
-    browsers: ['ChromeHeadless','DevChrome'],
+    browsers: ['ChromeHeadless'],
     browserNoActivityTimeout: 100000,
     failOnEmptyTestSuite: false,
-    singleRun: false,
-    customLaunchers: {
-      DevChrome: {
-        base: 'ChromeCanary'
-      }
-    }
+    singleRun: false
   };
 };

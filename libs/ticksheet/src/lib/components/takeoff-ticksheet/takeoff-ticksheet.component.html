@@ -218,7 +218,8 @@
             editCellTemplate="commandEditTemplate">
             <div *dxTemplate="let data of 'commandTemplate'">
               <button style="padding:0;color:#b2b2b7;" class="btn btn-link" (click)="$event.stopPropagation(); deleteRow($event, data)">
-                <i class="fas fa-trash"></i>
+                <img src="assets/images/delete_icon.png" id="deleteTakeoffImage"
+                title="Delete Takeoff">
               </button>
             </div>
             <div *dxTemplate="let data of 'commandEditTemplate'">
