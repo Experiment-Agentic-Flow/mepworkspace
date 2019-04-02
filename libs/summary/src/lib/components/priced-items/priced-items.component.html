@@ -1,15 +1,16 @@
 <div style="padding-top: 12px;">
 
+  <dx-data-grid id="priced-items-grid" 
 
-  <dx-data-grid 
-    id="priced-items-grid" 
-    [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
-    (onSelectionChanged)="selectionChanged($event)" 
+    [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
     (onRowExpanding)="onRowExpanding($event)"
     (onRowCollapsing)="onRowCollapsing($event)"
-    (onContentReady)="onContentReady($event)">
+    (onContentReady)="onContentReady($event)"
+    (onSelectionChanged)="onSelectionChanged($event)"
+    [selectedRowKeys]="selectedPricedItems$ | async">
+
     <dxo-scrolling mode="virtual"></dxo-scrolling>
 
     <dxo-search-panel
@@ -17,6 +18,7 @@
         [width]="240" 
         placeholder="Search...">
     </dxo-search-panel>
+
     <dxo-filter-row 
         [visible]="false" 
         [applyFilter]="currentFilter">
@@ -182,4 +184,31 @@
         {{cell.text}}
     </div>
   </dx-data-grid>
+
 </div>
+
+<footer class="d-flex">
+  <a [routerLink]="['/takeoff']" class="btn btn-link align-self-center" data-test="back-takeoff">
+    <i class="fas fa-chevron-left"></i>
+    Back
+  </a>
+  <mep-apply-discount class="align-self-center"></mep-apply-discount>
+  <div class="d-flex ml-auto control-panel px-3">
+    <div class="p-1 align-self-center"> 
+      <h5 class="text-left mb-0">LABOR</h5>
+      <span class="value" data-test="total-labor">{{ totalLaborHours$ | async }}</span> hrs
+    </div>
+    <div class="separator align-self-center mx-2"></div>
+    <div class="p-1 align-self-center">
+      <h5 class="text-left mb-0">MATERIAL</h5>
+      <span class="value" data-test="total-material">${{ totalMaterialCost$ | async }}</span>
+    </div>
+
+    <div class="m-2 align-self-center">
+      <trimble-button className="btn-action" data-test="button-export">Export all items</trimble-button>
+    </div>
+    <div class="m-2 align-self-center">
+      <a class="btn btn-primary" data-test="button-next" [routerLink]="['../quoted-items']">Next: Quoted Items</a>
+    </div>
+  </div>
+</footer>
