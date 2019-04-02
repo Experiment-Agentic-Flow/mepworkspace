@@ -184,7 +184,7 @@
     <div *dxTemplate="let cell of 'groupedHeaderCell'" [attr.data-test-group-header]="cell.column.dataField">
         <!-- <span *ngIf="identifyGroupRows(cell)"></span> -->
         <dx-check-box id="selectGroupCheckbox" 
-          [value]="isGroupSelected(cell)" 
+          [value]="isGroupSelected(cell) | async" 
           (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
       </dx-check-box>
         &nbsp; {{cell.text}}
