@@ -42,26 +42,28 @@ export class PricedItemsPage {
     ungroupAllSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup All'));
     pricedItemsSearchBox = this.pricedItemsGrid.element(by.css('input[class="dx-texteditor-input"]'));
     searchBoxClearIcon = this.pricedItemsGrid.element(by.css('span[class="dx-icon dx-icon-clear"]'));
+    laborTotal = browser.element(by.css('[data-test="total-labor"]'));
+    materialTotal = browser.element(by.css('[data-test="total-material"]'));
 
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText() }
     
     private getAllGroupedByColumnsInHeaderPanel(): ElementArrayFinder { return this.groupPanel.all(by.css('div[class="dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action"]')) }
     private getColumnHeaderCell(column: PricedItemsGridColumns): ElementFinder { return this.pricedItemsHeadersTable.all(by.css('[data-test-header="' + column + '"]')).first() };
     private getAllGroupHeaderRows(column: PricedItemsGridColumns): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]')) }
-    private getGridCell(rowIndex: number, column: PricedItemsGridColumns): ElementFinder { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex) }
+    getGridCell(rowIndex: number, column: PricedItemsGridColumns): ElementFinder { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex) }
     private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
     private getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
 
     private getAllColumnsInGroupHeaderRow(column: PricedItemsGridColumns, requiredHeaderRowText): ElementArrayFinder {
-        return this.getGroupHeaderRowGroupedByWithText(column, requiredHeaderRowText).all(by.tagName("td"));
+        return this.getGroupHeaderRowWithText(column, requiredHeaderRowText).all(by.tagName("td"));
     }
 
-    private getGroupHeaderRowGroupedByWithText(column: PricedItemsGridColumns, requiredHeaderRowText): ElementFinder {
+    private getGroupHeaderRowWithText(column: PricedItemsGridColumns, requiredHeaderRowText, groupNumber: number =0): ElementFinder {
         return this.getAllGroupHeaderRows(column).filter((headerRow) => {
             return headerRow.getText().then((headerRowText) => {
                 return headerRowText === requiredHeaderRowText;
             })
-        }).first().element(by.xpath('ancestor::tr'));
+        }).get(groupNumber).element(by.xpath('ancestor::tr'));
     }
 
     private getColumnInGroupPanel(column: PricedItemsGridColumns): ElementFinder {
@@ -76,6 +78,14 @@ export class PricedItemsPage {
     private rightClickOnColumnInGroupPanel(column: PricedItemsGridColumns): void {
         browser.actions().mouseMove(this.getColumnInGroupPanel(column)).perform();
         browser.actions().click(protractor.Button.RIGHT).perform();
+    }
+
+    getMaterialTotal() : promise.Promise<string> {
+        return this.materialTotal.getText();
+    }
+
+    getLaborTotal() : promise.Promise<string> {
+        return this.laborTotal.getText();
     }
 
     enterTextInSearchBox(text): void {
@@ -113,8 +123,8 @@ export class PricedItemsPage {
         browser.actions().dragAndDrop(this.getColumnInGroupPanel(column),this.pricedItemsHeadersTable).perform()
     }
 
-    isGroupExpanded(groupedByColumn, requiredHeaderRowText): promise.Promise<boolean> {
-        return this.getGroupHeaderRowGroupedByWithText(groupedByColumn, requiredHeaderRowText).getAttribute('aria-expanded').then((groupIsExpanded) => {
+    isGroupExpanded(groupedByColumn, requiredHeaderRowText, groupNumber: number =0): promise.Promise<boolean> {
+        return this.getGroupHeaderRowWithText(groupedByColumn, requiredHeaderRowText, groupNumber).getAttribute('aria-expanded').then((groupIsExpanded) => {
             if (groupIsExpanded === 'true') return true;
             else return false;
         })
@@ -148,19 +158,19 @@ export class PricedItemsPage {
         })
     }
 
-    collapseGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText): void {
-        this.isGroupExpanded(groupedByColumn, requiredHeaderRowText).then((groupExpanded) => {
+    collapseGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText, groupNumber : number =0): void {
+        this.isGroupExpanded(groupedByColumn, requiredHeaderRowText, groupNumber).then((groupExpanded) => {
             if (groupExpanded === true) {
-                this.getGroupHeaderRowGroupedByWithText(groupedByColumn, requiredHeaderRowText).click();
+                this.getGroupHeaderRowWithText(groupedByColumn, requiredHeaderRowText).get(groupNumber).click();
             } else { }
         })
     }
 
-    expandGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText): void {
-        this.isGroupExpanded(groupedByColumn, requiredHeaderRowText).then((groupExpanded) => {
+    expandGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText, groupNumber : number =0): void {
+        this.isGroupExpanded(groupedByColumn, requiredHeaderRowText, groupNumber).then((groupExpanded) => {
             if (groupExpanded === true) { }
             else {
-                this.getGroupHeaderRowGroupedByWithText(groupedByColumn, requiredHeaderRowText).click();
+                this.getGroupHeaderRowWithText(groupedByColumn, requiredHeaderRowText, groupNumber).click();
             }
         })
     }
@@ -302,6 +312,7 @@ export class PricedItemsPage {
     }
 
     enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue): void {
+        browser.executeScript('arguments[0].scrollIntoView()',this.getGridCell(rowIndex, column));
         this.gridEditInputBox.isDisplayed().then(() => {
         }, () => {
             this.getGridCell(rowIndex, column).click();
