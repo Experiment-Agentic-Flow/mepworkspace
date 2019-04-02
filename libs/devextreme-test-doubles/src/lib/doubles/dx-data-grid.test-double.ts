@@ -10,6 +10,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() columnAutoWidth;
   @Input() hoverStateEnabled;
   @Input() showBorders;
+  @Input() selectedRowKeys;
   @Input() height;
   
   instance = {
