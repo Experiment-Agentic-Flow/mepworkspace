@@ -10,7 +10,7 @@ export interface PersistConfig {
     productId: string;
     logoutUrl: string;
 
-    authenicationURI: string;
+    authenticationURI: string;
     licenseURI: string;
     productSKU: string;
     drawingsURI: string;
