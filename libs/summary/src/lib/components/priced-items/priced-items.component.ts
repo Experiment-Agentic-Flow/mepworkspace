@@ -20,13 +20,19 @@ declare interface GroupInfo {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit {
-  public currentDate = Date.now();
+  get currentDate() { return Date.now() }
+
+  get selectedPricedItems$() {
+    return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
+  }
+
+  public groupState: { [groupRowKey: string]: GroupInfo } = { };
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
   public dataSource$: Observable<DataSource>;
   public expandedGroups: string[][] = [];
   public currentFilter = { key: 'auto', name: 'Immediately' };
-  groupState: { [groupRowKey: string]: GroupInfo } = { };
+  
   private readonly keyFieldName = 'id';
   
   constructor(private summaryFacade: SummaryFacade) { }
@@ -75,10 +81,12 @@ export class PricedItemsComponent implements OnInit {
   onExporting(e) {
     e.component.beginUpdate();
     e.component.columnOption('priceUnit', 'visible', true);
+    e.component.columnOption('laborFactor', 'visible', false);
   };
 
   onExported(e) {
     e.component.columnOption('priceUnit', 'visible', false);
+    e.component.columnOption('laborFactor', 'visible', true);
     e.component.endUpdate();
   }
 
@@ -96,6 +104,10 @@ export class PricedItemsComponent implements OnInit {
         e.component.expandRow(groupInfo.key)
       }
     }
+  }
+
+  onSelectionChanged(e) {
+    this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
   }
 
   formatPriceSummaryTotal(e) {
@@ -174,15 +186,6 @@ export class PricedItemsComponent implements OnInit {
           groupInfo.rowKeys.push(dataItems[i][this.keyFieldName]);
         }
     }
-  }
-  onSelectionChanged(e) {
-    this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
-  }
-
-  get selectedPricedItems$() {
-
-    return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
-
   }
   
 }
