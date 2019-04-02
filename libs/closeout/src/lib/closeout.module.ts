@@ -7,7 +7,7 @@ import { CorrectionFactoringComponent } from './components/labor/correction-fact
 import { PerformanceFactoringComponent } from './components/labor/performance-factoring/performance-factoring.component';
 import { LaborRatesComponent } from './components/labor/labor-rates/labor-rates.component';
 import { IncidentalLaborComponent } from './components/labor/incidental-labor/incidental-labor.component';
-import { IndirectLaborComponent } from './components/labor/indirect-labor/indirect-labor.component';
+// import { IndirectLaborComponent } from './components/labor/indirect-labor/indirect-labor.component';
 import { SubContractorsComponent } from './components/sub-contractors/sub-contractors.component';
 import { FinalPricingComponent } from './components/final-pricing/final-pricing.component';
 import { Route } from '@angular/router';
@@ -15,12 +15,15 @@ import { AuthguardService } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
 import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
-import { DxDataGridModule, DxButtonModule } from 'devextreme-angular';
+import { DxDataGridModule, DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule } from '@angular/forms';
+import { FormsModule,ReactiveFormsModule } from '@angular/forms';
 import { GetabComponent } from './components/getab/getab.component';
-import { EquipmenttabComponent} from './components/equipmenttab/equipmenttab.component'
+import { EquipmenttabComponent} from './components/equipmenttab/equipmenttab.component';
+import { CrewrateComponent } from './components/crewrate/crewrate.component';
+import { IndirectlaborComponent } from './components/indirectlabor/indirectlabor.component';
+import { BlendedrateComponent } from './components/blendedrate/blendedrate.component'
  
 
 export const closeoutRoutes: Route[] = [
@@ -32,12 +35,14 @@ export const closeoutRoutes: Route[] = [
     CommonModule,
     DxDataGridModule,
     DxButtonModule,
+    DxNumberBoxModule,
     PersistModule,
     StoreModule.forFeature('closeout', closeoutReducer, { initialState: initialCloseoutState }),
     EffectsModule.forFeature([CloseoutEffects]),
     NgxDatatableModule,
     NgSelectModule,
-    FormsModule
+    FormsModule,
+    ReactiveFormsModule
   ],
   declarations: [
     CloseoutComponent,
@@ -46,11 +51,13 @@ export const closeoutRoutes: Route[] = [
     PerformanceFactoringComponent,
     LaborRatesComponent,
     IncidentalLaborComponent,
-    IndirectLaborComponent,
     SubContractorsComponent,
     FinalPricingComponent,
     EquipmenttabComponent,
     GetabComponent,
+    CrewrateComponent,
+    IndirectlaborComponent,
+    BlendedrateComponent,
 
   ] 
 })
