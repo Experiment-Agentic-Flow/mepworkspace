@@ -29,8 +29,8 @@ export class CloseoutService {
       ));
   }
 
-  saveLabor(equipment: LaborPayloadModel): Observable<LaborPayloadModel> {
-    return this.httpClient.post<LaborPayloadModel>(this.config.closeoutURI + '/labor', equipment).pipe(
+  saveLabor(labor: LaborPayloadModel): Observable<LaborPayloadModel> {
+    return this.httpClient.post<LaborPayloadModel>(this.config.closeoutURI + '/labor', labor).pipe(
       catchError(this.handleError('save closeout labor', null)
       ));
   }

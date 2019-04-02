@@ -20,25 +20,29 @@
 
           <div class="col-2">
             <h5>Cost</h5>
-            <!-- <strong>{{currencyCode}}{{(laborAsync | async)?.directLaborTotalHours.toFixed(2) | number:'1.2-2'}}</strong> -->
             <form [formGroup]="blendedFormCost">
-              <!-- <input id="cost" (change)="saveLaborVals($event)" formControlName= "{{currencyCode}}cost.toFixed(2) | number:'1.2-2'"> -->
-              <input id="cost" (change)="saveLaborVals($event)" formControlName= "cost">
-              <!-- <div *ngIf="submitted && f.cost.errors" class="invalid-feedback">
-                <div *ngIf="f.cost.errors.required">Cost is required</div>
-            </div> -->
+              <input id="cost" (change)="saveLaborVals($event)" formControlName= "cost" onclick="this.select()">
+              <div *ngIf="submitted && invalidCost">
+                <div class="text-danger">Cost is required</div>
+            </div>
             </form>
           </div>
           <div class="col-2">
             <h5>Burden</h5>
             <form [formGroup]="blendedFormBurden">
-              <input id="burden" (change)="saveLaborVals($event)" formControlName="burden">
+              <input id="burden" (change)="saveLaborVals($event)" formControlName="burden"  onclick="this.select()">
+              <div *ngIf="submitted && invalidBurden">
+                  <div class="text-danger">Burden is required</div>
+              </div>
             </form>
           </div>
           <div class="col-2">
             <h5>Fringe</h5>
             <form [formGroup]="blendedFormFringe">
-              <input id="fringe" (change)="saveLaborVals($event)" formControlName="fringe">
+              <input id="fringe" (change)="saveLaborVals($event)" formControlName="fringe"  onclick="this.select()">
+              <div *ngIf="submitted && invalidFringe">
+                  <div class="text-danger">Fringe is required</div>
+              </div>
             </form>
           </div>
 

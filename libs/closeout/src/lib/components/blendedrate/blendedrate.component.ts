@@ -19,7 +19,10 @@ export class BlendedrateComponent implements OnInit {
   blendedFormCost: FormGroup;
   blendedFormBurden: FormGroup;
   blendedFormFringe: FormGroup;
-  submitted = false
+  submitted = false;
+  invalidCost = false;
+  invalidBurden = false;
+  invalidFringe = false;
   f;
   g;
   h;
@@ -45,7 +48,7 @@ export class BlendedrateComponent implements OnInit {
     this.blendedFormBurden = this.formBuilder.group({
       burden: [this.laborModel.blended.burden.toFixed(2) + this.percentSymbol, Validators.required],
     });
-    
+
     this.blendedFormFringe = this.formBuilder.group({
       fringe: [this.currencyCode + this.laborModel.blended.fringe.toFixed(2), [Validators.required]],
     });
@@ -56,7 +59,42 @@ export class BlendedrateComponent implements OnInit {
 
   saveLaborVals(e) {
     this.submitted = true;
+    this.invalidCost = false;
+    this.invalidBurden = false;
+    this.invalidFringe = false;
+
+     // stop here if form is invalid
+     if (this.blendedFormCost.invalid) {
+     this.invalidCost = true;
+      return;
+  }
+
+   // stop here if form is invalid
+   if (this.blendedFormBurden.invalid) {
+    this.invalidBurden = true;
+    return;
+}
+
+   // stop here if form is invalid
+   if (this.blendedFormFringe.invalid) {
+    this.invalidFringe = true;
+    return;
+}
+
     this.laborModel.rateType = LaborRateType.Blended;
+ 
+    if(!Number.isInteger(parseFloat(this.f.cost.value))){
+      this.f.cost.value = this.f.cost.value.substr(1);
+    }
+
+    if(!Number.isInteger(parseFloat(this.g.burden.value))){
+      this.g.burden.value = this.g.burden.value.substr(1);
+    }
+
+    if(!Number.isInteger(parseFloat(this.h.fringe.value))){
+      this.h.fringe.value = this.h.fringe.value.substr(1);
+    }
+
     this.laborModel.blended.cost = parseFloat(this.f.cost.value);
     this.laborModel.blended.burden = parseFloat(this.g.burden.value);
     this.laborModel.blended.fringe = parseFloat(this.h.fringe.value);
