@@ -43,29 +43,29 @@ describe('Priced Items - Multi-level grouping extension Tests', () => {
     it('Test 4 - ensure that correct number of rows are displayed under each group - Group 1', ()=>{
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Chilled water');
         pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Cast Iron (Weld)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(6);
         pricedItemsPage.collapseGroup(PricedItemsGridColumns.System,'Chilled water');
     })
 
     it('Test 5 - ensure that correct number of rows are displayed under each group - Group 2', ()=>{
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Cold water');
         pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Copper (Sweat)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(3);
         pricedItemsPage.collapseGroup(PricedItemsGridColumns.System,'Cold water');
     })
 
     it('Test 6 - ensure that correct number of rows are displayed under each group - Group 3', ()=>{
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,"Domestic hot water");
         pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Copper (Sweat)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(3);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(9);
         pricedItemsPage.collapseGroup(PricedItemsGridColumns.System,"Domestic hot water");
     })   
 
     it('Test 7 - ensure that total price summary value is correct for "Chilled water - Cast Iron" System group', ()=>{
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,"Chilled water");
-        expect(pricedItemsPage.getAllColumnValuesForGroupHeaderRow(PricedItemsGridColumns.Material,"Cast Iron (Weld)")).toEqual(['','','Cast Iron (Weld)','15.00','10.000'])
+        expect(pricedItemsPage.getAllColumnValuesForGroupHeaderRow(PricedItemsGridColumns.Material,"Cast Iron (Weld)")).toEqual(['','','Cast Iron (Weld)','50.00','34.000'])
         expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(PricedItemsGridColumns.Material,"Cast Iron (Weld)",1)).toEqual(true);
-        expect(calculateTotalPriceSummary()).toEqual(15);
+        expect(calculateTotalPriceSummary()).toEqual('50.00');
         pricedItemsPage.collapseGroup(PricedItemsGridColumns.System,"Chilled water");
     })
 
@@ -73,7 +73,7 @@ describe('Priced Items - Multi-level grouping extension Tests', () => {
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Chilled water');
         pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Cast Iron (Weld)'); 
         expect(isCorrectTotalLaborSummaryDisplayedForGroupHeaderRow(PricedItemsGridColumns.Material,'Cast Iron (Weld)',1)).toEqual(true);
-        expect(calculateTotalLaborSummary()).toEqual(10.000);
+        expect(calculateTotalLaborSummary()).toEqual(34);
         pricedItemsPage.collapseGroup(PricedItemsGridColumns.System,'Chilled water');
     })
 
