@@ -201,7 +201,7 @@
     <div class="separator align-self-center mx-2"></div>
     <div class="p-1 align-self-center">
       <h5 class="text-left mb-0">MATERIAL</h5>
-      <span class="value" data-test="total-material">${{ totalMaterialCost$ | async | number:'1.2-2' }}</span>
+      <span class="value" data-test="total-material">{{ '{0:$}' | localeAwareFormatter:(totalMaterialCost$ | async) }}</span>
     </div>
 
     <div class="m-2 align-self-center">
