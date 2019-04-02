@@ -13,6 +13,13 @@ export enum MeasurementSystem {
   MetricScale = "Metric (centimeters, meters)"
 }
 
+export enum LaborUnits
+{
+  TrimbleLabor = "Trimble Labor",
+  PHCCLabor = "PHCC Labor",
+  MCAALabor = "MCAA Labor",
+
+}
 export interface Estimate {
   id: string; //uniqueid
   name: string;
@@ -24,8 +31,10 @@ export interface Estimate {
   createdDate: Date;
   firstDrawingThumbUri?: string;
   measurementSystem: MeasurementSystem;
-  laborUnits: string;
+  laborUnits: LaborUnits;
 }
+
+
 
 // this model is used to bind the data to the edit and create estimate form
 export class EstimateViewModel implements Estimate {
@@ -33,7 +42,7 @@ export class EstimateViewModel implements Estimate {
   constructor(user: string) {
     this.name = '';
     this.estimatorName = user;
-    this.laborUnits = 'Trimble Labor';
+    this.laborUnits = LaborUnits.TrimbleLabor;
   }
 
   id: string; //uniqueid
@@ -46,7 +55,7 @@ export class EstimateViewModel implements Estimate {
   createdDate: Date;
   firstDrawingThumbUri?: string;
   measurementSystem: MeasurementSystem;
-  laborUnits: string;
+  laborUnits: LaborUnits;
 }
 
 
