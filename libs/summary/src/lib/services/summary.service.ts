@@ -26,7 +26,7 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ea',
           discountMultiplier: 0.8,
-          netPrice: 2.0,
+          netPrice: 1.6,
           laborHours: 1,
           laborFactor: 1.0
         },
@@ -44,7 +44,7 @@ export class SummaryService {
           price: 2.0,
           priceUnit: "ft",
           discountMultiplier: 0.5,
-          netPrice: 2.0,
+          netPrice: 1.0,
           laborHours: .5,
           laborFactor: 1.0
         },
@@ -135,7 +135,7 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ea',
           discountMultiplier: 0.8,
-          netPrice: 2.0,
+          netPrice: 1.6,
           laborHours: 1,
           laborFactor: 1.0
         },
@@ -153,7 +153,7 @@ export class SummaryService {
           price: 2.0,
           priceUnit: "ft",
           discountMultiplier: 0.5,
-          netPrice: 2.0,
+          netPrice: 1.0,
           laborHours: .5,
           laborFactor: 1.0
         },
@@ -244,7 +244,7 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ea',
           discountMultiplier: 0.8,
-          netPrice: 2.0,
+          netPrice: 1.6,
           laborHours: 1,
           laborFactor: 1.0
         },
@@ -262,7 +262,7 @@ export class SummaryService {
           price: 2.0,
           priceUnit: "ft",
           discountMultiplier: 0.5,
-          netPrice: 2.0,
+          netPrice: 1.0,
           laborHours: .5,
           laborFactor: 1.0
         },
@@ -368,7 +368,7 @@ export class SummaryService {
           price: 2.0,
           priceUnit: 'ea',
           discountMultiplier: 0.8,
-          netPrice: 2.0,
+          netPrice: 1.6,
           laborHours: 1,
           laborFactor: 1.0
         }
