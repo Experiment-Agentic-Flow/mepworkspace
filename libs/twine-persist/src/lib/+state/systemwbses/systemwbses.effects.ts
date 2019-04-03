@@ -9,7 +9,7 @@ import {
   SystemwbsesLoadError,
   SystemwbsesActionTypes
 } from './systemwbses.actions';
-import { SystemwbsService } from './services/systemwbs.service';
+import { SystemwbsService } from '../../systemwbses/services/systemwbs.service';
 import { map } from 'rxjs/operators';
 
 @Injectable()
