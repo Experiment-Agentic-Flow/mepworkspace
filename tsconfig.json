@@ -34,7 +34,6 @@
       "@hcworkspace/picklist": ["libs/picklist/src/index.ts"],
       "@hcworkspace/share": ["libs/share/src/index.ts"],
       "@hcworkspace/twine-persist": ["libs/twine-persist/src/index.ts"],
-      "@hcworkspace/twine-dashboard": ["libs/twine-dashboard/src/index.ts"],
       "@hcworkspace/twine-libraries": ["libs/twine-libraries/src/index.ts"]
     }
   },
