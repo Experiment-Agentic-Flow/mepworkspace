@@ -1,3 +1,4 @@
+<div style="padding-top: 12px;padding-left: 12px">
 <div>
   <header style="padding-bottom: 8px;">
     <div class="text-center" id="rcorners2" style="width: 100%">
@@ -32,7 +33,7 @@
   <!-- Column Definitions-->
   <!-- <dxi-column type="selection"></dxi-column> -->
 
-  <dxi-column dataField="equipment" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+  <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
     [allowEditing]="true" width="150">
     <dxi-validation-rule type="required" message="Equipment is a required value"></dxi-validation-rule>
   </dxi-column>
@@ -86,7 +87,7 @@
     <dxi-validation-rule type="required" message="Overhead is a required value"></dxi-validation-rule>
   </dxi-column>
 
-  <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell" [width]="70"
+  <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell" [width]="85"
     [allowEditing]="true" alignment="right" [visible]="true" [editorOptions]="{format: '#0.00' }">
     <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
     <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
@@ -113,14 +114,15 @@
   <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
     {{cell.column.caption}}
   </div>
-  <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">Qty</div>
+  <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">Description</div>
+  <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">QTY</div>
   <div *dxTemplate="let cell of 'initialTotalHeader'" [attr.data-test-header]="cell.column.dataField">Sub-Total
     ({{currencyCode}})</div>
   <div *dxTemplate="let cell of 'adjustedTotalHeader'" [attr.data-test-header]="cell.column.dataField">Total
     ({{currencyCode}})</div>
-  <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">Tax %</div>
-  <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">Overhead %</div>
-  <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">Markup %</div>
+  <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">Tax (%)</div>
+  <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">Overhead (%)</div>
+  <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">Markup (%)</div>
 
   <!-- Cell Templates-->
   <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
@@ -138,7 +140,7 @@
 
 
 </dx-data-grid>
-
+</div>
 <hr style="width:100%" />
 <div class="row">
 

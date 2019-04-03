@@ -1,4 +1,5 @@
-<div *ngIf="selectedPicklist" class="row">
+
+<div *ngIf="selectedPicklist" class="row" id="managePicklistDiv">
   <div class="col-md-12 pull-left">
     <span> Manage Picklist for: {{selectedPicklist?.name}}&nbsp;&nbsp;&nbsp;&nbsp;</span>
     <span class="pointer" (click)="editPicklistPopupVisible=true"><img src="assets/images/pencil_icon.svg"
@@ -41,12 +42,12 @@
 
 <!-- search nextgen builiding Data/BD-->
 <div *ngIf="searchVisible === true">
-  <dx-popup [width]="900" [height]="1300" [showTitle]="true"
-    title="Manage Picklist for Picklist: {{selectedPicklist?.name}}, System: {{system?.name}} {{system?.uom ? system.uom.indexOf('Imperial') === 0 ? '(imperial)' : '(metric)' : ''}} (drag title to move)"
+  <dx-popup [width]="1200" [height]="900" [showTitle]="true" target="#managePicklistDiv" position="top"
+    title="Manage Picklist for Picklist: {{selectedPicklist?.name}}, System: {{system?.name}} ({{system?.measurementSystem.toString()}}) (drag title to move)"
     [dragEnabled]="true" [(visible)]="searchVisible" [resizeEnabled]="true" [shading]="false">
     <div *dxTemplate="let data of 'content'">
       <mep-search-item [manufacturers]="manufacturers" [system]="system" (addNewBDItem)="onAddNewBDItem($event)"
-        [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists"
+        [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists" 
         (BDPartUniqueEmit)="onBDPartUniqueEmit($event)" (cancelNewItem)="onCancelNewItem($event)"></mep-search-item>
     </div>
   </dx-popup>
