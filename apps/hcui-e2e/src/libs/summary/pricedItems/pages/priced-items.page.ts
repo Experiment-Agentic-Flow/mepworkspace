@@ -48,6 +48,10 @@ export class PricedItemsPage {
     cancelButton = browser.element(by.css('button[data-test="cancel-apply-discount"]'))
     changeMultiplierButton = browser.element(by.css('button[data-test="change-multiplier"]'));
     discountMultiplierValidationSummary = this.discountMultiplierGroup.element(by.css('div[class="dx-item dx-validationsummary-item"]'));
+    deselectAll = browser.element(by.id('main-content')).element(by.linkText('deselect all'));
+    footerMessage = browser.element(by.id('main-content')).element(by.className("font-weight-bold"));
+    backLink = browser.element(by.css('[data-test="back-takeoff"]'));
+    nextLink = browser.element(by.css('[data-test="button-next"]'));
 
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText() }
 
@@ -60,6 +64,14 @@ export class PricedItemsPage {
     private getAllCellElementsForColumn(column: PricedItemsGridColumns): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')) }
     private getAllColumnsInGroupHeaderRow(column: PricedItemsGridColumns, requiredHeaderRowText): ElementArrayFinder {
         return this.getGroupHeaderRowGroupedByWithText(column, requiredHeaderRowText).all(by.tagName("td"));
+    }
+
+    isNextLinkClickable() : promise.Promise<boolean> {
+        return this.nextLink.click().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
     }
 
     getFirstGroupHeaderRow(): ElementFinder {
@@ -355,7 +367,7 @@ export class PricedItemsPage {
         })
     }
 
-    selectRows(column: PricedItemsGridColumns, ...rowIndexes): void {
+    selectRows(...rowIndexes): void {
         rowIndexes.forEach((rowIndex) => {
             this.getAllSelectRowCheckboxes().then((allCheckboxes) => {
                 browser.executeScript('arguments[0].scrollIntoView()', allCheckboxes[rowIndex]);
@@ -363,10 +375,9 @@ export class PricedItemsPage {
             })
         })
         this.getNumberOfAllGroupHeaderRows().then((noOfGroupHeaderRows)=>{
-            if(noOfGroupHeaderRows > 0) browser.executeScript('arguments[0].scrollIntoView()', this.getAllGroupHeaderRows(column).first());
+            if(noOfGroupHeaderRows > 0) browser.executeScript('arguments[0].scrollIntoView()', this.getFirstGroupHeaderRow());
             else browser.executeScript('arguments[0].scrollIntoView()', this.headerPanel);
-        })
-        
+        })        
     }
 
     unselectRows(...rowIndexes): void {

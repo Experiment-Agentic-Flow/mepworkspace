@@ -105,7 +105,7 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 11 - ensure that correct row is selected when select row is checked', () => {
-        pricedItemsPage.selectRows(PricedItemsGridColumns.System,0);
+        pricedItemsPage.selectRows(0);
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
     })
 

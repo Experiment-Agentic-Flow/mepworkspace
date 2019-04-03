@@ -20,7 +20,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Chilled water');
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Cold water');
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Domestic hot water');
-        pricedItemsPage.selectRows(PricedItemsGridColumns.System, 0,1,6,7,9,10);   
+        pricedItemsPage.selectRows(0,1,6,7,9,10);   
         pricedItemsPage.applyDiscountMultiplierButton.click();
         pricedItemsPage.enterNewDiscountMultiplier(9.0);
         pricedItemsPage.clickChangeDiscountMultiplierButton();

@@ -22,7 +22,7 @@ describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
     })
 
     it('Test 1 - ensure that a dialogue is displayed when clicked on Apply Discount Multiplier button', () => {
-        pricedItemsPage.selectRows(PricedItemsGridColumns.System,3);
+        pricedItemsPage.selectRows(3);
         pricedItemsPage.applyDiscountMultiplierButton.click();
         expect(pricedItemsPage.changeDiscountMultiplierPopUp.isDisplayed()).toBeTruthy();
         pricedItemsPage.cancelChangesToDiscountMultiplier();        
