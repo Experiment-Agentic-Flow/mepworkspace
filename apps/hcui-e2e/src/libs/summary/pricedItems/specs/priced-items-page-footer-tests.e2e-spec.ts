@@ -2,19 +2,17 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { isCorrectTotalPriceDisplayed, isCorrectNetPriceDisplayed } from "../utils/calculations-helper.util";
 import { browser } from "protractor";
 import { SummaryPage } from "../../pages/summary.page";
 import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Apply discount multiplier button Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const summaryPage = new SummaryPage();
     const takeoffPage = new TakeoffPage();
-    const estimateName = 'PricedItemsApplyDiscountMultiplierButtonTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierButtonTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -33,7 +31,9 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
 
     it('Test 2 - ensure that "deselect all" deselcts all selected rows', () => {
         pricedItemsPage.deselectAll.click();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
+            [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+        );
     })
 
     it('Test 3 - ensure that next link on priced items page is disabled by default', () => {

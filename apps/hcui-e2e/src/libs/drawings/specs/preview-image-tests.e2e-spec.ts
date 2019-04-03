@@ -1,20 +1,15 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
-import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
-import { browser } from 'protractor';
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Preview image tests', ()=>{
     const drawingsPage = new DrawingsPage(); 
     const previewImagePopUpPage = new PreviewImagePopUpPage();
-    const estimatePage = new EstimatesPage();
-    const busyIndicatorPage = new BusyIndicatorPage();
-    const estimateName = 'Preview Image Tests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('Preview Image Tests');
 
     beforeAll(()=>{              
         loginIfUserIsNotAlreadyLoggedIn();

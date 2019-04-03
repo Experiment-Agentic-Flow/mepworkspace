@@ -3,13 +3,12 @@ import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigat
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Grid Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PricedItemsGridTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('PricedItemsGridTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -106,16 +105,22 @@ describe('Priced Items - Grid Tests', () => {
 
     it('Test 11 - ensure that correct row is selected when select row is checked', () => {
         pricedItemsPage.selectRows(0);
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
+            [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+        );
     })
 
     it('Test 12 - ensure that all rows are selected when select all rows is checked', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
+            [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+        );
     })
 
     it('Test 13 - ensure that all rows are de-selected when select all rows is unchecked', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([false, false, false, false, false, false, false, false, false, false, false, false, false, false,false, false,false, false]);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
+            [false, false, false, false, false, false, false, false, false, false, false, false, false, false,false, false,false, false]
+        );
     })
 });

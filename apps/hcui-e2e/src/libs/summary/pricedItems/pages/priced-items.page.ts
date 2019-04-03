@@ -374,6 +374,7 @@ export class PricedItemsPage {
                 allCheckboxes[rowIndex].click();
             })
         })
+        
         this.getNumberOfAllGroupHeaderRows().then((noOfGroupHeaderRows)=>{
             if(noOfGroupHeaderRows > 0) browser.executeScript('arguments[0].scrollIntoView()', this.getFirstGroupHeaderRow());
             else browser.executeScript('arguments[0].scrollIntoView()', this.headerPanel);
