@@ -25,12 +25,14 @@ import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
-import { BusyModule } from '@hcworkspace/busy';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SocketsModule } from '@hcworkspace/sockets';
 import { socketsConfig } from './module-configs/socketsConfig';
 import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { LoggerModule } from '@hcworkspace/logger';
+import { loggerConfig } from './module-configs/loggerConfig';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -41,7 +43,7 @@ const env = browserWindow['__environment'] || {}
     DrawingsResolverService
   ],
   imports: [
-    BusyModule,
+    UtilsCommonModule,
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
@@ -58,6 +60,7 @@ const env = browserWindow['__environment'] || {}
     PicklistModule,
     SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
+    LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),
     LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),

@@ -4,8 +4,9 @@ import { map } from 'rxjs/operators';
 import { AuthState } from '@hcworkspace/persist';
 import { SocketsConfig } from '../../config/sockets.config';
 import { SocketsFacade } from '../../+state/sockets.facade';
+import {Connect} from '../../../../../../sockets/dist/connect';
 
-import { Wss, IWss } from '../../interfaces/Iwss';
+//import { Wss, IWss } from '../../interfaces/Iwss';
 
 @Component({
   selector: 'mep-socket',
@@ -14,9 +15,9 @@ import { Wss, IWss } from '../../interfaces/Iwss';
 })
 export class SocketComponent implements OnInit {
   connected$: any;
+  connect: Connect;
   token: string;
   constructor(
-    @Inject(Wss) public wss: IWss,
     private socketsFacade: SocketsFacade,
     private store: Store<{ auth: AuthState }>,
     private config: SocketsConfig
@@ -26,7 +27,7 @@ export class SocketComponent implements OnInit {
 
 
   ngOnInit() {
-    const connection = this.wss.Connect.toServer(this.config.socketsURI, this.token, this, null, null);
+    const connection = this.connect.toServer(this.config.socketsURI, this.token, this, null, null);
 
     this.connected$ = this.socketsFacade.connected$;
   }

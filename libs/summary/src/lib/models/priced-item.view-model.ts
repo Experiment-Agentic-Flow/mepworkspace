@@ -6,13 +6,18 @@ export class PricedItemViewModel extends PricedItem {
   totalPrice: number;
   totalLabor: number;
 
-  constructor(pricedItem: Partial<PricedItem>) {
-    
+  constructor(pricedItem: PricedItem) {
     super();
     Object.assign(this, pricedItem);
-    this.totalPrice = this.price * this.discountMultiplier * this.quantity;
-    this.totalLabor = this.laborHours * this.laborFactor * this.quantity;
-    
+    this.totalPrice = calculateTotalPrice(pricedItem);
+    this.totalLabor = calculateTotalLabor(pricedItem);
   }
+}
+  
+export function calculateTotalPrice(pricedItem: PricedItem) {
+  return pricedItem.quantity * pricedItem.netPrice;
+}
 
+export function calculateTotalLabor(pricedItem: PricedItem) {
+  return pricedItem.laborHours * pricedItem.laborFactor * pricedItem.quantity;
 }
