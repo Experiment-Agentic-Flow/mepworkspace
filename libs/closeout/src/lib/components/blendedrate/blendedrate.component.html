@@ -1,6 +1,3 @@
-<p>
-  blended rate works!
-</p>
 
 <div class="row my-2">
   <div class="col">
@@ -19,28 +16,29 @@
           </div>
 
           <div class="col-2">
-            <h5>Cost</h5>
+            <h5>Cost ({{this.currencyCode}})</h5>
             <form [formGroup]="blendedFormCost">
-              <input id="cost" (change)="saveLaborVals($event)" formControlName= "cost" onclick="this.select()">
-              <div *ngIf="submitted && invalidCost">
+            
+            <input id="cost" (change)="saveLaborVals($event)" formControlName= "cost"  mep-apptwodigitdecimalnumber>  <!-- conflicts with mep-apptwodigitdecimalnumber directive onclick="this.select()" -->
+              <div *ngIf="submitted && invalidCost" >
                 <div class="text-danger">Cost is required</div>
             </div>
             </form>
           </div>
           <div class="col-2">
-            <h5>Burden</h5>
+            <h5>Burden ({{this.percentSymbol}})</h5>
             <form [formGroup]="blendedFormBurden">
-              <input id="burden" (change)="saveLaborVals($event)" formControlName="burden"  onclick="this.select()">
-              <div *ngIf="submitted && invalidBurden">
+              <input id="burden" (change)="saveLaborVals($event)" formControlName="burden" mep-apptwodigitdecimalnumber>
+              <div *ngIf="submitted && invalidBurden" >
                   <div class="text-danger">Burden is required</div>
               </div>
             </form>
           </div>
           <div class="col-2">
-            <h5>Fringe</h5>
+            <h5>Fringe ({{this.currencyCode}})</h5>
             <form [formGroup]="blendedFormFringe">
-              <input id="fringe" (change)="saveLaborVals($event)" formControlName="fringe"  onclick="this.select()">
-              <div *ngIf="submitted && invalidFringe">
+              <input id="fringe" (change)="saveLaborVals($event)" formControlName="fringe" mep-apptwodigitdecimalnumber>
+              <div *ngIf="submitted && invalidFringe" >
                   <div class="text-danger">Fringe is required</div>
               </div>
             </form>

@@ -214,11 +214,4 @@ export enum EnvironmentEnum {
  estimate = "ESTIMATE"
 }
 
-//todo..swith to using a numeric to pass to mongo
-// export enum EnvironmentEnum {
-//   SEED = 1,
-//   SEEDPUBLISH = 2,
-//   TENANT = 3,
-//   TENANTPUBLISH = 4,
-//   ESTIMATE = 5,
-// }
+ 

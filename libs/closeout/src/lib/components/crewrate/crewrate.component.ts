@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, NewLaborCrewItemModel, LaborRateType, CloseoutService } from '@hcworkspace/persist';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 
@@ -15,10 +15,10 @@ export class CrewrateComponent implements OnInit {
   dataSource;
   currentFilter = { key: 'auto', name: 'Immediately' };
   laborAsync = this.closeoutFacade.labor$;
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private closeoutService: CloseoutService) { }
 
   ngOnInit() {
-
+    this.closeoutService.LaborLandingShow(false);
     this.closeoutFacade.labor$.subscribe((data) => {
       this.updatedLaborPayload = data;
 

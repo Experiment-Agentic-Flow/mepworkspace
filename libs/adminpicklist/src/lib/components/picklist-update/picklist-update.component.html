@@ -7,11 +7,12 @@
 </p>
 
 <br><br>
-    <div *ngFor="let p of systempicklists">
-    
+    <div *ngFor="let p of systempicklists" style="padding-left: 25px;">
+ 
   <!--devnote: placeholder image unitl BD endpoint provides us images-->
   <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail"> -->
-  <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail">
+  <!-- <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail"> -->
   {{p.name}}
+
 </div>
  

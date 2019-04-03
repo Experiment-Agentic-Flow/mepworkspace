@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, CloseoutService } from '@hcworkspace/persist';
+ 
 
 @Component({
   selector: 'mep-labor',
@@ -19,15 +20,26 @@ export class LaborComponent implements OnInit {
   indirectLaborVisible = false;
 
   breakdownLaborMenuVisible = true;
-
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  isLaborLanded:boolean;
+  constructor(private closeoutFacade: CloseoutFacade, private closeoutService: CloseoutService) { }
 
   ngOnInit() {
-    // const labor =  this.laborAsync;
-    //  // const test = this.laborTotals;
-    //  this.closeoutFacade.labor$.subscribe((data) => {
-    //    const varData = data;
-    //  });
+
+    this.closeoutService.onShowLaborLanding.subscribe(landedLabor => {
+      this.isLaborLanded = landedLabor;
+      if (this.isLaborLanded) {
+        this.directLaborMenuVisible = true;
+        this.indirectLaborMenuVisible = true;
+        this.breakdownLaborMenuVisible = true;
+        this.crewRateVisible = false;
+        this.indirectLaborVisible = false;
+  
+      }
+    });
+
+    //TODO: consider relocating behavior subject in closeoutfacade
+    //to avoid import of closeout service here and in smart container
+   
   }
 
 
@@ -38,7 +50,6 @@ export class LaborComponent implements OnInit {
         {
           this.crewRateVisible = true;
           this.indirectLaborVisible = false;
-
           this.directLaborMenuVisible = false;
           this.indirectLaborMenuVisible = false;
           this.breakdownLaborMenuVisible = false;
@@ -49,7 +60,6 @@ export class LaborComponent implements OnInit {
         {
           this.indirectLaborVisible = true;
           this.crewRateVisible = false;
-
           this.directLaborMenuVisible = false;
           this.indirectLaborMenuVisible = false;
           this.breakdownLaborMenuVisible = false;
@@ -59,11 +69,11 @@ export class LaborComponent implements OnInit {
     }
   }
 
-  onUpdateFooterNav(e){
+  onUpdateFooterNav(e) {
     this.updateFooterNav.emit(e);
-    }
+  }
 
-  
+
 
   onSaveLabor(e: LaborPayloadModel) {
     this.saveLabor.emit(e);
