@@ -48,7 +48,7 @@ export class CreateComponent implements OnInit {
   }
 
   onTabKeyEscape(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space || event.keyCode === Key.Escape ) {
       this.cancel();
     }
   }
