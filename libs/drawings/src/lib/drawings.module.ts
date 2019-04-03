@@ -34,7 +34,7 @@ import { DrawingListItemComponent } from './components/drawing-list-item/drawing
 import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { BusyModule } from '@hcworkspace/busy';
-import { AutoFocusDirective } from './directives/auto-focus.directive';
+import { ShareModule } from '@hcworkspace/share';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] }
@@ -42,6 +42,7 @@ export const drawingRoutes: Route[] = [
 
 @NgModule({
   imports: [
+    ShareModule,
     FormsModule,
     CommonModule,
     RouterModule,
@@ -68,7 +69,7 @@ export const drawingRoutes: Route[] = [
   ],
   declarations: [
     DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent,
-    DrawingListItemComponent, DrawingScaleComponent, AutoFocusDirective],
+    DrawingListItemComponent, DrawingScaleComponent],
   exports : [
     DrawingSelectComponent, DrawingScaleComponent
   ]
