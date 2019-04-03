@@ -272,8 +272,8 @@ export class ChipComponent {
     get bgColor() {
         if (this.item.config.canFilter) {
             // Prefer focus to select
-            // if (this._hasFocus)
-            //     return this.colors.chipFocus;
+            if (this._hasFocus)
+                return this.colors.chipFocus;
             if (this.item.isSelected)
                 return this.colors.chipHover;
         }
@@ -282,7 +282,7 @@ export class ChipComponent {
     }
 
     get textColor() {
-        return this.item.config.canFilter && (this.item.isSelected)? "white": this.colors.text;
+        return this.item.config.canFilter && (this.item.isSelected || this._hasFocus)? "white": this.colors.text;
     }
 
     get rightBtnColor() {
