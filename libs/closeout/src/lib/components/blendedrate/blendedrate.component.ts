@@ -24,6 +24,8 @@ export class BlendedrateComponent implements OnInit {
   g;
   h;
   percentSymbol = '%'
+  popupVisible = false;
+  modalTitle: string;
 
 
   constructor(private closeoutFacade: CloseoutFacade, private formBuilder: FormBuilder) { }
@@ -37,8 +39,21 @@ export class BlendedrateComponent implements OnInit {
     });
     this.bindForms();
 
+    this.rateTypeListener();
+
   }
 
+  private rateTypeListener() {
+    this.closeoutFacade.labor$.subscribe(data => {
+      if (data.rateType === LaborRateType.Blended) {
+        this.enable();
+      }
+      else {
+        this.modalTitle = 'Switch to Blended Rate?';
+        this.disable();
+      }
+    })
+  }
 
   //devnote: http://jasonwatmore.com/post/2018/11/07/angular-7-reactive-forms-validation-example
   private bindForms() {
@@ -56,6 +71,18 @@ export class BlendedrateComponent implements OnInit {
     this.f = this.blendedFormCost.controls;
     this.g = this.blendedFormBurden.controls;
     this.h = this.blendedFormFringe.controls;
+  }
+
+  private disable() {
+    this.blendedFormCost.disable();
+    this.blendedFormBurden.disable();
+    this.blendedFormFringe.disable();
+  }
+
+  private enable() {
+    this.blendedFormCost.enable();
+    this.blendedFormBurden.enable();
+    this.blendedFormFringe.enable();
   }
 
   saveLaborVals(e) {
@@ -88,9 +115,24 @@ export class BlendedrateComponent implements OnInit {
     this.bindForms();
   }
 
-
   validateFloatKeyPress(el) {
     const v = parseFloat(el.value);
     el.value = (isNaN(v)) ? '' : v.toFixed(2);
 }
+
+  activate() {
+    if (this.laborModel.rateType === LaborRateType.Crew) {
+      this.popupVisible = true;
+    }
+  }
+
+  cancelRateSwitch(e) {
+    this.popupVisible = false;
+  }
+
+  switchLaborRate(e) {
+    this.popupVisible = false;
+    this.laborModel.rateType = LaborRateType.Blended;
+    this.saveLabor.emit(this.laborModel);
+  }
 }

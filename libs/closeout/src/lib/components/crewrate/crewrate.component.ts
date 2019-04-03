@@ -15,12 +15,26 @@ export class CrewrateComponent implements OnInit {
   dataSource;
   currentFilter = { key: 'auto', name: 'Immediately' };
   laborAsync = this.closeoutFacade.labor$;
+  popupVisible = false;
+  gridDisabled: boolean;
+  modalTitle: string;
+
+
   constructor(private closeoutFacade: CloseoutFacade, private closeoutService: CloseoutService) { }
 
   ngOnInit() {
     this.closeoutService.LaborLandingShow(false);
     this.closeoutFacade.labor$.subscribe((data) => {
       this.updatedLaborPayload = data;
+
+      if (data.rateType === LaborRateType.Blended) {
+        this.modalTitle = 'Switch to line item crew rate?';
+        this.gridDisabled = true;
+      }
+      else {
+        this.gridDisabled = false;
+      }
+
 
       this.dataSource = new DataSource({
         store: new ArrayStore(
@@ -93,4 +107,21 @@ export class CrewrateComponent implements OnInit {
       e.event.preventDefault();
     }
   }
+
+  activate() {
+    if (this.updatedLaborPayload.rateType === LaborRateType.Blended) {
+      this.popupVisible = true;
+    }
+  }
+
+  cancelRateSwitch(e) {
+    this.popupVisible = false;
+  }
+
+  switchLaborRate(e) {
+    this.popupVisible = false;
+    this.updatedLaborPayload.rateType = LaborRateType.Crew;
+    this.saveLabor.emit(this.updatedLaborPayload);
+  }
+
 }
