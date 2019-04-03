@@ -1,8 +1,8 @@
  
 
     export enum LaborRateType {
-      Crew = "Crew",
-      Blended = "Blended",
+      Crew = 0,
+      Blended = 1
     }
 
  

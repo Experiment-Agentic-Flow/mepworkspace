@@ -14,7 +14,7 @@ import { AuthguardService } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
 import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
-import { DxDataGridModule, DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
+import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule,ReactiveFormsModule } from '@angular/forms';
@@ -23,7 +23,8 @@ import { EquipmenttabComponent} from './components/equipmenttab/equipmenttab.com
 import { CrewrateComponent } from './components/crewrate/crewrate.component';
 import { IndirectlaborComponent } from './components/indirectlabor/indirectlabor.component';
 import { BlendedrateComponent } from './components/blendedrate/blendedrate.component'
-import { TwoDigitDecimaNumberDirective } from './directives/two-digit-decimal-number.directive'
+import { TwoDigitDecimaNumberDirective } from './directives/two-digit-decimal-number.directive';
+import { SwitchRateComponent } from './components/switch-rate/switch-rate.component'
 
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [AuthguardService]}
@@ -35,6 +36,7 @@ export const closeoutRoutes: Route[] = [
     DxDataGridModule,
     DxButtonModule,
     DxNumberBoxModule,
+    DxPopupModule,
     PersistModule,
     StoreModule.forFeature('closeout', closeoutReducer, { initialState: initialCloseoutState }),
     EffectsModule.forFeature([CloseoutEffects]),
@@ -57,7 +59,8 @@ export const closeoutRoutes: Route[] = [
     CrewrateComponent,
     IndirectlaborComponent,
     BlendedrateComponent,
-    TwoDigitDecimaNumberDirective
+    TwoDigitDecimaNumberDirective,
+    SwitchRateComponent
 
   ] 
 })

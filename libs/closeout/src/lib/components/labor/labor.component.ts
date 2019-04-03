@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, CloseoutService } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, CloseoutService, LaborRateType } from '@hcworkspace/persist';
  
 
 @Component({

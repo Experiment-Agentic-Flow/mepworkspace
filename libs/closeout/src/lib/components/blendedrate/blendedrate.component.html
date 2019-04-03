@@ -15,7 +15,7 @@
             <!-- <small>Covers factors related to costs for different systems.</small> -->
           </div>
 
-          <div class="col-2">
+          <div class="col-2" (click)="activate()">
             <h5>Cost ({{this.currencyCode}})</h5>
             <form [formGroup]="blendedFormCost">
             
@@ -49,3 +49,10 @@
     </div>
   </div>
 </div>
+
+<dx-popup [width]="400" [height]="200" [showTitle]="true" [title]="modalTitle" [dragEnabled]="false" [shading]="true"
+  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="mdlSwitchRateType" [showCloseButton]="false">
+  <div *dxTemplate="let data of 'content'">
+    <mep-switch-rate (cancelSwitch)="cancelRateSwitch($event)" (switchRate)="switchLaborRate($event)" [showBlended]="true"></mep-switch-rate>
+  </div>
+</dx-popup>
