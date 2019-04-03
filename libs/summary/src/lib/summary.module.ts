@@ -12,7 +12,8 @@ import { PricedItemsComponent } from './components/priced-items/priced-items.com
 import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import { SummaryConfig } from './config/summary.config';
 import {
-  DxDataGridModule, DxPopupModule, DxButtonModule,
+  DxDataGridModule, DxCheckBoxModule,
+  DxPopupModule, DxButtonModule,
   DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule
 } from 'devextreme-angular';
 import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
@@ -27,7 +28,8 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 
 export const summaryRoutes: Route[] =
   [
-    { path: '',  canActivate: [AuthguardService], component: SummaryComponent, resolve: [SummaryResolverService],
+    {
+      path: '', canActivate: [AuthguardService], component: SummaryComponent, resolve: [SummaryResolverService],
       children: [
         { path: '', component: PricedItemsComponent, },
         { path: 'priced-items', component: PricedItemsComponent },
@@ -43,6 +45,7 @@ export const summaryRoutes: Route[] =
     ShareModule,
     RouterModule,
     DxDataGridModule,
+    DxCheckBoxModule,
     DxPopupModule,
     DxNumberBoxModule,
     DxButtonModule,
@@ -55,7 +58,7 @@ export const summaryRoutes: Route[] =
   declarations: [
     SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
   ],
-  exports : [
+  exports: [
     SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
   ],
   providers: [SummaryFacade, SummaryService, SummaryResolverService]

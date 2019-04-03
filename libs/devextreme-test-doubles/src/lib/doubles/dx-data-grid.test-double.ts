@@ -12,7 +12,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() showBorders;
   @Input() selectedRowKeys;
   @Input() height;
-  
+
   instance = {
     cellValue: () => { },
     addRow: () => { },
