@@ -1,7 +1,7 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LaborRateType } from '@hcworkspace/persist';
+import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LaborRateType, CloseoutService } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-indirectlabor',
@@ -28,10 +28,10 @@ export class IndirectlaborComponent implements OnInit {
         total:  0,
         delete:false
   };
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private closeoutService: CloseoutService) { }
 
   ngOnInit() {
-     
+    this.closeoutService.LaborLandingShow(false);
     this.closeoutFacade.labor$.subscribe((data) => {
       this.updatedLaborPayload = data;
 

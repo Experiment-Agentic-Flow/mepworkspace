@@ -7,7 +7,6 @@ import { CorrectionFactoringComponent } from './components/labor/correction-fact
 import { PerformanceFactoringComponent } from './components/labor/performance-factoring/performance-factoring.component';
 import { LaborRatesComponent } from './components/labor/labor-rates/labor-rates.component';
 import { IncidentalLaborComponent } from './components/labor/incidental-labor/incidental-labor.component';
-// import { IndirectLaborComponent } from './components/labor/indirect-labor/indirect-labor.component';
 import { SubContractorsComponent } from './components/sub-contractors/sub-contractors.component';
 import { FinalPricingComponent } from './components/final-pricing/final-pricing.component';
 import { Route } from '@angular/router';
@@ -24,7 +23,7 @@ import { EquipmenttabComponent} from './components/equipmenttab/equipmenttab.com
 import { CrewrateComponent } from './components/crewrate/crewrate.component';
 import { IndirectlaborComponent } from './components/indirectlabor/indirectlabor.component';
 import { BlendedrateComponent } from './components/blendedrate/blendedrate.component'
- 
+import { TwoDigitDecimaNumberDirective } from './directives/two-digit-decimal-number.directive'
 
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [AuthguardService]}
@@ -58,6 +57,7 @@ export const closeoutRoutes: Route[] = [
     CrewrateComponent,
     IndirectlaborComponent,
     BlendedrateComponent,
+    TwoDigitDecimaNumberDirective
 
   ] 
 })

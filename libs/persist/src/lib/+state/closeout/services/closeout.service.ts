@@ -3,7 +3,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { Observable, of } from 'rxjs';
+import { Observable, of, BehaviorSubject } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { GeneralExpensePayloadModel } from '../models/generalExpense';
 import { SubContractors } from '../models/subContractors';
@@ -15,6 +15,13 @@ import { LaborPayloadModel } from '../models/labor';
 })
 export class CloseoutService {
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) { }
+
+  private  showLaborLanding:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onShowLaborLanding = this.showLaborLanding.asObservable();
+
+  LaborLandingShow(isLaborLanding: boolean){
+    this.showLaborLanding.next(isLaborLanding);
+  }
 
   getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
     return this.httpClient

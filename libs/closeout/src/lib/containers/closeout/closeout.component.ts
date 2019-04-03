@@ -1,7 +1,8 @@
 import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel } from '@hcworkspace/persist';
 import { Component, OnInit, Inject, LOCALE_ID } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade, CloseoutService } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
+
 @Component({
   selector: 'mep-closeout',
   templateUrl: './closeout.component.html',
@@ -20,7 +21,8 @@ export class CloseoutComponent implements OnInit {
   showFinal = false;
   selectedPanel = 'labor';
   nextButtonText='Rental Equipment';
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string,
+  private closeoutService: CloseoutService) { }
 
   ngOnInit() {
     //this.laborTotals = this.closeoutFacade.allLaborTotals$;
@@ -232,6 +234,7 @@ export class CloseoutComponent implements OnInit {
       default:
         this.nextButtonText = 'Rental Equipment';
         this.selectedPanel = 'labor';
+        this.closeoutService.LaborLandingShow(true);
         this.showLabor = true;
         this.showEquipment = false;
         this.showGE = false;
