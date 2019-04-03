@@ -62,8 +62,8 @@ export class PricedItemsPage {
     private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
     private getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
     private getAllCellElementsForColumn(column: PricedItemsGridColumns): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')) }
-    private getAllColumnsInGroupHeaderRow(column: PricedItemsGridColumns, requiredHeaderRowText): ElementArrayFinder {
-        return this.getGroupHeaderRowGroupedByWithText(column, requiredHeaderRowText).all(by.tagName("td"));
+    private getAllColumnsInGroupHeaderRow(column: PricedItemsGridColumns, headerRowText): ElementArrayFinder {
+        return this.getGroupHeaderRowGroupedByWithText(column, headerRowText).all(by.tagName("td"));
     }
 
     isNextLinkClickable() : promise.Promise<boolean> {
@@ -82,10 +82,10 @@ export class PricedItemsPage {
         return this.pricedItemsDataTable.all(by.className("dx-row dx-column-lines dx-group-row")).count();
     }
 
-    getGroupHeaderRowGroupedByWithText(column: PricedItemsGridColumns, requiredHeaderRowText): ElementFinder {
+    getGroupHeaderRowGroupedByWithText(column: PricedItemsGridColumns, headerRowText): ElementFinder {
         return this.getAllGroupHeaderRows(column).filter((headerRow) => {
-            return headerRow.getText().then((headerRowText) => {
-                return headerRowText === requiredHeaderRowText;
+            return headerRow.getText().then((headerText) => {
+                return headerText === headerRowText;
             })
         }).first().element(by.xpath('ancestor::tr'));
     }
@@ -219,16 +219,16 @@ export class PricedItemsPage {
         browser.actions().dragAndDrop(this.getColumnInGroupPanel(column), this.pricedItemsHeadersTable).perform()
     }
 
-    isGroupExpanded(groupedByColumn, requiredHeaderRowText): promise.Promise<boolean> {
-        return this.getGroupHeaderRowGroupedByWithText(groupedByColumn, requiredHeaderRowText).getAttribute('aria-expanded').then((groupIsExpanded) => {
+    isGroupExpanded(groupedByColumn, headerRowText): promise.Promise<boolean> {
+        return this.getGroupHeaderRowGroupedByWithText(groupedByColumn, headerRowText).getAttribute('aria-expanded').then((groupIsExpanded) => {
             if (groupIsExpanded === 'true') return true;
             else return false;
         })
     }
 
-    getAllColumnValuesForGroupHeaderRow(column: PricedItemsGridColumns, requiredHeaderRowText): promise.Promise<string[]> {
+    getAllColumnValuesForGroupHeaderRow(column: PricedItemsGridColumns, headerRowText): promise.Promise<string[]> {
         browser.executeScript('arguments[0].scrollIntoView()', this.getFirstGroupHeaderRow());
-        return this.getAllColumnsInGroupHeaderRow(column, requiredHeaderRowText).then((allColumns) => {
+        return this.getAllColumnsInGroupHeaderRow(column, headerRowText).then((allColumns) => {
             const columnValues: string[] = [];
             for (let i = 0; i <= allColumns.length - 1; i++) {
                 allColumns[i].getText().then((columnValue) => {
@@ -256,22 +256,23 @@ export class PricedItemsPage {
         })
     }
 
-    collapseGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText): void {
-        browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRowGroupedByWithText(groupedByColumn, requiredHeaderRowText)).then(()=>{
-            this.isGroupExpanded(groupedByColumn, requiredHeaderRowText).then((groupExpanded) => {
+    collapseGroup(groupedByColumn: PricedItemsGridColumns, headerRowText): void {
+        browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRowGroupedByWithText(groupedByColumn, headerRowText)).then(()=>{
+            this.isGroupExpanded(groupedByColumn, headerRowText).then((groupExpanded) => {
                 if (groupExpanded === true) {
-                    this.getGroupHeaderRowGroupedByWithText(groupedByColumn, requiredHeaderRowText).click();
+                    this.getGroupHeaderRowGroupedByWithText(groupedByColumn, headerRowText).click();
                 } else { }
             })
         })        
     }
 
-    expandGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText): void {
-        browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRowGroupedByWithText(groupedByColumn, requiredHeaderRowText));
-        this.isGroupExpanded(groupedByColumn, requiredHeaderRowText).then((groupExpanded) => {
+    expandGroup(groupedByColumn: PricedItemsGridColumns, headerRowText): void {
+        browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRowGroupedByWithText(groupedByColumn, headerRowText));
+
+        this.isGroupExpanded(groupedByColumn, headerRowText).then((groupExpanded) => {
             if (groupExpanded === true) { }
             else {
-                this.getGroupHeaderRowGroupedByWithText(groupedByColumn, requiredHeaderRowText).click();
+                this.getGroupHeaderRowGroupedByWithText(groupedByColumn, headerRowText).click();
             }
         })
     }

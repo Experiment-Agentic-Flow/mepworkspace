@@ -39,12 +39,12 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
 
     it('Test 5 - ensure that apply discount multiplier button text is correct when all rows are selected', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 18 item(s)');
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 20 item(s)');
     })
 
     it('Test 6 - ensure that apply discount multiplier button text is correct when a row is unselected', () => {
         pricedItemsPage.unselectRows(3);
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 17 item(s)');
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 19 item(s)');
     })
 
     it('Test 7 - ensure that apply discount multiplier button is not displayed when all rows are unselected', () => {
@@ -56,26 +56,26 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
     it('Test 8 - ensure that apply discount multiplier button text is correct when all rows are selected and items are grouped', () => {
         pricedItemsPage.selectAllRows();
         pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 18 item(s)");
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 20 item(s)");
     })
 
     it('Test 9 - ensure that apply discount multiplier button text is correct when all rows are selected and items are grouped and some rows are unselected', () => {
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.System,"Chilled water");
-        pricedItemsPage.unselectRows(0,1,2,3,4,5)
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 12 item(s)");
+        pricedItemsPage.expandGroup(PricedItemsGridColumns.System, "Chilled water");
+        pricedItemsPage.unselectRows(0, 1, 2, 3, 4, 5)
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 14 item(s)");
     })
 
     it('Test 10 - ensure that apply discount multiplier button text is correct when all rows are selected and items are ungrouped', () => {
         pricedItemsPage.selectAllRows();
         pricedItemsPage.dragAndDropGroupedByColumnToHeaderRow(PricedItemsGridColumns.System);
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 18 item(s)");
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 20 item(s)");
         pricedItemsPage.unselectAllRows();
     })
 
     it('Test 11 - ensure that apply discount multiplier button text is correct when items are grouped and all rows are selected', () => {
         pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 18 item(s)");
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 20 item(s)");
     })
 
     it('Test 12 - ensure that apply discount multiplier is not displayed when none of the rows are selected when groups are grouped', () => {
