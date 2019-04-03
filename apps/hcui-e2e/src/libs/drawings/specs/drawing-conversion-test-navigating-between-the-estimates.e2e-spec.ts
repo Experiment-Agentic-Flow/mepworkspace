@@ -9,7 +9,7 @@ import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation
 
 const dateFormat = require('dateformat');
 
-describe('Drawing Conversion Tests - Navigation Tests', () => {
+describe('Drawing conversion - Estimates navigation tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();

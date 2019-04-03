@@ -28,6 +28,7 @@ const getSelectedLaborTotal = createSelector(
   return result ? Object.assign({}, result) : undefined;
 });
 
+//begin equipment
 const getLoadedEquipment = createSelector(
   getCloseoutState,
   (state: CloseoutState) => state.equipmentLoaded);
@@ -36,19 +37,36 @@ const getEquipment = createSelector(
   getCloseoutState,
   getLoadedEquipment,
   (state: CloseoutState, isLoaded) => {
-  return isLoaded ? state.equipment : [];
+  return isLoaded ? state.equipment : null;
 });
 
-const getLoadedGeneralExpenses = createSelector(
+const getEquipmentList = createSelector(
   getCloseoutState,
-  (state: CloseoutState) => state.generalExpensesLoaded);
-
-const getGeneralExpenses = createSelector(
-  getCloseoutState,
-  getLoadedGeneralExpenses,
+  getLoadedEquipment,
   (state: CloseoutState, isLoaded) => {
-  return isLoaded ? state.generalExpenses : [];
+  return isLoaded ? state.equipment.equipmentList : [];
 });
+//end equipment
+
+//begin general expense
+const getLoadedGeneralExpense = createSelector(
+  getCloseoutState,
+  (state: CloseoutState) => state.generalExpenseLoaded);
+
+const getGeneralExpense = createSelector(
+  getCloseoutState,
+  getLoadedGeneralExpense,
+  (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.generalExpense : null;
+});
+
+const getGeneralExpenseList = createSelector(
+  getCloseoutState,
+  getLoadedGeneralExpense,
+  (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.generalExpense.generalExpenseList : [];
+});
+//end general expense
 
 const getLoadedSubContractors = createSelector(
   getCloseoutState,
@@ -79,8 +97,10 @@ export const closeoutQuery = {
   getSelectedLaborTotal,
   getLoadedEquipment,
   getEquipment,
-  getLoadedGeneralExpenses,
-  getGeneralExpenses,
+  getEquipmentList,
+  getLoadedGeneralExpense,
+  getGeneralExpense,
+  getGeneralExpenseList,
   getLoadedSubContractors,
   getSubContractors,
   getLoadedFinalPricing,

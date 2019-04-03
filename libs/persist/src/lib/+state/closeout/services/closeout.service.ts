@@ -1,3 +1,4 @@
+import { EquipmentPayloadModel } from './../models/equipment';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfig } from '../../../config/models/PersistConfig';
@@ -5,8 +6,7 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { LaborTotals } from '../models/laborTotals';
-import { Equipment } from '../models/equipment';
-import { GeneralExpense } from '../models/generalExpense';
+import {  GeneralExpensePayloadModel } from '../models/generalExpense';
 import { SubContractors } from '../models/subContractors';
 import { FinalPricing } from '../models/finalPricing';
 
@@ -14,17 +14,17 @@ import { FinalPricing } from '../models/finalPricing';
   providedIn: 'root'
 })
 export class CloseoutService {
-  constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) {}
 
   getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
     return this.httpClient
-      .get(this.env.closeoutUrl + '/' + estimateId)
+      .get(this.config.closeoutURI + '/' + estimateId)
       .pipe(catchError(this.handleError('getAllCloseoutItemsByEstimateId', [])));
   }
 
   getAllLaborTotals(estimateId): Observable<LaborTotals> {
     // return this.httpClient
-    //   .get(this.env.closeoutUrl + '/labor' + estimateId)
+    //   .get(this.config.closeoutUrl + '/labor' + estimateId)
     //   .pipe(catchError(this.handleError('getLaborTotals', [])));
 
     return of(this.getMockLaborTotals());
@@ -32,31 +32,64 @@ export class CloseoutService {
 
   getLaborByType(type, estimateId): Observable<LaborTotals> {
     // return this.httpClient
-    //   .get(this.env.closeoutUrl + '/labortype/' + estimateId)
+    //   .get(this.config.closeoutUrl + '/labortype/' + estimateId)
     //   .pipe(catchError(this.handleError('getLaborTotals', [])));
 
     return of({id:'NotImplemented'});
   }
 
-  getEquipment(estimateId): Observable<Equipment[]> {
-    // return this.httpClient
-    //   .get(this.env.closeoutUrl + '/equipment' + estimateId)
-    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
+  //BEGIN EQUIPMENT
+  //we probably need drawingId passed so leaving stub here
+  //same will go for General Expense methods
+  // getEquipment( estimateId: string, drawingId: string): Observable<Equipment[]> {
+  //   // return this.httpClient
+  //   //   .get(this.config.closeoutUrl + '/equipment' + estimateId)
+  //   //   .pipe(catchError(this.handleError('getLaborTotals', [])));
 
-    return of(this.getMockEquipment());
+  //   //return of(this.getMockEquipment());
+  //   return this.httpClient.get<Equipment[]>(this.config.closeoutURI + '/equipment/' + estimateId + '/'  + drawingId).pipe(
+  //     catchError(this.handleError('get closeout equipment', null)
+  //   ));
+  // }
+
+  getEquipment( estimateId: string): Observable<EquipmentPayloadModel> {
+    return this.httpClient.get<EquipmentPayloadModel>(this.config.closeoutURI + '/equipment/' + estimateId).pipe(
+      catchError(this.handleError('get closeout equipment', null)
+    ));
   }
 
-  getGeneralExpenses(estimateId): Observable<GeneralExpense[]> {
-    // return this.httpClient
-    //   .get(this.env.closeoutUrl + '/general' + estimateId)
-    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
-
-    return of(this.getMockGeneralExpenses());
+  saveEquipment(equipment: EquipmentPayloadModel): Observable<EquipmentPayloadModel> {
+    return this.httpClient.post<EquipmentPayloadModel>(this.config.closeoutURI + '/equipment', equipment).pipe(
+      catchError(this.handleError('save closeout equipment', null)
+    ));
   }
+//END EQUIPMENT
+
+//BEGIN GENERAL EXPENSE
+  getGeneralExpense(estimateId: string): Observable<GeneralExpensePayloadModel> {
+    return this.httpClient.get<GeneralExpensePayloadModel>(this.config.closeoutURI + '/generalexpense/' + estimateId).pipe(
+      catchError(this.handleError('get closeout general expense', null)
+    ));
+  }
+
+  saveGeneralExpense(generalexpense: GeneralExpensePayloadModel): Observable<GeneralExpensePayloadModel> {
+    return this.httpClient.post<GeneralExpensePayloadModel>(this.config.closeoutURI + '/generalexpense', generalexpense).pipe(
+      catchError(this.handleError('save closeout general expense', null)
+    ));
+  }
+  //END GENERAL EXPENSE
+
+  initCloseData(estimateId: string): Observable<boolean> {
+    return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, {responseType: 'text' as 'json'}).pipe(
+      catchError(this.handleError('get closeout general expense', null)
+    ));
+
+  }
+
 
   getSubContractors(estimateId): Observable<SubContractors[]> {
     // return this.httpClient
-    //   .get(this.env.closeoutUrl + '/subcon' + estimateId)
+    //   .get(this.config.closeoutUrl + '/subcon' + estimateId)
     //   .pipe(catchError(this.handleError('getLaborTotals', [])));
 
     return of(this.getMockSubContractors());
@@ -64,7 +97,7 @@ export class CloseoutService {
 
   getFinalPricing(estimateId): Observable<FinalPricing> {
     // return this.httpClient
-    //   .get(this.env.closeoutUrl + '/subcon' + estimateId)
+    //   .get(this.config.closeoutUrl + '/subcon' + estimateId)
     //   .pipe(catchError(this.handleError('getLaborTotals', [])));
 
     return of(this.getMockFinalPricing());
@@ -82,7 +115,6 @@ export class CloseoutService {
       console.error(error); // log to console instead
 
       // TODO: better job of transforming error for user consumption
-      //this.toastService.error(`${operation} failed: ${error.message}`);
       // Let the app keep running by returning an empty result.
       return of(result as T);
     };
@@ -104,38 +136,38 @@ export class CloseoutService {
     return laborTotals;
   }
 
-  private getMockEquipment() {
-    const equipment: Array<Equipment> = [
-      {
-        id: 'mockId1',
-        name: 'Drill ( Electric )',
-        rentalLength: 2,
-        rateType: 'Hourly',
-        rentalRate: 0
-      }
-    ];
-    return equipment;
-  }
+  // private getMockEquipment() {
+  //   const equipment: Array<Equipment> = [
+  //     {
+  //       id: 'mockId1',
+  //       name: 'Drill ( Electric )',
+  //       rentalLength: 2,
+  //       rateType: 'Hourly',
+  //       rentalRate: 0
+  //     }
+  //   ];
+  //   return equipment;
+  // }
 
-  private getMockGeneralExpenses() {
-    const generalExpenses: Array<GeneralExpense> = [
-      {
-        id: 'mockGen1',
-        name: 'Bid Bond',
-        quantity: 10,
-        cost: 150,
-        total: 153
-      },
-      {
-        id: 'mockGen2',
-        name: 'Consumables',
-        quantity: 3,
-        cost: 200,
-        total: 204
-      }
-    ];
-    return generalExpenses;
-  }
+  // private getMockGeneralExpenses() {
+  //   const generalExpenses: Array<GeneralExpense> = [
+  //     {
+  //       id: 'mockGen1',
+  //       name: 'Bid Bond',
+  //       quantity: 10,
+  //       cost: 150,
+  //       total: 153
+  //     },
+  //     {
+  //       id: 'mockGen2',
+  //       name: 'Consumables',
+  //       quantity: 3,
+  //       cost: 200,
+  //       total: 204
+  //     }
+  //   ];
+  //   return generalExpenses;
+  // }
 
   private getMockSubContractors() {
     const subContractors: Array<SubContractors> = [

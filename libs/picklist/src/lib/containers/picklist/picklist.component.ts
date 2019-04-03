@@ -66,7 +66,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.systemSetupViewModelsForEstimate.find(p => p.name.toLowerCase() === systemName.toLowerCase() && p.id !== id);
+    const selectedSystem = this.systemSetupViewModelsForEstimate.find(p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }
@@ -80,9 +80,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.deleteSystem(this.systemSetupViewModelsForEstimate);
     this.btnAddSystem.disabled = false;
     this.btnGoBack.disabled = false;
-    //TODO: consider toast message for 
-    //this.toastService.success("System Configuration Deleted");
-    //this.toastService.error("Unable to delete System Configuration");
     this.decsionNextTakeoffBtn();
   }
   onUpdating(e: boolean) {

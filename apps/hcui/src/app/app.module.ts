@@ -15,9 +15,7 @@ import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { MaterialModule } from '@hcworkspace/material';
 import { PersistModule } from '@hcworkspace/persist';
-import { ItemModule } from '@hcworkspace/item';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -27,9 +25,12 @@ import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
-import { BusyModule } from '@hcworkspace/busy';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { CloseoutModule } from '@hcworkspace/closeout';
-import { SummaryModule } from '@hcworkspace/summary';
+import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { LoggerModule } from '@hcworkspace/logger';
+import { loggerConfig } from './module-configs/loggerConfig';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -40,7 +41,7 @@ const env = browserWindow['__environment'] || {}
     DrawingsResolverService
   ],
   imports: [
-    BusyModule,
+    UtilsCommonModule,
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
@@ -51,12 +52,12 @@ const env = browserWindow['__environment'] || {}
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AccountModule,
-    MaterialModule,
     AdminpicklistModule,
-    ItemModule,
     SummaryModule,
     CloseoutModule,
     PicklistModule,
+    UiCommonModule,
+    LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),
     LicenseModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
@@ -65,7 +66,7 @@ const env = browserWindow['__environment'] || {}
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
-    AppRoutingModule 
+    AppRoutingModule
 
   ],
   bootstrap: [AppComponent]

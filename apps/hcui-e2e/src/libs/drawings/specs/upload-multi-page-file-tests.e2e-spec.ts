@@ -31,11 +31,11 @@ describe('Upload multi page file tests', () => {
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
     });
 
-    it('Test 2 - ensure that auto created drawing names are correct', ()=> {
+    it('FAILING !! - Test 2 - ensure that auto created drawing names are correct', ()=> {
         expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
     })
     
-    it('Test 3 - ensure that all drawings can be previewed', ()=> {
+    it('FAILING !! - Test 3 - ensure that all drawings can be previewed', ()=> {
         expect(previewImagePopUpPage.getAllPreviewImageTitles()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
     })
 
@@ -50,7 +50,7 @@ describe('Upload multi page file tests', () => {
         })
     })
 
-    it('Test 5 - ensure that uploaded files are saved in estimate', ()=> {
+    it('FAILING !! - Test 5 - ensure that uploaded files are saved in estimate', ()=> {
         drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();

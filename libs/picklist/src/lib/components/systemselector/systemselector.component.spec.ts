@@ -1,5 +1,5 @@
 import { DxPopupModule, DxFormModule, DxFormComponent } from 'devextreme-angular';
-import { ConfigureMaterialView, ContextSetting } from '@hcworkspace/persist';
+import {  ContextSetting } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemselectorComponent } from './systemselector.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -9,7 +9,7 @@ import { RestSystemService } from '@hcworkspace/persist';
 import { RouterTestingModule } from '@angular/router/testing';
 
  class MockRestServiceStub {
-  public ConfigureMaterialList: ConfigureMaterialView[];
+ // public ConfigureMaterialList: ConfigureMaterialView[];
 
   constructor() {   }
  }
@@ -89,7 +89,7 @@ describe('SystemselectorComponent', () => {
       expect(called).toBe(true);
     });
     component.onFormSubmit();
-    
+
   });
 
 
