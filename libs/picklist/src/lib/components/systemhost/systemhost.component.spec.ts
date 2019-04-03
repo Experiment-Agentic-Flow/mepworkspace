@@ -1,5 +1,4 @@
-import { ColorselectorComponent } from '@hcworkspace/material';
-import { ConfigureMaterialView, ContextSetting, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
+import {  ContextSetting, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { SystemselectorComponent } from './../systemselector/systemselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostComponent } from './systemhost.component';
@@ -9,9 +8,10 @@ import { MockComponent } from 'ng-mocks';
 import { RestSystemService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
+import { ColorselectorComponent } from '@hcworkspace/share';
 class MockRestServiceStub {
- 
-  public ConfigureMaterialList: ConfigureMaterialView[];
+
+ // public ConfigureMaterialList: ConfigureMaterialView[];
 
   constructor() {
 
@@ -75,7 +75,7 @@ describe('SystemhostComponent', () => {
       delete: false,
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
-      jobItem: false 
+      jobItem: false
     };
     component.onSystemSelected(system);
     fixture.detectChanges();

@@ -7,14 +7,16 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { PicklistselectorComponent } from './components/picklistselector/picklistselector.component';
 import { AutoFocusDirective } from './directives/auto-focus.directive';
+import { LocaleAwareFormatterPipe } from './pipes/locale-aware-formatter.pipe';
 
 @NgModule({
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     RouterModule, 
     DevExtremeModule,
     FormsModule],
-  declarations: [ColorselectorComponent, MaterialinstallComponent, PicklistselectorComponent, AutoFocusDirective],
-  exports: [ColorselectorComponent, MaterialinstallComponent, PicklistselectorComponent, AutoFocusDirective]
+  exports: [ColorselectorComponent, MaterialinstallComponent, PicklistselectorComponent, AutoFocusDirective, LocaleAwareFormatterPipe],
+  declarations: [ColorselectorComponent, MaterialinstallComponent, PicklistselectorComponent, AutoFocusDirective, LocaleAwareFormatterPipe]
 })
 
 

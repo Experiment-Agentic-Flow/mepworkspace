@@ -37,6 +37,11 @@ footer {
     text-align: left!important;
 }
 
+::ng-deep .dx-checkbox-icon {
+    width: 16px !important;
+    height: 16px !important;
+}
+
 .edited-cell-value1 {
     border-left: 4px solid blue;
 }
@@ -55,7 +60,7 @@ footer {
     height: 1px;
 }
 
-::ng-deep #priced-items-grid .dx-row > td {
+::ng-deep #priced-items-grid .dx-row:not(.dx-group-row) > td {
     padding: 0;
     height: 100%;
 

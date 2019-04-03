@@ -3,7 +3,8 @@ import { LicenseAcquisitionService } from './license-aquistion.service';
 import { CustomerFacade, RestLicenseService, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { EntitlementFacade } from '@hcworkspace/license';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
+import { Store } from '@ngrx/store';
 
 class MockLicenseStub {
   hcSKU = jasmine.createSpy('honeycombsku');
@@ -29,9 +30,10 @@ describe('LicenseAquistionService', () => {
           allEntitlement$: of(),
           selectedEntitlement$: of()
         })},
-        {provide: ToastService, useFactory: () => ({})},        
-        {provide: RestLicenseService, useClass: MockLicenseStub},      
-        {provide: LicenseFacade, useFactory: () => licenseFacadeMock},        
+        {provide: ToastService, useFactory: () => ({})},
+        {provide: RestLicenseService, useClass: MockLicenseStub},
+        {provide: LicenseFacade, useFactory: () => licenseFacadeMock},
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) }
       ]
     });
   });
