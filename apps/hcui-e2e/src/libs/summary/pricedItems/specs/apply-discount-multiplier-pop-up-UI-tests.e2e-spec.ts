@@ -1,15 +1,13 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
+import { PricedItemsPage } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { isCorrectTotalPriceDisplayed, isCorrectNetPriceDisplayed } from "../utils/calculations-helper.util";
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PricedItemsApplyDiscountMultiplierPopUpTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierPopUpTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
