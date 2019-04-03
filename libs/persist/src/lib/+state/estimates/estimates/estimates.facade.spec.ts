@@ -30,7 +30,7 @@ describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
   let store: Store<TestSchema>;
   let createEstimates;
-  
+
   const ERROR_MSG = 'No Error Available';
   beforeEach(() => {
 
@@ -46,7 +46,8 @@ describe('EstimatesFacade', () => {
       name: name || `name-${id}`, isDeleted: isDeleted,measurementSystem: measurementSystem,
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate,
-      createdDate: new Date()
+      createdDate: new Date(),
+      laborUnits: null
     });
   });
 
@@ -54,7 +55,7 @@ describe('EstimatesFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [HttpClientTestingModule,
-          StoreModule.forFeature('estimates', estimatesReducer, { initialState: 
+          StoreModule.forFeature('estimates', estimatesReducer, { initialState:
             initialStateEst
           }),
           EffectsModule.forFeature([EstimatesEffects])

@@ -9,6 +9,8 @@ import { hot, getTestScheduler } from "jasmine-marbles";
 import { Directive, Input, Pipe, PipeTransform } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
+import ArrayStore from 'devextreme/data/array_store';
+import { ShareModule } from "@hcworkspace/share";
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -45,7 +47,7 @@ describe('Priced items component', () => {
         RouterLinkTestDoubleDirective,
         LocaleFormatterPipeStub
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, ShareModule],
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade }
@@ -115,6 +117,44 @@ describe('Priced items component', () => {
     })
 
     it('should hide the labor factor column when the export is starting', () => {
+     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+     const eventData = {
+       component: {
+         beginUpdate() {},
+         columnOption() {},
+       }
+     }
+     const optionsSpy = spyOn(eventData.component, 'columnOption');
+
+      // Act
+     subject.onExporting(eventData);
+
+     // Asert
+     expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
+   })
+
+   it('should hide the unit column when export has finished',()=> {
+
+     // Arrange
+     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+     const eventData = {
+       component: {
+         endUpdate() {},
+         columnOption() {},
+       }
+     }
+     const optionsSpy = spyOn(eventData.component, 'columnOption');
+
+     // Act
+     subject.onExported(eventData);
+
+     // Assert
+     expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
+   })
+  });
+
+  describe('grid functions', ()=> {
+    it('should format the price summary totals to two decimal places when the value is a whole number',()=> {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);

@@ -3,9 +3,9 @@ import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
 import { TicksheetService, SearchResultsViewModel, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService, System } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
-import { ToastService } from '@hcworkspace/toast';
 import { DomSanitizer } from '@angular/platform-browser';
 import { FittingDataFilter } from '@hcworkspace/persist';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Component({
   selector: 'mep-search-item',
@@ -13,7 +13,7 @@ import { FittingDataFilter } from '@hcworkspace/persist';
   styleUrls: ['./search-item.component.scss']
 })
 export class SearchItemComponent implements OnInit {
-  
+
   @Input() system: SystemViewModel;
   @Input() allpicklists: PickListViewModel[];
   @Input() selectedPicklist: PickListViewModel;
@@ -38,7 +38,7 @@ export class SearchItemComponent implements OnInit {
   @ViewChild(DxFormComponent) searchBDForm: DxFormComponent;
 
   constructor(private ticksheetService: TicksheetService, private picklistService: ItemService,
-    private toastService: ToastService, public sanitizer: DomSanitizer) { }
+    private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
     this.resultPartUnique = true;//assume innocent til proven guilty
@@ -108,7 +108,7 @@ export class SearchItemComponent implements OnInit {
       this.resultPartUnique = part;
     });
     if (!this.resultPartUnique) {
-      this.toastService.warning("Item already exists in catalog.")
+      this.logsFacade.saveLog('Item already exists in catalog.', 'warning');
       return;
     }
 
@@ -120,7 +120,7 @@ export class SearchItemComponent implements OnInit {
 
     setTimeout(() => {
       const isEditing = event.rowElement.querySelector(".dx-focused") != null;
-      if (isEditing && !event.rowElement.classList.contains("customColor")) { // a new row is editing 
+      if (isEditing && !event.rowElement.classList.contains("customColor")) { // a new row is editing
         const prevIndex = event.component.getRowIndexByKey(this.currentKey);
         event.component.getRowElement(prevIndex).forEach(el => el.classList.remove("customColor"));
         event.rowElement.classList.add("customColor");
@@ -143,7 +143,7 @@ export class SearchItemComponent implements OnInit {
       results.forEach(x => {
         x.base64Image = 'data:image/png;base64,' + x.base64Image;
       });
-      
+
       if (this.searchItem.manufacturer.length > 0 && this.searchItem.manufacturer !== "All Manufacturers") {
         this.searchResults = results.filter(x => x.manufacturerName === this.searchItem.manufacturer);
       }
