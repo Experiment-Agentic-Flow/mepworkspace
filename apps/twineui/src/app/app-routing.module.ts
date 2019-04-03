@@ -5,7 +5,6 @@ import { CustomersComponent, CustomerGuard } from '@hcworkspace/license';
 import { LoginComponent, AuthguardService, TheronGuard } from '@hcworkspace/authenticate';
 
 import { RedirectGuard } from './services/redirect.guard';
-import { dashboardRoutes } from '@hcworkspace/twine-dashboard';
 import { librariesRoutes } from '@hcworkspace/twine-libraries';
 
 
@@ -16,7 +15,6 @@ const appRoutes: Routes = [
     { path: '', redirectTo: 'dashboard', pathMatch: 'full'},
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
-    { path: 'dashboard', children: [...dashboardRoutes], canActivate: [AuthguardService] },
     { path: 'libraries', children: [...librariesRoutes], canActivate: [AuthguardService] }
 ];
 

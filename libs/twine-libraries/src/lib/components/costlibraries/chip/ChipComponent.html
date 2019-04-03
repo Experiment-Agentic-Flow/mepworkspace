@@ -1,25 +1,26 @@
-<div *ngIf="!isEditing" [id]="id" class="chip centerVertical" [ngClass]="useBsDropdown? 'dropdown':''" tabindex="0"
+<div *ngIf="!isEditing" [id]="id" class="chip centerVertical d-flex flex-row bd-highlight" [ngClass]="useBsDropdown? 'dropdown':''" tabindex="0"
      [style.cursor]="item.config.isReadOnly? 'default' : 'pointer'" [style.background-color]="bgColor" [style.max-width.px]="maxWidth"
      (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()" (focus)="onFocus()" (focusout)="onFocusOut()"
      (dblclick)="edit()" (click)="chipClicked($event)" (keydown)="onKeyDown($event)">
 
     <div class="chip-icon">
         <mat-icon *ngIf="showLeftIcon; else noLeftIcon" id="{{id}}-chip-left-icon" [svgIcon]="leftIcon" class="chip-left-icon"></mat-icon>
+        <!-- <mat-icon *ngIf="showLeftIcon; else noLeftIcon" id="{{id}}-chip-left-icon" [fontIcon]="leftIcon" class="chip-left-icon"></mat-icon> -->
     </div>
 
-    <span id="{{id}}-text" class="chip-text useEllipses" [style.color]="textColor" [title]="item.text">{{item.text}}</span>
+    <div id="{{id}}-text" class="chip-text useEllipses" [style.color]="textColor" [title]="item.text">{{item.text}}</div>
 
     <div class="chip-icon centerVertical" style="justify-content: center">
-        <button *ngIf="useBsDropdown; else noBsDropdown" type="button" class="dropdown-toggle chip-btn" data-toggle="dropdown"
-                (focus)="rbtnFocus=true" (focusout)="rbtnFocus=false">
-            <mat-icon id="{{id}}-chip-right-button" [svgIcon]="rightIcon" class="chip-right-icon" [style.color]="rightBtnColor"></mat-icon>
-        </button>
-        <ng-template #noBsDropdown>
-            <mat-icon *ngIf="showRightIcon; else noRightIcon" id="{{id}}-chip-right-icon" [attr.tabindex]="item.config.chipType == ChipTypes.Type1? 0 : -1"
-                      [svgIcon]="rightIcon" class="chip-right-icon" [style.color]="rightBtnColor" style="margin-top: -3px"
-                      (click)="onRightBtnClick()" (keydown)="onRightBtnKeyDown($event)" (focus)="onRightBtnFocus()" (focusout)="onRightBtnFocusOut()"></mat-icon>
-        </ng-template>
-    </div>
+            <button *ngIf="useBsDropdown; else noBsDropdown" type="button" class="dropdown-toggle chip-btn" data-toggle="dropdown"
+                    (focus)="rbtnFocus=true" (focusout)="rbtnFocus=false">
+                <mat-icon id="{{id}}-chip-right-button" [svgIcon]="rightIcon" class="chip-right-icon" [style.color]="rightBtnColor"></mat-icon>
+            </button>
+            <ng-template #noBsDropdown>
+                <mat-icon *ngIf="showRightIcon; else noRightIcon" id="{{id}}-chip-right-icon" [attr.tabindex]="item.config.chipType == ChipTypes.Type1? 0 : -1"
+                          [svgIcon]="rightIcon" class="chip-right-icon" [style.color]="rightBtnColor" style="margin-top: -3px"
+                          (click)="onRightBtnClick()" (keydown)="onRightBtnKeyDown($event)" (focus)="onRightBtnFocus()" (focusout)="onRightBtnFocusOut()"></mat-icon>
+            </ng-template>
+        </div>
 
     <ul *ngIf="useBsDropdown" id="{{id}}-list" class="dropdown-menu dropdown-menu-right dropdown-list" [style.width]="item.config.menuWidth">
         <li *ngFor="let mi of item.config.menuItems">
