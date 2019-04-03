@@ -1,6 +1,12 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LibrariesComponent } from './libraries.component';
+import { HttpClientModule } from '@angular/common/http';
+import { RouterTestingModule } from '@angular/router/testing';
+import { FormsModule } from '@angular/forms';
+import { BrowserModule } from '@angular/platform-browser';
+import { CostlibrariesComponent } from '../components/costlibraries/costlibraries.component'
+
 
 describe('LibrariesComponent', () => {
   let component: LibrariesComponent;
@@ -8,7 +14,8 @@ describe('LibrariesComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LibrariesComponent ]
+      declarations: [ LibrariesComponent, CostlibrariesComponent],
+      imports: [RouterTestingModule, BrowserModule, FormsModule, HttpClientModule],
     })
     .compileComponents();
   }));

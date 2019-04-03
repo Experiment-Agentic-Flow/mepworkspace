@@ -11,9 +11,11 @@ import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/Chip
 import { PrimaryButtonComponent } from './components/costlibraries/buttons/PrimaryButtonComponent';
 import { IconButtonComponent } from './components/costlibraries/buttons/IconButtonComponent';
 import { FormsModule } from '@angular/forms';
-import { TextInputLogic } from './components/costlibraries/common/TextInputLogic';
+import { TextInputErrorComponent } from './components/costlibraries/common/TextInputErrorComponent';
 import { TextInputComponent } from './components/costlibraries/common/TextInputComponent';
 import { InputLabelComponent } from './components/costlibraries/common/InputLabelComponent';
+import './components/extensions/ExtensionsModule';
+import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -31,7 +33,9 @@ export const librariesRoutes: Route[] = [
     PrimaryButtonComponent,
     IconButtonComponent,
     TextInputComponent,
-    InputLabelComponent
+    InputLabelComponent,
+    TextInputErrorComponent,
+    ErrorMessagesComponent
   ]
 })
 export class TwineLibrariesModule {

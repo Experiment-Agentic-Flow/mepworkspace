@@ -18,14 +18,15 @@
     <div *ngIf="textInput.hasValue && !textInput.hasError" [style.margin-bottom]="cssMarginBtm">
         <div id="add-new-cost-center-row" class="add-new-cost-center-row text-input-div-border" (click)="addingCostCenter()" (keyup)="onTabKeyAddCostCenter($event)" tabindex="0">
             <div class="svg-size-small" style="margin: 2px 12px 2px 9px;">
-                <mat-icon id="add-new-cost-center-button" svgIcon="common:addcircle" inline="true"></mat-icon>
+               <mat-icon id="add-new-cost-center-button" svgIcon="common:addcircle" inline="true"></mat-icon>
+                <!-- <mat-icon id="add-new-cost-center-button" fontSet="twine" fontIcon="icon-add-box" style="font-size: 24px;"></mat-icon> -->
             </div>
             <div id="add-new-cost-center-text" i18n="Add New Cost Center/Location@@CostWbsBox_AddNewCostCenter" class="add-new-cost-center-text">
                 Add New Cost Center/Location
             </div>
         </div>
     </div>
-    <!-- <div [style.margin-bottom]="cssMarginBtmForError">
+    <div [style.margin-bottom]="cssMarginBtmForError">
         <text-input-error id="{{id}}Error" [textInput]="textInput" ></text-input-error>
-    </div> -->
+    </div>
 </div>

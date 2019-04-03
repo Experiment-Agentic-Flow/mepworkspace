@@ -5,10 +5,10 @@
 }
 
 .escape-icon {
-  font-size: 47px;
+  font-size: 34px;
   color: #009AD9;
   cursor: pointer;
-  margin-left: -9px;
+  margin-left: -4px;
 }
 
 ::ng-deep .escape-icon {
@@ -16,20 +16,20 @@
 }
 
 .esc-text {
-  height: 27px;
-  width: 30px;
+  height: 20px;
+  // width: 20px;
   color: #009AD9;
   font-family: "Open Sans";
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 300;
-  line-height: 27px;
+  line-height: 5px;
   cursor: pointer;
+  margin: 0px 22px 0px 14px;
 }
 
 .cancel-btn {
-  float: right;
   width: 40px;
-  margin: 14px 28px 14px 14px;
+  margin: 14px 0px 14px 14px;
   color: #363545;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .content {
-  margin: 103px auto;
+  margin: 40px auto 103px auto;
 }
 
 .centerVertical {
@@ -65,8 +65,8 @@
 
 .cost-step-indicator {
   margin-left: 250px;
-  margin-top: 25px;
-  height: 54px;
+  margin-top: 15px;
+  height: 42px;
   width: 190px;
 }
 
