@@ -5,9 +5,9 @@ import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 
 const dateFormat = require('dateformat');
 
-describe('ReorderDrawingsTests', ()=>{
+describe('Reorder mulit page drawings test', ()=>{
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'ReorderDrawingsTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = 'ReorderMultiPageDrawingsTest'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(()=>{        
         loginIfUserIsNotAlreadyLoggedIn();
@@ -19,7 +19,7 @@ describe('ReorderDrawingsTests', ()=>{
         deleteAllEstimates();
     });
 
-    it('Test 1 - ensure that single page drawing can be dragged and dropped between pages of multi page drawing', ()=> {
+    it('FAILING - Test 1 - ensure that single page drawing can be dragged and dropped between pages of multi page drawing', ()=> {
         drawingsPage.dragAndDropFromTo(4,1);
         expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF Page 1','E3.03 Level 3 Lighting Plan','4PagePDF Page 2','4PagePDF Page 3','4PagePDF Page 4'])
     })    

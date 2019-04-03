@@ -1,19 +1,33 @@
 import { Injectable } from '@angular/core';
-import { PicklistsFacade } from '@hcworkspace/persist';
-import { Resolve } from '@angular/router';
-import { take } from 'rxjs/operators';
-
+import { PicklistsFacade, PicklistsActionTypes } from '@hcworkspace/persist';
+import { Resolve} from '@angular/router';
+import { take, switchMapTo, filter, switchMap } from 'rxjs/operators';
+import { Actions, ofType } from "@ngrx/effects";
+import { of, throwError, merge } from "rxjs";
 @Injectable({
   providedIn: 'root'
 })
 export class PicklistsetupestimateResolveService implements Resolve<any> {
  
-  constructor(private picklistfacade: PicklistsFacade) { }
+  constructor(private picklistfacade: PicklistsFacade, private actions$: Actions) { }
 
   resolve() {
-
+    //devnote: our resolver here is holding off the rendering of the systemupdate component until this is loaded
     this.picklistfacade.loadPicklistsForTenant();
-    return this.picklistfacade.loadedPicklistsForTenant$.pipe(take(1)); //our resolver here is holding off the rendering of the systemupdate component unitl this is loaded
+   
+    //note loadedPicklistsForTenantwill always have a value so need to verify it is true first
+    //requires setting loaded to false before checking if it's true because it could be true
+    //to start with and load did not actually occur
+    //return this.picklistfacade.loadedPicklistsForTenant$.pipe(take(1)); 
+
+    const success$ = this.actions$.pipe(
+      ofType(PicklistsActionTypes.PicklistsLoadedForTenant),
+      switchMapTo(this.picklistfacade.loadedPicklistsForTenant$),
+      filter(loaded => loaded === true),
+    );
+
+    const error$ = this.actions$.pipe(ofType(PicklistsActionTypes.PicklistsLoadErrorForTenant), switchMap((error) => throwError(error)));
+    return merge(success$, error$).pipe(take(1));
 
   }
 }

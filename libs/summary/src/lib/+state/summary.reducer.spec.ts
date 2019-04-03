@@ -1,6 +1,6 @@
-import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice } from './summary.actions';
+import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier } from './summary.actions';
 import { SummaryState, initialState, summaryReducer } from './summary.reducer';
-import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { TakeoffSummary, SummaryModel } from '../models/takeoff-summary.model';
 
 describe('Summary Reducer', () => {
   
@@ -16,12 +16,12 @@ describe('Summary Reducer', () => {
 
   describe('valid summary actions ', () => {
     it('should set the summary when passed SummaryLoaded', () => {
-      const summary: TakeoffSummary = <any>{};
+      const summary: SummaryModel = <any>{selectedPricedItemIds:[]};
       const action = new SummaryLoaded(summary);
       const result: SummaryState = summaryReducer(initialState, action);
 
       expect(result.summaryLoaded).toBe(true);
-      expect(result.summary).toBe(summary);
+      expect(result.summary).toEqual(summary);
     });
   });
 
@@ -37,6 +37,51 @@ describe('Summary Reducer', () => {
       const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
       const currentState=summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].discountMultiplier).toBe(0.5);
+
+    });
+
+    it('should update priced item discount multiplier field for selected rows when processing BulkUpdatePricedItemDiscountMultiplier action', () => {
+
+      const selectedItemIds = ['id-1', 'id-3'];
+
+      const state: SummaryState = <any>{
+        summary: {
+          pricedItems: [
+            <any>{ id: 'id-1', netPrice: 10, discountMultiplier: 1.0, price: 10 },
+            <any>{ id: 'id-2', netPrice: 10, discountMultiplier: 1.0, price: 10 },
+            <any>{ id: 'id-3', netPrice: 10, discountMultiplier: 1.0, price: 10 }
+          ],
+          selectedPricedItemIds: selectedItemIds
+        },
+        summaryLoaded: true
+      };
+      summaryReducer(state, <any>{});
+
+      const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
+      const currentState=summaryReducer(state, action);
+      expect(currentState.summary.pricedItems.filter(item => selectedItemIds.indexOf(item.id) >= 0).some(item => item.discountMultiplier !== 0.5)).toBe(false);
+
+    });
+
+    it('should clear the list of selected items when processing BulkUpdatePricedItemDiscountMultiplier action', () => {
+      const selectedItemIds = ['id-1', 'id-3'];
+
+      const state: SummaryState = <any>{
+        summary: {
+          pricedItems: [
+            <any>{ id: 'id-1', netPrice: 10, discountMultiplier: 1.0, price: 10 },
+            <any>{ id: 'id-2', netPrice: 10, discountMultiplier: 1.0, price: 10 },
+            <any>{ id: 'id-3', netPrice: 10, discountMultiplier: 1.0, price: 10 }
+          ],
+          selectedPricedItemIds: selectedItemIds
+        },
+        summaryLoaded: true
+      };
+      summaryReducer(state, <any>{});
+
+      const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
+      const currentState=summaryReducer(state, action);
+      expect(currentState.summary.selectedPricedItemIds.length).toEqual(0);
 
     });
 
@@ -77,9 +122,35 @@ describe('Summary Reducer', () => {
       const action = new UpdatePricedItemNetPrice({ id: 'id', netPrice: 5 });
       const currentState=summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].discountMultiplier).toBe(0.5);
-
     });
 
+
+    it('should update labor hours field when processing UpdatePricedItemLaborHours action', () => {
+      
+      const state: SummaryState = <any>{
+        summary: { pricedItems: [<any>{ id: 'id', labourHours: 5}] },
+        summaryLoaded: true
+        
+      };
+
+      const action = new UpdatePricedItemLaborHours({ id: 'id', laborHours: 10 });
+      const currentState=summaryReducer(state, action);
+      expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].laborHours).toBe(10);
+    });
+
+  });
+
+  it('should update the selected priced items when processing UpdatedSelectedPricedItems action', () => {
+  
+    const state: SummaryState = <any>{
+      summary: { selectedPricedItems: ['item-1', 'item-3'] },
+      summaryLoaded: true
+      
+    };
+
+    const action = new UpdateSelectedPricedItems({ ids: ['item-2', 'item-4'] });
+    const currentState=summaryReducer(state, action);
+    expect(currentState.summary.selectedPricedItemIds).toEqual(['item-2', 'item-4']);
   });
 
   describe('unknown action', () => {
@@ -89,4 +160,5 @@ describe('Summary Reducer', () => {
       expect(result).toBe(initialState);
     });
   });
+
 });

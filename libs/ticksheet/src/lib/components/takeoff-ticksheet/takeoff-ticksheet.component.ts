@@ -24,8 +24,8 @@ import {
   CreateJobItemModel,
 } from '@hcworkspace/persist';
 
-import { ToastService } from '@hcworkspace/toast';
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 @Component({
@@ -80,7 +80,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     public sanitizer: DomSanitizer,
     private toolsService: ToolsService,
     private ticksheetService: TicksheetService,
-    private toastService: ToastService,
+    private logsFacade: LogsFacade,
     private picklistService: PicklistsFacade,
 
   ) { }
@@ -93,7 +93,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.onloadPriceAndLabor();
   }
 
-  createCustomItem(itemName: string, picklistId: string) {    
+  createCustomItem(itemName: string, picklistId: string) {
     this.createJobItem = new NewJobItemViewModel();
     this.createJobItem.itemName = itemName;
     this.createJobItem.picklistId = picklistId;
@@ -139,7 +139,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
             store: this.systems,
             group: 'systemName'
           });
-          this.toastService.success('Ticksheet systems loaded');
+          this.logsFacade.saveLog('Ticksheet systems loaded', 'success');
         }
       });
   }
@@ -171,6 +171,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
           this.picklistService.selectTakeoffItem(target);
         }
       });
+
+
+
+  }
+
+  onSysSelContentReady(e, sys) {
+    if(sys.data.quantity >0) {
+      e.component.disabled= true;
+    }
   }
 
   setDrawMode(drawMode) {

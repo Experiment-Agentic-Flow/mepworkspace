@@ -1,22 +1,23 @@
 import { CloseoutAction, CloseoutActionTypes } from './closeout.actions';
 import { LaborTotals, LaborTotal } from './models/laborTotals';
-import { Equipment } from './models/equipment';
-import { GeneralExpense } from './models/generalExpense';
+import { EquipmentPayloadModel } from './models/equipment';
+import { GeneralExpensePayloadModel } from './models/generalExpense';
 import { SubContractors } from './models/subContractors';
 import { FinalPricing } from './models/finalPricing';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
-
+export type UpdatablePropertyNamesEquipment = 'equipment' |  'quantity' | 'rentalLength' | 'rateType' | 'rentalRate'  | 'tax' | 'overhead' | 'markup'
+export type UpdatablePropertyNamesGeneralExpense = 'generalExpense' |  'quantity' | 'cost' | 'tax' | 'overhead' | 'markup'
 export interface CloseoutState {
   laborTotals: LaborTotals;
-  equipment: Equipment[];
-  generalExpenses: GeneralExpense[];
+  equipment: EquipmentPayloadModel;
+  generalExpense: GeneralExpensePayloadModel;
   subContractors: SubContractors[];
   finalPricing: FinalPricing;
   selectedLaborTotalId?: string | number;
   laborTotalsLoaded: boolean;
   equipmentLoaded: boolean;
-  generalExpensesLoaded: boolean;
+  generalExpenseLoaded: boolean;
   subContractorsLoaded: boolean;
   finalPricingLoaded: boolean;
   error?: any; // last error (if any)
@@ -28,13 +29,13 @@ export interface CloseoutPartialState {
 
 export const initialCloseoutState: CloseoutState = {
   laborTotals: null,
-  equipment: [],
-  generalExpenses: [],
+  equipment: null,
+  generalExpense: null,
   subContractors: [],
   finalPricing: null,
   laborTotalsLoaded: false,
   equipmentLoaded: false,
-  generalExpensesLoaded: false,
+  generalExpenseLoaded: false,
   subContractorsLoaded: false,
   finalPricingLoaded: false
 };
@@ -57,11 +58,27 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
-    case CloseoutActionTypes.GeneralExpensesLoaded: {
+    case CloseoutActionTypes.CreateEquipmentPayloadModelSaved: {
       state = {
         ...state,
-        generalExpenses: action.payload,
-        generalExpensesLoaded: true
+        equipment: action.payload,
+        equipmentLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.GeneralExpenseLoaded: {
+      state = {
+        ...state,
+        generalExpense: action.payload,
+        generalExpenseLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateGeneralExpensePayloadModelSaved: {
+      state = {
+        ...state,
+        generalExpense: action.payload,
+        generalExpenseLoaded: true
       };
       break;
     }

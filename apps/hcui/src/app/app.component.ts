@@ -39,7 +39,7 @@ export class AppComponent implements OnInit {
     );
 
     // start race for route to finish before 250ms, if it does not then busy will emit true. Route finished event will always cause an emission of false.
-    const routeBusy$ = merge(race(of(true).pipe(delay(250)), routeFinished$), routeFinished$).pipe(distinct());  
+    const routeBusy$ = merge(race(of(true).pipe(delay(250)), routeFinished$), routeFinished$).pipe(distinct());
     this.showBusy$ = routeStarted$.pipe(switchMapTo(routeBusy$));
 
     this.renderer.listen('window', 'storage', event => {
@@ -47,12 +47,14 @@ export class AppComponent implements OnInit {
     });
 
     this.menuData = [
-      { text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' },
-      { text: 'Systems', link: '/picklist', dataTest: 'systems-link' },
-      { text: 'Takeoff', link: '/takeoff', dataTest: 'takeoff-link' },
-      { text: 'Ticksheet', link: '/ticksheet', dataTest: 'ticksheet-link' },
-      { text: 'Summary', link: '/summary', dataTest: 'summary-link' },
-      { text: 'Closeout', link: '/closeout', dataTest: 'closeout-link' },
+      { text: 'Drawings', link: '/drawings', dataTest : 'drawings-link' },
+      { text: 'Systems', link: '/picklist', dataTest : 'systems-link'},
+      { text: 'Takeoff', link: '/takeoff' , dataTest : 'takeoff-link' },
+      { text: 'Summary', link: '/summary', dataTest :  'summary-link'   },
+      { text: 'Ticksheet', link: '/ticksheet' ,dataTest : 'ticksheet-link' },
+      { text: 'Closeout', link: '/closeout' , dataTest : 'closeout-link' },
+      { text: 'Picklist', link: '/picklist', dataTest : 'systems-link'},
+      { text: 'UI Components', link: '/uicommon', dataTest : 'systems-link'}
     ];
   }
 

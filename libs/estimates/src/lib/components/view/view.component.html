@@ -6,7 +6,7 @@
       </dx-text-box>
     </div>
     <div class="col-sm-8 text-right">
-      <dx-button id="estimate-create-button" text="Create estimate" type="default" (onClick)="createEstimate()"></dx-button>
+      <trimble-button className="btn-primary" (onClick)="createEstimate()"  id="estimate-create-button">Create Estimate</trimble-button>
     </div>
   </div>
 
@@ -42,14 +42,14 @@
   </div>
 </div>
 
-<dx-popup [width]="400" [height]="600" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
+<dx-popup [width]="400" [height]="650" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="popupCreateEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
     <mep-newestimate [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>
 
-<dx-popup [width]="400" [height]="600" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
+<dx-popup [width]="400" [height]="650" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [(visible)]="popupVisibleEdit" id="popupEditEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
     <mep-newestimate [estimateViewModel]="estimateViewModel" (saved)="onEstimateEdited()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>

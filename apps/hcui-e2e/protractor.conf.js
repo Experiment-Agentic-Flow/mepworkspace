@@ -13,14 +13,22 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-      './src/**/*.e2e-spec.ts',  
-      //'./src/**/quoted-items-grid-ui-tests.e2e-spec.ts',
-      //'./src/**/priced-items-calculation-tests.e2e-spec.ts',
-      //'./src/**/priced-items-discount-multiplier-column-tests.e2e-spec.ts',
-      //'./src/**/priced-items-net-price-column-tests.e2e-spec.ts',
-      //'./src/**/priced-items-grid-tests.e2e-spec.ts',
-      //'./src/**/discount-multiplier-change-net-price-and-total-price-calculation-tests.ts',
-      //'./src/**/net-price-change-discount-multiplier-and-total-price-calculation-tests.ts'
+      './src/**/*.e2e-spec.ts',
+      // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
+      // './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
+      // './src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
+      // './src/**/apply-discount-multiplier-calculation-tests.e2e-spec.ts',
+      // './src/**/priced-items-grouping-by-columns-tests.e2e-spec.ts',
+      //  './src/**/priced-items-ungrouping-tests.e2e-spec.ts',
+      // './src/**/priced-items-multi-level-grouping-by-columns-tests.e2e-spec.ts',
+      //  './src/**/priced-items-export-tests.e2e-spec.ts',
+      //  './src/**/quoted-items-grid-ui-tests.e2e-spec.ts',
+      //  './src/**/priced-items-discount-multiplier-column-tests.e2e-spec.ts',
+      //  './src/**/priced-items-net-price-column-tests.e2e-spec.ts',
+      // './src/**/priced-items-grid-tests.e2e-spec.ts',
+      // './src/**/discount-multiplier-change-net-price-and-total-price-calculation-tests.ts',
+      //  './src/**/net-price-change-discount-multiplier-and-total-price-calculation-tests.ts',
+      //  './src/**/priced-items-labor-column-tests.e2e-spec.ts',
       //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
       //'./src/**/tile-thumbnail-tests.e2e-spec.ts'
       //'./src/**/reorder-multi-page-drawings-tests.e2e-spec.ts'
@@ -49,13 +57,12 @@ exports.config = {
       //'./src/**/upload-single-file-tests.e2e-spec.ts',
       //'./src/**/edit-drawing-tests.e2e-spec.ts',
       //'./src/**/preview-multi-page-file-tests.e2e-spec.ts',
-      
   ],
   capabilities: {
     'browserName': 'chrome',
      chromeOptions: {
       args: [
-        //"--headless", "--disable-gpu", "--window-size=1920,1080"
+        "--disable-gpu", "--window-size=1920,1080"
       ]
     },
   },

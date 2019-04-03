@@ -77,10 +77,6 @@ export class PicklistComponent implements OnInit {
   constructor() { this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this); }
 
   ngOnInit() {
-    //for debugging
-    //const myPicklist = this.allpicklists;
-    //const systemllistValid = this.onBeforeSavingSystem;
-    //const pickllistValid = this.onBeforeSavingPicklist;
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
     this.initUomOptions();

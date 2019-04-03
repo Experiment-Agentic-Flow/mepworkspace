@@ -8,7 +8,7 @@ import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation
 
 const dateFormat = require('dateformat');
 
-describe('RedirectToTakeoff-RefreshingDrawingPage-ConversionInProgress-Test:', () => {
+describe('Redirect to takeoff - Refreshing drawing page while conversion is in progress test:', () => {
     const indexPage = new HoneycombIndexPage();
     const drawingsPage = new DrawingsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();

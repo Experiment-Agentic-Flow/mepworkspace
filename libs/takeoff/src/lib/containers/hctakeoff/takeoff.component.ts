@@ -2,6 +2,7 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
+import { Router } from '@angular/router';
 import {
   ToolsService,
   TOOL_CATEGORY,
@@ -104,7 +105,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -608,6 +610,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     } else {
       this.hoverInfo = null;
     }
+  }
+
+  navigateCloseout() {
+    this.router.navigate(['closeout']);
   }
 
   ngOnDestroy() {
