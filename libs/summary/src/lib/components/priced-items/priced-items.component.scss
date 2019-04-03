@@ -1,9 +1,45 @@
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: white;
+    border-top: 1px solid #dddddd;
+
+    .btn-link { 
+      padding-top: 10px;
+      &:hover {
+        border: none;
+      }
+    }
+
+    
+    .control-panel {
+        background-color: whitesmoke;
+        border-left: 1px solid #dddddd;
+
+        .separator {
+            height: 75%;
+            border-left: 1px solid #dddddd; 
+        }
+
+        .value {
+            font-size: 28px;
+        }
+    }
+}
+
 ::ng-deep #priced-items-grid {
     min-height: 70vh;
     max-height: 70vh;
 }
 ::ng-deep td[role='columnheader']:not(.dx-command-select) {
     text-align: left!important;
+}
+
+::ng-deep .dx-checkbox-icon {
+    width: 16px !important;
+    height: 16px !important;
 }
 
 .edited-cell-value1 {
@@ -24,7 +60,7 @@
     height: 1px;
 }
 
-::ng-deep #priced-items-grid .dx-row > td {
+::ng-deep #priced-items-grid .dx-row:not(.dx-group-row) > td {
     padding: 0;
     height: 100%;
 

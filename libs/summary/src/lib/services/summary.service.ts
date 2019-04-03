@@ -392,6 +392,48 @@ export class SummaryService {
           laborHoursOriginal: 1,
           laborFactor: 1.0
         },
+        {
+          id: '19',
+          system: 'Cold water',
+          material: 'Steel',
+          materialImage: '',
+          itemDescription: 'Pipe',
+          itemType: 'Pipe',
+          manufacturer: 'Elkhart',
+          size: '1/4"',
+          quantity: 15,
+          quantityUnit: 'ft',
+          price: 2.0,
+          priceUnit: 'ft',
+          discountMultiplier: 1,
+          discountMultiplierOriginal: 1.0,
+          netPrice: 2.0,
+          netPriceOriginal: 2.0,
+          laborHours: 1,
+          laborHoursOriginal: 1,
+          laborFactor: 1.0
+        },
+        {
+          id: '20',
+          system: 'Cold water',
+          material: 'Steel',
+          materialImage: '',
+          itemDescription: '90 Elbow',
+          itemType: 'Fitting',
+          manufacturer: 'Elkhart',
+          size: '1/2"',
+          quantity: 17,
+          quantityUnit: 'ft',
+          price: 5.0,
+          priceUnit: 'ft',
+          discountMultiplier: 1,
+          discountMultiplierOriginal: 1.0,
+          netPrice: 5.0,
+          netPriceOriginal: 5.0,
+          laborHours: 1,
+          laborHoursOriginal: 1,
+          laborFactor: 1.0
+        },
       ],
       quotedItems: [
         { id: '1', category: 'Quoted item catagory with a very very long description.', name: 'Some kind of job item.', quantity: 87 },
@@ -433,7 +475,8 @@ export class SummaryService {
       quotedItems: [
         { id: '1', category: 'Quoted item catagory with a very very long description.', name: 'Some kind of job item.', quantity: 87 }
       ]
-    }
+    },
+    
   ];
 
   getSummary(id: string): Observable<TakeoffSummary> {

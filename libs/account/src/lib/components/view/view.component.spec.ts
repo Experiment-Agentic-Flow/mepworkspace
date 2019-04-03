@@ -15,7 +15,7 @@ describe('ViewComponent', () => {
   let customerFacadeStub: CustomerFacade;
 
   beforeEach(async(() => {
-    storeStub = <any>{ select() { return of(); }, dispatch() {} };
+    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
 
     customerFacadeStub = <any> {
       allCustomers$: of([]),
@@ -110,6 +110,6 @@ describe('ViewComponent', () => {
   //   component.checkForBatchUpdate('any');
   //   expect(component.checkForBatchUpdate).toHaveBeenCalled();
   // });
-   
+
 
 });

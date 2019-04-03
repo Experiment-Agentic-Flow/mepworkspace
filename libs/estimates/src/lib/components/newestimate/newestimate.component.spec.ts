@@ -7,6 +7,7 @@ import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { UiCommonModule } from '@hcworkspace/ui-common';
 
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
@@ -14,7 +15,9 @@ describe('NewestimateComponent', () => {
 
   beforeEach(async(() => {
     const storeStub = {
-      select() { return of(); }
+      select() { return of(); },
+      pipe() {},
+      dispatch() {}
     }
     const estimateFacadeStub = {
       allEstimates$: of([]),
@@ -23,7 +26,7 @@ describe('NewestimateComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevExtremeModule, HttpClientTestingModule],
+      imports: [RouterTestingModule, DevExtremeModule, HttpClientTestingModule, UiCommonModule],
       declarations: [ NewestimateComponent ],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
