@@ -33,7 +33,6 @@ import { BusyModule } from '@hcworkspace/busy';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule } from '@hcworkspace/summary';
 import { TwinePersistModule } from '@hcworkspace/twine-persist';
-import { TwineDashboardModule } from '@hcworkspace/twine-dashboard';
 import { TwineLibrariesModule } from '@hcworkspace/twine-libraries';
 import { MatIconModule } from '@angular/material';
 
@@ -66,7 +65,6 @@ const env = browserWindow['__environment'] || {}
     MatIconModule,
     PersistModule.forRoot(persistConfig),
     LicenseModule,
-    TwineDashboardModule,
     TwineLibrariesModule,
     TwinePersistModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
