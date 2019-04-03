@@ -26,7 +26,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
     })
 
     it('Test 2 - ensure that apply discount multiplier button is displayed when a row is selected', () => {
-        pricedItemsPage.selectRows(PricedItemsGridColumns.System,0);
+        pricedItemsPage.selectRows(0);
         expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeTruthy();
     })
 

@@ -22,7 +22,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     })
 
     it('Test 1 - ensure that discount multiplier is applied correctly when multiple rows are selected', () => {
-        pricedItemsPage.selectRows(PricedItemsGridColumns.System,0,1,16,17);
+        pricedItemsPage.selectRows(0,1,16,17);
         pricedItemsPage.applyDiscountMultiplierButton.click();
         pricedItemsPage.enterNewDiscountMultiplier(9.000);
         pricedItemsPage.clickChangeDiscountMultiplierButton();
