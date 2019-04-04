@@ -20,10 +20,10 @@ export class CrewrateComponent implements OnInit {
   modalTitle: string;
 
 
-  constructor(private closeoutFacade: CloseoutFacade, private closeoutService: CloseoutService) { }
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
-    this.closeoutService.LaborLandingShow(false);
+    this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.labor$.subscribe((data) => {
       this.updatedLaborPayload = data;
 
@@ -34,7 +34,6 @@ export class CrewrateComponent implements OnInit {
       else {
         this.gridDisabled = false;
       }
-
 
       this.dataSource = new DataSource({
         store: new ArrayStore(
@@ -48,6 +47,8 @@ export class CrewrateComponent implements OnInit {
       this.dataSource.load().done(() => { });
     });
   }
+
+
   dataSourceUpdating(key: any, update: any): any {
     const equipmentListIndex = this.updatedLaborPayload.crewItemList.findIndex(x => x.id === key);
 
@@ -89,20 +90,16 @@ export class CrewrateComponent implements OnInit {
     }
   }
 
-  onEditorPreparing(event) {
-
-    if (event.parentType === 'dataRow' && event.dataField !== 'rateType') {
-        event.editorName = 'dxTextBox';
-      ///  event.editorOptions.mask = 'CCCC';
-        event.editorOptions.onFocusIn = args => {
-          setTimeout(()=>{
-            const input = args.element.querySelector('.dx-texteditor-input');
-            input.select();
-          }, 100)
-        };
-    }
-
+  onEditorPreparing(e) {
+    if(e.parentType === "dataRow"){
+             
+      e.editorOptions.onFocusIn = function(args){            
+        args.element.querySelector('.dx-texteditor-input').select();
+      }          
+   }
   }
+
+  
 
   onKeyPress(e) {
     if (e.event.keyCode === 46) {

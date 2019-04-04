@@ -8,6 +8,7 @@ import { closeoutQuery } from './closeout.selectors';
 import { LoadEquipment, LoadFinalPricing, LoadSubContractors, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadLabor, CreateLaborPayloadModel } from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -34,6 +35,13 @@ export class CloseoutFacade {
 
 
   constructor(private store: Store<CloseoutPartialState>) { }
+
+  private  showLaborLanding:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onShowLaborLanding = this.showLaborLanding.asObservable();
+
+  LaborLandingShow(isLaborLanding: boolean){
+    this.showLaborLanding.next(isLaborLanding);
+  }
 
   //BEGIN LABOR
   loadLabor() {
