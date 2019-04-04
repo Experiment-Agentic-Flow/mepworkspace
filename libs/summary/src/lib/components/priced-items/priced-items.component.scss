@@ -60,7 +60,7 @@ footer {
     height: 1px;
 }
 
-::ng-deep #priced-items-grid .dx-row:not(.dx-group-row) > td {
+::ng-deep #priced-items-grid .dx-row:not(.dx-group-row) > td:not([role='columnHeader']) {
     padding: 0;
     height: 100%;
 
