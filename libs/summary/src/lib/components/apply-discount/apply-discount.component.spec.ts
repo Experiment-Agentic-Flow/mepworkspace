@@ -188,7 +188,7 @@ describe('ApplyDiscountComponent', () => {
   it('cancelDialog should close the dialog and not apply any discounts', () => {
 
     const subject: ApplyDiscountComponent = TestBed.get(ApplyDiscountComponent);
-    subject.cancelDialog({});
+    subject.cancelDialog();
     expect(subject.showDialog).toBe(false);
     
   });
