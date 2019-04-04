@@ -21,11 +21,11 @@ export class LaborComponent implements OnInit {
 
   breakdownLaborMenuVisible = true;
   isLaborLanded:boolean;
-  constructor(private closeoutFacade: CloseoutFacade, private closeoutService: CloseoutService) { }
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
 
-    this.closeoutService.onShowLaborLanding.subscribe(landedLabor => {
+    this.closeoutFacade.onShowLaborLanding.subscribe(landedLabor => {
       this.isLaborLanded = landedLabor;
       if (this.isLaborLanded) {
         this.directLaborMenuVisible = true;

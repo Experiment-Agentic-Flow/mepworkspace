@@ -2,6 +2,8 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input } from '@angular/core';
 import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, NewGeneralExpenseViewModel, UpdatablePropertyNamesGeneralExpense } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 
 @Component({
@@ -12,7 +14,7 @@ import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, Ne
 export class GetabComponent implements OnInit {
   @Input() currencyCode: string; 
   @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
-  dataSource;
+
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
   updatedGeneralExpensePayload: GeneralExpensePayloadModel
@@ -31,26 +33,27 @@ export class GetabComponent implements OnInit {
     adjustedTotal: 0,
     delete: false
   };
+  public dataSource$: Observable<DataSource>;
+  private readonly keyFieldName = 'id';
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
-    
-    this.closeoutFacade.generalExpense$.subscribe((data) => {
-      this.updatedGeneralExpensePayload = data;
+  
+  this.dataSource$ = this.closeoutFacade.generalExpense$.pipe(
+    map(data => new DataSource({
+      store: new ArrayStore({
+       
+        data: data.generalExpenseList.map(generalExpenseItem => new NewGeneralExpenseViewModel(generalExpenseItem)),
+        key: this.keyFieldName,
+        onUpdating: (key, update) => this.dataSourceUpdating(key, update)
+      })
+    }))
+  );
 
-      this.dataSource = new DataSource({
-        store: new ArrayStore(
-          {
-            data: data.generalExpenseList.map(generalExpenseItem => new NewGeneralExpenseViewModel(generalExpenseItem)),
-            key: 'id',
-            onUpdating: (key, update) => this.dataSourceUpdating(key, update),
-          }),
-      });
-
-      this.dataSource.load().done(() => { });
-    });
-
-  }
+  this.closeoutFacade.generalExpense$.subscribe(x=>{
+    this.updatedGeneralExpensePayload = x;
+  });
+}
   deleteRow(data) {
     this.dataSourceDeleting(data.row.rowIndex);
   }
@@ -120,16 +123,13 @@ export class GetabComponent implements OnInit {
     }
   }
 
-  onEditorPreparing(event) {
-    if (event.parentType === 'dataRow') {
-        event.editorName = 'dxTextBox';
-        event.editorOptions.onFocusIn = args => {
-          setTimeout(()=>{
-            const input = args.element.querySelector('.dx-texteditor-input');
-            input.select();
-          }, 100)
-        };
-    }
+  onEditorPreparing(e) {
+    if(e.parentType === "dataRow"){
+             
+      e.editorOptions.onFocusIn = function(args){            
+        args.element.querySelector('.dx-texteditor-input').select();
+      }          
+   }
   }
 
   onKeyPress(e) {
