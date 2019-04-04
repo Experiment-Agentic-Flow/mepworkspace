@@ -1,14 +1,16 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { IndirectlaborComponent } from './indirectlabor.component';
+import { DevExtremeModule } from 'devextreme-angular';
 
-describe('IndirectlaborComponent', () => {
+fdescribe('IndirectlaborComponent', () => {
   let component: IndirectlaborComponent;
   let fixture: ComponentFixture<IndirectlaborComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ IndirectlaborComponent ]
+      declarations: [ IndirectlaborComponent ],
+      imports: [DevExtremeModule],
     })
     .compileComponents();
   }));
