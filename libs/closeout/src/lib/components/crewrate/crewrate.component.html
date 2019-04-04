@@ -34,7 +34,7 @@
 
     <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
       [allowEditing]="true" width="150">
-      <dxi-validation-rule type="required" message="Feneral Expense is a required value"></dxi-validation-rule>
+      <dxi-validation-rule type="required" message="Desription is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
@@ -51,14 +51,16 @@
 
     <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
       [allowEditing]="true">
-      <dxi-validation-rule type="range" min="0" max="100" ignoreEmptyValue="false"
-        message="Tax must be a number between 0 and 100"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="Tax is a required value"></dxi-validation-rule>
+      <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
+      <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
+        message="Burden must be a number between 0.000 and 100.000"></dxi-validation-rule>
+      <dxi-validation-rule type="required" message="Burden is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="defaultCell" width="100"
       [allowEditing]="true">
       <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+      <dxi-validation-rule type="required" message="Fringe is a required value"></dxi-validation-rule>
     </dxi-column>
 
 
@@ -79,8 +81,8 @@
     <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">Total
       ({{currencyCode}})</div>
 
-    <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">Qty</div>
-    <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">Burden %</div>
+    <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">QTY</div>
+    <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">Burden (%)</div>
 
     <!-- Cell Templates-->
     <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"

@@ -90,6 +90,7 @@ export class CrewrateComponent implements OnInit {
   }
 
   onEditorPreparing(event) {
+
     if (event.parentType === 'dataRow' && event.dataField !== 'rateType') {
         event.editorName = 'dxTextBox';
       ///  event.editorOptions.mask = 'CCCC';
@@ -100,6 +101,7 @@ export class CrewrateComponent implements OnInit {
           }, 100)
         };
     }
+
   }
 
   onKeyPress(e) {
