@@ -1,4 +1,3 @@
-import { ToastService } from '@hcworkspace/toast'
 import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -6,6 +5,7 @@ import { map, catchError } from 'rxjs/operators';
 import { SessionToken } from '../model/sessionToken.model';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable({
   providedIn: 'root'
@@ -22,7 +22,7 @@ export class CredentialService {
   constructor(
     @Inject(PersistConfigService) private env: PersistConfig,
     private http: HttpClient,
-    private toastService: ToastService ) {
+    private logsFacade: LogsFacade ) {
 
       this.tpassUrl = env.tpassUrl;
       this.redirectUrl = env.redirectUrl;
@@ -36,11 +36,11 @@ export class CredentialService {
     return this.http.post<SessionToken>(this.env.authenticationURI + '/authentication/' + code + '/' + product,
       { headers: new HttpHeaders }).pipe(map(response => {
 
-        this.toastService.success('User is Authenticated');
+        this.logsFacade.saveLog('User is Authenticated', 'success');
         return response;
       })).pipe(
         catchError(err => {
-          this.toastService.error('User is not Authenticated');
+          this.logsFacade.saveLog('User is not Authenticated', 'error');
           console.log('headers error:' + err);
           return throwError(err);
         }));
@@ -70,7 +70,7 @@ export class CredentialService {
 
     // return this.http.post(
     //     //replace with real url
-    //     this.licenseUri + "/license", body, 
+    //     this.licenseUri + "/license", body,
     //     { headers: new HttpHeaders() }).catch(e => Observable.of({ failure: e }));;
   }
 

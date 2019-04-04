@@ -1,5 +1,3 @@
-@import '../../../../../ui-common/src/lib/colors.scss';
-
 footer {
     position: fixed;
     bottom: 0;
@@ -38,26 +36,30 @@ footer {
     text-align: left!important;
 }
 
+::ng-deep .dx-checkbox-icon {
+    width: 16px !important;
+    height: 16px !important;
+}
+
 .edited-cell-value {
-    background-image: url('data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20fill%3D%22%2300437B%22%20x%3D%223px%22%20y%3D%2215%25%22%20width%3D%226px%22%20height%3D%2270%25%22%20rx%3D%223px%22%20ry%3D%223px%22%20/%3E%3C/svg%3E');
+    background-image: url('data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20fill%3D%22%2300437B%22%20x%3D%223px%22%20y%3D%2215%25%22%20width%3D%222px%22%20height%3D%2270%25%22%20%2F%3E%3C%2Fsvg%3E');
     background-repeat: no-repeat;
     background-size: cover;
 }
 
-::ng-deep #priced-items-grid table {
-    height: 1px;
-}
-
 ::ng-deep #priced-items-grid .dx-row > td {
     padding: 0;
-    height: 100%;
 
-    > div:not(.image-cell) {
-        height: 100%;
-        padding: 7px 7px 0 7px;
+    > div.dx-template-wrapper {
+        height: 34px;
     }
 
-    > div.image-cell {
-        padding-top: 4px;
+    > div.dx-template-wrapper:not(.image-cell) {
+        padding: 9px 7px 7px 7px;
+    }
+
+    > div.dx-template-wrapper.image-cell {
+        height: auto;
+        padding-top: 6px;
     }
 }

@@ -12,7 +12,7 @@ import { hot } from '@nrwl/nx/testing';
 
 import { CloseoutEffects } from './closeout.effects';
 import { LoadAllLaborTotals, AllLaborTotalsLoaded } from './closeout.actions';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { CloseoutService } from './services/closeout.service';
 
 describe('CloseoutEffects', () => {
