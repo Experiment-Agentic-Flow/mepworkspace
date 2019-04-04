@@ -57,7 +57,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
         pricedItemsPage.selectAllRows();
         pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
         expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 20 item(s)");
-    })
+    });
 
     it('Test 9 - ensure that apply discount multiplier button text is correct when all rows are selected and items are grouped and some rows are unselected', () => {
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System, "Chilled water");

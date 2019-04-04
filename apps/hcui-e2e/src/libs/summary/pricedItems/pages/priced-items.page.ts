@@ -55,6 +55,14 @@ export class PricedItemsPage {
     backLink = browser.element(by.css('[data-test="back-takeoff"]'));
     nextLink = browser.element(by.css('[data-test="button-next"]'));
 
+    isNextLinkClickable() : promise.Promise<boolean> {
+        return this.nextLink.click().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
+
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText() }
 
     private getAllGroupedByColumnsInHeaderPanel(): ElementArrayFinder { return this.groupPanel.all(by.css('div[class="dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action"]')) }
@@ -76,12 +84,16 @@ export class PricedItemsPage {
         return this.pricedItemsDataTable.all(by.className("dx-row dx-column-lines dx-group-row")).count();
     }
 
-    getGroupHeaderRowWithText(column: PricedItemsGridColumns, requiredHeaderRowText, groupNumber: number =0): ElementFinder {
-        return this.getAllGroupHeaderRows(column).filter((headerRow) => {
+    getGroupHeaderRowWithText(column: PricedItemsGridColumns, requiredHeaderRowText, groupNumber: number=0): ElementFinder {
+        
+        const matchingRows = this.getAllGroupHeaderRows(column).filter((headerRow) => {
             return headerRow.getText().then((headerText) => {
-                return headerText === requiredHeaderRowText;
-            })
-        }).get(groupNumber).element(by.xpath('ancestor::tr'));
+                const result = headerText.trim() === requiredHeaderRowText;
+                return result;
+            });
+        });
+
+        return matchingRows.get(groupNumber).element(by.xpath('ancestor::tr'));
     }
 
     private getColumnInGroupPanel(column: PricedItemsGridColumns): ElementFinder {
@@ -266,7 +278,7 @@ export class PricedItemsPage {
         })
     }
 
-    expandGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText, groupNumber : number =0): void {
+    expandGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText, groupNumber : number = 0): void {
         this.isGroupExpanded(groupedByColumn, requiredHeaderRowText, groupNumber).then((groupExpanded) => {
             if (groupExpanded === true) { }
             else {
