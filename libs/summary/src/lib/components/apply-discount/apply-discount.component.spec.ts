@@ -172,7 +172,6 @@ describe('ApplyDiscountComponent', () => {
       subject.discountValue = '0.5';
       subject.discountValidator = {
         instance: {
-          // tslint:disable-next-line: no-unused-expression
           validate: () => ({ isValid: true })
         }
       };
