@@ -7,16 +7,16 @@ import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navig
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 const dateFormat = require('dateformat');
 
 describe('Edit drawing tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-    const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
     const previewImagePopUpPage = new PreviewImagePopUpPage();
 
-    const estimateName = 'Edit Drawings' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('Edit Drawings');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
