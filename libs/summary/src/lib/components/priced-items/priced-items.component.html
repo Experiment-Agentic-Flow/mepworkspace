@@ -1,13 +1,14 @@
 <div style="padding-top: 12px;">
 
   <dx-data-grid id="priced-items-grid" 
-
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
     (onRowExpanding)="onRowExpanding($event)"
     (onRowCollapsing)="onRowCollapsing($event)"
     (onContentReady)="onContentReady($event)"
+    (onOptionChanged)="onOptionChanged($event)"
+    (onRowPrepared)="onRowPrepared($event)"
     (onSelectionChanged)="onSelectionChanged($event)"
     [selectedRowKeys]="selectedPricedItems$ | async">
 
@@ -30,7 +31,7 @@
     
     <dxo-column-chooser [enabled]="true" mode="select"></dxo-column-chooser>
 
-    <dxo-grouping [contextMenuEnabled]="true" [autoExpandAll]="false" expandMode="rowClick"></dxo-grouping>
+    <dxo-grouping [contextMenuEnabled]="true" [autoExpandAll]="false" expandMode="buttonClick"></dxo-grouping>
     <dxo-group-panel [visible]="true"></dxo-group-panel>
     
     <dxo-summary>
@@ -165,7 +166,12 @@
 
     <!-- Grouped Header Template -->
     <div *dxTemplate="let cell of 'groupedHeaderCell'" [attr.data-test-group-header]="cell.column.dataField">
-        {{cell.text}}
+        <!-- <span *ngIf="identifyGroupRows(cell)"></span> -->
+        <dx-check-box id="selectGroupCheckbox" 
+          [value]="isGroupSelected(cell) | async" 
+          (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
+      </dx-check-box>
+        &nbsp; {{cell.text}}
     </div>
   </dx-data-grid>
 
