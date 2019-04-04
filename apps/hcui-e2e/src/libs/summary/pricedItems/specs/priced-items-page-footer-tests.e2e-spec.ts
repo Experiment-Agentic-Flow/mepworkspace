@@ -55,7 +55,6 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
         summaryPage.clickQuotedItemsLink();
         summaryPage.clickPricedItemsLink();
         expect(pricedItemsPage.isNextLinkClickable()).toBeTruthy();
-        summaryPage.clickPricedItemsLink();
-    })
+    });
 
 })
