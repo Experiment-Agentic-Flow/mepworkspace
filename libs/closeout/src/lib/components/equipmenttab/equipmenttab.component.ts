@@ -2,9 +2,10 @@ import { RateTypeModel } from './../../models/ratetype.model';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import CustomStore from 'devextreme/data/custom_store';
-import { Component, OnInit, Output, EventEmitter, Inject, LOCALE_ID, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel } from '@hcworkspace/persist';
-import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist'; import { getLocaleCurrencySymbol } from '@angular/common';
+import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';import { Observable } from 'rxjs';
+import { map, takeWhile } from "rxjs/operators";
 
 
 @Component({
@@ -15,7 +16,6 @@ import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspac
 export class EquipmenttabComponent implements OnInit {
   @Input() currencyCode: string;
   @Output() saveEquipment: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
-  dataSource;
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
   updatedEquipmentPayload: EquipmentPayloadModel;
@@ -36,30 +36,33 @@ export class EquipmenttabComponent implements OnInit {
     adjustedTotal: 0,
     delete: false
   };
+  public dataSource$: Observable<DataSource>;
+  private readonly keyFieldName = 'id';
+  alive: false;
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
     //devnote: reference: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/CRUDOperations/Angular/Light/
     //https://js.devexpress.com/Documentation/ApiReference/Data_Layer/ArrayStore/Configuration/
-    this.closeoutFacade.equipment$.subscribe((data) => {
-      this.updatedEquipmentPayload = data;
 
-      this.dataSource = new DataSource({
-        store: new ArrayStore(
-          {
-            data: data.equipmentList.map(equipmentItem => new NewEquipmentViewModel(equipmentItem)),
-            key: 'id',
-            onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-            //onRemoving: (key) => this.dataSourceDeleting(key)
-          }),
-      });
-
-      this.dataSource.load().done(() => { });
+    this.closeoutFacade.equipment$.pipe(
+      map(data => new DataSource({
+        store: new ArrayStore({
+          data: data.equipmentList.map(equipmentItem => new NewEquipmentViewModel(equipmentItem)),
+          key: this.keyFieldName,
+          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
+        })
+      }))
+    );
+ 
+ 
+    this.closeoutFacade.equipment$.subscribe(x=>{
+      this.updatedEquipmentPayload = x;
     });
+
     this.initRateTypeOptions();
-
-
   }
+
   deleteRow(data) {
     this.dataSourceDeleting(data.row.rowIndex);
   }
@@ -170,19 +173,16 @@ export class EquipmenttabComponent implements OnInit {
  
 
 
-  //devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
-  //https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html
-  onEditorPreparing(event) {
-    if (event.parentType === 'dataRow' && event.dataField !== 'rateType') {
-        event.editorName = 'dxTextBox';
-      ///  event.editorOptions.mask = 'CCCC';
-        event.editorOptions.onFocusIn = args => {
-          setTimeout(()=>{
-            const input = args.element.querySelector('.dx-texteditor-input');
-            input.select();
-          }, 100)
-        };
-    }
+//devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
+//https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html
+//** */https://www.devexpress.com/Support/Center/Question/Details/T494474/dxdatagrid-how-to-select-all-text-when-a-cell-is-focused
+  onEditorPreparing(e) {
+    if(e.dataField !== "rateType" && e.parentType === "dataRow"){
+             
+      e.editorOptions.onFocusIn = function(args){            
+        args.element.querySelector('.dx-texteditor-input').select();
+      }          
+   }
   }
 
   onKeyPress(e) {

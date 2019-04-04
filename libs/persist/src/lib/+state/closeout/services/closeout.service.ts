@@ -16,13 +16,6 @@ import { LaborPayloadModel } from '../models/labor';
 export class CloseoutService {
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) { }
 
-  private  showLaborLanding:  BehaviorSubject<boolean> = new BehaviorSubject(false);
-  onShowLaborLanding = this.showLaborLanding.asObservable();
-
-  LaborLandingShow(isLaborLanding: boolean){
-    this.showLaborLanding.next(isLaborLanding);
-  }
-
   getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
     return this.httpClient
       .get(this.config.closeoutURI + '/' + estimateId)

@@ -2,6 +2,8 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LaborRateType, CloseoutService } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-indirectlabor',
@@ -11,7 +13,7 @@ import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndir
 export class IndirectlaborComponent implements OnInit {
   @Input() currencyCode: string;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
-  dataSource;
+ 
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
   updatedLaborPayload: LaborPayloadModel;
@@ -28,27 +30,28 @@ export class IndirectlaborComponent implements OnInit {
         total:  0,
         delete:false
   };
-  constructor(private closeoutFacade: CloseoutFacade, private closeoutService: CloseoutService) { }
+  public dataSource$: Observable<DataSource>;
+  private readonly keyFieldName = 'id';
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
-    this.closeoutService.LaborLandingShow(false);
-    this.closeoutFacade.labor$.subscribe((data) => {
-      this.updatedLaborPayload = data;
-
-      this.dataSource = new DataSource({
-        store: new ArrayStore(
-          {
-            data: data.indirectLaborCrewItemList.map(indirectLaborCrewItem => new NewIndirectLaborCrewItemModel(indirectLaborCrewItem)),
-            key: 'id',
-            onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-          }),
-      });
-
-      this.dataSource.load().done(() => { });
-    });
+    this.closeoutFacade.LaborLandingShow(false);
   
+    this.dataSource$ = this.closeoutFacade.labor$.pipe(
+      map(data => new DataSource({
+        store: new ArrayStore({
+          data: data.indirectLaborCrewItemList.map(indirectLaborCrewItem => new NewIndirectLaborCrewItemModel(indirectLaborCrewItem)),
+          key: this.keyFieldName,
+          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
+        })
+      }))
+    );
 
+    this.closeoutFacade.labor$.subscribe(x=>{
+      this.updatedLaborPayload = x;
+    });
   }
+
   deleteRow(data) {
     this.dataSourceDeleting(data.row.rowIndex);
   }
@@ -108,17 +111,13 @@ export class IndirectlaborComponent implements OnInit {
   }
  
 
-  onEditorPreparing(event) {
-    if (event.parentType === 'dataRow') {
-        event.editorName = 'dxTextBox';
-
-        event.editorOptions.onFocusIn = args => {
-          setTimeout(()=>{
-            const input = args.element.querySelector('.dx-texteditor-input');
-            input.select();
-          }, 100)
-        };
-    }
+  onEditorPreparing(e) {
+    if(e.parentType === "dataRow"){
+             
+      e.editorOptions.onFocusIn = function(args){            
+        args.element.querySelector('.dx-texteditor-input').select();
+      }          
+   }
   }
 
   onKeyPress(e) {

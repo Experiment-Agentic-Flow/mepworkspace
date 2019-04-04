@@ -21,8 +21,7 @@ export class CloseoutComponent implements OnInit {
   showFinal = false;
   selectedPanel = 'labor';
   nextButtonText='Rental Equipment';
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string,
-  private closeoutService: CloseoutService) { }
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
     //this.laborTotals = this.closeoutFacade.allLaborTotals$;
@@ -234,7 +233,7 @@ export class CloseoutComponent implements OnInit {
       default:
         this.nextButtonText = 'Rental Equipment';
         this.selectedPanel = 'labor';
-        this.closeoutService.LaborLandingShow(true);
+        this.closeoutFacade.LaborLandingShow(true);
         this.showLabor = true;
         this.showEquipment = false;
         this.showGE = false;
