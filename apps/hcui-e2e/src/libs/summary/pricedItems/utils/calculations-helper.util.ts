@@ -228,6 +228,7 @@ export function calculateLaborTotal(): promise.Promise<string> {
         }
 
         return Promise.all(laborTotalArray).then(results => {
+            console.dir(results);
             return results[results.length - 1];
         });
     })

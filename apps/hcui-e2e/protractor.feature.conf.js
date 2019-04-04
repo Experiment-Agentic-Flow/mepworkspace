@@ -21,6 +21,9 @@ exports.config = {
       './src/**/priced-items-grouping-by-columns-tests.e2e-spec.ts',
       './src/**/priced-items-multi-level-grouping-by-columns-tests.e2e-spec.ts',
       './src/**/priced-items-net-price-column-tests.e2e-spec.ts',
+      './src/**/labor-total-tests.e2e-spec.ts',
+      './src/**/material-total-and-apply-discount-multiplier-test.e2e-spec.ts',
+      './src/**/material-total-tests.e2e-spec.ts'
   ],
   capabilities: {
     'browserName': 'chrome',

@@ -25,7 +25,7 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 2 - ensure that correct number of rows are displayed in priced items data table', () => {
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(18);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(20);
     })
 
     it('Test 3 - ensure that correct number of columns are  displayed in priced items table', () => {
@@ -69,7 +69,7 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 6 - ensure that images are displayed for all the items', () => {
-        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(18);
+        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(20);
     })
 
     it('Test 7 - ensure that correct image is displayed for Material', () => {
@@ -81,6 +81,7 @@ describe('Priced Items - Grid Tests', () => {
                 browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png',
                 browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', 
                 browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png',
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png'
             ])
         })
     })
