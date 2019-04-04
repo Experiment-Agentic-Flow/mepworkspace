@@ -75,6 +75,9 @@ export class PricedItemsPage {
     private getAllColumnsInGroupHeaderRow(column: PricedItemsGridColumns, requiredHeaderRowText): ElementArrayFinder {
         return this.getGroupHeaderRowWithText(column, requiredHeaderRowText).all(by.tagName("td"));
     }
+    private getGroupToggleArrow(column: PricedItemsGridColumns, requiredHeaderRowText) : ElementFinder {
+        return this.getGroupHeaderRowWithText(column, requiredHeaderRowText).element(by.css('td[class^="dx-command-expand dx-datagrid-group-space"]'));
+    }
  
     getFirstGroupHeaderRow(): ElementFinder {
         return this.pricedItemsDataTable.all(by.className("dx-row dx-column-lines dx-group-row")).first();
@@ -246,7 +249,7 @@ export class PricedItemsPage {
             const columnValues: string[] = [];
             for (let i = 0; i <= allColumns.length - 1; i++) {
                 allColumns[i].getText().then((columnValue) => {
-                    columnValues.push(columnValue);
+                    columnValues.push(columnValue.trim());
                 })
             }
             
@@ -273,18 +276,17 @@ export class PricedItemsPage {
     collapseGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText, groupNumber : number =0): void {
         this.isGroupExpanded(groupedByColumn, requiredHeaderRowText, groupNumber).then((groupExpanded) => {
             if (groupExpanded === true) {
-                this.getGroupHeaderRowWithText(groupedByColumn, requiredHeaderRowText).get(groupNumber).click();
-            } else { }
-        })
+                this.getGroupToggleArrow(groupedByColumn, requiredHeaderRowText).click();
+            }
+        });
     }
 
     expandGroup(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText, groupNumber : number = 0): void {
         this.isGroupExpanded(groupedByColumn, requiredHeaderRowText, groupNumber).then((groupExpanded) => {
-            if (groupExpanded === true) { }
-            else {
-                this.getGroupHeaderRowWithText(groupedByColumn, requiredHeaderRowText, groupNumber).click();
+            if (groupExpanded === false) { 
+                this.getGroupToggleArrow(groupedByColumn, requiredHeaderRowText).click();
             }
-        })
+        });
     }
 
     getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn: PricedItemsGridColumns): promise.Promise<number> {
@@ -296,7 +298,7 @@ export class PricedItemsPage {
             const allGroupHeaders: string[] = [];
             for (let i = 0; i < noOfGroupRows; i++) {
                 this.getAllGroupHeaderRows(groupedByColumn).get(i).getText().then((groupHeader) => {
-                    allGroupHeaders.push(groupHeader);
+                    allGroupHeaders.push(groupHeader.trim());
                 })
             }
             return allGroupHeaders;
