@@ -13,7 +13,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-      './src/**/*.e2e-spec.ts',
+      //'./src/**/*.e2e-spec.ts',
+      './src/**/edited-cell-value-color-tests.e2e-spec.ts',
       // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
       // './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
       // './src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
