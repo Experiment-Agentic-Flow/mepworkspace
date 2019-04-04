@@ -50,6 +50,12 @@ export class BlendedrateComponent implements OnInit {
       }
       else {
         this.modalTitle = 'Switch to Blended Rate?';
+        this.blendedFormCost.reset();
+        this.blendedFormBurden.reset();
+        this.blendedFormFringe.reset();
+        this.blendedFormCost.patchValue({cost: 0});
+        this.blendedFormBurden.patchValue({burden: 0});
+        this.blendedFormFringe.patchValue({fringe: 0});
         this.disable();
       }
     })
