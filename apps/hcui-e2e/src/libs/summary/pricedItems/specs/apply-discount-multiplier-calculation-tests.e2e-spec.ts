@@ -67,7 +67,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     })
 
     it('Test 8 - ensure that net price calculation is correct after new discount mutiplier is applied to all rows', () => {
-        expect(isCorrectNetPriceDisplayedOnAllRows(18)).toEqual([true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true]);       
+        expect(isCorrectNetPriceDisplayedOnAllRows(20)).toEqual([true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true]);       
     })
 
     it('Test 9 - ensure that total price is correct after new discount mutiplier is applied to all rows', () => {
@@ -77,6 +77,6 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     })
 
     it('Test 10 - ensure that total price calculation is correct after new discount mutiplier is applied to all rows', () => {
-        expect(isCorrectTotalPriceDisplayedOnAllRows(18)).toEqual([true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true]);       
+        expect(isCorrectTotalPriceDisplayedOnAllRows(20)).toEqual([true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true]);       
     })
 })

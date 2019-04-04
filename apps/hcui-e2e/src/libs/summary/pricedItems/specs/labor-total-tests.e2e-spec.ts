@@ -2,16 +2,14 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { isCorrectTotalPriceDisplayed, isCorrectNetPriceDisplayed, calculateLaborTotal, isCorrectLaborTotalDisplayed } from "../utils/calculations-helper.util";
-import { EstimatesPage } from "../../../estimates/pages/estimates.page";
-
-const dateFormat = require('dateformat');
+import { calculateLaborTotal, isCorrectLaborTotalDisplayed } from "../utils/calculations-helper.util";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Labor total Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
 
-    const estimateName = 'pricedItemsLaborTotalTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('pricedItemsLaborTotalTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -40,38 +38,38 @@ describe('Priced Items - Labor total Tests', () => {
         expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
     })
 
-    it('Test 5 - ensure that labor total is calculated correctly when labor value is changed for multiple items when grouped',() => {
+    it('Test 5 - ensure that labor total is calculated correctly when labor value is changed for multiple items when grouped', () => {
         pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Chilled water');
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Cold water');
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Domestic hot water');
-        pricedItemsPage.enterNewValueInGridCell(5,PricedItemsGridColumns.Labor,99.999);
-        pricedItemsPage.enterNewValueInGridCell(8,PricedItemsGridColumns.Labor,99.999);
-        pricedItemsPage.enterNewValueInGridCell(17,PricedItemsGridColumns.Labor,99.999);
-        expect(calculateLaborTotal()).toEqual('6440.937');        
+        pricedItemsPage.expandGroup(PricedItemsGridColumns.System, 'Chilled water');
+        pricedItemsPage.expandGroup(PricedItemsGridColumns.System, 'Cold water');
+        pricedItemsPage.expandGroup(PricedItemsGridColumns.System, 'Domestic hot water');
+        pricedItemsPage.enterNewValueInGridCell(5, PricedItemsGridColumns.Labor, 99.999);
+        pricedItemsPage.enterNewValueInGridCell(8, PricedItemsGridColumns.Labor, 99.999);
+        pricedItemsPage.enterNewValueInGridCell(17, PricedItemsGridColumns.Labor, 99.999);
+        expect(calculateLaborTotal()).toEqual('6440.937');
     })
 
-    it('Test 6 - ensure that displayed labor total is correct when labor value is changed for multiple items when grouped',() => {
-        expect(isCorrectLaborTotalDisplayed()).toBeTruthy();        
+    it('Test 6 - ensure that displayed labor total is correct when labor value is changed for multiple items when grouped', () => {
+        expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
     })
 
-    it('Test 7 - ensure that labor total calculation is correct when labor value is changed for multiple items when multi-grouped',() => {
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.Material);     
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Cast Iron (Weld)');  
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Copper (Sweat)');
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material,'Copper (Sweat)',1);
-        pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.Labor,23.333);
-        pricedItemsPage.enterNewValueInGridCell(6,PricedItemsGridColumns.Labor,0);
+    it('Test 7 - ensure that labor total calculation is correct when labor value is changed for multiple items when multi-grouped', () => {
+        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.Material);
+        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material, 'Cast Iron (Weld)');
+        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material, 'Copper (Sweat)');
+        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material, 'Copper (Sweat)', 1);
+        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, 23.333);
+        pricedItemsPage.enterNewValueInGridCell(6, PricedItemsGridColumns.Labor, 0);
         expect(calculateLaborTotal()).toEqual('6659.267');
     })
 
-    it('Test 8 - ensure that displayed labor total is correct when labor value is changed for multiple items when multi-grouped',() => {
-        expect(isCorrectLaborTotalDisplayed()).toBeTruthy(); 
+    it('Test 8 - ensure that displayed labor total is correct when labor value is changed for multiple items when multi-grouped', () => {
+        expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
     })
 
-    it('Test 9 - ensure that displayed labor total is correct when items are ungrouped',() => {
+    it('Test 9 - ensure that displayed labor total is correct when items are ungrouped', () => {
         pricedItemsPage.dragAndDropGroupedByColumnToHeaderRow(PricedItemsGridColumns.Material);
         pricedItemsPage.dragAndDropGroupedByColumnToHeaderRow(PricedItemsGridColumns.System);
-        expect(isCorrectLaborTotalDisplayed()).toBeTruthy(); 
+        expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
     })
 })
