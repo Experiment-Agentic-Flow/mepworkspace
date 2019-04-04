@@ -1,4 +1,3 @@
-import { ToastService } from '@hcworkspace/toast';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -21,6 +20,7 @@ import { TakeoffService } from '../../takeoff/services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
 import { TakeoffDataModel, TakeoffViewModel } from '../../takeoff/models/takeoff-model';
 import { CanvasObject } from '../../takeoff/interfaces/canvasObjects';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
 export class TakeoffEffects {
@@ -40,7 +40,7 @@ export class TakeoffEffects {
       };
 
       return this.takeoffService.saveTakeoff(objectToSave).pipe(
-        tap( _ => this.toast.success('Takeoff Saved.')
+        tap( _ => this.logsFacade.saveLog('Takeoff Saved.', 'success')
         ),
         map( data => {
           return new TakeoffSaved(data);
@@ -48,7 +48,7 @@ export class TakeoffEffects {
       )
     },
     onError: (action: SaveTakeoff, error) => {
-      this.toast.error('Error saving Takeoff');
+      this.logsFacade.saveLog('Error saving Takeoff', 'error');
       return new TakeoffSaveError(error);
     }
   });
@@ -133,7 +133,7 @@ export class TakeoffEffects {
 
     },
     onError: (action: DeleteTakeoff, error) => {
-      this.toast.error('Error deleting takeoff: ' + error);
+      this.logsFacade.saveLog('Error deleting takeoff: ' + error, 'error');
       return new DeleteTakeoffError(error);
     }
 
@@ -142,6 +142,6 @@ export class TakeoffEffects {
   constructor(
     private dataPersistence: DataPersistence<TakeoffState>,
     private takeoffService: TakeoffService,
-    private toast: ToastService
+    private logsFacade: LogsFacade
   ) {}
 }

@@ -1,9 +1,10 @@
-import { ToastService } from '@hcworkspace/toast';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel } from '@hcworkspace/persist';
+
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Component({
   selector: 'mep-newestimate',
@@ -21,13 +22,15 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   minDate = new Date(); // today!
   maxDate = new Date();
 
+  laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
+
   estimates$ = this.estimateFacade.allEstimates$;
 
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
 
-  constructor(private estimateFacade: EstimatesFacade, private toastService: ToastService) {
+  constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
   }
@@ -86,12 +89,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     // UPDATE
     if (this.estimateViewModel.id) {
       this.estimateFacade.editEstimate(this.estimateViewModel);
-      this.toastService.success('Estimate updated');
+      this.logsFacade.saveLog('Estimate updated', 'success');
     }
     // INSERT
     else {
       this.estimateFacade.createEstimate(this.estimateViewModel);
-      this.toastService.success('Estimate created');
+      this.logsFacade.saveLog('Estimate created', 'success');
     }
     this.saved.emit(true);
   }

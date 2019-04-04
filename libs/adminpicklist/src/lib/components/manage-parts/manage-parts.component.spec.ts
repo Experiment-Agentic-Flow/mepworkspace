@@ -2,9 +2,11 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePartsComponent } from './manage-parts.component';
 import { Component, Input } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { PersistConfigService, PickListViewModel, Fitting, ItemService, MeasurementSystem } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
+import { of } from 'rxjs';
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;
@@ -23,13 +25,13 @@ describe('ManagePartsComponent', () => {
   //const mockRestService = new MockRestServiceStub();
   beforeEach(async(() => {
 
-
     TestBed.configureTestingModule({
       imports: [DevExtremeModule, HttpClientTestingModule, CommonModule],
       declarations: [
         ManagePartsComponent, MepSearchItemDoubleComponent
       ],
       providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: PersistConfigService, useValue: {} },
         //{ provide: ItemService, useValue: mockRestService}
       ]

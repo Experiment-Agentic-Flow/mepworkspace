@@ -5,12 +5,13 @@ import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
 import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TakeoffService {
-  constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) {}
 
   getAllTakeoffByDrawingId(drawingId): Observable<any> {
     return this.httpClient
@@ -80,7 +81,7 @@ export class TakeoffService {
       console.error(error); // log to console instead
 
       // TODO: better job of transforming error for user consumption
-      //this.toastService.error(`${operation} failed: ${error.message}`);
+      this.logsFacade.saveLog('${operation} failed: ${error.message}', 'error');
       // Let the app keep running by returning an empty result.
       return of(result as T);
     };
