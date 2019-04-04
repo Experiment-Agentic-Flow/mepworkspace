@@ -121,6 +121,13 @@ export class PricedItemsPage {
         return this.laborTotal.getText();
     }
 
+    isCorrectTextColorDisplayedForCellValue(rowIndex, column: PricedItemsGridColumns): promise.Promise<string> {
+        browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(rowIndex, column) );
+        return this.getGridCell(rowIndex, column).getAttribute('class').then((className) => {
+            return className;
+        })
+    }
+
     getAllCellValuesForColumn(column: PricedItemsGridColumns): promise.Promise<string[]> {
         return this.getAllCellElementsForColumn(column).then((cells) => {
             const allCellValues: string[] = [];
