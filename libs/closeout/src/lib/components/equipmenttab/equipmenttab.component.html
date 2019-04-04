@@ -11,7 +11,7 @@
 <!-- penciled in here if we turn it up
 (onExporting)="onExporting($event)" (onExported)="onExported($event)" -->
 
-<dx-data-grid id="gridContainerEquipment" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
+<dx-data-grid id="gridContainerEquipment"[dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
   (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
   (onEditorPreparing)="onEditorPreparing($event)">
 
