@@ -29,6 +29,6 @@ describe('Priced Items - Material total and apply discount multiplier Tests', ()
     })
 
     it('Test 2 - ensure that material total is calculated correctly when itmes are ungrouped', () => {
-        expect(calculateMaterialTotal()).toEqual('1103.54');
+        expect(calculateMaterialTotal()).toEqual('1371.84');
     })
 })

@@ -22,7 +22,7 @@ describe('Priced Items - Material total Tests', () => {
     })
 
     it('Test 1 - ensure that material total is calculated correctly when itmes are ungrouped - default value', () => {
-        expect(calculateMaterialTotal()).toEqual('424.20');
+        expect(calculateMaterialTotal()).toEqual('539.20');
     })
 
     it('Test 2 - ensure that displayed material total is correct when itmes are ungrouped - default value', () => {
@@ -31,7 +31,7 @@ describe('Priced Items - Material total Tests', () => {
 
     it('Test 3 - ensure that displayed material total calculation is correct when net price is changed when items are ungrouped', () => {
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '99.99');
-        expect(calculateMaterialTotal()).toEqual('1408.10');
+        expect(calculateMaterialTotal()).toEqual('1523.10');
     })
 
     it('Test 4 - ensure that displayed material total is correct when net price is changed when itmes are ungrouped', () => {
@@ -46,7 +46,7 @@ describe('Priced Items - Material total Tests', () => {
         pricedItemsPage.enterNewValueInGridCell(5, PricedItemsGridColumns.NetPrice, 99.99);
         pricedItemsPage.enterNewValueInGridCell(8, PricedItemsGridColumns.NetPrice, 99.99);
         pricedItemsPage.enterNewValueInGridCell(17, PricedItemsGridColumns.NetPrice, 99.99);
-        expect(calculateMaterialTotal()).toEqual('6596.07');
+        expect(calculateMaterialTotal()).toEqual('6815.46');
     })
 
     it('Test 6 - ensure that displayed material total is correct when material value is changed for multiple items when grouped', () => {

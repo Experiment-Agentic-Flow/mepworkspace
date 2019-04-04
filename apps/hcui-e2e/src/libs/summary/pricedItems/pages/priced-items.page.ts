@@ -76,7 +76,7 @@ export class PricedItemsPage {
         return this.getGroupHeaderRowWithText(column, requiredHeaderRowText).all(by.tagName("td"));
     }
     private getGroupToggleArrow(column: PricedItemsGridColumns, requiredHeaderRowText) : ElementFinder {
-        return this.getGroupHeaderRowWithText(column, requiredHeaderRowText).element(by.css('td[class^="dx-command-expand dx-datagrid-group-space"]'));
+        return this.getGroupHeaderRowWithText(column, requiredHeaderRowText).element(by.css('td[class="dx-command-expand dx-datagrid-group-space dx-datagrid-expand dx-selection-disabled"]'));
     }
  
     getFirstGroupHeaderRow(): ElementFinder {
@@ -190,7 +190,7 @@ export class PricedItemsPage {
 
     enterNewDiscountMultiplier(discountValue): void {
         this.clearDiscountMultiplierInputBoxUsingBackspace();
-        this.discountMultiplierInputBox.sendKeys(discountValue + protractor.Key.ENTER);
+        this.discountMultiplierInputBox.sendKeys(discountValue);
     }
 
     cancelChangesToDiscountMultiplier(): void {
@@ -252,6 +252,7 @@ export class PricedItemsPage {
 
     getAllColumnValuesForGroupHeaderRow(column: PricedItemsGridColumns, requiredHeaderRowText): promise.Promise<string[]> {
         browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRowWithText(column, requiredHeaderRowText));
+        
         return this.getAllColumnsInGroupHeaderRow(column, requiredHeaderRowText).then((allColumns) => {
             const columnValues: string[] = [];
             for (let i = 0; i <= allColumns.length - 1; i++) {

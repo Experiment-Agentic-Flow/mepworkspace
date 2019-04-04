@@ -60,7 +60,7 @@ describe('Priced Items - Grouping extension Tests', () => {
 
     it('Test 6 - ensure that correct number of rows are displayed for "Cold water" system group', ()=>{
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,"Cold water");
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(3);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(5);
         pricedItemsPage.collapseGroup(PricedItemsGridColumns.System,"Cold water");
     })
 
@@ -75,11 +75,13 @@ describe('Priced Items - Grouping extension Tests', () => {
     })
 
     it('Test 9 - ensure that correct column values are correct for "Cold water" System group', ()=>{
-        expect(pricedItemsPage.getAllColumnValuesForGroupHeaderRow(PricedItemsGridColumns.System,'Cold water')).toEqual(['','Cold water','210.00','35.000'])
+        expect(pricedItemsPage.getAllColumnValuesForGroupHeaderRow(PricedItemsGridColumns.System,'Cold water')).toEqual(['','Cold water','325.00','67.000'])
     })
 
     it('Test 10 - ensure that correct column values are correct for "Domestic hot water" System group', ()=>{
-        expect(pricedItemsPage.getAllColumnValuesForGroupHeaderRow(PricedItemsGridColumns.System,'Domestic hot water')).toEqual(['','Domestic hot water','164.20','116.000'])
+        expect(pricedItemsPage.getAllColumnValuesForGroupHeaderRow(PricedItemsGridColumns.System,'Domestic hot water')).toEqual(
+            ['','Domestic hot water','164.20','116.000']
+        )
     })
 
     it('Test 11 - ensure that total price summary value is correct for "Chilled water" System group', ()=>{
@@ -93,7 +95,7 @@ describe('Priced Items - Grouping extension Tests', () => {
     it('Test 12 - ensure that total price summary value is correct for "Cold water" System group', ()=>{
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,"Cold water");
         expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(PricedItemsGridColumns.System,"Cold water")).toEqual(true);
-        expect(calculateTotalPriceSummary()).toEqual('210.00');
+        expect(calculateTotalPriceSummary()).toEqual('325.00');
         pricedItemsPage.collapseGroup(PricedItemsGridColumns.System,"Cold water");
     })
 
