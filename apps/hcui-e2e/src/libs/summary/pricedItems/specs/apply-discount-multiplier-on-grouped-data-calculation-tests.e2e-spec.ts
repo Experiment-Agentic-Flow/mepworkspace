@@ -2,25 +2,24 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { isCorrectTotalPriceDisplayed, isCorrectNetPriceDisplayed, isCorrectDiscountMultiplierDisplayed, isCorrectNetPriceDisplayedOnAllRows, isCorrectTotalPriceDisplayedOnAllRows, isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow } from "../utils/calculations-helper.util";
-import { browser } from "protractor";
-
-const dateFormat = require('dateformat');
+import { isCorrectTotalPriceDisplayed, isCorrectNetPriceDisplayed, isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow } from "../utils/calculations-helper.util";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PricedItemsApplyDiscountMultiplierPopUpTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierPopUpTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
+        
         secondaryNavigationPage.clickSummaryLink();
         pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Chilled water');
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Cold water');
         pricedItemsPage.expandGroup(PricedItemsGridColumns.System,'Domestic hot water');
-        pricedItemsPage.selectRows(PricedItemsGridColumns.System, 0,1,6,7,9,10);   
+        pricedItemsPage.selectRows(0,1,6,7,9,10);   
         pricedItemsPage.applyDiscountMultiplierButton.click();
         pricedItemsPage.enterNewDiscountMultiplier(9.0);
         pricedItemsPage.clickChangeDiscountMultiplierButton();

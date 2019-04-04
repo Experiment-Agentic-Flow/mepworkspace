@@ -35,12 +35,17 @@ import { FilterTakeoffComponent } from '../../components/filter-takeoff/filter-t
 import { HttpClientModule } from '@angular/common/http';
 import { NotificationPanelComponent } from '../../components/notification-panel/notification-panel.component';
 import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CANVAS_CALLBACK, TakeoffFacade } from '@hcworkspace/persist';
-import { StoreModule } from '@ngrx/store';
+import { StoreModule, Store } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { of } from 'rxjs';
 import { DrawingScaleComponent, DrawingsFacade } from '@hcworkspace/drawings';
 import { DrawingSelectComponent} from '@hcworkspace/drawings';
+import { RouterTestingModule } from '@angular/router/testing';
+import { takeoffRoutes } from '../../takeoff.module';
+import { AppRoutingModule } from 'apps/hcui/src/app/app-routing.module';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Router } from '@angular/router';
 
 
 describe('TakeoffComponent', () => {
@@ -228,15 +233,17 @@ describe('TakeoffComponent', () => {
         DxTooltipModule,
         DxDropDownBoxModule,
         DxTreeViewModule,
-        HttpClientModule,
-
+        HttpClientTestingModule,
+        RouterTestingModule
       ],
       providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: MEPCanvas, useValue: MEPCanvasStub },
         { provide: PersistConfigService, useValue: {}},
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub}
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub},
+        { provide: Router, useValue: {} },
       ]
     }).compileComponents();
   });

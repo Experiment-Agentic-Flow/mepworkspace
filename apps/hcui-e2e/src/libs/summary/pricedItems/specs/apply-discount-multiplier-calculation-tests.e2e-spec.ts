@@ -3,13 +3,12 @@ import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigat
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { isCorrectTotalPriceDisplayed, isCorrectNetPriceDisplayed, isCorrectDiscountMultiplierDisplayed, isCorrectNetPriceDisplayedOnAllRows, isCorrectTotalPriceDisplayedOnAllRows } from "../utils/calculations-helper.util";
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PricedItemsApplyDiscountMultiplierPopUpTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierPopUpTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -22,7 +21,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     })
 
     it('Test 1 - ensure that discount multiplier is applied correctly when multiple rows are selected', () => {
-        pricedItemsPage.selectRows(PricedItemsGridColumns.System,0,1,16,17);
+        pricedItemsPage.selectRows(0,1,16,17);
         pricedItemsPage.applyDiscountMultiplierButton.click();
         pricedItemsPage.enterNewDiscountMultiplier(9.000);
         pricedItemsPage.clickChangeDiscountMultiplierButton();
