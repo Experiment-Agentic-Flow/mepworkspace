@@ -4,18 +4,15 @@ import { deleteDrawing } from '../utils/delete-drawings.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadMultipleFiles } from '../utils/upload-helper.util';
-import { browser } from 'protractor';
-import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
-import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 const dateFormat = require('dateformat');
 
 describe('Delete multiple drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-    const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
 
-    const estimateName = 'Delete Multiple Drawings'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('Delete Multiple Drawings');
     
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

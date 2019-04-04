@@ -5,13 +5,14 @@ import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
 import { deleteAllDrawings } from '../../drawings/utils/delete-drawings.util';
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 const dateFormat = require('dateformat');
 
 describe('TileThumbnailTests:', ()=>{
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'TileThumbnailTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('TileThumbnailTests');
     const drawingName = 'E4.05 Roof Level Power Plan';
     
     beforeAll(()=>{

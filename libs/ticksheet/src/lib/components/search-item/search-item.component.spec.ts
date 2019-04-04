@@ -4,6 +4,8 @@ import { SearchItemComponent } from './search-item.component';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { of } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
@@ -17,6 +19,7 @@ describe('SearchItemComponent', () => {
       ],
       declarations: [ SearchItemComponent ],
       providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: PersistConfigService, useValue: {} }
       ]
     })

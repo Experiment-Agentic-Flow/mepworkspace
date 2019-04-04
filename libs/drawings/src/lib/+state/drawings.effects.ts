@@ -5,7 +5,7 @@ import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
 import { concatMap, skip, catchError, mergeMap, mapTo, map } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import {
   LoadDrawings,
   DrawingsLoaded,
