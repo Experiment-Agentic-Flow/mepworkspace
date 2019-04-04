@@ -34,7 +34,7 @@
             </div>
             <div class="col-2">
               <h5>Total Hours</h5>
-              <strong>{{currencyCode}}{{(laborAsync | async)?.directLaborTotalHours.toFixed(2) | number:'1.2-2'}}</strong>
+              <strong>{{(laborAsync | async)?.directLaborTotalHours.toFixed(2) | number:'1.2-2'}}</strong>
             </div>
             <div class="col-2">
               <h5>Total Cost</h5>
@@ -63,7 +63,7 @@
             </div>
             <div class="col-2">
               <h5>Total Hours</h5>
-              <strong>{{currencyCode}}{{(laborAsync | async)?.indirectLaborHoursTotal.toFixed(2) | number:'1.2-2'}}</strong>
+              <strong>{{(laborAsync | async)?.indirectLaborHoursTotal.toFixed(2) | number:'1.2-2'}}</strong>
             </div>
             <div class="col-2">
               <h5>Total Cost</h5>
@@ -186,4 +186,19 @@
       </div>
     </div>
   </div>
+</div>
+<hr style="width:100%" />
+<div class="row">
+
+  <div class="col-8"></div>
+  <div class="col-2">
+      <h5> Hours Total</h5>
+      <h4> {{(laborAsync | async)?.totalHours.toFixed(2) |  number:'1.2-2'}}</h4>
+    </div>
+  <div class="col-2">
+    <h5> Labor Cost Total</h5>
+    <h4> {{currencyCode}}{{(laborAsync | async)?.laborCostTotal.toFixed(2) | number:'1.2-2'}}</h4>
+  </div>
+
+ 
 </div>
