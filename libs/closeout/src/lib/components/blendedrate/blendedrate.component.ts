@@ -60,21 +60,32 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
         this.blendedFormFringe.patchValue({fringe: 0});
         this.disable();
       }
-    })
+    });
   }
 
   //devnote: http://jasonwatmore.com/post/2018/11/07/angular-7-reactive-forms-validation-example
   private bindForms() {
   
+    // this.blendedFormCost = this.formBuilder.group({
+    //   cost: [this.laborModel.blended.cost.toFixed(2), Validators.pattern("/^[0-9]+(\.[0-9]{1,2})?$/")],
+    // });
+    // this.blendedFormBurden = this.formBuilder.group({
+    //   burden: [this.laborModel.blended.burden.toFixed(3), Validators.pattern("/^[0-9]+(\.[0-9]{1,3})?$/")],
+    // });
+
+    // this.blendedFormFringe = this.formBuilder.group({
+    //   fringe: [this.laborModel.blended.fringe.toFixed(2),  Validators.pattern("/^[0-9]+(\.[0-9]{1,2})?$/")],
+    // });
+
     this.blendedFormCost = this.formBuilder.group({
-      cost: [this.laborModel.blended.cost.toFixed(2), Validators.required],
+      cost: [this.laborModel.blended.cost.toFixed(2)]
     });
     this.blendedFormBurden = this.formBuilder.group({
-      burden: [this.laborModel.blended.burden.toFixed(2), Validators.required],
+      burden: [this.laborModel.blended.burden.toFixed(3)]
     });
 
     this.blendedFormFringe = this.formBuilder.group({
-      fringe: [this.laborModel.blended.fringe.toFixed(2), [Validators.required]],
+      fringe: [this.laborModel.blended.fringe.toFixed(2)]
     });
     this.f = this.blendedFormCost.controls;
     this.g = this.blendedFormBurden.controls;
@@ -123,10 +134,6 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
     this.bindForms();
   }
 
-  validateFloatKeyPress(el) {
-    const v = parseFloat(el.value);
-    el.value = (isNaN(v)) ? '' : v.toFixed(2);
-  }
 
   activate() {
     if (this.laborModel.rateType === LaborRateType.Crew) {

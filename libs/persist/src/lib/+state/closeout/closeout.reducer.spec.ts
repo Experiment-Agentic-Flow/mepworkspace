@@ -4,12 +4,24 @@ import { LaborPayloadModel } from './models/labor';
 
 describe('Closeout Reducer', () => {
   const getCloseoutId = it => it['id'];
-  const createCloseout: any = null;
+  let createCloseout: any = null;
 
   beforeEach(() => {
-    // createCloseout = (id: string): LaborPayloadModel => ({
-    //   id
-    // });
+    createCloseout = (id: string): LaborPayloadModel => ({
+      id: id,
+      estimateId: null,
+      rateType: null,
+      crewItemList:  null,
+      indirectLaborCrewItemList:  null,
+      blended: null,
+      crewCostPerHour:  null,
+      directLaborTotalHours: null,
+      directLaborCostTotal: null,
+      indirectLaborCostTotal:null,
+      indirectLaborHoursTotal: null,
+      totalHours: null,
+      laborCostTotal: null
+      });
   });
 
   describe('valid Closeout actions ', () => {

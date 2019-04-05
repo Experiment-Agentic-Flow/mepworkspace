@@ -36,11 +36,18 @@ export class CloseoutFacade {
 
   constructor(private store: Store<CloseoutPartialState>) { }
 
-  private  showLaborLanding:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  private showLaborLanding:  BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
+
+  private showDirectLaborTotals:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onShowDirectLaborTotals = this.showDirectLaborTotals.asObservable();
 
   LaborLandingShow(isLaborLanding: boolean){
     this.showLaborLanding.next(isLaborLanding);
+  }
+
+  DirectLaborTotalsShow(showTotals: boolean){
+    this.showDirectLaborTotals.next(showTotals);
   }
 
   //BEGIN LABOR

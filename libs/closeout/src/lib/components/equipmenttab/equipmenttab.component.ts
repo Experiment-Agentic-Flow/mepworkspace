@@ -2,7 +2,7 @@ import { RateTypeModel } from './../../models/ratetype.model';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import CustomStore from 'devextreme/data/custom_store';
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
 import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';import { Observable } from 'rxjs';
 import { map, takeWhile } from "rxjs/operators";
@@ -13,7 +13,7 @@ import { map, takeWhile } from "rxjs/operators";
   templateUrl: './equipmenttab.component.html',
   styleUrls: ['./equipmenttab.component.scss']
 })
-export class EquipmenttabComponent implements OnInit {
+export class EquipmenttabComponent implements OnInit, OnDestroy {
   @Input() currencyCode: string;
   @Output() saveEquipment: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
   currentDate = Date.now();
@@ -24,7 +24,7 @@ export class EquipmenttabComponent implements OnInit {
   rateTypesData: any;
   newEquipment: EquipmentViewModel = {
     id: null,
-    equipment: '[Add Equipment]',
+    equipment: '[Add Rental Equipment]',
     quantity: 0,
     rentalLength: 0,
     rateType: RateType.Hourly,
@@ -45,7 +45,8 @@ export class EquipmenttabComponent implements OnInit {
     //devnote: reference: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/CRUDOperations/Angular/Light/
     //https://js.devexpress.com/Documentation/ApiReference/Data_Layer/ArrayStore/Configuration/
 
-    this.closeoutFacade.equipment$.pipe(
+     
+  this.dataSource$ = this.closeoutFacade.equipment$.pipe(
       map(data => new DataSource({
         store: new ArrayStore({
           data: data.equipmentList.map(equipmentItem => new NewEquipmentViewModel(equipmentItem)),
@@ -189,6 +190,10 @@ export class EquipmenttabComponent implements OnInit {
     if (e.event.keyCode === 46) {
       e.event.preventDefault();
     }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
 }

@@ -1,25 +1,45 @@
 import { CloseoutState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
-import { LaborPayloadModel } from './models/labor';
+import { LaborPayloadModel, LaborRateType } from './models/labor';
 
 describe('Closeout Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getCloseoutId = it => it['id'];
 
-  const storeState: any = null;
+  let storeState: any = null;
 
   beforeEach(() => {
-    // const createCloseout = (id: string): LaborPayloadModel => ({
-    //   id
-    // });
-    // storeState = {
-    //   closeout: {
-    //     laborTotals: createCloseout('PRODUCT-AAA'),
-    //     selectedId: 'PRODUCT-BBB',
-    //     error: ERROR_MSG,
-    //     laborTotalsLoaded: true
-    //   }
-    // };
+    const createCloseout = (id: string): LaborPayloadModel => ({
+      id: id,
+      estimateId: null,
+      rateType: null,
+      crewItemList:  null,
+      indirectLaborCrewItemList:  null,
+      blended: null,
+      crewCostPerHour:  null,
+      directLaborTotalHours: null,
+      directLaborCostTotal: null,
+      indirectLaborCostTotal:null,
+      indirectLaborHoursTotal: null,
+      totalHours: null,
+      laborCostTotal: null
+    });
+    storeState = {
+      closeout: {
+        labor: createCloseout('PRODUCT-AAA'),
+        //selectedId: 'PRODUCT-BBB',
+        error: ERROR_MSG,
+        laborLoaded: true,
+        generalExpense: null,
+        subContractors: null,
+        finalPricing: null,
+        selectedLaborTotalId: null,
+        equipmentLoaded: true,
+        generalExpenseLoaded: true,
+        subContractorsLoaded: true,
+        finalPricingLoaded: true
+      }
+    };
   });
 
   describe('Closeout Selectors', () => {
