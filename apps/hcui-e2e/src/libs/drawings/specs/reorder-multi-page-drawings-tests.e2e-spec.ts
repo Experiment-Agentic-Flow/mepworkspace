@@ -2,12 +2,11 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Reorder mulit page drawings test', ()=>{
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'ReorderMultiPageDrawingsTest'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('ReorderMultiPageDrawingsTest');
 
     beforeAll(()=>{        
         loginIfUserIsNotAlreadyLoggedIn();

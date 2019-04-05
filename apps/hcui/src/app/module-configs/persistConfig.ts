@@ -12,7 +12,7 @@ export const persistConfig: PersistConfig = {
     redirectUrl: env.redirectUrl,
     clientIdQ: env.clientIdQ,
     consumerKey: env.consumerKey,
-    authenicationURI: env.authenicationURI,
+    authenticationURI: env.authenticationURI,
     productId: env.productId,
     logoutUrl: env.logoutUrl,
     licenseURI: env.licenseURI,

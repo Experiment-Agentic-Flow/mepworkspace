@@ -80,9 +80,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.deleteSystem(this.systemSetupViewModelsForEstimate);
     this.btnAddSystem.disabled = false;
     this.btnGoBack.disabled = false;
-    //TODO: consider toast message for 
-    //this.toastService.success("System Configuration Deleted");
-    //this.toastService.error("Unable to delete System Configuration");
     this.decsionNextTakeoffBtn();
   }
   onUpdating(e: boolean) {

@@ -7,14 +7,13 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { browser } from 'protractor';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Upload multi page file tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const previewImagePopUpPage = new PreviewImagePopUpPage();
-    const estimateName = 'Upload Multi Page File'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('Upload Multi Page File');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

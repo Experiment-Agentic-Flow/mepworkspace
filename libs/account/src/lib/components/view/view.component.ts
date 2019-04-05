@@ -1,8 +1,8 @@
-import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { takeWhile } from 'rxjs/operators';
 import { AuthState, CustomerFacade, Customer, User } from '@hcworkspace/persist';
+import { LogsFacade } from '@hcworkspace/logger';
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
@@ -19,7 +19,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   isAdminEndUser;
   alive = true;
   constructor(private customerService: CustomerFacade, private store: Store<{auth: AuthState}>,
-    private toastService: ToastService) {
+    private logsFacade: LogsFacade) {
 
     this.combinedUsers = new Array<User>();
     const u: User = { uuid: null, firstName: null, lastName: null, email: null, isAdmin: false };
@@ -44,7 +44,7 @@ export class ViewComponent implements OnInit, OnDestroy {
           }
         });
       };
-      this.userCount = this.combinedUsers.length;
+      this.userCount = this.combinedUsers ? this.combinedUsers.length : 0;
     });
 
   }
@@ -101,13 +101,13 @@ export class ViewComponent implements OnInit, OnDestroy {
 
       // edited records / clean slate so we take care of deleted as well
       customerToSave.users = [];
-     
+
       this.combinedUsers.forEach(cu => {
        customerToSave.users.push(cu);
       });
 
       this.customerService.saveCustomer(customerToSave, this.activeCustomer.id);
-      this.toastService.success('Users Saved');
+      this.logsFacade.saveLog('Users Saved', 'success');
     }
   }
   ngOnDestroy() {

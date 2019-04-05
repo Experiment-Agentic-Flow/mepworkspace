@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UiCommonComponent } from './ui-common.component';
+import { TrimbleButtonComponent } from '../../components/trimble-button/trimble-button.component';
 
 describe('UiCommonComponent', () => {
   let component: UiCommonComponent;
@@ -8,7 +9,7 @@ describe('UiCommonComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ UiCommonComponent ]
+      declarations: [ UiCommonComponent, TrimbleButtonComponent ]
     })
     .compileComponents();
   }));

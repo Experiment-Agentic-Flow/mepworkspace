@@ -104,7 +104,6 @@ export class CloseoutEffects {
   saveGeneralExpense$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateGeneralExpensePayloadModel, {
     run: (action: CreateGeneralExpensePayloadModel, state: any) => {
       action.payload.estimateId = state.estimates.selectedId;
-      action.payload.generalExpenseList.forEach(x => x.estimateId = state.estimates.selectedId);
       return this.closeoutService.saveGeneralExpense(action.payload).pipe(
         map(data => {
           return new CreateGeneralExpensePayloadModelSaved(data);
@@ -148,15 +147,15 @@ export class CloseoutEffects {
   });
 
   @Effect()
-  initializeCloseoutData = this.dataPersistence.fetch(CloseoutActionTypes.InitCloseoutData, {
-    run: (action: InitCloseoutData, state: CloseoutPartialState) => {
-      return this.closeoutService.initCloseData(action.payload).pipe(
-        map(data => {
+  initializeCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateCreated, {
+    run: (action: EstimateCreated, state: CloseoutPartialState) => {
+      return this.closeoutService.initCloseData(action.payload.id).pipe(
+        map ( data => {
           return new CloseoutDataInitialized();
         })
       )
     },
-    onError: (action: InitCloseoutData, error) => {
+    onError: (action: EstimateCreated, error) => {
       console.error('Error', error);
       return new CloseoutDataInitializedError(error);
     }
@@ -166,6 +165,5 @@ export class CloseoutEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
-    private toast: ToastService,
-    private closeoutService: CloseoutService) { }
+    private closeoutService: CloseoutService) {}
 }

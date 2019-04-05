@@ -1,54 +1,43 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable ,  of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { ToastService } from '@hcworkspace/toast';
 import { catchError } from 'rxjs/operators';
-import { Material } from '../models/material.model';
-import { Joint } from '../models/joint.model';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { ConfigureItemView } from '../../material/models/configureitem.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
-import { ConfigureMaterialView } from '@hcworkspace/persist';
 import { MaterialViewModel } from '../models/materialinstall.model';
+import { LogsFacade } from '@hcworkspace/logger';
 @Injectable({
   providedIn: 'root'
 })
 export class RestSystemService {
 
-  public ConfigureMaterialList: ConfigureMaterialView[];
-  public MaterialInstall: MaterialViewModel[];
 
-  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
-
-  initConfigureMaterials(data: ConfigureMaterialView[]) {
-    this.ConfigureMaterialList = data;
-  }
-
-  initMaterialInstall(data: MaterialViewModel[]) {
-    this.MaterialInstall = data;
-  }
-
-  getMaterialInstall(): Observable<MaterialViewModel[]> {
-    return this.httpClient.get<MaterialViewModel[]>(this.config.estimateURI + '/consumer/listallbdmaterial').pipe(
-      catchError(this.handleError('getMaterialInstall', null)
-      ));
-  }
+  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) { }
 
 
 
-  getConfigureMaterials(estimateId: string): Observable<ConfigureMaterialView[]> {
-    return this.httpClient.get<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerials/' + estimateId).pipe(
-      catchError(this.handleError('getConfigureMaterials', []))
-    );
-  }
+  // getMaterialInstall(): Observable<MaterialViewModel[]> {
+  //   return this.httpClient.get<MaterialViewModel[]>(this.config.estimateURI + '/consumer/listallbdmaterial').pipe(
+  //     catchError(this.handleError('getMaterialInstall', null)
+  //     ));
+  // }
 
 
 
-  addConfigureItem(configureItemView: ConfigureItemView): Observable<ConfigureItemView> {
-    return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/saveconfigureitem', configureItemView).pipe(
-      catchError(this.handleError('addConfigureItem', configureItemView)
-      ));
-  }
+  // getConfigureMaterials(estimateId: string): Observable<ConfigureMaterialView[]> {
+  //   return this.httpClient.get<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerials/' + estimateId).pipe(
+  //     catchError(this.handleError('getConfigureMaterials', []))
+  //   );
+  // }
+
+
+
+  // addConfigureItem(configureItemView: ConfigureItemView): Observable<ConfigureItemView> {
+  //   return this.httpClient.post<ConfigureItemView>(this.config.estimateURI + '/configureitem/saveconfigureitem', configureItemView).pipe(
+  //     catchError(this.handleError('addConfigureItem', configureItemView)
+  //     ));
+  // }
 
   /**
 * Handle Http operation that failed.
@@ -63,7 +52,7 @@ export class RestSystemService {
       console.error(error); // log to console instead
 
       // TODO: better job of transforming error for user consumption
-      this.toastService.error(`${operation} failed: ${error.message}`);
+      this.logsFacade.saveLog('${operation} failed: ${error.message}', 'error');
       // Let the app keep running by returning an empty result.
       return of(result as T);
     };
