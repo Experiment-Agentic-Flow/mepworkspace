@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PicklistselectorComponent } from './picklistselector.component';
+import { SwitchRateComponent } from './switch-rate.component';
 
-xdescribe('PicklistselectorComponent', () => {
-  let component: PicklistselectorComponent;
-  let fixture: ComponentFixture<PicklistselectorComponent>;
+describe('SwitchRateComponent', () => {
+  let component: SwitchRateComponent;
+  let fixture: ComponentFixture<SwitchRateComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ PicklistselectorComponent ]
+      declarations: [ SwitchRateComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(PicklistselectorComponent);
+    fixture = TestBed.createComponent(SwitchRateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

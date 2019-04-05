@@ -5,16 +5,13 @@ import { DataPersistence } from '@nrwl/nx';
 import { LicenseState } from './license.reducer';
  
 import {
-  LoadLicense,
   LoadSingleLicense,
-  LicenseLoaded,
   LicenseLoadError,
   LicenseActionTypes,
   LicenseSingleLoaded,
   MaterialsAndItemsSeededTenant
 } from './license.actions';
 import { map } from 'rxjs/operators';
-import { EnvironmentEnum } from '../../item/services/item.service';
 import { RestLicenseService } from '../../license/services/rest-license.service';
 import { RestConfigureService } from '../../config/services/rest-configure.service';
 
@@ -35,7 +32,7 @@ export class LicenseEffects {
   @Effect()
   loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseSingleLoaded, {
     run: (single: LicenseSingleLoaded, state: LicenseState) => {
-      return this.restConfigureService.saveConfigureMaterialsandItemsSeed(EnvironmentEnum.seed, EnvironmentEnum.tenant).pipe(map (data => {
+      return this.restConfigureService.saveConfigureMaterialsandItemsSeed().pipe(map (data => {
         return new MaterialsAndItemsSeededTenant;
       }));
     },
