@@ -8,15 +8,14 @@ import { protractor, browser, ExpectedConditions } from 'protractor';
 import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Reorder drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
     const previewImagePopUpPage = new PreviewImagePopUpPage();
-    const estimateName = 'ReorderDrawingsTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('ReorderDrawingsTests');
 
     beforeAll(()=>{        
         loginIfUserIsNotAlreadyLoggedIn();

@@ -3,15 +3,13 @@ import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigat
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { QuotedItemsPage } from "../pages/quoted-items.page";
 import { SummaryPage } from "../../pages/summary.page";
-import { browser } from "protractor";
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Quoted Items Tests', () => {
     const quotedItemsPage = new QuotedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const summaryPage = new SummaryPage();
-    const estimateName = 'QuotedItemsUITests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('QuotedItemsUITests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

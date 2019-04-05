@@ -5,13 +5,12 @@ import { uploadMultipleFiles } from '../../drawings/utils/upload-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../utils/name-helper.util';
 
 describe('BusyIndicatorOnEstimatePageTests :', () => {
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'BusyIndicatorTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('BusyIndicatorTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

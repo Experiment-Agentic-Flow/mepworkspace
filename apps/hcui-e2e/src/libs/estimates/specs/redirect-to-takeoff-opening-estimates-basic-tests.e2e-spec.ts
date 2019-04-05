@@ -4,13 +4,14 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { uploadFilesOneByOne } from '../../drawings/utils/upload-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 const dateFormat = require('dateformat');
 
 describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'RedirectToTakeoffPage-BasicTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('RedirectToTakeoffPage-BasicTests');
     
     beforeAll(()=>{
         loginIfUserIsNotAlreadyLoggedIn();
