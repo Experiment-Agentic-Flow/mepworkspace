@@ -2,7 +2,7 @@ import { AddPartModel } from './../../model/addPart.model';
 import { Component, OnInit, Input, EventEmitter, Output, ViewChild } from '@angular/core';
 import { SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, MeasurementSystem } from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 
 
 class SystemData implements SystemViewModel {
