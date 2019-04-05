@@ -1,9 +1,9 @@
-import { ToastService } from '@hcworkspace/toast';
+import { LogsFacade } from '@hcworkspace/logger';
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Fitting, FittingDetail, ItemService, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/persist';
-import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { Observable, forkJoin } from 'rxjs';
+import { takeWhile, flatMap } from 'rxjs/operators';
 import { confirm } from 'devextreme/ui/dialog';
 
 
@@ -17,7 +17,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   createNewSystemPopupVisible: boolean;
   systems: SystemViewModel[];
-  systemspicklist: PickListViewModel[];
   manufacturers: ManufacturerViewModel[];
   allpicklists: PickListViewModel[];
   picklistPartVisible: boolean;
@@ -33,12 +32,11 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   selectedtextMatchScore: number;
   picklistNameUnique: boolean;
   partUnique: boolean;
-  constructor(private route: ActivatedRoute, private picklistService: ItemService, private toastService: ToastService) {
+  constructor(private route: ActivatedRoute, private picklistService: ItemService, private logsFacade: LogsFacade) {
   }
 
   ngOnInit() {
-    this.systems  = this.route.snapshot.data['systems'];
-    this.systemspicklist = this.route.snapshot.data['systempicklists'];
+    this.systems = this.route.snapshot.data['systems'];
     this.manufacturers = this.route.snapshot.data['manufacturers'];
     this.allpicklists = this.route.snapshot.data['allpicklists'];
   }
@@ -53,8 +51,8 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   onSaveSystems(e: SystemViewModel[]) {
     this.picklistService.saveSeedSystems(e).subscribe(succ => {
-      if(succ !== null){
-      this.systems = succ;
+      if (succ !== null) {
+        this.systems = succ;
       }
     },
       err => {
@@ -66,19 +64,22 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.createNewSystemPopupVisible = true;
   }
 
-  onPublishPicklists(e){
-    this.picklistService.publishPicklists().subscribe(succ => {
-    this.toastService.success("Picklists published.");
+  onPublishPicklists(e) {
+    this.picklistService.publishPicklists().subscribe(data => {
+      this.systems = data.systems;
+      this.allpicklists = data.picklists;
+      this.logsFacade.saveLog("Picklists published.", 'success');
     },
       err => {
         console.log(err);
       });
   }
 
-  
-  onDiscardDirtyPicklists(e){
-    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).subscribe(succ => {
-    this.toastService.success("Dirty picklists discarded.");
+  onDiscardDirtyPicklists(e) {
+    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).subscribe(data => {
+      this.systems = data.systems;
+      this.allpicklists = data.picklists;
+      this.logsFacade.saveLog("Dirty picklists discarded.", 'success');
     },
       err => {
         console.log(err);
@@ -131,7 +132,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.onSaveSystemWithPicklist(picklistToAddPart);
   }
 
-  //devnote: turns out we can likely get rid of this all the way 
+  //devnote: turns out we can likely get rid of this all the way
   //from it's origin, keeping for now in case we want a toast message
   //like: Picklist [picklist name] selected
   onSelectedPicklistEmit(e: PickListViewModel) {
@@ -142,7 +143,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDeleteSystemSelected(e: SystemViewModel) {
-    confirm('Are you sure you want to Delete the System: ' +e.name + '? ', 'Delete System').then((result) => {
+    confirm('Are you sure you want to Delete the System: ' + e.name + '? ', 'Delete System').then((result) => {
       if (result) {
         const deleteRecIndex = this.systems.findIndex(x => x.id === e.id);
         this.systems[deleteRecIndex] = e;
@@ -165,7 +166,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     {
       const targetPicklist = this.allpicklists.find(x => x.id === e.id);
       const updatedPicklistIndex = this.allpicklists.findIndex(x => x.id === targetPicklist.id);
-      this.allpicklists[updatedPicklistIndex] = e;//note: will have the systemid in it if they imported a picklist per 
+      this.allpicklists[updatedPicklistIndex] = e;//note: will have the systemid in it if they imported a picklist per
       //importing a picklist is essentially attributing the pickllist's system collection with the imported picklist
     }
     else //inserting picklist
@@ -177,7 +178,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       this.allpicklists = succ;
       const updatedPicklist = this.allpicklists.find(x => x.name === e.name)
       this.picklistService.picklistSentToUpdate(updatedPicklist);
-      this.toastService.success("Picklist saved.");
+      this.logsFacade.saveLog("Picklist saved.", "success");
     },
       err => {
         console.log(err);
@@ -185,7 +186,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   //note: input to this method as emitted from manage parts component
-  //where picklist was removed actually removes the systemid from 
+  //where picklist was removed actually removes the systemid from
   //the picklist's system string array
   //so here we find the picklist that was acted upon (system id removed)
   //from allpicklists
@@ -193,15 +194,15 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   //that has the system removed from it's picklist>system string array
   //then save the picklists to back end
   onDeleteSelectedPicklist(e: PickListViewModel) {
-    confirm('Are you sure you want to Delete the Picklist: ' +e.name +  '? ', 'Delete Picklist: ').then((result) => {
+    confirm('Are you sure you want to Delete the Picklist: ' + e.name + '? ', 'Delete Picklist: ').then((result) => {
       if (result) {
         const picklistDeleteIndex = this.allpicklists.findIndex(y => y.id === e.id);
         this.allpicklists[picklistDeleteIndex] = e;
         this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
           this.allpicklists = succ;
-         //need to wake up the picklist deleted behavior subject
-         this.picklistService.picklistSentToDelete(e);
-         this.toastService.success("Picklist removed.");
+          //need to wake up the picklist deleted behavior subject
+          this.picklistService.picklistSentToDelete(e);
+          this.logsFacade.saveLog("Picklist removed.", "success");
         },
           err => {
             console.log(err);
@@ -219,7 +220,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     // find any system except for (the proposed system itself when editing existing) that uses this name already
     if (this.systems) //won't have any on the very first system
     {
-      const target = this.systems.find(p => p.name.toLowerCase() === systemName.toLowerCase() && p.id !== id);
+      const target = this.systems.find(p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id);
       if (!target) {
         isValid = true;
       }
@@ -237,7 +238,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     // find any system except for (the proposed system itself when editing existing) that uses this name already
     if (this.allpicklists.length > 0)//won't have any on the very first picklist
     {
-      const target = this.allpicklists.find(p => p.name.toLowerCase() === e.picklistName.toLowerCase() && p.id !== e.id && p.systems.indexOf(e.systemId) !== -1);
+      const target = this.allpicklists.find(p => p.name.toLowerCase().trim() === e.picklistName.toLowerCase().trim() && p.id !== e.id && p.systems.indexOf(e.systemId) !== -1);
       if (!target) {
         this.picklistNameUnique = true;
       }

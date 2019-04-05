@@ -35,7 +35,7 @@ describe('Blank drawing name tests', () => {
         expect(drawingsPage.getBlankDrawingNameErrorMessageText(0)).toEqual('Name is required.');
     });
 
-    it('Test 4 - ensure that drawing name is reverted back to original name when clicked outside of edit box', () => {
+    it('FAILING !! - Test 4 - ensure that drawing name is reverted back to original name when clicked outside of edit box', () => {
         drawingsPage.searchBox.click();
         expect(drawingsPage.getDrawingName(0)).toEqual('E3.05 Roof Level Lighting Plan');
     });

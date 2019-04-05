@@ -33,7 +33,7 @@ export class SecondaryNavigationPage {
 
     clickSystemsLink(): any {
         this.systemsLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/material', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 1000);
     }
 
     clickTicksheetLink(): any {

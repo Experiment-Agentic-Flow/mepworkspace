@@ -2,6 +2,8 @@ import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ToolsService } from './tools.service';
 import { PersistConfigService } from '../../config/services/persist-config.service';
+import { of } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 describe('ToolsService', () => {
   beforeEach(() => {
@@ -9,6 +11,7 @@ describe('ToolsService', () => {
       imports:[HttpClientTestingModule],
       providers: [
         ToolsService,
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         {provide: PersistConfigService, useValue: {}}
       ]
     });

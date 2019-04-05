@@ -38,7 +38,7 @@ describe('Edit drawing tests', () => {
         drawingsPage.cancelEditUsingEscapeKey(1);
     })
 
-    it('Test 2 - ensure that drawing edit can be canceled using ESCAPE', () => {
+    it('FAILING !! - Test 2 - ensure that drawing edit can be canceled using ESCAPE', () => {
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.clearDrawingNameInEditDrawingBox(0);
         drawingsPage.enterNewDrawingName(0, 'TEST');
