@@ -1,14 +1,52 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LaborComponent } from './labor.component';
+import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
+import { MockComponent } from 'ng-mocks';
+import { CrewrateComponent } from '../crewrate/crewrate.component';
+import { IndirectlaborComponent } from '../indirectlabor/indirectlabor.component';
+import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
+import { of } from 'rxjs';
 
-describe('LaborComponent', () => {
+xdescribe('LaborComponent', () => {
   let component: LaborComponent;
   let fixture: ComponentFixture<LaborComponent>;
+  let closeoutFacadeStub: CloseoutFacade;
+
+  const dummyPayload: LaborPayloadModel = {
+
+    id: 'a',
+    estimateId: '',
+    rateType: 0,
+    crewItemList: [],
+    indirectLaborCrewItemList: [],
+    blended: {cost: 0, fringe: 0, burden: 0},
+    crewCostPerHour: 0,
+    directLaborTotalHours: 0,
+    directLaborCostTotal: 0,
+    indirectLaborCostTotal: 0,
+    indirectLaborHoursTotal: 0,
+
+    totalHours: 0,
+    laborCostTotal: 0,
+  }
+
+  closeoutFacadeStub = <any> {
+    labor$: of(dummyPayload),
+    LaborLandingShow(x: boolean) {},
+    onShowLaborLanding: of(Boolean)
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ LaborComponent ]
+      declarations: [ LaborComponent,
+        MockComponent(BlendedrateComponent),
+        MockComponent(CrewrateComponent),
+        MockComponent(IndirectlaborComponent)
+       ],
+       providers: [
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+      ],
     })
     .compileComponents();
   });

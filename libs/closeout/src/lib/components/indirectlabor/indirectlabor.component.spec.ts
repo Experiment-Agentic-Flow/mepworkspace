@@ -2,15 +2,45 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { IndirectlaborComponent } from './indirectlabor.component';
 import { DevExtremeModule } from 'devextreme-angular';
+import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
+import { of } from 'rxjs';
 
-fdescribe('IndirectlaborComponent', () => {
+describe('IndirectlaborComponent', () => {
   let component: IndirectlaborComponent;
   let fixture: ComponentFixture<IndirectlaborComponent>;
+  let closeoutFacadeStub: CloseoutFacade;
+
+
+  const dummyPayload: LaborPayloadModel = {
+
+    id: 'a',
+    estimateId: '',
+    rateType: 0,
+    crewItemList: [],
+    indirectLaborCrewItemList: [],
+    blended: {cost: 0, fringe: 0, burden: 0},
+    crewCostPerHour: 0,
+    directLaborTotalHours: 0,
+    directLaborCostTotal: 0,
+    indirectLaborCostTotal: 0,
+    indirectLaborHoursTotal: 0,
+
+    totalHours: 0,
+    laborCostTotal: 0,
+  }
+
+  closeoutFacadeStub = <any> {
+    labor$: of(dummyPayload),
+    LaborLandingShow(x: boolean) {}
+  }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ IndirectlaborComponent ],
       imports: [DevExtremeModule],
+      providers: [
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+      ],
     })
     .compileComponents();
   }));
