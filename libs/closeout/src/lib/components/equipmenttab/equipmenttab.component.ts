@@ -45,7 +45,8 @@ export class EquipmenttabComponent implements OnInit {
     //devnote: reference: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/CRUDOperations/Angular/Light/
     //https://js.devexpress.com/Documentation/ApiReference/Data_Layer/ArrayStore/Configuration/
 
-    this.closeoutFacade.equipment$.pipe(
+     
+  this.dataSource$ = this.closeoutFacade.equipment$.pipe(
       map(data => new DataSource({
         store: new ArrayStore({
           data: data.equipmentList.map(equipmentItem => new NewEquipmentViewModel(equipmentItem)),
@@ -54,8 +55,7 @@ export class EquipmenttabComponent implements OnInit {
         })
       }))
     );
- 
- 
+
     this.closeoutFacade.equipment$.subscribe(x=>{
       this.updatedEquipmentPayload = x;
     });

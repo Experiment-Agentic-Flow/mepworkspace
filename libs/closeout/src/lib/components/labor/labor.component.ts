@@ -21,10 +21,12 @@ export class LaborComponent implements OnInit {
 
   breakdownLaborMenuVisible = true;
   isLaborLanded:boolean;
+  showDirectLaborTotal: boolean;
+
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
-
+    this.closeoutFacade.DirectLaborTotalsShow(true);
     this.closeoutFacade.onShowLaborLanding.subscribe(landedLabor => {
       this.isLaborLanded = landedLabor;
       if (this.isLaborLanded) {
@@ -36,18 +38,22 @@ export class LaborComponent implements OnInit {
   
       }
     });
+    this.checkShowIndirectLaborTotals();
 
-    //TODO: consider relocating behavior subject in closeoutfacade
-    //to avoid import of closeout service here and in smart container
+  
    
   }
-
-
+  checkShowIndirectLaborTotals(){
+    this.closeoutFacade.onShowDirectLaborTotals.subscribe(showDirectLabTots => {
+      this.showDirectLaborTotal = showDirectLabTots;
+    });
+  }
 
   setVisibility(component) {
     switch (component) {
       case 'mep-crewrate':
         {
+        
           this.crewRateVisible = true;
           this.indirectLaborVisible = false;
           this.directLaborMenuVisible = false;
@@ -58,6 +64,7 @@ export class LaborComponent implements OnInit {
         }
       case 'mep-indirectlabor':
         {
+         
           this.indirectLaborVisible = true;
           this.crewRateVisible = false;
           this.directLaborMenuVisible = false;
