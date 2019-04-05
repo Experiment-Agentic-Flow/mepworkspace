@@ -1,7 +1,7 @@
 import './ArrayExtensions';
 
 // Test suite/class
-describe("ArrayExtensions.ts tests", () => {
+xdescribe("ArrayExtensions.ts tests", () => {
     var subject: Array<number>;
 
     // Setup
