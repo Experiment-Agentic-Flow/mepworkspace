@@ -39,7 +39,6 @@ export enum CloseoutActionTypes {
   FinalPricingLoadError = '[Closeout] Final Pricing Load Error',
   CloseoutDataInitialized = '[Closeout] CloseoutDataInitialized',
   CloseoutDataInitializedError = "[Closeout] CloseoutDataInitializedError",
-  InitCloseoutData = "[Closeout] InitCloseoutData"
 }
 
 //BEGIN LABOR
@@ -168,12 +167,6 @@ export class FinalPricingLoadError implements Action {
   constructor(public payload: any) { }
 }
 
-export class InitCloseoutData implements Action {
-  readonly type = CloseoutActionTypes.InitCloseoutData;
-  constructor(public payload: string) { }
-}
-
-
 export class CloseoutDataInitialized implements Action {
   readonly type = CloseoutActionTypes.CloseoutDataInitialized;
 }
@@ -220,7 +213,6 @@ export type CloseoutAction =
   FinalPricingLoaded |
   FinalPricingLoadError |
   
-  InitCloseoutData |
   CloseoutDataInitialized |
   CloseoutDataInitializedError;
 
@@ -258,7 +250,6 @@ export const fromCloseoutActions = {
   FinalPricingLoaded,
   FinalPricingLoadError, 
 
-  InitCloseoutData,
   CloseoutDataInitialized,
   CloseoutDataInitializedError
 };

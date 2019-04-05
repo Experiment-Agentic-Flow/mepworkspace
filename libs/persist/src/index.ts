@@ -1,9 +1,5 @@
 export * from './lib/persist.module';
-export * from './lib/+state/configurematerial/configurematerial.facade';
-export * from './lib/+state/configurematerial/configurematerial.reducer'
-export * from './lib/+state/configurematerial/configurematerial.selectors';
 export * from './lib/config/services/rest-configure.service'
-export * from './lib/+state/configurematerial/configurematerial.effects';
 
 export * from './lib/+state/estimates/estimates/estimates.facade';
 export * from './lib/+state/estimates/estimates/estimates.actions';

@@ -11,7 +11,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { CloseoutEffects } from './closeout.effects';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { CloseoutService } from './services/closeout.service';
 import { LaborLoaded, LoadLabor } from './closeout.actions';
 

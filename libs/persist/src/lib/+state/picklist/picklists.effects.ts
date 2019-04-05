@@ -6,15 +6,15 @@ import { SystemSetupPayload } from './picklists.reducer';
 import { ItemService } from './../../item/services/item.service'
 import { switchMap, map} from 'rxjs/operators';
 import { PicklistsPartialState, PICKLISTS_FEATURE_KEY } from './picklists.reducer';
-import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError, 
-         TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CustomItemAdded, CreateNewBDItem, ItemSizeSelected, SelectedItemPriceLoaded, 
-         SelectedItemPriceLoadedError, ItemCustomSize, CustomSizeAdded, CustomSizeError, CreateSystem, CreateSystemCreated, CreateSystemCreateError, 
+import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionTypes, LoadFlatSystems, FlatSystemsLoaded, FlatSystemsLoadError,
+         TakeoffPicklistSelected, PartsLoaded, PartsLoadedError, CustomItemAdded, CreateNewBDItem, ItemSizeSelected, SelectedItemPriceLoaded,
+         SelectedItemPriceLoadedError, ItemCustomSize, CustomSizeAdded, CustomSizeError, CreateSystem, CreateSystemCreated, CreateSystemCreateError,
          DeleteSystem, DeleteSystemDeleted, DeleteSystemDeleteError, LoadPicklistsForTenant, PicklistsLoadedForTenant, PicklistsLoadErrorForTenant,
-          CreateNewJobItem, 
+          CreateNewJobItem,
           CreateNewItemError} from './picklists.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
-import { ToastService } from '@hcworkspace/toast';
 import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 @Injectable()
@@ -23,7 +23,7 @@ export class PicklistsEffects {
   loadPicklists$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklists, {
     run: (action: LoadPicklists, state: any) => {
     // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.itemService.getEstimateSystemSetupForEstimate(state.estimates.selectedId).pipe(map (data =>  { 
+      return this.itemService.getEstimateSystemSetupForEstimate(state.estimates.selectedId).pipe(map (data =>  {
         return new PicklistsLoaded(data);
       }));
     },
@@ -37,9 +37,9 @@ export class PicklistsEffects {
   loadPicklistsForTenant$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklistsForTenant, {
     run: (action: LoadPicklistsForTenant, state: any) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId).pipe(map (data =>  { 
+      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId).pipe(map (data =>  {
         return new PicklistsLoadedForTenant(data);
-      }));  
+      }));
     },
 
     onError: (action: LoadPicklistsForTenant, error) => {
@@ -77,7 +77,7 @@ export class PicklistsEffects {
     PicklistsActionTypes.DeleteSystem,
     {
       run: (action: DeleteSystem , state: any) => {
-        
+
         const systemSetupPayloadRec: SystemSetupPayload = {
           estimateId: state.estimates.selectedId,
           context:  ContextSetting.Estimate,
@@ -124,7 +124,7 @@ export class PicklistsEffects {
     });
 
 
-  @Effect() 
+  @Effect()
   createNewJobItem$ = this.dataPersistence.pessimisticUpdate( PicklistsActionTypes.CreateNewJobItem,
     {
       run: (action: CreateNewJobItem, state: any) => {
@@ -140,7 +140,7 @@ export class PicklistsEffects {
 
         return this.tickSheetService.addCustomItem(payload, state.estimates.selectedId, state.picklists.takeoffPicklistId).pipe(
           map( _ => {
-            this.toastService.success('New item ' + action.payload.itemName + ' created');
+            this.logsFacade.saveLog('New item ' + action.payload.itemName + ' created', 'success');
             return new CustomItemAdded();
           })
         )
@@ -152,13 +152,13 @@ export class PicklistsEffects {
     }
   );
 
-  @Effect() 
+  @Effect()
   createNewBDItem$ = this.dataPersistence.pessimisticUpdate( PicklistsActionTypes.CreateNewBDItem,
     {
       run: (action: CreateNewBDItem, state: any) => {
         return this.tickSheetService.addBDItem(action.payload, state.estimates.selectedId, state.picklists.takeoffPicklistId).pipe(
           map( _ => {
-            this.toastService.success('Building Data New item: fitting entry id ' + action.payload + ' created');
+            this.logsFacade.saveLog('Building Data New item: fitting entry id ' + action.payload + ' created', 'success');
             return new CustomItemAdded();
           })
         )
@@ -185,10 +185,10 @@ export class PicklistsEffects {
     },
   )
 
-  @Effect() 
+  @Effect()
   loadCurrentItemPrice$ = this.dataPersistence.fetch( PicklistsActionTypes.ItemSizeSelected,
     {
-      //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState 
+      //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState
       run: (action: ItemSizeSelected, state: any) => {
         const itemId = state.picklists.selectedTakeoffItemId;
         const estimateId = state.estimates.selectedId;
@@ -197,16 +197,16 @@ export class PicklistsEffects {
         }));
       },
       onError: (action: ItemSizeSelected, error) => {
-        console.error('Error', error);      
-        return new SelectedItemPriceLoadedError(error);  
+        console.error('Error', error);
+        return new SelectedItemPriceLoadedError(error);
       }
     }
   )
 
-  @Effect() 
+  @Effect()
   customItemSize$ = this.dataPersistence.pessimisticUpdate( PicklistsActionTypes.ItemCustomSize,
     {
-      //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState 
+      //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState
       run: (action: ItemCustomSize, state: any) => {
         action.payload.itemId = state.picklists.selectedTakeoffItemId;
         return this.itemService.addCustomsize(action.payload).pipe(map (data => {
@@ -214,16 +214,16 @@ export class PicklistsEffects {
         }));
       },
       onError: (action: ItemCustomSize, error) => {
-        console.error('Error', error);      
-        return new CustomSizeError(error);  
+        console.error('Error', error);
+        return new CustomSizeError(error);
       }
     }
   )
 
- 
+
 
   constructor(private tickSheetService: TicksheetService,
-    private toastService: ToastService,    
+    private logsFacade: LogsFacade,
     private itemService: ItemService,
     private dataPersistence: DataPersistence<PicklistsPartialState>) {}
 }

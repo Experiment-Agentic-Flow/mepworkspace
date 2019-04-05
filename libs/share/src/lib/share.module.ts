@@ -4,15 +4,19 @@ import { CommonModule } from '@angular/common';
 import { DevExtremeModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { AutoFocusDirective } from './directives/auto-focus.directive';
+import { LocaleAwareFormatterPipe } from './pipes/locale-aware-formatter.pipe';
 
 
 @NgModule({
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     RouterModule, 
     DevExtremeModule,
     FormsModule],
-  declarations: [ColorselectorComponent],
-  exports: [ColorselectorComponent]
+  exports: [ColorselectorComponent, AutoFocusDirective, LocaleAwareFormatterPipe],
+  declarations: [ColorselectorComponent, AutoFocusDirective, LocaleAwareFormatterPipe]
+ 
 })
 
 
