@@ -1,5 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade, LaborPayloadModel, CloseoutService, LaborRateType } from '@hcworkspace/persist';
+import { takeWhile } from 'rxjs/operators';
  
 
 @Component({
@@ -7,7 +8,7 @@ import { CloseoutFacade, LaborPayloadModel, CloseoutService, LaborRateType } fro
   templateUrl: './labor.component.html',
   styleUrls: ['./labor.component.css']
 })
-export class LaborComponent implements OnInit {
+export class LaborComponent implements OnInit, OnDestroy {
 
   @Input() currencyCode: string;
   @Output() updateFooterNav: EventEmitter<string> = new EventEmitter();
@@ -15,6 +16,7 @@ export class LaborComponent implements OnInit {
   laborAsync = this.closeoutFacade.labor$;
   directLaborMenuVisible = true;
   crewRateVisible = false;
+  alive = true;
 
   indirectLaborMenuVisible = true;
   indirectLaborVisible = false;
@@ -25,7 +27,7 @@ export class LaborComponent implements OnInit {
 
   ngOnInit() {
 
-    this.closeoutFacade.onShowLaborLanding.subscribe(landedLabor => {
+    this.closeoutFacade.onShowLaborLanding.pipe( takeWhile(() => this.alive)).subscribe(landedLabor => {
       this.isLaborLanded = landedLabor;
       if (this.isLaborLanded) {
         this.directLaborMenuVisible = true;
@@ -78,4 +80,9 @@ export class LaborComponent implements OnInit {
   onSaveLabor(e: LaborPayloadModel) {
     this.saveLabor.emit(e);
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
 }
