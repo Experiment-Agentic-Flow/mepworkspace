@@ -170,9 +170,12 @@ export function isCorrectTotalLaborSummaryDisplayedForGroupHeaderRow(requiredHea
     const pricedItemsPage = new PricedItemsPage();
 
     return pricedItemsPage.getCellValuesForGroupHeaderRow(requiredHeaderRowText).then((allValues) => {
-        const totalLaborColumnIndex = 3
+        allValues = allValues.filter(value => value !==''); //Ignore empty spaces added by checkbox
+        const totalLaborColumnIndex = 2
         const displayedTotalLaborSummary = parseFloat(allValues[totalLaborColumnIndex]);
         return calculateTotalLaborSummary().then((expectedTotalLaborSummary) => {
+            console.log("displayedTotalLaborSummary = " + displayedTotalLaborSummary)
+            console.log("expectedTotalLaborSummary " + expectedTotalLaborSummary);
             return (expectedTotalLaborSummary === displayedTotalLaborSummary) ? true : false;
         })
     })
@@ -204,10 +207,15 @@ export function isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(requiredHea
     browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGroupHeaderRow(requiredHeaderRowText));
 
     return pricedItemsPage.getCellValuesForGroupHeaderRow(requiredHeaderRowText).then((allValues) => {
-        const totalPriceColumnIndex = 2
+        allValues = allValues.filter(value => value !==''); //Ignore empty spaces added by checkbox
+        console.dir(allValues);
+
+        const totalPriceColumnIndex = 1
         const displayedTotalPriceSummary = allValues[totalPriceColumnIndex];
 
         return calculateTotalPriceSummary().then((expectedSummaryTotalPrice) => {
+            console.log("displayedTotalPriceSummary = " + displayedTotalPriceSummary)
+            console.log("expectedSummaryTotalPrice " + expectedSummaryTotalPrice);
             return (expectedSummaryTotalPrice === displayedTotalPriceSummary) ? true : false;
         })
     })
@@ -281,7 +289,10 @@ export function isCorrectMaterialTotalDisplayed(): promise.Promise<boolean> {
     const pricedItemsPage = new PricedItemsPage();
 
     return pricedItemsPage.getMaterialTotal().then((displayedMaterialTotal)=>{
+
         return calculateMaterialTotal().then((expectedMaterialTotal)=>{
+            console.log("displayedMaterialTotal = " + displayedMaterialTotal);
+            console.log("expectedMaterialTotal = " + expectedMaterialTotal);
             return (displayedMaterialTotal.replace(/,/g, '').replace('$','') === expectedMaterialTotal) ? true : false;
         });
     });
