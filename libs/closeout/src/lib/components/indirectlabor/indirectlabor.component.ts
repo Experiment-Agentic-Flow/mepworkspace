@@ -1,7 +1,7 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LaborRateType, CloseoutService } from '@hcworkspace/persist';
+import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LaborRateType } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -36,7 +36,7 @@ export class IndirectlaborComponent implements OnInit {
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
-  
+    this.closeoutFacade.DirectLaborTotalsShow(false);
     this.dataSource$ = this.closeoutFacade.labor$.pipe(
       map(data => new DataSource({
         store: new ArrayStore({

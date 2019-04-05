@@ -20,7 +20,6 @@
         directLaborCostTotal: number;
         indirectLaborCostTotal: number;
         indirectLaborHoursTotal: number;
-
         totalHours: number;
         laborCostTotal: number;
     }

@@ -1,4 +1,4 @@
-
+<div style="padding-top: 12px;padding-left: 12px"> 
 <div>
   <header style="padding-bottom: 8px;">
     <div class="text-center" id="rcorners2" style="width: 100%">
@@ -33,10 +33,10 @@
   </dxi-column>
 
   <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="defaultCell" [width]="85"
-    [allowEditing]="true" [allowSearch]="false">
+    [allowEditing]="true" [allowSearch]="false" [editorOptions]="{format: '#0.00' }"> 
     <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-    <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-      message="Cost must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
+    <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
+      message="Cost must be a number between 0.00 and 1,000,000,000.00"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Cost is a required value"></dxi-validation-rule>
   </dxi-column>
 
@@ -49,8 +49,10 @@
   </dxi-column>
 
   <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="defaultCell" width="100"
-    [allowEditing]="true">
+    [allowEditing]="true" [editorOptions]="{format: '#0.00' }"> 
     <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+    <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
+    message="Fringe must be a number between 0.00 and 1,000,000,000.00"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Fringe is a required value"></dxi-validation-rule>
   </dxi-column>
 
@@ -109,12 +111,13 @@
 
   <div class="col-8"></div>
   <div class="col-2">
-    <h5> Indirect Labor Hours Total</h5>
+    <h5>Indirect Labor Hours Total</h5>
     <h4> {{currencyCode}}{{(laborAsync | async)?.indirectLaborHoursTotal.toFixed(2) | number:'1.2-2'}}</h4>
   </div>
 
   <div class="col-2">
-    <h5> Indiret Labor Cost Total</h5>
+    <h5>Indiret Labor Cost Total</h5>
     <h4> {{currencyCode}}{{(laborAsync | async)?.indirectLaborCostTotal.toFixed(2) |  number:'1.2-2'}}</h4>
   </div>
+</div>
 </div>
