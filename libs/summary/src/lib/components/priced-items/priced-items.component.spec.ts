@@ -153,22 +153,22 @@ describe('Priced items component', () => {
       expect(result).toEqual("100.000");
     })
 
-    it('should ONLY re-expand columns that were previously expanded',()=> {
+    it('should ONLY re-expand columns that were in an expanded state before the grid refreshed', ()=> {
  
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const eventData = {  
         component: { 
-          expandRow() {}
+          expandRow() {},
         } 
       };
 
       const expandSpy = spyOn(eventData.component, 'expandRow');
 
-      subject.onRowExpanding({ key: ['row-1']});
-      subject.onRowExpanding({ key: ['row-2']});
-      subject.onRowExpanding({ key: ['row-3']});
-      subject.onRowCollapsing({ key: ['row-3']});
+      subject.onRowExpanding({ key: ['grouped-row-1']});
+      subject.onRowExpanding({ key: ['grouped-row-1', 'grouped-row-2']});
+      subject.onRowExpanding({ key: ['grouped-row-3']});
+      subject.onRowCollapsing({ key: ['grouped-row-3']});
 
       // Act
       subject.onContentReady(eventData);
@@ -176,8 +176,8 @@ describe('Priced items component', () => {
       // Assert
       expect(expandSpy).toHaveBeenCalledTimes(2);
       expect(expandSpy.calls.allArgs()).toEqual([
-        [['row-1']], 
-        [['row-2']]
+        [['grouped-row-1']], 
+        [['grouped-row-1', 'grouped-row-2']]
       ]);
     })
   });

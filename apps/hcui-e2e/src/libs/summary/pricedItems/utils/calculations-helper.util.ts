@@ -1,6 +1,32 @@
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { promise } from "protractor";
 
+export function recalculateTotalLabor(row): promise.Promise<string> {
+    const pricedItemsPage = new PricedItemsPage();
+
+    return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Quantity).then((quantityValue) => {
+        const quantity = parseFloat(quantityValue);
+        return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Labor).then((laborValue) => {
+            const labor = parseFloat(laborValue);
+                let totalLabor: string;
+                totalLabor = (quantity * labor).toFixed(3);
+                return totalLabor;
+
+        })
+    })
+}
+
+export function isCorrectTotalLaborDisplayed(row): promise.Promise<boolean> {
+    const pricedItemsPage = new PricedItemsPage();
+
+    return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.TotalLabor).then((actualTotalLabor) => {
+        return recalculateTotalLabor(row).then((expectedTotalLabor) => {
+            if (expectedTotalLabor === actualTotalLabor) return true;
+            else return false;
+        })
+    })
+}
+
 export function recalculateTotalPrice(row): promise.Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
 
@@ -82,29 +108,60 @@ export function isCorrectNetPriceDisplayed(row): promise.Promise<boolean> {
     })
 }
 
-export function calculateTotalPriceSummary(): promise.Promise<number> {
+export function calculateTotalLaborSummary(): promise.Promise<number> {
     const pricedItemsPage = new PricedItemsPage();
 
     return pricedItemsPage.getNumberOfAllDataRows().then((numberOfRows) => {
-        let totalPrice = 0;
-        const totalPriceArray = [];
+        let totalLaborSummary = 0;
+        const totalLaborSummaryArray = [];
         for (let i = 0; i <numberOfRows; i++) {
-            totalPriceArray.push(recalculateTotalPrice(i).then((totalPriceForRow) => {
-                totalPrice = parseFloat(totalPriceForRow) + totalPrice;
-
-                return totalPrice;
+            totalLaborSummaryArray.push(recalculateTotalLabor(i).then((totalLaborForRow) => {
+                totalLaborSummary = parseFloat(totalLaborForRow) + totalLaborSummary;
+                return totalLaborSummary;
             }))
         }
-        return Promise.all(totalPriceArray).then(results => {
+        return Promise.all(totalLaborSummaryArray).then(results => {
             return results[results.length-1];
         });
     })
 }
 
-export function isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(groupHeaderRowIndex,groupLevel : number=0): promise.Promise<boolean> {
+export function isCorrectTotalLaborSummaryDisplayedForGroupHeaderRow(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText, groupLevel : number=0): promise.Promise<boolean> {
     const pricedItemsPage = new PricedItemsPage();
 
-    return pricedItemsPage.getAllColumnValuesForGroupHeaderRow(groupHeaderRowIndex).then((allValues) => {
+    return pricedItemsPage.getAllColumnValuesForGroupHeaderRow(groupedByColumn,requiredHeaderRowText).then((allValues) => {
+        const totalLaborColumnIndex = 3+groupLevel;
+        const displayedTotalLaborSummary = parseFloat(allValues[totalLaborColumnIndex]);
+        return calculateTotalLaborSummary().then((expectedTotalLaborSummary) => {
+            if (expectedTotalLaborSummary === displayedTotalLaborSummary) return true;
+            else return false;
+        })
+    })
+}
+
+export function calculateTotalPriceSummary(): promise.Promise<number> {
+    const pricedItemsPage = new PricedItemsPage();
+
+    return pricedItemsPage.getNumberOfAllDataRows().then((numberOfRows) => {
+        let totalPriceSummary = 0;
+        const totalPriceSummaryArray = [];
+        for (let i = 0; i <numberOfRows; i++) {
+            totalPriceSummaryArray.push(recalculateTotalPrice(i).then((totalPriceForRow) => {
+                totalPriceSummary = parseFloat(totalPriceForRow) + totalPriceSummary;
+
+                return totalPriceSummary;
+            }))
+        }
+        return Promise.all(totalPriceSummaryArray).then(results => {
+            return results[results.length-1];
+        });
+    })
+}
+
+export function isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText,groupLevel : number=0): promise.Promise<boolean> {
+    const pricedItemsPage = new PricedItemsPage();
+
+    return pricedItemsPage.getAllColumnValuesForGroupHeaderRow(groupedByColumn, requiredHeaderRowText).then((allValues) => {
         const totalPriceColumnIndex = 2+groupLevel;
         const displayedTotalPriceSummary = parseFloat(allValues[totalPriceColumnIndex]);
         return calculateTotalPriceSummary().then((expectedSummaryTotalPrice) => {

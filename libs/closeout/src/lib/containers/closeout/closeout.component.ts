@@ -1,8 +1,6 @@
-import { EquipmentPayloadModel, EquipmentViewModel, GeneralExpensePayloadModel, GeneralExpenseViewModel } from '@hcworkspace/persist';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel } from '@hcworkspace/persist';
 import { Component, OnInit } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
-import { Observable } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'mep-closeout',
   templateUrl: './closeout.component.html',
@@ -10,11 +8,7 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class CloseoutComponent implements OnInit {
   laborTotals = null;
-  equipmentPayloadModel: Observable<EquipmentPayloadModel>;
-  equipmentViewModel: Observable<EquipmentViewModel[]>;
 
-  generalExpensePayloadModel: Observable<GeneralExpensePayloadModel>;
-  generalExpenseViewModel: Observable<GeneralExpenseViewModel[]>;
   subContractors = null;
   finalPricing = null;
 
@@ -25,23 +19,18 @@ export class CloseoutComponent implements OnInit {
   showFinal = false;
   selectedPanel = 'labor';
   nextButtonText='Rental Equipment';
-  constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute, ) { }
+  constructor(private closeoutFacade: CloseoutFacade, ) { }
 
   ngOnInit() {
     this.laborTotals = this.closeoutFacade.allLaborTotals$;
-    //devnote: note that EquipmentResolverService ensures that this has already loaded before we get to this page
-    this.equipmentPayloadModel = this.closeoutFacade.equipment$;
-    this.equipmentViewModel = this.closeoutFacade.equipmentList$;
-
-    this.generalExpensePayloadModel = this.closeoutFacade.generalExpense$;
-    this.generalExpenseViewModel =  this.closeoutFacade.generalExpenseList$;
+    //devnote: note that EquipmentResolverService ensures that 
+    //equipment and general expense data are already loaded before we get to this page
+   
     this.subContractors = this.closeoutFacade.subContractors$;
     this.finalPricing = this.closeoutFacade.finalPricing$;
 
     //grabing mocks from services, will need to switch to using the active EstimateId;
     this.closeoutFacade.loadAllLaborTotals('estimateId');
-    //this.closeoutFacade.loadEquipment('estimateId');
-    //this.closeoutFacade.loadGeneralExpense('estimateId');
     this.closeoutFacade.loadSubContractors('estimateId');
     this.closeoutFacade.loadFinalPricing('estimateId');
    
