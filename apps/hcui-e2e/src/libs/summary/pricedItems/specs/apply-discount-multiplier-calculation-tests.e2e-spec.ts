@@ -26,13 +26,13 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
         pricedItemsPage.enterNewDiscountMultiplier(9.000);
         pricedItemsPage.clickChangeDiscountMultiplierButton();
         
-        pricedItemsPage.getGridCellValuesForColumnRows(PricedItemsGridColumns.DiscountMultiplier,0,1,16,17).then((cellValues)=>{
+        pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier,0,1,16,17).then((cellValues)=>{
             expect(cellValues).toEqual([ '9.000', '9.000', '9.000', '9.000']);
         })          
     })
 
     it('Test 2 - ensure that net price is correct after new discount mutiplier is applied', () => {
-        pricedItemsPage.getGridCellValuesForColumnRows(PricedItemsGridColumns.NetPrice,0,1,16,17).then((cellValues)=>{
+        pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.NetPrice,0,1,16,17).then((cellValues)=>{
             expect(cellValues).toEqual([ '18.00', '18.00', '27.00', '18.00' ]);
         })
     })
@@ -42,7 +42,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     })
 
     it('Test 4 - ensure that total price is correct after new discount mutiplier is applied', () => {
-        pricedItemsPage.getGridCellValuesForColumnRows(PricedItemsGridColumns.TotalPrice,0,1,16,17).then((cellValues)=>{
+        pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.TotalPrice,0,1,16,17).then((cellValues)=>{
             expect(cellValues).toEqual([ '180.00', '180.00', '675.00', '270.00' ]);
         })
     })

@@ -39,10 +39,10 @@ describe('Priced Items - Labor total Tests', () => {
     })
 
     it('Test 5 - ensure that labor total is calculated correctly when labor value is changed for multiple items when grouped', () => {
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.System, 'Chilled water');
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.System, 'Cold water');
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.System, 'Domestic hot water');
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
+        pricedItemsPage.expandGroup('Chilled water');
+        pricedItemsPage.expandGroup('Cold water');
+        pricedItemsPage.expandGroup('Domestic hot water');
         pricedItemsPage.enterNewValueInGridCell(5, PricedItemsGridColumns.Labor, 99.999);
         pricedItemsPage.enterNewValueInGridCell(8, PricedItemsGridColumns.Labor, 99.999);
         pricedItemsPage.enterNewValueInGridCell(17, PricedItemsGridColumns.Labor, 99.999);
@@ -53,23 +53,23 @@ describe('Priced Items - Labor total Tests', () => {
         expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
     })
 
-    it('Test 7 - ensure that labor total calculation is correct when labor value is changed for multiple items when multi-grouped', () => {
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.Material);
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material, 'Cast Iron (Weld)');
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material, 'Copper (Sweat)');
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.Material, 'Copper (Sweat)', 1);
+    it('FAILS Test 7 - ensure that labor total calculation is correct when labor value is changed for multiple items when multi-grouped', () => {
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);
+        pricedItemsPage.expandGroup('Chilled water,Cast Iron (Weld)');
+        pricedItemsPage.expandGroup('Cold water,Copper (Sweat)');
+        pricedItemsPage.expandGroup('Domestic hot water,Copper (Sweat)');
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, 23.333);
         pricedItemsPage.enterNewValueInGridCell(5, PricedItemsGridColumns.Labor, 0);
-        expect(calculateLaborTotal()).toEqual('6659.267');
+        expect(calculateLaborTotal()).toEqual('5500.279'); // Expected '5468.279' to equal '5500.279'.
     })
 
-    it('Test 8 - ensure that displayed labor total is correct when labor value is changed for multiple items when multi-grouped', () => {
-        expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
+    it('FAILS Test 8 - ensure that displayed labor total is correct when labor value is changed for multiple items when multi-grouped', () => {
+        expect(isCorrectLaborTotalDisplayed()).toBeTruthy(); // Expected false to be truthy.
     })
 
     it('Test 9 - ensure that displayed labor total is correct when items are ungrouped', () => {
-        pricedItemsPage.dragAndDropGroupedByColumnToHeaderRow(PricedItemsGridColumns.Material);
-        pricedItemsPage.dragAndDropGroupedByColumnToHeaderRow(PricedItemsGridColumns.System);
+        pricedItemsPage.ungroupColumnDragAndDrop(PricedItemsGridColumns.Material);
+        pricedItemsPage.ungroupColumnDragAndDrop(PricedItemsGridColumns.System);
         expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
     })
 })

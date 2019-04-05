@@ -20,12 +20,12 @@ describe('Priced Items - Material total and apply discount multiplier Tests', ()
         deleteAllEstimates();
     });
 
-    it('Test 1 - ensure that corerct material total is displayed when itmes are ungrouped', () => {
+    it('FAILS Test 1 - ensure that corerct material total is displayed when itmes are ungrouped', () => {
         pricedItemsPage.selectAllRows();
         pricedItemsPage.applyDiscountMultiplierButton.click();
         pricedItemsPage.enterNewDiscountMultiplier(2.333);
         pricedItemsPage.changeMultiplierButton.click();
-        expect(isCorrectMaterialTotalDisplayed()).toBeTruthy();
+        expect(isCorrectMaterialTotalDisplayed()).toBeTruthy(); // Expected false to be truthy.
     })
 
     it('Test 2 - ensure that material total is calculated correctly when itmes are ungrouped', () => {
