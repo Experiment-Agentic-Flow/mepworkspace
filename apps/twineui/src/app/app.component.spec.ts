@@ -6,6 +6,7 @@ import { Store } from '@ngrx/store';
 import { of, empty } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { getTestScheduler } from 'jasmine-marbles';
+import { MatIconModule } from '@angular/material';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -44,7 +45,7 @@ describe('AppComponent', () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [RouterTestingModule, MatIconModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective],
       providers: [
@@ -76,28 +77,4 @@ describe('AppComponent', () => {
     expect(mepBusy.mepBusySize).toBe('large')
     expect(mepBusy.mepBusy).toBeTruthy();
   }));
-
-  it('main content div should have margin-top: 50px when menu is hidden', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-
-    const subject: AppComponent = fixture.debugElement.componentInstance;
-    subject.hideMenu = true;
-    fixture.detectChanges();
-
-    const mainContent = fixture.debugElement.query(By.css('#main-content'));
-
-    expect(mainContent.styles['margin-top']).toBe('50px');
-  });
-
-  it('main content div should have margin-top: 100px when menu is visable', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-
-    const subject: AppComponent = fixture.debugElement.componentInstance;
-    subject.hideMenu = false;
-    fixture.detectChanges();
-
-    const mainContent = fixture.debugElement.query(By.css('#main-content'));
-
-    expect(mainContent.styles['margin-top']).toBe('100px');
-  });
 });
