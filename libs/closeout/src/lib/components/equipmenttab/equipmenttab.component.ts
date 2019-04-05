@@ -56,7 +56,7 @@ export class EquipmenttabComponent implements OnInit {
     );
  
  
-    this.closeoutFacade.equipment$.subscribe(x=>{
+    this.closeoutFacade.equipment$.pipe( takeWhile(() => this.alive ) ).subscribe(x=>{
       this.updatedEquipmentPayload = x;
     });
 

@@ -1,13 +1,14 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/persist';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-blendedrate',
   templateUrl: './blendedrate.component.html',
   styleUrls: ['./blendedrate.component.scss']
 })
-export class BlendedrateComponent implements OnInit {
+export class BlendedrateComponent implements OnInit, OnDestroy {
   @Input() currencyCode: string;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborAsync = this.closeoutFacade.labor$;
@@ -26,6 +27,7 @@ export class BlendedrateComponent implements OnInit {
   percentSymbol = '%'
   popupVisible = false;
   modalTitle: string;
+  alive = true;
 
 
   constructor(private closeoutFacade: CloseoutFacade, private formBuilder: FormBuilder) { }
@@ -34,7 +36,7 @@ export class BlendedrateComponent implements OnInit {
 
     //devnote: https://stackblitz.com/edit/angular-jd3fka?file=src%2Fapp%2Ftwo-digit-decima-number.directive.ts
 
-    this.laborAsync.subscribe(x => {
+    this.laborAsync.pipe( takeWhile(() => this.alive)).subscribe(x => {
       this.laborModel = x;
     });
     this.bindForms();
@@ -44,7 +46,7 @@ export class BlendedrateComponent implements OnInit {
   }
 
   private rateTypeListener() {
-    this.closeoutFacade.labor$.subscribe(data => {
+    this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive ) ).subscribe(data => {
       if (data.rateType === LaborRateType.Blended) {
         this.enable();
       }
@@ -124,7 +126,7 @@ export class BlendedrateComponent implements OnInit {
   validateFloatKeyPress(el) {
     const v = parseFloat(el.value);
     el.value = (isNaN(v)) ? '' : v.toFixed(2);
-}
+  }
 
   activate() {
     if (this.laborModel.rateType === LaborRateType.Crew) {
@@ -141,4 +143,9 @@ export class BlendedrateComponent implements OnInit {
     this.laborModel.rateType = LaborRateType.Blended;
     this.saveLabor.emit(this.laborModel);
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
 }

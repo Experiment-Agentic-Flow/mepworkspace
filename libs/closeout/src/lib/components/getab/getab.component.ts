@@ -1,9 +1,9 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDestroy } from '@angular/core';
 import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, NewGeneralExpenseViewModel, UpdatablePropertyNamesGeneralExpense } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, takeWhile } from 'rxjs/operators';
 
 
 @Component({
@@ -11,7 +11,7 @@ import { map } from 'rxjs/operators';
   templateUrl: './getab.component.html',
   styleUrls: ['./getab.component.scss']
 })
-export class GetabComponent implements OnInit {
+export class GetabComponent implements OnInit, OnDestroy {
   @Input() currencyCode: string; 
   @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
 
@@ -19,6 +19,7 @@ export class GetabComponent implements OnInit {
   currentFilter = { key: 'auto', name: 'Immediately' };
   updatedGeneralExpensePayload: GeneralExpensePayloadModel
   generalExpenseAsync = this.closeoutFacade.generalExpense$;
+  alive = true;
 
   newGeneralExpense: GeneralExpenseViewModel = {
     id: null,
@@ -50,7 +51,7 @@ export class GetabComponent implements OnInit {
     }))
   );
 
-  this.closeoutFacade.generalExpense$.subscribe(x=>{
+  this.closeoutFacade.generalExpense$.pipe( takeWhile(() => this.alive ) ).subscribe(x=>{
     this.updatedGeneralExpensePayload = x;
   });
 }
@@ -136,6 +137,10 @@ export class GetabComponent implements OnInit {
     if (e.event.keyCode === 46) {
       e.event.preventDefault();
     }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
 }

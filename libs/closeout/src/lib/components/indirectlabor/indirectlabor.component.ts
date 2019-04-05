@@ -1,16 +1,16 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LaborRateType, CloseoutService } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-indirectlabor',
   templateUrl: './indirectlabor.component.html',
   styleUrls: ['./indirectlabor.component.scss']
 })
-export class IndirectlaborComponent implements OnInit {
+export class IndirectlaborComponent implements OnInit, OnDestroy {
   @Input() currencyCode: string;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
  
@@ -32,6 +32,7 @@ export class IndirectlaborComponent implements OnInit {
   };
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
+  alive = true;
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
@@ -47,7 +48,7 @@ export class IndirectlaborComponent implements OnInit {
       }))
     );
 
-    this.closeoutFacade.labor$.subscribe(x=>{
+    this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive ) ).subscribe(x=>{
       this.updatedLaborPayload = x;
     });
   }
@@ -125,4 +126,9 @@ export class IndirectlaborComponent implements OnInit {
       e.event.preventDefault();
     }
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
 }
