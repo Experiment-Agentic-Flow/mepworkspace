@@ -4,6 +4,11 @@ import { Key } from "wijmo/wijmo";
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipComponent } from "../chip/ChipComponent"
 import { TextInputLogic } from "../common/TextInputLogic"
 
+export const ChipWbsBoxConsts = {
+    maxLengths: {
+        name: 50,
+    }
+}
 // Chip in WBS bounding box in cost library creation wizard
 @Component({
     selector: 'chip-wbsbox',
@@ -39,6 +44,7 @@ export class ChipWbsBoxComponent {
     @Input() cssMarginBtmForError: string;
     items: ChipItem[] = [];
     private chipSelector = new ChipSelectionLogic();
+    public consts = ChipWbsBoxConsts;
 
     constructor(
         private changeDetectionRef: ChangeDetectorRef
@@ -146,12 +152,20 @@ export class ChipWbsBoxComponent {
         }
     }
 
-    event: KeyboardEvent;
+    // event: KeyboardEvent;
     validateNameKey(): boolean {
+
+            if (this.textInput.value.length > this.consts.maxLengths.name) {
+                this.textInput.errorCode = "FieldDataError_FieldMustBe50Chars";
+                this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
+                return false;
+            }
+    
         if (this.textInput.value && this.textInput.value.trim() == "") {
             this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
             return false;
         }
+
         this.textInput.errorCode = "";
         return true;
     }
