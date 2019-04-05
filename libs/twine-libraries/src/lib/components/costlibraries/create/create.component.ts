@@ -4,6 +4,8 @@ import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { SystemwbsesFacade, CostCenter } from '@hcworkspace/twine-persist';
+import { TextInputLogic } from '../common/TextInputLogic';
+import { TextInputComponent } from '../common/TextInputComponent';
 
 @Component({
   selector: 'hcworkspace-create',
@@ -17,6 +19,7 @@ export class CreateComponent implements OnInit {
   wizardCostCenterChipConfig = new Type1ChipConfig(false);
   systemWbses = null;
   costCenters: CostCenter[] = [];
+  public name: TextInputLogic;
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -83,6 +86,30 @@ export class CreateComponent implements OnInit {
     }
   }
 
+  setSwitchRadioOn() {
+    if (this.enableOrDisableButtons && !this.name.hasError)
+        this.enableOrDisableButtons = !this.enableOrDisableButtons;
+  }
+
+  setSwitchRadioOff() {
+    if (this.enableOrDisableButtons === false && !this.name.hasError)
+        this.enableOrDisableButtons = !this.enableOrDisableButtons;
+  }
+
+  onTabRadioSwitchOn(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        this.setSwitchRadioOn();
+        event.preventDefault();
+    }
+  }
+
+  onTabRadioSwitchOff(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        this.setSwitchRadioOff();
+        event.preventDefault();
+    }
+  }
+
   addCostCenters(value: string, costcenter: ChipWbsBoxComponent) {
     // TODO: Push value to the appropriate model
     let center: CostCenter = {id: value, name: value};
@@ -92,6 +119,7 @@ export class CreateComponent implements OnInit {
   }
 
   removeCostCenter(chipItem: ChipItem) {
+// tslint:disable-next-line: triple-equals
     let item = this.costCenters.firstOrDefault(i => i.name == chipItem.text);
     this.costCenters.remove(item);
   }

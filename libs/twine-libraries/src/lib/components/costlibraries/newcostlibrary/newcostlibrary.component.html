@@ -1,0 +1,12 @@
+<div class="flexRowStatic cost-library-name-row">
+
+  <text-input [id]="'name-'+id" [textInput]="name"
+              [includeMagicLabel]="true"
+              bind-label="nomenclatureAssetTypeCostLibrary + ' Name'"
+              i18n-bind-label="Cost Library Name Label@@CostLibraryCreationComponent_CostLibraryNameLabel"
+              bind-placeHolder="nomenclatureAssetTypeCostLibrary + ' Name'"
+              i18n-bind-placeHolder="Cost Library Name Placeholder@@CostLibraryCreationComponent_CostLibraryNamePlaceholder"
+              [maxLength]="consts.maxLengths.costLibraryName+1"
+              [isCssTextInput]="true">CostLibrary[1]
+  </text-input>
+</div>
