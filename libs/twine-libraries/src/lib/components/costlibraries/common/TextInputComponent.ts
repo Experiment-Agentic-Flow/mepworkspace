@@ -227,7 +227,7 @@ export class TextInputComponent implements OnInit {
         let valid = this.textInput.validateBlur();
 
         // Required for bottom border
-        this.textInput.focused = false;
+        this.textInput.focused = true;
 
         return valid;
     }
