@@ -18,6 +18,7 @@ describe('IndirectlaborComponent', () => {
     rateType: 0,
     crewItemList: [],
     indirectLaborCrewItemList: [],
+    
     blended: {cost: 0, fringe: 0, burden: 0},
     crewCostPerHour: 0,
     directLaborTotalHours: 0,
@@ -31,7 +32,8 @@ describe('IndirectlaborComponent', () => {
 
   closeoutFacadeStub = <any> {
     labor$: of(dummyPayload),
-    LaborLandingShow(x: boolean) {}
+    LaborLandingShow(x: boolean) {},
+    DirectLaborTotalsShow(x: boolean) {}
   }
 
   beforeEach(async(() => {
