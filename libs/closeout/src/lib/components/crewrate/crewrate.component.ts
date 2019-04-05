@@ -1,14 +1,15 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade, LaborPayloadModel, NewLaborCrewItemModel, LaborRateType, CloseoutService } from '@hcworkspace/persist';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-crewrate',
   templateUrl: './crewrate.component.html',
   styleUrls: ['./crewrate.component.scss']
 })
-export class CrewrateComponent implements OnInit {
+export class CrewrateComponent implements OnInit, OnDestroy {
   @Input() currencyCode: string; 
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   updatedLaborPayload: LaborPayloadModel;
@@ -18,13 +19,14 @@ export class CrewrateComponent implements OnInit {
   popupVisible = false;
   gridDisabled: boolean;
   modalTitle: string;
+  alive = true;
 
 
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
-    this.closeoutFacade.labor$.subscribe((data) => {
+    this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive)).subscribe((data) => {
       this.updatedLaborPayload = data;
 
       if (data.rateType === LaborRateType.Blended) {
@@ -121,6 +123,10 @@ export class CrewrateComponent implements OnInit {
     this.popupVisible = false;
     this.updatedLaborPayload.rateType = LaborRateType.Crew;
     this.saveLabor.emit(this.updatedLaborPayload);
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
 }
