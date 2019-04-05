@@ -55,25 +55,25 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
 
     it('Test 8 - ensure that apply discount multiplier button text is correct when all rows are selected and items are grouped', () => {
         pricedItemsPage.selectAllRows();
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
         expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 20 item(s)");
     });
 
     it('Test 9 - ensure that apply discount multiplier button text is correct when all rows are selected and items are grouped and some rows are unselected', () => {
-        pricedItemsPage.expandGroup(PricedItemsGridColumns.System, "Chilled water");
+        pricedItemsPage.expandGroup("Chilled water");
         pricedItemsPage.unselectRows(0, 1, 2, 3, 4, 5)
         expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 14 item(s)");
     })
 
     it('Test 10 - ensure that apply discount multiplier button text is correct when all rows are selected and items are ungrouped', () => {
         pricedItemsPage.selectAllRows();
-        pricedItemsPage.dragAndDropGroupedByColumnToHeaderRow(PricedItemsGridColumns.System);
+        pricedItemsPage.ungroupColumnDragAndDrop(PricedItemsGridColumns.System);
         expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 20 item(s)");
         pricedItemsPage.unselectAllRows();
     })
 
     it('Test 11 - ensure that apply discount multiplier button text is correct when items are grouped and all rows are selected', () => {
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
         pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 20 item(s)");
     })

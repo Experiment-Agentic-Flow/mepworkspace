@@ -28,6 +28,7 @@ export function recalculateTotalPrice(rowIndex): promise.Promise<string> {
 
     browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex,PricedItemsGridColumns.Quantity));
     return pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Quantity).then((quantityValue) => {
+        
         browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex,PricedItemsGridColumns.Price));
         return pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Price).then((priceValue) => {
   
@@ -165,11 +166,11 @@ export function calculateTotalLaborSummary(): promise.Promise<number> {
     })
 }
 
-export function isCorrectTotalLaborSummaryDisplayedForGroupHeaderRow(groupedByColumn: PricedItemsGridColumns, requiredHeaderRowText, groupLevel: number = 0): promise.Promise<boolean> {
+export function isCorrectTotalLaborSummaryDisplayedForGroupHeaderRow(requiredHeaderRowText): promise.Promise<boolean> {
     const pricedItemsPage = new PricedItemsPage();
 
-    return pricedItemsPage.getAllColumnValuesForGroupHeaderRow(groupedByColumn, requiredHeaderRowText).then((allValues) => {
-        const totalLaborColumnIndex = 3 + groupLevel;
+    return pricedItemsPage.getCellValuesForGroupHeaderRow(requiredHeaderRowText).then((allValues) => {
+        const totalLaborColumnIndex = 3
         const displayedTotalLaborSummary = parseFloat(allValues[totalLaborColumnIndex]);
         return calculateTotalLaborSummary().then((expectedTotalLaborSummary) => {
             return (expectedTotalLaborSummary === displayedTotalLaborSummary) ? true : false;
@@ -197,13 +198,13 @@ export function calculateTotalPriceSummary(): promise.Promise<string> {
     })
 }
 
-export function isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(column: PricedItemsGridColumns, requiredHeaderRowText,groupLevel : number=0): promise.Promise<boolean> {
+export function isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(requiredHeaderRowText): promise.Promise<boolean> {
     const pricedItemsPage = new PricedItemsPage();
 
-    browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGroupHeaderRowWithText(column, requiredHeaderRowText));
+    browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGroupHeaderRow(requiredHeaderRowText));
 
-    return pricedItemsPage.getAllColumnValuesForGroupHeaderRow(column, requiredHeaderRowText).then((allValues) => {
-        const totalPriceColumnIndex = 2+groupLevel;
+    return pricedItemsPage.getCellValuesForGroupHeaderRow(requiredHeaderRowText).then((allValues) => {
+        const totalPriceColumnIndex = 2
         const displayedTotalPriceSummary = allValues[totalPriceColumnIndex];
 
         return calculateTotalPriceSummary().then((expectedSummaryTotalPrice) => {
@@ -212,6 +213,22 @@ export function isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(column: Pri
     })
 }
 
+export function isCorrectLaborTotalDisplayed(): promise.Promise<boolean> {
+    const pricedItemsPage = new PricedItemsPage();
+
+    return pricedItemsPage.getLaborTotal().then((displayedLaborTotal)=>{
+        return calculateLaborTotal().then((expectedLaborTotal)=>{
+            return (displayedLaborTotal.replace(/,/g, '') === expectedLaborTotal) ? true : false;
+        });
+    });
+}
+
+/**
+ * Iterates the total labor column by row.
+ * For each row it calculates the total labour for that row using the
+ * quantity and labour columns and accumulates the overall total labor 
+ * value.
+ */
 export function calculateLaborTotal(): promise.Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
 
@@ -228,22 +245,17 @@ export function calculateLaborTotal(): promise.Promise<string> {
         }
 
         return Promise.all(laborTotalArray).then(results => {
-            console.dir(results);
             return results[results.length - 1];
         });
     })
 }
 
-export function isCorrectLaborTotalDisplayed(): promise.Promise<boolean> {
-    const pricedItemsPage = new PricedItemsPage();
-
-    return pricedItemsPage.getLaborTotal().then((displayedLaborTotal)=>{
-        return calculateLaborTotal().then((expectedLaborTotal)=>{
-            return (displayedLaborTotal.replace(/,/g, '') === expectedLaborTotal) ? true : false;
-        });
-    });
-}
-
+/**
+ * Iterates the total price column by row.
+ * For each row it calculates the total price for that row using the
+ * quantity, price and discount multiplier columns and accumulates the 
+ * overall total price value.
+ */
 export function calculateMaterialTotal(): promise.Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
 

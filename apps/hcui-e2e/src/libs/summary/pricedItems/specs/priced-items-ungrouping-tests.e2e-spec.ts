@@ -13,16 +13,16 @@ describe('Priced Items - Ungrouping Tests', () => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         secondaryNavigationPage.clickSummaryLink();
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.Material);
-    })
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);
+    });
 
     afterAll(()=>{
         deleteAllEstimates();
     })
 
     it('Test 1 - ensure that data can be ungrouped by dragging and dropping a column', ()=>{
-        pricedItemsPage.dragAndDropGroupedByColumnToHeaderRow(PricedItemsGridColumns.System);
+        pricedItemsPage.ungroupColumnDragAndDrop(PricedItemsGridColumns.System);
         pricedItemsPage.getColumnHeadersInGrid().then((headerText)=>{
             expect(headerText).toEqual([' ',
             '',
@@ -39,9 +39,8 @@ describe('Priced Items - Ungrouping Tests', () => {
             'Total\nPrice ($)',
             'Total\nLabor (hrs)'])
         });
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
-
-    })  
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
+    });
     
     it('Test 2 - ensure that data can be ungrouped by right clicking on a group and selecting ungroup', ()=>{
         pricedItemsPage.ungroupColumn(PricedItemsGridColumns.Material);
@@ -61,7 +60,7 @@ describe('Priced Items - Ungrouping Tests', () => {
             'Total\nPrice ($)',
             'Total\nLabor (hrs)'])
         });
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.Material);
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);
     })  
 
     it('Test 3 - ensure that data can be ungrouped by right clicking on a group and selecting ungroup all', ()=>{
@@ -82,5 +81,5 @@ describe('Priced Items - Ungrouping Tests', () => {
             'Total\nPrice ($)',
             'Total\nLabor (hrs)'])
         });
-    })
+    });
 });
