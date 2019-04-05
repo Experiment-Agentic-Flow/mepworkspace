@@ -32,7 +32,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
     it('Test 2 - ensure that "deselect all" deselcts all selected rows', () => {
         pricedItemsPage.deselectAll.click();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
-            [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+            [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
         );
     })
 

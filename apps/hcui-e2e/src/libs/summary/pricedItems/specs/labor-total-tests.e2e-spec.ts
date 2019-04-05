@@ -53,7 +53,7 @@ describe('Priced Items - Labor total Tests', () => {
         expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
     })
 
-    it('FAILS Test 7 - ensure that labor total calculation is correct when labor value is changed for multiple items when multi-grouped', () => {
+    it('FAILING!! Test 7 - ensure that labor total calculation is correct when labor value is changed for multiple items when multi-grouped', () => {
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);
         pricedItemsPage.expandGroup('Chilled water,Cast Iron (Weld)');
         pricedItemsPage.expandGroup('Cold water,Copper (Sweat)');
@@ -63,7 +63,7 @@ describe('Priced Items - Labor total Tests', () => {
         expect(calculateLaborTotal()).toEqual('5500.279'); // Expected '5468.279' to equal '5500.279'.
     })
 
-    it('FAILS Test 8 - ensure that displayed labor total is correct when labor value is changed for multiple items when multi-grouped', () => {
+    it('FAILING!! Test 8 - ensure that displayed labor total is correct when labor value is changed for multiple items when multi-grouped', () => {
         expect(isCorrectLaborTotalDisplayed()).toBeTruthy(); // Expected false to be truthy.
     })
 

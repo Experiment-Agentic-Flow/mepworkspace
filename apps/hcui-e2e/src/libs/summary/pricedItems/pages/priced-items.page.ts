@@ -56,8 +56,12 @@ export class PricedItemsPage {
     nextLink = browser.element(by.css('[data-test="button-next"]'));
 
     isNextLinkClickable(): promise.Promise<boolean> { return this.nextLink.click().then(() => true, () => false) }
-    getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText() }
-    getGridCell(rowIndex: number, column: PricedItemsGridColumns): ElementFinder { return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex) }
+    getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> { 
+        return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText();
+    }
+    getGridCell(rowIndex: number, column: PricedItemsGridColumns): ElementFinder { 
+        return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex);
+    }
 
     private getAllGroupedByColumnsInHeaderPanel(): ElementArrayFinder { return this.groupPanel.all(by.css('div[class="dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action"]')) }
     private getColumnHeaderCell(column: PricedItemsGridColumns): ElementFinder { return this.pricedItemsHeadersTable.all(by.css('[data-test-header="' + column + '"]')).first() };
@@ -439,9 +443,11 @@ export class PricedItemsPage {
         browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
         this.gridEditInputBox.isDisplayed().then(() => {
         }, () => {
+            console.log("clicking grid editing cell");
             this.getGridCell(rowIndex, column).click();
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
         });
+
         this.gridEditInputBox.clear();
         this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
     }

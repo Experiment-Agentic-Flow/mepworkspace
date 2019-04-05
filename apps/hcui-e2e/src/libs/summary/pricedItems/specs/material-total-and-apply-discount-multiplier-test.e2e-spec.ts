@@ -20,7 +20,7 @@ describe('Priced Items - Material total and apply discount multiplier Tests', ()
         deleteAllEstimates();
     });
 
-    it('FAILS Test 1 - ensure that corerct material total is displayed when itmes are ungrouped', () => {
+    it('FAILING!! Test 1 - ensure that corerct material total is displayed when itmes are ungrouped', () => {
         pricedItemsPage.selectAllRows();
         pricedItemsPage.applyDiscountMultiplierButton.click();
         pricedItemsPage.enterNewDiscountMultiplier(2.333);
