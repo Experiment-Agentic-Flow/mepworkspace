@@ -11,7 +11,6 @@ xdescribe('CrewrateComponent', () => {
   let component: CrewrateComponent;
   let fixture: ComponentFixture<CrewrateComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutServiceStub: CloseoutService;
 
   const dummyPayload: LaborPayloadModel = {
 
@@ -33,13 +32,8 @@ xdescribe('CrewrateComponent', () => {
 
   closeoutFacadeStub = <any> {
     labor$: of(dummyPayload),
-  }
-
-  closeoutServiceStub = <any> {
     LaborLandingShow(x: boolean) {}
   }
-
-
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -47,8 +41,7 @@ xdescribe('CrewrateComponent', () => {
         MockComponent(SwitchRateComponent)
        ], 
        providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
-        {provide: CloseoutService, useFactory: () => closeoutServiceStub}
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],
       imports: [DevExtremeModule],
     })
