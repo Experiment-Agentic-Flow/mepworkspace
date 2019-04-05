@@ -21,6 +21,7 @@ export class CloseoutComponent implements OnInit {
   showFinal = false;
   selectedPanel = 'labor';
   nextButtonText='Rental Equipment';
+  
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
@@ -37,7 +38,6 @@ export class CloseoutComponent implements OnInit {
    
     this.closeoutFacade.loadSubContractors('estimateId');
     this.closeoutFacade.loadFinalPricing('estimateId');
-   
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
@@ -190,22 +190,22 @@ export class CloseoutComponent implements OnInit {
     const selectedPanel = this.selectedPanel;
     switch (selectedPanel) {
       case 'equipment':
-        this.nextButtonText = 'Sub Contractors';
+        this.nextButtonText = 'General Expenses';
         this.selectedPanel = 'ge';
         this.showLabor = false;
-        this.showEquipment = false;
-        this.showGE = true;
+        this.showEquipment = true;
+        this.showGE = false;
         this.showSubContractors = false;
         this.showFinal = false;
         break;
 
       case 'ge':
-        this.nextButtonText = 'Final Pricing';
+        this.nextButtonText = 'Sub-contractors';
         this.selectedPanel = 'subContractors';
         this.showLabor = false;
         this.showEquipment = false;
-        this.showGE = false;
-        this.showSubContractors = true;
+        this.showGE = true;
+        this.showSubContractors = false;
         this.showFinal = false;
         break;
 
@@ -215,8 +215,8 @@ export class CloseoutComponent implements OnInit {
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = true;
+        this.showSubContractors = true;
+        this.showFinal = false;
         break;
 
       case 'final':
@@ -231,8 +231,9 @@ export class CloseoutComponent implements OnInit {
 
       case 'labor':
       default:
+        this.closeoutFacade.DirectLaborTotalsShow(true);
         this.nextButtonText = 'Rental Equipment';
-        this.selectedPanel = 'labor';
+        this.selectedPanel = 'equipment';
         this.closeoutFacade.LaborLandingShow(true);
         this.showLabor = true;
         this.showEquipment = false;

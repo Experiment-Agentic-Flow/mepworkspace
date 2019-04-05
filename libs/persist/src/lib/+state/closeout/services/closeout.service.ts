@@ -67,7 +67,7 @@ export class CloseoutService {
 
   initCloseData(estimateId: string): Observable<boolean> {
     return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, { responseType: 'text' as 'json' }).pipe(
-      catchError(this.handleError('get closeout general expense', null)
+      catchError(this.handleError('init closeout data', null)
       ));
 
   }

@@ -37,7 +37,7 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
-  
+    this.closeoutFacade.DirectLaborTotalsShow(false);
     this.dataSource$ = this.closeoutFacade.labor$.pipe(
       map(data => new DataSource({
         store: new ArrayStore({
