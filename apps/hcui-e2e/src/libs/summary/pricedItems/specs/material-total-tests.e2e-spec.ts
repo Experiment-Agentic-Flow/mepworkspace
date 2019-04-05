@@ -53,7 +53,7 @@ describe('Priced Items - Material total Tests', () => {
         expect(isCorrectMaterialTotalDisplayed()).toBeTruthy();
     })
 
-    it('FAILS Test 7 - ensure that material total calculation is correct when net price is changed for multiple items when multi-grouped', () => {
+    it('FAILING!! Test 7 - ensure that material total calculation is correct when net price is changed for multiple items when multi-grouped', () => {
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);
         pricedItemsPage.expandGroup('Chilled water,Cast Iron (Weld)');
         pricedItemsPage.expandGroup('Cold water,Copper (Sweat)');
@@ -63,7 +63,7 @@ describe('Priced Items - Material total Tests', () => {
         expect(calculateMaterialTotal()).toEqual('2006958.76'); // Expected '2006843.76' to equal '2006958.76'.
     })
 
-    it('FAILS Test 8 - ensure that displayed material total is correct when net price is changed for multiple items when multi-grouped', () => {
+    it('FAILING!! Test 8 - ensure that displayed material total is correct when net price is changed for multiple items when multi-grouped', () => {
         expect(isCorrectMaterialTotalDisplayed()).toBeTruthy();
     })
 
@@ -82,7 +82,7 @@ describe('Priced Items - Material total Tests', () => {
         expect(isCorrectMaterialTotalDisplayed()).toBeTruthy();
     })
 
-    it('FAILS Test 12 - ensure that material total is calculated correctly when discount multiplier is changed for multiple items when grouped', () => {
+    it('FAILING!! Test 12 - ensure that material total is calculated correctly when discount multiplier is changed for multiple items when grouped', () => {
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
         pricedItemsPage.expandGroup('Chilled water');
         pricedItemsPage.expandGroup('Cold water');
@@ -93,7 +93,7 @@ describe('Priced Items - Material total Tests', () => {
         expect(calculateMaterialTotal()).toEqual('2024440.68'); // Expected '2024440.67' to equal '2024440.68'.
     })
 
-    it('FAILS Test 13 - ensure that displayed material total is correct when discount multiplier is changed for multiple items when grouped', () => {
+    it('FAILING!! Test 13 - ensure that displayed material total is correct when discount multiplier is changed for multiple items when grouped', () => {
         expect(isCorrectMaterialTotalDisplayed()).toBeTruthy(); // Expected false to be truthy.
     })
 })

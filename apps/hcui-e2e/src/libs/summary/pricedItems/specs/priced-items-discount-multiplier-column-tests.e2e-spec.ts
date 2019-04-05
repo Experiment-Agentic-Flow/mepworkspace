@@ -28,6 +28,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
     it('Test 2 - ensure that new value can be entered for "Discount Multiplier"', () => {
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '9.990');
         pricedItemsPage.clickOutsideOfGridCell();
+
         pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
             expect(discountMultiplier).toEqual('9.990');
         })
