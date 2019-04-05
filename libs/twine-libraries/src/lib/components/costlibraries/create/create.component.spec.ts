@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateComponent } from './create.component';
+import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from "rxjs/testing";
 import { MatIconModule } from '@angular/material';
@@ -15,7 +16,7 @@ import { ErrorMessagesComponent } from '../common/ErrorMessagesComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 
-describe('CreateComponent', () => {
+describe(CreateComponent.name, () => {
   let component: CreateComponent;
   let fixture: ComponentFixture<CreateComponent>;
 
@@ -27,7 +28,7 @@ describe('CreateComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule,StoreModule.forRoot({})],
-      declarations: [ CreateComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
+      declarations: [CreateComponent, NewCostLibraryComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
         TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ],
         providers: [Store]
     })
