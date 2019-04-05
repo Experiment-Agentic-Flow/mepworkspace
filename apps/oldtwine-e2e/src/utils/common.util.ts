@@ -1,0 +1,253 @@
+import { browser, ElementFinder, element, by, protractor } from 'protractor';
+import * as moment from 'moment'
+import { BrowserWaitHelper } from './browserWaitHelper.util';
+import { MyGlobals } from '../../../../apps/oldtwine-e2e/globals';
+
+let myGlobals = new MyGlobals();
+const browserWaitHelper = new BrowserWaitHelper();
+
+const jsonCommonData = require('../testData/commonData.json')
+const jsonBorderBottom = jsonCommonData.borderBottom;
+
+export class Common {
+
+    //Method to revert back the values of global properties to its default value
+    public Init(): any {
+        myGlobals = new MyGlobals();
+    }
+    
+    // Method to click an element
+    clickOnElement(ele): any {
+        ele.click();
+    }
+
+    // Method to retrieve the default order of the list 
+    retrieveDefaultOrder(listItems): any{
+        listItems.each(function(item) {
+            browser.actions().mouseMove(item).perform()
+            item.getText().then(function(txt) {
+                if(moment(txt, "MMM DD YYYY hh:mm a", true).isValid()) {
+                    const convertedDate = moment(txt, "MMM DD YYYY hh:mm a").format("MM DD YYYY HH:mm")
+                    myGlobals.defaultorder.push(convertedDate);
+                }
+                else {
+                    const convertedText = txt.toUpperCase().split("_")
+                    myGlobals.defaultorder.push(convertedText);
+                }
+            })
+            return myGlobals.defaultorder
+        }) 
+    }
+
+    // Method to sort the list in ascending order
+    sortAsc(listItems): any {
+        listItems.each(function(item) {
+            browser.actions().mouseMove(item).perform()
+            item.getText().then(function(txt) {
+                if(moment(txt, "MMM DD YYYY hh:mm a", true).isValid()) {
+                    const convertedDate = moment(txt, "MMM DD YYYY hh:mm a").format("MM DD YYYY HH:mm")
+                    myGlobals.retrievedOrderAscending.push(convertedDate);
+                }
+                else {
+                    const convertedText = txt.toUpperCase().split("_")
+                    myGlobals.retrievedOrderAscending.push(convertedText);
+                }
+            })
+            return myGlobals.retrievedOrderAscending
+        }).then(() => {
+            myGlobals.sortedasc = myGlobals.defaultorder.sort()
+            return myGlobals.sortedasc
+        }).then(() => {
+            expect(myGlobals.retrievedOrderAscending).toEqual(myGlobals.sortedasc)
+        })
+    }
+
+    //Method to sort the list in descending order
+    sortDsc(listItems): any {
+        listItems.each(function(item) {
+            browser.actions().mouseMove(item).perform()
+            item.getText().then(function(txt) {
+                if(moment(txt, "MMM DD YYYY hh:mm a", true).isValid()) {
+                    const convertedDate = moment(txt, "MMM DD YYYY hh:mm a").format("MM DD YYYY HH:mm")
+                    myGlobals.retrievedOrderDescending.push(convertedDate);
+                }
+                else {
+                    const convertedText = txt.toUpperCase().split("_")
+                    myGlobals.retrievedOrderDescending.push(convertedText);
+                }
+            })
+            return myGlobals.retrievedOrderDescending
+        }).then(() => {
+            myGlobals.sorteddsc = myGlobals.defaultorder.reverse()
+            return myGlobals.sorteddsc
+        }).then(() => {
+            expect(myGlobals.retrievedOrderDescending).toEqual(myGlobals.sorteddsc)
+        })
+    }
+
+    //Method to sort list in ascending or descending order based on the requirement
+    sortTable(listItems, header, sortorder?: string): void {
+        if(sortorder === "asc") {
+            this.retrieveDefaultOrder(listItems);
+            this.clickOnElement(header);
+            this.sortAsc(listItems);
+        }
+        else if(sortorder === "des") {
+            this.retrieveDefaultOrder(listItems);
+            this.clickOnElement(header);
+            this.clickOnElement(header);
+            this.sortAsc(listItems);
+            this.clickOnElement(header);
+            this.sortDsc(listItems);
+        }
+        else {
+            this.retrieveDefaultOrder(listItems);
+            this.clickOnElement(header);
+            this.sortAsc(listItems);
+        }
+    }
+
+    //Method to check whether that every drop down list item is clickable or not
+    validateAccessibilityOfDropDownListItems(comboBox, dropDownListItems): void {
+        this.clickOnElement(comboBox);
+        dropDownListItems.each((item) => {
+            item.getText().then((itemToBeSelected) => {
+                item.click().then(() => {
+                    browser.sleep(2000)
+                    comboBox.getText().then((selectedItem) => {
+                        expect(selectedItem).toBe(itemToBeSelected)
+                        comboBox.click();
+                    })
+                })
+            })
+        })
+        this.clickOnElement(comboBox);
+    }
+
+    //Method to generate dynamic input
+    fnRandomChar(): any {
+        const min = 65;
+        const max = 90;
+        const a1 = Math.floor(Math.random() * (max - min + 1) + min);
+        const a2 = Math.floor(Math.random() * (max - min + 1) + min);
+        const a3 = Math.floor(Math.random() * (max - min + 1) + min);
+        const a4 = Math.floor(Math.random() * (max - min + 1) + min);
+        return String.fromCharCode(a1, a2, a3, a4);
+    };
+
+    //Pressing enter/space-bar key when a combo-box has focus should open the drop down list if it is closed and close the dropdown if it is open
+    validateKeyboardAccessibilityOfComboBox(previousFocusableElement, key, dropDownList): void {
+        previousFocusableElement.sendKeys(protractor.Key.TAB)
+        browser.driver.switchTo().activeElement().sendKeys(key);
+        browserWaitHelper.waitForElement(dropDownList);
+        browser.driver.switchTo().activeElement().sendKeys(key);
+        browserWaitHelper.waitForInvisibilityOfElement(dropDownList);
+    }
+
+    //Clicking on a combo-box should open the drop down list if it is closed and close the drop down list if it is open
+    clickOnComboBoxToOpenOrCloseDropDownList(comboBox, dropDownList): void {
+        this.clickOnElement(comboBox);
+        browserWaitHelper.waitForElement(dropDownList);
+        browser.driver.switchTo().activeElement().click();
+        browserWaitHelper.waitForInvisibilityOfElement(dropDownList);
+    }
+
+    //Click away from the drop down list to close the drop down list
+    clickAwayFromDropDownListtoCloseDropDownlist(comboBox,dropDownList,pageHeader): void {
+        this.clickOnElement(comboBox);
+        browserWaitHelper.waitForElement(dropDownList);
+        this.clickOnElement(pageHeader);
+        browserWaitHelper.waitForInvisibilityOfElement(dropDownList);
+    }
+
+    //Method to ensure that the user is able to navigate through the drop down list items using keyboard arrow keys
+    accessingDropDownListItemsUsingArrowKeys(comboBox, dropDownListItems, ): void {
+        this.clickOnElement(comboBox);
+        dropDownListItems.count().then((count) => {
+            for(let i=1; i<=count+1; i++) {
+                if (i===count+1) {
+                    break;
+                }
+                browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN);
+            }
+            for(let i=1; i<=count+1; i++) {
+                if (i===count+1) {
+                    break;
+                }
+                browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_UP);
+            }
+        })
+    }
+
+    //Method to verify background colour of primary button
+    verifyPrimaryButtonBackgroundColour(primaryButton, expectedBgColour): void {
+        primaryButton.getCssValue("background-color").then((backgroundColor) => {
+            expect(backgroundColor).toBe(expectedBgColour);
+        });
+    }
+
+    //Method to verify that the primary button has both default state and selected state
+    verifyPrimaryButtonUXInDefaultAndSelectedState(primaryButton, defaultBgColour, selectedStateBgColour): void {
+        this.verifyPrimaryButtonBackgroundColour(primaryButton, defaultBgColour);
+        this.clickOnElement(primaryButton);
+        this.verifyPrimaryButtonBackgroundColour(primaryButton, selectedStateBgColour);
+    }
+
+    //Method to clear the text from text field
+    deleteText(ele): any{
+        ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE)
+    }
+
+    //Method to verify the text field's border bottom colour in default state
+    borderbottomblue(ele): any {
+        expect(ele.getCssValue("border-bottom")).toContain(jsonBorderBottom.blueBorderBottom);
+    }
+
+    //Method to verify the text field's border bottom colour in error state
+    borderbottomred(ele): any{
+        expect(ele.getCssValue("border-bottom")).toContain(jsonBorderBottom.redBorderBottom);
+    }
+
+    //Method to make sure that the text field allows supported special characters     //textFieldShouldAcceptSupportedCharacters
+    supportedCharacters(ele,input,borderbottomblue): any{
+        ele.sendKeys(input);
+        expect(ele.getAttribute("title")).toBe(input);
+        expect(borderbottomblue.getCssValue("border-bottom")).toContain("3px solid rgb(0, 154, 217)");
+        ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);        
+    }
+
+    //Method to make sure that the text field doesn't allows unsupported special characters     //textFieldShouldNotAcceptUnsupportedCharacters
+    textFieldShouldNotAcceptUnsupportedCharacters(ele,input,borderbottomred): any{
+        ele.sendKeys(input);
+        expect(ele.getAttribute("title")).toBe(input);
+        expect(borderbottomred.getCssValue("border-bottom")).toContain("3px solid rgb(231, 43, 45)");
+    }
+
+    //Method to retrieve error string
+    retrieveErrorString(ele,expecterrormessage): any{
+        expect(ele.getText()).toBe(expecterrormessage);
+    }
+
+    //Method to upload a file
+    fileUpLoad(location , ele): any {
+        const path = require('path');
+        const fileToUpload = location;
+        const absolutePath = path.resolve(__dirname, fileToUpload);
+        ele.sendKeys(absolutePath);
+    }
+
+    //Method to compare drop down items with the expected list
+    compareDropDownItemsWithExpectedList(dropdownmenu,dropdownoptions,dropdownitems,expdditems): any {
+        const dditems = new Array();
+        dropdownmenu.click();
+        dropdownoptions.isPresent();
+        dropdownitems.each((item) => {
+            item.getText().then((text) => {
+                dditems.push(text)
+            })
+        }).then(function () {
+            expect(dditems).toEqual(expdditems)
+        });
+        dropdownmenu.click();
+    }
+}

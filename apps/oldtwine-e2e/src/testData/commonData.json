@@ -1,0 +1,14 @@
+{
+    "textBoxInput":{
+        "inputAlphanumeric": "11111111aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "input150Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "input65Characters": "BlackPanther   Dinesh Sathya Poovinraj  Venkateshkumar Selvarajan ",
+        "input256Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuva",
+        "inputNumbers": "12345678901234567890"
+    },
+
+    "borderBottom":{
+        "blueBorderBottom": "3px solid rgb(0, 154, 217)",
+        "redBorderBottom" : "3px solid rgb(231, 43, 45)"
+    }
+}
