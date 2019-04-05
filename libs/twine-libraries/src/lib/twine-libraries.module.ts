@@ -18,6 +18,7 @@ import './components/extensions/ExtensionsModule';
 import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
 import { NewCostLibraryComponent } from './components/costlibraries/newcostlibrary/newcostlibrary.component';
 import { TabComponent, TabsComponent } from "./components/tabs/TabsComponent";
+import { ItemRowContainerComponent } from "./components/costlibraries/ItemRowContainer/ItemRowContainerComponent";
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -40,7 +41,8 @@ export const librariesRoutes: Route[] = [
     ErrorMessagesComponent,
     NewCostLibraryComponent,
     TabComponent,
-    TabsComponent
+    TabsComponent,
+    ItemRowContainerComponent
   ]
 })
 
