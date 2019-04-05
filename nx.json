@@ -20,9 +20,6 @@
     "estimates": {
       "tags": []
     },
-    "toast": {
-      "tags": []
-    },
     "account": {
       "tags": []
     },
@@ -38,16 +35,7 @@
     "ticksheet": {
       "tags": []
     },
-    "material": {
-      "tags": []
-    },
     "persist": {
-      "tags": []
-    },
-    "item": {
-      "tags": []
-    },
-    "busy": {
       "tags": []
     },
     "devextreme-test-doubles": {
@@ -80,13 +68,22 @@
     "twine-persist": {
       "tags": []
     },
-    "twine-dashboard": {
-      "tags": []
-    },
     "oldtwine": {
       "tags": []
     },
     "oldtwine-e2e": {
+      "tags": []
+    },
+    "twine-libraries": {
+      "tags": []
+    },
+    "ui-common": {
+      "tags": []
+    },
+    "utils-common": {
+      "tags": []
+    },
+    "logger": {
       "tags": []
     }
   }

@@ -45,6 +45,7 @@ describe('SearchItemComponent', () => {
     const stringOfSystems: string[] = new Array("test1", "test2", "test3", "test4");
     subject.allpicklists = [{
       id: '123',
+      tid: '111',
       context: null,
       name: null,
       used: false,

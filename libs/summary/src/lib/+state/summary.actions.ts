@@ -6,7 +6,10 @@ export enum SummaryActionTypes {
   SummaryLoaded = '[Summary] Loaded',
   SummaryLoadError = '[Summary] Error',
   UpdatePricedItemDiscountMultiplier = '[Summary] Update Priced Item Discount Multiplier',
-  UpdatePricedItemNetPrice = '[Summary] Update Priced Net Price',
+  BulkUpdatePricedItemDiscountMultiplier= '[Summary] Bulk Update Priced Item Discount Multiplier',
+  UpdatePricedItemNetPrice = '[Summary] Update Priced Item Net Price',
+  UpdatePricedItemLaborHours = '[Summary] Update Priced Item Labor Hours',
+  UpdateSelectedPricedItems = '[Summary] Update Selected Priced Items'
 }
 
 export class LoadSummary implements Action {
@@ -28,17 +31,35 @@ export class UpdatePricedItemDiscountMultiplier implements Action {
   constructor(public payload: { id: string, discountMultiplier: number }) { }
 }
 
+export class BulkUpdatePricedItemDiscountMultiplier implements Action {
+  readonly type = SummaryActionTypes.BulkUpdatePricedItemDiscountMultiplier;
+  constructor(public payload: { discountMultiplier: number }) { }
+}
+
 export class UpdatePricedItemNetPrice implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemNetPrice;
   constructor(public payload: { id: string, netPrice: number }) { }
 }
 
-export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice;
+export class UpdatePricedItemLaborHours implements Action {
+  readonly type = SummaryActionTypes.UpdatePricedItemLaborHours;
+  constructor(public payload: { id: string, laborHours: number }) { }
+}
+
+export class UpdateSelectedPricedItems implements Action {
+
+  readonly type = SummaryActionTypes.UpdateSelectedPricedItems;
+  constructor(public payload: { ids: string[] }) { }
+}
+export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier | BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems;
 
 export const fromSummaryActions = {
   LoadSummary,
   SummaryLoaded,
   SummaryLoadError,
   UpdatePricedItemDiscountMultiplier,
-  UpdatePricedItemNetPrice
+  BulkUpdatePricedItemDiscountMultiplier,
+  UpdatePricedItemNetPrice,
+  UpdatePricedItemLaborHours,
+  UpdateSelectedPricedItems
 };

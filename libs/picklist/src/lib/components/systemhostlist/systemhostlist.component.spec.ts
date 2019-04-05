@@ -6,7 +6,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { SystemUpdateComponent } from '../system-update/system-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { Store } from '@ngrx/store';
 
 
 describe('SystemhostlistComponent', () => {
@@ -24,10 +25,10 @@ describe('SystemhostlistComponent', () => {
         SystemhostlistComponent,
         MockComponent(SystemUpdateComponent)
       ],
-      providers: [{
-        provide: PersistConfigService,
-        useValue: {}
-      }]
+      providers: [
+        {provide: PersistConfigService, useValue: {}},
+        {provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) }
+      ]
 
     })
       .compileComponents();
@@ -42,7 +43,6 @@ describe('SystemhostlistComponent', () => {
     const systemSetupViewModelVar = new Observable<SystemSetupViewModel[]>();
     const tenantPicklistsForEstimateVar = new Observable<PickListSetupViewModel[]>();
     component.systemsForEstimate = systemSetupViewModelVar;
-
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
 
 
@@ -63,7 +63,7 @@ describe('SystemhostlistComponent', () => {
     }];
 
     component.selected = component.estimateSystems[0];
-    
+
 
     fixture.detectChanges();
   });
@@ -130,7 +130,7 @@ describe('SystemhostlistComponent', () => {
       component.isUpdating.subscribe((result: boolean) => {
         called = true;
       });
-     
+
       component.onItemSelected({itemData: {   id: '123',
       context: ContextSetting.Estimate,
       estimateId: null,
@@ -143,7 +143,7 @@ describe('SystemhostlistComponent', () => {
       pickLists: null,
       update: true, // used in app to indicate if this object is in update mode
       jobItem: false}});
-      
+
       fixture.detectChanges();
 
       component.estimateSystems.forEach(x => x.update = false)

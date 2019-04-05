@@ -31,8 +31,10 @@ import { WizardSvgIconCollection } from "./images/WizardSvgIconCollection";
 
 import { DashboardModule, dashboardRoutes } from "./dashboard/DashboardModule";
 import { EstimatingModule, estimatingRoutes,  } from "./estimating/EstimatingModule";
-import { LibrariesModule, librariesRoutes  } from "./libraries/LibrariesModule";
+import { LibrariesModule } from "./libraries/LibrariesModule";
 import { CostHistoryModule, costHistoryRoutes } from "./costhistory/CostHistoryModule";
+import { TwineLibrariesModule, librariesRoutes } from '@hcworkspace/twine-libraries';
+import { TwinePersistModule } from '@hcworkspace/twine-persist';
 
 // For development experimentation.
 import { SandBoxModule } from "./sandbox/SandBoxModule";
@@ -46,7 +48,8 @@ export const appRoutes = [
             { path: "", redirectTo: "dashboard", pathMatch: "full" },
             { path: "dashboard", children:  dashboardRoutes },
             { path: "projects", children: estimatingRoutes },
-            { path: "libraries", children: librariesRoutes },
+            // { path: "libraries", children: librariesRoutes },
+            { path: "libraries", children: [...librariesRoutes] },
             { path: "costhistory", children: costHistoryRoutes },
             { path: "settings", component: SettingsComponent },
             { path: "user-profile", component: UserProfileComponent },
@@ -75,7 +78,9 @@ export const appRoutes = [
         DashboardModule,
         EstimatingModule,
         LibrariesModule,
-        CostHistoryModule
+        CostHistoryModule,
+        TwineLibrariesModule,
+        TwinePersistModule
     ],
     declarations: [
         AppComponent,

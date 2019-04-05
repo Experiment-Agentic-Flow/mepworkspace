@@ -3,23 +3,31 @@ import { Estimate } from './estimates.reducer';
 
 export enum EstimatesActionTypes {
   LoadEstimates = '[Estimates] Load Estimates',
+  EstimatesLoaded = '[Estimates] Estimates Loaded',
+  EstimatesLoadError = '[Estimates] Estimates Load Error',
+
   CreateEstimate = '[Estimates] Create Estimate',
   EstimateCreated = '[Estimates] Estimate Created',
-  EstimatesLoaded = '[Estimates] Estimates Loaded',
+  EstimateCreateError = '[Estimates] Estimate Create Error',
+
   EstimateFirstDrawingLoaded = '[Estimates] Estimate First Drawing Loaded',
+
   EstimateSelected = '[Estimates] Estimate Selected',
+  EstimateSelectedError = '[Estimates] Estimate Select Error',
+
   EstimateDelete = '[Estimates] Estimate Delete',
   EstimateDeleted = '[Estimates] Estimate Deleted',
-  EstimatesLoadError = '[Estimates] Estimates Load Error',
-  EstimateCreateError = '[Estimates] Estimate Create Error',
-  EstimateSelectedError = '[Estimates] Estimate Select Error',
   EstimateDeleteError = '[Estimates] Estimate Delete Error',
+
   SaveEstimates = '[Estimates] Save Estimates',
   SaveEstimatesError = '[Estimates] Save Estimates Error',
+
   EstimatesSaved = 'Estimates] Estimates Saved',
   EstimatesSavedError = 'Estimates] Estimates Saved Error',
+
   EditEstimate = '[Estimates] Edit Estimate',
   EditEstimateError = '[Estimates] Edit Estimate Error',
+
   EstimateEdited = '[Estimates] Estimate Edited',
   EstimateEditedError = '[Estimates] Estimate Edited Error',
 }

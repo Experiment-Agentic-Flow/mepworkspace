@@ -8,7 +8,7 @@
 /* Temporary.  Need to pull image from API. */
 
 /* TODO: FIX! What is the right URL for this now? */
-.companyMenuImage { background-image: url("/assets/images/company.jpeg"); }
+.companyMenuImage { background-image: url("../../assets/images/company.jpeg"); }
 
 .companyName {
     align-self: flex-end;
@@ -132,11 +132,11 @@ a:active {
     cursor: pointer;
 }
 
-/* 
+/*
     ::ng-deep is require here to escape the Angular ViewEncapsulation.
-    Because the SVG isn't initially part of the template, it doesn't 
+    Because the SVG isn't initially part of the template, it doesn't
     get the emulated encapsulation applied and therefore these styles
-    don't effect it.  Using ::ng-deep allows the style to apply to 
+    don't effect it.  Using ::ng-deep allows the style to apply to
     children of the component.
 */
 

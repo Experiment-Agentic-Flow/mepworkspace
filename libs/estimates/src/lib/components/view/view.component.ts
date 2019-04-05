@@ -4,8 +4,8 @@ import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
 import { map } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/toast';
 import { ActivatedRoute } from '@angular/router';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Component({
   selector: 'mep-view',
@@ -35,12 +35,12 @@ export class ViewComponent implements OnInit {
 
   estimateViewModel: EstimateViewModel;
 
-  constructor(private estimatesFacade: EstimatesFacade, private toastService: ToastService, private route: ActivatedRoute) {}
+  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute) {}
 
   ngOnInit() {
     this.user  = this.route.snapshot.data['user'];
     // estimates being loaded via resolver service, page should not render if load fails therefore show message
-    this.toastService.success('Estimates Loaded');
+    this.logsFacade.saveLog('Estimates Loaded', 'success');
   }
 
   selectEstimate(id: string) {

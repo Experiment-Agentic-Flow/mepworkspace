@@ -3,6 +3,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SvgObjectsComponent } from './svg-objects.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
 
 describe('SvgObjectsComponent', () => {
   let component: SvgObjectsComponent;
@@ -13,6 +15,7 @@ describe('SvgObjectsComponent', () => {
       declarations: [ SvgObjectsComponent ],
       imports:[HttpClientTestingModule],
       providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         {provide: PersistConfigService, useValue: {}}
       ]
     })
