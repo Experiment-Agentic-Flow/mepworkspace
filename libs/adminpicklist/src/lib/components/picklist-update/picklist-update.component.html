@@ -1,5 +1,5 @@
 <div [ngStyle]="{'background-color': system.color, 'width':'24px', 'height':'24px', 'float': 'left'}"></div>
-<div style="float: left; padding-left: 20px; font-weight: bold"> {{system.name}} {{system.measurementSystem.toString()}} </div>
+<div style="float: left; padding-left: 20px; font-weight: bold"> {{system.name}} ({{system?.measurementSystem.toString()}}) </div>
 
 <p style="float: right; padding-right: 20px;">
   <span (click)="editSystem(system)"><img src="assets/images/pencil_icon.svg" id="editImage" hint="Manage Picklists">&nbsp;&nbsp;Edit&nbsp;&nbsp;</span>
@@ -7,11 +7,12 @@
 </p>
 
 <br><br>
-    <div *ngFor="let p of systempicklists">
-    
+    <div *ngFor="let p of systempicklists" style="padding-left: 25px;">
+ 
   <!--devnote: placeholder image unitl BD endpoint provides us images-->
   <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(mj.base64ImageMaterial)" class="img-thumbnail"> -->
-  <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail">
+  <!-- <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail"> -->
   {{p.name}}
+
 </div>
  
