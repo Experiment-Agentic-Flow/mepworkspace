@@ -59,7 +59,7 @@ describe('Priced Items - Multi-level grouping extension Tests', () => {
         pricedItemsPage.collapseGroup('Domestic hot water');
     })
 
-    it('FAILS Test 7 - ensure that total price summary value is correct for "Chilled water - Cast Iron" System group', () => {
+    it('Test 7 - ensure that total price summary value is correct for "Chilled water - Cast Iron" System group', () => {
         pricedItemsPage.expandGroup('Chilled water');
         expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled water,Cast Iron (Weld)')).toEqual(
             ['', '', 'Cast Iron (Weld)', '50.00', '34.000']
