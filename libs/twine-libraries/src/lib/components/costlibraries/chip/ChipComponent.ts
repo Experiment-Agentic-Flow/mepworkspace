@@ -118,22 +118,28 @@ export class Type1ChipItem extends ChipItem {
 
     constructor(id: string, text: string, config: BaseChipConfig) {
         super(id, text, config);
-
         this.textInput.validatorKey = () => this.validateNameKey();
         this.textInput.validatorBlur = () => this.validateNameBlur();
         this.textInput.value = this.text;
     }
 
     validateNameBlur(): boolean {
-        return !this.textInput.hasError;
+        //return !this.textInput.hasError;
+        if (!this.textInput.hasValue || this.textInput.value.trim() == "") {
+            this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
+            return false;
+        }
+        if (this.textInput.hasError)
+            return false;
+
+        return true;
     }
 
     validateNameKey(): boolean {
-        if (!this.textInput.hasValue || this.textInput.value.trim() === "") {
-            this.textInput.errorCode = "FieldDataError_FieldIsRequired";
+        if (this.textInput.value && this.textInput.value.trim() == "") {
+            this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
             return false;
         }
-
         this.textInput.errorCode = "";
         return true;
     }
@@ -256,7 +262,7 @@ export class ChipComponent {
     @Output() onClick = new EventEmitter<[string, MouseEvent]>();
     // [chip id, menu id]
     @Output() onMenuItem = new EventEmitter<[string, string]>();
-
+    
     isEditing = false;
 
     // TODO: Global colors
@@ -361,12 +367,19 @@ export class ChipComponent {
     }
 
     applyChanges() {
-        let t1 = this.item as Type1ChipItem;
-        this.item.text = t1.textInput.value;
-        // Don't fire for Enter since focus out will do it
-        this.onSave.next(this.item.id);
-        this.isEditing = false;
-        setTimeout(() => this.getWidth(), 250);
+            let t1 = this.item as Type1ChipItem;
+            this.item.text = t1.textInput.value;        
+        if(t1.textInput.value.length <=0 || t1.textInput.value.trim() == "")
+        {
+            t1.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
+             return false;
+        } 
+        else if(t1.textInput.value.length > 0){
+            // Don't fire for Enter since focus out will do it
+            this.onSave.next(this.item.id);
+            this.isEditing = false;
+            setTimeout(() => this.getWidth(), 250);
+        }    
     }
 
     menuItemClicked(mi: [string, string]) {
