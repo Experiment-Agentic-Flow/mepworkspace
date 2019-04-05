@@ -16,6 +16,7 @@ import { TextInputComponent } from './components/costlibraries/common/TextInputC
 import { InputLabelComponent } from './components/costlibraries/common/InputLabelComponent';
 import './components/extensions/ExtensionsModule';
 import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
+import { NewCostLibraryComponent } from './components/costlibraries/newcostlibrary/newcostlibrary.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -35,9 +36,11 @@ export const librariesRoutes: Route[] = [
     TextInputComponent,
     InputLabelComponent,
     TextInputErrorComponent,
-    ErrorMessagesComponent
+    ErrorMessagesComponent,
+    NewCostLibraryComponent
   ]
 })
+
 export class TwineLibrariesModule {
   constructor() {}
 }
