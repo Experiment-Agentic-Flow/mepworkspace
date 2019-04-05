@@ -7,7 +7,7 @@ import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
 import { CloseoutFacade, LaborPayloadModel, CloseoutService } from '@hcworkspace/persist';
 
-xdescribe('CrewrateComponent', () => {
+describe('CrewrateComponent', () => {
   let component: CrewrateComponent;
   let fixture: ComponentFixture<CrewrateComponent>;
   let closeoutFacadeStub: CloseoutFacade;
