@@ -57,6 +57,7 @@ export class CloseoutComponent implements OnInit {
       case 'mep-crewrate':
         {
           this.nextButtonText = 'Labor';
+          this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;
           this.showGE = false;
@@ -67,6 +68,7 @@ export class CloseoutComponent implements OnInit {
       case 'mep-indirectlabor':
         {
           this.nextButtonText = 'Labor';
+          this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;
           this.showGE = false;
