@@ -1,3 +1,4 @@
+<div style="padding-top: 12px;padding-left: 12px"> 
 <div>
   <header style="padding-bottom: 8px;">
     <div class="text-center" id="rcorners2">
@@ -10,7 +11,8 @@
 
 <!-- penciled in here if we turn it up
 (onExporting)="onExporting($event)" (onExported)="onExported($event)" -->
-<dx-data-grid id="gridContainerGeneralExpense" [dataSource]="dataSource" showRowLines="true" [showBorders]="true" (onCellPrepared)="onCellPrepared($event)">
+<dx-data-grid id="gridContainerGeneralExpense" [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true" (onCellPrepared)="onCellPrepared($event)"
+[allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)">
 
   <!-- penciled in here if we turn it up
     <dxo-search-panel [visible]="true" [width]="240" placeholder="Search...">
@@ -31,13 +33,13 @@
   <!-- Column Definitions-->
   <!-- <dxi-column type="selection"></dxi-column> -->
 
-  <dxi-column dataField="generalExpense" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+  <dxi-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
     [allowEditing]="true" width="150">
     <dxi-validation-rule type="required" message="Feneral Expense is a required value"></dxi-validation-rule>
   </dxi-column>
 
   <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
-    [allowEditing]="true" [width]="70">
+    [allowEditing]="true" [width]="70" [editorOptions]="{onKeyPress: onKeyPress}">
     <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
       message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
@@ -54,28 +56,31 @@
 </dxi-column>
 
   <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell" [width]="100"
-    [allowEditing]="true" >
-    <dxi-validation-rule type="range" min="0" max="100" ignoreEmptyValue="false"
+    [allowEditing]="true" [editorOptions]="{format: '#0.00' }">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+    <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
       message="Tax must be a number between 0 and 100"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Tax is a required value"></dxi-validation-rule>
   </dxi-column>
 
   <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell" [width]="100"
-    [allowEditing]="true"  alignment="right">
-    <dxi-validation-rule type="range" min="0" max="100" ignoreEmptyValue="false"
+    [allowEditing]="true"  alignment="right"  [editorOptions]="{format: '#0.00' }">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+    <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
       message="Overhead must be a number between 0.001 and 99.999"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Overhead is a required value"></dxi-validation-rule>
   </dxi-column>
 
-  <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell" [width]="70"
-    [allowEditing]="true"  alignment="right" [visible]="true">
-    <dxi-validation-rule type="range" min="0" max="100" ignoreEmptyValue="false"
+  <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell" [width]="85"
+    [allowEditing]="true"  alignment="right" [visible]="true"  [editorOptions]="{format: '#0.00' }">
+    <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+    <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
       message="Markup must be a number between 0 and 100"></dxi-validation-rule>
     <dxi-validation-rule type="required" message="Markup is a required value"></dxi-validation-rule>
   </dxi-column>
 
   <dxi-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
-    width="100" [allowEditing]="false"  alignment="right" [editorOptions]="{format: '#0.00' }">
+    width="100" [allowEditing]="false" alignment="right" [editorOptions]="{format: '#0.00' }">
     <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
   </dxi-column>
 
@@ -101,11 +106,11 @@
   <div *dxTemplate="let cell of 'adjustedTotalHeader'" [attr.data-test-header]="cell.column.dataField">Total
     ({{currencyCode}})</div>
 
-    
-  <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">Qty</div>
-  <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">Tax %</div>
-  <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">Overhead %</div>
-  <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">Markup %</div>
+    <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">Description</div>
+  <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">QTY</div>
+  <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">Tax (%)</div>
+  <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">Overhead (%)</div>
+  <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">Markup (%)</div>
 
 
   <!-- Cell Templates-->
@@ -124,18 +129,18 @@
 
 
 </dx-data-grid>
-
+</div>
 <hr style="width:100%" />
 <div class="row">
 
   <div class="col-8"></div>
   <div class="col-2">
-    <h5> General Expense Initial Cost</h5>
+    <h5> General Expenses Initial Cost</h5>
     <h4> {{currencyCode}}{{(generalExpenseAsync | async)?.generalExpenseInitialCost.toFixed(2) | number:'1.2-2'}}</h4>
   </div>
 
   <div class="col-2">
-    <h5> General Expense Cost Total</h5>
+    <h5> General Expenses Cost Total</h5>
     <h4> {{currencyCode}}{{(generalExpenseAsync | async)?.generalExpenseTotalCost.toFixed(2) |  number:'1.2-2'}}</h4>
   </div>
 </div>

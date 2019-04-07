@@ -1,4 +1,4 @@
-<div class="row">
+<!-- <div class="row">
   <div class="col">
     <div class="card" style="max-width: 100%;">
       <div class="card-body">
@@ -14,69 +14,102 @@
           </div>
         </div>
         <div class="row">
-          <!-- ng for here-->
+         
           <div class="col-10"></div>
           <div class="col-2"></div>
         </div>
       </div>
     </div>
   </div>
-</div>
-<div class="row my-2">
-  <div class="col">
-    <div class="card" style="max-width: 100%;">
-      <div class="card-body">
-        <div class="row">
-          <div class="col-6">
-            <h4>Performance Factoring</h4>
-            <small>Covers factors related to costs for different systems.</small>
-          </div>
-          <div class="col-2">
-            <h5>Factored Hours</h5>
-            <strong>360</strong>
-          </div>
-          <div class="col-2">
-            <h5>Total Cost</h5>
-            <strong>$34,112.00</strong>
-          </div>
-          <div class="col-2">
-            <button class="btn btn-default">
-              Review
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="row my-2">
-  <div class="col">
-    <div class="card" style="max-width: 100%;">
-      <div class="card-body">
-        <div class="row">
-          <div class="col-6">
-            <h4>Correction Factoring</h4>
-            <small>Covers costs such as cold weather and excessive height.</small>
-          </div>
-          <div class="col-2">
-            <h5>Factored Hours</h5>
-            <strong>220</strong>
-          </div>
-          <div class="col-2">
-            <h5>Total Cost</h5>
-            <strong>$2,750.00</strong>
-          </div>
-          <div class="col-2">
-            <button class="btn btn-default">
-              Review
-            </button>
+</div> -->
+<div *ngIf="directLaborMenuVisible">
+  <div class="row my-2">
+    <div class="col">
+      <div class="card" style="max-width: 100%;">
+        <div class="card-body" style="border-top:5px solid #00437B;">
+          <div class="row">
+            <div class="col-6">
+              <h4>Direct Labor</h4>
+              <!-- <small>Covers factors related to costs for different systems.</small> -->
+            </div>
+            <div class="col-2">
+              <h5>Total Hours</h5>
+              <strong>{{(laborAsync | async)?.directLaborTotalHours.toFixed(2) | number:'1.2-2'}}</strong>
+            </div>
+            <div class="col-2">
+              <h5>Total Cost</h5>
+              <strong>{{currencyCode}}{{(laborAsync | async)?.directLaborCostTotal.toFixed(2) | number:'1.2-2'}}</strong>
+            </div>
+            <div class="col-2">
+              <button class="btn btn-default" (click)="setVisibility('mep-crewrate')" id="crewRateBtn">
+                Review
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-<div class="row my-2">
+<div *ngIf="indirectLaborMenuVisible">
+  <div class="row my-2">
+    <div class="col">
+      <div class="card" style="max-width: 100%;">
+        <div class="card-body" style="border-top:5px solid #00437B;">
+          <div class="row">
+            <div class="col-6">
+              <h4>Indirect Labor</h4>
+              <!-- <small>Covers costs such as cold weather and excessive height.</small> -->
+            </div>
+            <div class="col-2">
+              <h5>Total Hours</h5>
+              <strong>{{(laborAsync | async)?.indirectLaborHoursTotal.toFixed(2) | number:'1.2-2'}}</strong>
+            </div>
+            <div class="col-2">
+              <h5>Total Cost</h5>
+              <strong>{{currencyCode}}{{(laborAsync | async)?.indirectLaborCostTotal.toFixed(2) | number:'1.2-2'}}</strong>
+            </div>
+            <div class="col-2">
+              <button class="btn btn-default" (click)="setVisibility('mep-indirectlabor')">
+                Start
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="breakdownLaborMenuVisible">
+  <div class="row my-2">
+    <div class="col">
+      <div class="card" style="max-width: 100%;">
+        <div class="card-body" style="border-top:5px solid #00437B;">
+          <div class="row">
+            <div class="col-6">
+              <h4>Breakdown Factoring</h4>
+              <!-- <small>Covers costs such as cold weather and excessive height.</small> -->
+            </div>
+            <div class="col-2">
+              <h5>Factored Hours</h5>
+              <strong>220</strong>
+            </div>
+            <div class="col-2">
+              <h5>Total Cost</h5>
+              <strong>$2,750.00</strong>
+            </div>
+            <div class="col-2">
+              <button class="btn btn-default">
+                Review
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- <div class="row my-2">
   <div class="col">
     <div class="card" style="max-width: 100%;">
       <div class="card-body">
@@ -96,25 +129,60 @@
       </div>
     </div>
   </div>
-</div>
-<div class="row my-2">
-    <div class="col">
-      <div class="card" style="max-width: 100%;">
-        <div class="card-body">
-          <div class="row">
-            <div class="col-6">
-              <h4>Indirect Labor</h4>
-              <small>Covers costs related to additional services.</small>
-            </div>
-            <div class="col-2"></div>
-            <div class="col-2"></div>
-            <div class="col-2">
-              <button class="btn btn-default">
-                Start
-              </button>
-            </div>
+</div> -->
+<!-- <div class="row my-2">
+  <div class="col">
+    <div class="card" style="max-width: 100%;">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-6">
+            <h4>Indirect Labor</h4>
+            <small>Covers costs related to additional services.</small>
+          </div>
+          <div class="col-2"></div>
+          <div class="col-2"></div>
+          <div class="col-2">
+            <button class="btn btn-default">
+              Start
+            </button>
           </div>
         </div>
       </div>
     </div>
   </div>
+</div> -->
+<!-- <div *ngIf="crewRateVisible=true">
+  <mep-crewrate></mep-crewrate>
+</div> -->
+<div *ngIf="crewRateVisible" class="row">
+
+  <div class="col-12">
+    <mep-blendedrate [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
+      (saveLabor)="onSaveLabor($event)"></mep-blendedrate>
+    <mep-crewrate [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
+      (saveLabor)="onSaveLabor($event)"></mep-crewrate>
+  </div>
+</div>
+
+<div *ngIf="indirectLaborVisible" class="row">
+  <div class="col-12">
+    <mep-indirectlabor [currencyCode]="currencyCode" (saveLabor)="onSaveLabor($event)"></mep-indirectlabor>
+  </div>
+</div>
+
+
+<hr style="width:100%" />
+<div class="row" *ngIf="showDirectLaborTotal">
+
+  <div class="col-8"></div>
+  <div class="col-2">
+    <h5> Hours Total</h5>
+    <h4> {{(laborAsync | async)?.totalHours.toFixed(2) |  number:'1.2-2'}}</h4>
+  </div>
+  <div class="col-2">
+    <h5>Labor Cost Total</h5>
+    <h4> {{currencyCode}}{{(laborAsync | async)?.laborCostTotal.toFixed(2) | number:'1.2-2'}}</h4>
+  </div>
+
+
+</div>

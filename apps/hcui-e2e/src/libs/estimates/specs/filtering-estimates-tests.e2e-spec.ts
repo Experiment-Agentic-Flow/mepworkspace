@@ -2,6 +2,7 @@ import { createNewEstimates, deleteAllEstimates } from '../utils/create-view-del
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 const dateFormat = require('dateformat');
 
@@ -11,9 +12,9 @@ describe('Filtering estimates tests', () => {
 
     const estimateName1 = 'TEST1'
     const estimateName2 = 'TEST2'
-    const estimateName3 = 'FilteringEstimates1' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
-    const estimateName4 = 'FilteringEstimates12' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
-    const estimateName5 = 'FilteringEstimates123' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName3 = generateUniqueName('FilteringEstimates1');
+    const estimateName4 = generateUniqueName('FilteringEstimates12');
+    const estimateName5 = generateUniqueName('FilteringEstimates123');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
