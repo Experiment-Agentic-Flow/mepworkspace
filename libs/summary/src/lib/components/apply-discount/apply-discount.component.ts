@@ -1,8 +1,9 @@
-import { Component, OnInit, ViewChild, AfterViewInit, AfterContentInit } from '@angular/core';
+import { Component, OnInit, ViewChild, AfterViewInit, AfterContentInit, HostListener } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { SummaryFacade } from '../../+state/summary.facade';
 import {  DxValidationGroupComponent, DxNumberBoxComponent } from 'devextreme-angular';
+import { Key } from 'ts-key-enum'
 
 @Component({
   selector: 'mep-apply-discount',
@@ -36,7 +37,7 @@ export class ApplyDiscountComponent implements OnInit {
     return !isNaN(parseFloat(value)) ? parseFloat(value) : undefined;
   }
 
-  applyDiscount(e) {
+  applyDiscount() {
 
     const result = this.discountValidator.instance.validate();
     if (result.isValid) {
@@ -46,7 +47,7 @@ export class ApplyDiscountComponent implements OnInit {
     }
   }
 
-  cancelDialog(e) {
+  cancelDialog() {
     this.showDialog = false;
   }
 
@@ -58,4 +59,24 @@ export class ApplyDiscountComponent implements OnInit {
     return this.summaryFacade.selectedPricedItemIds$.pipe(map(items => items.length));
   }
 
+  onPopupShown = () => {
+    this.discountControl.instance.focus();
+    const htmlElement: HTMLInputElement = (<any>this.discountControl).element.nativeElement.querySelector('input:not([type="hidden"])');
+    htmlElement.selectionStart = 0;
+    htmlElement.selectionEnd = 999;
+  }
+
+  @HostListener('document:keyup', ['$event'])
+  onKeyup(e: KeyboardEvent) {
+    if(!this.showDialog) { return; }
+
+    switch(e.key) {
+      case Key.Escape: 
+        this.cancelDialog();
+        return;
+      case Key.Enter:
+        this.applyDiscount();
+        return;
+    }
+  }
 }

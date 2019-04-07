@@ -16,45 +16,11 @@ export class RestConfigureService {
 
   constructor(@Inject(PersistConfigService) private config: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) {}
 
-  // getConfigureMaterialsForEstimate(estimateId: string): Observable<ConfigureMaterialView[]> {
-  //   return this.httpClient.get<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerials/'+ estimateId).pipe(
-  //     catchError(this.handleError('getConfigureMaterialsForEstimate', []))
-  //   );
-  // }
-
-  // getConfigureMaterialsByContext(context: string): Observable<ConfigureMaterialView[]> {
-  //   return this.httpClient.get<ConfigureMaterialView[]>(this.config.estimateURI + '/configurematerial/listallconfigurematerialsbycontext/'+ context).pipe(
-  //     catchError(this.handleError('getConfigureMaterialsByContext', []))
-  //   );
-  // }
-
-  // addConfigureMaterial(configure: ConfigureMaterialView): Observable<ConfigureMaterialView> {
-  //   return this.httpClient.post<ConfigureMaterialView>(this.config.estimateURI + '/configurematerial', configure).pipe(
-  //     catchError(this.handleError('addConfigureMaterial', configure)
-  //    ));
-  // }
-
-  saveConfigureMaterialsandItemsSeed(fromContextVal: string, toContextVal: string) {
-    //fromContextVal should be "SEED" toContextVal should be "TENANT"
-    const param: Context = { fromContext: fromContextVal, toContext: toContextVal};
-
+  saveConfigureMaterialsandItemsSeed() {
     return this.httpClient.get(this.config.estimateURI + '/system/setupTenantSystems').pipe(
       catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null)
       ));
   }
-
-  // deleteConfigureMaterial(id: string): Observable<boolean> {
-  //   return this.httpClient.delete<boolean>(this.config.estimateURI + '/configurematerial/' + id).pipe(
-  //     catchError(this.handleError('deleteConfigureMaterial', false))
-  //   );
-  // }
-
-
-  // getConfigureItemsByContext(context: string): Observable<ConfigureItemView[]> {
-  //   return this.httpClient.get<ConfigureItemView[]>(this.config.estimateURI + '/configureitem/listallconfigureitemsbycontext/'+ context).pipe(
-  //     catchError(this.handleError('getConfigureItemsByContext', []))
-  //   );
-  // }
 
 
    /**

@@ -1,5 +1,5 @@
 <p *ngIf="system.jobItem === true">*Note: this System was marked as a Job Item.</p>
-<p style="padding-bottom:15px;padding-top:5x;white-space: nowrap"> Picklists for System: {{system.name}}  {{system.measurementSystem.toString()}}  </p>
+<p style="padding-bottom:15px;padding-top:5x;white-space: nowrap"> Picklists for System: {{system.name}}  ({{system?.measurementSystem.toString()}})  </p>
 
 <div class="btn-group" style="padding-bottom: 10px">
   <dx-button #btnGoBack icon="fa fa-chevron-left" text="Back" (onClick)="navigateManageParts($event)" id="btnGoBack"
@@ -23,8 +23,8 @@
         <div class="col-md-4 pull-left">
           <!--devnote: placeholder image unitl BD endpoint provides us images-->
           <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(item.base64ImageMaterial)" class="img-thumbnail"> -->
-          <img style="padding-left:15px;padding-right:15px;"
-            [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail">
+          <!-- <img style="padding-left:15px;padding-right:15px;"
+            [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')" class="img-thumbnail"> -->
           {{item.name}}
         </div>
         <div class="col-md-8 fas fa-arrow-alt-circle-right fa-2x text-right"
