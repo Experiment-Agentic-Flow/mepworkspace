@@ -3,7 +3,7 @@ import { MatIconModule, MatIconRegistry } from "@angular/material"
 import { NgModule } from "@angular/core"
 
 import { TabComponent, TabsComponent } from "./TabsComponent"
-import { expand } from "rxjs/operators";
+import { TestHelper } from "../../../test/TestHelper"
 
 describe(TabsComponent.name,
     () => {
@@ -12,14 +12,8 @@ describe(TabsComponent.name,
 
         beforeEach(async(() => {
             TestBed.configureTestingModule({
-                declarations: [
-                    TabComponent,
-                    TabsComponent
-                ],
-                imports: [
-                    MatIconModule
-                ],
-                providers: []
+                declarations: [TabComponent, TabsComponent],
+                imports: [MatIconModule]
             });
         }));
 
@@ -40,6 +34,7 @@ describe(TabsComponent.name,
             () => {
                 let tab1 = new TabComponent(comp);
                 tab1.tabTitle = "Tab1";
+                tab1.id = "tab1";
 
                 fixture.detectChanges();
                 expect(tab1.active).toBeTruthy();
@@ -48,6 +43,7 @@ describe(TabsComponent.name,
                 let tab2 = new TabComponent(comp);
                 tab2.tabTitle = "Tab2";
                 tab2.disabled = true;
+                tab2.id = "tab2";
                 comp.selectTab(tab2);
 
                 fixture.detectChanges();
@@ -55,11 +51,16 @@ describe(TabsComponent.name,
 
                 let tab3 = new TabComponent(comp);
                 tab3.tabTitle = "Tab3";
+                tab3.id = "tab3";
                 comp.selectTab(tab3);
 
                 fixture.detectChanges();
                 expect(tab3.active).toBeTruthy();
                 expect(tab1.active).toBeFalsy();
                 expect(tab1.disabled).toBeFalsy();
+
+                const helper = new TestHelper(fixture.debugElement);
+                // Must have these
+                helper.mustHaveIds(["tab1", "tab2", "tab3"]);
             });
     });
