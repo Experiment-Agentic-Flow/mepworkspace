@@ -7,6 +7,7 @@ import { SystemwbsesFacade, CostCenter } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../common/TextInputLogic';
 import { TextInputComponent } from '../common/TextInputComponent';
 
+// TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({
   selector: 'hcworkspace-create',
   templateUrl: './create.component.html',

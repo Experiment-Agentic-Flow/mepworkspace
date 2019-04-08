@@ -1,0 +1,65 @@
+import { ComponentFixture, TestBed, async } from "@angular/core/testing"
+import { MatIconModule, MatIconRegistry } from "@angular/material"
+import { NgModule } from "@angular/core"
+
+import { TabComponent, TabsComponent } from "./TabsComponent"
+import { expand } from "rxjs/operators";
+
+describe(TabsComponent.name,
+    () => {
+        let comp: TabsComponent;
+        let fixture: ComponentFixture<TabsComponent>;
+
+        beforeEach(async(() => {
+            TestBed.configureTestingModule({
+                declarations: [
+                    TabComponent,
+                    TabsComponent
+                ],
+                imports: [
+                    MatIconModule
+                ],
+                providers: []
+            });
+        }));
+
+        beforeEach(() => {
+            fixture = TestBed.createComponent(TabsComponent);
+            comp = fixture.componentInstance;
+            comp.tabWidth = "100px";
+            fixture.detectChanges();
+        });
+
+        it("should create",
+            () => {
+                expect(comp).toBeDefined();
+                expect(comp.tabs.length).toBe(0);
+            });
+
+        it("should create tabs",
+            () => {
+                let tab1 = new TabComponent(comp);
+                tab1.tabTitle = "Tab1";
+
+                fixture.detectChanges();
+                expect(tab1.active).toBeTruthy();
+                expect(tab1.disabled).toBeFalsy();
+
+                let tab2 = new TabComponent(comp);
+                tab2.tabTitle = "Tab2";
+                tab2.disabled = true;
+                comp.selectTab(tab2);
+
+                fixture.detectChanges();
+                expect(tab1.active).toBeTruthy();
+
+                let tab3 = new TabComponent(comp);
+                tab3.tabTitle = "Tab3";
+                comp.selectTab(tab3);
+
+                fixture.detectChanges();
+                expect(tab3.active).toBeTruthy();
+                expect(tab1.active).toBeFalsy();
+                expect(tab1.disabled).toBeFalsy();
+            });
+    });
