@@ -88,15 +88,15 @@ export class CreateComponent implements OnInit {
   }
 
   setSwitchRadioOn() {
-    if (this.enableOrDisableButtons && !this.name.hasError)
+    if (this.enableOrDisableButtons)
         this.enableOrDisableButtons = !this.enableOrDisableButtons;
   }
 
   setSwitchRadioOff() {
-    if (this.enableOrDisableButtons === false && !this.name.hasError)
+    if (this.enableOrDisableButtons === false)
         this.enableOrDisableButtons = !this.enableOrDisableButtons;
   }
-
+  
   onTabRadioSwitchOn(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
         this.setSwitchRadioOn();
