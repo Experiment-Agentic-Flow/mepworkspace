@@ -13,8 +13,7 @@ export class JobItemComponent implements OnInit {
 
   allJobItemPicklists$ = this.picklistFacade.allJobItemPicklists$;
   //takeoffPicklistId$ = this.picklistFacade.takeoffPicklistId$;
-   
-  @Input() isJobItem: boolean;
+  
   @Input() jobItem: NewJobItemViewModel;
   @Output() createItem: EventEmitter<NewJobItemViewModel> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
