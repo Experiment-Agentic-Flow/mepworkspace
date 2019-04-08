@@ -1,5 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+
+import { TwineCommonModule } from "./common/twine-common.module";
+
 import { LibrariesComponent } from './containers/libraries.component';
 import { CostlibrariesComponent } from './components/costlibraries/costlibraries.component';
 import { CreateComponent } from './components/costlibraries/create/create.component';
@@ -17,16 +21,18 @@ import { InputLabelComponent } from './components/costlibraries/common/InputLabe
 import './components/extensions/ExtensionsModule';
 import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
 import { NewCostLibraryComponent } from './components/costlibraries/newcostlibrary/newcostlibrary.component';
-import { TabComponent, TabsComponent } from "./components/tabs/TabsComponent";
-import { ItemRowContainerComponent } from "./components/costlibraries/ItemRowContainer/ItemRowContainerComponent";
+import { TabComponent, TabsComponent } from './components/tabs/TabsComponent';
+import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
+import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
-  { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] }
+  { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]}
 ];
 
 @NgModule({
-  imports: [CommonModule, MatIconModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, TwineCommonModule],
   declarations: [
     LibrariesComponent,
     CostlibrariesComponent,
@@ -42,7 +48,8 @@ export const librariesRoutes: Route[] = [
     NewCostLibraryComponent,
     TabComponent,
     TabsComponent,
-    ItemRowContainerComponent
+    ItemRowContainerComponent,
+    CostLibraryComponent
   ]
 })
 

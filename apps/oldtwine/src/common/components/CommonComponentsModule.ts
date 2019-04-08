@@ -24,7 +24,6 @@ import { MoreMenuComponent } from "../../common/components/MoreMenuComponent";
 import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent"
 import { PrimaryButtonComponent } from "./buttons/PrimaryButtonComponent"
 import { SecondaryButtonComponent } from "./buttons/SecondaryButtonComponent"
-import { SectionHeaderContainerComponent } from "./containers/SectionHeaderContainerComponent"
 import { SidePanelComponent } from "../../common/components/containers/SidePanelComponent";
 import { SnackbarComponent } from "../../common/snackbar/SnackbarComponent"
 import { TabComponent, TabsComponent } from "./TabsComponent";
@@ -78,7 +77,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         PlusMinusTextInputComponent,
         PrimaryButtonComponent,
         SecondaryButtonComponent,
-        SectionHeaderContainerComponent,
         SidePanelComponent,
         SnackbarComponent,
         TabComponent,
@@ -117,7 +115,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         PlusMinusTextInputComponent,
         PrimaryButtonComponent,
         SecondaryButtonComponent,
-        SectionHeaderContainerComponent,
         SidePanelComponent,
         SnackbarComponent,
         TabComponent,
