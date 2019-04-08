@@ -8,29 +8,28 @@ import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
 export class ColorselectorComponent implements OnInit {
 
   @Input() systemColor: string;
-  @Output() selectedColor: EventEmitter<string>  = new EventEmitter();
-  public colors : string[];
+  @Output() selectedColor: EventEmitter<string> = new EventEmitter();
+  public colors: string[];
 
   isPopupVisible = false;
 
-  constructor() { 
+  constructor() {
     this.colors = new Array<string>();
-    this.colors.push('#ff0000');//red 
-    this.colors.push('#0000ff');//blue 
-    this.colors.push('#800080');//purple  
-    this.colors.push('#ffa500');//orange 
-    this.colors.push('#808080');//gray  
-    this.colors.push('#00ff00');//lime 
-    this.colors.push('#ffc0cb');//pink  
-    this.colors.push('#ffff00');//yellow  
-    this.colors.push('#E67E22 ');//light brown 
-    this.colors.push('#E117CC ');//fuscia 
-    this.colors.push('#1E8449');//pea green  
-    this.colors.push('#7FB3D5');//slate blue 
-    this.colors.push('#BA4A00 ');//dark brown  
-    this.colors.push('#EBE1F9');//lilac 
-    this.colors.push('#AAF0F5');//aqua/sky blue  
-    this.colors.push('#DEF5AA');//mint green  
+    this.colors.push('#6E0707');
+    this.colors.push('#C97800');
+    this.colors.push('#144707');
+    this.colors.push('#000B69');
+    this.colors.push('#45005F');
+    this.colors.push('#DE1919');
+    this.colors.push('#E9C700');
+    this.colors.push('#5CCF3D');
+    this.colors.push('#1264DB');
+    this.colors.push('#CF2DEC');
+    this.colors.push('#FB824F');
+    this.colors.push('#C7E26A');
+    this.colors.push('#34A98D');
+    this.colors.push('#6491D2');
+    this.colors.push('#CD9FFC');
   }
 
   ngOnInit() {
