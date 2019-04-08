@@ -7,7 +7,7 @@
     window.__environment.redirectUrl = "https://hcui.trimbleplatform.com/login";
     window.__environment.clientIdQ = "&client_id=";
     window.__environment.consumerKey = "GyGa0ALlYBdCQcORFi14S3hJ_LYa";
-    window.__environment.productId = "d1fc074b-8a7d-43b1-9f7d-a586d92dfa11";
+    window.__environment.productId = "5C5DA0D7-70CD-4CBE-9E5A-D754B46D2549";
     window.__environment.logoutUrl = "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fhcui.trimbleplatform.com%3A%2Flogin";
     window.__environment.authenicationURI = "https://services.trimbleplatform.com/authentications";
     window.__environment.licenseURI = "https://services.trimbleplatform.com/licenses";
