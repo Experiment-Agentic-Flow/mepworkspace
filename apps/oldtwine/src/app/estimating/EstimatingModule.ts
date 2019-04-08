@@ -43,8 +43,8 @@ import { ViewerSettings } from "./ViewerSettings"
 import { EstimatingSvgCollection } from "./images/EstimatingSvgCollection";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { LoadingModule } from "ngx-loading";
-import { ComboTitleModule } from "../../common/components/combotitle/ComboTitleModule";
 import { DateFormatPipe } from "./DateFormatPipe";
+import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 
 export const estimatingRoutes = [
     { path: "", component: ProjectsComponent, pathMatch: "full" },
@@ -72,7 +72,7 @@ export const estimatingRoutes = [
         FormsModule,
         MatIconModule,
         CommonComponentsModule,
-        ComboTitleModule,
+        TwineCommonModule,
         BimModule,
         EstimateSpreadsheetModule,
         WjInputModule,
