@@ -1,7 +1,8 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, LOCALE_ID } from '@angular/core';
 import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel, CanvasCommand } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { getLocaleCurrencySymbol } from '@angular/common';
 
 @Component({
   selector: 'mep-ticksheet',
@@ -18,14 +19,15 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   drawingSub: any;
   takeoffSub: any;
   takeoffSubTest: any;
-
+  currencyCode: string;
   constructor(
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade) {}
+    private estimatesFacade: EstimatesFacade,
+    @Inject(LOCALE_ID) public locale: string) {}
 
   ngOnInit() {
-
+    this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.activeEstimate = this.estimatesFacade.selectedEstimates$;
     this.activeCommand = this.takeoffFacade.activeCommand$;
 
