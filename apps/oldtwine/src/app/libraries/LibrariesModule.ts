@@ -8,7 +8,6 @@ import { WjGridModule } from "wijmo/wijmo.angular2.grid";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { LoadingModule } from "ngx-loading";
 
-import { ComboTitleModule } from "../../common/components/combotitle/ComboTitleModule";
 import { CommonComponentsModule } from "../../common/components/CommonComponentsModule";
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { EstimatingModule } from "../estimating/EstimatingModule";
@@ -33,6 +32,7 @@ import { LibrariesComponent } from "../libraries/LibrariesComponent";
 import { LibraryButtonsComponent } from "../libraries/LibraryButtonsComponent";
 import { SystemLevelTableComponent } from "../libraries/systemleveltable/SystemLevelTableComponent";
 import { CostTypeTableRowComponent } from '../libraries/systemleveltable/CostTypeTableRowComponent'
+import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 
 export const librariesRoutes = [
     { path: "", component: LibrariesComponent },
@@ -52,7 +52,7 @@ export const librariesRoutes = [
         WjGridModule,
         WjInputModule,
         CommonComponentsModule,
-        ComboTitleModule,
+        TwineCommonModule,
         ChipLiteModule,
         EstimatingModule,
         RouterModule,

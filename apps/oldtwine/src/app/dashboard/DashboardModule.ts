@@ -5,8 +5,8 @@ import { FormsModule } from "@angular/forms";
 import { MatIconModule } from "@angular/material";
 import { SettingsManager } from "../../common/settings/SettingsManager";
 import { DashboardComponent } from "./DashboardComponent";
-import { ComboTitleModule } from "../../common/components/combotitle/ComboTitleModule";
 import { CommonComponentsModule } from "../../common/components/CommonComponentsModule";
+import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 
 export const dashboardRoutes = [
     { path: "", component: DashboardComponent },
@@ -18,7 +18,7 @@ export const dashboardRoutes = [
         CommonModule,
         FormsModule,
         MatIconModule,
-        ComboTitleModule,
+        TwineCommonModule,
         CommonComponentsModule,
         RouterModule
     ],
