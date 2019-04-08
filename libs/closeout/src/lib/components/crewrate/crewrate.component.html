@@ -13,25 +13,14 @@
     (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
     (onEditorPreparing)="onEditorPreparing($event)"  [(disabled)]="gridDisabled">
 
-    <!-- penciled in here if we turn it up
-    <dxo-search-panel [visible]="true" [width]="240" placeholder="Search...">
-  </dxo-search-panel>   -->
+
     <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
     </dxo-filter-row>
 
     <dxo-scrolling mode="virtual"></dxo-scrolling>
-
-    <!-- penciled in if we turn it up
-  <dxo-export [enabled]="true" fileName="General Expenses {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}"
-    [allowExportSelectedData]="true"></dxo-export> 
-
-  <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>-->
-
     <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
     <!-- Column Definitions-->
-    <!-- <dxi-column type="selection"></dxi-column> -->
-
     <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
       [allowEditing]="true" width="150">
       <dxi-validation-rule type="required" message="Desription is a required value"></dxi-validation-rule>
@@ -66,7 +55,6 @@
       message="Fringe must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Fringe is a required value"></dxi-validation-rule>
     </dxi-column>
-
 
     <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell" width="100"
       [allowEditing]="false" alignment="right"  [editorOptions]="{format: '#0.00'}">
