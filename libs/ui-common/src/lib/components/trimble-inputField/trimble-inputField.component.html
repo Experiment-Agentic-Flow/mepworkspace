@@ -1,23 +1,15 @@
-<div class="input-field-wrapper">
-  <label class="form-control-label" *ngIf="labelText">
-    {{labelText}}
-  </label>
 
-  <div class="form-control-wrapper">
-    <label class="form-control-placeholder" for="text">
-      {{placeholderDisplayText}}
-    </label>
+<div class="form-group">
+  <label *ngIf="labelText">{{labelText}}</label>
+  <input class="form-control"
+          [disabled]="disabled"
+          [type]= "type"
+          [name]="name"
+          [id]="id"
+          [size]="size"
+          [placeholder]="placeholder"
+  />
+  <div *ngIf="errorText"
+       class="invalid-feedback" style="display: block">{{errorText}}</div>
 
-    <input class="form-control {{className}}"
-            [disabled]="disabled"
-            [type]= "type"
-            [name]="name"
-            [id]="id"
-            [size]="size"
-            (keyup)="onKey($event)"
-    />
-  </div>
-
-
-  <label class="form-control-error" *ngIf="errorText">{{errorText}}</label>
 </div>

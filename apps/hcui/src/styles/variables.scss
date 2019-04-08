@@ -1,3 +1,7 @@
+@import '../../../../libs/ui-common/src/lib/_variables.scss';
+@import '../../../../libs/ui-common/src/lib/_colors.scss';
+
+//Legacy color variables
 $white: #ffffff;
 $trimble_gray: #363545;
 $trimble_blue_mid: #005F9E;
@@ -15,18 +19,3 @@ $gray_3: #BFBFC6;
 $gray_6: #8C8B96;
 $honey_bg: #ECEFF5;
 $grid_light_yellow_bg: #fffae3;
-
-// Fonts
-$sans-serif: "Open Sans", Arial, sans-serif;
-$font-weight-bold:	600;
-$font-weight-regular:	400;
-$font-style-italic: italic;
-
-
-$font-size-xsmall:	10px;
-$font-size-small:	12px;
-$font-size-regular:	14px;
-$font-size-large:	20px;
-
-
-$primary-font: $sans-serif;

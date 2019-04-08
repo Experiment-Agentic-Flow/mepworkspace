@@ -2,24 +2,84 @@
   <div class="row flex-x1-nowrap h-90 w-80 white-bg">
     <div class="col">
       <h3>Common UI Components</h3>
-      <br>
-      <h4>buttons</h4>
-      <!-- <trimble-button [label]="'mynewbutton'" (btnEvent)="btnEventHandler($event)"></trimble-button> -->
 
-      <p><trimble-button className="btn-primary" (onClick)="btnEventHandler()">Primary button</trimble-button></p>
-      <p><trimble-button className="btn-secondary" (onClick)="btnEventHandler()">Secondary button</trimble-button></p>
-      <p><trimble-button className="btn-delete" (onClick)="btnEventHandler()">Delete button</trimble-button></p>
-      <p><trimble-button className="--small btn-primary" (onClick)="btnEventHandler()">Small primary</trimble-button></p>
+      <section>
+        <h4>buttons</h4>
+        <!-- <trimble-button [label]="'mynewbutton'" (btnEvent)="btnEventHandler($event)"></trimble-button> -->
 
-      <!-- Test -->
-      <!-- <p><a class="btn --small btn-secondary">Small secondary</a></p> -->
+        <p><trimble-button className="btn-primary" (onClick)="btnEventHandler()">Primary button</trimble-button></p>
+        <p><trimble-button className="btn-secondary" (onClick)="btnEventHandler()">Secondary button</trimble-button></p>
+        <p><trimble-button className="btn-delete" (onClick)="btnEventHandler()">Delete button</trimble-button></p>
+        <p><trimble-button className="--small btn-primary" (onClick)="btnEventHandler()">Small primary</trimble-button></p>
+
+        <!-- <p><a class="btn --small btn-secondary">Small secondary</a></p> -->
+      </section>
 
 
-      <h4>Inputs</h4>
-      <p><trimble-inputField labelText="Some label" placeholderText="This is placeholder text"></trimble-inputField></p>
-      <p><trimble-inputField placeholderText="Some label"></trimble-inputField></p>
-      <p><trimble-inputField errorText="Some error happened OMG"></trimble-inputField></p>
-      <p><trimble-inputField labelText="Yet another label" errorText="Some OTHER error happened"></trimble-inputField></p>
+
+      <section>
+        <h4>Forms, inputs & controls</h4>
+
+        <!--
+        <trimble-inputField labelText="Some label" placeholder="This is placeholder text" errorText=""></trimble-inputField>
+        <form class="was-validated"><p><trimble-inputField labelText="Some label" placeholder="Some label"></trimble-inputField></p>
+        <p><trimble-inputField errorText="Some error happened OMG"></trimble-inputField></p>
+        <p><trimble-inputField labelText="Some label" errorText="Something bad happened"></trimble-inputField></p>
+        </form> -->
+
+
+        <!-- Form example -->
+
+
+
+        <form style="max-width: 400px;" class="was-validated" novalidate>
+
+          <div class="form-row">
+            <div class="col-12">
+              <label for="validationCustom01">First name</label>
+              <input type="text" class="form-control" id="validationCustom01" placeholder="First name" value="Jay T" required>
+              <div class="invalid-feedback">
+                Please choose a username.
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="col-12">
+              <label for="validationCustom02">Last name</label>
+              <input type="text" class="form-control" id="validationCustom02" placeholder="Last name" value="Dawgzone" required>
+              <div class="invalid-feedback">
+                Field is required
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="col-12">
+              <label for="validationCustomUsername">Username</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="validationCustomUsername" placeholder="Username" aria-describedby="inputGroupPrepend" required>
+                <div class="invalid-feedback">
+                  Field is required
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+              <div class="col-6">
+                <button class="btn btn-secondary --small" type="submit">Cancel</button>
+              </div>
+              <div class="col-6">
+                <button class="btn btn-primary --small" type="submit">Submit form</button>
+              </div>
+          </div>
+
+        </form>
+
+      </section>
+
+
 
 
     </div>
