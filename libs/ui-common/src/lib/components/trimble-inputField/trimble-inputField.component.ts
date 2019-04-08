@@ -14,27 +14,7 @@ export class TrimbleInputfieldComponent implements OnInit {
   @Input() errorText = null;
   @Input() size="20"
   @Input() labelText = null;
-  @Input() placeholderText = null;
-
-  placeholderDisplayText:string = null;
-
-
-  onKey(event: any) { // without type info
-
-    let textValue = event.target.value;
-
-    if (textValue == null) {textValue = ''}
-
-    this.placeholderDisplayText = (textValue !== '') ? null : this.placeholderText;
-
-    // if(textValue !== '' ) {
-    //   this.placeholderDisplayText = null;
-    // }
-    // else {
-    //   this.placeholderDisplayText = this.placeholderText;
-    // }
-
-  }
+  @Input() placeholder = '';
 
   constructor() {
 
@@ -44,8 +24,6 @@ export class TrimbleInputfieldComponent implements OnInit {
     if(this.errorText != null || this.errorText === ''){
       this.className = this.className.concat("--errors ");
     }
-
-    this.placeholderDisplayText = this.placeholderText;
   }
 
 }

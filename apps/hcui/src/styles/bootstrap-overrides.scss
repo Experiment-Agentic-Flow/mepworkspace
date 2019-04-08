@@ -1,14 +1,10 @@
 /* BOOTSTRAP OVERRIDES */
+@import '../../../../libs/ui-common/src/lib/_font.scss';
 
-.btn-default {
-  background-color: $gray_1;
-  color: $trimble_gray;
-}
-.btn-default:hover:enabled {
-  background-color: $gray_2;
-}
-.btn-default:disabled {
-  opacity: 0.5;
+
+// Layout & nav
+.card {
+  max-width: 672px;
 }
 
 .nav{
@@ -26,8 +22,38 @@
     z-index: 1030;
 
 }
+
 .second-nav {
   height: 48px;
+}
+
+
+// Typography
+.text-white{
+  color: $white;
+}
+
+.h4, h4{
+  font-size: $font-size-large;
+  font-weight: $font-weight-bold;
+}
+
+.h5, h5{
+  color: $gray_6;
+  font-size: $font-size-small;
+}
+
+
+// Button
+.btn-default {
+  background-color: $gray_1;
+  color: $trimble_gray;
+}
+.btn-default:hover:enabled {
+  background-color: $gray_2;
+}
+.btn-default:disabled {
+  opacity: 0.5;
 }
 
 .btn-primary{
@@ -53,10 +79,6 @@
   color: $trimble_gray;
   height: 44px;
   padding-top: 12px;
-}
-
-.text-white{
-  color: $white;
 }
 
 .btn-link:hover {
@@ -96,25 +118,10 @@
   height: 35px;
 }
 
-
 .btn-link-header.focus, .btn-link-header:focus {
   border-bottom: none;
   color:$white;
   font-weight: $font-weight-regular;
   border-radius: 0;
   text-decoration: underline;
-}
-
-.h4, h4{
-  font-size: $font-size-large;
-  font-weight: $font-weight-bold;
-}
-
-.h5, h5{
-  color: $gray_6;
-  font-size: $font-size-small;
-}
-
-.card {
-  max-width: 672px;
 }

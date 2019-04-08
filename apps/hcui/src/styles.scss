@@ -1,8 +1,7 @@
 @import './styles/variables';
 @import './styles/bootstrap-overrides';
 @import './styles/devextreme-overrides';
-@import url('https://fonts.googleapis.com/css?family=Open+Sans:600');
-
+@import '../../../libs/ui-common/src/lib/_font.scss';
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
