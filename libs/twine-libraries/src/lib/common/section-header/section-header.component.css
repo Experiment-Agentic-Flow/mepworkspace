@@ -1,4 +1,11 @@
 
+/* Remove margins and paddings from all rows and columns in the component by default */
+.row, .col, [class*="col-"] {
+    padding: 0;
+    margin: 0;
+}
+
+
 /* Spacing for icon-button content */
 ::ng-deep icon-button {
     margin-right: 5px;
