@@ -38,7 +38,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   };
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
-  alive: false;
+  alive=true;
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
@@ -56,8 +56,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
       }))
     );
  
- 
-    this.closeoutFacade.equipment$.pipe( takeWhile(() => this.alive ) ).subscribe(x=>{
+    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
       this.updatedEquipmentPayload = x;
     });
 
@@ -67,16 +66,13 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   deleteRow(data) {
     this.dataSourceDeleting(data.row.rowIndex);
   }
-  // dataSourceDeleting(key: string) {
-  //   const equipmentListIndex = this.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-  //   this.updatedEquipmentPayload.equipmentList[equipmentListIndex].delete = true;
-  //   this.saveEquipment.emit(this.updatedEquipmentPayload);
-  // }
+
 
   dataSourceDeleting(index: number) {
     this.updatedEquipmentPayload.equipmentList[index].delete = true;
     this.saveEquipment.emit(this.updatedEquipmentPayload);
   }
+  
   dataSourceUpdating(key: string, update: Partial<Pick<EquipmentViewModel, UpdatablePropertyNamesEquipment>>) {
     const equipmentListIndex = this.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
 
