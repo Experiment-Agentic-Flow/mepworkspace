@@ -1,6 +1,7 @@
-<form (submit)="onFormSubmit()">
-  <dx-form #estimateForm [formData]="estimateViewModel"
+<form (submit)="onFormSubmit($event)">
+  <dx-form #estimateForm   [formData]="estimateViewModel"
     [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true">
+
       <dxi-item dataField="id" [visible]="false" validationGroup="estimateData">
         <dxo-label [visible]="false"></dxo-label>
       </dxi-item>
@@ -35,17 +36,31 @@
             <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
       </dxi-item>
 
-      <dxi-item itemType="group" [colCount]="2" cssClass="form-row">
-        <dxi-item
-          itemType="button"
-          [buttonOptions]="buttonCancelOptions">
-        </dxi-item>
-        <dxi-item
-          itemType="button"
-          [buttonOptions]="buttonSaveOptions">
-        </dxi-item>
-      </dxi-item>
+      <dx-validation-summary id="summary" validationGroup="estimateData"></dx-validation-summary>
 
-      <dx-validation-summary id="summary"></dx-validation-summary>
   </dx-form>
+
+
+  <div class="form-row">
+    <div class="col-6">
+      <dx-button
+        itemType="button"
+        text="Cancel"
+        [useSubmitBehavior]="false"
+        class="btn btn-secondary --small"
+        (onClick)="this.onCancel()"
+        >
+      </dx-button>
+    </div>
+    <div class="col-6">
+      <dx-button
+        itemType="button"
+        text="Create estimate"
+        [useSubmitBehavior]="true"
+        class="btn btn-primary --small"
+        >
+      </dx-button>
+    </div>
+  </div>
+
 </form>
