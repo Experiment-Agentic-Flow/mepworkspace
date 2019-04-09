@@ -5,8 +5,9 @@ import { CustomersComponent } from './customers.component';
 import { of } from 'rxjs';
 import { LicenseFacade, RestLicenseService, CustomerFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { EntitlementFacade } from '../+state/entitlement.facade';
+import { Store } from '@ngrx/store';
 
 class MockLicenseStub {
   hcSKU = jasmine.createSpy('honeycombsku');
@@ -29,6 +30,7 @@ describe('CustomersComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ CustomersComponent ],
       providers: [
+        {provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         {provide: LicenseAcquisitionService, useFactory: () => licenseAcquisitionMock},
         {provide: LicenseFacade, useFactory: () => licenseFacadeMock},
         {provide: ToastService, useFactory: () => ({})},

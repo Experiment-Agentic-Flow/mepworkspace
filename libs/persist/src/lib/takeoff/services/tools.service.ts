@@ -7,6 +7,7 @@ import { Guid } from 'guid-typescript';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { HELP_MESSAGE } from '../models/canvasHelpMessage';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 @Injectable({
@@ -14,7 +15,7 @@ import { HELP_MESSAGE } from '../models/canvasHelpMessage';
 })
 export class ToolsService {
 
-  constructor(@Inject(PersistConfigService)public env: PersistConfig, private httpClient: HttpClient) { }
+  constructor(@Inject(PersistConfigService)public env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) { }
 
   // not ideal, move to somewhere else (utils) or use a third party
   newGuid() {
@@ -104,7 +105,7 @@ private handleError<T> (operation = 'operation', result?: T) {
     console.error(error); // log to console instead
 
     // TODO: better job of transforming error for user consumption
-    //this.toastService.error(`${operation} failed: ${error.message}`);
+    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     // Let the app keep running by returning an empty result.
     return of(result as T);
   };

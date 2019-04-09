@@ -11,7 +11,7 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { ToastModule } from '@hcworkspace/toast';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
 import { StartsWithPipe, ContainsPipe } from './components/view/list-filters.pipe';
 import { StoreModule } from '@ngrx/store';
@@ -47,7 +47,7 @@ export const estimatesRoutes: Route[] = [
     }),
     EffectsModule.forFeature([EstimatesEffects]),
     DevExtremeModule,
-    ToastModule
+    UtilsCommonModule
   ],
   declarations: [
     EstimatesComponent, CreateComponent, EstimatesnavComponent,

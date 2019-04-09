@@ -3,13 +3,12 @@ import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigat
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Grid Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PricedItemsGridTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('PricedItemsGridTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -26,7 +25,7 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 2 - ensure that correct number of rows are displayed in priced items data table', () => {
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(18);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(20);
     })
 
     it('Test 3 - ensure that correct number of columns are  displayed in priced items table', () => {
@@ -60,28 +59,29 @@ describe('Priced Items - Grid Tests', () => {
             { 'ItemDescription': 'Reducer' },
             { 'Size': '1/4"' },
             { 'Manufacturer': 'Elkhart' },
-            { 'Quantity': '10' },
+            { 'Quantity': '10 ' },
             { 'Price': '2.00' },
             { 'DiscountMultiplier': '0.800' },
-            { 'NetPrice': '2.00' },
+            { 'NetPrice': '1.60' },
             { 'Labor': '1.000' },
             { 'TotalPrice': '16.00' },
             { 'TotalLabor': '10.000' }])
     })
 
     it('Test 6 - ensure that images are displayed for all the items', () => {
-        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(18);
+        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(20);
     })
 
     it('Test 7 - ensure that correct image is displayed for Material', () => {
         pricedItemsPage.getAllMaterialImages().then((materialImages) => {
             expect(materialImages).toEqual([
-                browser.baseUrl + '/assets/images/material_icon_abs.png', 
-                browser.baseUrl + '/assets/images/material_icon_abs.png',
-                browser.baseUrl + '/assets/images/material_icon_abs.png', 
-                browser.baseUrl + '/assets/images/material_icon_abs.png',
-                browser.baseUrl + '/assets/images/material_icon_abs.png', 
-                browser.baseUrl + '/assets/images/material_icon_abs.png',
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', 
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png',
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', 
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png',
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', 
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png',
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png'
             ])
         })
     })
@@ -105,17 +105,23 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 11 - ensure that correct row is selected when select row is checked', () => {
-        pricedItemsPage.selectRow(0);
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, false,false, false,false, false]);
+        pricedItemsPage.selectRows(0);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
+            [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+        );
     })
 
     it('Test 12 - ensure that all rows are selected when select all rows is checked', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([true, true,true, true,true, true]);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
+            [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+        );
     })
 
     it('Test 13 - ensure that all rows are de-selected when select all rows is unchecked', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual([false, false,false, false,false, false]);
+        expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
+            [false, false, false, false, false, false, false, false, false, false, false, false, false, false,false, false,false, false, false, false]
+        );
     })
 });

@@ -5,15 +5,14 @@ import { uploadSingleFile } from '../utils/upload-helper.util';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
 import { DrawingsPage } from '../pages/drawings.page';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Redirect to takeoff - Refreshing drawing page while conversion is in progress test:', () => {
     const indexPage = new HoneycombIndexPage();
     const drawingsPage = new DrawingsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
 
-    const estimateName = 'RefreshingDrawingPage-ConversionInProgress-Test' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('RefreshingDrawingPage-ConversionInProgress-Test');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

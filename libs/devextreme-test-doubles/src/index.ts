@@ -7,5 +7,9 @@ export * from './lib/doubles/dx-resizable.test-double';
 export * from './lib/doubles/dx-select-box.test-double';
 export * from './lib/doubles/dx-template.test-double';
 export * from './lib/doubles/dx-text-box.test-double';
-export * from './lib/doubles/dxi-validationrule.test-double';
+export * from './lib/doubles/dxi-validation-rule.test-double';
+export * from './lib/doubles/dx-validation-group.test-double';
+export * from './lib/doubles/dx-validator.test-double';
+export * from './lib/doubles/dx-validation-summary.test-double';
+export * from './lib/doubles/dx-number-box.test-double';
 export * from './lib/doubles/dx-lookup.test-double'

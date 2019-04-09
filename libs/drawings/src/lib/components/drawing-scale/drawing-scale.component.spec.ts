@@ -8,11 +8,12 @@ import { DrawingsConfig } from '../../config/drawings.config';
 import { ToolsService, PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import anymatch = require('anymatch');
+import { Store } from '@ngrx/store';
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;
   let fixture: ComponentFixture<DrawingScaleComponent>;
-
+  let storeStub: Store<any>;
   let drawingFacadeStub: DrawingsFacade;
   let drawingFacade: DrawingsFacade;
 
@@ -56,10 +57,12 @@ describe('DrawingScaleComponent', () => {
 
 
   beforeEach(async(() => {
+    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     TestBed.configureTestingModule({
       declarations: [ DrawingScaleComponent ],
       imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule, HttpClientTestingModule],
       providers: [
+        { provide: Store, useFactory: () => storeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
         { provide: DrawingsConfig, useValue: {}},
         { provide: PersistConfigService, useValue: {} },
