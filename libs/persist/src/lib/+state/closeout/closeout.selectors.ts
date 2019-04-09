@@ -5,28 +5,38 @@ import { CLOSEOUT_FEATURE_KEY, CloseoutState } from './closeout.reducer';
 const getCloseoutState = createFeatureSelector<CloseoutState>(CLOSEOUT_FEATURE_KEY);
 const getError = createSelector(getCloseoutState, (state: CloseoutState) => state.error);
 
-const getLoadedLaborTotals = createSelector(
+//begin labor
+const getLoadedLabor= createSelector(
   getCloseoutState,
-  (state: CloseoutState) => state.laborTotalsLoaded);
+  (state: CloseoutState) => state.laborLoaded);
 
-const getAllLaborTotals = createSelector(
+const getLabor = createSelector(
   getCloseoutState,
-  getLoadedLaborTotals,
+  getLoadedLabor,
   (state: CloseoutState, isLoaded) => {
-  return isLoaded ? state.laborTotals : null;
+  return isLoaded ? state.labor : null;
 });
 
-const getSelectedLaborTotalId = createSelector(
+const getCrewRateList = createSelector(
   getCloseoutState,
-  (state: CloseoutState) => state.selectedLaborTotalId);
-
-const getSelectedLaborTotal = createSelector(
-  getAllLaborTotals,
-  getSelectedLaborTotalId,
-  (allLaborTotals, id) => {
-  const result = allLaborTotals.laborTotals.find(it => it['id'] === id);
-  return result ? Object.assign({}, result) : undefined;
+  getLoadedLabor,
+  (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.labor.crewItemList : [];
 });
+
+// const getSelectedLaborTotalId = createSelector(
+//   getCloseoutState,
+//   (state: CloseoutState) => state.selectedLaborTotalId);
+
+// const getSelectedLaborTotal = createSelector(
+//   getLabor,
+//   getSelectedLaborTotalId,
+//   (labor, id) => {
+//   const result = allLaborTotals.labor.find(it => it['id'] === id);
+//   return result ? Object.assign({}, result) : undefined;
+// });
+
+//end labor
 
 //begin equipment
 const getLoadedEquipment = createSelector(
@@ -91,10 +101,9 @@ const getFinalPricing = createSelector(
 });
 
 export const closeoutQuery = {
-  getLoadedLaborTotals,
-  getError,
-  getAllLaborTotals,
-  getSelectedLaborTotal,
+  getLoadedLabor,
+  getCrewRateList,
+  getLabor,
   getLoadedEquipment,
   getEquipment,
   getEquipmentList,
@@ -104,5 +113,6 @@ export const closeoutQuery = {
   getLoadedSubContractors,
   getSubContractors,
   getLoadedFinalPricing,
-  getFinalPricing
+  getFinalPricing,
+  getError,
 };

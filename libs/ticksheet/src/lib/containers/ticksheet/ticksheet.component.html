@@ -20,7 +20,7 @@
         [maxHeight]="500"> -->
         <div id="content">
       <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail" [enableOST]="false"
-        (takeoffTicksheetEvent)="onTicksheetEvent($event)" (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)">
+        (takeoffTicksheetEvent)="onTicksheetEvent($event)" (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencyCode]="currencyCode" >
       </mep-takeoff-ticksheet>
     </div>
   </dx-resizable>
