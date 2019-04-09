@@ -108,18 +108,8 @@ export class GetabComponent implements OnInit, OnDestroy {
     this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
   }
 
-
-  // penciled in here if we turn it tup
-  // onExporting(e) {
-  //   e.component.beginUpdate();
-  // };
-
-  // onExported(e) {
-  //   e.component.endUpdate();
-  // }
-
   onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.columnIndex === 3 || e.columnIndex === 7)) {
+    if (e.rowType === 'data' && (e.column.dataField === 'initialTotal' || e.column.dataField === 'adjustedTotal')) {
       e.cellElement.bgColor = '#f7f8fa';
     }
   }

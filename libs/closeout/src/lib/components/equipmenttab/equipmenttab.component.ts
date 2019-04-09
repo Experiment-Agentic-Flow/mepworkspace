@@ -163,7 +163,9 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   // }
 
   onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.columnIndex === 5 || e.columnIndex === 9)) {
+
+    // e.column.dataField preferred over e.columnIndex
+    if (e.rowType === 'data' && (e.column.dataField === 'initialTotal' || e.column.dataField === 'adjustedTotal')) {
       e.cellElement.bgColor = '#f7f8fa';
     }
   }
