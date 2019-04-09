@@ -221,7 +221,7 @@
             <dxi-column dataField="dirty" caption="" [allowFiltering]="false" [allowSorting]="false"
               cellTemplate="commandTemplate" editCellTemplate="commandEditTemplate">
               <div *dxTemplate="let data of 'commandTemplate'">
-                <button style="padding:0;color:#b2b2b7;" class="btn btn-link"
+                <button style="padding:0;color:#b2b2b7;" class="btn"
                   (click)="$event.stopPropagation(); deleteRow($event, data)">
                   <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff">
                 </button>
