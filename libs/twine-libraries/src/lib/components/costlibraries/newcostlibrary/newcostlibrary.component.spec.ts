@@ -4,7 +4,9 @@ import { NewCostLibraryComponent } from './newcostlibrary.component';
 import { TextInputComponent } from '../../costlibraries/common/TextInputComponent';
 import { TextInputErrorComponent } from '../../costlibraries/common/TextInputErrorComponent';
 import { InputLabelComponent } from '../common/InputLabelComponent';
+import { ErrorMessagesComponent } from '../common/ErrorMessagesComponent';
 import { MatIconModule } from '@angular/material';
+import { FormsModule } from "@angular/forms"
 
 describe(NewCostLibraryComponent.name, () => {
   let component: NewCostLibraryComponent;
@@ -12,8 +14,8 @@ describe(NewCostLibraryComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [MatIconModule],
-      declarations: [NewCostLibraryComponent, TextInputComponent, TextInputErrorComponent, InputLabelComponent ]
+      imports: [MatIconModule, FormsModule],
+      declarations: [NewCostLibraryComponent, TextInputComponent, TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ]
     })
     .compileComponents();
   }));
