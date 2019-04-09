@@ -63,7 +63,7 @@ export class SystemLevelTables {
 
     //Method to verify the UI components of system level table
     systemLevelTableComponents(): void {
-        this.verifyUXOfSystemLevelTableColumn(this.systemTableHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionHeader);
+        this.verifyUXOfSystemLevelTableColumn(this.systemTableHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionHeader2);
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn1, jsonSystemLevelTable.systemLevelTableComponents.columnName);
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn2, jsonSystemLevelTable.systemLevelTableComponents.columnOwner);
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn3, jsonSystemLevelTable.systemLevelTableComponents.columnModified);
