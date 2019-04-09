@@ -1,4 +1,4 @@
-import { EquipmentResolverService, GeneralExpenseResolverService } from '@hcworkspace/closeout';
+import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
@@ -9,9 +9,7 @@ import { LoginComponent, AuthguardService, TheronGuard } from '@hcworkspace/auth
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { ticksheetRoutes } from '@hcworkspace/ticksheet';
-import { materialRoutes } from '@hcworkspace/material';
 import { picklistRoutes } from '@hcworkspace/picklist';
-import { itemRoutes } from '@hcworkspace/item';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
 import { closeoutRoutes } from '@hcworkspace/closeout';
@@ -42,7 +40,6 @@ const appRoutes: Routes = [
     },
     { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ] } ,
     { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
-    { path: 'material', children: [...materialRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     {
         path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService],
         resolve: {
@@ -52,12 +49,12 @@ const appRoutes: Routes = [
         },
         data: { context: 'TENANT' }
     },
-    { path: 'item', children: itemRoutes, canActivate: [AuthguardService, TheronGuard] },
     { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [AuthguardService] },
     { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService],
     resolve: {
         equipments: EquipmentResolverService,
-        generalexpenses: GeneralExpenseResolverService
+        generalexpenses: GeneralExpenseResolverService,
+        labors: LaborResolverService
     }, },
     {
         path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard],

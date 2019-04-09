@@ -9,7 +9,7 @@
     window.__environment.productId = "93f253ca-db35-432e-829b-1f3edb86c2cd";
     window.__environment.logoutUrl = "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin";
     window.__environment.closeoutURI = "https://dev-services.trimbleplatform.ninja/closeouts";
-    window.__environment.authenicationURI = "https://dev-services.trimbleplatform.ninja/authentications";
+    window.__environment.authenticationURI = "https://dev-services.trimbleplatform.ninja/authentications";
     window.__environment.licenseURI = "https://dev-services.trimbleplatform.ninja/licenses";
     window.__environment.takeoffURI = "https://dev-services.trimbleplatform.ninja/takeoffs";
     window.__environment.toolsURI = "toolsuri-goes-here";
@@ -20,12 +20,13 @@
     window.__environment.honeycombProductSKU = "HON-LCC-PROD-D";
     window.__environment.drawingConvertURI = "https://dev-services.trimbleplatform.ninja/conversions";
     window.__environment.summaryURI = "";
+    window.__environment.loggerURI = "";
 
     // local
     //window.__environment.closeoutURI= "http://localhost:49792/closeouts";
     //window.__environment.authenicationURI = "http://localhost:5000/authentications";
     //window.__environment.licenseURI = "http://localhost:5000/licenses";
-    //window.__environment.estimateURI = "http://localhost:49791/estimates";
+    // window.__environment.estimateURI = "http://localhost:49791/estimates";
     //window.__environment.takeoffURI = "http://localhost:49792/takeoffs";
 
 }(this));

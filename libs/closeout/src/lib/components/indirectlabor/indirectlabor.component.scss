@@ -1,0 +1,25 @@
+::ng-deep tr.dx-header-row>td.dx-datagrid-action {
+    text-align: left !important;
+}
+
+::ng-deep .dx-revert-button {
+  display: none !important;
+}
+
+#rcorners2 {
+    border-radius: 25px;
+    border: 2px dashed #1f7bb5;
+    padding: 20px;
+    width: 100%;
+    height: 85px;
+  }
+  
+  #btnAddLabor {
+    background-color: transparent;
+    border: none;
+    color: #1f7bb5;
+  }
+  
+  #btnAddLabor:hover {
+    background-color: gainsboro;
+  }

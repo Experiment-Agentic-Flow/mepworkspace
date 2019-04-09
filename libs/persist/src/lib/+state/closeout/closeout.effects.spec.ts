@@ -11,9 +11,9 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { CloseoutEffects } from './closeout.effects';
-import { LoadAllLaborTotals, AllLaborTotalsLoaded } from './closeout.actions';
-import { ToastService } from '@hcworkspace/toast';
+import { ToastService } from '@hcworkspace/utils-common';
 import { CloseoutService } from './services/closeout.service';
+import { LaborLoaded, LoadLabor } from './closeout.actions';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -36,10 +36,10 @@ describe('CloseoutEffects', () => {
   xdescribe('loadCloseout$', () => {
     it('should work', () => {
       const closeoutService = TestBed.get(CloseoutService);
-      spyOn(closeoutService, 'getAllLaborTotals').and.returnValue(of({ id: 'mock' }));
+      spyOn(closeoutService, 'getLabor').and.returnValue(of({ id: 'mock' }));
 
-      actions = hot('-a-|', { a: new LoadAllLaborTotals("estimateId") });
-      expect(effects.loadAllLaborTotals$).toBeObservable(hot('-a-|', { a: new AllLaborTotalsLoaded({id: 'mock'}) }));
+      actions = hot('-a-|', { a: new LoadLabor() });
+     // expect(effects.loadLabor$).toBeObservable(hot('-a-|', { a: new LaborLoaded({id: 'mock'}) }));
     });
   });
 });

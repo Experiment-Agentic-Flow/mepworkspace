@@ -1,4 +1,5 @@
-<form (submit)="onFormSubmit($event)">
+
+<form (submit)="onFormSubmit($event)" id="formEstimate">
   <dx-form #estimateForm   [formData]="estimateViewModel"
     [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true">
 
@@ -31,10 +32,13 @@
         </dxi-validation-rule>
       </dxi-item>
 
-      <dxi-item dataField="measurementSystem" cssClass="form-row" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}"
-            [label]="{text: 'Units'}">
-            <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
-      </dxi-item>
+      <dxi-item dataField="laborUnits" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Labor units'}"
+   [editorOptions]="{ items: laborUnits }"></dxi-item>
+
+   <dxi-item dataField="measurementSystem" cssClass="form-row" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}"
+     [label]="{text: 'Units'}">
+     <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
+   </dxi-item>
 
       <dx-validation-summary id="summary" validationGroup="estimateData"></dx-validation-summary>
 

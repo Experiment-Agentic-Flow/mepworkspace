@@ -2,13 +2,12 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Discount Multiplier Column Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PricedItemsDiscountMultiplierColumnTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('PricedItemsDiscountMultiplierColumnTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -29,6 +28,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
     it('Test 2 - ensure that new value can be entered for "Discount Multiplier"', () => {
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '9.990');
         pricedItemsPage.clickOutsideOfGridCell();
+
         pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
             expect(discountMultiplier).toEqual('9.990');
         })

@@ -3,18 +3,18 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { Observable, of } from 'rxjs';
+import { Observable, of, BehaviorSubject } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { LaborTotals } from '../models/laborTotals';
-import {  GeneralExpensePayloadModel } from '../models/generalExpense';
+import { GeneralExpensePayloadModel } from '../models/generalExpense';
 import { SubContractors } from '../models/subContractors';
 import { FinalPricing } from '../models/finalPricing';
+import { LaborPayloadModel } from '../models/labor';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CloseoutService {
-  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) { }
 
   getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
     return this.httpClient
@@ -22,62 +22,56 @@ export class CloseoutService {
       .pipe(catchError(this.handleError('getAllCloseoutItemsByEstimateId', [])));
   }
 
-  getAllLaborTotals(estimateId): Observable<LaborTotals> {
-    // return this.httpClient
-    //   .get(this.config.closeoutUrl + '/labor' + estimateId)
-    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
-
-    return of(this.getMockLaborTotals());
+  //BEGIN LABOR
+  getLabor(estimateId): Observable<LaborPayloadModel> {
+    return this.httpClient.get<LaborPayloadModel>(this.config.closeoutURI + '/labor/' + estimateId).pipe(
+      catchError(this.handleError('get closeout labor', null)
+      ));
   }
 
-  getLaborByType(type, estimateId): Observable<LaborTotals> {
-    // return this.httpClient
-    //   .get(this.config.closeoutUrl + '/labortype/' + estimateId)
-    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
-
-    return of({id:'NotImplemented'});
+  saveLabor(labor: LaborPayloadModel): Observable<LaborPayloadModel> {
+    return this.httpClient.post<LaborPayloadModel>(this.config.closeoutURI + '/labor', labor).pipe(
+      catchError(this.handleError('save closeout labor', null)
+      ));
   }
+
+//END LABOR
 
   //BEGIN EQUIPMENT
-  //we probably need drawingId passed so leaving stub here
-  //same will go for General Expense methods
-  // getEquipment( estimateId: string, drawingId: string): Observable<Equipment[]> {
-  //   // return this.httpClient
-  //   //   .get(this.config.closeoutUrl + '/equipment' + estimateId)
-  //   //   .pipe(catchError(this.handleError('getLaborTotals', [])));
-
-  //   //return of(this.getMockEquipment());
-  //   return this.httpClient.get<Equipment[]>(this.config.closeoutURI + '/equipment/' + estimateId + '/'  + drawingId).pipe(
-  //     catchError(this.handleError('get closeout equipment', null)
-  //   ));
-  // }
-
-  getEquipment( estimateId: string): Observable<EquipmentPayloadModel> {
+  getEquipment(estimateId: string): Observable<EquipmentPayloadModel> {
     return this.httpClient.get<EquipmentPayloadModel>(this.config.closeoutURI + '/equipment/' + estimateId).pipe(
       catchError(this.handleError('get closeout equipment', null)
-    ));
+      ));
   }
 
   saveEquipment(equipment: EquipmentPayloadModel): Observable<EquipmentPayloadModel> {
     return this.httpClient.post<EquipmentPayloadModel>(this.config.closeoutURI + '/equipment', equipment).pipe(
       catchError(this.handleError('save closeout equipment', null)
-    ));
+      ));
   }
-//END EQUIPMENT
+  //END EQUIPMENT
 
-//BEGIN GENERAL EXPENSE
+  //BEGIN GENERAL EXPENSE
   getGeneralExpense(estimateId: string): Observable<GeneralExpensePayloadModel> {
     return this.httpClient.get<GeneralExpensePayloadModel>(this.config.closeoutURI + '/generalexpense/' + estimateId).pipe(
       catchError(this.handleError('get closeout general expense', null)
-    ));
+      ));
   }
 
   saveGeneralExpense(generalexpense: GeneralExpensePayloadModel): Observable<GeneralExpensePayloadModel> {
     return this.httpClient.post<GeneralExpensePayloadModel>(this.config.closeoutURI + '/generalexpense', generalexpense).pipe(
       catchError(this.handleError('save closeout general expense', null)
-    ));
+      ));
   }
   //END GENERAL EXPENSE
+
+  initCloseData(estimateId: string): Observable<boolean> {
+    return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, { responseType: 'text' as 'json' }).pipe(
+      catchError(this.handleError('init closeout data', null)
+      ));
+
+  }
+
 
   getSubContractors(estimateId): Observable<SubContractors[]> {
     // return this.httpClient
@@ -107,7 +101,6 @@ export class CloseoutService {
       console.error(error); // log to console instead
 
       // TODO: better job of transforming error for user consumption
-      //this.toastService.error(`${operation} failed: ${error.message}`);
       // Let the app keep running by returning an empty result.
       return of(result as T);
     };
@@ -115,19 +108,19 @@ export class CloseoutService {
 
   // Putting mocks here for now, redux will call and return them directly into state,
   // should make it easier to switch out when we have real data
-  private getMockLaborTotals() {
-    const laborTotals: LaborTotals = {
-      id: 'mock',
-      totalHours: 240,
-      total: 34112,
-      correctionFactoring: 112,
-      performanceFactoring: 2000,
-      laborRates: 32000,
-      incidentalLabor: null,
-      indirectLabor: null
-    };
-    return laborTotals;
-  }
+  // private getMockLaborTotals() {
+  //   const laborTotals: LaborTotals = {
+  //     id: 'mock',
+  //     totalHours: 240,
+  //     total: 34112,
+  //     correctionFactoring: 112,
+  //     performanceFactoring: 2000,
+  //     laborRates: 32000,
+  //     incidentalLabor: null,
+  //     indirectLabor: null
+  //   };
+  //   return laborTotals;
+  // }
 
   // private getMockEquipment() {
   //   const equipment: Array<Equipment> = [
@@ -192,78 +185,78 @@ export class CloseoutService {
 
   private getMockFinalPricing() {
     const finalPricing: FinalPricing =
-      {
-        id: 'mockFinal1',
-        summaries: [
-          {
-            id: 'sum1',
-            name: 'Shop Labor',
-            tax: 10,
-            markup: 20,
-            overhead: 60,
-            preAdjustTotal: 70,
-            total: 7770
-          },
-          {
-            id: 'sum2',
-            name: 'Field Labor',
-            tax: 5,
-            markup: 2,
-            overhead: 87,
-            preAdjustTotal: 2,
-            total: 45654
-          },
-          {
-            id: 'sum3',
-            name: 'Incidental Labor',
-            tax: 20,
-            markup: 5,
-            overhead: 20,
-            preAdjustTotal: 70,
-            total: 345754360
-          },
-          {
-            id: 'sum4',
-            name: 'Indirect Labor',
-            tax: 50,
-            markup: 80,
-            overhead: 20,
-            preAdjustTotal: 20,
-            total: 346540
-          },
-          {
-            id: 'sum5',
-            name: 'Equipment',
-            tax: 20,
-            markup: 50,
-            overhead: 60,
-            preAdjustTotal: 20,
-            total: 70
-          },
-          {
-            id: 'sum6',
-            name: 'Sub-contractors',
-            tax: 70,
-            markup: 20,
-            overhead: 50,
-            preAdjustTotal: 80,
-            total: 880
-          },
-          {
-            id: 'sum7',
-            name: 'G + A',
-            tax: 60,
-            markup: 40,
-            overhead: 60,
-            preAdjustTotal: 20,
-            total: 23540
-          }
-        ],
-        totalLaborHours: 20,
-        totalMarkup: 43.40,
-        projectTotal: 663.50
+    {
+      id: 'mockFinal1',
+      summaries: [
+        {
+          id: 'sum1',
+          name: 'Shop Labor',
+          tax: 10,
+          markup: 20,
+          overhead: 60,
+          preAdjustTotal: 70,
+          total: 7770
+        },
+        {
+          id: 'sum2',
+          name: 'Field Labor',
+          tax: 5,
+          markup: 2,
+          overhead: 87,
+          preAdjustTotal: 2,
+          total: 45654
+        },
+        {
+          id: 'sum3',
+          name: 'Incidental Labor',
+          tax: 20,
+          markup: 5,
+          overhead: 20,
+          preAdjustTotal: 70,
+          total: 345754360
+        },
+        {
+          id: 'sum4',
+          name: 'Indirect Labor',
+          tax: 50,
+          markup: 80,
+          overhead: 20,
+          preAdjustTotal: 20,
+          total: 346540
+        },
+        {
+          id: 'sum5',
+          name: 'Equipment',
+          tax: 20,
+          markup: 50,
+          overhead: 60,
+          preAdjustTotal: 20,
+          total: 70
+        },
+        {
+          id: 'sum6',
+          name: 'Sub-contractors',
+          tax: 70,
+          markup: 20,
+          overhead: 50,
+          preAdjustTotal: 80,
+          total: 880
+        },
+        {
+          id: 'sum7',
+          name: 'G + A',
+          tax: 60,
+          markup: 40,
+          overhead: 60,
+          preAdjustTotal: 20,
+          total: 23540
+        }
+      ],
+      totalLaborHours: 20,
+      totalMarkup: 43.40,
+      projectTotal: 663.50
 
-      }
+    }
 
 
     return finalPricing;

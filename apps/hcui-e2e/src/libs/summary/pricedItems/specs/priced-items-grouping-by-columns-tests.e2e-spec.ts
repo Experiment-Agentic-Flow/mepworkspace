@@ -2,16 +2,13 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { browser } from "protractor";
-import { EstimatesPage } from "../../../estimates/pages/estimates.page";
-import { calculateTotalPriceSummary, isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow } from "../utils/calculations-helper.util";
-
-const dateFormat = require('dateformat');
+import { calculateTotalPriceSummary, isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow, isCorrectTotalLaborSummaryDisplayedForGroupHeaderRow, calculateTotalLaborSummary } from "../utils/calculations-helper.util";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Grouping extension Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PricedItemsGroupingExtensionTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('PricedItemsGroupingExtensionTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -25,11 +22,11 @@ describe('Priced Items - Grouping extension Tests', () => {
 
     it('Test 1 - ensure that correct message is displayed', ()=>{
         expect(pricedItemsPage.getTextInHeaderPanel()).toEqual("Drag a column header here to group by that column");
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
     })  
     
-    it('Test 2 - ensure that column header can be dragged and dropped ', ()=>{        
-        pricedItemsPage.getColumnHeadersInPricedItemsGrid().then((headerText)=>{
+    it('Test 2 - ensure that column header can be dragged and dropped ', ()=>{ 
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);       
+        pricedItemsPage.getColumnHeadersInGrid().then((headerText)=>{
             expect(headerText).toEqual([' ',
             '',
             'Material',            
@@ -56,54 +53,64 @@ describe('Priced Items - Grouping extension Tests', () => {
     })
 
     it('Test 5 - ensure that correct number of rows are displayed for "Chilled water" system group', ()=>{
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Chilled water");
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Chilled water");
+        pricedItemsPage.expandGroup('Chilled water');
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(6);
+        pricedItemsPage.collapseGroup('Chilled water');
     })
 
     it('Test 6 - ensure that correct number of rows are displayed for "Cold water" system group', ()=>{
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Cold water");
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Cold water");
+        pricedItemsPage.expandGroup('Cold water');
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(5);
+        pricedItemsPage.collapseGroup('Cold water');
     })
 
     it('Test 7 - ensure that correct number of rows are displayed for "Domestic hot water" system group', ()=>{
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Domestic hot water");
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(3);
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Domestic hot water");
+        pricedItemsPage.expandGroup('Domestic hot water');
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(9);
+        pricedItemsPage.collapseGroup('Domestic hot water');
     })
 
     it('Test 8 - ensure that correct column values are correct for "Chilled water" System group', ()=>{
-        expect(pricedItemsPage.getAllColumnValuesForGroupHeaderRow(0)).toEqual(['','Chilled water','15.00','6.25'])
+        expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled water')).toEqual(['','Chilled water','50.00','34.000'])
     })
 
     it('Test 9 - ensure that correct column values are correct for "Cold water" System group', ()=>{
-        expect(pricedItemsPage.getAllColumnValuesForGroupHeaderRow(1)).toEqual(['','Cold water','60.00','2.50'])
+        expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Cold water')).toEqual(['','Cold water','325.00','67.000'])
     })
 
     it('Test 10 - ensure that correct column values are correct for "Domestic hot water" System group', ()=>{
-        expect(pricedItemsPage.getAllColumnValuesForGroupHeaderRow(2)).toEqual(['','Domestic hot water','41.00','22.50'])
+        expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Domestic hot water')).toEqual(
+            ['','Domestic hot water','164.20','116.000']
+        )
     })
 
     it('Test 11 - ensure that total price summary value is correct for "Chilled water" System group', ()=>{
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Chilled water");
+        pricedItemsPage.expandGroup('Chilled water');
         pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.NetPrice,100.00);
-        expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(0)).toEqual(true);
-        expect(calculateTotalPriceSummary()).toEqual(1005);
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Chilled water");
+        expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow('Chilled water')).toEqual(true);
+        expect(calculateTotalPriceSummary()).toEqual('1040.00');
+        pricedItemsPage.collapseGroup('Chilled water');
     })
 
     it('Test 12 - ensure that total price summary value is correct for "Cold water" System group', ()=>{
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Cold water");
-        expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(1)).toEqual(true);
-        expect(calculateTotalPriceSummary()).toEqual(60);
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Cold water");
+        pricedItemsPage.expandGroup('Cold water');
+        expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow('Cold water')).toEqual(true);
+        expect(calculateTotalPriceSummary()).toEqual('325.00');
+        pricedItemsPage.collapseGroup('Cold water');
     })
 
     it('Test 13 - ensure that total price summary value is correct for "Domestic hot water" System group', ()=>{
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Domestic hot water");
-        expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow(2)).toEqual(true);
-        expect(calculateTotalPriceSummary()).toEqual(41);
-        pricedItemsPage.clickGroupHeaderRowGroupedByWithText(PricedItemsGridColumns.System,"Domestic hot water");
+        pricedItemsPage.expandGroup('Domestic hot water');
+        expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow('Domestic hot water')).toEqual(true);
+        expect(calculateTotalPriceSummary()).toEqual('164.20');
+        pricedItemsPage.collapseGroup('Domestic hot water');
+    })
+
+    it('Test 14 - ensure that total labor summary value is correct for "Chilled water" System group', ()=>{
+        pricedItemsPage.expandGroup("Chilled water");
+        pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.Labor,'3.333')
+        expect(isCorrectTotalLaborSummaryDisplayedForGroupHeaderRow('Chilled water')).toEqual(true);
+        expect(calculateTotalLaborSummary()).toEqual(62.330);
+        pricedItemsPage.collapseGroup('Chilled water');
     })
 });

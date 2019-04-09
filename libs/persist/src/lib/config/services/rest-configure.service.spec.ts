@@ -1,7 +1,7 @@
 // import { TestBed, inject } from '@angular/core/testing';
 // import { RestConfigureService } from './rest-configure.service';
 // import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';;
-// import { ToastService } from '@hcworkspace/toast';
+// import { ToastService } from '@hcworkspace/utils-common';
 // import { PersistConfigService } from './persist-config.service';
 // import { ConfigureMaterialView } from '../../+state/configurematerial/configurematerial.reducer';
 

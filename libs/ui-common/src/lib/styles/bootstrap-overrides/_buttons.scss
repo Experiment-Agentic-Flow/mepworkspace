@@ -48,5 +48,64 @@
   &:hover:enabled{
     background-color: $col_red_dark;
   }
+}
 
+//Below was pulled from bootstrap-overrides file in App directory
+.btn-light{
+  background-color: $white;
+  border-color: $white;
+  color: $trimble_gray;
+}
+
+.btn-link {
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+  color: $trimble_gray;
+  height: 44px;
+  padding-top: 12px;
+}
+
+.btn-link:hover {
+  border-bottom: 2px solid $blue_light;
+  color:$blue_light;
+  font-weight: $font-weight-bold;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+
+.btn-link.focus, .btn-link:focus {
+  border-bottom: 2px solid $blue_light;
+  color:$blue_light;
+  font-weight: $font-weight-bold;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+.btn-link-header{
+  border-bottom: none;
+  color: $white;
+  padding: 0;
+  text-decoration: underline;
+  width: 75px;
+  height: 35px;
+}
+
+.btn-link-header:hover {
+  border-bottom: none;
+  padding: 0;
+  color:$white;
+  font-weight: $font-weight-regular;
+  border-radius: 0;
+  text-decoration: underline;
+  width: 75px;
+  height: 35px;
+}
+
+.btn-link-header.focus, .btn-link-header:focus {
+  border-bottom: none;
+  color:$white;
+  font-weight: $font-weight-regular;
+  border-radius: 0;
+  text-decoration: underline;
 }

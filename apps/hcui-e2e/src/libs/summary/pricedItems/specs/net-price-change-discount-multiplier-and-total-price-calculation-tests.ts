@@ -2,14 +2,13 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { isCorrectTotalPriceDisplayed, isCorrectDiscountMultiplierDisplayed, recalculateTotalPrice } from "../utils/calculations-helper.util";
-
-const dateFormat = require('dateformat');
+import { isCorrectTotalPriceDisplayed, isCorrectDiscountMultiplierDisplayed } from "../utils/calculations-helper.util";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Changing Net Price Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'pricedItemsChangingNetPriceTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('pricedItemsChangingNetPriceTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

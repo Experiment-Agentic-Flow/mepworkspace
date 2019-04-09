@@ -1,20 +1,22 @@
 import { CloseoutAction, CloseoutActionTypes } from './closeout.actions';
-import { LaborTotals, LaborTotal } from './models/laborTotals';
 import { EquipmentPayloadModel } from './models/equipment';
 import { GeneralExpensePayloadModel } from './models/generalExpense';
 import { SubContractors } from './models/subContractors';
 import { FinalPricing } from './models/finalPricing';
+import { LaborPayloadModel } from './models/labor';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
-
+export type UpdatablePropertyNamesEquipment = 'equipment' |  'quantity' | 'rentalLength' | 'rateType' | 'rentalRate'  | 'tax' | 'overhead' | 'markup';
+export type UpdatablePropertyNamesGeneralExpense = 'generalExpense' |  'quantity' | 'cost' | 'tax' | 'overhead' | 'markup';
+export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe' ;
 export interface CloseoutState {
-  laborTotals: LaborTotals;
+  labor: LaborPayloadModel;
   equipment: EquipmentPayloadModel;
   generalExpense: GeneralExpensePayloadModel;
   subContractors: SubContractors[];
   finalPricing: FinalPricing;
   selectedLaborTotalId?: string | number;
-  laborTotalsLoaded: boolean;
+  laborLoaded: boolean;
   equipmentLoaded: boolean;
   generalExpenseLoaded: boolean;
   subContractorsLoaded: boolean;
@@ -27,12 +29,12 @@ export interface CloseoutPartialState {
 }
 
 export const initialCloseoutState: CloseoutState = {
-  laborTotals: null,
+  labor: null,
   equipment: null,
   generalExpense: null,
   subContractors: [],
   finalPricing: null,
-  laborTotalsLoaded: false,
+  laborLoaded: false,
   equipmentLoaded: false,
   generalExpenseLoaded: false,
   subContractorsLoaded: false,
@@ -41,11 +43,19 @@ export const initialCloseoutState: CloseoutState = {
 
 export function closeoutReducer(state: CloseoutState = initialCloseoutState, action: CloseoutAction): CloseoutState {
   switch (action.type) {
-    case CloseoutActionTypes.AllLaborTotalsLoaded: {
+    case CloseoutActionTypes.LaborLoaded: {
       state = {
         ...state,
-        laborTotals: action.payload,
-        laborTotalsLoaded: true
+        labor: action.payload,
+        laborLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateLaborPayloadModelSaved: {
+      state = {
+        ...state,
+        labor: action.payload,
+        laborLoaded: true
       };
       break;
     }
