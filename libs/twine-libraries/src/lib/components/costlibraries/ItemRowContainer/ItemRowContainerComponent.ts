@@ -1,5 +1,5 @@
 import { Component, Input, ViewChild } from "@angular/core"
-import { TabsComponent } from "../../tabs/TabsComponent"
+import { TabsComponent } from "../../../common/tabs/TabsComponent"
 // TODO: Uncomment when ready
 //import { ItemRow } from "app/libraries/cost/CostLibraryComponent"
 

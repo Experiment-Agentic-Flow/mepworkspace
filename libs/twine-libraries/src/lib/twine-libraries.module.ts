@@ -21,7 +21,6 @@ import { InputLabelComponent } from './components/costlibraries/common/InputLabe
 import './components/extensions/ExtensionsModule';
 import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
 import { NewCostLibraryComponent } from './components/costlibraries/newcostlibrary/newcostlibrary.component';
-import { TabComponent, TabsComponent } from './components/tabs/TabsComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 
@@ -46,8 +45,6 @@ export const librariesRoutes: Route[] = [
     TextInputErrorComponent,
     ErrorMessagesComponent,
     NewCostLibraryComponent,
-    TabComponent,
-    TabsComponent,
     ItemRowContainerComponent,
     CostLibraryComponent
   ]
