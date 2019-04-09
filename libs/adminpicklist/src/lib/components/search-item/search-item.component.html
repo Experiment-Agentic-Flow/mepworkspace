@@ -1,26 +1,23 @@
-
 <form (submit)="onSearch()">
-<dx-form #searchBDForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
-  [showValidationSummary]="true" validationGroup="searchItemData">
-  <dxi-item dataField="manufacturer" editorType="dxSelectBox" [editorOptions]="{ items: manufacturers, value: manufacturers[0].manufacturerName, 
+  <dx-form #searchBDForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
+    [showValidationSummary]="true" validationGroup="searchItemData">
+    <dxi-item dataField="manufacturer" editorType="dxSelectBox" [editorOptions]="{ items: manufacturers, value: manufacturers[0].manufacturerName, 
 displayExpr:'manufacturerName', valueExpr:'manufacturerName', searchEnabled:'true'}">
-    <!-- <dxi-validation-rule type="required" message="Manufacturuer is required"></dxi-validation-rule> -->
-  </dxi-item>
-  <!-- <dxi-item dataField="searchTerm">
-    <dxo-label text="Search Trimble for item named"></dxo-label>
-  </dxi-item> -->
-  <dxi-item dataField="searchTerm" [label]="{text: 'Item search'}">
-    <dxi-validation-rule type="required" message="Item serach name is required"></dxi-validation-rule>
-  </dxi-item>
-   <dxi-item>
+      <!-- <dxi-validation-rule type="required" message="Manufacturuer is required"></dxi-validation-rule> -->
+    </dxi-item>
+    <dxi-item dataField="searchTerm" [label]="{text: 'Item search'}">
+      <dxi-validation-rule type="required" message="Item serach name is required"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item>
       <div style="text-align: center">
-      <dx-button #btnSearchBD id="btnSearchBD" text="Search Trimble" [useSubmitBehavior]="true" type="default"  validationGroup="searchItemData" ></dx-button>
+        <dx-button #btnSearchBD id="btnSearchBD" text="Search Trimble" [useSubmitBehavior]="true" type="default"
+          validationGroup="searchItemData"></dx-button>
       </div>
-   </dxi-item>
-  
-</dx-form>
+    </dxi-item>
+
+  </dx-form>
 </form>
- 
+
 <div style="text-align: center">
   <p>Results</p>
 
@@ -31,21 +28,23 @@ displayExpr:'manufacturerName', valueExpr:'manufacturerName', searchEnabled:'tru
     </dxo-header-filter>
     <dxo-load-panel [enabled]="true"></dxo-load-panel>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
-    <dxo-paging [pageSize]="10" [pageIndex]="0">
-      <!-- 1 shows the second page -->
+    <dxo-paging [pageSize]="5" [pageIndex]="0">
     </dxo-paging>
+    <dxo-pager [showNavigationButtons]="true" [showInfo]="true"
+      infoText="Page #{0} of Total Pages: {1} ({2} items)">
+    </dxo-pager>
     <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
-    <dxo-grouping [contextMenuEnabled]="true"  [autoExpandAll]="false" [allowCollapsing]="true">
+    <dxo-grouping [contextMenuEnabled]="true" [autoExpandAll]="false" [allowCollapsing]="true">
     </dxo-grouping>
     <dxo-group-panel [visible]="true">
       <!-- or "auto" -->
       <!-- Setting the groupPanel.visible option to true shows the group panel. The latter option also accepts the "auto" value that hides the group panel on small screens. -->
     </dxo-group-panel>
     <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
-    <dxi-column dataField="base64Image"  [allowFiltering]="false"
-    [allowSorting]="false" cellTemplate="cellTemplate" caption="BD Image"></dxi-column>
+    <dxi-column dataField="base64Image" [allowFiltering]="false" [allowSorting]="false" cellTemplate="cellTemplate"
+      caption="BD Image"></dxi-column>
     <div *dxTemplate="let data of 'cellTemplate'">
-      <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)"/>
+      <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)" />
     </div>
     <dxi-column dataField="longDescription" [allowGrouping]="false"></dxi-column>
     <dxi-column dataField="materialName"></dxi-column>
@@ -55,7 +54,8 @@ displayExpr:'manufacturerName', valueExpr:'manufacturerName', searchEnabled:'tru
     <dxi-column dataField="manufacturerName"></dxi-column>
   </dx-data-grid>
   <div style="text-align: left">
-    <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default" [disabled]="resultPartUnique===false"></dx-button>
+    <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default"
+      [disabled]="resultPartUnique===false"></dx-button>
   </div>
 </div>
 

@@ -1,7 +1,7 @@
 // import { RestSystemService } from './rest-system.service';
 // import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
 // import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-// import { ToastService } from '@hcworkspace/toast';
+// import { ToastService } from '@hcworkspace/utils-common';
 // import { PersistConfigService } from '../../config/services/persist-config.service';
 
 // describe('RestConfigureService', () => {

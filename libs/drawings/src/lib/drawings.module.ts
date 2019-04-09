@@ -19,7 +19,7 @@ import {
 
 } from 'devextreme-angular';
 
-import { ToastModule } from '@hcworkspace/toast';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { StoreModule } from '@ngrx/store';
@@ -33,8 +33,7 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
-import { BusyModule } from '@hcworkspace/busy';
-import { AutoFocusDirective } from './directives/auto-focus.directive';
+import { ShareModule } from '@hcworkspace/share';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] }
@@ -42,13 +41,13 @@ export const drawingRoutes: Route[] = [
 
 @NgModule({
   imports: [
+    ShareModule,
     FormsModule,
     CommonModule,
     RouterModule,
     HttpClientModule,
     BrowserAnimationsModule,
-    ToastModule,
-    BusyModule,
+    UtilsCommonModule,
     DxLoadIndicatorModule,
     DxTemplateModule,
     DxPopupModule,
@@ -68,7 +67,7 @@ export const drawingRoutes: Route[] = [
   ],
   declarations: [
     DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent,
-    DrawingListItemComponent, DrawingScaleComponent, AutoFocusDirective],
+    DrawingListItemComponent, DrawingScaleComponent],
   exports : [
     DrawingSelectComponent, DrawingScaleComponent
   ]

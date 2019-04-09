@@ -8,6 +8,8 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/persist';
 import { PersistConfigService } from '@hcworkspace/persist';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
 
 
 describe('EditObjectComponent', () => {
@@ -74,6 +76,7 @@ describe('EditObjectComponent', () => {
       ],
       imports: [DxColorBoxModule, FormsModule, DxTextBoxModule, DxSelectBoxModule, HttpClientModule],
       providers:[
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         {provide: PersistConfigService, useValue: {}}
       ]
     }).compileComponents();

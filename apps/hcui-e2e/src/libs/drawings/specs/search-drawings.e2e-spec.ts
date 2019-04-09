@@ -3,11 +3,11 @@ import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/cr
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { protractor } from 'protractor/built/ptor';
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Search drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();    
-    const estimateName = 'Search drawings tests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('Search drawings tests');
 
     beforeAll(()=>{              
         loginIfUserIsNotAlreadyLoggedIn();

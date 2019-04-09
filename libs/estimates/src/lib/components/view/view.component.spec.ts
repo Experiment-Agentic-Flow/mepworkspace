@@ -1,5 +1,5 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate, ConfigureMaterialFacade, EstimateViewModel } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate, EstimateViewModel } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +27,9 @@ describe('ViewComponent', () => {
 
   beforeEach(async(() => {
     const storeStub = {
-      select() {}
+      select() {},
+      pipe() {},
+      dispatch() {}
     }
     const estimateFacadeStub = <any>{
       get selectedEstimates$() { return of([]); },
@@ -56,15 +58,14 @@ describe('ViewComponent', () => {
         FormsModule,
         HttpClientTestingModule,
         RouterTestingModule,
-        DevextremeTestDoublesModule
-
+        DevextremeTestDoublesModule,
+        UiCommonModule
       ],
       declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: ConfigureMaterialFacade, useFactory: () => configureMaterialFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -154,14 +155,15 @@ describe('ViewComponent', () => {
       estimatorName: "test",
       dueDate: null,
       createdDate: null,
-      measurementSystem: null
+      measurementSystem: null,
+      laborUnits: null
     };
     const index = 1;
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
-    const configureMaterialFacadeStub = TestBed.get(ConfigureMaterialFacade);
-    spyOn(configureMaterialFacadeStub, 'loadAllConfigureMaterialByEstimate').and.callThrough();
+    // const configureMaterialFacadeStub = TestBed.get(ConfigureMaterialFacade);
+    // spyOn(configureMaterialFacadeStub, 'loadAllConfigureMaterialByEstimate').and.callThrough();
     component.selectEstimate("1");
 
     expect(component.estimates$).toBeTruthy();

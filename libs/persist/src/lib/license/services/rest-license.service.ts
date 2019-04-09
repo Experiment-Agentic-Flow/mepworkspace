@@ -1,13 +1,13 @@
 import { PersistConfigService } from './../../config/services/persist-config.service';
 import { Injectable, Inject } from '@angular/core';
 import { catchError } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/toast';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { User, Customer } from '../../+state/license/customer.reducer';
 import { License, Entitlement } from '@hcworkspace/persist';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +15,7 @@ import { License, Entitlement } from '@hcworkspace/persist';
 export class RestLicenseService {
   public honeycombsku: string;
 
-  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) {
+  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) {
     this.honeycombsku = this.env.productSKU;
   }
 
@@ -55,7 +55,7 @@ export class RestLicenseService {
       catchError(this.handleError('getEntitlements', []))
     );
   }
-  
+
   getLicense(customerid, sku): Observable<License> {
     return this.httpClient.get<License>(this.env.licenseURI + '/license/' + customerid + '/product/' + sku).pipe(
       catchError(this.handleError('getLicense', null))
@@ -64,14 +64,14 @@ export class RestLicenseService {
 
   deleteUserCustomer(customerId, email, adminEmail){
     const data = { 'emails': email, 'adminEmails': adminEmail };
-    
+
     return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/remove', data).pipe(
       catchError(this.handleError('getLicense', null))
     );
   }
 
   addCustomerClaim(customerId: string): Observable<any> {
-    return this.httpClient.post<any>(this.env.authenicationURI + '/authentication/customer/' + customerId, null).pipe(
+    return this.httpClient.post<any>(this.env.authenticationURI + '/authentication/customer/' + customerId, null).pipe(
       catchError(this.handleError('addCustomerClaim', null))
     );
   }
@@ -89,7 +89,7 @@ export class RestLicenseService {
       console.error(error); // log to console instead
 
       // TODO: better job of transforming error for user consumption
-      this.toastService.error(`${operation} failed: ${error.message}`);
+      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
       // Let the app keep running by returning an empty result.
       return of(result as T);
     };

@@ -1,9 +1,9 @@
 import { CustomerFacade, Customer, LicenseFacade } from '@hcworkspace/persist';
-import { ToastService } from '@hcworkspace/toast';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { EntitlementFacade } from '../+state/entitlement.facade';
 import { takeWhile, withLatestFrom, filter } from 'rxjs/operators';
 import { LicenseAcquisitionService } from '../services/license-aquistion.service';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Component({
   selector: 'mep-customers',
@@ -22,7 +22,7 @@ export class CustomersComponent implements OnInit, OnDestroy  {
 
   constructor(private customerService: CustomerFacade,
     private entitlementService: EntitlementFacade,
-    private toastService: ToastService,
+    private logsFacade: LogsFacade,
     private licenseService: LicenseFacade,
     private licenseAcquistionService: LicenseAcquisitionService
     ) {
@@ -40,7 +40,7 @@ export class CustomersComponent implements OnInit, OnDestroy  {
   ngOnInit() {
     // TODO: set a boolean to true when we find an entitlement else
     // we have to log them out with a message telling them no license
-    // per honeycomb product isn't in their list of entitlements    
+    // per honeycomb product isn't in their list of entitlements
 
     // 'if' there is only 1 customer the UI will not display because it auto-selects the zeroth
     // -- license selection needs to be made based on the sole customer
@@ -55,7 +55,7 @@ export class CustomersComponent implements OnInit, OnDestroy  {
           this.selectSingleCustomer();
         }
         if (isLoaded && count === 0) {
-          this.toastService.error('User not associated with a customer');
+          this.logsFacade.saveLog('User not associated with a customer', 'error');
         }
       });
   }

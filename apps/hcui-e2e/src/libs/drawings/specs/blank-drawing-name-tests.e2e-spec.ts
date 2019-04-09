@@ -3,13 +3,12 @@ import { createNewEstimates, deleteAllEstimates  } from '../../estimates/utils/c
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne, uploadSingleFile } from '../utils/upload-helper.util';
 import { browser, protractor } from 'protractor';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Blank drawing name tests', () => {
     const drawingsPage = new DrawingsPage();
 
-    const estimateName = 'BlankDrawingNameTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('BlankDrawingNameTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

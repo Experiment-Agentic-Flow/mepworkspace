@@ -2,7 +2,6 @@ import { catchError, flatMap } from 'rxjs/operators';
 import { Observable, of, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ToastService } from '@hcworkspace/toast';
 import { FlatConfigMaterialView } from '../models/flatConfigMaterial.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { PersistConfigService } from '../../config/services/persist-config.service';
@@ -13,41 +12,42 @@ import { CreateJobItemModel } from '../models/newitem-model';
 import { CreateCustomBDItemModel } from '../models/custombditem-model';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class TicksheetService {
-  
+
   // devnote: need behavior subject so we can intialize it which allows
   // first time call from app to get that first value
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
   onItemToSearch = this.itemToSearch.asObservable();
 
-  constructor(@Inject(PersistConfigService) private env: PersistConfig, 
-      private httpClient: HttpClient, 
+  constructor(@Inject(PersistConfigService) private env: PersistConfig,
+      private httpClient: HttpClient,
       private estimatesFacade: EstimatesFacade,
-      private toastService: ToastService) { }
+      private logsFacade: LogsFacade) { }
 
   searchItemProvided(id: string) {
     this.itemToSearch.next(id);
   }
 
-  getConfiguredMaterials(estimateId : string) : Observable<FlatConfigMaterialView[]> {
-    return this.httpClient.get<FlatConfigMaterialView[]>(this.env.estimateURI + '/configurematerial/listflatconfigurematerial/' + estimateId).pipe(
-      catchError(this.handleError('getConfiguredMaterials', []))
-    );
-  }
+  // getConfiguredMaterials(estimateId : string) : Observable<FlatConfigMaterialView[]> {
+  //   return this.httpClient.get<FlatConfigMaterialView[]>(this.env.estimateURI + '/configurematerial/listflatconfigurematerial/' + estimateId).pipe(
+  //     catchError(this.handleError('getConfiguredMaterials', []))
+  //   );
+  // }
 
-  getConfigureMaterialParts(id: string, estimateId): Observable<TakeoffPartView[]> {
-    return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/configureitem/configurematerialparts/' + id + '/' + estimateId).pipe(
-      catchError(this.handleError('getConfigureMaterialParts', []))
-    )
-  }
+  // getConfigureMaterialParts(id: string, estimateId): Observable<TakeoffPartView[]> {
+  //   return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/configureitem/configurematerialparts/' + id + '/' + estimateId).pipe(
+  //     catchError(this.handleError('getConfigureMaterialParts', []))
+  //   )
+  // }
 
   searchBuildingData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
-    return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe( 
+    return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(
       flatMap( uom => {
         searchTerm.measurementSystem = !searchTerm.measurementSystem ? uom : searchTerm.measurementSystem;
         return this.httpClient.post<SearchResultsViewModel[]>(this.env.estimateURI + '/consumer', searchTerm).pipe(
@@ -59,7 +59,7 @@ export class TicksheetService {
 
   getFlatSystems(selectedId: string): Observable<FlatSystemsView[]> {
     return this.httpClient.get<FlatSystemsView[]>(this.env.estimateURI + '/system/listflattenedsystems/' + selectedId);
-  }  
+  }
 
   getPicklistParts(takeoffPicklistId: string): Observable<TakeoffPartView[]> {
     return this.httpClient.get<TakeoffPartView[]>(this.env.estimateURI + '/picklist/listpicklistparts/' + takeoffPicklistId);
@@ -93,7 +93,7 @@ export class TicksheetService {
       console.error(error); // log to console instead
 
       // TODO: better job of transforming error for user consumption
-      this.toastService.error(`${operation} failed: ${error.message}`);
+      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
       // Let the app keep running by returning an empty result.
       return of(result as T);
     };

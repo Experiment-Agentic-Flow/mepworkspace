@@ -6,10 +6,10 @@
     window.__environment.tpassUrl = "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
     window.__environment.redirectUrl = "https://hcui.trimbleplatform.com/login";
     window.__environment.clientIdQ = "&client_id=";
-    window.__environment.consumerKey = "aq7xKXVZA5rzfYx8poH2XTC17yYa";
-    window.__environment.productId = "763d129c-b42c-492c-b42e-0f87315069e9";
+    window.__environment.consumerKey = "GyGa0ALlYBdCQcORFi14S3hJ_LYa";
+    window.__environment.productId = "5C5DA0D7-70CD-4CBE-9E5A-D754B46D2549";
     window.__environment.logoutUrl = "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fhcui.trimbleplatform.com%3A%2Flogin";
-    window.__environment.authenicationURI = "https://services.trimbleplatform.com/authentications";
+    window.__environment.authenticationURI = "https://services.trimbleplatform.com/authentications";
     window.__environment.licenseURI = "https://services.trimbleplatform.com/licenses";
     window.__environment.estimateURI = "https://services.trimbleplatform.com/estimates";
     window.__environment.honeycombProductSKU = "HON-LCC-PROD-D";
@@ -21,4 +21,5 @@
     window.__environment.closeoutURI = "TBD";
     window.__environment.drawingConvertURI = "https://services.trimbleplatform.com/conversions";
     window.__environment.summaryURI = "";
+    window.__environment.loggerURI = "";
 }(this));

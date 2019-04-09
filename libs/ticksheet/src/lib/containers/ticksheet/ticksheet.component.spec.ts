@@ -3,7 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TicksheetComponent } from './ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistConfigService, TicksheetService, EstimatesFacade, ToolsService, ConfigureMaterialFacade, TakeoffFacade, TakeoffDataModel } from '@hcworkspace/persist';
+import { PersistConfigService, TicksheetService, EstimatesFacade, ToolsService, TakeoffFacade, TakeoffDataModel } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
@@ -23,6 +23,7 @@ class MepTakeoffTicksheetTestDoubleComponent {
   @Input() activeDrawing;
   @Input() activeAuditTrail;
   @Input() enableOST;
+  @Input() currencyCode;
 }
 
 class TickSheetStub {
@@ -53,7 +54,7 @@ describe('TicksheetComponent', () => {
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
   let estimatesStub: EstimatesFacade;
-  let ConfigureStub: ConfigureMaterialFacade;
+  //let ConfigureStub: ConfigureMaterialFacade;
 
   estimatesStub = <any> {
     selectedEstimates$: of(['123']),
@@ -66,7 +67,7 @@ describe('TicksheetComponent', () => {
     deleteAllTakeoffByIds(id: any, ids: any) {},
     saveTakeoff(id: any, model: TakeoffDataModel) {},
     drawingSelected() {},
-
+    unloadTakeoff() {}
   }
 
   drawingFacadeStub = <any> {
@@ -79,19 +80,19 @@ describe('TicksheetComponent', () => {
     loadAllScales() {},
     editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
   }
-  ConfigureStub = <any> {
-    loadedFlat$: of([]),
-    allConfigureFlat$: of([]),
-    allConfigureMaterialFlat$: of([]),
-    allConfigureMaterialParts$: of([]),
-    selectedSystemMaterial$: of({}),
-    loadedConfigureMaterialParts$: of([]),
-    takeoffItemPricing$: of([]),
-    unloadPricing() {},
-    loadAllFlat() {},
-    createNewItem(item) {},
-    selectConfigureMaterial(id) {}
-  }
+  // ConfigureStub = <any> {
+  //   loadedFlat$: of([]),
+  //   allConfigureFlat$: of([]),
+  //   allConfigureMaterialFlat$: of([]),
+  //   allConfigureMaterialParts$: of([]),
+  //   selectedSystemMaterial$: of({}),
+  //   loadedConfigureMaterialParts$: of([]),
+  //   takeoffItemPricing$: of([]),
+  //   unloadPricing() {},
+  //   loadAllFlat() {},
+  //   createNewItem(item) {},
+  //   selectConfigureMaterial(id) {}
+  // }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -110,7 +111,7 @@ describe('TicksheetComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesStub},
         { provide: DomSanitizer, useClass: SanitizerStub},
         { provide: ToolsService, useClass: ToolsStub },
-        { provide: ConfigureMaterialFacade, useValue: ConfigureStub},
+       // { provide: ConfigureMaterialFacade, useValue: ConfigureStub},
         {provide: DrawingsConfig, useValue: {}}
       ]
     })

@@ -42,7 +42,7 @@ form dx-form{
         height: $space * 4;
         padding-left: $space;
 
-        @include placeholder
+        @include placeholder;
 
         &:focus {
           color: $col_trimble_gray;
