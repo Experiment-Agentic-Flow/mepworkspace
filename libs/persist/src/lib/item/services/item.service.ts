@@ -206,19 +206,6 @@ export class ItemService {
   }
 }
 
-//have to keep around til we retire Item and Material menus
-//in favor of our picklist overhaul Admin and Picklist menus
-export enum EnvironmentEnum {
- seed = "SEED",
- tenant = "TENANT",
- estimate = "ESTIMATE"
-}
 
-//todo..swith to using a numeric to pass to mongo
-// export enum EnvironmentEnum {
-//   SEED = 1,
-//   SEEDPUBLISH = 2,
-//   TENANT = 3,
-//   TENANTPUBLISH = 4,
-//   ESTIMATE = 5,
-// }
+
+ 

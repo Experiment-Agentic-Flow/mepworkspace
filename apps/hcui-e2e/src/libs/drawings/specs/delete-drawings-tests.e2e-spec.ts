@@ -4,15 +4,14 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Delete drawing tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
 
-    const estimateName = 'Delete Drawings'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('Delete Drawings');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

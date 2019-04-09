@@ -5,10 +5,10 @@ import { SecondaryNavigationPage } from "../pages/secondary-navigation.page";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
 import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../utils/name-helper.util";
 
 describe('Navigation header displays selected estimate name tests', () => {
-    const estimateName = 'Nav Header Estimate'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('Nav Header Estimate');
     const estimatesPage= new EstimatesPage();
     const indexPage = new HoneycombIndexPage();
     const drawingsPage = new DrawingsPage();

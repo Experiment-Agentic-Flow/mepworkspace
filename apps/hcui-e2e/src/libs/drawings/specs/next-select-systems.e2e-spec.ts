@@ -4,11 +4,11 @@ import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/cr
 import { deleteDrawing } from '../utils/delete-drawings.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Next select system button tests', ()=>{
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'Next: Select Syetsm Tests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('Next: Select Syetsm Tests');
     
     beforeAll(()=>{
         loginIfUserIsNotAlreadyLoggedIn();

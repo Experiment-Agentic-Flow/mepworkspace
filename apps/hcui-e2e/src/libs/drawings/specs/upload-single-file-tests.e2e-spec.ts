@@ -4,12 +4,11 @@ import { verifyUploadTime, uploadSingleFile } from '../utils/upload-helper.util'
 import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Upload single file tests', () => {
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'Upload Single File'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('Upload Single File');
     const drawingName = 'E4.05 Roof Level Power Plan';
 
     beforeAll(() => {

@@ -5,30 +5,12 @@ import { Store } from '@ngrx/store';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { Input, Output, Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-@Component({ selector: 'mep-getab', template: '' })
-class GeneralExpenseDoubleComponent {
-  @Output() saveGeneralExpense;
-}
-
-@Component({ selector: 'mep-equipmenttab', template: '' })
-class EquipmentDoubleComponent {
-  @Output() saveEquipment;
-}
-@Component({ selector: 'mep-labor', template: '' })
-class LaborDoubleComponent {
-  @Input() laborTotals;
-}
-
-@Component({ selector: 'mep-sub-contractors', template: '' })
-class SubContractorsDoubleComponent {
-  @Input() subContractors;
-}
-
-@Component({ selector: 'mep-final-pricing', template: '' })
-class FinalPricingDoubleComponent {
-  @Input() finalPricing;
-}
-
+import { LaborComponent } from '../../components/labor/labor.component';
+import { MockComponent } from 'ng-mocks';
+import { EquipmenttabComponent } from '../../components/equipmenttab/equipmenttab.component';
+import { GetabComponent } from '../../components/getab/getab.component';
+import { SubContractorsComponent } from '../../components/sub-contractors/sub-contractors.component';
+import { FinalPricingComponent } from '../../components/final-pricing/final-pricing.component';
 
 describe('CloseoutComponent', () => {
 
@@ -58,8 +40,12 @@ describe('CloseoutComponent', () => {
       imports:[DxButtonModule],
       declarations: [ 
        CloseoutComponent,
-        GeneralExpenseDoubleComponent, EquipmentDoubleComponent,LaborDoubleComponent,
-        SubContractorsDoubleComponent, FinalPricingDoubleComponent],
+        MockComponent(LaborComponent),
+        MockComponent(EquipmenttabComponent),
+        MockComponent(GetabComponent),
+        MockComponent(SubContractorsComponent),
+        MockComponent(FinalPricingComponent)
+      ],
       providers: [
         { provide: ActivatedRoute, useFactory: () => activatedRoute },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
