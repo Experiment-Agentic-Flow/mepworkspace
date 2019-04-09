@@ -9,9 +9,9 @@ export const enum ComboTitleCaps {
 // It's a combo bar w/ search and title/editor
 @Component({
     selector: 'combo-title',
-    templateUrl: './ComboTitleComponent.html',
+    templateUrl: './combo-title.component.html',
     styleUrls: [
-        "./ComboTitleComponent.css"
+        "./combo-title.component.css"
     ]
 })
 export class ComboTitleComponent {

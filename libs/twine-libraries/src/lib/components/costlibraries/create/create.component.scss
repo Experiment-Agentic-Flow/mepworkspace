@@ -89,3 +89,40 @@
   line-height: 22px;
   margin-top: 8px;
 }
+
+/*Wizard2 Styles*/
+
+.form-view {
+  height: 260px;
+  width: 336px !important;
+  border: 1px solid #D8D8D8;
+  border-radius: 3px;
+  margin-right: 12px;
+}
+
+.grid-view {
+  height: 260px;
+  width: 341px !important;
+  border: 1px solid #D8D8D8;
+  border-radius: 3px;
+}
+
+.form-view-title {
+  height: 24px;
+  color: #363545;
+  font-family: "Open Sans";
+  font-size: 18px;
+  line-height: 24px;
+  width: 100%;
+  padding-left: 64px;
+}
+
+.form-view-desc {
+  height: 95px;
+  width: 175px;
+  color: #363545;
+  font-family: "Open Sans";
+  font-size: 14px;
+  line-height: 19px;
+}
+
