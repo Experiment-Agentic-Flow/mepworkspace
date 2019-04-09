@@ -33,12 +33,20 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   buttonSaveOptions: any = {
-    text: 'Save',
+    text: 'Create Estimate',
     type: 'default',
     useSubmitBehavior: true,
-    width: '100%',
-    elementAttr: { id: 'btnSaveEstimate' }
+    elementAttr: { id: 'btnSaveEstimate', class: 'btn btn-primary --small'}
   };
+
+  buttonCancelOptions: any = {
+    text: 'Cancel',
+    type: 'default',
+    useSubmitBehavior: false,
+    elementAttr: { id: 'btnCancelEstimate', class: 'btn btn-secondary --small' },
+    onClick: () => this.onCancel()
+  };
+  colCountByScreen: Object;
 
   ngOnInit() {
     this.initUomOptions();
