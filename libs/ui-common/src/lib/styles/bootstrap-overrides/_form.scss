@@ -1,6 +1,6 @@
-@import './colors.scss';
-@import './font.scss';
-@import './variables.scss';
+@import './_colors.scss';
+@import './_font.scss';
+@import './_variables.scss';
 
 // The placeholder vendor-selector mixin used for input field placeholders
 @mixin placeholder {
@@ -16,9 +16,7 @@
   font-style: italic;
 }
 
-
 // Form and form element styling
-
 form {
   label {
     color: $col_gray_6;

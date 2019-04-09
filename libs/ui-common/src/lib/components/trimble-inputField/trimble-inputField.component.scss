@@ -1,6 +1,6 @@
-@import '../../colors.scss';
-@import '../../font.scss';
-@import '../../variables.scss';
+@import '../../styles/bootstrap-overrides/colors.scss';
+@import '../../styles/bootstrap-overrides/font.scss';
+@import '../../styles/bootstrap-overrides/variables.scss';
 
 // The placeholder vendor-selector mixin used for input field placeholders
 @mixin placeholder {
@@ -9,6 +9,7 @@
   ::-moz-placeholder          {@content}
   :-ms-input-placeholder      {@content}
 }
+
 @include placeholder {
   color: $col_gray_3;
   font-size: 12px;
@@ -19,7 +20,6 @@
 // Form and form element styling
 
 form {
-
   label {
     color: $col_gray_6;
     font-size: 10px;
@@ -34,8 +34,6 @@ form {
       width: 100%;
     }
   }
-
-
 }
 
 //Input fields and associate labels/validation errors
