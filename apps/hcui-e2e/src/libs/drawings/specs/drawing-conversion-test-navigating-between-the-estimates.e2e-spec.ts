@@ -6,15 +6,14 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { uploadSingleFile } from '../utils/upload-helper.util';
 import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Drawing conversion - Estimates navigation tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName1 = 'DrawingConversionEstimate1' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
-    const estimateName2 = 'DrawingConversionEstimate2' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName1 = generateUniqueName('DrawingConversionEstimate1');
+    const estimateName2 = generateUniqueName('DrawingConversionEstimate2');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

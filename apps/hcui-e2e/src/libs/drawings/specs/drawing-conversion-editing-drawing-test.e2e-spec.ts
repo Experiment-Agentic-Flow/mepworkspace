@@ -3,12 +3,11 @@ import { createNewEstimates,deleteAllEstimates } from '../../estimates/utils/cre
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
 import { uploadSingleFile, uploadFilesOneByOne } from '../utils/upload-helper.util';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Drawing conversion - Edit drawing tests', () => {
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'DrawingConversionEditDrawing' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('DrawingConversionEditDrawing');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

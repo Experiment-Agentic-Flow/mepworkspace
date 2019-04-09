@@ -4,13 +4,12 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { DrawingsPage } from '../pages/drawings.page';
 import { uploadSingleFile } from '../utils/upload-helper.util';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Estimates navigation while conversion is in progress test', ()=>{
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
-    const estimateName = 'EstimatesNavigation-ConversionInProgress-Test'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('EstimatesNavigation-ConversionInProgress-Test');
     
     beforeAll(()=>{
         loginIfUserIsNotAlreadyLoggedIn();

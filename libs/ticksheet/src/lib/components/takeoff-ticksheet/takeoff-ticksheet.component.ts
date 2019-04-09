@@ -38,7 +38,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   @Input() activeDrawing: any;
   @Input() activeAuditTrail: AuditTrailRecord[];
   @Input() activeCommand: CanvasCommand;
-
+  @Input() currencyCode: string;
+  
   @Output() takeoffTicksheetEvent = new EventEmitter();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
 
@@ -257,9 +258,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCellPrepared(event) {
-    if (event.data) {
-      event.data.isValid = this.isValidRecord(event.data);
+  onCellPrepared(e) {
+    if (e.data) {
+      e.data.isValid = this.isValidRecord(e.data);
+    }
+    if (e.rowType === 'data' && (e.column.dataField === 'unitPrice' || e.column.dataField === 'unitLabor'
+    || e.column.dataField === 'priceTotal' || e.column.dataField === 'laborTotal')) {
+      e.cellElement.bgColor = '#f7f8fa';
     }
   }
   // devnote: recent article on how to handle selected row highlight
