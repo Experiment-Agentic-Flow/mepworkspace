@@ -2,6 +2,7 @@ import { AddPartModel } from './../../model/addPart.model';
 import { Component, OnInit, Input, EventEmitter, Output, ViewChild } from '@angular/core';
 import { SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, MeasurementSystem } from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
+import { ToastService } from '@hcworkspace/utils-common';
 
 
 class SystemData implements SystemViewModel {
@@ -28,8 +29,8 @@ export class PicklistComponent implements OnInit {
   @Input() manufacturers: ManufacturerViewModel[];
   @Input() allpicklists: PickListViewModel[];
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
-  @Output() beforeSavingPicklist: EventEmitter<{picklistName: string, id: string}> = new EventEmitter();
-  @Output() beforeSavingPart: EventEmitter<{fittingEntryIdVal: string, selectedPicklistId: string}> = new EventEmitter();
+  @Output() beforeSavingPicklist: EventEmitter<{ picklistName: string, id: string }> = new EventEmitter();
+  @Output() beforeSavingPart: EventEmitter<{ fittingEntryIdVal: string, selectedPicklistId: string }> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystems: EventEmitter<SystemViewModel[]> = new EventEmitter();
   @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
@@ -74,7 +75,7 @@ export class PicklistComponent implements OnInit {
   selectedSytem: SystemViewModel;
   selected: PickListViewModel;
   picklistNameUniqueVal: boolean;
-  constructor() { this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this); }
+  constructor(private toastService: ToastService) { this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this); }
 
   ngOnInit() {
     this.picklistUpdateVisible = true;
@@ -113,12 +114,23 @@ export class PicklistComponent implements OnInit {
     this.isPopupVisible = true;
   }
 
-  onDiscarWIP(){
+  onDiscarWIP() {
     //todo: delete the WIP/SEED records and revert back to PUBLISHED/SEED records
     this.discardDirtyPicklists.emit();
   }
 
-  onPublishNUD(){
+  onPublishNUD() {
+    if (this.allpicklists.length === 0) {
+      this.toastService.error("At least one picklist is required per system.");
+      return;
+    }
+
+    const systemMissingPickllist = this.allpicklists.find(x => x.systems.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish));
+    if (systemMissingPickllist) {
+      this.toastService.error("At least one picklist is required per system.");
+      return;
+    }
+
     //todo: the WIP/SEED will be cloned to PUBLISHED/SEED
     this.publishPicklists.emit();
   }
@@ -141,7 +153,7 @@ export class PicklistComponent implements OnInit {
   onSaveSystemWithPicklist(e) {
     this.saveSystemWithPicklist.emit(e);
   }
-  
+
 
   onFormSubmit(e) {
     const data: SystemData = new SystemData();

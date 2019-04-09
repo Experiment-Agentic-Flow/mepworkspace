@@ -53,15 +53,15 @@ export class ManagePartsComponent implements OnInit {
     this.initPicklistDeleted();
   }
 
-
   initSystemUpdate() {
     this.picklistService.onPicklistToUpdate.subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
-        // this.searchVisible = false;
+        // this.searchVisible = false;//we want to keep the bd search open while picking so commented out here
       }
     });
   }
+
   deletePicklist() {
 
     //devnote: take the system id out of the Picklist's collection of systems and save it.

@@ -21,8 +21,10 @@ validationGroup="searchItemData">
     </dxo-header-filter>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="5" [pageIndex]="0">
-        <!-- 1 shows the second page -->
       </dxo-paging>
+      <dxo-pager [showNavigationButtons]="true" [showInfo]="true"
+        infoText="Page #{0} of Total Pages: {1} ({2} items)">
+      </dxo-pager>
     <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
     <dxi-column dataField="base64Image"  [allowFiltering]="false"
     [allowSorting]="false" cellTemplate="cellTemplate" caption="BD Image"></dxi-column>
