@@ -13,12 +13,13 @@ import { CostlibrariesFacade } from './costlibraries.facade';
 import { costlibrariesQuery } from './costlibraries.selectors';
 import { LoadCostlibraries, CostlibrariesLoaded } from './costlibraries.actions';
 import { CostlibrariesState, CostLibrary, initialState, costlibrariesReducer } from './costlibraries.reducer';
+import { HttpClientModule } from "@angular/common/http"
 
 interface TestSchema {
   costlibraries: CostlibrariesState;
 }
 
-describe('CostlibrariesFacade', () => {
+describe(CostlibrariesFacade.name, () => {
   let facade: CostlibrariesFacade;
   let store: Store<TestSchema>;
   let createCostlibraries;
@@ -42,7 +43,7 @@ describe('CostlibrariesFacade', () => {
       class CustomFeatureModule {}
 
       @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule] });
