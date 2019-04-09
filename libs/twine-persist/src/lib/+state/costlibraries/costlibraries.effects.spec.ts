@@ -1,4 +1,5 @@
 import { TestBed, async } from '@angular/core/testing';
+import { HttpClientModule } from "@angular/common/http"
 
 import { Observable } from 'rxjs';
 
@@ -13,13 +14,13 @@ import { hot } from '@nrwl/nx/testing';
 import { CostlibrariesEffects } from './costlibraries.effects';
 import { LoadCostlibraries, CostlibrariesLoaded } from './costlibraries.actions';
 
-describe('CostlibrariesEffects', () => {
+describe(CostlibrariesEffects.name, () => {
   let actions: Observable<any>;
   let effects: CostlibrariesEffects;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [CostlibrariesEffects, DataPersistence, provideMockActions(() => actions)]
     });
 
