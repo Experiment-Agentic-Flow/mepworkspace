@@ -3,9 +3,10 @@ import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
-import { SystemwbsesFacade, CostCenter } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostlibrariesFacade } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../common/TextInputLogic';
 import { TextInputComponent } from '../common/TextInputComponent';
+import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
 
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({
@@ -13,14 +14,14 @@ import { TextInputComponent } from '../common/TextInputComponent';
   templateUrl: './create.component.html',
   styleUrls: ['./create.component.scss']
 })
-export class CreateComponent implements OnInit {
+export class CreateComponent extends NewCostLibraryComponent implements OnInit {
   public createCostLibraryURL: string;
   enableOrDisableButtons: boolean = false;
   wizardWbsChipConfig = new Type2ChipConfig();
   wizardCostCenterChipConfig = new Type1ChipConfig(false);
   systemWbses = null;
   costCenters: CostCenter[] = [];
-  public name: TextInputLogic;
+  costLibrary: CostLibraryDto;
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -36,7 +37,12 @@ export class CreateComponent implements OnInit {
       'In this view, you will work in a traditional grid where item properties can be defined as columns'
   };
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
+  constructor(
+    private router: Router,
+    private systemWbsesFacade: SystemwbsesFacade,
+    private costLibraryFacade: CostlibrariesFacade
+  ) {
+    super();
     this.createCostLibraryURL = '/libraries/costs/create';
   }
 
@@ -52,7 +58,7 @@ export class CreateComponent implements OnInit {
   }
 
   onTabKeyEscape(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space || event.keyCode === Key.Escape ) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space || event.keyCode === Key.Escape) {
       this.cancel();
     }
   }
@@ -74,7 +80,11 @@ export class CreateComponent implements OnInit {
   }
 
   next() {
+    const oldStep = this.step;
     if (this.step < 2) ++this.step;
+    if (this.step === oldStep) {
+      this.createCostLibrary();
+    }
   }
 
   setSwitchOnOrOff() {
@@ -88,40 +98,43 @@ export class CreateComponent implements OnInit {
   }
 
   setSwitchRadioOn() {
-    if (this.enableOrDisableButtons && !this.name.hasError)
-        this.enableOrDisableButtons = !this.enableOrDisableButtons;
+    if (this.enableOrDisableButtons) this.enableOrDisableButtons = !this.enableOrDisableButtons;
   }
 
   setSwitchRadioOff() {
-    if (this.enableOrDisableButtons === false && !this.name.hasError)
-        this.enableOrDisableButtons = !this.enableOrDisableButtons;
+    if (this.enableOrDisableButtons === false) this.enableOrDisableButtons = !this.enableOrDisableButtons;
   }
 
   onTabRadioSwitchOn(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-        this.setSwitchRadioOn();
-        event.preventDefault();
+      this.setSwitchRadioOn();
+      event.preventDefault();
     }
   }
 
   onTabRadioSwitchOff(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-        this.setSwitchRadioOff();
-        event.preventDefault();
+      this.setSwitchRadioOff();
+      event.preventDefault();
     }
   }
 
   addCostCenters(value: string, costcenter: ChipWbsBoxComponent) {
     // TODO: Push value to the appropriate model
-    let center: CostCenter = {id: value, name: value};
+    let center: CostCenter = { id: value, name: value };
     //TODO: Assign Id
     this.costCenters.push(center);
     costcenter.addChip(center, true);
   }
 
   removeCostCenter(chipItem: ChipItem) {
-// tslint:disable-next-line: triple-equals
+    // tslint:disable-next-line: triple-equals
     let item = this.costCenters.firstOrDefault(i => i.name == chipItem.text);
     this.costCenters.remove(item);
+  }
+
+  createCostLibrary() {
+    let cl: CostLibraryDto = { id: '1', name: this.name.value };
+    this.costLibraryFacade.createCostLibrary(cl);
   }
 }
