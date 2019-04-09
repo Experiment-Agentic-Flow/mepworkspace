@@ -1,26 +1,38 @@
-import { AllLaborTotalsLoaded } from './closeout.actions';
+import { LaborLoaded } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
-import { LaborTotals } from './models/laborTotals';
+import { LaborPayloadModel } from './models/labor';
 
 describe('Closeout Reducer', () => {
   const getCloseoutId = it => it['id'];
-  let createCloseout;
+  let createCloseout: any = null;
 
   beforeEach(() => {
-    createCloseout = (id: string): LaborTotals => ({
-      id
-    });
+    createCloseout = (id: string): LaborPayloadModel => ({
+      id: id,
+      estimateId: null,
+      rateType: null,
+      crewItemList:  null,
+      indirectLaborCrewItemList:  null,
+      blended: null,
+      crewCostPerHour:  null,
+      directLaborTotalHours: null,
+      directLaborCostTotal: null,
+      indirectLaborCostTotal:null,
+      indirectLaborHoursTotal: null,
+      totalHours: null,
+      laborCostTotal: null
+      });
   });
 
   describe('valid Closeout actions ', () => {
     it('should return set the list of known Closeout', () => {
       const closeouts = createCloseout('PRODUCT-zzz');
-      const action = new AllLaborTotalsLoaded(closeouts);
+      const action = new LaborLoaded(closeouts);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
 
-      expect(result.laborTotalsLoaded).toBe(true);
-      expect(result.laborTotals).toBeTruthy();
-      expect(result.laborTotals.id).toBe('PRODUCT-zzz');
+      expect(result.laborLoaded).toBe(true);
+      expect(result.labor).toBeTruthy();
+      expect(result.labor.id).toBe('PRODUCT-zzz');
     });
   });
 

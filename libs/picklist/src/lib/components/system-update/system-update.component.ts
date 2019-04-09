@@ -34,9 +34,9 @@ export class SystemUpdateComponent implements OnInit {
   ngOnInit() {
     this.trackPicklistSelects = new Array<PickListSetupViewModel>();
     //temporary until we get the real images
-    this.systemForEstimate.pickLists.forEach(x => {
-      x.imageBase64 = '../assets/images/navy.svg';//'../assets/images/material_icon_abs.png';
-    });
+    // this.systemForEstimate.pickLists.forEach(x => {
+    //   x.imageBase64 = '../assets/images/navy.svg';//'../assets/images/material_icon_abs.png';
+    // });
 
     //const systemForEstimateVar = this.systemForEstimate;
 
