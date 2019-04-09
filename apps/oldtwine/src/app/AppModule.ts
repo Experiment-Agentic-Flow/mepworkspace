@@ -8,6 +8,7 @@ import { MatIconModule, MatIconRegistry } from "@angular/material";
 import { RouterModule } from "@angular/router";
 
 import { CommonComponentsModule } from "../common/components/CommonComponentsModule";
+import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 
 import { WijmoLicensing } from "./WijmoLicensing";
 import { WjGridModule } from "wijmo/wijmo.angular2.grid";
@@ -21,7 +22,6 @@ import { UserComponent } from "./shared/UserComponent";
 import { UserProfileComponent, SafePipe } from "./shared/UserProfileComponent";
 import { NavMenuComponent } from "./shared/NavMenuComponent";
 import { SettingsComponent } from "./settings/SettingsComponent"
-import { ComboTitleModule } from "../common/components/combotitle/ComboTitleModule";
 
 import { SettingsManager } from "../common/settings/SettingsManager";
 
@@ -68,7 +68,7 @@ export const appRoutes = [
         RouterModule,
         // Other
         MatIconModule,
-        ComboTitleModule,
+        TwineCommonModule,
         CommonComponentsModule,
         // Wijmo
         WjChartModule,
