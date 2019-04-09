@@ -1,16 +1,18 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+// Router needs it
+import { RouterTestingModule } from '@angular/router/testing';
+import { TwineCommonModule } from "../../common/twine-common.module";
 
 import { CostlibrariesComponent } from './costlibraries.component';
-import { RouterTestingModule } from '@angular/router/testing';
 
-describe('CostlibrariesComponent', () => {
+describe(CostlibrariesComponent.name, () => {
   let component: CostlibrariesComponent;
   let fixture: ComponentFixture<CostlibrariesComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ CostlibrariesComponent ],
-      imports:[ RouterTestingModule ]
+      imports: [RouterTestingModule, TwineCommonModule]
     })
     .compileComponents();
   }));
