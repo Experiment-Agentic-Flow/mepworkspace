@@ -2,7 +2,8 @@
     "systemLevelTableComponents": {
         "panelLibraries": "Libraries",
         "pageHeader": "COST LIBRARIES & SYSTEM-LEVEL TABLES",
-        "sectionHeader": "SYSTEM-LEVEL TABLES",
+        "sectionheader1": "COST LIBRARIES",
+        "sectionHeader2": "SYSTEM-LEVEL TABLES",
         "columnName": "Name",
         "columnOwner": "Owner",
         "columnModified": "Last Modified",

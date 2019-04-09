@@ -250,4 +250,12 @@ export class Common {
         });
         dropdownmenu.click();
     }
+
+    //Method to retrieve count
+    async retrieveCount(ele): Promise<number> {
+        await ele.count().then((count) => {
+            MyGlobals.retrievedCount = count;
+        })
+        return MyGlobals.retrievedCount;
+    }
 }
