@@ -3,8 +3,8 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { CloseoutPartialState } from './closeout.reducer';
-import { LoadAllLaborTotals, AllLaborTotalsLoaded, AllLaborTotalsLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSubContractors, SubContractorsLoaded, SubContractorsLoadError, LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, CloseoutDataInitialized, CloseoutDataInitializedError, InitCloseoutData } from './closeout.actions';
-import { ToastService } from '@hcworkspace/toast';
+import { LoadAllLaborTotals, AllLaborTotalsLoaded, AllLaborTotalsLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSubContractors, SubContractorsLoaded, SubContractorsLoadError, LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, CloseoutDataInitialized, CloseoutDataInitializedError } from './closeout.actions';
+
 import { CloseoutService } from './services/closeout.service';
 import { map } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated } from '../estimates/estimates/estimates.actions';
@@ -83,7 +83,7 @@ export class CloseoutEffects {
 
   @Effect()
   saveGeneralExpense$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateGeneralExpensePayloadModel, {
-    run: (action: CreateGeneralExpensePayloadModel, state: any) => {      
+    run: (action: CreateGeneralExpensePayloadModel, state: any) => {
         action.payload.estimateId = state.estimates.selectedId;
         action.payload.generalExpenseList.forEach(x=>x.estimateId = state.estimates.selectedId);
         return this.closeoutService.saveGeneralExpense(action.payload).pipe(
@@ -129,15 +129,15 @@ export class CloseoutEffects {
   });
 
   @Effect()
-  initializeCloseoutData = this.dataPersistence.fetch(CloseoutActionTypes.InitCloseoutData, {
-    run: (action: InitCloseoutData, state: CloseoutPartialState) => {
-      return this.closeoutService.initCloseData(action.payload).pipe(
+  initializeCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateCreated, {
+    run: (action: EstimateCreated, state: CloseoutPartialState) => {
+      return this.closeoutService.initCloseData(action.payload.id).pipe(
         map ( data => {
           return new CloseoutDataInitialized();
         })
       )
     },
-    onError: (action: InitCloseoutData, error) => {
+    onError: (action: EstimateCreated, error) => {
       console.error('Error', error);
       return new CloseoutDataInitializedError(error);
     }
@@ -147,6 +147,5 @@ export class CloseoutEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
-    private toast: ToastService,
     private closeoutService: CloseoutService) {}
 }

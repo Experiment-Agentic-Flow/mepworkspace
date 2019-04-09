@@ -8,6 +8,7 @@ export class TakeoffPage {
     systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
     takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
+    summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     
     isDropDownChevronDisplayed() : any {
         this.dropDownChevron.isDisplayed().then(()=>{
@@ -25,6 +26,11 @@ export class TakeoffPage {
     clickDrawingsLink() : any {
         this.drawingsDropDownLink.click();
         browserWaitUntilUrlIs(browser.baseUrl + '/drawings',2000);
+    }
+
+    clickSummaryLink() : void {
+        this.summaryDropDownLink.click();
+        browserWaitUntilUrlIs(browser.baseUrl + '/summary',2000);
     }
 }
 

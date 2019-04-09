@@ -1,15 +1,13 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
+import { PricedItemsPage } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { browser } from "protractor";
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Search Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PricedItemsSearchTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('PricedItemsSearchTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -23,7 +21,7 @@ describe('Priced Items - Search Tests', () => {
 
     it('Test 1 - ensure that correct number of rows are displayed when searching on "System" column', () => {
         pricedItemsPage.enterTextInSearchBox('Cold');
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(5);
     })
 
     it('Test 2 - ensure that data is correct when searching on "System" column', () => {
@@ -45,7 +43,7 @@ describe('Priced Items - Search Tests', () => {
 
     it('Test 3 - ensure that correct number of rows are displayed when text in search box is cleared', () => {
         pricedItemsPage.clearTextInSearchBox();
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(17);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(20);
     })
 
     it('Test 4 - ensure that correct number of rows are displayed when searching on "Material" column', () => {
@@ -55,12 +53,12 @@ describe('Priced Items - Search Tests', () => {
 
     it('Test 5 - ensure that search box can be cleared using backspace', () => {
         pricedItemsPage.clearSearchBoxUsingBackspace();
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(17);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(20);
     })
 
     it('Test 6 - correct number of rows are displayed when searching on "Item Type" column', () => {
         pricedItemsPage.enterTextInSearchBox('Fitting');
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(12);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(13);
     })
 
     it('Test 7 - correct number of rows are displayed when searching on "Item Description" column', () => {
@@ -72,7 +70,7 @@ describe('Priced Items - Search Tests', () => {
     it('Test 8 - correct number of rows are displayed when searching on "Manufacturer" column', () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('Elk')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(9);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(11);
     })
 
     it('Test 9 - ensure that no data is displayed when searching for item that does not exist', () => {

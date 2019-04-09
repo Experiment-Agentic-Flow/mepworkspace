@@ -5,14 +5,14 @@ import { Injectable, Inject } from '@angular/core';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { HttpClient } from '@angular/common/http';
-import { ToastService } from '@hcworkspace/toast';
+import { LogsFacade } from '@hcworkspace/logger';
 import { CatalogFolder } from '../models/folder-model';
 import { catchError } from 'rxjs/operators';
 import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
-import { PickListViewModel, SystemViewModel, CustomSizeData, ContextSetting } from '../models/picklist.model';
+import { PickListViewModel, SystemViewModel, CustomSizeData, ContextSetting, SeedSystemPayload } from '../models/picklist.model';
 @Injectable({
   providedIn: 'root'
 })
@@ -57,7 +57,7 @@ export class ItemService {
     this.fittingAddedToCatalog.next(fitting);
   }
 
-  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) { }
 
 
   picklistSentToUpdate(picklist: PickListViewModel) {
@@ -86,14 +86,14 @@ export class ItemService {
     ));
   }
 
-  publishPicklists(){
-    return this.httpClient.get(this.config.estimateURI + '/system/publishseed').pipe(
+  publishPicklists(): Observable<SeedSystemPayload>{
+    return this.httpClient.get<SeedSystemPayload>(this.config.estimateURI + '/system/publishseed').pipe(
       catchError(this.handleError('publishPicklists', null)
       ));
   }
 
-  discardDirtyPicklists(context: ContextSetting){
-    return this.httpClient.get(this.config.estimateURI + '/system/discarddirty/' + context).pipe(
+  discardDirtyPicklists(context: ContextSetting): Observable<SeedSystemPayload>{
+    return this.httpClient.get<SeedSystemPayload>(this.config.estimateURI + '/system/discarddirty/' + context).pipe(
       catchError(this.handleError('discardDirtyPicklists', null)
       ));
   }
@@ -180,7 +180,7 @@ export class ItemService {
       catchError(this.handleError('save seeed picklists', null))
     );
   }
- 
+
   addCustomsize(payload: CustomSizeData): Observable<string[]> {
     return this.httpClient.post<string[]>(this.config.estimateURI + '/picklist/addcustomsize', payload);
   }
@@ -199,7 +199,7 @@ export class ItemService {
       console.error(error); // log to console instead
 
       // TODO: better job of transforming error for user consumption
-      this.toastService.error(`${operation} failed: ${error.message}`);
+      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
       // Let the app keep running by returning an empty result.
       return of(result as T);
     };
