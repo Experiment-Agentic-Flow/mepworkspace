@@ -10,6 +10,9 @@ export class MyGlobals {
     static wbsChipsList = new Array();
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
+    static ccCountAfterDeletion: number;
+    static retrievedCount: number;
+    static ccCountBeforeDeletion: number;
     defaultorder = new Array();
     sortedasc = new Array();
     sorteddsc = new Array();

@@ -19,9 +19,9 @@ exports.config = {
     framework: 'jasmine', 
     specs: [
         // './src/**/QuickAccessMenuSpec.ts'   
-        //    './src/**/CostLibraryCreationWizardSpec.ts'
-        './src/**/AdminDashboardSpec.ts',
-        //   './src/**/UsersSpec.ts'
+        './src/**/CostLibraryCreationWizardSpec.ts'
+        // './src/**/AdminDashboardSpec.ts',
+        // './src/**/UsersSpec.ts'
     ],
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000
