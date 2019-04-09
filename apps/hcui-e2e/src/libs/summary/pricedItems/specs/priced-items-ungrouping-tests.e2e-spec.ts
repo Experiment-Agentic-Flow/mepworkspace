@@ -2,31 +2,27 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { browser } from "protractor";
-import { EstimatesPage } from "../../../estimates/pages/estimates.page";
-import { calculateTotalPriceSummary, isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow, isCorrectTotalLaborSummaryDisplayedForGroupHeaderRow, calculateTotalLaborSummary } from "../utils/calculations-helper.util";
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 describe('Priced Items - Ungrouping Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'PricedItemsUngroupingTests'+ '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName =  generateUniqueName('PricedItemsUngroupingTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         secondaryNavigationPage.clickSummaryLink();
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.Material);
-    })
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);
+    });
 
     afterAll(()=>{
         deleteAllEstimates();
     })
 
     it('Test 1 - ensure that data can be ungrouped by dragging and dropping a column', ()=>{
-        pricedItemsPage.dragAndDropGroupedByColumnToHeaderRow(PricedItemsGridColumns.System);
+        pricedItemsPage.ungroupColumnDragAndDrop(PricedItemsGridColumns.System);
         pricedItemsPage.getColumnHeadersInGrid().then((headerText)=>{
             expect(headerText).toEqual([' ',
             '',
@@ -43,9 +39,8 @@ describe('Priced Items - Ungrouping Tests', () => {
             'Total\nPrice ($)',
             'Total\nLabor (hrs)'])
         });
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.System);
-
-    })  
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
+    });
     
     it('Test 2 - ensure that data can be ungrouped by right clicking on a group and selecting ungroup', ()=>{
         pricedItemsPage.ungroupColumn(PricedItemsGridColumns.Material);
@@ -65,7 +60,7 @@ describe('Priced Items - Ungrouping Tests', () => {
             'Total\nPrice ($)',
             'Total\nLabor (hrs)'])
         });
-        pricedItemsPage.dragAndDropColumnHeaderToGroupByArea(PricedItemsGridColumns.Material);
+        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);
     })  
 
     it('Test 3 - ensure that data can be ungrouped by right clicking on a group and selecting ungroup all', ()=>{
@@ -86,5 +81,5 @@ describe('Priced Items - Ungrouping Tests', () => {
             'Total\nPrice ($)',
             'Total\nLabor (hrs)'])
         });
-    })
+    });
 });

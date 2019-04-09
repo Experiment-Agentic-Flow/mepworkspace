@@ -1,37 +1,57 @@
 import { CloseoutState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
-import { LaborTotals } from './models/laborTotals';
+import { LaborPayloadModel, LaborRateType } from './models/labor';
 
 describe('Closeout Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getCloseoutId = it => it['id'];
 
-  let storeState;
+  let storeState: any = null;
 
   beforeEach(() => {
-    const createCloseout = (id: string): LaborTotals => ({
-      id
+    const createCloseout = (id: string): LaborPayloadModel => ({
+      id: id,
+      estimateId: null,
+      rateType: null,
+      crewItemList:  null,
+      indirectLaborCrewItemList:  null,
+      blended: null,
+      crewCostPerHour:  null,
+      directLaborTotalHours: null,
+      directLaborCostTotal: null,
+      indirectLaborCostTotal:null,
+      indirectLaborHoursTotal: null,
+      totalHours: null,
+      laborCostTotal: null
     });
     storeState = {
       closeout: {
-        laborTotals: createCloseout('PRODUCT-AAA'),
-        selectedId: 'PRODUCT-BBB',
+        labor: createCloseout('PRODUCT-AAA'),
+        //selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
-        laborTotalsLoaded: true
+        laborLoaded: true,
+        generalExpense: null,
+        subContractors: null,
+        finalPricing: null,
+        selectedLaborTotalId: null,
+        equipmentLoaded: true,
+        generalExpenseLoaded: true,
+        subContractorsLoaded: true,
+        finalPricingLoaded: true
       }
     };
   });
 
   describe('Closeout Selectors', () => {
     it('getAllCloseout() should return the list of Closeout', () => {
-      const results = closeoutQuery.getAllLaborTotals(storeState);
+      const results = closeoutQuery.getLabor(storeState);
 
       expect(results.id).toBe('PRODUCT-AAA');
     });
 
 
     it("getLoaded() should return the current 'loaded' status", () => {
-      const result = closeoutQuery.getLoadedLaborTotals(storeState);
+      const result = closeoutQuery.getLoadedLabor(storeState);
 
       expect(result).toBe(true);
     });

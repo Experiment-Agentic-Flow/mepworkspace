@@ -87,21 +87,21 @@
       [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [visible]="false">
     </dxi-column>
 
-    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="editableCell1" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="editableCell" groupCellTemplate="groupedHeaderCell" 
       [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule> 
     </dxi-column>
 
-    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="editableCell2" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="editableCell" groupCellTemplate="groupedHeaderCell" 
       [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
         <dxi-validation-rule type="range" min="0.01" max="99999.00" message="Net price must be between 0.01 and 99999.00" ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
-    <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="editableCell3" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="editableCell" groupCellTemplate="groupedHeaderCell" 
       [width]="70" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
@@ -144,26 +144,10 @@
     </div>
 
     <!-- Editable cell Templates-->
-    <div *dxTemplate="let cell of 'editableCell1'"
+    <div *dxTemplate="let cell of 'editableCell'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      [ngClass]="{'edited-cell-value1': cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original']}">
-      {{cell.text}}
-    </div>
-
-    <!-- Editable cell Templates-->
-    <div *dxTemplate="let cell of 'editableCell2'"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
-      [ngClass]="{'edited-cell-value2': cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original']}">
-      {{cell.text}}
-    </div>
-
-    <!-- Editable cell Templates-->
-    <div *dxTemplate="let cell of 'editableCell3'"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
-      [ngClass]="{'edited-cell-value3': cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original']}">
+      [ngClass]="{'edited-cell-value': cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original']}">
       {{cell.text}}
     </div>
 
@@ -181,8 +165,7 @@
     </div>
 
     <!-- Grouped Header Template -->
-    <div *dxTemplate="let cell of 'groupedHeaderCell'" [attr.data-test-group-header]="cell.column.dataField">
-        <!-- <span *ngIf="identifyGroupRows(cell)"></span> -->
+    <div *dxTemplate="let cell of 'groupedHeaderCell'" [attr.data-test-group-header]="cell.column.dataField" [attr.data-test-group-value]="cell.key">
         <dx-check-box id="selectGroupCheckbox" 
           [value]="isGroupSelected(cell) | async" 
           (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
@@ -210,9 +193,6 @@
       <span class="value" data-test="total-material">{{ '{0:$}' | localeAwareFormatter:(totalMaterialCost$ | async) }}</span>
     </div>
 
-    <div class="m-2 align-self-center">
-      <trimble-button className="btn-action" data-test="button-export">Export all items</trimble-button>
-    </div>
     <div class="m-2 align-self-center">
       <a class="btn btn-primary" data-test="button-next" [routerLink]="['../quoted-items']">Next: Quoted Items</a>
     </div>
