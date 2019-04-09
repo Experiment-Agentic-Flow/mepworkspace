@@ -90,18 +90,24 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     return e.isValid;
   }
 
-  onFormSubmit() {
-    // UPDATE
-    if (this.estimateViewModel.id) {
-      this.estimateFacade.editEstimate(this.estimateViewModel);
-      this.toastService.success('Estimate updated');
+  onFormSubmit(e) {
+
+    e.preventDefault();
+
+    if (this.estimateForm.instance.validate().isValid){
+      // UPDATE
+      if (this.estimateViewModel.id) {
+        this.estimateFacade.editEstimate(this.estimateViewModel);
+        this.toastService.success('Estimate updated');
+      }
+      // INSERT
+      else {
+        this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.toastService.success('Estimate created');
+      }
+      this.saved.emit(true);
     }
-    // INSERT
-    else {
-      this.estimateFacade.createEstimate(this.estimateViewModel);
-      this.toastService.success('Estimate created');
-    }
-    this.saved.emit(true);
+
   }
 
   onCancel() {
