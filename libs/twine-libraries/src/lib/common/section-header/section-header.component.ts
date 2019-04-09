@@ -14,10 +14,10 @@ import { Component } from "@angular/core";
  */
 @Component({
     selector: "section-header",
-    templateUrl: "./SectionHeaderContainerComponent.html",
+    templateUrl: "./section-header.component.html",
     styleUrls: [
-        "./SectionHeaderContainerComponent.css"
+        "./section-header.component.css"
     ]
 })
-export class SectionHeaderContainerComponent {
+export class SectionHeaderComponent {
 }
