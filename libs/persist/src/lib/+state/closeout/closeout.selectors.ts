@@ -78,16 +78,36 @@ const getGeneralExpenseList = createSelector(
 });
 //end general expense
 
-const getLoadedSubContractors = createSelector(
+//begin subcontracctors
+const getLoadedSub= createSelector(
   getCloseoutState,
-  (state: CloseoutState) => state.subContractorsLoaded);
+  (state: CloseoutState) => state.subLoaded);
 
-const getSubContractors = createSelector(
+const getSub = createSelector(
   getCloseoutState,
-  getLoadedSubContractors,
+  getLoadedSub,
   (state: CloseoutState, isLoaded) => {
-  return isLoaded ? state.subContractors : [];
+  return isLoaded ? state.sub : null;
 });
+
+const getSubGroup = createSelector(
+  getCloseoutState,
+  getLoadedSub,
+  (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.sub.groups : [];
+});
+//end subcontracctors
+
+// const getLoadedSubContractors = createSelector(
+//   getCloseoutState,
+//   (state: CloseoutState) => state.subContractorsLoaded);
+
+// const getSubContractors = createSelector(
+//   getCloseoutState,
+//   getLoadedSubContractors,
+//   (state: CloseoutState, isLoaded) => {
+//   return isLoaded ? state.subContractors : [];
+// });
 
 const getLoadedFinalPricing = createSelector(
   getCloseoutState,
@@ -110,8 +130,9 @@ export const closeoutQuery = {
   getLoadedGeneralExpense,
   getGeneralExpense,
   getGeneralExpenseList,
-  getLoadedSubContractors,
-  getSubContractors,
+  getLoadedSub,
+  getSub,
+  getSubGroup,
   getLoadedFinalPricing,
   getFinalPricing,
   getError,
