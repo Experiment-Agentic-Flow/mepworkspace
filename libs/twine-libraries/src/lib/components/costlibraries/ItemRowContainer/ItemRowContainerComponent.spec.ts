@@ -23,7 +23,7 @@ import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
 import { LibraryItem } from "../../../containers/cost-library/cost-library.component";
 
-describe(ItemRowContainerComponent.name, () => {
+xdescribe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
   let fixture: ComponentFixture<ItemRowContainerComponent>;
 

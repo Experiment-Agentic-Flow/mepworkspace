@@ -20,10 +20,11 @@ import { ItemFormCostRowComponent } from "./ItemFormCostRowComponent"
 import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
 */
 import { ItemRowContainerComponent } from "../ItemRowContainer/ItemRowContainerComponent"
-import { TabsComponent, TabComponent } from "../../tabs/TabsComponent"
-import { LibraryItem } from "../../../containers/cost-library/cost-library.component";
 
-describe(ItemRowContainerComponent.name, () => {
+import { LibraryItem } from "../../../containers/cost-library/cost-library.component";
+import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent";
+
+xdescribe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
   let fixture: ComponentFixture<ItemRowContainerComponent>;
 
