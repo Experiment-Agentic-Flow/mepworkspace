@@ -27,7 +27,7 @@
     </dxi-column>
 
     <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
-      [allowEditing]="true" [width]="70" [editorOptions]="{onKeyPress: onKeyPress}">
+      [allowEditing]="true" [width]="70" [editorOptions]="{onKeyPress: onKeyPress}"><!-- , onKeyDown: onKeyDown -->
       <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
         message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>

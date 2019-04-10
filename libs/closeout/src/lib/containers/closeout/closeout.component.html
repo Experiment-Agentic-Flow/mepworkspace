@@ -54,7 +54,7 @@
       <div *ngIf="showSubContractors" class="row">
         <div class="col py-2"></div>
         <div class="col-6 py-2">
-          <mep-sub-contractors [subContractors]="subContractors | async"></mep-sub-contractors>
+          <mep-subgrouplist [currencyCode]="currencyCode" (saveSubContractor)="onSaveSubContractor($event)"></mep-subgrouplist>
         </div>
         <div class="col py-2"></div>
       </div>

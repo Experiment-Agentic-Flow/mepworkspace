@@ -4,10 +4,10 @@ import { DataPersistence } from '@nrwl/nx';
 
 import { CloseoutPartialState } from './closeout.reducer';
 import { LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, 
-  LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSubContractors, SubContractorsLoaded, SubContractorsLoadError, 
+  LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError, 
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, 
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, 
-  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved } from './closeout.actions';
+  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved } from './closeout.actions';
 import { CloseoutService } from './services/closeout.service';
 import { map } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated } from '../estimates/estimates/estimates.actions';
@@ -115,20 +115,53 @@ export class CloseoutEffects {
     }
   });
   //END GENERAL EXPENSE
-  @Effect()
-  loadSubContractors$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadSubContractors, {
-    run: (action: LoadSubContractors, state: CloseoutPartialState) => {
-      return this.closeoutService.getSubContractors(action.payload).pipe(
-        map(data => {
-          return new SubContractorsLoaded(data);
-        })
-      )
-    },
-    onError: (action: LoadSubContractors, error) => {
-      console.error('Error', error);
-      return new SubContractorsLoadError(error);
-    }
-  });
+
+  //BEGIN SUBCONTRACTORS
+   @Effect()
+   loadSub$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadSub, {
+     run: (action: LoadSub, state: any) => {
+       return this.closeoutService.getSub(state.estimates.selectedId).pipe(
+         map(data => {
+           return new SubLoaded(data);
+         })
+       )
+     },
+     onError: (action: LoadLabor, error) => {
+       console.error('Error', error);
+       return new SubLoadError(error);
+     }
+   });
+ 
+   @Effect()
+   saveSub$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateSubPayloadModel, {
+     run: (action: CreateSubPayloadModel, state: any) => {
+       action.payload.estimateId = state.estimates.selectedId;
+       return this.closeoutService.saveSub(action.payload).pipe(
+         map(data => {
+           return new CreateSubPayloadModelSaved(data);
+         })
+       )
+     },
+     onError: (action: CreateSubPayloadModel, error) => {
+       console.error('Error', error);
+       return new CreateSubPayloadModelSaveError(error);
+     }
+   });
+   //END SUBCONTRACTORS
+  // @Effect()
+  // loadSubContractors$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadSubContractors, {
+  //   run: (action: LoadSubContractors, state: CloseoutPartialState) => {
+  //     return this.closeoutService.getSubContractors(action.payload).pipe(
+  //       map(data => {
+  //         return new SubContractorsLoaded(data);
+  //       })
+  //     )
+  //   },
+  //   onError: (action: LoadSubContractors, error) => {
+  //     console.error('Error', error);
+  //     return new SubContractorsLoadError(error);
+  //   }
+  // });
 
   @Effect()
   loadFinalPricing$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadFinalPricing, {
