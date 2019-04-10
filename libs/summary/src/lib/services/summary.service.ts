@@ -465,8 +465,8 @@ export class SummaryService {
           priceUnit: 'ea',
           discountMultiplier: 0.8,
           discountMultiplierOriginal: 0.8,
-          netPrice: 1.6,
-          netPriceOriginal: 1.6,
+          netPrice: 2.0,
+          netPriceOriginal: 2.0,
           laborHours: 1,
           laborHoursOriginal: 1,
           laborFactor: 1.0
