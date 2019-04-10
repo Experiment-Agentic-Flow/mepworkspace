@@ -1,7 +1,7 @@
 <div [id]="id" class="item-row-container">
     <div style="background-color: white" [style.border-left]="itemRow.isSelected? '5px solid #009AD9' : '5px solid transparent'">
-        <tabs tabWidth="350px">
-            <tab id="{{id}}-tab1" tabTitle="Cost Types" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes">
+        <twn-tabs tabWidth="350px">
+            <twn-tab id="{{id}}-tab1" tabTitle="Cost Types" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes">
                 <div *ngIf="itemRow.costItems.length > 0; else noCost">
                   <!-- TODO: Uncomment when ready
                     <div class="tab-div">
@@ -28,8 +28,8 @@
                         </tr>
                     </table>
                 </ng-template>
-            </tab>
-            <tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
+            </twn-tab>
+            <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
               <div class="tab-div">
                 <!-- TODO: Uncomment when ready
                       <ng-container *ngFor="let wbsItem of itemRow.wbsItems">
@@ -37,9 +37,9 @@
                       </ng-container>
                     -->
                   </div>
-              </tab>
-              <tab id="{{id}}-tab3" tabTitle="Future Stuff" i18n-tabTitle="Future Stuff@@ItemRowContainer_TabTitle3" disabled="true">
-              </tab>
-          </tabs>
+              </twn-tab>
+              <twn-tab id="{{id}}-tab3" tabTitle="Future Stuff" i18n-tabTitle="Future Stuff@@ItemRowContainer_TabTitle3" disabled="true">
+              </twn-tab>
+          </twn-tabs>
       </div>
   </div>
