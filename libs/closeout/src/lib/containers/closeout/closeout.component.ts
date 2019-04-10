@@ -1,7 +1,8 @@
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel } from '@hcworkspace/persist';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, ContractPayloadModel } from '@hcworkspace/persist';
 import { Component, OnInit, Inject, LOCALE_ID } from '@angular/core';
 import { CloseoutFacade, CloseoutService } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
+ 
 
 @Component({
   selector: 'mep-closeout',
@@ -31,12 +32,12 @@ export class CloseoutComponent implements OnInit {
     //equipment and general expense data are already loaded before we get to this page
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
  
-    this.subContractors = this.closeoutFacade.subContractors$;
+    //this.subContractors = this.closeoutFacade.subContractors$;
     this.finalPricing = this.closeoutFacade.finalPricing$;
 
     //grabing mocks from services, will need to switch to using the active EstimateId;
    
-    this.closeoutFacade.loadSubContractors('estimateId');
+    //this.closeoutFacade.loadSubContractors('estimateId');
     this.closeoutFacade.loadFinalPricing('estimateId');
   }
 
@@ -50,6 +51,10 @@ export class CloseoutComponent implements OnInit {
 
   onSaveLabor(e: LaborPayloadModel){
     this.closeoutFacade.saveLabor(e);
+  }
+
+  onSaveSubContractor(e: ContractPayloadModel){
+    //this.closeoutFacace.saveSubContractor(e);
   }
 
   onUpdateFooterNav(callingComponent: string){
