@@ -1,34 +1,33 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing"
-import { MatIconModule, MatIconRegistry } from "@angular/material"
-import { ReactiveFormsModule } from "@angular/forms"
-import { TestFormComponent } from "./TestFormComponent"
-import { TextInput1Component } from "./TextInput1Component"
+// import { async, ComponentFixture, TestBed } from "@angular/core/testing"
+// import { MatIconModule, MatIconRegistry } from "@angular/material"
+// import { ReactiveFormsModule } from "@angular/forms"
+// import { TestFormComponent } from "./TestFormComponent"
+// import { TextInput1Component } from "./TextInput1Component"
 
-//Since it doesn't necessary long term, Skipping the unit tests.
-xdescribe(TestFormComponent.name, () => {
-    let component: TestFormComponent;
-    let fixture: ComponentFixture<TestFormComponent>;
+// describe(TestFormComponent.name, () => {
+//     let component: TestFormComponent;
+//     let fixture: ComponentFixture<TestFormComponent>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-            declarations: [
-                TestFormComponent,
-                TextInput1Component
-            ],
-            imports: [
-                MatIconModule,
-                ReactiveFormsModule
-            ]
-        }).compileComponents();
-    }));
+//     beforeEach(async(() => {
+//         TestBed.configureTestingModule({
+//             declarations: [
+//                 TestFormComponent,
+//                 TextInput1Component
+//             ],
+//             imports: [
+//                 MatIconModule,
+//                 ReactiveFormsModule
+//             ]
+//         }).compileComponents();
+//     }));
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(TestFormComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-    });
+//     beforeEach(() => {
+//         fixture = TestBed.createComponent(TestFormComponent);
+//         component = fixture.componentInstance;
+//         fixture.detectChanges();
+//     });
 
-    it("should create", () => {
-        expect(component).toBeTruthy();
-    });
-});
+//     it("should create", () => {
+//         expect(component).toBeTruthy();
+//     });
+// });
