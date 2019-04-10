@@ -19,8 +19,9 @@ import { ItemRow } from "./CostLibraryComponent"
 import { ItemFormCostRowComponent } from "./ItemFormCostRowComponent"
 import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
 */
-import { ItemRowContainerComponent, ItemRow, EstimateItem, CostItem } from "./ItemRowContainerComponent"
 import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
+import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
+import { LibraryItem } from "../../../containers/cost-library/cost-library.component";
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -57,7 +58,7 @@ describe(ItemRowContainerComponent.name, () => {
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
 
-    comp.itemRow = new ItemRow(new EstimateItem(0, 1));
+    comp.item = new LibraryItem(0, "what the");
     fixture.detectChanges();
   });
 

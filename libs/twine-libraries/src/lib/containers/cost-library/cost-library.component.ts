@@ -11,12 +11,18 @@ import { LocalizationManager } from "../../common/localization/LocalizationManag
 export class CostLibraryComponent implements OnInit, OnDestroy {
   costLibraryId: number;
   private sub: any;
+  public items: LibraryItem[] = [];
 
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
 
-  constructor(private route: ActivatedRoute) {}
+  constructor(private route: ActivatedRoute) {
+
+    //TODO: get real items
+    this.items.push(new LibraryItem(1, "what the"));
+    this.items.push(new LibraryItem(2, "what the duce"));
+  }
 
   ngOnInit() {
     this.sub = this.route.params.subscribe(params => {
@@ -37,4 +43,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);
   }
+}
+
+// TODO: Use real ones
+export class LibraryItem {
+  constructor(public id: number = 0, public description: string = "test item") {
+  }
+  public costs = {};
+  public wbses = {};
 }

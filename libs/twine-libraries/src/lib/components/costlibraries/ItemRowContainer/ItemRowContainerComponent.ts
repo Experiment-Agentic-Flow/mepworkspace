@@ -1,7 +1,6 @@
 import { Component, Input, ViewChild } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-// TODO: Uncomment when ready
-//import { ItemRow } from "app/libraries/cost/CostLibraryComponent"
+import { LibraryItem } from '../../../containers/cost-library/cost-library.component';
 
 @Component({
     selector: "item-row-container",
@@ -13,26 +12,30 @@ import { TabsComponent } from "../../../common/tabs/TabsComponent"
 export class ItemRowContainerComponent {
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
+    private _item: LibraryItem;
 
-  @Input() itemRow: ItemRow;
+    //@Input() item: LibraryItem;
+    @Input()
+    set item(item: LibraryItem) {
+      this._item = item;
+    }
+    get item(): LibraryItem { 
+        return this._item; 
+    }
 
     get id() {
-        return `irc${this.itemRow.estimateItem.id}`;
+        return `irc${this.item.id}`;
     }
-}
 
-// TODO: Use real ones
-export class EstimateItem {
-  constructor(private estimateId: number, public id: number = 0) {
-  }
-}
+    get description() {
+        return this.item.description;
+    }
 
-export class CostItem {
-  constructor(private estimateId: number, public id: number = 0) {
-  }
-}
+    get isSelected() {
+        return false;
+    }
 
-export class ItemRow {
-  costItems: CostItem[] = [];
-  constructor(public estimateItem: EstimateItem) { }
+    get isExpanded() {
+        return true;
+    }
 }
