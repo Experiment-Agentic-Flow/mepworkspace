@@ -39,5 +39,9 @@
         "duplicationError": "Duplicate cost centers not permitted",
         "blankCostCenter": "Cost center/location cannot be blank",
         "maxLength": "Cost center/location can not exceed 50 characters"
+    },
+
+    "buttonText": {
+        "esc": "Esc"
     }
 }

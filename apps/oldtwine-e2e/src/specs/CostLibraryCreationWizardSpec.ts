@@ -20,6 +20,7 @@ const dashboardPage = new DashboardPage();
 
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCommon = require('../testData/commonData.json')
+const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 
 describe("Verify Dashboard Page", () => {
 
@@ -54,6 +55,52 @@ describe("Verify Dashboard Page", () => {
 
     it("Verify that next button is in enabled state", () => {
         expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
+    })
+
+    it("User should be able close the cost library creation wizard by clicking on Esc button and libraries landing page should be displayed", () => {
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.escText, jsonCostLibraryCreationWizard.buttonText.esc);
+        common.clickOnElement(costLibraryCreationWizard.escIcon);
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+    })
+
+    it("Verify that clicking on new library button displays the drop down options", () => {
+        common.clickOnElement(libraries.newLibraryButton);
+        expect(libraries.newLibraryDropDownList.isDisplayed()).toBeTruthy();
+    })
+
+    it("Verify that selecting start from scratch from new library drop down list should navigate to cost library creation wizard", () => {
+        common.clickOnElement(libraries.startFromScratchOption);
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.pageTitle);
+    })
+
+    it("User should be able close the cost library creation wizard by shifting focus to Esc button and hitting ENTER on it", () => {
+        costLibraryCreationWizard.escText.sendKeys(protractor.Key.ENTER);
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+    })
+
+    it("Verify that clicking on new library button displays the drop down options", () => {
+        common.clickOnElement(libraries.newLibraryButton);
+        expect(libraries.newLibraryDropDownList.isDisplayed()).toBeTruthy();
+    })
+
+    it("Verify that selecting start from scratch from new library drop down list should navigate to cost library creation wizard", () => {
+        common.clickOnElement(libraries.startFromScratchOption);
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.pageTitle);
+    })
+
+    it("User should be able close the cost library creation wizard by shifting focus to Esc button and hitting SPACE on it", () => {
+        costLibraryCreationWizard.escText.sendKeys(protractor.Key.SPACE);
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+    })
+
+    it("Verify that clicking on new library button displays the drop down options", () => {
+        common.clickOnElement(libraries.newLibraryButton);
+        expect(libraries.newLibraryDropDownList.isDisplayed()).toBeTruthy();
+    })
+
+    it("Verify that selecting start from scratch from new library drop down list should navigate to cost library creation wizard", () => {
+        common.clickOnElement(libraries.startFromScratchOption);
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.pageTitle);
     })
 
     it("Verify the field label of WBS bounding box", () => {
@@ -193,11 +240,6 @@ describe("Verify Dashboard Page", () => {
         costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
     })
 
-    // it("As soon as the user clears the entered character watermark text should be replaced for cost center field and Field label should disappear", () => {
-    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
-    //     expect(costLibraryCreationWizard.costCenterFieldLabel).not.toContain(jsonCostLibraryCreationWizard.fieldLabels.costCenter);
-    // })
-
     it("As soon as the user starts entering text hint text should be displayed under cost center bounding box stating Add new Cost Center/Location", () => {
         costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
         expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
@@ -224,17 +266,11 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Verify that the cost center field does not allow duplicate values", () => {
-        // costLibraryCreationWizard.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput4, 5, 4)
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
-        costLibraryCreationWizard.addNewCCtext.click();
-        costLibraryCreationWizard.makeSureDuplicateCostCenterChipDisplaysErrorState();
-        common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
-        common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationError);
+        costLibraryCreationWizard.ensureCCFieldDoesNotAllowDuplicateValues();
     })
 
     it("Make sure that the duplication error message disappears after clearing the duplicate cost center", () => {
         common.deleteText(costLibraryCreationWizard.costCenterTextInput);
-        // expect(costLibraryCreationWizard.costCenterErrorMsg.isDisplayed()).toBeFalsy();
     })
 
     it("Verify that the user is able to remove a cost center by clicking on delete icon", () => {
@@ -267,19 +303,13 @@ describe("Verify Dashboard Page", () => {
         expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
     })
 
-    // it("Add new Cost Center/Location option should not be displayed under cost center bounding box when user enters a Blank space as input to the new cost center name", () => {
-    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.SPACE);
-    //     // expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).not.toBeTruthy();
-    //     common.deleteText(costLibraryCreationWizard.costCenterTextInput);
-    // })
-
     it("Error string should be displayed for blank cost center when user enter a blank space as input to the new cost center name", () => {
         costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.SPACE);
         common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
         common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.blankCostCenter)
     })
 
-    it("Error string should be displayed for blank cost center should disappear as soon as the user enters a character followed by blank space", () => {
+    it("Error string displayed for blank cost center should disappear as soon as the user enters a character followed by blank space", () => {
         costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
         common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
         expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
@@ -311,12 +341,45 @@ describe("Verify Dashboard Page", () => {
 
     it("Double clicking on a cost center chip should change to display its edit state", () => {
         browser.actions().doubleClick(costLibraryCreationWizard.costCenterChips.first()).perform();
-        expect(costLibraryCreationWizard.costCenterEditState.isDisplayed()).toBeTruthy();
+        expect(costLibraryCreationWizard.costCenterInEditState.isDisplayed()).toBeTruthy();
     })
 
     it("Hitting enter after editing the cost center chip should save the changes", () => {
-        costLibraryCreationWizard.costCenterEditState.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+        browser.driver.switchTo().activeElement().sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         costLibraryCreationWizard.ensureChangesAreSavedToCostCenterChip(jsonCostLibraryCreationWizard.textInput.editedCC);
+    })
+
+    it("Upon editing the cost center chips, duplicate cost center names should not be allowed", () => {
+        costLibraryCreationWizard.ensureDuplicateCCIsNotAllowedUponEditing();
+    })
+
+    it("Blank space should not be allowed as an input to an existing cost center upon editing", () => {
+        costLibraryCreationWizard.ensureCCDoesNotAllowBlankSpaceUponEditing();
+    })
+
+    it("Error string displayed for blank cost center should disappear as soon as the user enters a character followed by blank space", () => {
+        browser.driver.switchTo().activeElement().sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+        common.borderbottomblue(costLibraryCreationWizard.ccEditBar);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    })
+
+    it("Upon editing a cost center field it should accept only 50 characters", () => {
+        costLibraryCreationWizard.ensureCCAcceptsOnly50CharacUponEditing();
+    })
+
+    it("User should not be able to add a cost center with lengthy name which has more than 50 characters while editing an existing cost center chip", () => {
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+        costLibraryCreationWizard.ensureCCAllowsOnly50Characters(jsonCommon.textBoxInput.input51Characters);
+    })
+
+    it("User should be able to delete a edited cost center chip", () => {
+        costLibraryCreationWizard.retrieveCostCenterCountBeforeDeletion();
+        costLibraryCreationWizard.removeCostCenterUsingKeyboardAction(protractor.Key.ENTER);
+        costLibraryCreationWizard.retrieveCostCenterCountAfterDeletion();
+    })
+
+    it("Make sure that the chip count is decremented by 1 after deletion", () => {
+        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
     })
 })
