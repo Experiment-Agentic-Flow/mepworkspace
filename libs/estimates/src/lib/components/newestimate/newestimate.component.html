@@ -1,46 +1,70 @@
-<form (submit)="onFormSubmit()" id="formEstimate">
-  <dx-form #estimateForm [formData]="estimateViewModel"
-  [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true">
-    <dxi-item dataField="id" [visible]="false" validationGroup="estimateData">
-      <dxo-label [visible]="false"></dxo-label>
-    </dxi-item>
-    <dxi-item dataField="name" [label]="{text: 'Estimate name'}" id="txtEstimateName">
-      <dxi-validation-rule type="required" message="Estimate name is required"></dxi-validation-rule>
-    </dxi-item>
-    <dxi-item dataField="estimateid"  [label]="{text: 'Estimate ID'}"
-    [editorOptions]="{ placeholder: 'ID number for job (optional)' }">
-      <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken" message="This is in use.  Enter a unique Estimate ID.">
-      </dxi-validation-rule>
-    </dxi-item>
-    <dxi-item dataField="estimatorName" [editorOptions]="{ readOnly: true }" [label]="{text: 'Estimator name'}">
-      <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>
-    </dxi-item>
-    <dxi-item dataField="dueDate" editorType="dxDateBox" [label]="{text: 'Bid date & time'}"
-   [editorOptions]="{ placeholder: 'Select', type: 'datetime', width: '100%', invalidDateMessage: 'The date must have the following format: mm/dd/yyyy' }">
-    <!-- <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate" message="Bid date is out of range."></dxi-validation-rule> -->
-<dxi-validation-rule
-    type="range"
-    [min]="minDate"
-    [max]="maxDate"
-    message="Bid date must be today or greater and within a year">
-</dxi-validation-rule>
-    </dxi-item>
-    <dxi-item dataField="laborUnits" editorType="dxSelectBox" [label]="{text: 'Labor units'}" 
-    [editorOptions]="{ items: laborUnits }"></dxi-item>
-    <dxi-item dataField="measurementSystem" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}"
-      [label]="{text: 'Units'}">
-      <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
-    </dxi-item>
-    <dxi-item
-    itemType="button"
-    horizontalAlignment="left"
-    [buttonOptions]="buttonSaveOptions">
-</dxi-item>
-    <dx-validation-summary id="summary"></dx-validation-summary>
+
+<form (submit)="onFormSubmit($event)" id="formEstimate">
+  <dx-form #estimateForm   [formData]="estimateViewModel"
+    [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true">
+
+      <dxi-item dataField="id" [visible]="false" validationGroup="estimateData">
+        <dxo-label [visible]="false"></dxo-label>
+      </dxi-item>
+
+      <dxi-item dataField="name" cssClass="form-row" [label]="{text: 'Estimate name'}" id="txtEstimateName">
+        <dxi-validation-rule type="required" message="Estimate name is required"></dxi-validation-rule>
+      </dxi-item>
+
+      <dxi-item dataField="estimateid" cssClass="form-row" [label]="{text: 'Estimate ID'}"
+      [editorOptions]="{ placeholder: 'ID number for job (optional)' }">
+        <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken" message="This is in use.  Enter a unique Estimate ID.">
+        </dxi-validation-rule>
+      </dxi-item>
+
+      <dxi-item dataField="estimatorName" cssClass="form-row" [editorOptions]="{ readOnly: true }" [label]="{text: 'Estimator name'}">
+        <dxi-validation-rule type="required" message="Estimator name is required"></dxi-validation-rule>
+      </dxi-item>
+
+      <dxi-item dataField="dueDate" cssClass="form-row" editorType="dxDateBox" [label]="{text: 'Bid date & time'}"
+     [editorOptions]="{ placeholder: 'Select', type: 'datetime', width: '100%', invalidDateMessage: 'The date must have the following format: mm/dd/yyyy' }">
+      <!-- <dxi-validation-rule type="range" [min]="minDate" [max]="maxDate" message="Bid date is out of range."></dxi-validation-rule> -->
+        <dxi-validation-rule
+            type="range"
+            [min]="minDate"
+            [max]="maxDate"
+            message="Bid date must be today or greater and within a year">
+        </dxi-validation-rule>
+      </dxi-item>
+
+      <dxi-item dataField="laborUnits" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Labor units'}"
+   [editorOptions]="{ items: laborUnits }"></dxi-item>
+
+   <dxi-item dataField="measurementSystem" cssClass="form-row" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}"
+     [label]="{text: 'Units'}">
+     <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
+   </dxi-item>
+
+      <dx-validation-summary id="summary" validationGroup="estimateData"></dx-validation-summary>
+
   </dx-form>
-</form>
-  <div style="text-align: center; padding: 8px">
-    <span style="padding-right: 10px">
-      <trimble-button className="btn-secondary" (onClick)="onCancel()"  id="estimateCancelButton">Cancel</trimble-button>
-    </span>
+
+
+  <div class="form-row">
+    <div class="col-6">
+      <dx-button
+        itemType="button"
+        text="Cancel"
+        [useSubmitBehavior]="false"
+        class="btn btn-secondary --small"
+        (onClick)="this.onCancel()"
+        >
+      </dx-button>
+    </div>
+    <div class="col-6">
+      <dx-button
+        itemType="button"
+        text="Create estimate"
+        [useSubmitBehavior]="true"
+        class="btn btn-primary --small"
+        >
+      </dx-button>
+    </div>
   </div>
+
+</form>
