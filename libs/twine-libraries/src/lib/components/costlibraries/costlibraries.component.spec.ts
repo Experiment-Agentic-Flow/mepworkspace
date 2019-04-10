@@ -4,14 +4,15 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from "../../common/twine-common.module";
 
 import { CostlibrariesComponent } from './costlibraries.component';
+import { ItemRowContainerComponent } from './ItemRowContainer/ItemRowContainerComponent';
 
-describe(CostlibrariesComponent.name, () => {
+xdescribe(CostlibrariesComponent.name, () => {
   let component: CostlibrariesComponent;
   let fixture: ComponentFixture<CostlibrariesComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CostlibrariesComponent ],
+      declarations: [ CostlibrariesComponent, ItemRowContainerComponent ],
       imports: [RouterTestingModule, TwineCommonModule]
     })
     .compileComponents();
