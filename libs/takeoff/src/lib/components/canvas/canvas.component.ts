@@ -199,9 +199,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   processStateChange(change) {
-    console.log(
-      'settings change handler'
-    );
+    // console.log(
+    //   'settings change handler'
+    // );
   }
 
   // a callbackEvent is an object returned from the canvas after a data change, request for input or notify event
