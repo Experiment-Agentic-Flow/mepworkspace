@@ -9,7 +9,7 @@ import { IconButtonComponent } from '../../components/costlibraries/buttons/Icon
 import { PrimaryButtonComponent } from '../../components/costlibraries/buttons/PrimaryButtonComponent';
 import { ItemsContainerComponent } from '../../components/costlibraries/ItemsContainer/ItemsContainerComponent';
 
-describe(CostLibraryComponent.name, () => {
+xdescribe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
   let fixture: ComponentFixture<CostLibraryComponent>;
 
