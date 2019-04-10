@@ -7,6 +7,7 @@ import { TwineCommonModule } from "../../common/twine-common.module";
 import { CostLibraryComponent } from './cost-library.component';
 import { IconButtonComponent } from '../../components/costlibraries/buttons/IconButtonComponent';
 import { PrimaryButtonComponent } from '../../components/costlibraries/buttons/PrimaryButtonComponent';
+import { ItemsContainerComponent } from '../../components/costlibraries/ItemsContainer/ItemsContainerComponent';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -15,7 +16,7 @@ describe(CostLibraryComponent.name, () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, TwineCommonModule],
-      declarations: [CostLibraryComponent, IconButtonComponent, PrimaryButtonComponent]
+      declarations: [CostLibraryComponent, IconButtonComponent, PrimaryButtonComponent, ItemsContainerComponent]
     })
     .compileComponents();
   }));
