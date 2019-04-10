@@ -20,7 +20,7 @@ import { ItemFormCostRowComponent } from "./ItemFormCostRowComponent"
 import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
 */
 import { ItemRowContainerComponent, ItemRow, EstimateItem, CostItem } from "./ItemRowContainerComponent"
-import { TabsComponent, TabComponent } from "../../tabs/TabsComponent"
+import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;

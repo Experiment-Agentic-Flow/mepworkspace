@@ -3,13 +3,12 @@ import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/cr
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Redirect to takeoff - Refreshing drawing page with uploaded file test:', () => {
     const secondaryNavigationPage = new SecondaryNavigationPage();
 
-    const estimateName = 'RefreshingDrawingPage-WithUploadedFile-Test' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const estimateName = generateUniqueName('RefreshingDrawingPage-WithUploadedFile-Test');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();

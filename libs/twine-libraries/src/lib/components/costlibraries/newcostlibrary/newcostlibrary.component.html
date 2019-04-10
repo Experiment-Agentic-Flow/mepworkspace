@@ -2,11 +2,13 @@
 
   <text-input [id]="'name-'+id" [textInput]="name"
               [includeMagicLabel]="true"
-              bind-label="nomenclatureAssetTypeCostLibrary + ' Name'"
+              
+              label="CostLibrary Name"
               i18n-bind-label="Cost Library Name Label@@CostLibraryCreationComponent_CostLibraryNameLabel"
-              bind-placeHolder="nomenclatureAssetTypeCostLibrary + ' Name'"
+              placeHolder="Enter CostLibrary Name"
+              
               i18n-bind-placeHolder="Cost Library Name Placeholder@@CostLibraryCreationComponent_CostLibraryNamePlaceholder"
               [maxLength]="consts.maxLengths.costLibraryName+1"
-              [isCssTextInput]="true">CostLibrary[1]
+              [isCssTextInput]="true">
   </text-input>
 </div>

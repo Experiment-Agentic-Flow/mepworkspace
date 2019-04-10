@@ -15,11 +15,11 @@ import { InputLabelComponent } from '../common/InputLabelComponent';
 import { ErrorMessagesComponent } from '../common/ErrorMessagesComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
+import { CostlibrariesFacade } from '@hcworkspace/twine-persist';
 
 describe(CreateComponent.name, () => {
   let component: CreateComponent;
   let fixture: ComponentFixture<CreateComponent>;
-
 
   const scheduler = new TestScheduler((actual, expected) => {
     expect(actual).toEqual(expected);
@@ -30,7 +30,7 @@ describe(CreateComponent.name, () => {
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule,StoreModule.forRoot({})],
       declarations: [CreateComponent, NewCostLibraryComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
         TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ],
-        providers: [Store]
+        providers: [Store, {provide: CostlibrariesFacade}]
     })
     .compileComponents();
   }));
@@ -63,7 +63,7 @@ describe(CreateComponent.name, () => {
   it("can go to steps 2", () => {
    component.next();
    expect(component.step).toBe(2);
- 
+
   component.currentStepIsLast == true;
    expect(component.step).toBe(2);
 

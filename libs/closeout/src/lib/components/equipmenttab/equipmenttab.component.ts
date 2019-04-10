@@ -2,31 +2,29 @@ import { RateTypeModel } from './../../models/ratetype.model';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import CustomStore from 'devextreme/data/custom_store';
-import { Component, OnInit, Output, EventEmitter, Inject, LOCALE_ID } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
 import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel } from '@hcworkspace/persist';
-import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
-import { getLocaleCurrencySymbol } from '@angular/common';
- 
- 
+import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';import { Observable } from 'rxjs';
+import { map, takeWhile } from "rxjs/operators";
+
+
 @Component({
   selector: 'mep-equipmenttab',
   templateUrl: './equipmenttab.component.html',
   styleUrls: ['./equipmenttab.component.scss']
 })
-export class EquipmenttabComponent implements OnInit {
-
+export class EquipmenttabComponent implements OnInit, OnDestroy {
+  @Input() currencyCode: string;
   @Output() saveEquipment: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
-  dataSource;
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
-  updatedEquipmentPayload: EquipmentPayloadModel
+  updatedEquipmentPayload: EquipmentPayloadModel;
   equipmentAsync = this.closeoutFacade.equipment$;
-  currencyCode: string;
+
   rateTypesData: any;
   newEquipment: EquipmentViewModel = {
     id: null,
-    estimateId: null,
-    equipment: '[Add Equipment]',
+    equipment: '[Add Rental Equipment]',
     quantity: 0,
     rentalLength: 0,
     rateType: RateType.Hourly,
@@ -38,44 +36,43 @@ export class EquipmenttabComponent implements OnInit {
     adjustedTotal: 0,
     delete: false
   };
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
+  public dataSource$: Observable<DataSource>;
+  private readonly keyFieldName = 'id';
+  alive=true;
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
-   
-    this.closeoutFacade.equipment$.subscribe((data) => {
-      this.updatedEquipmentPayload = data;
-
-      this.dataSource = new DataSource({
-        store: new ArrayStore(
-          {
-            data: data.equipmentList.map(equipmentItem => new NewEquipmentViewModel(equipmentItem)),
-            key: 'id',
-            onUpdating: (key, update) => this.dataSourceUpdating(key, update) 
-            //onRemoving: (key) => this.dataSourceDeleting(key)
-          }),
-      });
-
-      this.dataSource.load().done(() => { });
-    });
-    this.initRateTypeOptions();
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);
     //devnote: reference: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/CRUDOperations/Angular/Light/
     //https://js.devexpress.com/Documentation/ApiReference/Data_Layer/ArrayStore/Configuration/
 
+     
+  this.dataSource$ = this.closeoutFacade.equipment$.pipe(
+      map(data => new DataSource({
+        store: new ArrayStore({
+          data: data.equipmentList.map(equipmentItem => new NewEquipmentViewModel(equipmentItem)),
+          key: this.keyFieldName,
+          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
+        })
+      }))
+    );
+ 
+    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
+      this.updatedEquipmentPayload = x;
+    });
+
+    this.initRateTypeOptions();
   }
+
   deleteRow(data) {
     this.dataSourceDeleting(data.row.rowIndex);
   }
-  // dataSourceDeleting(key: string) {
-  //   const equipmentListIndex = this.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
-  //   this.updatedEquipmentPayload.equipmentList[equipmentListIndex].delete = true;
-  //   this.saveEquipment.emit(this.updatedEquipmentPayload);
-  // }
-  
+
+
   dataSourceDeleting(index: number) {
     this.updatedEquipmentPayload.equipmentList[index].delete = true;
     this.saveEquipment.emit(this.updatedEquipmentPayload);
   }
+  
   dataSourceUpdating(key: string, update: Partial<Pick<EquipmentViewModel, UpdatablePropertyNamesEquipment>>) {
     const equipmentListIndex = this.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
 
@@ -147,12 +144,12 @@ export class EquipmenttabComponent implements OnInit {
     });
 
     this.rateTypesData = {
-        paginate: true,
-        store: new CustomStore({
-            key: "Value",
-            loadMode: "raw",
-            load: () => rateTypeList 
-        })
+      paginate: true,
+      store: new CustomStore({
+        key: "Value",
+        loadMode: "raw",
+        load: () => rateTypeList
+      })
     };
   }
 
@@ -166,9 +163,37 @@ export class EquipmenttabComponent implements OnInit {
   // }
 
   onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.columnIndex === 5 || e.columnIndex === 9)) {
+
+    // e.column.dataField preferred over e.columnIndex
+    if (e.rowType === 'data' && (e.column.dataField === 'initialTotal' || e.column.dataField === 'adjustedTotal')) {
       e.cellElement.bgColor = '#f7f8fa';
     }
   }
+ 
+
+
+//devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
+//https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html
+//** */https://www.devexpress.com/Support/Center/Question/Details/T494474/dxdatagrid-how-to-select-all-text-when-a-cell-is-focused
+  onEditorPreparing(e) {
+    if(e.dataField !== "rateType" && e.parentType === "dataRow"){
+             
+      e.editorOptions.onFocusIn = function(args){            
+        args.element.querySelector('.dx-texteditor-input').select();
+      }          
+   }
+  }
+
+  onKeyPress(e) {
+    if (e.event.keyCode === 46) {
+      e.event.preventDefault();
+    }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
 
 }
+
+

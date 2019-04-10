@@ -4,11 +4,14 @@ import { MatIconModule} from '@angular/material'
 
 import { ComboTitleComponent } from './combotitle/combo-title.component';
 import { SectionHeaderComponent } from './section-header/section-header.component';
+import { TabComponent, TabsComponent } from './tabs/TabsComponent';
 
 @NgModule({
   declarations: [
     ComboTitleComponent,
-    SectionHeaderComponent
+    SectionHeaderComponent,
+    TabComponent,
+    TabsComponent,
   ],
   imports: [
     CommonModule,
@@ -16,7 +19,9 @@ import { SectionHeaderComponent } from './section-header/section-header.componen
   ],
   exports: [
     ComboTitleComponent,
-    SectionHeaderComponent
+    SectionHeaderComponent,
+    TabComponent,
+    TabsComponent,
   ]
 })
 export class TwineCommonModule { }
