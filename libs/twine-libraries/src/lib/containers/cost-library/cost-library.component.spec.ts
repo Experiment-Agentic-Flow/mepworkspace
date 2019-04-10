@@ -1,9 +1,12 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from "@angular/router/testing"
+import { MatIconModule } from '@angular/material';
 
 import { TwineCommonModule } from "../../common/twine-common.module";
 import { CostLibraryComponent } from './cost-library.component';
+import { IconButtonComponent } from '../../components/costlibraries/buttons/IconButtonComponent';
+import { PrimaryButtonComponent } from '../../components/costlibraries/buttons/PrimaryButtonComponent';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -11,8 +14,8 @@ describe(CostLibraryComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TwineCommonModule],
-      declarations: [CostLibraryComponent]
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule],
+      declarations: [CostLibraryComponent, IconButtonComponent, PrimaryButtonComponent]
     })
     .compileComponents();
   }));
