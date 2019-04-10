@@ -20,6 +20,8 @@ import { ItemFormCostRowComponent } from "./ItemFormCostRowComponent"
 import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
 */
 import { ItemsContainerComponent } from "./ItemsContainerComponent"
+import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
+import { ItemRowContainerComponent } from "../ItemRowContainer/ItemRowContainerComponent"
 import { LibraryItem } from "../../../containers/cost-library/cost-library.component";
 
 describe(ItemsContainerComponent.name, () => {
@@ -29,7 +31,7 @@ describe(ItemsContainerComponent.name, () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [
-        ItemsContainerComponent
+        ItemsContainerComponent, ItemRowContainerComponent, TabsComponent, TabComponent
       ],
       imports: [
         FormsModule,
@@ -51,4 +53,6 @@ describe(ItemsContainerComponent.name, () => {
   it('should create', () => {
     expect(comp).toBeTruthy();
   });
+
+  // TODO: More
 });
