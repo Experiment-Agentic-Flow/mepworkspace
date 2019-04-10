@@ -23,7 +23,6 @@ import { ItemsContainerComponent } from "./ItemsContainerComponent"
 import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
 import { ItemRowContainerComponent } from "../ItemRowContainer/ItemRowContainerComponent"
 import { LibraryItem } from "../../../containers/cost-library/cost-library.component";
-import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent";
 
 xdescribe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
