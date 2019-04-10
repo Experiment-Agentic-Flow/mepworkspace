@@ -77,7 +77,7 @@ describe('EstimatesEffects', () => {
   });
 
   describe('createEstimate$', () => {
-    it('should emit actions for both estimate created, with the payload of the created estimate and estimate selected, with the id of the created estimate', () => {
+    xit('should emit actions for both estimate created, with the payload of the created estimate and estimate selected, with the id of the created estimate', () => {
       
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
 

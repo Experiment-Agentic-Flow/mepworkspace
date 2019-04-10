@@ -23,6 +23,7 @@ class MepTakeoffTicksheetTestDoubleComponent {
   @Input() activeDrawing;
   @Input() activeAuditTrail;
   @Input() enableOST;
+  @Input() currencyCode;
 }
 
 class TickSheetStub {

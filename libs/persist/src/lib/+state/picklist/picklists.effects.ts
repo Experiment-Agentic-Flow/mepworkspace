@@ -21,10 +21,6 @@ import { LogsFacade } from '@hcworkspace/logger';
 export class PicklistsEffects {
   @Effect()
   loadPicklists$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklists, {
-    // run: (action: LoadPicklists, state: PicklistsPartialState) => {
-    //   // Your custom REST 'load' logic goes here. For now just return an empty list...
-    //   return new PicklistsLoaded([]);
-    // },
     run: (action: LoadPicklists, state: any) => {
     // Your custom REST 'load' logic goes here. For now just return an empty list...
       return this.itemService.getEstimateSystemSetupForEstimate(state.estimates.selectedId).pipe(map (data =>  {
