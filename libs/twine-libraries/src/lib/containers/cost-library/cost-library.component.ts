@@ -28,8 +28,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.sub = this.route.params.subscribe(params => {
       this.costLibraryId = +params['costLibraryId']; // (+) converts string 'id' to a number
 
-      // TODO: Use right lib name
-      this.setBreadcrumbs(`Cost library ${this.costLibraryId}`);
+      // TODO: Load CL using twine-persist
+      let cl = {
+        id: this.costLibraryId,
+        name: "Sample Cost Library"
+      };
+      this.setBreadcrumbs(cl.name);
     });
   }
 
