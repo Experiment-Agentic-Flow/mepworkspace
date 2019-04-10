@@ -29,6 +29,10 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   modalTitle: string;
   alive = true;
 
+  disabledOpacity = {'opacity': '0.5'};
+  enabledOpacity = {'opacity': '1.0'};
+  currentOpacity;
+
 
   constructor(private closeoutFacade: CloseoutFacade, private formBuilder: FormBuilder) { }
 
@@ -49,6 +53,7 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
     this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive ) ).subscribe(data => {
       if (data.rateType === LaborRateType.Blended) {
         this.enable();
+        this.currentOpacity = this.enabledOpacity;
       }
       else {
         this.modalTitle = 'Switch to Blended Rate?';
@@ -59,6 +64,7 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
         this.blendedFormBurden.patchValue({burden: 0});
         this.blendedFormFringe.patchValue({fringe: 0});
         this.disable();
+        this.currentOpacity = this.disabledOpacity;
       }
     });
   }
@@ -93,15 +99,17 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   }
 
   private disable() {
-    this.blendedFormCost.disable();
-    this.blendedFormBurden.disable();
-    this.blendedFormFringe.disable();
+    // this.blendedFormCost.disable();
+    // this.blendedFormBurden.disable();
+    // this.blendedFormFringe.disable();
+    this.currentOpacity = this.disabledOpacity;
   }
 
   private enable() {
-    this.blendedFormCost.enable();
-    this.blendedFormBurden.enable();
-    this.blendedFormFringe.enable();
+    // this.blendedFormCost.enable();
+    // this.blendedFormBurden.enable();
+    // this.blendedFormFringe.enable();
+    this.currentOpacity = this.enabledOpacity;
   }
 
   saveLaborVals(e) {
@@ -139,6 +147,10 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
     if (this.laborModel.rateType === LaborRateType.Crew) {
       this.popupVisible = true;
     }
+  }
+
+  fetchOpacity() {
+    return this.currentOpacity;
   }
 
   cancelRateSwitch(e) {
