@@ -21,8 +21,9 @@ import { InputLabelComponent } from './components/costlibraries/common/InputLabe
 import './components/extensions/ExtensionsModule';
 import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
 import { NewCostLibraryComponent } from './components/costlibraries/newcostlibrary/newcostlibrary.component';
-import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
+import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
+import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -45,8 +46,9 @@ export const librariesRoutes: Route[] = [
     TextInputErrorComponent,
     ErrorMessagesComponent,
     NewCostLibraryComponent,
+    CostLibraryComponent,
+    ItemsContainerComponent,
     ItemRowContainerComponent,
-    CostLibraryComponent
   ]
 })
 
