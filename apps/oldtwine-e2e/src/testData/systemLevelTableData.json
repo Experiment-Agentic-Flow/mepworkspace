@@ -1,0 +1,36 @@
+{
+    "systemLevelTableComponents": {
+        "panelLibraries": "Libraries",
+        "pageHeader": "COST LIBRARIES & SYSTEM-LEVEL TABLES",
+        "sectionheader1": "COST LIBRARIES",
+        "sectionHeader2": "SYSTEM-LEVEL TABLES",
+        "columnName": "Name",
+        "columnOwner": "Owner",
+        "columnModified": "Last Modified",
+        "columnStatus": "Status",
+        "newTable": "NEW TABLE",
+        "tableMenu1": "Cost Types",
+        "tableMenu2": "Work Breakdown Structures (WBS)",
+        "tableMenu3": "Units",
+        "tableMenu4": "Formulas",
+        "tableMenu5": "Labor Definition & Rates",
+        "tableMenu6": "Equipment Definition & Rates",
+        "tableMenu7": "Markups,Taxes & Bonds",
+        "tableMenu8": "Subs & Suppliers Rates",
+        "costTypeSubmenu": "Cost Type Table",
+        "onHoverScrollBar": "auto"
+    },
+
+    "costTypePageHeaders": {
+        "costTypesHeader": "COST TYPES",
+        "costTypeTableHeader": "COST TYPE TABLE"
+    },
+
+    "iconButtonColour": {
+        "panelBorderColour": "4px solid rgb(0, 154, 217)",
+        "newTableButtonDefaultColour": "rgba(0, 67, 123, 1)",
+        "newTableButtonChangedColour": "rgba(23, 125, 182, 1)",
+        "defaultColourIcon": "rgba(255, 255, 255, 1)",
+        "changedColourIcon": "rgba(0, 154, 217, 1)"
+    }
+}
