@@ -87,7 +87,7 @@ export class CrewrateComponent implements OnInit, OnDestroy {
 
   onCellPrepared(e)
   {
-    if (e.rowType === 'data' && (e.columnIndex === 5)) {
+    if (e.rowType === 'data' && (e.column.dataField === 'total')) {
       e.cellElement.bgColor = '#f7f8fa';
     }
   }
