@@ -1,0 +1,44 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* Icons */
+@import "icons/twine-icon-font.css";
+
+body {
+    /* Required for main panels to clip children */
+    min-height: 500px;
+    /* Hide scroll bars and let components show them */
+    overflow: hidden;
+    background-color: #F3F3F7;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Open Sans';
+    font-size: 12px;
+    /*display: inline-grid;*/
+}
+
+[hidden] {
+    display: none !important;
+}
+
+img {
+    /* Stops images from having a bit of whitespace beneath them. */
+    display: block
+}
+
+.centerVertical {
+  align-items: center;
+  display: -webkit-box; /* OLD - iOS 6-, Safari 3.1-6, BB7 */
+  display: -ms-flexbox; /* TWEENER - IE 10 */
+  display: -webkit-flex; /* NEW - Safari 6.1+. iOS 7.1+, BB10 */
+  display: flex; /* NEW, Spec - Firefox, Chrome, Opera */
+}
+
+/* For hiding Bootstrap 4 dropdown's down arrow */
+.dropdown-toggle::after {
+  display: none;
+}

@@ -1,0 +1,34 @@
+<!-- Default background to white, use comboClass to override it and set others -->
+<!-- Size is independent from class, and tabindex is required -->
+<div class="dropdown bs-combo" [ngClass]="comboClass" [style.width]="width" [style.height]="height" tabindex="0">
+    <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
+    <a class="dropdown-toggle centerVertical flexColumnContainer align-item" data-toggle="dropdown">
+        <!-- Left icon if given -->
+        <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="flexColumnStatic svg-size" [ngClass]="leftIconClass"></mat-icon>
+
+        <!-- Text -->
+        <span *ngIf="!selectedItem" [title]="title" [style.font-size]="fontSize" class="placeholder-text useEllipses flexColumnFill">{{placeholder}}</span>
+        <span *ngIf="selectedItem" [title]="title" [style.font-size]="fontSize" class="selected-text useEllipses flexColumnFill">{{selectedItem.text}}</span>
+
+        <!-- Right icon; may have different size -->
+        <mat-icon [svgIcon]="icon" [ngClass]="iconClass" [style.width]="iconSize" [style.height]="iconSize"></mat-icon>
+    </a>
+
+    <!-- Based on bs-dropdown's; changes must be in sync -->
+    <ul class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
+        <li *ngFor="let item of items">
+            <!-- Default implementation -->
+            <ng-container *ngIf="!useTemplate">
+                <!-- Combo item doesn't have url for router link -->
+                <a class="dropdown-item useEllipses" [ngClass]="item.disabled? 'disabled' : ''" [style.text-align]="itemTextAlign" href="javascript:void(0)" [title]="item.text"
+                   (click)="itemClicked(item)" (keyup)="onKeyUp($event, item)">{{item.text}}</a>
+            </ng-container>
+
+            <!-- Custom implementation -->
+            <ng-template *ngIf="useTemplate"
+                         [ngTemplateOutlet]="itemTemplate"
+                         [ngTemplateOutletContext]="{ item: item }">
+            </ng-template>
+        </li>
+    </ul>
+</div>

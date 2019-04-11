@@ -1,0 +1,16 @@
+<button class="primary-button centerVertical flexColumnContainer" [ngClass]="(isButtonMedium) ? 'text-button-medium' : 'text-button'" id="{{id}}Button" [disabled]="disabled" [title]="title" [style.width]="width" [style.height]="height"
+        (click)="buttonClicked()" (keyup)="onKeyUp($event)">
+    <div *ngIf="(svgIcon || charIcon) && !rightIcon" class="flexColumnStatic" style="padding-right: 0.5em">
+        <div *ngIf="svgIcon" class="svg-size">
+            <mat-icon [svgIcon]="svgIcon" inline="true"></mat-icon>
+        </div>
+        <span *ngIf="charIcon" class="char-icon">{{charIcon}}</span>
+    </div>
+    <span class="flextColumnFill">{{text}}</span>
+    <div *ngIf="(svgIcon || charIcon) && rightIcon" class="flexColumnStatic" style="padding-left: 0.7em">
+        <div *ngIf="svgIcon" class="svg-size-small">
+            <mat-icon [svgIcon]="svgIcon" inline="true"></mat-icon>
+        </div>
+        <span *ngIf="charIcon" class="char-icon">{{charIcon}}</span>
+    </div>
+</button>

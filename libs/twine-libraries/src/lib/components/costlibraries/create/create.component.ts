@@ -1,0 +1,140 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
+import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
+import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
+import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostlibrariesFacade } from '@hcworkspace/twine-persist';
+import { TextInputLogic } from '../common/TextInputLogic';
+import { TextInputComponent } from '../common/TextInputComponent';
+import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
+
+// TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
+@Component({
+  selector: 'hcworkspace-create',
+  templateUrl: './create.component.html',
+  styleUrls: ['./create.component.scss']
+})
+export class CreateComponent extends NewCostLibraryComponent implements OnInit {
+  public createCostLibraryURL: string;
+  enableOrDisableButtons: boolean = false;
+  wizardWbsChipConfig = new Type2ChipConfig();
+  wizardCostCenterChipConfig = new Type1ChipConfig(false);
+  systemWbses = null;
+  costCenters: CostCenter[] = [];
+  costLibrary: CostLibraryDto;
+
+  nomenclature = {
+    wizard1Title: 'CREATE NEW COST LIBRARY',
+    wizard2Title: 'WORKING WITH ADDING COST LIBRARY ITEMS',
+    enableMultiDimentional: 'Enable multi-dimensional pricing for items',
+    multiPricingOn:
+      'By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences',
+    formViewTitle: 'Work in Form View',
+    formViewDescription:
+      'In this view, you will work with friendly form fields in order to add items, specify cost types and applicable work breakdown structures',
+    gridViewTitle: 'Work in Grid View',
+    gridViewDescription:
+      'In this view, you will work in a traditional grid where item properties can be defined as columns'
+  };
+
+  constructor(
+    private router: Router,
+    private systemWbsesFacade: SystemwbsesFacade,
+    private costLibraryFacade: CostlibrariesFacade
+  ) {
+    super();
+    this.createCostLibraryURL = '/libraries/costs/create';
+  }
+
+  ngOnInit() {
+    this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
+    this.systemWbsesFacade.loadAllSystemWbses();
+  }
+
+  cancel() {
+    if (this.router.url.match(this.createCostLibraryURL)) {
+      this.router.navigate(['/libraries']);
+    }
+  }
+
+  onTabKeyEscape(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space || event.keyCode === Key.Escape) {
+      this.cancel();
+    }
+  }
+
+  // Creation steps from 1 to 2
+  step = 1;
+
+  //Creation Wizard Steps Defined
+  get currentStepIsLast(): boolean {
+    return this.step === 2;
+  }
+
+  get currentStepIsFirst(): boolean {
+    return this.step === 1;
+  }
+
+  previous() {
+    --this.step;
+  }
+
+  next() {
+    const oldStep = this.step;
+    if (this.step < 2) ++this.step;
+    if (this.step === oldStep) {
+      this.createCostLibrary();
+    }
+  }
+
+  setSwitchOnOrOff() {
+    this.enableOrDisableButtons = !this.enableOrDisableButtons;
+  }
+
+  onTabKeySwitchGroup(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.setSwitchOnOrOff();
+    }
+  }
+
+  setSwitchRadioOn() {
+    if (this.enableOrDisableButtons) this.enableOrDisableButtons = !this.enableOrDisableButtons;
+  }
+
+  setSwitchRadioOff() {
+    if (this.enableOrDisableButtons === false) this.enableOrDisableButtons = !this.enableOrDisableButtons;
+  }
+
+  onTabRadioSwitchOn(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.setSwitchRadioOn();
+      event.preventDefault();
+    }
+  }
+
+  onTabRadioSwitchOff(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.setSwitchRadioOff();
+      event.preventDefault();
+    }
+  }
+
+  addCostCenters(value: string, costcenter: ChipWbsBoxComponent) {
+    // TODO: Push value to the appropriate model
+    let center: CostCenter = { id: value, name: value };
+    //TODO: Assign Id
+    this.costCenters.push(center);
+    costcenter.addChip(center, true);
+  }
+
+  removeCostCenter(chipItem: ChipItem) {
+    // tslint:disable-next-line: triple-equals
+    let item = this.costCenters.firstOrDefault(i => i.name == chipItem.text);
+    this.costCenters.remove(item);
+  }
+
+  createCostLibrary() {
+    let cl: CostLibraryDto = { id: '1', name: this.name.value };
+    this.costLibraryFacade.createCostLibrary(cl);
+  }
+}

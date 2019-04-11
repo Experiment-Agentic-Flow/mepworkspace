@@ -1,0 +1,9 @@
+
+.chip-lite mat-icon {
+    cursor: pointer;
+}
+
+    .chip-lite mat-icon:focus {
+        outline: none;
+        color: #009ad9;
+    }

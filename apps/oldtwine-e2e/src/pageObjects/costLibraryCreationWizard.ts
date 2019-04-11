@@ -1,0 +1,192 @@
+import { element, by, browser, protractor } from "protractor";
+import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
+import { Common } from "../utils/common.util";
+
+const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
+const common = new Common();
+
+export class CostLibraryCreationWizard {
+    wizard1Header = element(by.id("wizard1-title"));
+    nextButton = element(by.id("nextButton"));
+    wbsFieldLabel = element(by.id("cl-wizard-wbs-title"));
+    wbschips = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id*='cl-wizard-wbs']"));
+    wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-wbs']"));
+    escButton = element(by.id("close-icon"));
+    toggleButton = element(by.css("div[id='cost-center-toggle-button'] mat-icon"));
+    multiPricingTitle = element(by.id("multi-pricing-title"));
+    multiPricingHintText = element(by.id("enable-multi-pricing"));
+    costCenterFieldLabel = element(by.id("cl-wizard-costcenter-label"));
+    costCenterTextInput = element(by.id("textInput"));
+    costCenterErrorMsg = element(by.id("cl-wizard-costcenterError"));
+    borderBottomCC = element(by.className("chip-costCenter w-100 text-input-div"))
+    addNewCCtext = element(by.id("add-new-cost-center-text"));
+    costCenterChips = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id*='cl-wizard-costcenter']"));
+    costCenterChipTexts = element.all(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-costcenter']"));
+    removeIcon = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id*='cl-wizard-costcenter'] div:nth-child(3) mat-icon"));
+    costCenterEditState = element(by.css("text-input[class='chip-edtor']"));
+
+
+    //Method to retrive list of WBS chips
+    async retrieveListOfWBSChips(): Promise<any> {
+        const arr = [];
+        await this.wbschips.each((chip) => {
+            browser.actions().mouseMove(chip).perform();
+            chip.getText().then((wbs) => {
+                const wbsUppercase = wbs.toUpperCase();
+                arr.push(wbsUppercase);
+                // MyGlobals.wbsChipsList = arr.sort();
+                MyGlobals.wbsChipsList = arr.sort();
+            })
+        })
+        return MyGlobals.wbsChipsList;
+    }
+
+    //Method to verify that the list of WBS chips displayed in the wbs bounding box matches the available WBS tables listed under system level table section
+    async compareWBSChipListWithAvailableWBSTables(): Promise<void> {
+        await this.retrieveListOfWBSChips();
+        expect(MyGlobals.wbsChipsList).toEqual(MyGlobals.availableWBSTablesList);
+    }
+
+    //Method to verify the UX of a WBS chip in selected/de-selected state
+    verifyUXOfAChipInSelectedDeselectedState(chip, expectedBackgroundColour, chipText, expectedColour): void {
+        chip.getCssValue("background-color").then((backgroundColour) => {
+            expect(backgroundColour).toBe(expectedBackgroundColour);
+        })
+        chipText.getCssValue("color").then((colour) => {
+            expect(colour).toBe(expectedColour);
+        })
+    }
+
+    //Method to verify the UX of each and every chip in selected or de-selected state
+    verifyUXOfEachAndEveryChip(chips, expectedBackgroundColour): void {
+        chips.each((chip) => {
+            browser.actions().mouseMove(chip).perform();
+            chip.getCssValue("background-color").then((backgroundColour) => {
+                expect(backgroundColour).toBe(expectedBackgroundColour);
+            })
+        })
+    }
+    
+    //Method to verify the UX of each and every chip text in selected or de-selected state
+    verifyUXOfEachAndEveryChipText(chipTexts, expectedColour): void {
+        chipTexts.each((chipText) => {
+            browser.actions().mouseMove(chipText).perform();
+            chipText.getCssValue("color").then((colour) => {
+                expect(colour).toBe(expectedColour);
+            })
+        })
+    }
+
+    //Method to verify the state(selected or de-selected) of all the WBS Chips populated in WBS bounding box
+    verifyTheStateOfChips(chips, expectedBackgroundColour, chipTexts, expectedColour): void {
+        this.verifyUXOfEachAndEveryChip(chips, expectedBackgroundColour);
+        this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColour)
+    }
+
+    //Method to select all the available WBS chips by clicking on each one of those
+    eachAndEveryChipShouldBeClickable(chips, expectedBackgroundColour, chipTexts, expectedColour): void {
+        chips.each((chip) => {
+            browser.actions().mouseMove(chip).perform();
+            chip.click().then(() => {
+                chip.getCssValue("background-color").then((backgroundColour) => {
+                    expect(backgroundColour).toBe(expectedBackgroundColour);
+                })
+            })
+        }).then(() => {
+            this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColour)
+        })
+    }
+
+    //Method to select all the available WBS chips using keyboard actions(ENTER, SPACE-BAR)
+    selectEachAndEveryChipUsingKeyboardAction(chips, key, expectedBackgroundColour, chipTexts, expectedColour): void {
+        chips.each((chip) => {
+            browser.actions().mouseMove(chip).perform();
+            chip.sendKeys(key).then(() => {
+                chip.getCssValue("background-color").then((backgroundColour) => {
+                    expect(backgroundColour).toBe(expectedBackgroundColour);
+                })
+            })
+        }).then(() => {
+            this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColour)
+        })
+    }
+    
+    //Method to verify the populated cost center chip's text against the one entered
+    verifyPopulatedCCChipText(ccChipindexNumber, expectedValue): void {
+        this.costCenterChipTexts.get(ccChipindexNumber).getText().then((text) => {
+            expect(text).toBe(expectedValue);
+        })
+    }
+
+    //Method to verify that the newly added cost center is populated as a cost center chip in cost center bounding box
+    verifyPresenceOfNewlyAddedCostCenterChip(expectedCostCenterChipCount: number, ccChipindexNumber: number, expectedValue): any {
+        this.costCenterChips.count().then((costCenterCount) => {
+            expect(costCenterCount).toBe(expectedCostCenterChipCount);
+        })
+        this.verifyPopulatedCCChipText(ccChipindexNumber, expectedValue);
+        expect(this.removeIcon.isDisplayed()).toBeTruthy();
+    }
+
+    //Method to add new cost center chip
+    addNewCostCenterChip(newCostCenter, expectedCostCenterChipCount: number, ccChipindexNumber: number): void {
+        this.costCenterTextInput.sendKeys(newCostCenter);
+        this.addNewCCtext.click();
+        this.verifyPresenceOfNewlyAddedCostCenterChip(expectedCostCenterChipCount, ccChipindexNumber, newCostCenter)
+    }
+
+    //Method to add multiple cost center chips one at a time
+    addMultipleCostCenterChips(): void {
+        this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput3, 3, 2);
+        this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput4, 4, 3);
+    }
+
+    //Method to make sure that the duplicate cost center chip is added into the cost center bounding box and Duplicate cost center chip changes to display its error state
+    makeSureDuplicateCostCenterChipDisplaysErrorState(): void {
+        const title = jsonCostLibraryCreationWizard.textInput.ccValidInput4;
+        const duplicateCostCenterChipTexts = element.all(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-costcenter'][title='"+title+"']"));
+        duplicateCostCenterChipTexts.count().then((count) => {
+            expect(count).toBe(2);
+        })
+    }
+
+    //Method to retrieve cost center count before deletion of cost center
+    async retrieveCostCenterCountBeforeDeletion(): Promise<number> {
+        await common.retrieveCount(this.costCenterChips);
+        MyGlobals.ccCountBeforeDeletion = MyGlobals.retrievedCount;
+        return MyGlobals.ccCountBeforeDeletion;
+    }
+
+    //Method to retrieve cost center count after deletion of cost center
+    async retrieveCostCenterCountAfterDeletion(): Promise<number> {
+        await common.retrieveCount(this.costCenterChips);
+        MyGlobals.ccCountAfterDeletion = MyGlobals.retrievedCount;
+        return MyGlobals.ccCountAfterDeletion;
+    }
+
+    //Method to remove a cost center
+    removeACostCenter(costCenterToBeRemoved:string): void {
+        const title = costCenterToBeRemoved;
+        const removeIconCostCenter = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id='cl-wizard-costcenter-"+title+"'] div:nth-child(3) mat-icon"));
+        common.clickOnElement(removeIconCostCenter);
+    }
+
+    //Method to remove a cost center chip using keyboard action
+    removeCostCenterUsingKeyboardAction(key): void {
+        this.costCenterChips.first().sendKeys(protractor.Key.TAB);
+        browser.driver.switchTo().activeElement().sendKeys(key);
+    }
+
+    //Method to make sure that cost center field doesn't allow more than 50 characters
+    ensureCCAllowsOnly50Characters(fiftyOneCharCostCenter): void {
+        const title = fiftyOneCharCostCenter;
+        const costCenterWith51CharacterInput = element(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-costcenter'][title='"+title+"']"))
+        expect(costCenterWith51CharacterInput.isDisplayed()).toBeFalsy();
+    }
+
+    //Method to make sure that changes made to a respective cost center chip is saved after hitting enter
+    ensureChangesAreSavedToCostCenterChip(editedCCChipContent): void {
+        const title = editedCCChipContent;
+        const editedCCChip = element(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-costcenter'][title='"+title+"']"))
+        expect(editedCCChip.isDisplayed()).toBeTruthy();
+    }
+}
