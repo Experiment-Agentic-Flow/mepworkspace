@@ -22,7 +22,7 @@ import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
 import { ItemsContainerComponent } from "./ItemsContainerComponent"
 import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
 import { ItemRowContainerComponent } from "../ItemRowContainer/ItemRowContainerComponent"
-import { LibraryItem } from "../../../containers/cost-library/cost-library.component";
+//import { LibraryItem } from "../../../containers/cost-library/cost-library.component";
 
 xdescribe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
@@ -46,7 +46,7 @@ xdescribe(ItemsContainerComponent.name, () => {
     fixture = TestBed.createComponent(ItemsContainerComponent);
     comp = fixture.componentInstance;
 
-    comp.items = [new LibraryItem(1, "Test Item")];
+   // comp.items = [new LibraryItem(1, "Test Item")];
     fixture.detectChanges();
   });
 
