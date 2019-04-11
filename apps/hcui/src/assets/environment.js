@@ -14,7 +14,7 @@
     window.__environment.takeoffURI = "https://dev-services.trimbleplatform.ninja/takeoffs";
     window.__environment.toolsURI = "toolsuri-goes-here";
     window.__environment.settingsURI = "settingsuri-goes-here";
-    //window.__environment.estimateURI = "https://dev-services.trimbleplatform.ninja/estimates";
+   window.__environment.estimateURI = "https://dev-services.trimbleplatform.ninja/estimates";
     window.__environment.drawingsURI = "https://dev-services.trimbleplatform.ninja/drawings";
     window.__environment.drawingScalesURI = "https://dev-services.trimbleplatform.ninja/canvasutilities";
     window.__environment.honeycombProductSKU = "HON-LCC-PROD-D";
@@ -23,10 +23,10 @@
     window.__environment.loggerURI = "";
 
     // local
-     window.__environment.closeoutURI= "http://localhost:49792/closeouts";
+   //  window.__environment.closeoutURI= "http://localhost:49792/closeouts";
     //window.__environment.authenicationURI = "http://localhost:5000/authentications";
     //window.__environment.licenseURI = "http://localhost:5000/licenses";
-     window.__environment.estimateURI = "http://localhost:49791/estimates";
+     //window.__environment.estimateURI = "http://localhost:49791/estimates";
     //window.__environment.takeoffURI = "http://localhost:49792/takeoffs";
 
 }(this));
