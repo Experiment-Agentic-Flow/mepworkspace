@@ -2,6 +2,9 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { CostDto } from 'apps/twineui/src/app/dto/cost';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -11,7 +14,7 @@ import { LocalizationManager } from "../../common/localization/LocalizationManag
 export class CostLibraryComponent implements OnInit, OnDestroy {
   costLibraryId: number;
   private sub: any;
-  public items: LibraryItem[] = [];
+  public library: LibraryDataDto;
 
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
@@ -19,9 +22,46 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   constructor(private route: ActivatedRoute) {
 
-    //TODO: get real items
-    this.items.push(new LibraryItem(1, "what the"));
-    this.items.push(new LibraryItem(2, "what the duce"));
+    //TODO: get real library data
+    this.library = new LibraryDataDto;
+    this.library.items = [];
+
+    var item = new ItemDto();
+    item.id = "1";
+    item.description = "4 inch concrete slab";
+    item.takeoffUnit = "sqft";
+    item.costs = {};
+
+    var cost = new CostDto();
+    cost.conversion = 0.1;
+    cost.rate = 20;
+    cost.unit = "hour";
+    cost.unitCost = 2;
+    item.costs["Labor"] = cost;
+
+    cost = new CostDto();
+    cost.conversion = 0.012345679012345678;
+    cost.rate = 80;
+    cost.unit = "cuyd";
+    cost.unitCost = 2;
+    item.costs["Material"] = cost;
+
+    this.library.items.push(item);
+
+    item = new ItemDto();
+    item.id = "2";
+    item.description = "Concrete slab finishing";
+    item.takeoffUnit = "sqft";
+    item.costs = {};
+    
+    cost = new CostDto();
+    cost.conversion = 0.1;
+    cost.rate = 20;
+    cost.unit = "hour";
+    cost.unitCost = 0.9876543209876543;
+    item.costs["Labor"] = cost;
+
+    this.library.items.push(item);
   }
 
   ngOnInit() {
@@ -47,12 +87,4 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);
   }
-}
-
-// TODO: Use real ones
-export class LibraryItem {
-  constructor(public id: number = 0, public description: string = "test item") {
-  }
-  public costs = {};
-  public wbses = {};
 }
