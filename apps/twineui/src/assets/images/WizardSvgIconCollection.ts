@@ -64,14 +64,14 @@ export class WizardSvgIconCollection {
         // 061918 - At WizardSvgIconCollection time, WizardSvgIconCollection is the same as nav-activity.  Should it be?
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "teammember",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-activity.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-activity.svg")));*/
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "switchoff",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-switch-off.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "switchon",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-switch-on.svg")));
-        registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
+        /*registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "dateadd",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-spinner-plus.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
@@ -88,11 +88,11 @@ export class WizardSvgIconCollection {
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./est-wizard-steps-2-complete.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "estimatemembers",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-estimate-person.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-estimate-person.svg")));*/
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "tickmark",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-tick-icon.svg")));
-        registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
+        /*registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "basecurrency",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-estimate-currency.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
