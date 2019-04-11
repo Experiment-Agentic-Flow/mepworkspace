@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { ContractPayloadModel } from '@hcworkspace/persist';
+import { ContractPayloadModel, SubContractorGroup } from '@hcworkspace/persist';
 
 
 @Component({
@@ -8,7 +8,7 @@ import { ContractPayloadModel } from '@hcworkspace/persist';
   styleUrls: ['./subgroup.component.scss']
 })
 export class SubgroupComponent implements OnInit {
-  @Input() subCategory: any;
+  @Input() subCategory: SubContractorGroup;
   constructor() { }
 
   ngOnInit() {
