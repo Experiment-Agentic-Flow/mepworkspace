@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubgroupfooterComponent } from './subgroupfooter.component';
 import { DevExtremeModule } from 'devextreme-angular';
@@ -31,6 +31,7 @@ describe('SubgroupfooterComponent', () => {
   }));
 
   beforeEach(() => {
+    
     fixture = TestBed.createComponent(SubgroupfooterComponent);
     component = fixture.componentInstance;
     component.subContractorGroup = foo;
@@ -40,4 +41,11 @@ describe('SubgroupfooterComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit', () => {
+    spyOn(component.dataChanged, 'emit');
+    component.onDataChange(null);
+    fixture.detectChanges();
+    expect(component.dataChanged.emit).toHaveBeenCalled();
+  })
 });
