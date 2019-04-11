@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router'
+import { DropdownItem } from "../../common/BaseDropdown"
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 
 @Component({
   selector: 'hcworkspace-costlibraries',
@@ -8,9 +10,19 @@ import { Router } from '@angular/router'
 })
 export class CostlibrariesComponent implements OnInit {
 
+  menuItems: DropdownItem[] = [];
+  getElementText = LocalizationManager.getElementText;
+
   constructor(private router: Router) { }
 
   ngOnInit() {
+    let item = new DropdownItem(this.getElementText("CostLibrariesComponent_ImportExistingCostLibrary"));
+    item.action = () => this.router.navigate([`/libraries`]);
+    this.menuItems.push(item);
+
+    item = new DropdownItem(this.getElementText("CostLibrariesComponent_StartFromScratch"));
+    item.url = "/libraries/costs/create";
+    this.menuItems.push(item);
   }
 
   btnClick(){

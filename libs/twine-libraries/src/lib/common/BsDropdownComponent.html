@@ -2,10 +2,10 @@
 <div class="dropdown" style="display: inline-block">
     <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
     <!-- Button size is independent from its class -->
-    <button [id]="'bsdropdown-button-' +text" type="button" class="dropdown-toggle flexColumnContainer" data-toggle="dropdown" [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height">
+    <button [id]="'bsdropdown-button-' +text" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown" [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height">
         <div class="centerVertical">
             <span *ngIf="charIcon" class="char-icon mr-2">{{charIcon}}</span>
-            <span *ngIf="text" class="flexColumnFill" style="margin-right: 8px">{{text}}</span>
+            <span *ngIf="text" class="flex-Fill" style="margin-right: 8px">{{text}}</span>
             <span *ngIf="!isChevronIconNotVisible">
                 <mat-icon [svgIcon]="icon" class="flexColumnStatic" [ngClass]="iconClass"></mat-icon>
             </span>
