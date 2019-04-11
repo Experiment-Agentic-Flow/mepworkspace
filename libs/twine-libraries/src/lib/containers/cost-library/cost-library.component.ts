@@ -25,6 +25,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //TODO: get real library data
     this.library = new LibraryDataDto;
     this.library.items = [];
+    this.library.name = "Sample Cost Library";
 
     var item = new ItemDto();
     item.id = "1";
@@ -69,11 +70,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costLibraryId = +params['costLibraryId']; // (+) converts string 'id' to a number
 
       // TODO: Load CL using twine-persist
-      let cl = {
-        id: this.costLibraryId,
-        name: "Sample Cost Library"
-      };
-      this.setBreadcrumbs(cl.name);
+      this.library.id = this.costLibraryId.toString();
+      this.setBreadcrumbs(this.library.name);
     });
   }
 
