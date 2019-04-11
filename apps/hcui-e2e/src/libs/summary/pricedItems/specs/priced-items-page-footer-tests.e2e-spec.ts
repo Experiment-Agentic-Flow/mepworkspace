@@ -36,7 +36,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
         );
     })
 
-    it('Test 3 - ensure that next link on priced items page is disabled by default', () => {
+    it('FAILING !! - Test 3 - ensure that next link on priced items page is disabled by default', () => {
         expect(pricedItemsPage.isNextLinkClickable()).toBeFalsy();
     })
 
