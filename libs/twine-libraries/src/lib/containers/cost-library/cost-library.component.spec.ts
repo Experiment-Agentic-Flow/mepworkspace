@@ -5,8 +5,8 @@ import { MatIconModule } from '@angular/material';
 
 import { TwineCommonModule } from "../../common/twine-common.module";
 import { CostLibraryComponent } from './cost-library.component';
-import { IconButtonComponent } from '../../components/costlibraries/buttons/IconButtonComponent';
-import { PrimaryButtonComponent } from '../../components/costlibraries/buttons/PrimaryButtonComponent';
+import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
+import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonComponent';
 import { ItemsContainerComponent } from '../../components/costlibraries/ItemsContainer/ItemsContainerComponent';
 
 xdescribe(CostLibraryComponent.name, () => {
