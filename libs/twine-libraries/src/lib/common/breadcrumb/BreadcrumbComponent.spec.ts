@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-
+import { TestHelper } from "../../../test/TestHelper"
 import { BreadcrumbComponent } from "./BreadcrumbComponent"
 
 describe(BreadcrumbComponent.name, () => {
@@ -23,5 +23,24 @@ describe(BreadcrumbComponent.name, () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should create items', () => {
+    component.items = [["Item1", "URL1"], ["Item2", "URL2"], ["Item3", ""]];
+    component.item0TextOverride = "Changed";
+    fixture.detectChanges();
+
+    const helper = new TestHelper(fixture.debugElement);
+    // Must have these
+    helper.mustHaveIds(["bcrumb0", "bcrumb1", "bcrumb2"]);
+
+    let elem = helper.getById("bcrumb0");
+    expect(elem.innerText).toBe("CHANGED");
+
+    elem = helper.getById("bcrumb1");
+    expect(elem.innerText).toBe("ITEM2");
+
+    elem = helper.getById("bcrumb2");
+    expect(elem.innerText).toBe("ITEM3");
   });
 });

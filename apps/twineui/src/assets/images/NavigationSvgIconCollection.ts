@@ -18,7 +18,7 @@ export class NavigationSvgIconCollection {
         if (NavigationSvgIconCollection.isRegistered)
             return;
 
-        // TODO: Uncomment once images are copied
+        // TODO: Uncomment once images are copied; use font sheet if applicable
         /*registry.addSvgIconLiteralInNamespace(NavigationSvgIconCollection.namespace,
             "activity",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./nav-activity.svg")));

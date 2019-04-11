@@ -37,6 +37,7 @@ import { DomSanitizer } from "@angular/platform-browser";
 // TODO: Add app to paths in tsconfig
 import { CommonSvgIconCollection } from "../assets/images/CommonSvgIconCollection";
 import { NavigationSvgIconCollection } from "../assets/images/NavigationSvgIconCollection";
+import { WizardSvgIconCollection } from "../assets/images/WizardSvgIconCollection";
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -85,5 +86,6 @@ export class AppModule {
 
     CommonSvgIconCollection.register(iconRegistry, sanitizer);
     NavigationSvgIconCollection.register(iconRegistry, sanitizer);
+    WizardSvgIconCollection.register(iconRegistry, sanitizer);
   }
 }
