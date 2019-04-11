@@ -1,5 +1,5 @@
 import { Component, Input, ViewChild } from "@angular/core"
-import { LibraryItem } from '../../../containers/cost-library/cost-library.component';
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 
 @Component({
     selector: "items-container",
@@ -11,6 +11,6 @@ import { LibraryItem } from '../../../containers/cost-library/cost-library.compo
 
 export class ItemsContainerComponent {
 
-  @Input() items: LibraryItem[];
+  @Input() library: LibraryDataDto;
 
 }

@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-import { LibraryItem } from '../../../containers/cost-library/cost-library.component';
+import { ItemDto } from "apps/twineui/src/app/dto/item";
 
 @Component({
     selector: "item-row-container",
@@ -12,16 +12,10 @@ import { LibraryItem } from '../../../containers/cost-library/cost-library.compo
 export class ItemRowContainerComponent {
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
-    private _item: LibraryItem;
 
-    //@Input() item: LibraryItem;
-    @Input()
-    set item(item: LibraryItem) {
-      this._item = item;
-    }
-    get item(): LibraryItem { 
-        return this._item; 
-    }
+    isExpanded: boolean = false;
+
+    @Input() item: ItemDto;
 
     get id() {
         return `irc${this.item.id}`;
@@ -33,9 +27,5 @@ export class ItemRowContainerComponent {
 
     get isSelected() {
         return false;
-    }
-
-    get isExpanded() {
-        return true;
     }
 }
