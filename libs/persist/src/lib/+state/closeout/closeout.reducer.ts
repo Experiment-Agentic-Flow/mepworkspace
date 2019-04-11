@@ -107,6 +107,13 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.UpdateSubPayloadModel: {
+      state = {
+        ...state,
+        subLoaded: false
+      };
+      break;
+    }
     // case CloseoutActionTypes.SubContractorsLoaded: {
     //   state = {
     //     ...state,
