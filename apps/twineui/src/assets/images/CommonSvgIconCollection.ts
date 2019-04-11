@@ -135,14 +135,14 @@ export class CommonSvgIconCollection {
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./unfold-less.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "unfoldmore",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./unfold-more.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./unfold-more.svg")));*/
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "chipremove",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./chip-remove.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "chipdown",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./chip-down-arrow.svg")));
-        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "emptystateitem",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-empty-state-item.svg")));*/
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
