@@ -8,6 +8,8 @@ import { SectionHeaderComponent } from './section-header/section-header.componen
 import { TabComponent, TabsComponent } from './tabs/TabsComponent';
 import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
+import { PrimaryButtonComponent } from './buttons/PrimaryButtonComponent';
+import { IconButtonComponent } from './buttons/IconButtonComponent';
 
 @NgModule({
   declarations: [
@@ -16,7 +18,9 @@ import { BsDropdownComponent } from './BsDropdownComponent';
     TabComponent,
     TabsComponent,
     BreadcrumbComponent,
-    BsDropdownComponent
+    BsDropdownComponent,
+    PrimaryButtonComponent,
+    IconButtonComponent
   ],
   imports: [
     CommonModule,
@@ -29,7 +33,9 @@ import { BsDropdownComponent } from './BsDropdownComponent';
     TabComponent,
     TabsComponent,
     BreadcrumbComponent,
-    BsDropdownComponent
+    BsDropdownComponent,
+    PrimaryButtonComponent,
+    IconButtonComponent
   ]
 })
 export class TwineCommonModule { }

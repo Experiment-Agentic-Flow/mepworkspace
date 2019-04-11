@@ -12,7 +12,7 @@ export class BreadcrumbComponent {
     // Possible paths:
     // Project > Folder1 > Folder2 > ...
     // Project > Estimates
-    // [text, value]
+    // Tuples of [text, value]
     @Input() items: [string, string][];
     // allow an optional override name for the root of the breadcrumbs, helps with i18n
     @Input() item0TextOverride: string;
