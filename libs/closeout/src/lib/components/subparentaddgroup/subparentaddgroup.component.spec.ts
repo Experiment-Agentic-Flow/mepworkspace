@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubparentaddgroupComponent } from './subparentaddgroup.component';
+import { DevExtremeModule } from 'devextreme-angular';
 
 describe('SubparentaddgroupComponent', () => {
   let component: SubparentaddgroupComponent;
@@ -8,7 +9,8 @@ describe('SubparentaddgroupComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SubparentaddgroupComponent ]
+      declarations: [ SubparentaddgroupComponent ],
+      imports: [DevExtremeModule]
     })
     .compileComponents();
   }));

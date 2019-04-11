@@ -1,13 +1,30 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubgroupfooterComponent } from './subgroupfooter.component';
+import { DevExtremeModule } from 'devextreme-angular';
+import { SubContractorGroup } from '@hcworkspace/persist';
 
 describe('SubgroupfooterComponent', () => {
   let component: SubgroupfooterComponent;
   let fixture: ComponentFixture<SubgroupfooterComponent>;
 
+  let foo: SubContractorGroup;
+
+  foo = { id: '',
+    name: '',
+    subtotal: 0,
+    tax: 0,
+    markup: 0,
+    overhead: 9,
+    calculated: true,
+    subContractors: null,
+    total: 0,
+    deleted: false
+  };
+  
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports:[DevExtremeModule],
       declarations: [ SubgroupfooterComponent ]
     })
     .compileComponents();
@@ -16,6 +33,7 @@ describe('SubgroupfooterComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SubgroupfooterComponent);
     component = fixture.componentInstance;
+    component.subContractorGroup = foo;
     fixture.detectChanges();
   });
 
