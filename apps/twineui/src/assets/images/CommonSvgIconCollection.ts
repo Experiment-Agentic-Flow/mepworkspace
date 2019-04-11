@@ -18,7 +18,7 @@ export class CommonSvgIconCollection {
         if (CommonSvgIconCollection.isRegistered)
             return;
 
-        // TODO: Uncomment once images are copied
+        // TODO: Uncomment once images are copied; use font sheet if applicable
         /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "cancel",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-cancel.svg")));
