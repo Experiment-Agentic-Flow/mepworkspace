@@ -9,46 +9,36 @@ export enum CloseoutActionTypes {
   LoadLabor = '[Closeout] Load Labor',
   LaborLoaded = '[Closeout] All Labor Loaded',
   LaborLoadError = '[Closeout] All Labor Load Error',
-
   CreateLaborPayloadModel = '[Closeout] Save Labor',
   CreateLaborPayloadModelSaved = '[Closeout] Labor Saved',
   CreateLaborPayloadModelSaveError = '[Closeout] Labor Save Error',
-
   LoadEquipment = '[Closeout] Load Equipment',
   EquipmentLoaded = '[Closeout] Equipment Loaded',
   EquipmentLoadError = '[Closeout] Equipment Load Error',
-
   CreateEquipmentPayloadModel = '[Closeout] Save Equipment',
   CreateEquipmentPayloadModelSaved = '[Closeout] Equipment Saved',
   CreateEquipmentPayloadModelSaveError = '[Closeout] Equipment Save Error',
-
   LoadGeneralExpense = '[Closeout] Load General Expense',
   GeneralExpenseLoaded = '[Closeout] General Expense Loaded',
   GeneralExpenseLoadError = '[Closeout] General Expense Load Error',
-  
   CreateGeneralExpensePayloadModel = '[Closeout] Save General Expense',
   CreateGeneralExpensePayloadModelSaveError = '[Closeout] General Expense Saved',
   CreateGeneralExpensePayloadModelSaved = '[Closeout] General Expense Save Error',
-
   LoadSub = '[Closeout] Load Labor',
   SubLoaded = '[Closeout] All Sub Loaded',
   SubLoadError = '[Closeout] All Sub Load Error',
-
   CreateSubPayloadModel = '[Closeout] Save Sub',
   CreateSubPayloadModelSaved = '[Closeout] Sub Saved',
   CreateSubPayloadModelSaveError = '[Closeout] Sub Save Error',
-
-
-
   // LoadSubContractors = '[Closeout] Load Sub-Contractors',
   // SubContractorsLoaded = '[Closeout] Sub-Contractors Loaded',
   // SubContractorsLoadError = '[Closeout] Sub-Contractors Load Error',
-
   LoadFinalPricing = '[Closeout] Load Final Pricing',
   FinalPricingLoaded = '[Closeout] Final Pricing Loaded',
   FinalPricingLoadError = '[Closeout] Final Pricing Load Error',
   CloseoutDataInitialized = '[Closeout] CloseoutDataInitialized',
   CloseoutDataInitializedError = "[Closeout] CloseoutDataInitializedError",
+  UpdateSubPayloadModel = "[Closeout] Update Sub"
 }
 
 //BEGIN LABOR
@@ -166,6 +156,10 @@ export class CreateSubPayloadModel implements Action {
   constructor(public payload:ContractPayloadModel) { }
 }
 
+export class UpdateSubPayloadModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateSubPayloadModel;
+}
+
 export class CreateSubPayloadModelSaveError implements Action {
   readonly type = CloseoutActionTypes.CreateSubPayloadModelSaveError;
   constructor(public payload: any) { }
@@ -252,6 +246,7 @@ export type CloseoutAction =
   CreateSubPayloadModel |
   CreateSubPayloadModelSaved |
   CreateSubPayloadModelSaveError |
+  UpdateSubPayloadModel |
 
   // LoadSubContractors |
   // SubContractorsLoaded |
@@ -297,6 +292,7 @@ export const fromCloseoutActions = {
   CreateSubPayloadModel,
   CreateSubPayloadModelSaved,
   CreateSubPayloadModelSaveError,
+  UpdateSubPayloadModel,
 
   // LoadSubContractors,
   // SubContractorsLoaded,

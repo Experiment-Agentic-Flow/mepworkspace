@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { SubContractorGroup } from '@hcworkspace/persist';
 
 @Component({
@@ -6,11 +6,17 @@ import { SubContractorGroup } from '@hcworkspace/persist';
   templateUrl: './subgroupfooter.component.html',
   styleUrls: ['./subgroupfooter.component.scss']
 })
+
 export class SubgroupfooterComponent implements OnInit {
- @Input() subContractorGroup: SubContractorGroup
+
+ @Input() subContractorGroup: SubContractorGroup;
+ @Output() dataChanged: EventEmitter<SubContractorGroup> = new EventEmitter();
   constructor() { }
 
   ngOnInit() {
   }
 
+  onDataChange(e) {
+    this.dataChanged.emit(this.subContractorGroup);
+  }
 }

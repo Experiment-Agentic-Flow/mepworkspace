@@ -2,12 +2,12 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
-import { CloseoutPartialState } from './closeout.reducer';
+import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY } from './closeout.reducer';
 import { LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, 
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError, 
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, 
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, 
-  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved } from './closeout.actions';
+  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved, UpdateSubPayloadModel } from './closeout.actions';
 import { CloseoutService } from './services/closeout.service';
 import { map } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated } from '../estimates/estimates/estimates.actions';
@@ -147,6 +147,25 @@ export class CloseoutEffects {
        return new CreateSubPayloadModelSaveError(error);
      }
    });
+
+   @Effect()
+   updateSub$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateSubPayloadModel, {
+     run: (action: UpdateSubPayloadModel, state: CloseoutPartialState) => {
+       const payload = state[CLOSEOUT_FEATURE_KEY].sub;
+
+       return this.closeoutService.saveSub(payload).pipe(
+         map(data => {
+           return new CreateSubPayloadModelSaved(data);
+         })
+       )
+     },
+     onError: (action: UpdateSubPayloadModel, error) => {
+       console.error('Error', error);
+       return new CreateSubPayloadModelSaveError(error);
+     }
+   });
+
+
    //END SUBCONTRACTORS
   // @Effect()
   // loadSubContractors$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadSubContractors, {
