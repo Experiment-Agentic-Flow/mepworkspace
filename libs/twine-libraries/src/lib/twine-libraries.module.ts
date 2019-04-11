@@ -12,8 +12,6 @@ import { Route } from '@angular/router';
 import { MatIconModule } from '@angular/material';
 import { ChipComponent } from './components/costlibraries/chip/ChipComponent';
 import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
-import { PrimaryButtonComponent } from './common/buttons/PrimaryButtonComponent';
-import { IconButtonComponent } from './common/buttons/IconButtonComponent';
 import { FormsModule } from '@angular/forms';
 import { TextInputErrorComponent } from './components/costlibraries/common/TextInputErrorComponent';
 import { TextInputComponent } from './components/costlibraries/common/TextInputComponent';
@@ -39,8 +37,6 @@ export const librariesRoutes: Route[] = [
     CreateComponent,
     ChipComponent,
     ChipWbsBoxComponent,
-    PrimaryButtonComponent,
-    IconButtonComponent,
     TextInputComponent,
     InputLabelComponent,
     TextInputErrorComponent,
