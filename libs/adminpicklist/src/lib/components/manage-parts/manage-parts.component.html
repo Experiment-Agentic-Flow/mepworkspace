@@ -2,12 +2,12 @@
 <div *ngIf="selectedPicklist" class="row" id="managePicklistDiv">
   <div class="col-md-12 pull-left">
     <span> Manage Picklist for: {{selectedPicklist?.name}}&nbsp;&nbsp;&nbsp;&nbsp;</span>
-    <span class="btn btn-link"  (click)="editPicklistPopupVisible=true"><img src="assets/images/pencil_icon.svg"
+    <span class="btn" (click)="editPicklistPopupVisible=true"><img src="assets/images/pencil_icon.svg"
         id="editImage" title="Edit Picklist"> &nbsp;&nbsp;&nbsp;&nbsp;</span>
-    <span class="btn btn-link"  (click)="deletePicklist()"><img src="assets/images/delete_icon.png" id="editImage"
+    <span class="btn" (click)="deletePicklist()"><img src="assets/images/delete_icon.png" id="editImage"
         title="Delete Picklist">&nbsp;&nbsp;&nbsp;&nbsp;</span>
-      <dx-button #btnNewPart text="Item" (onClick)="searchVisible=true" id="btnNewPicklist" hint="Add Picklist" width="125"
-        class="btn btn-primary btn-space"  type="default" icon="fa fa-plus" [disabled]=system.jobItem></dx-button>
+      <dx-button #btnNewPart text="Item" (onClick)="searchVisible=true" id="btnNewPicklist" hint="Add Picklist" 
+        class="btn btn-primary  midwidth"  width="125" type="default" icon="fa fa-plus" [disabled]=system.jobItem></dx-button>
   </div>
 </div>
 
