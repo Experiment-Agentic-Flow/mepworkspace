@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { ContractPayloadModel, CloseoutFacade } from '@hcworkspace/persist';
+import { ContractPayloadModel, CloseoutFacade, SubContractorGroup } from '@hcworkspace/persist';
 
 
 @Component({
@@ -20,6 +20,10 @@ export class SubgrouplistComponent implements OnInit {
       const spySub = x;
     });
 
+  }
+
+  footerDataChange(data: SubContractorGroup) {
+    this.closeoutFacade.updateSub();
   }
 
 }
