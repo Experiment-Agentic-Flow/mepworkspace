@@ -142,9 +142,9 @@ export class CommonSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "chipdown",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./chip-down-arrow.svg")));
-        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "emptystateitem",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-empty-state-item.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-empty-state-item.svg")));*/
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "costtypes",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-cost-types.svg")));
