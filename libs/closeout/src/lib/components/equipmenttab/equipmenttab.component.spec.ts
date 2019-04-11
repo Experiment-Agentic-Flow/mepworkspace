@@ -36,7 +36,7 @@ describe('EquipmenttabComponent', () => {
   });
 
   
-  xit('should populate the datasource for equipmenet grid on init', () => {
+  it('should populate the datasource for equipmenet grid on init', () => {
 
     const closeoutFacade = TestBed.get(CloseoutFacade);
     const equipmenetListVar = [{ id: 'equipmentList 1' }];
