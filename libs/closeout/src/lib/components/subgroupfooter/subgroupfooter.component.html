@@ -10,20 +10,20 @@
     <div class="col-8">
       <div class="row">
         <div class="col-3">
-          <div>Tax</div>
-          <dx-number-box id="tax" [(value)]="subContractorGroup.tax" format="#0.##%" (change)="onDataChange($event)"
+          <div>Tax (%)</div>
+          <dx-number-box id="tax" [(value)]="subContractorGroup.tax" format="#0.##" (change)="onDataChange($event)"
             [step]="0">
           </dx-number-box>
         </div>
         <div class="col-3">
-          <div>Overhead</div>
-          <dx-number-box id="overhead" [(value)]="subContractorGroup.overhead" format="#0.##%"
+          <div>Overhead (%)</div>
+          <dx-number-box id="overhead" [(value)]="subContractorGroup.overhead" format="#0.##"
             (change)="onDataChange($event)" [step]="0">
           </dx-number-box>
         </div>
         <div class="col-3">
-          <div>Markup</div>
-          <dx-number-box id="markup" [(value)]="subContractorGroup.markup" format="#0.##%" (change)="onDataChange($event)"
+          <div>Markup (%)</div>
+          <dx-number-box id="markup" [(value)]="subContractorGroup.markup" format="#0.##" (change)="onDataChange($event)"
             [step]="0">
           </dx-number-box>
         </div>

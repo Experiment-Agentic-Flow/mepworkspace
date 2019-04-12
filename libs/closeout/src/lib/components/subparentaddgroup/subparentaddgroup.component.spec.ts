@@ -1,16 +1,25 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { CloseoutFacade } from '@hcworkspace/persist';
 import { SubparentaddgroupComponent } from './subparentaddgroup.component';
 import { DevExtremeModule } from 'devextreme-angular';
+import { of } from 'rxjs';
 
 describe('SubparentaddgroupComponent', () => {
   let component: SubparentaddgroupComponent;
   let fixture: ComponentFixture<SubparentaddgroupComponent>;
+  let closeoutFacadeStub: CloseoutFacade;
+  closeoutFacadeStub = <any> {
+    subGroups$: of(),
+    updateSub() {}
+  }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ SubparentaddgroupComponent ],
-      imports: [DevExtremeModule]
+      imports: [DevExtremeModule],
+      providers: [
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+      ]
     })
     .compileComponents();
   }));

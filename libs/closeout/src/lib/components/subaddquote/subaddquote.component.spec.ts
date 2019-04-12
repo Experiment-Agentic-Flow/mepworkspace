@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+ 
 import { SubaddquoteComponent } from './subaddquote.component';
+import { DevExtremeModule } from 'devextreme-angular';
 
 describe('SubaddquoteComponent', () => {
   let component: SubaddquoteComponent;
@@ -8,6 +9,7 @@ describe('SubaddquoteComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [DevExtremeModule],
       declarations: [ SubaddquoteComponent ]
     })
     .compileComponents();
