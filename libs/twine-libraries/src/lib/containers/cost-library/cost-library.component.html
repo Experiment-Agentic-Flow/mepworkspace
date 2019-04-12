@@ -23,7 +23,8 @@
               <!-- Action buttons -->
               <!-- TODO: (onButton)="itemsComponent.addItem()" -->
               <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM"
-                              i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item-btn">
+                              i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item-btn"
+                              (onButton)="addItem()">
               </primary-button>
             </section-header>
             <div class="row chip-panels">
