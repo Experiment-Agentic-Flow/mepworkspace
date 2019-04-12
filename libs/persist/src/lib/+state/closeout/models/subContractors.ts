@@ -1,15 +1,4 @@
-//import { Quote } from "./quote";
 
-// export interface SubContractors {
-//   id: string;
-//   name?: string;
-//   quotes?: Quote[];
-//   preAdjustTotal?: number;
-//   tax?: number;
-//   markup?:number;
-//   overhead?: number;
-//   total?: number;
-// }
 export interface ContractPayloadModel
 {
     id: string;
@@ -30,6 +19,27 @@ export interface SubContractorGroup
     total: number;
     deleted: boolean;
 }
+
+
+export class NewSubContractorGroupModel implements SubContractorGroup {
+
+    id: string;
+    name: string;
+    subtotal: number;
+    tax: number;
+    markup: number;
+    overhead: number;
+    calculated: boolean;
+    subContractors: SubContractor[];
+    total: number;
+    deleted: boolean;
+  
+    constructor(subContractorGroup: Partial<SubContractorGroup>) {
+    
+      Object.assign(this, subContractorGroup);
+  
+    }
+  }
 
 export interface SubContractor
 {

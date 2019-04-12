@@ -1,5 +1,5 @@
-import { Component, OnInit, Input } from '@angular/core';
-import { ContractPayloadModel } from '@hcworkspace/persist';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { SubContractorGroup } from '@hcworkspace/persist';
 
 
 @Component({
@@ -8,13 +8,19 @@ import { ContractPayloadModel } from '@hcworkspace/persist';
   styleUrls: ['./subgroup.component.scss']
 })
 export class SubgroupComponent implements OnInit {
-  @Input() subCategory: any;
+  @Input() subGroup: SubContractorGroup;
+  @Input() isEditing: boolean;
+  @Input() index: number;
+
+
+  @Output() beginEdit = new EventEmitter<SubContractorGroup>(); 
+  @Output() acceptEdit = new EventEmitter<SubContractorGroup>();
+  @Output() deleteSubGroup = new EventEmitter<string>();
+
   constructor() { }
 
   ngOnInit() {
 
-     //for debugging
-      const subCategorySpy = this.subCategory;
   }
 
  

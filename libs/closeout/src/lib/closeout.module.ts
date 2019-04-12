@@ -30,7 +30,8 @@ import { SubaddquoteComponent } from './components/subaddquote/subaddquote.compo
 import { SubparentaddgroupComponent } from './components/subparentaddgroup/subparentaddgroup.component';
 import { SubgroupfooterComponent } from './components/subgroupfooter/subgroupfooter.component'
 import { SubgrouplistComponent } from './components/subgrouplist/subgrouplist.component';
-
+import { SubquoteComponent } from './components/subquote/subquote.component';
+import { ShareModule } from '@hcworkspace/share';
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [AuthguardService]}
 ];
@@ -50,7 +51,8 @@ export const closeoutRoutes: Route[] = [
     NgxDatatableModule,
     NgSelectModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    ShareModule
   ],
   declarations: [
     CloseoutComponent,
@@ -72,7 +74,8 @@ export const closeoutRoutes: Route[] = [
     SubquotelistComponent,
     SubaddquoteComponent,
     SubparentaddgroupComponent,
-    SubgroupfooterComponent
+    SubgroupfooterComponent,
+    SubquoteComponent
 
   ] 
 })

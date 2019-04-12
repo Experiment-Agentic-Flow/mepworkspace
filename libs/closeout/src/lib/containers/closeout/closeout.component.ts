@@ -1,7 +1,8 @@
 import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, ContractPayloadModel } from '@hcworkspace/persist';
 import { Component, OnInit, Inject, LOCALE_ID } from '@angular/core';
-import { CloseoutFacade, CloseoutService } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
+
  
 
 @Component({
@@ -22,22 +23,17 @@ export class CloseoutComponent implements OnInit {
   showFinal = false;
   selectedPanel = 'labor';
   nextButtonText='Rental Equipment';
+  subAsync = this.closeoutFacade.subGroups$;
+
   
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
-    //this.laborTotals = this.closeoutFacade.allLaborTotals$;
-    //this.closeoutFacade.loadAllLaborTotals('estimateId');
-    //devnote: note that EquipmentResolverService ensures that 
-    //equipment and general expense data are already loaded before we get to this page
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);
  
-    //this.subContractors = this.closeoutFacade.subContractors$;
+    this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.finalPricing = this.closeoutFacade.finalPricing$;
 
-    //grabing mocks from services, will need to switch to using the active EstimateId;
-   
-    //this.closeoutFacade.loadSubContractors('estimateId');
+
     this.closeoutFacade.loadFinalPricing('estimateId');
   }
 
@@ -54,7 +50,7 @@ export class CloseoutComponent implements OnInit {
   }
 
   onSaveSubContractor(e: ContractPayloadModel){
-    //this.closeoutFacace.saveSubContractor(e);
+    this.closeoutFacade.saveSub(e);
   }
 
   onUpdateFooterNav(callingComponent: string){
