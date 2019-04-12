@@ -1,7 +1,12 @@
 <div [id]="id" class="item-row-container">
     <div>
         <span (click)="isExpanded = !isExpanded" style="cursor:pointer; margin-right:8px">{{isExpanded ? "v" : "&gt;"}}</span>
-        <span>{{item.description}}</span>
+        <span style="margin-right:8px">{{item.code}}</span>
+        <span style="margin-right:8px">{{item.description}}</span>
+        <span style="margin-right:8px">{{item.takeoffUnit}}</span>
+        <span style="margin-right:8px">{{item.partNumber}}</span>
+        <span style="margin-right:8px">{{item.priceCode}}</span>
+        <span style="margin-right:8px">{{item.note}}</span>
     </div>
     <div style="background-color: white" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
         [style.display]="isExpanded ? 'block' : 'none'">
@@ -35,16 +40,14 @@
                 </ng-template>
             </twn-tab>
             <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
-              <div class="tab-div">
-                <!-- TODO: Uncomment when ready
-                      <ng-container *ngFor="let wbsItem of itemRow.wbsItems">
-                          <item-form-wbs-row [wbsItem]="wbsItem" [estimateItem]="itemRow.estimateItem"></item-form-wbs-row>
-                      </ng-container>
-                    -->
-                  </div>
-              </twn-tab>
-              <twn-tab id="{{id}}-tab3" tabTitle="Future Stuff" i18n-tabTitle="Future Stuff@@ItemRowContainer_TabTitle3" disabled="true">
-              </twn-tab>
-          </twn-tabs>
-      </div>
-  </div>
+                <div class="tab-div">
+                    <ng-container *ngFor="let key of keys">
+                        <wbs-row [wbs]="item.wbses[key]" [item]="item"></wbs-row>
+                    </ng-container>
+                </div>
+            </twn-tab>
+            <twn-tab id="{{id}}-tab3" tabTitle="Future Stuff" i18n-tabTitle="Future Stuff@@ItemRowContainer_TabTitle3" disabled="true">
+            </twn-tab>
+        </twn-tabs>
+    </div>
+</div>

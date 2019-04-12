@@ -22,6 +22,7 @@ import { NewCostLibraryComponent } from './components/costlibraries/newcostlibra
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
+import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -45,6 +46,7 @@ export const librariesRoutes: Route[] = [
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
+    WbsRowComponent,
   ]
 })
 

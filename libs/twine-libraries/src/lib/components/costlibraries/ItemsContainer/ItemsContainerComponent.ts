@@ -1,5 +1,5 @@
 import { Component, Input, ViewChild } from "@angular/core"
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
+import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 
 @Component({
     selector: "items-container",
@@ -11,6 +11,6 @@ import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 
 export class ItemsContainerComponent {
 
-  @Input() library: LibraryDataDto;
+  @Input() library: LibraryDataVM;
 
 }

@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-import { ItemDto } from "apps/twineui/src/app/dto/item";
+import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 
 @Component({
     selector: "item-row-container",
@@ -15,10 +15,14 @@ export class ItemRowContainerComponent {
 
     isExpanded: boolean = false;
 
-    @Input() item: ItemDto;
+    @Input() item: ItemVM;
 
     get id() {
         return `irc${this.item.id}`;
+    }
+
+    get keys() {
+        return Object.keys(this.item.wbses);
     }
 
     get description() {
@@ -26,6 +30,7 @@ export class ItemRowContainerComponent {
     }
 
     get isSelected() {
+        var what = this.item.wbses.keys;
         return false;
     }
 }
