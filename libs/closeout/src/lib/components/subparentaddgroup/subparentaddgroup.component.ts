@@ -1,5 +1,5 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { ContractPayloadModel, CloseoutFacade, SubContractorGroup } from '@hcworkspace/persist';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
+import { ContractPayloadModel, CloseoutFacade, SubContractorGroup, NewContractPayloadModel } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
@@ -10,14 +10,19 @@ import { takeWhile } from 'rxjs/operators';
 export class SubparentaddgroupComponent implements OnInit, OnDestroy {
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
   subAsync = this.closeoutFacade.subGroups$;
-  contractPayloadModel: ContractPayloadModel;
+  contractPayloadModel: NewContractPayloadModel = new NewContractPayloadModel({
+    id: null,
+    estimateId: null,
+    groups: null
+  });
   alive = true;
+  @Input() subContractorGroupsModels: SubContractorGroup[];
   @Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
 
 
 
-  newSubContractorGroup: SubContractorGroup[];
-  subContractorGroupSingle:SubContractorGroup = {
+  newSubContractorGroup: SubContractorGroup[] = new Array<SubContractorGroup>();
+  subContractorGroupSingle: SubContractorGroup = {
     id: null,
     name: '[Add New Sub Contractor Group]',
     subtotal: 0,
@@ -41,15 +46,16 @@ export class SubparentaddgroupComponent implements OnInit, OnDestroy {
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
+    this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.contractPayloadModel.id = x.id;
+    });
   }
 
-  addSubContractorGroup() {
-    this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.newSubContractorGroup.push(this.subContractorGroupSingle);
-      x.groups = this.newSubContractorGroup;
-      this.contractPayloadModel = x;
-    });
 
+  addSubContractorGroupClick() {
+    this.subContractorGroupsModels.push(this.subContractorGroupSingle);
+    this.contractPayloadModel.groups = new Array<SubContractorGroup>();
+    this.contractPayloadModel.groups = this.subContractorGroupsModels;
     this.saveSubContractor.emit(this.contractPayloadModel);
   }
 

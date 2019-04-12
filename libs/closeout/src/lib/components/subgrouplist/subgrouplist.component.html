@@ -1,4 +1,4 @@
-<mep-subparentaddgroup (saveSubContractor)="onSaveSubContractor($event)"></mep-subparentaddgroup>
+<mep-subparentaddgroup [subContractorGroupsModels]="subContractorGroupsModels" (saveSubContractor)="onSaveSubContractor($event)"></mep-subparentaddgroup>
 
  
 <dx-list [dataSource]="subContractorGroupDataSource" itemTemplate="item" labelLocation="top" selectionMode="single"
