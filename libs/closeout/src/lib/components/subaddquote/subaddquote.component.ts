@@ -12,4 +12,8 @@ export class SubaddquoteComponent implements OnInit {
   ngOnInit() {
   }
 
+  addSubContractor(){
+    //will do
+  }
+
 }
