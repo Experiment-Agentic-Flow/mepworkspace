@@ -1,18 +1,18 @@
-<!-- <p>
-  subchildquotelist works!
-</p> -->
-<div class="subcontractor-container">
-    <div class="row">
-      <div class="col-3" *ngFor="let subContractor of subContractors">
-        <div class="card" id="subContractors{{subContractor.id}}" [attr.data-test]="'subContractors-name:' + subContractor.name">
+ <div class="subcontractor-container">
+  <div class="row">
+    <div class="col-3" *ngFor="let subContractor of subContractors; let i = index">
+      <div class="card" id="subContractors{{subContractor.id}}">
 
-          <div class="card-body p-0">
-            <div class="d-flex estimate-item-footer">
-              <div class="subcontractor-name flex-fill" data-test="subcontractor-name">{{subContractor.name}}</div>
-               
-            </div>
-          </div>
-        </div>
+          <mep-subquote [subContractor]=subContractor 
+          [index]="i" 
+          [isEditing]="isEditing(subContractor)" 
+          [currencyCode]="currencyCode"
+          (beginEdit)="beginEdit($event)"
+          (acceptEdit)="acceptEdit($event)" 
+          (deleteSubContractor)="deleteSubContractor($event)"
+          (useQuote)="onUseQuote($event)">
+          </mep-subquote>
+
       </div>
     </div>
   </div>

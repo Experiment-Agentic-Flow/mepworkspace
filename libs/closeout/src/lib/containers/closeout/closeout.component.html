@@ -34,27 +34,23 @@
       </div>
 
       <div *ngIf="showEquipment" class="row" class="text-center">
-        <!-- <div class="col py-2"></div>
-        <div class="col-6 py-2"> -->
+
             <mep-equipmenttab [currencyCode]="currencyCode"
             (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
-        <!-- </div>
-        <div class="col py-2"></div> -->
+ 
       </div>
 
       <div *ngIf="showGE" class="row" class="text-center">
-        <!-- <div class="col py-2"></div>
-        <div class="col-6 py-2"> -->
+ 
           <mep-getab [currencyCode]="currencyCode" (saveGeneralExpense)="onSaveGeneralExpense($event)">
           </mep-getab>
-       <!-- </div>
-        <div class="col py-2"></div>  -->
+
       </div>
 
       <div *ngIf="showSubContractors" class="row">
         <div class="col py-2"></div>
         <div class="col-6 py-2">
-          <mep-subgrouplist [currencyCode]="currencyCode" (saveSubContractor)="onSaveSubContractor($event)"></mep-subgrouplist>
+          <mep-subgrouplist [subContractorGroups]="subAsync | async" [currencyCode]="currencyCode" (saveSubContractor)="onSaveSubContractor($event)"></mep-subgrouplist>
         </div>
         <div class="col py-2"></div>
       </div>
@@ -82,8 +78,7 @@
       <div *ngIf="selectedPanel==='final'">
             <h5> Total Markup</h5>
             <h4>$ pending</h4>
-            <!--devnote: example format of how this field should be anchored to the page-->
-            <!-- <h4>{{currencyCode}}{{(generalExpense | async)?.generalExpenseTotalCost.toFixed(2) | | number:'1.2-2'}}</h4> -->
+           
           </div>
     </div>
     <div class="col-sm-1 text-right">
@@ -97,7 +92,7 @@
       <h4>$ pending</h4>
     </div>
     </div>
-  <!-- </div> -->
+
     <div class="col-sm-1 text-right">
       <button (click)="showNextPanel()" class="btn midwidth btn-primary" id="btnNext">
         {{nextButtonText}}

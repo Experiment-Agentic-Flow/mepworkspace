@@ -24,17 +24,7 @@ const getCrewRateList = createSelector(
   return isLoaded ? state.labor.crewItemList : [];
 });
 
-// const getSelectedLaborTotalId = createSelector(
-//   getCloseoutState,
-//   (state: CloseoutState) => state.selectedLaborTotalId);
 
-// const getSelectedLaborTotal = createSelector(
-//   getLabor,
-//   getSelectedLaborTotalId,
-//   (labor, id) => {
-//   const result = allLaborTotals.labor.find(it => it['id'] === id);
-//   return result ? Object.assign({}, result) : undefined;
-// });
 
 //end labor
 
@@ -96,18 +86,8 @@ const getSubGroup = createSelector(
   (state: CloseoutState, isLoaded) => {
   return isLoaded ? state.sub.groups : [];
 });
-//end subcontracctors
 
-// const getLoadedSubContractors = createSelector(
-//   getCloseoutState,
-//   (state: CloseoutState) => state.subContractorsLoaded);
-
-// const getSubContractors = createSelector(
-//   getCloseoutState,
-//   getLoadedSubContractors,
-//   (state: CloseoutState, isLoaded) => {
-//   return isLoaded ? state.subContractors : [];
-// });
+ 
 
 const getLoadedFinalPricing = createSelector(
   getCloseoutState,
