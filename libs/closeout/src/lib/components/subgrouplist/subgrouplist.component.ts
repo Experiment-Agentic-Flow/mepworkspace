@@ -20,7 +20,7 @@ export class SubgrouplistComponent implements OnInit, OnDestroy {
   subAsync = this.closeoutFacade.subGroups$;
   private currentlyEditingSubContractorGroup: SubContractorGroup;
   private originalSubContractorGroupName: string;
-  private subContractorGroupsModels: SubContractorGroup[] = [];
+  subContractorGroupsModels: SubContractorGroup[] = [];
   subContractorGroupDataSource: DataSource;
   contractPayloadModel: ContractPayloadModel;
   alive=true;

@@ -6,6 +6,19 @@ export interface ContractPayloadModel
     groups: SubContractorGroup[];
 }
 
+export class NewContractPayloadModel implements ContractPayloadModel {
+
+  id: string;
+    estimateId: string;
+    groups: SubContractorGroup[];
+
+  constructor(contractPayloadModel: Partial<ContractPayloadModel>) {
+  
+    Object.assign(this, contractPayloadModel);
+
+  }
+}
+
 export interface SubContractorGroup
 {
     id: string;
