@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { SubparentaddgroupComponent } from './subparentaddgroup.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { of, pipe } from 'rxjs';
+import { of } from 'rxjs';
 
 describe('SubparentaddgroupComponent', () => {
   let component: SubparentaddgroupComponent;
