@@ -9,19 +9,16 @@ import { takeWhile } from 'rxjs/operators';
 })
 export class SubparentaddgroupComponent implements OnInit, OnDestroy {
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
-  subAsync = this.closeoutFacade.subGroups$;
+ 
   contractPayloadModel: NewContractPayloadModel = new NewContractPayloadModel({
     id: null,
     estimateId: null,
-    groups: null
+    groups: new Array<SubContractorGroup>()
   });
   alive = true;
   @Input() subContractorGroupsModels: SubContractorGroup[];
   @Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
 
-
-
-  newSubContractorGroup: SubContractorGroup[] = new Array<SubContractorGroup>();
   subContractorGroupSingle: SubContractorGroup = {
     id: null,
     name: '[Add New Sub Contractor Group]',
@@ -47,15 +44,15 @@ export class SubparentaddgroupComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.contractPayloadModel.id = x.id;
+      this.contractPayloadModel = x;
     });
+
+  
   }
 
 
   addSubContractorGroupClick() {
-    this.subContractorGroupsModels.push(this.subContractorGroupSingle);
-    this.contractPayloadModel.groups = new Array<SubContractorGroup>();
-    this.contractPayloadModel.groups = this.subContractorGroupsModels;
+    this.contractPayloadModel.groups.push(this.subContractorGroupSingle);
     this.saveSubContractor.emit(this.contractPayloadModel);
   }
 

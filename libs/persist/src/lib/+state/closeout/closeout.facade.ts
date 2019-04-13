@@ -1,4 +1,3 @@
-import { SubContractor } from './models/subContractors';
 import { GeneralExpensePayloadModel } from './models/generalExpense';
 import { Injectable } from '@angular/core';
 
