@@ -75,4 +75,10 @@ export class DrawingsService {
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
       [{ op: 'replace', path: '/scaleId', value: newScale }]);
   }
+
+  updateDrawingRotation(drawingId: string, rotation: any) {
+    return this.httpClient.patch(
+      `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
+      [{ op: 'replace', path: '/rotation', value: rotation }]);
+  }
 }

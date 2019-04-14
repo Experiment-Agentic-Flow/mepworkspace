@@ -19,6 +19,7 @@ interface IMEPCanvas {
   showAnnotations: () => void;
   cancelRun: (externalRequest: boolean) => void;
   clearAnnotations: () => void;
+  rotateDrawing: (drawing: any) => void;
 }
 
 const MEPCanvas: InjectionToken<IMEPCanvas> = new InjectionToken<IMEPCanvas>('MEPCanvas');

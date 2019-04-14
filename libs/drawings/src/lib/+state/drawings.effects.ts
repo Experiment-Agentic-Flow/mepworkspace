@@ -25,7 +25,9 @@ import {
   EditDrawingOrder,
   EditDrawingOrderError,
   SaveCalibratedDrawingScale,
-  CalibratedScaleSaved
+  CalibratedScaleSaved,
+  EditDrawingRotation,
+  EditDrawingRotationError
 } from './drawings.actions';
 import { ScalesService } from '../services/scales.service';
 
@@ -116,6 +118,21 @@ export class DrawingsEffects {
       );
     })
   );
+
+  //Uncomment when api deployed
+  // @Effect()
+  // editDrawingRotation$ = this.actions$.pipe(
+  //   ofType<EditDrawingRotation>(DrawingsActionTypes.EditDrawingRotation),
+  //   concatMap((action) => {
+  //     return this.drawingService.updateDrawingRotation(action.drawingId, action.newRotation).pipe(
+  //       skip(1), // ignore the OK response but still return an error observable if necessary.
+  //       catchError(err => {
+  //         this.toastService.error('Failed to update the drawing rotation to ' + action.newRotation);
+  //         return of(new EditDrawingRotationError(action.drawingId, action.oldRotation));
+  //       }),
+  //     );
+  //   })
+  // );
 
   @Effect()
   loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
