@@ -1,3 +1,4 @@
+import { Component, Input } from "@angular/core"
 import { DebugElement, DebugNode } from "@angular/core"
 
 // Or use TS extension methods
@@ -68,3 +69,15 @@ export class TestHelper {
         return `rgb(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)})`
     }
 }
+
+// Work around for "Error retrieving icon..."
+// https://stackoverflow.com/questions/55472255/how-do-i-add-svg-files-via-maticonregistry-in-unit-tests
+@Component({
+    selector: 'mat-icon',
+    template: '<span></span>'
+  })
+export class MockMatIconComponent {
+    @Input() svgIcon: any;
+    @Input() fontSet: any;
+    @Input() fontIcon: any;
+  }
