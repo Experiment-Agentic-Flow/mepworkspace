@@ -15,15 +15,15 @@
               <!-- Title -->
               <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
               <!-- Icon buttons -->
+              <!-- These icons are in twineui app, and Button will be added to ids of their buttons -->
               <!-- TODO: (onButton)="settingsPanel.show()" -->
-              <icon-button icon="navigation:settings" class="library-icon"></icon-button>
-              <!-- These icons are in twineui app -->
-              <icon-button icon="common:gridon" class="library-icon"></icon-button>
-              <icon-button icon="common:filtericon" class="library-icon"></icon-button>
+              <icon-button icon="navigation:settings" class="library-icon" id="settings"></icon-button>
+              <icon-button icon="common:gridon" class="library-icon" id="gridon"></icon-button>
+              <icon-button icon="common:filtericon" class="library-icon" id="filter"></icon-button>
               <!-- Action buttons -->
               <!-- TODO: (onButton)="itemsComponent.addItem()" -->
               <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM"
-                              i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item-btn"
+                              i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item"
                               (onButton)="addItem()">
               </primary-button>
             </section-header>
