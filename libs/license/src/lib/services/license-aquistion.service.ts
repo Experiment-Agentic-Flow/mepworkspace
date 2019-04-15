@@ -44,7 +44,7 @@ export class LicenseAcquisitionService {
   private onEntitlementsLoaded() {
     this.entitlementService.loaded$.pipe(takeWhile(() => this.alive),   withLatestFrom(this.entitlementService.allEntitlement$))
       .subscribe(([isLoaded, allEntitlements]) => {
-        if (isLoaded) {
+        if (isLoaded && allEntitlements) {
           const target = allEntitlements.find(x => x.sku === this.honeycombProductSKU);
           if (target !== undefined) {
             this.entitlementService.selectEntitlement(target.id);
@@ -52,7 +52,7 @@ export class LicenseAcquisitionService {
           else {
             this.logsFacade.saveLog('Not licensed for Honeycomb', 'error');
           }
-        }
+        } // else condition won't happen -- if entitlements is null treated as a load error
       });
   }
 
