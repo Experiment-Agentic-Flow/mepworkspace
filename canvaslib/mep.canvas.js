@@ -30669,10 +30669,15 @@ var MEPCanvas = (function(self) {
   }
 
   function setBackgroundImage(imageUrl, rotation) {
+
+    var center = self.canvas.getCenter();
+
     self.canvas.setBackgroundImage(imageUrl, self.canvas.renderAll.bind(self.canvas), {
+      top: center.top,
+      left: center.left,
       stroke: "red",
-      originX: "left",
-      originY: "top",
+      originX: "center",
+      originY: "center",
       angle: rotation
     });
   }

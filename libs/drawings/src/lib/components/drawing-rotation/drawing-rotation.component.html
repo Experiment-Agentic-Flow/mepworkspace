@@ -1,2 +1,8 @@
-<input type="number" [(ngModel)]="activeDrawing.rotation"
-      (keyup.enter)="onRotationChanged(activeDrawing.rotation)" >
+<!-- <input type="number" [(ngModel)]="activeDrawing.rotation"
+      (keyup.enter)="onRotationChanged(activeDrawing.rotation)" > -->
+<div class="btn-group btn-group-sm" role="group">
+  <button class="btn btn-secondary" (click)="onRotationChanged(0)"><i class="fas fa-angle-up"></i></button>
+  <button class="btn btn-secondary" (click)="onRotationChanged(90)"><i class="fas fa-angle-right"></i></button>
+  <button class="btn btn-secondary" (click)="onRotationChanged(180)"><i class="fas fa-angle-down"></i></button>
+  <button class="btn btn-secondary" (click)="onRotationChanged(270)"><i class="fas fa-angle-left"></i></button>
+</div>
