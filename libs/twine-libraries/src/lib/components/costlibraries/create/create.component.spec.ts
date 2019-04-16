@@ -1,6 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 
 import { CreateComponent } from './create.component';
+import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from "rxjs/testing";
 import { MatIconModule } from '@angular/material';
@@ -15,6 +17,8 @@ import { ErrorMessagesComponent } from '../common/ErrorMessagesComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { CostlibrariesFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { TestHelper } from "../../../../test/TestHelper";
 
 describe(CreateComponent.name, () => {
   let component: CreateComponent;
@@ -25,11 +29,19 @@ describe(CreateComponent.name, () => {
   });
 
   beforeEach(async(() => {
+    const systemWbsesFacadeStub = <any>{
+      get allSystemWbses$() { return of([]); },
+      loadAllSystemWbses() { },
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule,StoreModule.forRoot({})],
-      declarations: [CreateComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
-        TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ],
-        providers: [Store, {provide: CostlibrariesFacade}]
+      declarations: [CreateComponent, NewCostLibraryComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
+                     TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ],
+      providers: [{provide: Store}, 
+                  {provide: CostlibrariesFacade},
+                  {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
+                 ]
     })
     .compileComponents();
   }));
@@ -44,28 +56,39 @@ describe(CreateComponent.name, () => {
     expect(component).toBeTruthy();
   });
 
+  describe('onInit', () => {
+    it('should assign systemwbses observables.', () => {
+      const systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
+      spyOnProperty(systemWbsesFacadeStub, 'allSystemWbses$').and.returnValue(of([]));
+
+      const testFixture = TestBed.createComponent(CreateComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(subject.systemWbses).toBeTruthy();
+    });
+  });
+
   it("should have default values", () => {
     expect(component.step).toBe(1);
     expect(component.enableOrDisableButtons).toBeFalsy();
   });
 
-  it("can go to steps 1", () => {
-   component.next();
-   component.previous();
-   expect(component.step).toBe(1);
+  it("should go to steps 1", () => {
+    component.next();
+    component.previous();
+    expect(component.step).toBe(1);
 
-  component.currentStepIsFirst == true;
-   expect(component.step).toBe(1);
-
+    component.currentStepIsFirst == true;
+    expect(component.step).toBe(1);
   });
 
-  it("can go to steps 2", () => {
-   component.next();
-   expect(component.step).toBe(2);
+  it("shouyld go to steps 2", () => {
+    component.next();
+    expect(component.step).toBe(2);
 
-  component.currentStepIsLast == true;
-   expect(component.step).toBe(2);
-
+    component.currentStepIsLast == true;
+    expect(component.step).toBe(2);
   });
 
   it("enable or disable cost center field", () => {
@@ -78,5 +101,44 @@ describe(CreateComponent.name, () => {
     component.setSwitchOnOrOff();
     expect(component.enableOrDisableButtons).toBeFalsy;
   });
+
+  it("should create cost library with any alphanumeric chars", () => {
+    const alphaNumeric = "abcdefghijklmnopqrstuvwxyz0123456789~!@#$%^&*()_+|}{:?><"
+    component.next();
+    component.name.value = alphaNumeric;
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeFalsy();
+  });
+
+  it("should not create cost library w/o name", () => {
+    component.next();
+    component.name.value = "";
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeTruthy();
+  });
+
+  it("should not create cost library with less than 3 char length", () => {
+    component.next();
+    component.name.value = "AB";
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeTruthy();
+  });
+
+  it("should not create cost library with more than 100 char length", () => {
+    const maxLength = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqrs"
+    component.next();
+    component.name.value = maxLength;
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeTruthy();
+  });
+
+  it("should check form view radio button by default", () => {
+    component.next();
+    component.setSwitchRadioOn();
+    expect(component.enableOrDisableButtons).toBeFalsy();
+
+    component.setSwitchRadioOff();
+    expect(component.enableOrDisableButtons).toBeTruthy();
+  })
 
 });
