@@ -13,4 +13,8 @@ export interface SearchResultsViewModel
     product: string;
     base64Image: string;
     textMatchScore: number;   
+    componentGroup: string;
+    subProductName: string;
 }
+
+
