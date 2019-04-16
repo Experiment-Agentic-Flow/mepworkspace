@@ -1,5 +1,13 @@
 <div class="items-container">
-    <div *ngFor="let item of library.items">
-        <item-row-container [item]="item"></item-row-container>
+    <div>
+        <span class="column-heading" style="width: 32px">&nbsp;</span>
+        <ng-container *ngFor="let column of itemColumns">
+            <span class="column-heading" [style.width]="column.width">{{column.name}}</span>
+        </ng-container>
+    </div>
+    <div id="items-list" style="overflow: scroll" [style.height]="itemsHeight">
+        <div *ngFor="let item of library.items">
+            <item-row-container [item]="item" [itemColumns]="itemColumns"></item-row-container>
+        </div>
     </div>
 </div>

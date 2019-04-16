@@ -161,7 +161,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // TODO: Call ItemsContainerComponent's
   private addItem()
   {
-    let item = new ItemDto();
+    let item = new ItemVM();
     //item.id = "2";
     item.description = `Test Item ${Math.random()}`;
     item.takeoffUnit = "sqft";

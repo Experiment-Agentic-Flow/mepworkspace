@@ -1,8 +1,8 @@
 .item-row-container {
-    margin-left: 6px;
-    padding: 16px;
+    /*margin-left: 6px;*/
+    /*padding: 16px;*/
     background-color: #CFE1EE;
-    box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
+    /*box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);*/
     /* It affects child color
     opacity: 0.25;*/
 }
@@ -23,4 +23,26 @@
 .nocost-text {
     color: #9B9B9B;
     font-weight: 300;
+}
+
+.item-cell {
+    text-align: left;
+    font-size: 14px;
+    height: 32px;
+    margin-right: 8px;
+    margin-top: 8px;
+    padding: 8px;
+    background-color: white;
+    display: inline-table;
+}
+
+.column-heading {
+    text-align: center;
+    font-size: 14px;
+    height: 32px;
+    margin-right: 8px;
+    /*margin-top: 8px;*/
+    padding: 8px;
+    background-color: #AFC1CE;
+    display: inline-table;
 }
