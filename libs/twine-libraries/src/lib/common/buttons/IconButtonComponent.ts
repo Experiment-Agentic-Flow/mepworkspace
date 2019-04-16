@@ -1,9 +1,9 @@
-import { Component, Input, EventEmitter } from "@angular/core";
+import { Component, Input } from "@angular/core";
 import { BaseButton } from "./BaseButton"
 
 // Icon button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 @Component({
-    selector: "icon-button",
+    selector: "twn-icon-button",
     templateUrl: "./IconButtonComponent.html",
     styleUrls: [
         "./IconButtonComponent.css"
