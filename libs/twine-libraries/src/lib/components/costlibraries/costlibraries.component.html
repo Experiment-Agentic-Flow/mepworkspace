@@ -32,14 +32,15 @@
             </section-header>
           </div>
         </div>
+        
+        <div class="row">
+          <!--Cost Libraries-->
+          <hcworkspace-view></hcworkspace-view>
+          {{newCostLibraries}}
+        </div>
         <div class="row mt-4">
           <!-- TODO: The route should use a cost library Id.  Testing with 12345. -->
           <a routerLink="costs/12345" routerLinkActive="active">Temporary Link to a test Cost Library page</a>
-        </div>
-        <div class="row">
-          <!--Cost Libraries-->
-          <!-- <cost-libraries></cost-libraries> -->
-          {{newCostLibraries}}
         </div>
         <div class="row">
           <!--System Level Table-->
