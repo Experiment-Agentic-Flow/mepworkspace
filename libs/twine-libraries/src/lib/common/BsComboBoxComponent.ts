@@ -1,5 +1,5 @@
-import { Component, Input, Output, EventEmitter, ContentChild, TemplateRef, SimpleChanges } from "@angular/core"
-import { BaseDropdown, DropdownItem, BsBaseItem } from "./BaseDropdown"
+import { Component, Input, ContentChild, TemplateRef, SimpleChanges } from "@angular/core"
+import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 @Component({
