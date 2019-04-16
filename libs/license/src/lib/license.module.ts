@@ -6,6 +6,7 @@ import { initialState as entitlementInitialState, entitlementReducer } from './+
 import { EntitlementEffects } from './+state/entitlement.effects';
 import { CustomersComponent } from './customers/customers.component';
 import { DevExtremeModule } from 'devextreme-angular';
+import { LicenseErrorsComponent } from './error/license-errors/license-errors.component';
 
 @NgModule({
   imports: [
@@ -14,7 +15,7 @@ import { DevExtremeModule } from 'devextreme-angular';
     StoreModule.forFeature('entitlement', entitlementReducer, { initialState: entitlementInitialState }),
     EffectsModule.forFeature([EntitlementEffects])
   ],
-  declarations: [CustomersComponent],
+  declarations: [CustomersComponent, LicenseErrorsComponent],
   exports: [CustomersComponent]
 })
 export class LicenseModule {}
