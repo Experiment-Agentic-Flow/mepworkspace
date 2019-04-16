@@ -1,12 +1,17 @@
 <div [id]="id" class="item-row-container">
-    <div style="background-color: white" [style.border-left]="itemRow.isSelected? '5px solid #009AD9' : '5px solid transparent'">
+    <div>
+        <span (click)="isExpanded = !isExpanded" style="cursor:pointer; margin-right:8px">{{isExpanded ? "v" : "&gt;"}}</span>
+        <span>{{item.description}}</span>
+    </div>
+    <div style="background-color: white" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
+        [style.display]="isExpanded ? 'block' : 'none'">
         <twn-tabs tabWidth="350px">
             <twn-tab id="{{id}}-tab1" tabTitle="Cost Types" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes">
-                <div *ngIf="itemRow.costItems.length > 0; else noCost">
+                <div *ngIf="item.costs; else noCost">
                   <!-- TODO: Uncomment when ready
                     <div class="tab-div">
-                        <ng-container *ngFor="let costItem of itemRow.costItems">
-                            <item-form-cost-row [costItem]="costItem" [estimateItem]="itemRow.estimateItem"></item-form-cost-row>
+                        <ng-container *ngFor="let cost of item.costs">
+                            <item-form-cost-row [cost]="cost" [item]="item"></item-form-cost-row>
                         </ng-container>
                     </div>
                       -->

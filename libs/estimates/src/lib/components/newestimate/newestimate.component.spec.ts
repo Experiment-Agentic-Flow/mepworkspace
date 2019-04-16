@@ -56,19 +56,19 @@ describe('NewestimateComponent', () => {
 
     component.estimateViewModel = new EstimateViewModel('smokey');
 
-    component.estimateForm = <any>{ instance: { resetValues() {} } };
+    component.estimateForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
 
-    component.onFormSubmit();
+    component.onFormSubmit({preventDefault: function(){}});
 
     expect(newEstimateSpy).toHaveBeenCalled();
     component.estimateViewModel = new EstimateViewModel('smokey');
     component.estimateViewModel.id = '124';
 
     const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
-    component.onFormSubmit();
+    component.onFormSubmit({preventDefault: function(){}});
 
     expect(editstimateSpy).toHaveBeenCalled();
     });

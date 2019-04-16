@@ -1,7 +1,6 @@
 import { Component, Input, ViewChild } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-// TODO: Uncomment when ready
-//import { ItemRow } from "app/libraries/cost/CostLibraryComponent"
+import { ItemDto } from "apps/twineui/src/app/dto/item";
 
 @Component({
     selector: "item-row-container",
@@ -14,25 +13,19 @@ export class ItemRowContainerComponent {
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
 
-  @Input() itemRow: ItemRow;
+    isExpanded: boolean = false;
+
+    @Input() item: ItemDto;
 
     get id() {
-        return `irc${this.itemRow.estimateItem.id}`;
+        return `irc${this.item.id}`;
     }
-}
 
-// TODO: Use real ones
-export class EstimateItem {
-  constructor(private estimateId: number, public id: number = 0) {
-  }
-}
+    get description() {
+        return this.item.description;
+    }
 
-export class CostItem {
-  constructor(private estimateId: number, public id: number = 0) {
-  }
-}
-
-export class ItemRow {
-  costItems: CostItem[] = [];
-  constructor(public estimateItem: EstimateItem) { }
+    get isSelected() {
+        return false;
+    }
 }

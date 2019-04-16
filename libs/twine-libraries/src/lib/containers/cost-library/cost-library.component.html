@@ -13,18 +13,19 @@
           <div class="col">
             <section-header>
               <!-- Title -->
-              <div class="section-title">cost-library works for Id {{costLibraryId}}!</div>
-              <!-- <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb> -->
+              <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
               <!-- Icon buttons -->
-              <!-- <icon-button icon="navigation:settings" class="library-icon" (onButton)="settingsPanel.show()">
-              </icon-button>
-              <icon-button icon="common:gridon" class="library-icon"></icon-button>
-              <icon-button icon="common:filtericon" class="library-icon"></icon-button> -->
+              <!-- These icons are in twineui app, and Button will be added to ids of their buttons -->
+              <!-- TODO: (onButton)="settingsPanel.show()" -->
+              <icon-button icon="navigation:settings" class="library-icon" id="settings"></icon-button>
+              <icon-button icon="common:gridon" class="library-icon" id="gridon"></icon-button>
+              <icon-button icon="common:filtericon" class="library-icon" id="filter"></icon-button>
               <!-- Action buttons -->
-              <!-- <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM"
-                i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item-btn"
-                (onButton)="itemsComponent.addItem()">
-              </primary-button> -->
+              <!-- TODO: (onButton)="itemsComponent.addItem()" -->
+              <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM"
+                              i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item"
+                              (onButton)="addItem()">
+              </primary-button>
             </section-header>
             <div class="row chip-panels">
               <div class="col-6 m-0 p-0 pr-3">
@@ -46,8 +47,8 @@
             </div>
           </div>
         </div>
-        <!-- <cost-library-items [library]="library"></cost-library-items>
-        <side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right">
+        <items-container [library]=library></items-container>
+        <!--<side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right">
           <cost-library-settings [libraryLogic]="logic"></cost-library-settings>
         </side-panel> -->
       </div>

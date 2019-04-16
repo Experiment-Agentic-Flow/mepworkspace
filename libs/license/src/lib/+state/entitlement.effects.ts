@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { EntitlementState } from './entitlement.reducer';
- 
+
 import {
   LoadEntitlement,
   EntitlementLoaded,
@@ -14,16 +14,20 @@ import { RestLicenseService } from '@hcworkspace/persist';
 
 @Injectable()
 export class EntitlementEffects {
- custId: string
+  custId: string
   @Effect()
-  loadEntitlement$ = this.dataPersistence.fetch( 
+  loadEntitlement$ = this.dataPersistence.fetch(
     EntitlementActionTypes.LoadEntitlement,
     {
       run: (action: LoadEntitlement, state: EntitlementState) => {
-      return this.restlicenseService.getEntitlements(action.selectedCustomerId).pipe(map (data => {
-        //dispatch action from effect
-        return new EntitlementLoaded(data);
-      }));
+        return this.restlicenseService.getEntitlements(action.selectedCustomerId).pipe(map(data => {
+          if (data) {
+            return new EntitlementLoaded(data);
+          }
+          else {
+            return new EntitlementLoadError('no entitlements found for customer ' + action.selectedCustomerId);
+          }
+        }));
       },
 
       onError: (action: LoadEntitlement, error) => {
@@ -34,12 +38,12 @@ export class EntitlementEffects {
   );
 
 
-   
+
 
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<EntitlementState>,
     private restlicenseService: RestLicenseService
-   
-  ) {}
+
+  ) { }
 }
