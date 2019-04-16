@@ -10,6 +10,7 @@ import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
 import { PrimaryButtonComponent } from './buttons/PrimaryButtonComponent';
 import { IconButtonComponent } from './buttons/IconButtonComponent';
+import { SecondaryButtonComponent } from './buttons/SecondaryButtonComponent';
 
 @NgModule({
   declarations: [
@@ -20,7 +21,8 @@ import { IconButtonComponent } from './buttons/IconButtonComponent';
     BreadcrumbComponent,
     BsDropdownComponent,
     PrimaryButtonComponent,
-    IconButtonComponent
+    IconButtonComponent,
+    SecondaryButtonComponent
   ],
   imports: [
     CommonModule,
@@ -35,7 +37,8 @@ import { IconButtonComponent } from './buttons/IconButtonComponent';
     BreadcrumbComponent,
     BsDropdownComponent,
     PrimaryButtonComponent,
-    IconButtonComponent
+    IconButtonComponent,
+    SecondaryButtonComponent
   ]
 })
 export class TwineCommonModule { }
