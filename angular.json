@@ -639,7 +639,19 @@
             "es5BrowserSupport": true
           },
           "configurations": {
-            "production": {
+	          "dev": {},
+            "stg": {
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "prod": {
               "fileReplacements": [
                 {
                   "replace": "apps/twineui/src/environments/environment.ts",
@@ -671,8 +683,14 @@
             "browserTarget": "twineui:build"
           },
           "configurations": {
-            "production": {
-              "browserTarget": "twineui:build:production"
+            "dev": {
+              "browserTarget": "twineui:build:dev"
+            },
+            "stg": {
+              "browserTarget": "twineui:build:stg"
+            },
+            "prod": {
+              "browserTarget": "twineui:build:prod"
             }
           }
         },
