@@ -35,6 +35,7 @@ export class CreateComponent implements OnInit {
   systemWbses = null;
   costCenters: CostCenter[] = [];
   costLibrary: CostLibraryDto;
+  public key = 'costlibrary'
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -170,13 +171,17 @@ onTabKeyEscape(event: KeyboardEvent) {
       this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
       return false;
     }
-  
+
     this.name.errorCode = '';
     return true;
   }
 
   createCostLibrary() {
+    // Just creating object using localStorage to create Cost Library
+    // Remove it when facade done (Real api service)
     let cl: CostLibraryDto = { id: '1', name: this.name.value };
-    this.costLibraryFacade.createCostLibrary(cl);
+    localStorage.setItem(this.key, cl.name)
+    this.router.navigate([`/libraries/costs/${cl.id}`]);
+    // this.costLibraryFacade.createCostLibrary(cl);
   }
 }
