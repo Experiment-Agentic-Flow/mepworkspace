@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ViewcostlibrariesComponent } from './viewcostlibraries.component';
 
-describe('ViewcostlibrariesComponent', () => {
+xdescribe('ViewcostlibrariesComponent', () => {
   let component: ViewcostlibrariesComponent;
   let fixture: ComponentFixture<ViewcostlibrariesComponent>;
 
