@@ -1,11 +1,12 @@
-@import 'colors.scss';
-@import 'font.scss';
+@import '../colors.scss';
+@import '../font.scss';
+@import '../variables.scss';
 
 .btn{
   font-size: 14px;
   font-weight: 600;
   height: 40px;
-  padding: 0 16px;
+  padding: $space $space*2;
   border: none;
   border-radius: 2px;
 
@@ -37,6 +38,7 @@
 
   &:hover:enabled{
     background-color: $col_gray_2;
+    color: $col_trimble_gray;
   }
 }
 
@@ -47,6 +49,7 @@
 
   &:hover:enabled{
     background-color: $col_red_dark;
+    color: $col_white;
   }
 }
 
