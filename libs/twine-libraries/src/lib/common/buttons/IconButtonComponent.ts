@@ -3,7 +3,7 @@ import { BaseButton } from "./BaseButton"
 
 // Icon button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 @Component({
-    selector: "twn-icon-button",
+    selector: "icon-button",
     templateUrl: "./IconButtonComponent.html",
     styleUrls: [
         "./IconButtonComponent.css"
