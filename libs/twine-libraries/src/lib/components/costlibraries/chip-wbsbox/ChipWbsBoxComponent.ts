@@ -154,12 +154,11 @@ export class ChipWbsBoxComponent {
 
     // event: KeyboardEvent;
     validateNameKey(): boolean {
-
-            if (this.textInput.value.length > this.consts.maxLengths.name) {
-                this.textInput.errorCode = "FieldDataError_FieldMustBe50Chars";
-                this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
-                return false;
-            }
+        if (this.textInput.value.length > this.consts.maxLengths.name) {
+            this.textInput.errorCode = "FieldDataError_FieldMustBe50Chars";
+            this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
+            return false;
+        }
     
         if (this.textInput.value && this.textInput.value.trim() == "") {
             this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";

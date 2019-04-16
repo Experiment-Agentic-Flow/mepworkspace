@@ -134,6 +134,7 @@ describe(CreateComponent.name, () => {
 
   it("should check form view radio button by default", () => {
     component.next();
+    fixture.detectChanges();
     component.setSwitchRadioOn();
     expect(component.enableOrDisableButtons).toBeFalsy();
 
