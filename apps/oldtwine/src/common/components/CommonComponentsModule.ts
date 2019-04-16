@@ -21,7 +21,6 @@ import { FilterComboBoxComponent } from "./FilterComboBoxComponent"
 import { FilterComponent } from "./FilterComponent"
 import { MoreMenuComponent } from "../../common/components/MoreMenuComponent";
 import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent"
-import { SecondaryButtonComponent } from "./buttons/SecondaryButtonComponent"
 import { SidePanelComponent } from "../../common/components/containers/SidePanelComponent";
 import { SnackbarComponent } from "../../common/snackbar/SnackbarComponent"
 import { TabComponent, TabsComponent } from "./TabsComponent";
@@ -71,7 +70,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         FilterComponent,
         MoreMenuComponent,
         PlusMinusTextInputComponent,
-        SecondaryButtonComponent,
         SidePanelComponent,
         SnackbarComponent,
         TabComponent,
@@ -105,7 +103,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         FilterComponent,
         MoreMenuComponent,
         PlusMinusTextInputComponent,
-        SecondaryButtonComponent,
         SidePanelComponent,
         SnackbarComponent,
         TabComponent,
