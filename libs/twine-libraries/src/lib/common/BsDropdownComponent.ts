@@ -5,7 +5,7 @@ import { BaseDropdown, DropdownItem, BsBaseItem } from "./BaseDropdown"
 // Declarative drop down menu based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Wijmo ComboBox can't be customized to use our down arrow and remove the vertical line on the left
 @Component({
-    selector: "bs-dropdown",
+    selector: "twn-bs-dropdown",
     templateUrl: "./BsDropdownComponent.html",
     styleUrls: [
         "./buttons/TextButton.css",
