@@ -32,7 +32,12 @@ import { CloseoutModule } from '@hcworkspace/closeout';
 import { SummaryModule } from '@hcworkspace/summary';
 import { TwinePersistModule } from '@hcworkspace/twine-persist';
 import { TwineLibrariesModule } from '@hcworkspace/twine-libraries';
-import { MatIconModule } from '@angular/material';
+import { MatIconModule, MatIconRegistry } from '@angular/material';
+import { DomSanitizer } from "@angular/platform-browser";
+// TODO: Add app to paths in tsconfig
+import { CommonSvgIconCollection } from "../assets/images/CommonSvgIconCollection";
+import { NavigationSvgIconCollection } from "../assets/images/NavigationSvgIconCollection";
+import { WizardSvgIconCollection } from "../assets/images/WizardSvgIconCollection";
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -74,4 +79,13 @@ const env = browserWindow['__environment'] || {}
   ],
   bootstrap: [AppComponent]
 })
-export class AppModule {}
+export class AppModule {
+  constructor(
+    sanitizer: DomSanitizer,
+    iconRegistry: MatIconRegistry) {
+
+    CommonSvgIconCollection.register(iconRegistry, sanitizer);
+    NavigationSvgIconCollection.register(iconRegistry, sanitizer);
+    WizardSvgIconCollection.register(iconRegistry, sanitizer);
+  }
+}

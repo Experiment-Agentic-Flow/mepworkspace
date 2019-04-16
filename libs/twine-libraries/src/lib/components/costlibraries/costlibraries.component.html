@@ -2,33 +2,34 @@
   <div class="col">
     <!--Title-->
     <div id="libraries-title" class="row">
-        <div class="col">
-            <combo-title title="Cost Libraries & System-Level Tables"
-              i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
-              isVisibleSearchIcon="true"
-              style="width: 100%">
-            </combo-title>
-        </div>
+      <div class="col">
+        <combo-title title="Cost Libraries & System-Level Tables"
+                     i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
+                     isVisibleSearchIcon="true"
+                     style="width: 100%">
+        </combo-title>
+      </div>
     </div>
     <div class="row">
       <div class="col p-3">
         <div class="row">
           <div class="col">
-              <section-header>
-                <!-- Title -->
-                <!-- <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb> -->
-                <div id="section-title" class="section-title">COST LIBRARIES</div> 
-                <!-- Action buttons -->
-                <div class="section-action btn-group">
-                  <button id="triggerId" type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    NEW LIBRARY
-                  </button>
-                  <div class="dropdown-menu dropdown-menu-right">
-                    <a class="dropdown-item" href="#">Import Existing Cost Library</a>
-                    <a class="dropdown-item" (click)="btnClick()">Start from Scratch</a>
-                  </div>
-                </div>
-              </section-header>
+            <section-header>
+              <!-- Title -->
+              <!-- <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb> -->
+              <div id="section-title" class="section-title" i18n="@@Generic_CostLibraries">COST LIBRARIES</div>
+              <!-- Action buttons -->
+              <div class="section-action btn-group">
+                <bs-dropdown height="40px"
+                             icon="wizard:chevrondown"
+                             [items]="menuItems"
+                             [text]="getElementText('Generic_NewLibrary')"
+                             style="float: right"
+                             menuWidth="240px"
+                             itemTextAlign="left"
+                             itemFontSize="14px"></bs-dropdown>
+              </div>
+            </section-header>
           </div>
         </div>
         <div class="row mt-4">
@@ -45,6 +46,12 @@
           <!-- TODO: Find way to add LOC to app -->
         </div>
       </div>
-    </div>       
+    </div>
   </div>
 </div>
+<!-- For TypeScript strings -->
+<ng-container>
+  <span hidden id="Generic_NewLibrary" i18n="@@Generic_NewLibrary">NEW LIBRARY</span>
+  <span hidden id="CostLibrariesComponent_ImportExistingCostLibrary" i18n="New Cost Libraries Import Existing CostLibrary@@CostLibrariesComponent_ImportExistingCostLibrary">Import Existing Cost Library</span>
+  <span hidden id="CostLibrariesComponent_StartFromScratch" i18n="New Cost Libraries Start from scratch@@CostLibrariesComponent_StartFromScratch">Start from Scratch</span>
+</ng-container>

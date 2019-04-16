@@ -12,8 +12,6 @@ import { Route } from '@angular/router';
 import { MatIconModule } from '@angular/material';
 import { ChipComponent } from './components/costlibraries/chip/ChipComponent';
 import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
-import { PrimaryButtonComponent } from './components/costlibraries/buttons/PrimaryButtonComponent';
-import { IconButtonComponent } from './components/costlibraries/buttons/IconButtonComponent';
 import { FormsModule } from '@angular/forms';
 import { TextInputErrorComponent } from './components/costlibraries/common/TextInputErrorComponent';
 import { TextInputComponent } from './components/costlibraries/common/TextInputComponent';
@@ -21,8 +19,9 @@ import { InputLabelComponent } from './components/costlibraries/common/InputLabe
 import './components/extensions/ExtensionsModule';
 import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
 import { NewCostLibraryComponent } from './components/costlibraries/newcostlibrary/newcostlibrary.component';
-import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
+import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
+import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -38,15 +37,14 @@ export const librariesRoutes: Route[] = [
     CreateComponent,
     ChipComponent,
     ChipWbsBoxComponent,
-    PrimaryButtonComponent,
-    IconButtonComponent,
     TextInputComponent,
     InputLabelComponent,
     TextInputErrorComponent,
     ErrorMessagesComponent,
     NewCostLibraryComponent,
+    CostLibraryComponent,
+    ItemsContainerComponent,
     ItemRowContainerComponent,
-    CostLibraryComponent
   ]
 })
 
