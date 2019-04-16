@@ -1,6 +1,6 @@
 {
     "colourCode" : {
-        "selectedChipBgColour": "rgba(0, 154, 217, 1)",
+        "selectedChipBgColour": "rgba(0, 62, 178, 226)",
         "deselectedChipBgColour": "rgba(226, 226, 231, 1)",
         "chipTextDeselectedState": "rgba(54, 53, 69, 1)",
         "chipTextSelectedState": "rgba(255, 255, 255, 1)"
