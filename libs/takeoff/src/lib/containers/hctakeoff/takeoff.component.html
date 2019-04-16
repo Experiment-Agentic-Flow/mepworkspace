@@ -21,7 +21,14 @@
             </button>
           </div>
           <div class="col text-white">
-            <mep-drawing-rotation [activeDrawing]="activeDrawing" ></mep-drawing-rotation>
+            <button *ngIf="!editRotation" class="btn btn-link btn-link-header"
+              (click)="editRotation = true">
+              Rotate
+            </button>
+            <button *ngIf="editRotation" class="btn btn-link btn-link-header"
+              (click)="editRotation = false">
+              Cancel
+            </button>
           </div>
         </div>
       </div>
@@ -145,6 +152,26 @@
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
         </mep-drawing-scale>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+<!-- Edit Rotation -->
+<div *ngIf="editRotation" class="card shadow fixed-bottom-left-panel">
+  <div class="card-body">
+    <div class="row">
+      <div class="col text-right">
+        <button class="btn btn-link btn-close" (click)="editRotation = false">
+          X
+        </button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mep-drawing-rotation [activeDrawing]="activeDrawing" ></mep-drawing-rotation>
       </div>
     </div>
 

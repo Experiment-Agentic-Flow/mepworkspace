@@ -58,6 +58,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showProperties = false;
   showTicksheet = true;
   editActiveScale = false;
+  editRotation = false;
 
   contextPosition = {
     position: 'absolute',
