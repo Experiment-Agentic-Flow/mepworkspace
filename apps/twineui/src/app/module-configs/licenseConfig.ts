@@ -7,7 +7,7 @@
 //     redirectUrl: environment.redirectUrl,
 //     clientIdQ: environment.clientIdQ,
 //     consumerKey: environment.consumerKey,
-//     authenicationURI: environment.authenicationURI,
+//     authenticationURI: environment.authenticationURI,
 //     licenseURI: environment.licenseURI,
 //     productSKU: environment.honeycombProductSKU,
 //   }
