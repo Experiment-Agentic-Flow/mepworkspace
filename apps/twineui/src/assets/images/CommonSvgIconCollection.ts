@@ -127,10 +127,10 @@ export class CommonSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "gridon",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./grid-on.svg")));
-        /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "addcircle",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./add-circle-outline.svg")));
-        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "unfoldless",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./unfold-less.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,

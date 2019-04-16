@@ -103,12 +103,12 @@ export class WizardSvgIconCollection {
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-dropdown-arrow.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "membersicon",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-members-icon.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-members-icon.svg")));*/
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "radiochecked",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./radio-button-checked.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "radiounchecked",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./radio-button-unchecked.svg")));*/
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./radio-button-unchecked.svg")));
     }
 }
