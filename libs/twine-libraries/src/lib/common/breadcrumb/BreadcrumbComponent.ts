@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from "@angular/core"
 //import { StringPair } from "./StringPair"
 
 @Component({
-    selector: 'twn-breadcrumb',
+    selector: 'breadcrumb',
     templateUrl: './BreadcrumbComponent.html',
     styleUrls: [
         "./BreadcrumbComponent.css"

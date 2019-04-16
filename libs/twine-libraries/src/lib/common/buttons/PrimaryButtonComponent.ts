@@ -5,7 +5,7 @@ import { TextButton } from "./TextButton"
 // Primary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 // BsDropdownComponent depends on it
 @Component({
-    selector: "twn-primary-button",
+    selector: "primary-button",
     templateUrl: "./PrimaryButtonComponent.html",
     styleUrls: [
         "./TextButton.css",
