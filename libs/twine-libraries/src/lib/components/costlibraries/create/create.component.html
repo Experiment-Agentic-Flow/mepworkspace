@@ -83,9 +83,10 @@
   <div class="flexRowStatic cost-library-name-row">
     <text-input [id]="'name-'+id" [textInput]="name"
         [includeMagicLabel]="true"                      
-        label="CostLibrary Name"
+        label="Cost Library Name"
         i18n-bind-label="Cost Library Name Label@@CostLibraryCreationComponent_CostLibraryNameLabel"
-        placeHolder="Enter CostLibrary Name"                      
+        placeHolder="Cost Library Name"   
+        (keyup)="onTabKeyEscape($event)"                   
         [maxLength]="consts.maxLengths.costLibraryName+1"
         [isCssTextInput]="true">
     </text-input>

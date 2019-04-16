@@ -20,7 +20,10 @@ export const CostLibraryCreationComponentConsts = {
 @Component({
   selector: 'hcworkspace-create',
   templateUrl: './create.component.html',
-  styleUrls: ['./create.component.scss']
+  styleUrls: ['./create.component.scss'],
+  host: {
+    "(document:keyup)": "onKeyUp($event)"
+   }
 })
 export class CreateComponent implements OnInit {
   public name: TextInputLogic;
@@ -54,7 +57,7 @@ export class CreateComponent implements OnInit {
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
-    this.name.setInitialValue('CostLibrary[1]');
+    this.name.setInitialValue('Cost Library[1]');
     this.name.validateKey = () => this.validateNameKey();
   }
 
@@ -66,12 +69,6 @@ export class CreateComponent implements OnInit {
   cancel() {
     if (this.router.url.match(this.createCostLibraryURL)) {
       this.router.navigate(['/libraries']);
-    }
-  }
-
-  onTabKeyEscape(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space || event.keyCode === Key.Escape) {
-      this.cancel();
     }
   }
 
@@ -130,6 +127,19 @@ export class CreateComponent implements OnInit {
       event.preventDefault();
     }
   }
+
+private onKeyUp(event: KeyboardEvent) {
+    switch (event.keyCode) {
+        case Key.Escape:
+            this.cancel();
+            break;
+    }
+}
+onTabKeyEscape(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        this.cancel();
+    }
+}
 
   addCostCenters(value: string, costcenter: ChipWbsBoxComponent) {
     // TODO: Push value to the appropriate model
