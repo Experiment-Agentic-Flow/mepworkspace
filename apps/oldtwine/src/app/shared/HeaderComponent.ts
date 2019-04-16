@@ -1,7 +1,7 @@
 import { Component, ViewEncapsulation, ViewContainerRef, ViewChild, OnDestroy} from "@angular/core";
 import { HeaderMenuService } from "./HeaderMenuService";
-import { IconButtonComponent } from "../../common/components/buttons/IconButtonComponent"
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../common/localization/LocalizationManager";
+import { IconButtonComponent } from "libs/twine-libraries/src/lib/common/buttons/IconButtonComponent";
 
 // Workspace header component
 @Component({
