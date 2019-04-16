@@ -57,7 +57,7 @@ describe("Verify Dashboard Page", () => {
         expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
     })
 
-    it("User should be able close the cost library creation wizard by clicking on Esc button and libraries landing page should be displayed", () => {
+    it("User should be able to close the cost library creation wizard by clicking on Esc button and libraries landing page should be displayed", () => {
         browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.escText, jsonCostLibraryCreationWizard.buttonText.esc);
         common.clickOnElement(costLibraryCreationWizard.escIcon);
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
@@ -73,7 +73,7 @@ describe("Verify Dashboard Page", () => {
         browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.pageTitle);
     })
 
-    it("User should be able close the cost library creation wizard by shifting focus to Esc button and hitting ENTER on it", () => {
+    it("User should be able to close the cost library creation wizard by shifting focus to Esc button and hitting ENTER on it", () => {
         costLibraryCreationWizard.escText.sendKeys(protractor.Key.ENTER);
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
     })
@@ -88,7 +88,7 @@ describe("Verify Dashboard Page", () => {
         browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.pageTitle);
     })
 
-    it("User should be able close the cost library creation wizard by shifting focus to Esc button and hitting SPACE on it", () => {
+    it("User should be able to close the cost library creation wizard by shifting focus to Esc button and hitting SPACE on it", () => {
         costLibraryCreationWizard.escText.sendKeys(protractor.Key.SPACE);
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
     })
