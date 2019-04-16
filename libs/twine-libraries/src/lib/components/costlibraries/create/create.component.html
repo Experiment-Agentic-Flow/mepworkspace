@@ -120,7 +120,7 @@
     <div style="width: 100%; margin-top: 120px;" class="d-flex flex-row">
       <!-- Tests require ids -->
       <div id="previous-button">
-        <twn-primary-button
+        <primary-button
           *ngIf="step > 1"
           width="180px"
           height="44px"
@@ -133,11 +133,11 @@
           [rightIcon]="false"
           (onButton)="previous()"
         >
-        </twn-primary-button>
+        </primary-button>
       </div>
       <div class="flex-fill"></div>
       <div id="next-button">
-        <twn-primary-button
+        <primary-button
           *ngIf="!currentStepIsLast"
           width="180px"
           height="44px"
@@ -149,10 +149,10 @@
           [svgIcon]="'wizard:rightarrow'"
           (onButton)="next()"
         >
-        </twn-primary-button>
+        </primary-button>
       </div>
       <div id="create-button">
-        <twn-primary-button
+        <primary-button
           *ngIf="currentStepIsLast"
           width="180px"
           height="44px"
@@ -165,7 +165,7 @@
           (onButton)="next()"
           (click)="cancel()"
           >
-        </twn-primary-button>
+        </primary-button>
       </div>
     </div>
   </div>
