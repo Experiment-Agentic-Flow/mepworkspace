@@ -6,7 +6,15 @@ import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostlibrariesFacade } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../common/TextInputLogic';
 import { TextInputComponent } from '../common/TextInputComponent';
-import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
+
+export const CostLibraryCreationComponentConsts = {
+  maxLengths: {
+    costLibraryName: 100
+  },
+  minLengths: {
+    LibraryName: 3
+  }
+};
 
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({
@@ -14,7 +22,9 @@ import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.compon
   templateUrl: './create.component.html',
   styleUrls: ['./create.component.scss']
 })
-export class CreateComponent extends NewCostLibraryComponent implements OnInit {
+export class CreateComponent implements OnInit {
+  public name: TextInputLogic;
+  consts = CostLibraryCreationComponentConsts;
   public createCostLibraryURL: string;
   enableOrDisableButtons: boolean = false;
   wizardWbsChipConfig = new Type2ChipConfig();
@@ -42,8 +52,10 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostlibrariesFacade
   ) {
-    super();
     this.createCostLibraryURL = '/libraries/costs/create';
+    this.name = new TextInputLogic();
+    this.name.setInitialValue('CostLibrary[1]');
+    this.name.validateKey = () => this.validateNameKey();
   }
 
   ngOnInit() {
@@ -131,6 +143,26 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
     // tslint:disable-next-line: triple-equals
     let item = this.costCenters.firstOrDefault(i => i.name == chipItem.text);
     this.costCenters.remove(item);
+  }
+
+  validateNameKey(): boolean {
+    if (!this.name || this.name.value.trim() == '') {
+      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+    if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
+      return false;
+    }
+    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
+      return false;
+    }
+  
+    this.name.errorCode = '';
+    return true;
   }
 
   createCostLibrary() {

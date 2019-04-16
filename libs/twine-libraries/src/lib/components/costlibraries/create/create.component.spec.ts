@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateComponent } from './create.component';
-import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from "rxjs/testing";
 import { MatIconModule } from '@angular/material';
@@ -17,7 +16,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { CostlibrariesFacade } from '@hcworkspace/twine-persist';
 
-xdescribe(CreateComponent.name, () => {
+describe(CreateComponent.name, () => {
   let component: CreateComponent;
   let fixture: ComponentFixture<CreateComponent>;
 
@@ -28,7 +27,7 @@ xdescribe(CreateComponent.name, () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule,StoreModule.forRoot({})],
-      declarations: [CreateComponent, NewCostLibraryComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
+      declarations: [CreateComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
         TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ],
         providers: [Store, {provide: CostlibrariesFacade}]
     })
