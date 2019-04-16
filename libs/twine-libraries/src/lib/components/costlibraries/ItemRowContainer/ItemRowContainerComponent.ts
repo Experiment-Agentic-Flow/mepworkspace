@@ -1,6 +1,7 @@
 import { Component, Input, ViewChild } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
 
 @Component({
     selector: "item-row-container",
@@ -16,21 +17,30 @@ export class ItemRowContainerComponent {
     isExpanded: boolean = false;
 
     @Input() item: ItemVM;
+    @Input() itemColumns: ItemColumn[];
+
+    wbsColumns: WbsColumn[] = [
+        {field: "wbsType.name", name: "WBS", width: "200px"},
+        {field: "code", name: "Code", width: "100px"},
+        {field: "name", name: "Name", width: "300px"},
+        {field: "unit", name: "Unit", width: "100px"},
+    ]
 
     get id() {
         return `irc${this.item.id}`;
     }
 
-    get keys() {
+    get wbsKeys() {
         return Object.keys(this.item.wbses);
     }
 
-    get description() {
-        return this.item.description;
-    }
-
     get isSelected() {
-        var what = this.item.wbses.keys;
         return false;
     }
+}
+
+export class WbsColumn {
+    field: string;
+    name: string;
+    width: string;
 }

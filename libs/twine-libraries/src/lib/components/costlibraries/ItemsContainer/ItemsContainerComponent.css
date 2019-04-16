@@ -3,3 +3,14 @@
     padding: 16px;
     background-color: #CFE1EE;
 }
+
+.column-heading {
+    text-align: center;
+    font-size: 14px;
+    height: 64px;
+    margin-right: 8px;
+    /*margin-top: 8px;*/
+    padding: 8px;
+    background-color: #AFC1CE;
+    display: inline-table;
+}
