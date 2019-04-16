@@ -7,25 +7,22 @@
         <h4>buttons</h4>
         <!-- <trimble-button [label]="'mynewbutton'" (btnEvent)="btnEventHandler($event)"></trimble-button> -->
 
-        <p><trimble-button className="btn-primary" (onClick)="btnEventHandler()">Primary button</trimble-button></p>
-        <p><trimble-button className="btn-secondary" (onClick)="btnEventHandler()">Secondary button</trimble-button></p>
-        <p><trimble-button className="btn-delete" (onClick)="btnEventHandler()">Delete button</trimble-button></p>
-        <p><trimble-button className="--small btn-primary" (onClick)="btnEventHandler()">Small primary</trimble-button></p>
+        <p><button class="btn btn-primary">Primary button</button></p>
+        <p><button class="btn btn-secondary">Secondary button</button></p>
+        <p><button class="btn btn-delete">Secondary button</button></p>
+        <p><a href="#" class="btn btn-primary --small">Small primary</a></p>
+        <p><a href="#" class="btn btn-secondary --small">Small secondary</a></p>
+        <p><a href="#" class="btn btn-delete --small">Small delete</a></p>
 
-        <!-- <p><a class="btn --small btn-secondary">Small secondary</a></p> -->
+
+
+          <!-- <p><a class="btn --small btn-secondary">Small secondary</a></p> -->
       </section>
 
 
 
       <section>
         <h4>Forms, inputs & controls</h4>
-
-        <!--
-        <trimble-inputField labelText="Some label" placeholder="This is placeholder text" errorText=""></trimble-inputField>
-        <form class="was-validated"><p><trimble-inputField labelText="Some label" placeholder="Some label"></trimble-inputField></p>
-        <p><trimble-inputField errorText="Some error happened OMG"></trimble-inputField></p>
-        <p><trimble-inputField labelText="Some label" errorText="Something bad happened"></trimble-inputField></p>
-        </form> -->
 
 
         <!-- Form example -->
@@ -37,7 +34,7 @@
           <div class="form-row">
             <div class="col-12">
               <label for="validationCustom01">First name</label>
-              <input type="text" class="form-control" id="validationCustom01" placeholder="First name" value="Jay T" required>
+              <input type="text" class="form-control" id="validationCustom01" placeholder="First name" value="Bob" required>
               <div class="invalid-feedback">
                 Please choose a username.
               </div>
@@ -47,7 +44,7 @@
           <div class="form-row">
             <div class="col-12">
               <label for="validationCustom02">Last name</label>
-              <input type="text" class="form-control" id="validationCustom02" placeholder="Last name" value="Dawgzone" required>
+              <input type="text" class="form-control" id="validationCustom02" placeholder="Last name" value="Villa" required>
               <div class="invalid-feedback">
                 Field is required
               </div>
