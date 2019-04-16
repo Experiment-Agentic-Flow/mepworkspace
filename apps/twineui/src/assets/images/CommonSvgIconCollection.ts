@@ -57,11 +57,11 @@ export class CommonSvgIconCollection {
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-table-sort-ascending.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "sortdes",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-table-sort-descending.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-table-sort-descending.svg")));*/
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "moreicon",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-more-icon.svg")));
-        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "breadcrumb",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-bread-crumb.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,

@@ -11,7 +11,6 @@ import { AttributeListPanelComponent, Attribute } from "./containers/AttributeLi
 import { AutoCompleteComponent } from "./AutoCompleteComponent"
 import { BannerComponent } from "../../common/banner/BannerComponent"
 import { BaseComboComponent } from "./BaseComboComponent"
-import { BsComboBoxComponent } from "./BsComboBoxComponent"
 import { ComboBoxComponent } from "./ComboBoxComponent"
 import { CustomCheckBoxComponent } from "./CustomCheckBoxComponent"
 import { DataEntryComponent } from "./DataEntryComponent"
@@ -19,7 +18,6 @@ import { ErrorMessagesComponent } from "./ErrorMessagesComponent"
 import { ExpandoRowContainerComponent } from "./containers/ExpandoRowContainerComponent";
 import { FilterComboBoxComponent } from "./FilterComboBoxComponent"
 import { FilterComponent } from "./FilterComponent"
-import { MoreMenuComponent } from "../../common/components/MoreMenuComponent";
 import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent"
 import { SidePanelComponent } from "../../common/components/containers/SidePanelComponent";
 import { SnackbarComponent } from "../../common/snackbar/SnackbarComponent"
@@ -58,7 +56,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         AutoCompleteComponent,
         BannerComponent,
         BaseComboComponent,
-        BsComboBoxComponent,
         ClickOnEnterDirective,
         ClickOnKeysDirective,
         ComboBoxComponent,
@@ -68,7 +65,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         ExpandoRowContainerComponent,
         FilterComboBoxComponent,
         FilterComponent,
-        MoreMenuComponent,
         PlusMinusTextInputComponent,
         SidePanelComponent,
         SnackbarComponent,
@@ -91,7 +87,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         AutoCompleteComponent,
         BannerComponent,
         BaseComboComponent,
-        BsComboBoxComponent,
         ClickOnEnterDirective,
         ClickOnKeysDirective,
         ComboBoxComponent,
@@ -101,7 +96,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         ExpandoRowContainerComponent,
         FilterComboBoxComponent,
         FilterComponent,
-        MoreMenuComponent,
         PlusMinusTextInputComponent,
         SidePanelComponent,
         SnackbarComponent,
