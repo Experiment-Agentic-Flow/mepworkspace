@@ -2,6 +2,7 @@ import { Component, Input, ContentChild, TemplateRef, SimpleChanges } from "@ang
 import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
+// Note: Callers must set icon since BaseDropdown no longer does it
 @Component({
     selector: "bs-combo-box",
     templateUrl: "./BsComboBoxComponent.html",
