@@ -43,7 +43,8 @@ export const librariesRoutes: Route[] = [
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
-  ]
+  ],
+  providers: [CreateComponent]
 })
 
 export class TwineLibrariesModule {
