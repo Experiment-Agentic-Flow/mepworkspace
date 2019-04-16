@@ -276,11 +276,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
             this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects),
             event.data.groupCount
           );
-          // fix for broken link to ticksheet if initial takeoff fix is bad and causes the first object to vanish
-          // if (this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0) {
-          //   this.takeoffFacade.unloadTakeoff();
-          //   this.takeoffFacade.loadAll(this.activeDrawing.id);
-          // }
           this.clearNotificationMessage();
 
           if (this.activeCommandId) {
@@ -421,11 +416,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onScaleChangedEvent(event: any) {
-  //  this.activeDrawing.scale = event;
-    // const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, event);
-    // this.setActiveCommand(command, null);
-    //this.activeCommand = command;
-    // this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scaleId);
     this.takeoffFacade.unloadTakeoff();
     this.takeoffFacade.changeScale(this.activeDrawing.id, event); //change scale on the backend
     this.editActiveScale = false;
@@ -435,7 +425,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onCalibrateScaleEvent(event: any) {
     this.displayNotificationMessage('Click to draw two points of a known distance.');
     const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event);
-    // this.activeCommand = command;
     this.setActiveCommand(command, null);
   }
 
@@ -443,7 +432,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.clearNotificationMessage();
     this.calculatedScale = null;
     const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
-    // this.activeCommand = command;
     this.setActiveCommand(command, null);
     this.editActiveScale = false;
   }
@@ -451,7 +439,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onCalibrateKnownLengthChangedEvent(event: any) {
     const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event);
     this.setActiveCommand(command, null);
-    // this.activeCommand = command;
   }
 
   // replace this with a proper event dispatcher,
@@ -462,7 +449,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
     if (event.command !== null) {
       this.setActiveCommand(event, 'selected object event');
-      // this.activeCommand = event;
     }
   }
 
