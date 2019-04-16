@@ -66,7 +66,7 @@ export class NavigationHelper {
         common.clickOnElement(dashboardPage.librariesLink);
         browserWaitHelper.waitForElement(libraries.librariesHeader);
         libraries.librariesHeader.getText().then((text) => {
-            expect(text).toBe(jsonSystemLevelTable.systemLevelTableComponents.sectionheader1)
+            expect(text).toBe(jsonSystemLevelTable.systemLevelTableComponents.pageHeader)
         })
     }
 
