@@ -2,7 +2,7 @@ import { Action } from '@ngrx/store';
 import { LaborPayloadModel } from './models/labor';
 import { EquipmentPayloadModel } from './models/equipment';
 import { GeneralExpensePayloadModel } from './models/generalExpense';
-import { ContractPayloadModel} from './models/subContractors';
+import { ContractPayloadModel, SubContractorGroup} from './models/subContractors';
 import { FinalPricing } from './models/finalPricing';
 
 export enum CloseoutActionTypes {
@@ -158,6 +158,7 @@ export class CreateSubPayloadModel implements Action {
 
 export class UpdateSubPayloadModel implements Action {
   readonly type = CloseoutActionTypes.UpdateSubPayloadModel;
+  constructor(public payload: SubContractorGroup) {}
 }
 
 export class CreateSubPayloadModelSaveError implements Action {

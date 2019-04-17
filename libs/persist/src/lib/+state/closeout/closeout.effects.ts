@@ -152,6 +152,8 @@ export class CloseoutEffects {
    updateSub$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateSubPayloadModel, {
      run: (action: UpdateSubPayloadModel, state: CloseoutPartialState) => {
        const payload = state[CLOSEOUT_FEATURE_KEY].sub;
+       const idx = payload.groups.findIndex(x => x.id === action.payload.id);
+       payload.groups[idx] = action.payload;
 
        return this.closeoutService.saveSub(payload).pipe(
          map(data => {
