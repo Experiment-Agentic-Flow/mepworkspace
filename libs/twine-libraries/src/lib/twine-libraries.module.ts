@@ -23,6 +23,9 @@ import { CostLibraryComponent } from './containers/cost-library/cost-library.com
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
+import { DragDropModule } from "@angular/cdk/drag-drop";
+import { ScrollDispatchModule } from "@angular/cdk/scrolling";
+import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -31,7 +34,16 @@ export const librariesRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, TwineCommonModule],
+  imports: [
+    CommonModule, 
+    RouterModule, 
+    FormsModule, 
+    MatIconModule, 
+    TwineCommonModule,
+    ScrollingModule,
+    ScrollDispatchModule,
+    DragDropModule,
+  ],
   declarations: [
     LibrariesComponent,
     CostlibrariesComponent,
@@ -47,7 +59,7 @@ export const librariesRoutes: Route[] = [
     ItemsContainerComponent,
     ItemRowContainerComponent,
     WbsRowComponent,
-  ]
+]
 })
 
 export class TwineLibrariesModule {

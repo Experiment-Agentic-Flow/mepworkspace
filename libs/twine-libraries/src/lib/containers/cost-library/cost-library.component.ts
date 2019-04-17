@@ -33,12 +33,47 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   readonly breadcrumbItems: [string, string][] = [];
 
   constructor(private route: ActivatedRoute) {
+    this.library = this.createMockLibrary();
+  }
 
+  ngOnInit() {
+    this.sub = this.route.params.subscribe(params => {
+      this.costLibraryId = +params['costLibraryId']; // (+) converts string 'id' to a number
+
+      // TODO: Load CL using twine-persist
+      this.library.id = this.costLibraryId.toString();
+      this.setBreadcrumbs(this.library.name);
+    });
+  }
+
+  ngOnDestroy() {
+    this.sub.unsubscribe();
+  }
+
+  private setBreadcrumbs(libName: string) {
+    this.breadcrumbItems.clear();
+    // TODO: Use right path if other than libraries
+    this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
+    this.breadcrumbItems.push([libName, ""]);
+  }
+
+  // TODO: Call ItemsContainerComponent's
+  private addItem()
+  {
+    let item = new ItemVM();
+    //item.id = "2";
+    item.description = `Test Item ${Math.random()}`;
+    item.takeoffUnit = "sqft";
+    this.library.items.push(item);
+  }
+
+  private createMockLibrary () : LibraryDataVM
+  {
     //TODO: get real library data
-    this.library = new LibraryDataVM;
-    this.library.items = [];
-    this.library.wbsTypes = [];
-    this.library.name = "Sample Cost Library";
+    var library = new LibraryDataVM;
+    library.items = [];
+    library.wbsTypes = [];
+    library.name = "Sample Cost Library";
 
     //cost types
     this.costTypes = [];
@@ -68,7 +103,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     //first item
     var item = new ItemVM();
-    this.library.items.push(item);
+    library.items.push(item);
     item.id = "1";
     item.code = "0010";
     item.description = "4 inch concrete slab";
@@ -105,66 +140,39 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs.name = "Driveway";
     item.wbses[wbs.wbsType.code] = wbs;
 
-    //second item
-    item = new ItemVM();
-    this.library.items.push(item);
-    item.id = "2";
-    item.code = "0020";
-    item.description = "Concrete slab finishing";
-    item.takeoffUnit = "sqft";
-    item.costs = {};
-    item.wbses = {};
-    
-    //second item costs
-    cost = new CostVM();
-    cost.costType = this.costTypes[0];
-    cost.conversion = 0.1;
-    cost.rate = 20;
-    cost.unit = "hour";
-    cost.unitCost = 0.9876543209876543;
-    item.costs[cost.costType.code] = cost;
+    for (let ix = 0; ix < 5000; ix++) {
+      //second item
+      item = new ItemVM();
+      library.items.push(item);
+      item.id = "2";
+      item.code = "0020";
+      item.description = "Concrete slab finishing " + (ix + 1);
+      item.takeoffUnit = "sqft";
+      item.costs = {};
+      item.wbses = {};
+      
+      //second item costs
+      cost = new CostVM();
+      cost.costType = this.costTypes[0];
+      cost.conversion = 0.1;
+      cost.rate = 20;
+      cost.unit = "hour";
+      cost.unitCost = 0.9876543209876543;
+      item.costs[cost.costType.code] = cost;
 
-    //second item wbses
-    var wbs = new WbsVM();
-    wbs.wbsType = this.wbsTypes[0];
-    wbs.code = "021010";
-    wbs.name = "Concrete Slab";
-    item.wbses[wbs.wbsType.code] = wbs;
+      //second item wbses
+      var wbs = new WbsVM();
+      wbs.wbsType = this.wbsTypes[0];
+      wbs.code = "021010";
+      wbs.name = "Concrete Slab";
+      item.wbses[wbs.wbsType.code] = wbs;
 
-    wbs = new WbsVM();
-    wbs.wbsType = this.wbsTypes[1];
-    wbs.name = "Driveway";
-    item.wbses[wbs.wbsType.code] = wbs;
-  }
+      wbs = new WbsVM();
+      wbs.wbsType = this.wbsTypes[1];
+      wbs.name = "Driveway";
+      item.wbses[wbs.wbsType.code] = wbs;
+    }
 
-  ngOnInit() {
-    this.sub = this.route.params.subscribe(params => {
-      this.costLibraryId = +params['costLibraryId']; // (+) converts string 'id' to a number
-
-      // TODO: Load CL using twine-persist
-      this.library.id = this.costLibraryId.toString();
-      this.setBreadcrumbs(this.library.name);
-    });
-  }
-
-  ngOnDestroy() {
-    this.sub.unsubscribe();
-  }
-
-  private setBreadcrumbs(libName: string) {
-    this.breadcrumbItems.clear();
-    // TODO: Use right path if other than libraries
-    this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
-    this.breadcrumbItems.push([libName, ""]);
-  }
-
-  // TODO: Call ItemsContainerComponent's
-  private addItem()
-  {
-    let item = new ItemVM();
-    //item.id = "2";
-    item.description = `Test Item ${Math.random()}`;
-    item.takeoffUnit = "sqft";
-    this.library.items.push(item);
+    return library;
   }
 }
