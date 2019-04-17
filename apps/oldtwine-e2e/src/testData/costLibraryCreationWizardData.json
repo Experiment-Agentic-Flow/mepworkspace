@@ -54,6 +54,7 @@
 
     "buttonText": {
         "esc": "Esc",
-        "next": "NEXT"
+        "next": "NEXT",
+        "create": "CREATE"
     }
 }

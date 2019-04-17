@@ -20,8 +20,8 @@ exports.config = {
     framework: 'jasmine', 
     specs: [
         // './src/**/QuickAccessMenuSpec.ts'   
-        // './src/**/CostLibraryCreationWizardSpec.ts'
-        './src/**/LeftNavigationPanelSpec.ts'
+        './src/**/CostLibraryCreationWizardSpec.ts'
+        // './src/**/LeftNavigationPanelSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts'

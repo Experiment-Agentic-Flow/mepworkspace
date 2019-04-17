@@ -10,7 +10,7 @@ const jsonCommon = require('../testData/commonData.json')
 export class CostLibraryCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
     wizard2Header = element(by.id("wizard2-title"));
-    nextButton = element(by.id("nextButton"));
+    nextButton = element(by.css("button[id='nextButton'] span"))
     nextButtonText = element(by.css("button[id='nextButton'] span"))
     wbsFieldLabel = element(by.id("cl-wizard-wbs-title"));
     wbschips = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id*='cl-wizard-wbs']"));
@@ -36,7 +36,7 @@ export class CostLibraryCreationWizard {
     formViewRadioButton = element(by.css("div[id='form-view-radio-button'] span mat-icon"));
     gridViewRadioButton = element(by.css("div[id='grid-view-radio-button'] span mat-icon"));
     previousButton = element(by.id("previousButton"));
-    createButton = element(by.id("createButton"));
+    createButton = element(by.css("button[id='createButton'] span"));
     clNameBorderBottom = element(by.id("name-undefinedBar"));
     clNameErrorMsg = element(by.css("div[class='field-error-message'][id='name-undefinedError']"));
 
@@ -251,7 +251,7 @@ export class CostLibraryCreationWizard {
 
     //Method to click on next button
     clickOnNextButton(): void {
-        this.nextButton.getAttribute("title").then((text) => {
+        this.nextButton.getText().then((text) => {
             expect(text).toBe(jsonCostLibraryCreationWizard.buttonText.next);
         }).then(() => {
             common.clickOnElement(this.nextButton);
@@ -276,5 +276,22 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(key);
         expect(this.gridViewRadioButton.getAttribute("svgicon")).toBe(jsonCostLibraryCreationWizard.radioButtonAttributeValue.selected);
         expect(this.formViewRadioButton.getAttribute("svgicon")).toBe(jsonCostLibraryCreationWizard.radioButtonAttributeValue.deselected);
+    }
+
+    //Method to click on create button
+    clickOnCreateButton(): void {
+        this.createButton.getText().then((text) => {
+            expect(text).toBe(jsonCostLibraryCreationWizard.buttonText.create);
+        }).then(() => {
+            common.clickOnElement(this.createButton);
+        })
+    }
+
+    //Method to retrieve dynamic input text entered into the cost library name
+    async retrieveDynamicInputEnteredIntoCLName(): Promise<any> {
+        await this.clNameInputText.getAttribute("ng-reflect-model").then((costLibraryName) => {
+            MyGlobals.newCLName = costLibraryName;
+        })
+        return MyGlobals.newCLName;
     }
 }
