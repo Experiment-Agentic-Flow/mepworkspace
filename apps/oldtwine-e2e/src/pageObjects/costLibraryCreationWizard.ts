@@ -9,7 +9,9 @@ const jsonCommon = require('../testData/commonData.json')
 
 export class CostLibraryCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
+    wizard2Header = element(by.id("wizard2-title"));
     nextButton = element(by.id("nextButton"));
+    nextButtonText = element(by.css("button[id='nextButton'] span"))
     wbsFieldLabel = element(by.id("cl-wizard-wbs-title"));
     wbschips = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id*='cl-wizard-wbs']"));
     wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-wbs']"));
@@ -29,7 +31,14 @@ export class CostLibraryCreationWizard {
     costCenterInEditState = element(by.css("text-input[class='chip-edtor']"));
     ccEditBar = element(by.css("div[class='text-input-div-medium text-input-div-border'][id*='editorBar']"));
     ccEditBarErrMsg = element(by.css("div[class='field-error-message'][id*='editorError']"));
-
+    clNameFieldLabel = element(by.id("name-undefinedLabel"));
+    clNameInputText = element(by.css("input[id='name-undefined']"));
+    formViewRadioButton = element(by.css("div[id='form-view-radio-button'] span mat-icon"));
+    gridViewRadioButton = element(by.css("div[id='grid-view-radio-button'] span mat-icon"));
+    previousButton = element(by.id("previousButton"));
+    createButton = element(by.id("createButton"));
+    clNameBorderBottom = element(by.id("name-undefinedBar"));
+    clNameErrorMsg = element(by.css("div[class='field-error-message'][id='name-undefinedError']"));
 
     //Method to retrive list of WBS chips
     async retrieveListOfWBSChips(): Promise<any> {
@@ -238,5 +247,34 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
         common.borderbottomred(this.ccEditBar);
         common.retrieveErrorString(this.ccEditBarErrMsg, jsonCostLibraryCreationWizard.errorString.blankCostCenter);
+    }
+
+    //Method to click on next button
+    clickOnNextButton(): void {
+        this.nextButton.getAttribute("title").then((text) => {
+            expect(text).toBe(jsonCostLibraryCreationWizard.buttonText.next);
+        }).then(() => {
+            common.clickOnElement(this.nextButton);
+        })
+    }
+
+    //Method to verify that work in grid view is selected
+    verifyGridViewIsSelected(): void {
+        expect(this.gridViewRadioButton.getAttribute("svgicon")).toBe(jsonCostLibraryCreationWizard.radioButtonAttributeValue.selected);
+        expect(this.formViewRadioButton.getAttribute("svgicon")).toBe(jsonCostLibraryCreationWizard.radioButtonAttributeValue.deselected);
+    }
+
+    //Method to verify that work in form view is selected
+    verifyFormViewIsSelected(): void {
+        expect(this.formViewRadioButton.getAttribute("svgicon")).toBe(jsonCostLibraryCreationWizard.radioButtonAttributeValue.selected);
+        expect(this.gridViewRadioButton.getAttribute("svgicon")).toBe(jsonCostLibraryCreationWizard.radioButtonAttributeValue.deselected);
+    }
+
+    //Method to verify that the user is able to select Form/Grid view using keyboard action
+    selectFormOrGridUsingKeyboardAction(previousFocusableElement, key): void {
+        previousFocusableElement.sendKeys(protractor.Key.TAB);
+        browser.driver.switchTo().activeElement().sendKeys(key);
+        expect(this.gridViewRadioButton.getAttribute("svgicon")).toBe(jsonCostLibraryCreationWizard.radioButtonAttributeValue.selected);
+        expect(this.formViewRadioButton.getAttribute("svgicon")).toBe(jsonCostLibraryCreationWizard.radioButtonAttributeValue.deselected);
     }
 }
