@@ -21,11 +21,11 @@
             </button>
           </div>
           <div class="col text-white">
-            <button *ngIf="!editRotation" class="btn btn-link btn-link-header"
+            <button *ngIf="activeAnnotations?.objects?.length == 0 && !editRotation" class="btn btn-link btn-link-header"
               (click)="editRotation = true">
               Rotate
             </button>
-            <button *ngIf="editRotation" class="btn btn-link btn-link-header"
+            <button *ngIf="activeAnnotations?.objects?.length == 0 && editRotation" class="btn btn-link btn-link-header"
               (click)="editRotation = false">
               Cancel
             </button>
