@@ -9,7 +9,7 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
 import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
-import { ContractPayloadModel } from './models/subContractors'
+import { ContractPayloadModel, SubContractorGroup } from './models/subContractors'
 
 @Injectable({
   providedIn: 'root'
@@ -96,8 +96,8 @@ export class CloseoutFacade {
     this.store.dispatch(new CreateSubPayloadModel(subPayloadModel));
   }
 
-  updateSub() {
-    this.store.dispatch(new UpdateSubPayloadModel());
+  updateSub(data: SubContractorGroup) {
+    this.store.dispatch(new UpdateSubPayloadModel(data));
   }
 
   //END SUBCONTRACTORS
