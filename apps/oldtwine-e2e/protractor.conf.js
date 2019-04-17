@@ -25,9 +25,6 @@ exports.config = {
         // './src/**/CostLibraryCreationWizardSpec.ts'
         // './src/**/LeftNavigationPanelSpec.ts'
         './src/**/costLibrarySectionSpec.ts'
-        './src/**/DivisionsCompanySettingsSpec.ts',
-        // './src/**/LeftNavigationPanelSpec.ts',
-        // './src/**/AdministratorsCompanySettingsSpec.ts',
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts'
