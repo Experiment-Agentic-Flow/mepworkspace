@@ -24,7 +24,7 @@
             <mat-icon id="wizard1-step-indicator" svgIcon="wizard:eststep10f2complete" inline="true"></mat-icon>
         </div>
       </div>
-      <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 75px;">
+      <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 68px;">
         <chip-wbsbox
           id="cl-wizard-wbs"
           [config]="wizardWbsChipConfig"
@@ -85,14 +85,13 @@
         [includeMagicLabel]="true"                      
         label="Cost Library Name"
         i18n-bind-label="Cost Library Name Label@@CostLibraryCreationComponent_CostLibraryNameLabel"
-        placeHolder="Cost Library Name"   
-        (keyup)="onTabKeyEscape($event)"                   
+        placeHolder="Cost Library Name"                   
         [maxLength]="consts.maxLengths.costLibraryName+1"
         [isCssTextInput]="true">
     </text-input>
  </div>
 
-<div class="row w-100 mt-3 ml-0 mr-0" style="margin-bottom:131px;">
+<div class="row w-100 mt-3 ml-0 mr-0">
   <div class="col-md border form-view">
       <div id="form-view-radio-button" class="row float-right">
           <span class="mt-3 mr-3" style="height: 24px; width: 24px;">
@@ -127,7 +126,7 @@
 
     </div>
 
-    <div style="width: 100%; margin-top: 120px;" class="d-flex flex-row">
+    <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
       <!-- Tests require ids -->
       <div id="previous-button">
         <primary-button
@@ -172,6 +171,7 @@
           title="Create"
           i18n-title="Create page aria label for arrow@@CostLibraryCreationComponent_CreateArrowAriaLabel"
           [svgIcon]="'wizard:rightarrow'"
+          [disabled]="createButtonDisabled"
           (onButton)="next()"
           >
         </primary-button>

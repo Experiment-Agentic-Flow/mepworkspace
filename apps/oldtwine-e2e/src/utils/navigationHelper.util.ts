@@ -12,12 +12,13 @@ const adminDashboard = new AdminDashboard();
 const primaryProjectPage = new PrimaryProjectPage();
 const dashboardPage = new DashboardPage();
 const libraries = new Libraries();
+
 const jsonDashboardData = require('../testData/dashboardData.json')
 const jsonAdminDashboardData = require('../testData/adminDashboardData.json')
 const jsonPrimaryProjectPage = require('../testData/primaryProjectPageData.json');
 const jsonUsers = require('../testData/usersData.json');
 const jsonRolesPermissionsData = require('../testData/rolesPermissionsData.json');
-const jsonCompanySettingsData = require('../testData/companySettingsData.json');
+const jsonCompanyDivisions = require('../testData/divisionsCompanySettingsData.json');
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 
 export class NavigationHelper {
@@ -39,7 +40,7 @@ export class NavigationHelper {
         common.clickOnElement(adminDashboard.companySettingsLink);
         browserWaitHelper.waitForElement(adminDashboard.adminPortalHeader);
         adminDashboard.adminPortalHeader.getText().then((text) => {
-            expect(text).toBe(jsonCompanySettingsData.companySettingsHeaders.english)
+            expect(text).toBe(jsonCompanyDivisions.companySettingsHeaders.english)
         })
     }
 

@@ -4,18 +4,27 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from "../../common/twine-common.module";
 import { MatIconModule, MatIcon } from "@angular/material"
 import { MockMatIconComponent } from "../../../test/TestHelper"
+import { Store } from '@ngrx/store';
 
 import { CostlibrariesComponent } from './costlibraries.component';
 import { ItemRowContainerComponent } from './ItemRowContainer/ItemRowContainerComponent';
+import { ViewcostlibrariesComponent } from '../../viewcostlibraries/viewcostlibraries.component';
+import { CreateComponent } from './create/create.component';
+import { TestHelper } from '../../../test/TestHelper';
 
-xdescribe(CostlibrariesComponent.name, () => {
+describe(CostlibrariesComponent.name, () => {
   let component: CostlibrariesComponent;
   let fixture: ComponentFixture<CostlibrariesComponent>;
 
   beforeEach(async(() => {
+
+    const createComponentStub = <any>{}
+
     TestBed.configureTestingModule({
-      declarations: [ CostlibrariesComponent, ItemRowContainerComponent ],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule]
+      declarations: [ CostlibrariesComponent, ItemRowContainerComponent, ViewcostlibrariesComponent ],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule],
+      providers: [{provide: Store},
+        {provide: CreateComponent, useFactory: () => createComponentStub}]
     })
     .overrideModule(MatIconModule, {
       remove: {
@@ -39,4 +48,15 @@ xdescribe(CostlibrariesComponent.name, () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it("should display required section UI items", () => {
+            const helper = new TestHelper(fixture.debugElement);
+            helper.mustHaveIds(["libraries-title", "section-title"]);
+    
+            let elementBsDropdown = helper.getElementById("new-library-button");
+            expect(elementBsDropdown.textContent).toContain(component.menuItems[0].text);
+            expect(elementBsDropdown.textContent).toContain(component.menuItems[1].text);
+            expect(elementBsDropdown.textContent).toContain(component.getElementText("Generic_NewLibrary"));
+        });
+
 });
