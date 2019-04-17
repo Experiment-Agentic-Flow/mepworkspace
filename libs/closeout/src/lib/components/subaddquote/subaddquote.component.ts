@@ -17,11 +17,12 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
   });
   @Input() subContractorGroupModel: SubContractorGroup;
   @Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
+
   newSubContractor: SubContractor[] = new Array<SubContractor>();
   subContractorsSingle: SubContractor =
     {
       id: null,
-      name: '[Add New Sub Contractor]',
+      name: 'Add Quote',
       using: false,
       lumpSum: 0,
       deleted: false
@@ -31,8 +32,8 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
       this.contractPayloadModel = x
-
     });
+
   }
 
   addSubContractor() {
@@ -40,7 +41,9 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
     const subContractorGroupModelIndex = this.contractPayloadModel.groups.findIndex(x => x.id === this.subContractorGroupModel.id)
     this.contractPayloadModel.groups[subContractorGroupModelIndex] = this.subContractorGroupModel;
     this.saveSubContractor.emit(this.contractPayloadModel);
+ 
   }
+
   ngOnDestroy() {
     this.alive = false;
   }

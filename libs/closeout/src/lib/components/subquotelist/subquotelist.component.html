@@ -1,8 +1,8 @@
+ 
  <div class="subcontractor-container">
   <div class="row">
     <div class="col-3" *ngFor="let subContractor of subContractors; let i = index">
       <div class="card" id="subContractors{{subContractor.id}}">
-
           <mep-subquote [subContractor]=subContractor 
           [index]="i" 
           [isEditing]="isEditing(subContractor)" 
@@ -10,7 +10,7 @@
           (beginEdit)="beginEdit($event)"
           (acceptEdit)="acceptEdit($event)" 
           (deleteSubContractor)="deleteSubContractor($event)"
-          (useQuote)="onUseQuote($event)">
+          (useQuote)="onUseQuote($event, i)">
           </mep-subquote>
 
       </div>

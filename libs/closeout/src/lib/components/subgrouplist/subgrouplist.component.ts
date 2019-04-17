@@ -45,6 +45,13 @@ export class SubgrouplistComponent implements OnInit, OnDestroy {
         data: this.subContractorGroupsModels,
        })
     });
+
+    // if (this.subContractorGroupsModels) {
+    //   const addedGroup = this.subContractorGroupsModels.find(x => x.name === 'Add Group');
+    //   if (addedGroup) {
+    //     this.beginEdit(addedGroup);
+    //   }
+    // }
   }
 
 
@@ -89,6 +96,7 @@ isEditing(subContractorGroup: SubContractorGroup) {
      });
     
     this.saveSubContractor.emit(this.contractPayloadModel);
+     
   }
 
   cancelEdit(subContractorGroup: SubContractorGroup) {

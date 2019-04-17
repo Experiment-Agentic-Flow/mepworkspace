@@ -27,7 +27,7 @@ import { SwitchRateComponent } from './components/switch-rate/switch-rate.compon
 import { SubgroupComponent } from './components/subgroup/subgroup.component';
 import { SubquotelistComponent } from './components/subquotelist/subquotelist.component';
 import { SubaddquoteComponent } from './components/subaddquote/subaddquote.component';
-import { SubparentaddgroupComponent } from './components/subparentaddgroup/subparentaddgroup.component';
+import { SubaddgroupComponent } from './components/subaddgroup/subaddgroup.component';
 import { SubgroupfooterComponent } from './components/subgroupfooter/subgroupfooter.component'
 import { SubgrouplistComponent } from './components/subgrouplist/subgrouplist.component';
 import { SubquoteComponent } from './components/subquote/subquote.component';
@@ -73,7 +73,7 @@ export const closeoutRoutes: Route[] = [
     SubgroupComponent,
     SubquotelistComponent,
     SubaddquoteComponent,
-    SubparentaddgroupComponent,
+    SubaddgroupComponent,
     SubgroupfooterComponent,
     SubquoteComponent
 
