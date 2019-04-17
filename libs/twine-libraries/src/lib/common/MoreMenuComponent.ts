@@ -1,11 +1,11 @@
 // TODO: Revisit since we may use Wijmo menu instead
-import { Component, Input, Output, EventEmitter } from "@angular/core"
+import { Component } from "@angular/core"
 import { Router } from "@angular/router"
-import { BsDropdownComponent } from "libs/twine-libraries/src/lib/common/BsDropdownComponent"
+import { BsDropdownComponent } from "./BsDropdownComponent"
 
 @Component({
     selector: "more-menu",
-    templateUrl: "../../../../../libs/twine-libraries/src/lib/common/BsDropdownComponent.html",
+    templateUrl: "./BsDropdownComponent.html",
     styleUrls: [
         "./BaseDropdown.css",
         "./MoreMenuComponent.css"

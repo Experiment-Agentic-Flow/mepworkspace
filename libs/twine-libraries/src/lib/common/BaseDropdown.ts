@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { Input, Output, EventEmitter } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 
 // Base class for Bootstrap 4 menu item

@@ -1,6 +1,11 @@
 <div [id]="id" class="item-row-container">
     <div>
-        <span (click)="isExpanded = !isExpanded" style="cursor:pointer; margin-right:8px">{{isExpanded ? "v" : "&gt;"}}</span>
+        <!--<span (click)="isExpanded = !isExpanded" style="cursor:pointer; margin-right:8px">{{isExpanded ? "v" : "&gt;"}}</span>-->
+        <!-- TODO: [pressed]="showDetails" -->
+        <icon-button (click)="onExpandCollapseClick()" style="padding: 10px"
+                     icon="common:expand"
+                     pressedIcon="common:collapse"
+                     [shouldShowCircle]="false"></icon-button>
         <span>{{item.description}}</span>
     </div>
     <div style="background-color: white" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"

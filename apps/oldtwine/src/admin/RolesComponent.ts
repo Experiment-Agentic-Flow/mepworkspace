@@ -1,6 +1,6 @@
 import { Component, OnInit, AfterViewChecked } from "@angular/core"
 import { LocalizationManager } from "../common/localization/LocalizationManager"
-import { MoreKeys } from "../common/components/MoreMenuComponent"
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { SnackbarService } from "../common/snackbar/SnackbarService"
 import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/snackbar/SnackbarEntry"
 import { Role } from "./Role"

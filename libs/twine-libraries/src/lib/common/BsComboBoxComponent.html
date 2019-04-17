@@ -2,20 +2,20 @@
 <!-- Size is independent from class, and tabindex is required -->
 <div class="dropdown bs-combo" [ngClass]="comboClass" [style.width]="width" [style.height]="height" tabindex="0">
     <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
-    <a class="dropdown-toggle centerVertical flexColumnContainer align-item" data-toggle="dropdown">
+    <a id="{{id}}Button" class="dropdown-toggle centerVertical d-flex flex-row align-item" data-toggle="dropdown">
         <!-- Left icon if given -->
-        <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="flexColumnStatic svg-size" [ngClass]="leftIconClass"></mat-icon>
+        <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass"></mat-icon>
 
         <!-- Text -->
-        <span *ngIf="!selectedItem" [title]="title" [style.font-size]="fontSize" class="placeholder-text useEllipses flexColumnFill">{{placeholder}}</span>
-        <span *ngIf="selectedItem" [title]="title" [style.font-size]="fontSize" class="selected-text useEllipses flexColumnFill">{{selectedItem.text}}</span>
+        <span *ngIf="!selectedItem" [title]="title" [style.font-size]="fontSize" class="placeholder-text useEllipses flex-grow-1" id="{{id}}Sel">{{placeholder}}</span>
+        <span *ngIf="selectedItem" [title]="title" [style.font-size]="fontSize" class="selected-text useEllipses flex-grow-1" id="{{id}}Sel">{{selectedItem.text}}</span>
 
         <!-- Right icon; may have different size -->
         <mat-icon [svgIcon]="icon" [ngClass]="iconClass" [style.width]="iconSize" [style.height]="iconSize"></mat-icon>
     </a>
 
     <!-- Based on bs-dropdown's; changes must be in sync -->
-    <ul class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
+    <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
         <li *ngFor="let item of items">
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">

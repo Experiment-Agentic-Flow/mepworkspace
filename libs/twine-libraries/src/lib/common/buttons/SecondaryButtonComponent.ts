@@ -1,5 +1,5 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core"
-import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { Component, Input } from "@angular/core"
+import { LocalizationManager } from "../localization/LocalizationManager"
 import { TextButton } from "./TextButton"
 
 // Secondary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
