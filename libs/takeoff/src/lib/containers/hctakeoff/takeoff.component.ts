@@ -121,6 +121,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.onCancelCalibrateScaleEvent();
         }
         this.editActiveScale = false;
+        this.editRotation = false;
 
         if(!this.activeDrawing){
           this.takeoffFacade.unloadTakeoff();
