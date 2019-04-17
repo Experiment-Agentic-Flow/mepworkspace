@@ -3,6 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingRotationComponent } from './drawing-rotation.component';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { of } from 'rxjs';
+import { FormsModule } from '@angular/forms';
 
 describe('DrawingRotationComponent', () => {
   let component: DrawingRotationComponent;
@@ -24,6 +25,7 @@ describe('DrawingRotationComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [FormsModule],
       declarations: [ DrawingRotationComponent ],
       providers: [        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub}]
     })
@@ -33,7 +35,7 @@ describe('DrawingRotationComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingRotationComponent);
     component = fixture.componentInstance;
-
+    component.activeDrawing = {id:'mockymock', rotation:180};
     drawingFacade = TestBed.get(DrawingsFacade);
     spyOn(drawingFacade, 'editDrawingRotation');
 
@@ -45,8 +47,10 @@ describe('DrawingRotationComponent', () => {
   });
 
   it('should call editDrawingRotation if rotation value is changed', ()=>{
-    component.activeDrawing = {id:'mockymock', rotation:180};
+
     component.onRotationChanged(90);
     expect(drawingFacade.editDrawingRotation).toHaveBeenCalled();
+
+
   })
 });
