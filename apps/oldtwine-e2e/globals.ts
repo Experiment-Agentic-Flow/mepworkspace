@@ -20,4 +20,6 @@ export class MyGlobals {
     sorteddsc = new Array();
     retrievedOrderAscending = new Array();
     retrievedOrderDescending = new Array();
+    static costLibraryTileBeforeCreation: number;
+    static costLibraryTileAfterCreation: number;
 }
