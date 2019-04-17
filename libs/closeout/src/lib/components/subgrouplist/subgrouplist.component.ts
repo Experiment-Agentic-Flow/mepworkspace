@@ -60,7 +60,7 @@ isEditing(subContractorGroup: SubContractorGroup) {
   }
 
   footerDataChange(data: SubContractorGroup) {
-    this.closeoutFacade.updateSub();
+    this.closeoutFacade.updateSub(data);
   }
 
   acceptEdit(subContractorGroup: SubContractorGroup) {
