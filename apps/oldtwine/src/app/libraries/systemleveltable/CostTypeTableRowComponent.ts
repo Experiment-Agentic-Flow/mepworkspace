@@ -5,7 +5,7 @@ import { ErrorMessagesComponent } from "../../../common/components/ErrorMessages
 import { EstimateCostTypeDto } from "../../estimating/dto/EstimateCostType";
 import { Component, ViewChild, Input, Output, EventEmitter } from "@angular/core";
 import { TextInputLogic } from "../../../common/components/TextInputLogic";
-import { MoreKeys } from "../../../common/components/MoreMenuComponent";
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
 import { SnackbarService } from "../../../common/snackbar/SnackbarService";
 import { LocalizationManager } from "../../../common/localization/LocalizationManager"
