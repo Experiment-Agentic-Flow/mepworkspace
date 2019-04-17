@@ -158,15 +158,13 @@ onTabKeyEscape(event: KeyboardEvent) {
   }
 
   validateNameKey(): boolean {
-    if (!this.name || this.name.value.trim() == '') {
-      this.name.errorCode = 'FieldDataError_FieldIsRequired';
-      return false;
-    }
+
     if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
       return false;
     }
+
     if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
