@@ -56,8 +56,8 @@ export class DropdownItem extends BsBaseItem {
 
 export class BaseDropdown {
     // Required
-    // Arrow icon of default
-    @Input() icon = "wizard:chevrondown";
+    // Callers must set it
+    @Input() icon: string;
 
     // Optional
     @Input() id: string;
