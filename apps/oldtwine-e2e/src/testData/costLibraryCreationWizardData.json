@@ -34,27 +34,17 @@
     },
 
     "textInput": {
-        "singleChar": "E",
-        "singleCharWithTwoLeadingSpaces": "  E",
-        "singleCharWithTwoTrailingSpaces": "E  ",
         "ccValidInput1": "East",
         "ccValidInput2": "West",
         "ccValidInput3": "North",
         "ccValidInput4": "Central",
         "editedCC": "NorthE",
-        "defaultCLName": "Cost Library [1]",
-        "subStringsWithSpaceInBetween": "Cost Library"
+        "defaultCLName": "Cost Library [1]"
     },
 
     "errorString": {
         "duplicationError": "Duplicate cost centers not permitted",
         "blankCostCenter": "Cost center/location cannot be blank",
         "maxLength": "Cost center/location can not exceed 50 characters"
-    },
-
-    "buttonText": {
-        "esc": "Esc",
-        "next": "NEXT",
-        "create": "CREATE"
     }
 }
