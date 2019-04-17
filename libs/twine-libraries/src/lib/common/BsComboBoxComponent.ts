@@ -45,7 +45,7 @@ export class BsComboBoxComponent extends BaseDropdown {
 
     // Its first call is before ngOnInit's
     ngOnChanges(changes: SimpleChanges) {
-        //console.log(changes);
+        //console.log("ngOnChanges", changes);
         if (changes.itemsSource && changes.itemsSource.currentValue)
             this.items = BsBaseItem.sourceToItems(this.itemsSource, (text: string) => new BsBaseItem(text), this.textPath, this.keyPath);
 
