@@ -113,7 +113,7 @@ describe(CreateComponent.name, () => {
   it("should not create cost library w/o name", () => {
     component.next();
     component.name.value = "";
-    component.validateNameKey();
+    component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
   });
 

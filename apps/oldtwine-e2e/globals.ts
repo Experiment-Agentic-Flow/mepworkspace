@@ -7,10 +7,13 @@ export class MyGlobals {
     static newlyAddedDivision = ""
     static newlyAddedProjectName = ""
     static deletedProject = ""
+    static firstUserRoleUserPage = ""
+    static firstUserNameUsersPage = ""
     static wbsChipsList = new Array();
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
-    static projectTileCount
+    static newCLName = ""
+    static projectTileCount;
     static ccCountAfterDeletion: number;
     static retrievedCount: number;
     static ccCountBeforeDeletion: number;
@@ -19,4 +22,6 @@ export class MyGlobals {
     sorteddsc = new Array();
     retrievedOrderAscending = new Array();
     retrievedOrderDescending = new Array();
+    static costLibraryTileBeforeCreation: number;
+    static costLibraryTileAfterCreation: number;
 }

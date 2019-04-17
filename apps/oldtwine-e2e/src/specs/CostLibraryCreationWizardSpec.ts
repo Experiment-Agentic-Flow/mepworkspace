@@ -8,6 +8,7 @@ import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
 import { DashboardPage } from "../pageObjects/dashboardPage";
 import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
+import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
@@ -17,9 +18,14 @@ const loginPage = new LoginPage();
 const libraries = new Libraries();
 const costLibraryCreationWizard = new CostLibraryCreationWizard();
 const dashboardPage = new DashboardPage();
+const itemsAssemblies = new ItemsAssemblies();
 
+const jsonLogin = require('../testData/loginData.json')
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCommon = require('../testData/commonData.json')
+const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
+
+const newCLName = common.fnRandomChar();
 
 describe("Verify Dashboard Page", () => {
 
@@ -32,7 +38,7 @@ describe("Verify Dashboard Page", () => {
 
 
     it('User should be able to sign in to twine with valid credentials', () => {
-        browserWaitHelper.waitForTextToBePresentInElement(loginPage.headerSignin, "Sign in to Trimble Single Sign On")
+        browserWaitHelper.waitForTextToBePresentInElement(loginPage.headerSignin, jsonLogin.title.signIn);
         loginPage.login(params.username, params.password);
         browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
         expect(dashboardPage.dashboardHeader.isDisplayed()).toBeTruthy();
@@ -49,274 +55,489 @@ describe("Verify Dashboard Page", () => {
 
     it("Verify that selecting start from scratch from new library drop down list should navigate to cost library creation wizard", () => {
         common.clickOnElement(libraries.startFromScratchOption);
-        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.pageTitle);
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
     })
 
-    it("Verify that next button is in enabled state", () => {
-        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
-    })
-
-    it("Verify the field label of WBS bounding box", () => {
-        expect(costLibraryCreationWizard.wbsFieldLabel.getText()).toBe(jsonCostLibraryCreationWizard.fieldLabels.WBS);
-    })
-
-    it("Verify that WBS bounding box is populated with all the available WBS tables", () => {
-        costLibraryCreationWizard.compareWBSChipListWithAvailableWBSTables();
-    })
-
-    it("By default, all the WBS chips should be in de-selected state", () => {
-        costLibraryCreationWizard.verifyTheStateOfChips(costLibraryCreationWizard.wbschips, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
-    })
-
-    it("Verify that the user should be able to select a chip by clicking on a chip and the respective chip should change to display its selected state", () => {
-        common.clickOnElement(wbsChip1);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColour, wbsChipText1, selectedChipTextColour)
-    })
-
-    it("Verify that the user should be able to de-select a chip by clicking on a chip and the respective chip should change to display its default state", () => {
-        common.clickOnElement(wbsChip1);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColour, wbsChipText1, deselectedChipTextColour)
-    })
-
-    it("Verify that the user should be able to select a chip by pressing enter key when a chip has focus and the respective chip should change to display its selected state", () => {
-        wbsChip1.sendKeys(protractor.Key.ENTER);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColour, wbsChipText1, selectedChipTextColour)
-    })
-
-    it("Verify that the user should be able to de-select a chip by pressing enter key when a chip has focus and the respective chip should change to display its default state", () => {
-        wbsChip1.sendKeys(protractor.Key.ENTER);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColour, wbsChipText1, deselectedChipTextColour)
-    })
-
-    it("Verify that the user should be able to select a chip by pressing space-bar key when a chip has focus and the respective chip should change to display its selected state", () => {
-        wbsChip1.sendKeys(protractor.Key.SPACE);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColour, wbsChipText1, selectedChipTextColour)
-    })
-
-    it("Verify that the user should be able to de-select a chip by pressing space-bar key when a chip has focus and the respective chip should change to display its default state", () => {
-        wbsChip1.sendKeys(protractor.Key.SPACE);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColour, wbsChipText1, deselectedChipTextColour)
-    })
-
-    it("Verify that the user should be able to select all the available WBS chips by clicking on each one of those", () => {
-        costLibraryCreationWizard.eachAndEveryChipShouldBeClickable(costLibraryCreationWizard.wbschips, selectedChipBgColour, costLibraryCreationWizard.wbsChipText, selectedChipTextColour);
-    })
-
-    it("Verify that the user should be able to de-select all the selected WBS chips by clicking on each one of the selected chips", () => {
-        costLibraryCreationWizard.eachAndEveryChipShouldBeClickable(costLibraryCreationWizard.wbschips, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
-    })
-
-    it("Verify that the user should be able to select all the available WBS chips using ENTER key", () => {
-        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.ENTER, selectedChipBgColour, costLibraryCreationWizard.wbsChipText, selectedChipTextColour);
-    })
-
-    it("Verify that the user should be able to de-select all the selected WBS chips using ENTER key", () => {
-        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.ENTER, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
-    })
-
-    it("Verify that the user should be able to select all the available WBS chips using SPACEBAR key", () => {
-        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.SPACE, selectedChipBgColour, costLibraryCreationWizard.wbsChipText, selectedChipTextColour);
-    })
-
-    it("Verify that the user should be able to de-select all the selected WBS chips using SPACEBAR key", () => {
-        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.SPACE, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
-    })
-
-    it("Verify the content of multi-dimensional pricing title and hint text", () => {
-        expect(costLibraryCreationWizard.multiPricingTitle.getText()).toBe(jsonCostLibraryCreationWizard.titles.multiPricing);
-        expect(costLibraryCreationWizard.multiPricingHintText.getText()).toBe(jsonCostLibraryCreationWizard.hintText.multiPricing);
-    })
-
-    it("By default, enable multi-dimensional pricing toggle should be in disabled state", () => {
-        costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
-            expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttribute.Disabled);
-        })
-    })
-
-    it("Verify that the user is able to enable multi-pricing toggle by clicking on it", () => {
-        common.clickOnElement(costLibraryCreationWizard.toggleButton);
-        expect(costLibraryCreationWizard.costCenterTextInput.isDisplayed()).toBeTruthy();
-    })
-
-    it("Verify that the user is able to disable multi-pricing toggle by clicking on it", () => {
-        common.clickOnElement(costLibraryCreationWizard.toggleButton);
-        costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
-            expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttribute.Disabled);
-        })
-    })
-
-    it("Verify that the user is able to enable multi-pricing toggle by pressing ENTER key when the toggle is focused", () => {
-        costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-        expect(costLibraryCreationWizard.costCenterTextInput.isDisplayed()).toBeTruthy();
-    })
-
-    it("Verify that the user is able to disable multi-pricing toggle by pressing ENTER key when the toggle is focused", () => {
-        costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-        costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
-            expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttribute.Disabled);
-        })
-    })
-
-    it("Verify that the user is able to enable multi-pricing toggle by pressing SPACE key when the toggle is focused", () => {
-        costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
-        expect(costLibraryCreationWizard.costCenterTextInput.isDisplayed()).toBeTruthy();
-    })
-
-    it("Verify that the user is able to disable multi-pricing toggle by pressing SPACE key when the toggle is focused", () => {
-        costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
-        costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
-            expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttribute.Disabled);
-        })
-    })
-
-    it("Verify that cost center field changes to display its edit status upon clicking on cost center bounding box", () => {
-        common.clickOnElement(costLibraryCreationWizard.toggleButton);
-        common.clickOnElement(costLibraryCreationWizard.costCenterTextInput);
-        common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
-    })
-
-    it("Verify that cost center field changes to display its edit status upon shifting tab focus to cost center bounding box", () => {
-        costLibraryCreationWizard.toggleButton.sendKeys(protractor.Key.TAB);
-        common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
-    })
-
-    it("As soon as the user starts entering text watermark text should be replaced by appropriate field label", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
-        expect(costLibraryCreationWizard.costCenterFieldLabel.isDisplayed()).toBeTruthy();
-        costLibraryCreationWizard.costCenterFieldLabel.getText().then((text) => {
-            expect(text).toBe(jsonCostLibraryCreationWizard.fieldLabels.costCenter);
-        })
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
-    })
-
-    // it("As soon as the user clears the entered character watermark text should be replaced for cost center field and Field label should disappear", () => {
-    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
-    //     expect(costLibraryCreationWizard.costCenterFieldLabel).not.toContain(jsonCostLibraryCreationWizard.fieldLabels.costCenter);
+    // it("Verify that next button is in enabled state", () => {
+    //     expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
     // })
 
-    it("As soon as the user starts entering text hint text should be displayed under cost center bounding box stating Add new Cost Center/Location", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
-        expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
-        costLibraryCreationWizard.addNewCCtext.getText().then((text) => {
-            expect(text).toBe(jsonCostLibraryCreationWizard.hintText.addNewCostCenter)
-        })
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
-    })
+    // it("User should be able to close the cost library creation wizard by clicking on Esc button and libraries landing page should be displayed", () => {
+    //     browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.escText, jsonCostLibraryCreationWizard.buttonText.esc);
+    //     common.clickOnElement(costLibraryCreationWizard.escIcon);
+    //     browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+    // })
 
-    it("Verify that the user is able to add new cost center by clicking on the add new cost center hint text", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
-        common.clickOnElement(costLibraryCreationWizard.addNewCCtext);
-        costLibraryCreationWizard.verifyPresenceOfNewlyAddedCostCenterChip(1, 0, jsonCostLibraryCreationWizard.textInput.ccValidInput1);
-    })
+    // it("Verify that clicking on new library button displays the drop down options", () => {
+    //     common.clickOnElement(libraries.newLibraryButton);
+    //     expect(libraries.newLibraryDropDownList.isDisplayed()).toBeTruthy();
+    // })
 
-    it("Verify that the user is able to add new cost center by hitting enter after he/she completes typing text", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput2);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-        costLibraryCreationWizard.verifyPresenceOfNewlyAddedCostCenterChip(2, 1, jsonCostLibraryCreationWizard.textInput.ccValidInput2);
-    })
+    // it("Verify that selecting start from scratch from new library drop down list should navigate to cost library creation wizard", () => {
+    //     common.clickOnElement(libraries.startFromScratchOption);
+    //     browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+    // })
 
-    it("Verify that the user is able to add multiple cost center chips one-at-a-time", () => {
-        costLibraryCreationWizard.addMultipleCostCenterChips();
-    })
+    // it("User should be able to close the cost library creation wizard by shifting focus to Esc button and hitting ENTER on it", () => {
+    //     costLibraryCreationWizard.escText.sendKeys(protractor.Key.ENTER);
+    //     browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+    // })
 
-    it("Verify that the cost center field does not allow duplicate values", () => {
-        // costLibraryCreationWizard.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput4, 5, 4)
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
-        costLibraryCreationWizard.addNewCCtext.click();
-        costLibraryCreationWizard.makeSureDuplicateCostCenterChipDisplaysErrorState();
-        common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
-        common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationError);
-    })
+    // it("Verify that clicking on new library button displays the drop down options", () => {
+    //     common.clickOnElement(libraries.newLibraryButton);
+    //     expect(libraries.newLibraryDropDownList.isDisplayed()).toBeTruthy();
+    // })
 
-    it("Make sure that the duplication error message disappears after clearing the duplicate cost center", () => {
-        common.deleteText(costLibraryCreationWizard.costCenterTextInput);
-        // expect(costLibraryCreationWizard.costCenterErrorMsg.isDisplayed()).toBeFalsy();
-    })
+    // it("Verify that selecting start from scratch from new library drop down list should navigate to cost library creation wizard", () => {
+    //     common.clickOnElement(libraries.startFromScratchOption);
+    //     browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+    // })
 
-    it("Verify that the user is able to remove a cost center by clicking on delete icon", () => {
-        costLibraryCreationWizard.retrieveCostCenterCountBeforeDeletion();
-        costLibraryCreationWizard.removeACostCenter(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
-        costLibraryCreationWizard.retrieveCostCenterCountAfterDeletion();
-    })
+    // it("User should be able to close the cost library creation wizard by shifting focus to Esc button and hitting SPACE on it", () => {
+    //     costLibraryCreationWizard.escText.sendKeys(protractor.Key.SPACE);
+    //     browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+    // })
 
-    it("Make sure that the chip count is decremented by 1 after deletion", () => {
-        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
-    })
+    // it("Verify that clicking on new library button displays the drop down options", () => {
+    //     common.clickOnElement(libraries.newLibraryButton);
+    //     expect(libraries.newLibraryDropDownList.isDisplayed()).toBeTruthy();
+    // })
 
-    it("Verify that the user is able to remove a cost centerby hitting ENTER key when respective delete icon has focus", () => {
-        costLibraryCreationWizard.retrieveCostCenterCountBeforeDeletion();
-        costLibraryCreationWizard.removeCostCenterUsingKeyboardAction(protractor.Key.ENTER);
-        costLibraryCreationWizard.retrieveCostCenterCountAfterDeletion();
-    })
+    // it("Verify that selecting start from scratch from new library drop down list should navigate to cost library creation wizard", () => {
+    //     common.clickOnElement(libraries.startFromScratchOption);
+    //     browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+    // })
 
-    it("Make sure that the chip count is decremented by 1 after deletion", () => {
-        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
-    })
+    // it("Verify the field label of WBS bounding box", () => {
+    //     expect(costLibraryCreationWizard.wbsFieldLabel.getText()).toBe(jsonCostLibraryCreationWizard.fieldLabels.WBS);
+    // })
 
-    it("Verify that the user is able to remove a cost centerby hitting SPACE key when respective delete icon has focus", () => {
-        costLibraryCreationWizard.retrieveCostCenterCountBeforeDeletion();
-        costLibraryCreationWizard.removeCostCenterUsingKeyboardAction(protractor.Key.SPACE);
-        costLibraryCreationWizard.retrieveCostCenterCountAfterDeletion();
-    })
+    // it("Verify that WBS bounding box is populated with all the available WBS tables", () => {
+    //     costLibraryCreationWizard.compareWBSChipListWithAvailableWBSTables();
+    // })
 
-    it("Make sure that the chip count is decremented by 1 after deletion", () => {
-        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
-    })
+    // it("By default, all the WBS chips should be in de-selected state", () => {
+    //     costLibraryCreationWizard.verifyTheStateOfChips(costLibraryCreationWizard.wbschips, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
+    // })
 
-    // it("Add new Cost Center/Location option should not be displayed under cost center bounding box when user enters a Blank space as input to the new cost center name", () => {
-    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.SPACE);
-    //     // expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).not.toBeTruthy();
+    // it("Verify that the user should be able to select a chip by clicking on a chip and the respective chip should change to display its selected state", () => {
+    //     common.clickOnElement(wbsChip1);
+    //     costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColour, wbsChipText1, selectedChipTextColour)
+    // })
+
+    // it("Verify that the user should be able to de-select a chip by clicking on a chip and the respective chip should change to display its default state", () => {
+    //     common.clickOnElement(wbsChip1);
+    //     costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColour, wbsChipText1, deselectedChipTextColour)
+    // })
+
+    // it("Verify that the user should be able to select a chip by pressing enter key when a chip has focus and the respective chip should change to display its selected state", () => {
+    //     wbsChip1.sendKeys(protractor.Key.ENTER);
+    //     costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColour, wbsChipText1, selectedChipTextColour)
+    // })
+
+    // it("Verify that the user should be able to de-select a chip by pressing enter key when a chip has focus and the respective chip should change to display its default state", () => {
+    //     wbsChip1.sendKeys(protractor.Key.ENTER);
+    //     costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColour, wbsChipText1, deselectedChipTextColour)
+    // })
+
+    // it("Verify that the user should be able to select a chip by pressing space-bar key when a chip has focus and the respective chip should change to display its selected state", () => {
+    //     wbsChip1.sendKeys(protractor.Key.SPACE);
+    //     costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColour, wbsChipText1, selectedChipTextColour)
+    // })
+
+    // it("Verify that the user should be able to de-select a chip by pressing space-bar key when a chip has focus and the respective chip should change to display its default state", () => {
+    //     wbsChip1.sendKeys(protractor.Key.SPACE);
+    //     costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColour, wbsChipText1, deselectedChipTextColour)
+    // })
+
+    // it("Verify that the user should be able to select all the available WBS chips by clicking on each one of those", () => {
+    //     costLibraryCreationWizard.eachAndEveryChipShouldBeClickable(costLibraryCreationWizard.wbschips, selectedChipBgColour, costLibraryCreationWizard.wbsChipText, selectedChipTextColour);
+    // })
+
+    // it("Verify that the user should be able to de-select all the selected WBS chips by clicking on each one of the selected chips", () => {
+    //     costLibraryCreationWizard.eachAndEveryChipShouldBeClickable(costLibraryCreationWizard.wbschips, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
+    // })
+
+    // it("Verify that the user should be able to select all the available WBS chips using ENTER key", () => {
+    //     costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.ENTER, selectedChipBgColour, costLibraryCreationWizard.wbsChipText, selectedChipTextColour);
+    // })
+
+    // it("Verify that the user should be able to de-select all the selected WBS chips using ENTER key", () => {
+    //     costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.ENTER, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
+    // })
+
+    // it("Verify that the user should be able to select all the available WBS chips using SPACEBAR key", () => {
+    //     costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.SPACE, selectedChipBgColour, costLibraryCreationWizard.wbsChipText, selectedChipTextColour);
+    // })
+
+    // it("Verify that the user should be able to de-select all the selected WBS chips using SPACEBAR key", () => {
+    //     costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.SPACE, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
+    // })
+
+    // it("Verify the content of multi-dimensional pricing title and hint text", () => {
+    //     expect(costLibraryCreationWizard.multiPricingTitle.getText()).toBe(jsonCostLibraryCreationWizard.titles.multiPricing);
+    //     expect(costLibraryCreationWizard.multiPricingHintText.getText()).toBe(jsonCostLibraryCreationWizard.hintText.multiPricing);
+    // })
+
+    // it("By default, enable multi-dimensional pricing toggle should be in disabled state", () => {
+    //     costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
+    //         expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
+    //     })
+    // })
+
+    // it("Verify that the user is able to enable multi-pricing toggle by clicking on it", () => {
+    //     common.clickOnElement(costLibraryCreationWizard.toggleButton);
+    //     expect(costLibraryCreationWizard.costCenterTextInput.isDisplayed()).toBeTruthy();
+    // })
+
+    // it("Verify that the user is able to disable multi-pricing toggle by clicking on it", () => {
+    //     common.clickOnElement(costLibraryCreationWizard.toggleButton);
+    //     costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
+    //         expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
+    //     })
+    // })
+
+    // it("Verify that the user is able to enable multi-pricing toggle by pressing ENTER key when the toggle is focused", () => {
+    //     costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
+    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    //     expect(costLibraryCreationWizard.costCenterTextInput.isDisplayed()).toBeTruthy();
+    // })
+
+    // it("Verify that the user is able to disable multi-pricing toggle by pressing ENTER key when the toggle is focused", () => {
+    //     costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
+    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    //     costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
+    //         expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
+    //     })
+    // })
+
+    // it("Verify that the user is able to enable multi-pricing toggle by pressing SPACE key when the toggle is focused", () => {
+    //     costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
+    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
+    //     expect(costLibraryCreationWizard.costCenterTextInput.isDisplayed()).toBeTruthy();
+    // })
+
+    // it("Verify that the user is able to disable multi-pricing toggle by pressing SPACE key when the toggle is focused", () => {
+    //     costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
+    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
+    //     costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
+    //         expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
+    //     })
+    // })
+
+    // it("Verify that cost center field changes to display its edit status upon clicking on cost center bounding box", () => {
+    //     common.clickOnElement(costLibraryCreationWizard.toggleButton);
+    //     common.clickOnElement(costLibraryCreationWizard.costCenterTextInput);
+    //     common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
+    // })
+
+    // it("Verify that cost center field changes to display its edit status upon shifting tab focus to cost center bounding box", () => {
+    //     costLibraryCreationWizard.toggleButton.sendKeys(protractor.Key.TAB);
+    //     common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
+    // })
+
+    // it("As soon as the user starts entering text watermark text should be replaced by appropriate field label", () => {
+    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+    //     expect(costLibraryCreationWizard.costCenterFieldLabel.isDisplayed()).toBeTruthy();
+    //     costLibraryCreationWizard.costCenterFieldLabel.getText().then((text) => {
+    //         expect(text).toBe(jsonCostLibraryCreationWizard.fieldLabels.costCenter);
+    //     })
+    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
+    // })
+
+    // it("As soon as the user starts entering text hint text should be displayed under cost center bounding box stating Add new Cost Center/Location", () => {
+    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+    //     expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
+    //     costLibraryCreationWizard.addNewCCtext.getText().then((text) => {
+    //         expect(text).toBe(jsonCostLibraryCreationWizard.hintText.addNewCostCenter)
+    //     })
+    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
+    // })
+
+    // it("Verify that the user is able to add new cost center by clicking on the add new cost center hint text", () => {
+    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+    //     common.clickOnElement(costLibraryCreationWizard.addNewCCtext);
+    //     costLibraryCreationWizard.verifyPresenceOfNewlyAddedCostCenterChip(1, 0, jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+    // })
+
+    // it("Verify that the user is able to add new cost center by hitting enter after he/she completes typing text", () => {
+    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput2);
+    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    //     costLibraryCreationWizard.verifyPresenceOfNewlyAddedCostCenterChip(2, 1, jsonCostLibraryCreationWizard.textInput.ccValidInput2);
+    // })
+
+    // it("Verify that the user is able to add multiple cost center chips one-at-a-time", () => {
+    //     costLibraryCreationWizard.addMultipleCostCenterChips();
+    // })
+
+    // it("Verify that the cost center field does not allow duplicate values", () => {
+    //     costLibraryCreationWizard.ensureCCFieldDoesNotAllowDuplicateValues();
+    // })
+
+    // it("Make sure that the duplication error message disappears after clearing the duplicate cost center", () => {
     //     common.deleteText(costLibraryCreationWizard.costCenterTextInput);
     // })
 
-    it("Error string should be displayed for blank cost center when user enter a blank space as input to the new cost center name", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.SPACE);
-        common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
-        common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.blankCostCenter)
+    // it("Verify that the user is able to remove a cost center by clicking on delete icon", () => {
+    //     costLibraryCreationWizard.retrieveCostCenterCountBeforeDeletion();
+    //     costLibraryCreationWizard.removeACostCenter(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
+    //     costLibraryCreationWizard.retrieveCostCenterCountAfterDeletion();
+    // })
+
+    // it("Make sure that the chip count is decremented by 1 after deletion", () => {
+    //     expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
+    // })
+
+    // it("Verify that the user is able to remove a cost centerby hitting ENTER key when respective delete icon has focus", () => {
+    //     costLibraryCreationWizard.retrieveCostCenterCountBeforeDeletion();
+    //     costLibraryCreationWizard.removeCostCenterUsingKeyboardAction(protractor.Key.ENTER);
+    //     costLibraryCreationWizard.retrieveCostCenterCountAfterDeletion();
+    // })
+
+    // it("Make sure that the chip count is decremented by 1 after deletion", () => {
+    //     expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
+    // })
+
+    // it("Verify that the user is able to remove a cost centerby hitting SPACE key when respective delete icon has focus", () => {
+    //     costLibraryCreationWizard.retrieveCostCenterCountBeforeDeletion();
+    //     costLibraryCreationWizard.removeCostCenterUsingKeyboardAction(protractor.Key.SPACE);
+    //     costLibraryCreationWizard.retrieveCostCenterCountAfterDeletion();
+    // })
+
+    // it("Make sure that the chip count is decremented by 1 after deletion", () => {
+    //     expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
+    // })
+
+    // it("Error string should be displayed for blank cost center when user enter a blank space as input to the new cost center name", () => {
+    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.SPACE);
+    //     common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
+    //     common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.blankCostCenter)
+    // })
+
+    // it("Error string displayed for blank cost center should disappear as soon as the user enters a character followed by blank space", () => {
+    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+    //     common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
+    //     expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
+    //     common.deleteText(costLibraryCreationWizard.costCenterTextInput);
+    // })
+
+    // it("Cost center field should not throw any error message for maxlength upto 50 characters", () => {
+    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCommon.textBoxInput.input50Characters);
+    //     common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
+    //     expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
+    // })
+
+    // it("As soon as the user enters 51st character maxlength error message has to be displayed", () => {
+    //     costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+    //     common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
+    //     expect(costLibraryCreationWizard.costCenterErrorMsg.isDisplayed()).toBeTruthy();
+    //     common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.maxLength);
+    // })
+
+    // it("User should not be able to add a cost center with lengthy name which has more than 50 characters", () => {
+    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    //     costLibraryCreationWizard.ensureCCAllowsOnly50Characters(jsonCommon.textBoxInput.input51Characters);
+    // })
+
+    // it("Make sure that single clicking on a cost center chip doesn't change to display its filtered state", () => {
+    //     costLibraryCreationWizard.costCenterChips.first().click();
+    //     expect(costLibraryCreationWizard.costCenterChips.first().getCssValue("background-color")).toBe(jsonCostLibraryCreationWizard.colourCode.deselectedChipBgColour);
+    // })
+
+    // it("Double clicking on a cost center chip should change to display its edit state", () => {
+    //     browser.actions().doubleClick(costLibraryCreationWizard.costCenterChips.first()).perform();
+    //     expect(costLibraryCreationWizard.costCenterInEditState.isDisplayed()).toBeTruthy();
+    // })
+
+    // it("Hitting enter after editing the cost center chip should save the changes", () => {
+    //     browser.driver.switchTo().activeElement().sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    //     costLibraryCreationWizard.ensureChangesAreSavedToCostCenterChip(jsonCostLibraryCreationWizard.textInput.editedCC);
+    // })
+
+    // it("Upon editing the cost center chips, duplicate cost center names should not be allowed", () => {
+    //     costLibraryCreationWizard.ensureDuplicateCCIsNotAllowedUponEditing();
+    // })
+
+    // it("Blank space should not be allowed as an input to an existing cost center upon editing", () => {
+    //     costLibraryCreationWizard.ensureCCDoesNotAllowBlankSpaceUponEditing();
+    // })
+
+    // it("Error string displayed for blank cost center should disappear as soon as the user enters a character followed by blank space", () => {
+    //     browser.driver.switchTo().activeElement().sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+    //     common.borderbottomblue(costLibraryCreationWizard.ccEditBar);
+    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    // })
+
+    // it("Upon editing a cost center field it should accept only 50 characters", () => {
+    //     costLibraryCreationWizard.ensureCCAcceptsOnly50CharacUponEditing();
+    // })
+
+    // it("User should not be able to add a cost center with lengthy name which has more than 50 characters while editing an existing cost center chip", () => {
+    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    //     costLibraryCreationWizard.ensureCCAllowsOnly50Characters(jsonCommon.textBoxInput.input51Characters);
+    // })
+
+    // it("User should be able to delete a edited cost center chip", () => {
+    //     costLibraryCreationWizard.retrieveCostCenterCountBeforeDeletion();
+    //     costLibraryCreationWizard.removeCostCenterUsingKeyboardAction(protractor.Key.ENTER);
+    //     costLibraryCreationWizard.retrieveCostCenterCountAfterDeletion();
+    // })
+
+    // it("Make sure that the chip count is decremented by 1 after deletion", () => {
+    //     expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
+    // })
+
+    it("Verify that the user is able to navigate to wizard 2 by clicking on next button", () => {
+        costLibraryCreationWizard.clickOnNextButton();
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard2Header, jsonCostLibraryCreationWizard.titles.page2Title);
     })
 
-    it("Error string should be displayed for blank cost center should disappear as soon as the user enters a character followed by blank space", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
-        common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
-        expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
-        common.deleteText(costLibraryCreationWizard.costCenterTextInput);
+    it("Verify the field label of cost library name textbox", () => {
+        expect(costLibraryCreationWizard.clNameFieldLabel.getText()).toBe(jsonCostLibraryCreationWizard.fieldLabels.clName);
     })
 
-    it("Cost center field should not throw any error message for maxlength upto 50 characters", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCommon.textBoxInput.input50Characters);
-        common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
-        expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
+    it("Verify that once wizard 2 is loaded, Cost library name field should have a default cost library name", () => {
+        expect(costLibraryCreationWizard.clNameInputText.getAttribute("ng-reflect-model")).toBe(jsonCostLibraryCreationWizard.textInput.defaultCLName);
     })
 
-    it("As soon as the user enters 51st character maxlength error message has to be displayed", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
-        common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
-        expect(costLibraryCreationWizard.costCenterErrorMsg.isDisplayed()).toBeTruthy();
-        common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.maxLength);
+    it("Verify that work in form view and work in grid view should be displayed with radio button for each of those", () => {
+        expect(costLibraryCreationWizard.formViewRadioButton.isDisplayed()).toBeTruthy();
+        expect(costLibraryCreationWizard.gridViewRadioButton.isDisplayed()).toBeTruthy();
     })
 
-    it("User should not be able to add a cost center with lengthy name which has more than 50 characters", () => {
+    it("By default, Work in form view should be selected", () => {
+        expect(costLibraryCreationWizard.formViewRadioButton.getAttribute("svgicon")).toBe(jsonCostLibraryCreationWizard.radioButtonAttributeValue.selected);
+    })
+
+    it("Verify that the cost library name field should change to display its edit status when it has cursor focus", () => {
+        costLibraryCreationWizard.escText.sendKeys(protractor.Key.TAB);
+        common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
+    })
+
+    it("Verify the content of the watermark text", () => {
+        expect(costLibraryCreationWizard.clNameInputText.getAttribute("placeholder")).toBe(jsonCostLibraryCreationWizard.fieldLabels.clName)
+    })
+
+    it("On entering a single character into cost library name field, Error message for minimum length has to be displayed", () => {
+        common.deleteText(costLibraryCreationWizard.clNameInputText);
+        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+        common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+        common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
+    })
+
+    it("Verify that error message thrown for minimum length is retained under cost library name field until user enters third character", () => {
+        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+        common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+        common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
+    })
+
+    it("As soon as the user enters third character into the cost library name field, Error message displayed for minimum length should disappear", () => {
+        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+        common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
+    })
+
+    it("Verify that by clearing the cost library name, no error message should be displayed", () => {
+        common.deleteText(costLibraryCreationWizard.clNameInputText);
+        common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
+    })
+
+    // it("On entering a single character with two leading spaces into cost library name field should throw error message for minimum length under cost library name field", () => {
+    //     costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.singleCharWithTwoLeadingSpaces);
+    //     common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+    //     common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
+    // })
+
+    // it("On entering a single character with two trailing spaces into cost library name field should throw error message for minimum length under cost library name field", () => {
+    //     common.deleteText(costLibraryCreationWizard.clNameInputText);
+    //     costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.singleCharWithTwoTrailingSpaces);
+    //     common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+    //     common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
+    // })
+
+    // it("On entering a blank space into cost library name field error message should be displayed stating 'This field is required'", () => {
+    //     common.deleteText(costLibraryCreationWizard.clNameInputText);
+    //     costLibraryCreationWizard.clNameInputText.sendKeys(protractor.Key.SPACE);
+    //     common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+    //     common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.blankInput);
+    // })
+
+    // it("Verify that entering a space in between two valid sub-strings should not display any error message", () => {
+    //     common.deleteText(costLibraryCreationWizard.clNameInputText);
+    //     costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.subStringsWithSpaceInBetween);
+    //     common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
+    // })
+
+    it("Verify that error message for max length is displayed under cost library name field upon entering more than 100 characters", () => {
+        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.input101Characters);
+        common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+        common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.maxLength100char);
+    })
+
+    it("Verify that on clearing a 101th character, Error message displayed for max length under cost library name field should disappear", () => {
+        costLibraryCreationWizard.clNameInputText.sendKeys(protractor.Key.BACK_SPACE);
+        common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
+        common.deleteText(costLibraryCreationWizard.clNameInputText);
+    })
+
+    it("Verify that cost library name field accepts all the characters(no control characters)", () => {
+        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.alphaNumericSpecialChar);
+        common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
+        common.deleteText(costLibraryCreationWizard.clNameInputText);
+    })
+
+    it("Verify that user should not be allowed to tab out of cost library name field without entering value into it", () => {
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+        common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.blankInput);
+    })
+
+    it("Verify that create button is disabled when there is an error message associated with cost library name field", () => {
+        expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
+    })
+
+    it("Verify that once the user enters a valid cost library name the error message displayed for blank input should disappear", () => {
+        costLibraryCreationWizard.clNameInputText.sendKeys(newCLName);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        costLibraryCreationWizard.retrieveDynamicInputEnteredIntoCLName();
+    })
+
+    it("Verify that the user is able to select Grid View by clicking on respective radio button", () => {
+        common.clickOnElement(costLibraryCreationWizard.gridViewRadioButton);
+        costLibraryCreationWizard.verifyGridViewIsSelected();
+    })
+
+    it("Verify that the user is able to select Form View by clicking on respective radio button", () => {
+        common.clickOnElement(costLibraryCreationWizard.formViewRadioButton);
+        costLibraryCreationWizard.verifyFormViewIsSelected();
+    })
+
+    it("Verify that user should be able to select Grid View by hitting ENTER when respective radio button has focus", () => {
+        costLibraryCreationWizard.formViewRadioButton.sendKeys(protractor.Key.TAB);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-        costLibraryCreationWizard.ensureCCAllowsOnly50Characters(jsonCommon.textBoxInput.input51Characters);
+        costLibraryCreationWizard.verifyGridViewIsSelected();
     })
 
-    it("Make sure that single clicking on a cost center chip doesn't change to display its filtered state", () => {
-        costLibraryCreationWizard.costCenterChips.first().click();
-        expect(costLibraryCreationWizard.costCenterChips.first().getCssValue("background-color")).toBe(jsonCostLibraryCreationWizard.colourCode.deselectedChipBgColour);
-    })
-
-    it("Double clicking on a cost center chip should change to display its edit state", () => {
-        browser.actions().doubleClick(costLibraryCreationWizard.costCenterChips.first()).perform();
-        expect(costLibraryCreationWizard.costCenterEditState.isDisplayed()).toBeTruthy();
-    })
-
-    it("Hitting enter after editing the cost center chip should save the changes", () => {
-        costLibraryCreationWizard.costCenterEditState.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
+    it("Verify that user should be able to select Form View by hitting ENTER when respective radio button has focus", () => {
+        costLibraryCreationWizard.clNameInputText.sendKeys(protractor.Key.TAB);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-        costLibraryCreationWizard.ensureChangesAreSavedToCostCenterChip(jsonCostLibraryCreationWizard.textInput.editedCC);
+        costLibraryCreationWizard.verifyFormViewIsSelected();
+    })
+
+    it("Verify that user should be able to select Grid View by hitting SPACE key when respective radio button has focus", () => {
+        costLibraryCreationWizard.formViewRadioButton.sendKeys(protractor.Key.TAB);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
+        costLibraryCreationWizard.verifyGridViewIsSelected();
+    })
+
+    it("Verify that user should be able to select Form View by hitting SPACE key when respective radio button has focus", () => {
+        costLibraryCreationWizard.clNameInputText.sendKeys(protractor.Key.TAB);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
+        costLibraryCreationWizard.verifyFormViewIsSelected();
+    })
+
+    it("Verify that clicking on the create button should navigate to items and assemblies page", () => {
+        costLibraryCreationWizard.clickOnCreateButton();
+        browserWaitHelper.waitForTextToBePresentInElement(itemsAssemblies.costLibrariesLink, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
     })
 })

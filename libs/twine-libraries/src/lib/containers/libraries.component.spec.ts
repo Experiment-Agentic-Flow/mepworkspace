@@ -10,6 +10,7 @@ import { TwineCommonModule } from '../common/twine-common.module';
 import { CreateComponent } from '../components/costlibraries/create/create.component';
 import { Store } from '@ngrx/store';
 import { CostlibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { ViewcostlibrariesComponent } from '../viewcostlibraries/viewcostlibraries.component';
 
 describe(LibrariesComponent.name, () => {
   let component: LibrariesComponent;
@@ -17,7 +18,7 @@ describe(LibrariesComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [LibrariesComponent, CostlibrariesComponent],
+      declarations: [LibrariesComponent, CostlibrariesComponent,ViewcostlibrariesComponent],
       imports: [RouterTestingModule, BrowserModule, FormsModule, HttpClientModule, TwineCommonModule],
       providers: [CreateComponent, { provide: Store }, { provide: CostlibrariesFacade }, { provide: SystemwbsesFacade }]
     }).compileComponents();

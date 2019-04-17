@@ -21,6 +21,7 @@ import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorM
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
+import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -43,6 +44,7 @@ export const librariesRoutes: Route[] = [
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
+    ViewcostlibrariesComponent,
   ],
   providers: [CreateComponent]
 })
