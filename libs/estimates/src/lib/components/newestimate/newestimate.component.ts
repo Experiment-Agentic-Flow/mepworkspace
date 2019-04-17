@@ -35,21 +35,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
   }
 
-  buttonSaveOptions: any = {
-    text: 'Create Estimate',
-    type: 'default',
-    useSubmitBehavior: true,
-    elementAttr: { id: 'btnSaveEstimate', class: 'btn btn-primary --small'}
-  };
-
-  buttonCancelOptions: any = {
-    text: 'Cancel',
-    type: 'default',
-    useSubmitBehavior: false,
-    elementAttr: { id: 'btnCancelEstimate', class: 'btn btn-secondary --small' },
-    onClick: () => this.onCancel()
-  };
-
   ngOnInit() {
     this.initUomOptions();
 

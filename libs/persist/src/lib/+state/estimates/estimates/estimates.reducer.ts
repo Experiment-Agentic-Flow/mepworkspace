@@ -58,6 +58,15 @@ export class EstimateViewModel implements Estimate {
   laborUnits: LaborUnits;
 }
 
+export class DuplicateEstimateViewModel {
+  originalId: string;
+  name: string; // name of the new estimate
+  systems: boolean;
+  closeout: boolean;
+  laborColumn: boolean;
+  duplicate: boolean;
+};
+
 
 export interface EstimatesState {
   estimateList: Estimate[]; // list of Estimates; analogous to a sql normalized table
