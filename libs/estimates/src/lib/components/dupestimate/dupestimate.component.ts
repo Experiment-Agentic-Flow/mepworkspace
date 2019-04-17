@@ -22,12 +22,14 @@ export class DupestimateComponent implements OnInit {
     e.preventDefault();
     if (this.duplicateForm.instance.validate().isValid){
       this.model.duplicate = true;
+      this.duplicateForm.instance.resetValues();
       this.duplcateComplete.emit();
     }
   }
 
   onCancel() {
     this.model.duplicate = false;
+    this.duplicateForm.instance.resetValues();
     this.duplcateComplete.emit();
   }
 }
