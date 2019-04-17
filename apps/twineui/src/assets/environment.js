@@ -2,12 +2,12 @@
     window.__environment = window.__environment || {};
     window.__environment.isUnitTestEnvironment = "false";
     window.__environment.production = "false";
-    window.__environment.tpassUrl = "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
+    window.__environment.tpassUrl = "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
     window.__environment.redirectUrl = "http://localhost:4200/login";
     window.__environment.clientIdQ = "&client_id=";
-    window.__environment.consumerKey = "BLmZfjGSUH0AEPp7SEU1z0vNgrQa";
-    window.__environment.productId = "93f253ca-db35-432e-829b-1f3edb86c2cd";
-    window.__environment.logoutUrl = "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin";
+    window.__environment.consumerKey = "VbUjqLHYdCYuLf6ArBW1bWXDOaga";
+    window.__environment.productId = "94ca3ebb-5fe6-41dd-a0a2-9e47505a0d4c";
+    window.__environment.logoutUrl = "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin";
     window.__environment.closeoutURI = "TBD";
     window.__environment.authenticationURI = "https://dev-services.trimbleplatform.ninja/authentications";
     window.__environment.licenseURI = "https://dev-services.trimbleplatform.ninja/licenses";
