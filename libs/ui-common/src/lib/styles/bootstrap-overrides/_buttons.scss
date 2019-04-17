@@ -42,6 +42,17 @@
   }
 }
 
+//Special button
+.btn-special{
+  color: $col_trimble_gray;
+  background-color: $col_yellow;
+
+  &:hover:enabled{
+    background-color: $col_yellow_dark;
+    color: $col_trimble_gray;
+  }
+}
+
 //Delete button
 .btn-delete{
   background-color: $col_red;
