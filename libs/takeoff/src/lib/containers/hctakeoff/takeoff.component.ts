@@ -189,14 +189,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
     this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive)).subscribe(allTakeoff => {
       if (allTakeoff && allTakeoff.length > 0) {
-        // if (this.scaleChangedReload) {
-        //   this.activeAnnotations = null;
-        //   this.activeAnnotations = this.combineTakeoff(allTakeoff);
-        //   this.scaleChangedReload = false;
-        // }
-
         this.activeAuditTrail = null;
-
         this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
       }
     });
