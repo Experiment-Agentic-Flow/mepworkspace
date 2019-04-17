@@ -121,7 +121,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.onCancelCalibrateScaleEvent();
         }
         this.editActiveScale = false;
-        this.editRotation = false;
+
 
         if(!this.activeDrawing){
           this.takeoffFacade.unloadTakeoff();
@@ -131,6 +131,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           //if the same drawing is reloaded dont reload annotations, only affects scale change, need a better way to orchestrate these
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
+          this.editRotation = false
         }
 
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
