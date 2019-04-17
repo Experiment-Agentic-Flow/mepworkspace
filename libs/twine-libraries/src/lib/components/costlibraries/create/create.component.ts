@@ -60,6 +60,7 @@ export class CreateComponent implements OnInit {
     this.name = new TextInputLogic();
     this.name.setInitialValue('Cost Library[1]');
     this.name.validateKey = () => this.validateNameKey();
+    this.name.validateBlur = () => this.validateNameBlur();
   }
 
   ngOnInit() {
@@ -174,6 +175,26 @@ onTabKeyEscape(event: KeyboardEvent) {
 
     this.name.errorCode = '';
     return true;
+  }
+
+  validateNameBlur(): boolean {
+    if (!this.name.hasValue || this.name.value.trim() == '') {
+      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+
+    if (this.name.hasError) return false;
+
+    return true;
+  }
+
+  get createButtonDisabled() {
+    if (this.step === 2) return this.buttonDisabled;
+    return false;
+  }
+
+  private get buttonDisabled() {
+    return this.name.hasError;
   }
 
   createCostLibrary() {
