@@ -10,7 +10,7 @@ import { RoleDto } from "../common/dto/Role";
 import { User } from "./User";
 import { DivisionDto } from "../common/dto/Division"
 import { DivisionUsersDto } from "../common/dto/DivisionUsers"
-import { MoreKeys } from "../common/components/MoreMenuComponent"
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { SnackbarService } from "../common/snackbar/SnackbarService"
 import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/snackbar/SnackbarEntry"
 import { FilterSource } from "../common/components/FilterComponent"

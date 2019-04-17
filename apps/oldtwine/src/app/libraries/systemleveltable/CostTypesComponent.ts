@@ -8,7 +8,7 @@ import { NomenclatureItems, NomenclatureManager } from "../../../common/localiza
 import { BehaviorSubject, concat } from "rxjs";
 import { Key } from "wijmo/wijmo";
 import { DropdownItem } from "../../../common/components/BaseDropdown"
-import { MoreKeys } from "../../../common/components/MoreMenuComponent";
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { EstimateCostTypeDto } from "../../estimating/dto/EstimateCostType";
 import { EstimateCostTypeServiceClient } from "../../estimating/serviceClients/EstimateCostTypeServiceClient";
 import { SnackbarEntryActionType,SnackbarEntry,SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
