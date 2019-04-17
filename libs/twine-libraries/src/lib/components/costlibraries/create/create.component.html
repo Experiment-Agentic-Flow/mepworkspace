@@ -85,8 +85,7 @@
         [includeMagicLabel]="true"                      
         label="Cost Library Name"
         i18n-bind-label="Cost Library Name Label@@CostLibraryCreationComponent_CostLibraryNameLabel"
-        placeHolder="Cost Library Name"   
-        (keyup)="onTabKeyEscape($event)"                   
+        placeHolder="Cost Library Name"                   
         [maxLength]="consts.maxLengths.costLibraryName+1"
         [isCssTextInput]="true">
     </text-input>
@@ -172,6 +171,7 @@
           title="Create"
           i18n-title="Create page aria label for arrow@@CostLibraryCreationComponent_CreateArrowAriaLabel"
           [svgIcon]="'wizard:rightarrow'"
+          [disabled]="createButtonDisabled"
           (onButton)="next()"
           >
         </primary-button>
