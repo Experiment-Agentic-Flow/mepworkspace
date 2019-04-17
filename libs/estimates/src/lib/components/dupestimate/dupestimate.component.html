@@ -1,0 +1,50 @@
+<form (submit)="onFormSubmit($event)" id="formDuplicate">
+
+  <dx-form #duplicateForm [formData]="model" [showColonAfterLabel]="false" labelLocation="top"
+    [showValidationSummary]="true">
+
+    <dxi-item dataField="originalId" [visible]="false" validationGroup="estimateData">
+      <dxo-label [visible]="false"></dxo-label>
+    </dxi-item>
+
+    <dxi-item dataField="name" cssClass="form-row" [label]="{text: 'Job Name'}" id="txtEstimateName">
+      <dxi-validation-rule type="required" message="job name is required"></dxi-validation-rule>
+    </dxi-item>
+
+    <dxi-item itemType="group" caption="What to copy">
+
+      <dxi-item itemType="simple" dataField="systems" editorType="dxCheckBox" cssClass="form-row"
+        [editorOptions]="{ text: 'Systems' }">
+        <dxo-label [visible]="false">
+        </dxo-label>
+      </dxi-item>
+
+      <dxi-item itemType="simple" dataField="closeout" editorType="dxCheckBox" cssClass="form-row"
+        [editorOptions]="{ text: 'Closeout information' }">
+        <dxo-label [visible]="false">
+        </dxo-label>
+      </dxi-item>
+
+      <dxi-item itemType="simple" dataField="laborColumn" editorType="dxCheckBox" cssClass="form-row"
+        [editorOptions]="{ text: 'Labor units'}">
+        <dxo-label [visible]="false">
+        </dxo-label>
+      </dxi-item>
+
+    </dxi-item>
+
+    <dx-validation-summary id="summary" validationGroup="estimateData"></dx-validation-summary>
+  </dx-form>
+  <div class="form-row">
+    <div class="col-6">
+      <dx-button itemType="button" text="Cancel" [useSubmitBehavior]="false" class="btn btn-secondary --small"
+        (onClick)="this.onCancel()">
+      </dx-button>
+    </div>
+    <div class="col-6">
+      <dx-button itemType="button" text="Duplicate" [useSubmitBehavior]="true" class="btn btn-primary --small">
+      </dx-button>
+    </div>
+  </div>
+
+</form>

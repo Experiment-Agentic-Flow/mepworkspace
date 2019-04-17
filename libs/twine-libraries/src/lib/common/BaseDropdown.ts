@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { Input, Output, EventEmitter } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 
 // Base class for Bootstrap 4 menu item
@@ -56,8 +56,8 @@ export class DropdownItem extends BsBaseItem {
 
 export class BaseDropdown {
     // Required
-    // Arrow icon of default
-    @Input() icon = "wizard:chevrondown";
+    // Callers must set it
+    @Input() icon: string;
 
     // Optional
     @Input() id: string;
