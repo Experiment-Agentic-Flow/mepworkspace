@@ -36,7 +36,8 @@ export class CostLibraryCreationWizard {
     formViewRadioButton = element(by.css("div[id='form-view-radio-button'] span mat-icon"));
     gridViewRadioButton = element(by.css("div[id='grid-view-radio-button'] span mat-icon"));
     previousButton = element(by.id("previousButton"));
-    createButton = element(by.css("button[id='createButton'] span"));
+    createButton = element(by.id("createButton"));
+    createButtonText = element(by.css("button[id='createButton'] span"))
     clNameBorderBottom = element(by.id("name-undefinedBar"));
     clNameErrorMsg = element(by.css("div[class='field-error-message'][id='name-undefinedError']"));
 
@@ -252,7 +253,7 @@ export class CostLibraryCreationWizard {
     //Method to click on next button
     clickOnNextButton(): void {
         this.nextButton.getText().then((text) => {
-            expect(text).toBe(jsonCostLibraryCreationWizard.buttonText.next);
+            expect(text).toBe(jsonCommon.buttonText.next);
         }).then(() => {
             common.clickOnElement(this.nextButton);
         })
@@ -280,8 +281,8 @@ export class CostLibraryCreationWizard {
 
     //Method to click on create button
     clickOnCreateButton(): void {
-        this.createButton.getText().then((text) => {
-            expect(text).toBe(jsonCostLibraryCreationWizard.buttonText.create);
+        this.createButtonText.getText().then((text) => {
+            expect(text).toBe(jsonCommon.buttonText.create);
         }).then(() => {
             common.clickOnElement(this.createButton);
         })
@@ -293,5 +294,18 @@ export class CostLibraryCreationWizard {
             MyGlobals.newCLName = costLibraryName;
         })
         return MyGlobals.newCLName;
+    }
+
+    //Method to make sure that the create button is disabled when there is an error message associated with cost library name field
+    verifyAccessibilityOfCreateButton(): void {
+        const create = this.createButton;
+        this.clNameErrorMsg.isDisplayed().then(function (result) {
+            if (result === true) {
+                expect(create.isEnabled()).toBeFalsy();
+            }
+            else {
+                expect(create.isEnabled()).toBeTruthy();
+            }
+        })
     }
 }
