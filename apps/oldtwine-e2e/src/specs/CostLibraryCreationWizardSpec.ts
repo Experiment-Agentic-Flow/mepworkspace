@@ -8,6 +8,7 @@ import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
 import { DashboardPage } from "../pageObjects/dashboardPage";
 import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
+import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
@@ -17,11 +18,14 @@ const loginPage = new LoginPage();
 const libraries = new Libraries();
 const costLibraryCreationWizard = new CostLibraryCreationWizard();
 const dashboardPage = new DashboardPage();
+const itemsAssemblies = new ItemsAssemblies();
 
 const jsonLogin = require('../testData/loginData.json')
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCommon = require('../testData/commonData.json')
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
+
+const newCLName = common.fnRandomChar();
 
 describe("Verify Dashboard Page", () => {
 
@@ -387,7 +391,6 @@ describe("Verify Dashboard Page", () => {
     it("Verify that the user is able to navigate to wizard 2 by clicking on next button", () => {
         costLibraryCreationWizard.clickOnNextButton();
         browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard2Header, jsonCostLibraryCreationWizard.titles.page2Title);
-        browser.sleep(5000);
     })
 
     it("Verify the field label of cost library name textbox", () => {
@@ -413,12 +416,11 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Verify the content of the watermark text", () => {
-        common.deleteText(costLibraryCreationWizard.clNameInputText);
         expect(costLibraryCreationWizard.clNameInputText.getAttribute("placeholder")).toBe(jsonCostLibraryCreationWizard.fieldLabels.clName)
-        common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
     })
 
     it("On entering a single character into cost library name field, Error message for minimum length has to be displayed", () => {
+        common.deleteText(costLibraryCreationWizard.clNameInputText);
         costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.singleChar);
         common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
         common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
@@ -440,34 +442,33 @@ describe("Verify Dashboard Page", () => {
         common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
     })
 
-    it("On entering a single character with two leading spaces into cost library name field should throw error message for minimum length under cost library name field", () => {
-        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.singleCharWithTwoLeadingSpaces);
-        common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
-        common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
-    })
+    // it("On entering a single character with two leading spaces into cost library name field should throw error message for minimum length under cost library name field", () => {
+    //     costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.singleCharWithTwoLeadingSpaces);
+    //     common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+    //     common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
+    // })
 
-    it("On entering a single character with two trailing spaces into cost library name field should throw error message for minimum length under cost library name field", () => {
-        common.deleteText(costLibraryCreationWizard.clNameInputText);
-        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.singleCharWithTwoTrailingSpaces);
-        common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
-        common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
-    })
+    // it("On entering a single character with two trailing spaces into cost library name field should throw error message for minimum length under cost library name field", () => {
+    //     common.deleteText(costLibraryCreationWizard.clNameInputText);
+    //     costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.singleCharWithTwoTrailingSpaces);
+    //     common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+    //     common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
+    // })
 
-    it("On entering a blank space into cost library name field error message should be displayed stating 'This field is required'", () => {
-        common.deleteText(costLibraryCreationWizard.clNameInputText);
-        costLibraryCreationWizard.clNameInputText.sendKeys(protractor.Key.SPACE);
-        common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
-        common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.blankInput);
-    })
+    // it("On entering a blank space into cost library name field error message should be displayed stating 'This field is required'", () => {
+    //     common.deleteText(costLibraryCreationWizard.clNameInputText);
+    //     costLibraryCreationWizard.clNameInputText.sendKeys(protractor.Key.SPACE);
+    //     common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+    //     common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.blankInput);
+    // })
 
-    it("Verify that entering a space in between two valid sub-strings should not display any error message", () => {
-        common.deleteText(costLibraryCreationWizard.clNameInputText);
-        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.subStringsWithSpaceInBetween);
-        common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
-    })
+    // it("Verify that entering a space in between two valid sub-strings should not display any error message", () => {
+    //     common.deleteText(costLibraryCreationWizard.clNameInputText);
+    //     costLibraryCreationWizard.clNameInputText.sendKeys(jsonCostLibraryCreationWizard.textInput.subStringsWithSpaceInBetween);
+    //     common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
+    // })
 
     it("Verify that error message for max length is displayed under cost library name field upon entering more than 100 characters", () => {
-        common.deleteText(costLibraryCreationWizard.clNameInputText);
         costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.input101Characters);
         common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
         common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.maxLength100char);
@@ -482,6 +483,23 @@ describe("Verify Dashboard Page", () => {
     it("Verify that cost library name field accepts all the characters(no control characters)", () => {
         costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.alphaNumericSpecialChar);
         common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
+        common.deleteText(costLibraryCreationWizard.clNameInputText);
+    })
+
+    it("Verify that user should not be allowed to tab out of cost library name field without entering value into it", () => {
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
+        common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.blankInput);
+    })
+
+    it("Verify that create button is disabled when there is an error message associated with cost library name field", () => {
+        expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
+    })
+
+    it("Verify that once the user enters a valid cost library name the error message displayed for blank input should disappear", () => {
+        costLibraryCreationWizard.clNameInputText.sendKeys(newCLName);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        costLibraryCreationWizard.retrieveDynamicInputEnteredIntoCLName();
     })
 
     it("Verify that the user is able to select Grid View by clicking on respective radio button", () => {
@@ -517,6 +535,9 @@ describe("Verify Dashboard Page", () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
         costLibraryCreationWizard.verifyFormViewIsSelected();
     })
-  
 
+    it("Verify that clicking on the create button should navigate to items and assemblies page", () => {
+        costLibraryCreationWizard.clickOnCreateButton();
+        browserWaitHelper.waitForTextToBePresentInElement(itemsAssemblies.costLibrariesLink, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+    })
 })

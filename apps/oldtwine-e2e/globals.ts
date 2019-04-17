@@ -10,7 +10,8 @@ export class MyGlobals {
     static wbsChipsList = new Array();
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
-    static projectTileCount
+    static newCLName = ""
+    static projectTileCount;
     static ccCountAfterDeletion: number;
     static retrievedCount: number;
     static ccCountBeforeDeletion: number;
