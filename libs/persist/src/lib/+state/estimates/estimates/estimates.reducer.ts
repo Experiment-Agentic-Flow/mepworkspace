@@ -65,6 +65,14 @@ export class DuplicateEstimateViewModel {
   closeout: boolean;
   laborColumn: boolean;
   duplicate: boolean;
+
+  constructor(id: string) {
+    this.originalId = id;
+    this.name = '';
+    this.systems = true;
+    this.closeout = true;
+    this.laborColumn = true;
+  }
 };
 
 

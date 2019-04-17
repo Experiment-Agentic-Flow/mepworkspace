@@ -88,11 +88,8 @@ export class ViewComponent implements OnInit {
   }
 
   copyEstimate(estimate) {
-    this.dupEstimateViewModel = new DuplicateEstimateViewModel();
-    this.dupEstimateViewModel.originalId = estimate.id;
-    this.dupEstimateViewModel.name = '';
+    this.dupEstimateViewModel = new DuplicateEstimateViewModel(estimate.id);
     this.popupVisibleDuplicate = true;
-
   }
 
   onEstimateDuplicate() {

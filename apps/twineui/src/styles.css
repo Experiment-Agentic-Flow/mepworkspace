@@ -42,3 +42,14 @@ img {
 .dropdown-toggle::after {
   display: none;
 }
+
+.useEllipses {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.svg-size {
+  width: 32px;
+  height: 32px;
+}
