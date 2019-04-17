@@ -122,6 +122,20 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       }
       break;
     }
+    case DrawingsActionTypes.EditDrawingRotation: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.newRotation)
+      }
+      break;
+    }
+    case DrawingsActionTypes.EditDrawingRotationError: {
+      state = {
+        ...state,
+        drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.oldRotation)
+      }
+      break;
+    }
     case DrawingsActionTypes.EditDrawingScale: {
       state = {
         ...state,

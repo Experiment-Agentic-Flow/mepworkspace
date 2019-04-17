@@ -1,0 +1,16 @@
+Rotate Drawing:<br />
+<div class="btn-group" role="group">
+  <button class="btn btn-secondary" (click)="onRotationChanged(0)"><i class="fas fa-angle-up"></i></button>
+  <button class="btn btn-secondary" (click)="onRotationChanged(90)"><i class="fas fa-angle-right"></i></button>
+  <button class="btn btn-secondary" (click)="onRotationChanged(180)"><i class="fas fa-angle-down"></i></button>
+  <button class="btn btn-secondary" (click)="onRotationChanged(270)"><i class="fas fa-angle-left"></i></button>
+</div><br />
+<div class="input-group">
+  <input type="text" class="form-control" [(ngModel)]="activeDrawing.rotation" placeholder="0..360">
+  <div class="input-group-append">
+    <button class="btn btn-secondary" min="0" max="360" (click)="onRotationChanged(activeDrawing.rotation)"  type="button">Custom</button>
+  </div>
+</div>
+<!-- <input type="number" class="form-control" [(ngModel)]="activeDrawing.rotation"
+      (keyup.enter)="onRotationChanged(activeDrawing.rotation)" > -->
+
