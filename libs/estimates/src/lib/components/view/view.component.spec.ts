@@ -11,6 +11,8 @@ import { hot } from 'jasmine-marbles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { MockComponent } from 'ng-mocks';
+import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -61,7 +63,7 @@ describe('ViewComponent', () => {
         DevextremeTestDoublesModule,
         UiCommonModule
       ],
-      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent],
+      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
