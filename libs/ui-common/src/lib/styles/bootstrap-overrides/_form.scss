@@ -1,6 +1,6 @@
-@import './_colors.scss';
-@import './_font.scss';
-@import './_variables.scss';
+@import '../colors.scss';
+@import '../font.scss';
+@import '../variables.scss';
 
 // The placeholder vendor-selector mixin used for input field placeholders
 @mixin placeholder {

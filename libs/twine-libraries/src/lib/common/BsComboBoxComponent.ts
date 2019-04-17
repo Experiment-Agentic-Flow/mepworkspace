@@ -1,7 +1,8 @@
-import { Component, Input, Output, EventEmitter, ContentChild, TemplateRef, SimpleChanges } from "@angular/core"
-import { BaseDropdown, DropdownItem, BsBaseItem } from "./BaseDropdown"
+import { Component, Input, ContentChild, TemplateRef, SimpleChanges } from "@angular/core"
+import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
+// Note: Callers must set icon since BaseDropdown no longer does it
 @Component({
     selector: "bs-combo-box",
     templateUrl: "./BsComboBoxComponent.html",
@@ -44,7 +45,7 @@ export class BsComboBoxComponent extends BaseDropdown {
 
     // Its first call is before ngOnInit's
     ngOnChanges(changes: SimpleChanges) {
-        //console.log(changes);
+        //console.log("ngOnChanges", changes);
         if (changes.itemsSource && changes.itemsSource.currentValue)
             this.items = BsBaseItem.sourceToItems(this.itemsSource, (text: string) => new BsBaseItem(text), this.textPath, this.keyPath);
 
