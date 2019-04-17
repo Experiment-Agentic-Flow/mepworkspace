@@ -806,7 +806,19 @@
             "es5BrowserSupport": true
           },
           "configurations": {
-            "production": {
+	          "dev": {},
+            "stg": {
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "prod": {
               "fileReplacements": [
                 {
                   "replace": "apps/oldtwine/src/environments/environment.ts",
@@ -838,8 +850,14 @@
             "browserTarget": "oldtwine:build"
           },
           "configurations": {
-            "production": {
-              "browserTarget": "oldtwine:build:production"
+            "dev": {
+              "browserTarget": "oldtwine:build:dev"
+            },
+            "stg": {
+              "browserTarget": "oldtwine:build:stg"
+            },
+            "prod": {
+              "browserTarget": "oldtwine:build:prod"
             }
           }
         },
