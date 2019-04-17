@@ -32,8 +32,6 @@ export class CloseoutComponent implements OnInit {
  
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.finalPricing = this.closeoutFacade.finalPricing$;
-
-
     this.closeoutFacade.loadFinalPricing('estimateId');
   }
 
@@ -50,7 +48,7 @@ export class CloseoutComponent implements OnInit {
   }
 
   onSaveSubContractor(e: ContractPayloadModel){
-    this.closeoutFacade.saveSub(e);
+    this.closeoutFacade.saveSub(e); 
   }
 
   onUpdateFooterNav(callingComponent: string){

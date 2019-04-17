@@ -3,13 +3,13 @@ import { ContractPayloadModel, CloseoutFacade, SubContractorGroup, NewContractPa
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-subparentaddgroup',
-  templateUrl: './subparentaddgroup.component.html',
-  styleUrls: ['./subparentaddgroup.component.scss']
+  selector: 'mep-subaddgroup',
+  templateUrl: './subaddgroup.component.html',
+  styleUrls: ['./subaddgroup.component.scss']
 })
-export class SubparentaddgroupComponent implements OnInit, OnDestroy {
+export class SubaddgroupComponent implements OnInit, OnDestroy {
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
- 
+
   contractPayloadModel: NewContractPayloadModel = new NewContractPayloadModel({
     id: null,
     estimateId: null,
@@ -18,33 +18,57 @@ export class SubparentaddgroupComponent implements OnInit, OnDestroy {
   alive = true;
   @Input() subContractorGroupsModels: SubContractorGroup[];
   @Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
-
+  @Output() beginAdd = new EventEmitter<SubContractorGroup>();
   subContractorGroupSingle: SubContractorGroup = {
     id: null,
-    name: '[Add New Sub Contractor Group]',
+    name: 'Add Group',
     subtotal: 0,
     tax: 0,
     markup: 0,
     overhead: 0,
     calculated: false,
-    subContractors: [
-      {
-        id: null,
-        name: '[Add New Sub Contractor]',
-        using: false,
-        lumpSum: 0,
-        deleted: false
-      }
-    ],
+    subContractors: null,
+    // subContractors: [
+    //   {
+    //     id: null,
+    //     name: '[Add Quote]',
+    //     using: false,
+    //     lumpSum: 0,
+    //     deleted: false
+    //   }
+    // ],
     total: 0,
     deleted: false
   }
 
   constructor(private closeoutFacade: CloseoutFacade) { }
 
+  // ngOnInit() {
+  //   this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
+  //     if(x){ 
+  //     this.contractPayloadModel = x;
+  //     }
+  //   });
+
+  
+  // }
+
+
+  // addSubContractorGroupClick() {
+  //   this.contractPayloadModel.groups.push(this.subContractorGroupSingle);
+  //   this.saveSubContractor.emit(this.contractPayloadModel); 
+  //   this.closeoutFacade.subGroups$.subscribe(x => {
+  //     if(x[x.length - 1].name === 'Add Group' && x[x.length - 1].id != null ){ 
+  //       this.beginAdd.emit(x[x.length - 1]);  
+  //     }
+  //     });
+ 
+  // }
   ngOnInit() {
     this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      if(x){ 
       this.contractPayloadModel = x;
+      }
     });
 
   
@@ -55,6 +79,7 @@ export class SubparentaddgroupComponent implements OnInit, OnDestroy {
     this.contractPayloadModel.groups.push(this.subContractorGroupSingle);
     this.saveSubContractor.emit(this.contractPayloadModel);
   }
+
 
   ngOnDestroy() {
     this.alive = false;

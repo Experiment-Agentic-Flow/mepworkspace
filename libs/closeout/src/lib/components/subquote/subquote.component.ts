@@ -20,7 +20,7 @@ export class SubquoteComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-
+   
   }
 
   useQuoteForSubContractor(e: SubContractor) {
