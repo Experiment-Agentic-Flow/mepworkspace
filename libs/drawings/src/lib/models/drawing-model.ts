@@ -9,6 +9,7 @@ export interface Drawing {
   thumbnailPath: string;
   estimateId: string;
   scaleId: string;
+  rotation: number;
   drawingStatus: string;
   pageNumber: number;
   order: number;
