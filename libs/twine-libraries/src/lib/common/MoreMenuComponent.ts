@@ -1,5 +1,5 @@
 // TODO: Revisit since we may use Wijmo menu instead
-import { Component, Input, Output, EventEmitter } from "@angular/core"
+import { Component } from "@angular/core"
 import { Router } from "@angular/router"
 import { BsDropdownComponent } from "./BsDropdownComponent"
 

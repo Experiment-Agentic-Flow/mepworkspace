@@ -5,13 +5,12 @@ import { FormsModule } from "@angular/forms";
 import { MatIconModule } from "@angular/material"
 import { RouterModule } from "@angular/router"
 
-//import { BreadcrumbComponent } from './BreadcrumbComponent'
+import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
+
 import { AttributeListPanelComponent, Attribute } from "./containers/AttributeListPanelComponent"
 import { AutoCompleteComponent } from "./AutoCompleteComponent"
 import { BannerComponent } from "../../common/banner/BannerComponent"
 import { BaseComboComponent } from "./BaseComboComponent"
-import { BsComboBoxComponent } from "./BsComboBoxComponent"
-import { BsDropdownComponent } from "./BsDropdownComponent"
 import { ComboBoxComponent } from "./ComboBoxComponent"
 import { CustomCheckBoxComponent } from "./CustomCheckBoxComponent"
 import { DataEntryComponent } from "./DataEntryComponent"
@@ -19,11 +18,7 @@ import { ErrorMessagesComponent } from "./ErrorMessagesComponent"
 import { ExpandoRowContainerComponent } from "./containers/ExpandoRowContainerComponent";
 import { FilterComboBoxComponent } from "./FilterComboBoxComponent"
 import { FilterComponent } from "./FilterComponent"
-import { IconButtonComponent } from "./buttons/IconButtonComponent"
-import { MoreMenuComponent } from "../../common/components/MoreMenuComponent";
 import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent"
-import { PrimaryButtonComponent } from "./buttons/PrimaryButtonComponent"
-import { SecondaryButtonComponent } from "./buttons/SecondaryButtonComponent"
 import { SidePanelComponent } from "../../common/components/containers/SidePanelComponent";
 import { SnackbarComponent } from "../../common/snackbar/SnackbarComponent"
 import { TabComponent, TabsComponent } from "./TabsComponent";
@@ -52,17 +47,15 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         FormsModule,
         MatIconModule,
         RouterModule,
-        ReactiveFormsModule
+        ReactiveFormsModule,
+        TwineCommonModule
     ],
     declarations: [
-        //BreadcrumbComponent,
         Attribute,
         AttributeListPanelComponent,
         AutoCompleteComponent,
         BannerComponent,
         BaseComboComponent,
-        BsComboBoxComponent,
-        BsDropdownComponent,
         ClickOnEnterDirective,
         ClickOnKeysDirective,
         ComboBoxComponent,
@@ -72,11 +65,7 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         ExpandoRowContainerComponent,
         FilterComboBoxComponent,
         FilterComponent,
-        IconButtonComponent,
-        MoreMenuComponent,
         PlusMinusTextInputComponent,
-        PrimaryButtonComponent,
-        SecondaryButtonComponent,
         SidePanelComponent,
         SnackbarComponent,
         TabComponent,
@@ -93,14 +82,11 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         TestFormComponent
     ],
     exports: [
-        //BreadcrumbComponent,
         Attribute,
         AttributeListPanelComponent,
         AutoCompleteComponent,
         BannerComponent,
         BaseComboComponent,
-        BsComboBoxComponent,
-        BsDropdownComponent,
         ClickOnEnterDirective,
         ClickOnKeysDirective,
         ComboBoxComponent,
@@ -110,11 +96,7 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         ExpandoRowContainerComponent,
         FilterComboBoxComponent,
         FilterComponent,
-        IconButtonComponent,
-        MoreMenuComponent,
         PlusMinusTextInputComponent,
-        PrimaryButtonComponent,
-        SecondaryButtonComponent,
         SidePanelComponent,
         SnackbarComponent,
         TabComponent,

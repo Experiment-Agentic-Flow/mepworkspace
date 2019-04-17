@@ -1,0 +1,71 @@
+import { async, ComponentFixture, TestBed } from "@angular/core/testing"
+import { RouterTestingModule } from "@angular/router/testing"
+import { MatIconModule, MatIcon } from "@angular/material"
+import { TestHelper, MockMatIconComponent } from "../../../test/TestHelper"
+import { PrimaryButtonComponent } from "./PrimaryButtonComponent"
+
+describe(PrimaryButtonComponent.name, () => {
+  let component: PrimaryButtonComponent;
+  let fixture: ComponentFixture<PrimaryButtonComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, MatIconModule],
+      declarations: [PrimaryButtonComponent]
+    })
+    .overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(PrimaryButtonComponent);
+    component = fixture.componentInstance;
+    component.id = "pb";
+    fixture.detectChanges();
+  });
+
+  it('should create with default text', () => {
+    expect(component).toBeTruthy();
+    expect(component.text).toBe("Add");
+
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds([`${component.id}Button`]);
+  });
+
+  it('should create with given text', () => {
+    component.text = "Primary Button";
+    fixture.detectChanges();
+
+    expect(component.text).toBe("Primary Button");
+  });
+
+  it('should create with left char icon', () => {
+    component.charIcon = "+";
+    component.rightIcon = false;
+    fixture.detectChanges();
+
+    const helper = new TestHelper(fixture.debugElement);
+    let elem = helper.getById(`${component.id}Left`);
+    expect(elem).toBeDefined();
+    expect(elem.innerText).toBe(component.charIcon);
+  });
+
+  it('should create with right char icon', () => {
+    component.charIcon = "+";
+    fixture.detectChanges();
+
+    const helper = new TestHelper(fixture.debugElement);
+    let elem = helper.getById(`${component.id}Right`);
+    expect(elem).toBeDefined();
+    expect(elem.innerText).toBe(component.charIcon);
+  });
+});

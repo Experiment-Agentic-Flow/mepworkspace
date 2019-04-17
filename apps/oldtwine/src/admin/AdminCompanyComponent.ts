@@ -5,7 +5,7 @@ import { map } from "rxjs/operators";
 import { Location } from "@angular/common";
 import { FileHelper } from "../common/utilities/FileHelper";
 import { LocalizationManager } from "../common/localization/LocalizationManager";
-import { MoreKeys } from "../common/components/MoreMenuComponent";
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { SnackbarService } from "../common/snackbar/SnackbarService";
 import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/snackbar/SnackbarEntry";
 import { TextInputLogic } from "../common/components/TextInputLogic";
