@@ -4,7 +4,7 @@ import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.ut
 
 export class CreateEstimatePopUpPage {
     estimateName = browser.element(by.xpath('//input[@name="name"]'));
-    saveEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Save'));
+    saveEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Create estimate'));
     createEstimatePopup = browser.element(by.xpath('//div[@class="dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title"][@role="toolbar"]'));
     imperialUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).first();
     metricUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).last();
