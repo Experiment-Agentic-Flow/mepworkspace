@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core"
 import { Router } from "@angular/router"
 import { TextButton } from "./TextButton"
+import { LocalizationManager } from "../localization/LocalizationManager"
 
 // Primary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 // BsDropdownComponent depends on it
@@ -32,7 +33,7 @@ export class PrimaryButtonComponent extends TextButton {
     ngOnInit() {
         if (!this.text) {
             // Default button text
-            this.text = "Add";
+            this.text = LocalizationManager.getElementText("Generic_Add");
         }
     }
 

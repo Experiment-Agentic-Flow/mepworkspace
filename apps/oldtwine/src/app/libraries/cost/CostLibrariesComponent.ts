@@ -5,7 +5,7 @@ import { DropdownItem } from "../../../common/components/BaseDropdown"
 import { EstimateServiceClient } from "../../estimating/serviceClients/EstimateServiceClient"
 import { EstimateDto } from '../../estimating/dto/Estimate'
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats"
-import { MoreKeys } from "../../../common/components/MoreMenuComponent";
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 
 @Component({
     selector: "cost-libraries",

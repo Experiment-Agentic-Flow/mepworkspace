@@ -11,6 +11,9 @@ export interface FittingDetail
     sizesString: string[];
     sizes: FittingSizeViewModel[];
     product: string;
+    componentGroup: string;
+    subProductName: string;
+
 }
 
 export interface FittingSizeViewModel

@@ -6,12 +6,12 @@ import { RouterModule } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { MatIconModule, MatIconRegistry } from "@angular/material";
 import { CommonComponentsModule } from "../../common/components/CommonComponentsModule";
+import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 
 import { EstimateSpreadsheetModule } from "./spreadsheet/EstimateSpreadsheetModule";
 import { BimModule } from "./bim/BimModule";
 
 // TODO: Break them into modules
-import { BreadcrumbComponent } from './BreadcrumbComponent';
 import { ConnectFolderComponent } from './ConnectFolderComponent';
 import { CreateEstimateComponent } from './CreateEstimateComponent';
 import { EstimateButtonsComponent } from './EstimateButtonsComponent';
@@ -44,7 +44,6 @@ import { EstimatingSvgCollection } from "./images/EstimatingSvgCollection";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { LoadingModule } from "ngx-loading";
 import { DateFormatPipe } from "./DateFormatPipe";
-import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 
 export const estimatingRoutes = [
     { path: "", component: ProjectsComponent, pathMatch: "full" },
@@ -101,15 +100,13 @@ export const estimatingRoutes = [
         Viewer3DComponent,
         ConnectFolderComponent,
         FolderComponent,
-        BreadcrumbComponent,
         EstimateCreationComponent,
         DateFormatPipe
     ],
     exports: [
         EstimatesComponent,
         EstimateDetailsComponent,
-        DateFormatPipe,
-        BreadcrumbComponent
+        DateFormatPipe
    ],
     bootstrap: [
     ],
