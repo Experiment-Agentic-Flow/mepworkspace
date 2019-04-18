@@ -1,9 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule } from '@angular/material';
-
+import { MatIconModule, MatIcon } from '@angular/material';
 import { TwineCommonModule } from "../../common/twine-common.module";
+import { TestHelper } from "../../../test/TestHelper"
+
 import { CostLibraryComponent } from './cost-library.component';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonComponent';
@@ -29,5 +30,13 @@ xdescribe(CostLibraryComponent.name, () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should have required UI items', () => {
+    const helper = new TestHelper(fixture.debugElement);
+
+    // Must have buttons
+    helper.mustHaveIds(["add-itemButton", "settingsButton", "gridonButton", "filterButton"]);
+    // Auto test will cover adding item
   });
 });

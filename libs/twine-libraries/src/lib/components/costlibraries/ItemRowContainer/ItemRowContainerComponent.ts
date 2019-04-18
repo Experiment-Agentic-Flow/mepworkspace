@@ -35,8 +35,12 @@ export class ItemRowContainerComponent {
         return Object.keys(this.item.wbses);
     }
 
-    get isSelected() {
-        return false;
+    // TODO: Need ItemRow as view model of ItemDto or move isSelected (and others) to ItemDto
+    isSelected = false;
+
+    onExpandCollapseClick() {
+        this.isExpanded = !this.isExpanded;
+        this.isSelected = true;
     }
 
     saveChange(field) {
