@@ -2,7 +2,7 @@ import { Action } from '@ngrx/store';
 import { LaborPayloadModel } from './models/labor';
 import { EquipmentPayloadModel } from './models/equipment';
 import { GeneralExpensePayloadModel } from './models/generalExpense';
-import { ContractPayloadModel, SubContractorGroup} from './models/subContractors';
+import { ContractPayloadModel, SubContractorGroup, SubContractor} from './models/subContractors';
 import { FinalPricing } from './models/finalPricing';
 
 export enum CloseoutActionTypes {
@@ -30,6 +30,8 @@ export enum CloseoutActionTypes {
   CreateSubPayloadModel = '[Closeout] Save Sub',
   CreateSubPayloadModelSaved = '[Closeout] Sub Saved',
   CreateSubPayloadModelSaveError = '[Closeout] Sub Save Error',
+  UpdateQuoteSubPayloadModel = '[Closeout] Update Quote',
+   
   // LoadSubContractors = '[Closeout] Load Sub-Contractors',
   // SubContractorsLoaded = '[Closeout] Sub-Contractors Loaded',
   // SubContractorsLoadError = '[Closeout] Sub-Contractors Load Error',
@@ -161,6 +163,11 @@ export class UpdateSubPayloadModel implements Action {
   constructor(public payload: SubContractorGroup) {}
 }
 
+export class UpdateQuoteSubPayloadModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateQuoteSubPayloadModel;
+  constructor(public payload: SubContractor) {}
+}
+
 export class CreateSubPayloadModelSaveError implements Action {
   readonly type = CloseoutActionTypes.CreateSubPayloadModelSaveError;
   constructor(public payload: any) { }
@@ -248,6 +255,7 @@ export type CloseoutAction =
   CreateSubPayloadModelSaved |
   CreateSubPayloadModelSaveError |
   UpdateSubPayloadModel |
+  UpdateQuoteSubPayloadModel  |
 
   // LoadSubContractors |
   // SubContractorsLoaded |
@@ -294,7 +302,7 @@ export const fromCloseoutActions = {
   CreateSubPayloadModelSaved,
   CreateSubPayloadModelSaveError,
   UpdateSubPayloadModel,
-
+  UpdateQuoteSubPayloadModel,
   // LoadSubContractors,
   // SubContractorsLoaded,
   // SubContractorsLoadError,

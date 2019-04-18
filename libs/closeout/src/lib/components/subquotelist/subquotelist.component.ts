@@ -1,37 +1,43 @@
-import { Component, OnInit, Input, Output, EventEmitter, HostListener, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { SubContractor, ContractPayloadModel, CloseoutFacade } from '@hcworkspace/persist';
-import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-subquotelist',
   templateUrl: './subquotelist.component.html',
   styleUrls: ['./subquotelist.component.scss']
 })
-export class SubquotelistComponent implements OnInit, OnDestroy {
+export class SubquotelistComponent implements OnInit {
   @Input() subContractors: SubContractor[];
   @Input() index: number;
   @Input() currencyCode: string;
-   
+
 
   @Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
+  subContractorGroupAsync = this.closeoutFacade.subGroups$;
   contractPayloadModel: ContractPayloadModel;
   private currentlyEditingSubContractor: SubContractor;
   private originalSubContractorName: string;
   private originalLumpSum: number;
-  alive=true;
+
   constructor(private closeoutFacade: CloseoutFacade) { }
 
-  ngOnInit() {  
-     
+  ngOnInit() {
+    // if (this.subContractors) {
+    //   const addedQuote = this.subContractors.find(x => x.name === 'Add Quote');
+    //   if (addedQuote) {
+    //     this.beginEdit(addedQuote);
+    //   }
+    // }
   }
-  
-isEditing(e: SubContractor) {
-  if (!this.currentlyEditingSubContractor) { return false; }
 
-  return e.id === this.currentlyEditingSubContractor.id;
-}
+  isEditing(e: SubContractor) {
+    if (!this.currentlyEditingSubContractor) { return false; }
+    return e.id === this.currentlyEditingSubContractor.id;
 
+  }
+
+  //begin edit
   beginEdit(subContractor: SubContractor) {
     this.currentlyEditingSubContractor = subContractor;
     this.originalSubContractorName = subContractor.name;
@@ -44,27 +50,14 @@ isEditing(e: SubContractor) {
     this.currentlyEditingSubContractor = null;
 
 
-    if (this.originalSubContractorName 
+    if (this.originalSubContractorName
       && (this.originalSubContractorName.trim() !== subContractor.name.trim()
-      || this.originalLumpSum !== subContractor.lumpSum)
-      ) {
-
-      this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
-        x.groups.forEach(y => {
-          const subContractorIndex = y.subContractors.findIndex(z => z.id === subContractor.id);
-          if (subContractorIndex !== -1) {
-            y.subContractors[subContractorIndex] = subContractor;
-            this.contractPayloadModel = x;
-            return;
-          }
-        });
-      });
-
-      this.saveSubContractor.emit(this.contractPayloadModel);
-
+        || this.originalLumpSum !== subContractor.lumpSum)
+    ) {
+      this.closeoutFacade.updateQuote(subContractor);
     }
   }
-    
+
 
   cancelEdit(subContractor: SubContractor) {
     if (!this.currentlyEditingSubContractor) { return; }
@@ -102,48 +95,20 @@ isEditing(e: SubContractor) {
     return true;
   }
 
-  deleteSubContractor(e:string){
-    this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      x.groups.forEach(y => {
-        const subContractorIndex = y.subContractors.findIndex(z => z.id === e);
-        if (subContractorIndex !== -1) {
-          y.subContractors[subContractorIndex].deleted = true;
-          this.contractPayloadModel = x;
-          return;
-        }
-      });
-    });
-    
-    this.saveSubContractor.emit(this.contractPayloadModel);
+  deleteSubContractor(e: SubContractor) {
+    e.deleted = true;
+    this.closeoutFacade.updateQuote(e);
   }
   private isSubContractorEditValid() {
-    return this.currentlyEditingSubContractor 
-    && this.currentlyEditingSubContractor.name.trim() !== ''; 
-   // && this.currentlyEditingSubContractor.lumpSum >= 0;
+    return this.currentlyEditingSubContractor
+      && this.currentlyEditingSubContractor.name.trim() !== '';
+    // && this.currentlyEditingSubContractor.lumpSum >= 0;
   }
 
-  onUseQuote(e:SubContractor){
-    this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      x.groups.forEach(y => {
-        const subContractorIndex = y.subContractors.findIndex(z => z.id === e.id);
-
-          y.subContractors[subContractorIndex].using = false;
-          this.contractPayloadModel = x;
-
-        if (subContractorIndex !== -1) {
-          y.subContractors[subContractorIndex].using = true;
-          this.contractPayloadModel = x;
-          return;
-        }
-        
-      });
-    });
-    
-    this.saveSubContractor.emit(this.contractPayloadModel);
+  onUseQuote(e: SubContractor, index) {
+    e.active = true;
+    this.closeoutFacade.updateQuote(e);
   }
 
-  ngOnDestroy() {
-    this.alive = false;
-  }
 
 }

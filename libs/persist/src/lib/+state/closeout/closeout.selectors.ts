@@ -84,7 +84,10 @@ const getSubGroup = createSelector(
   getCloseoutState,
   getLoadedSub,
   (state: CloseoutState, isLoaded) => {
+    if(state.sub){ 
+      if(state.sub.groups){ 
   return isLoaded ? state.sub.groups : [];
+    }}
 });
 
  

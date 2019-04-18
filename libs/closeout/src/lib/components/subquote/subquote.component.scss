@@ -1,5 +1,14 @@
 
 
+
+
+
+.subcontractor-name {
+  word-break: break-word;
+   max-width: 125px;
+}
+
+
 input[type=number]::-webkit-inner-spin-button, 
 input[type=number]::-webkit-outer-spin-button { 
   -webkit-appearance: none; 
@@ -34,3 +43,5 @@ div {
     height: 1.33em;
     margin-left: 0.3em;
 }
+
+ 

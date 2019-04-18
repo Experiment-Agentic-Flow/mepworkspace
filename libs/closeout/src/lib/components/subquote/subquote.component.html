@@ -1,15 +1,15 @@
-<div style="padding-top: 6px;padding-bottom: 6px;padding-left: 6px;width: 250px;height:150px">
+<div style="padding-top: 6px;padding-bottom: 12px;padding-left: 6px;width: 400px;height:150px">
   <div class="col">
     <div class="row">
-      <div *ngIf="!isEditing" (click)="beginEdit.emit(subContractor)" style="padding-top: 0px;padding-left: 6px">
+      <div *ngIf="!isEditing" (click)="beginEdit.emit(subContractor)" style="padding-top: 0px;padding-left: 6px;padding-bottom: 12px;">
         <strong>
-          <h5> {{subContractor.name}}</h5>
+          <h5 style="width: 150px;word-wrap: break-word;white-space: normal;">  {{subContractor.name}}</h5>
         </strong>
-        <p><label for="lumpSum-name">Lump Sum ({{currencyCode}})</label>
-          {{subContractor.lumpSum.toFixed(2) | number:'1.2-2'}}
+      <h5><label for="lumpSum-name">Lump Sum ({{currencyCode}})</label></h5>
+       {{subContractor.lumpSum | currency}} 
           <!-- &nbsp;&nbsp;{{useQuoteText}} -->
           <!-- <input type="text"  [(ngModel)]="subContractor.lumpSum" name="lumpSum-name" readonly="true" id="lumpSum-nameReadOnly"> -->
-        </p>
+        
       </div>
 
       <div *ngIf="isEditing" style="padding-top: 0px;padding-left: 6px">
@@ -32,16 +32,16 @@
         <i class="trimble-button trimble-pencil" [ngClass]="{'trimble-button-disabled': isEditing }"
           (click)="beginEdit.emit(subContractor)">
         </i>
-
-        <i class=" trimble-button trimble-trash" (click)="deleteSubContractor.emit(subContractor.id)">
-        </i>
+        <i class="trimble-button trimble-trash" (click)="deleteSubContractor.emit(subContractor)">
+        </i> 
       </div>
     </div>
   </div>
   <div class="col">
     <div class="row">
-      <div> <span class="btn btn-link" (click)="useQuoteForSubContractor(subContractor)">
-          {{subContractor.using===true ? "Using" : "Use Quote"}}</span></div>
+      
+          <div> <span class="btn btn-link" (click)="useQuoteForSubContractor(subContractor)">
+            {{subContractor.using===true ? "Using" : "Use Quote"}}</span></div>
     </div>
   </div>
 </div>
