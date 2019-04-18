@@ -1,0 +1,104 @@
+.dropdown-size {
+    width: 294px;
+    /*max-height: 207px;*/
+    padding: 0px !important;
+    margin-top: 3px;
+    left: 0;
+}
+
+.filter-size {
+    width: 260px;
+    max-height: 160px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: #8C8B96;
+    border-color: #8C8B96;
+    width: 183px;
+    height: 40px;
+}
+
+.btn.btn-primary.dropdown-toggle.filter-size {
+    color: #fff;
+    background-color: #8C8B96;
+    border-color: #8C8B96;
+}
+
+.dropdown-menu-div {
+    height: 40px;
+    width: 254px;
+}
+
+.text-overflow {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.caret {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-left: 2px;
+    vertical-align: middle;
+    border-top: 4px dashed;
+    border-top: 4px solid\9;
+    border-right: 4px solid transparent;
+    border-left: 4px solid transparent;
+}
+
+.rectangle {
+    -moz-border-radius: 44%;
+    -webkit-border-radius: 45%;
+    background: white;
+    margin: 0px 0px 0px 10px;
+    border-radius: 45%;
+    min-width: 26px;
+    height: 19px;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex;
+}
+
+.userCountNumber {
+    color: #363545;
+    font-size: 12px;
+    font-family: "Open Sans";
+    line-height: 15px;
+    text-align: center;
+    font-weight: 600;
+    /*margin-top: -1px;  Raise it up a bit */
+}
+
+
+div.rotate {
+    height: 210px;
+    white-space: nowrap;
+}
+
+    div.rotate > div {
+        transform: translate(4px, 85px) rotate(-45deg);
+        width: 32px;
+    }
+
+        div.rotate > div > span {
+            padding: 5px 10px;
+            color: #363545;
+        }
+
+::ng-deep .expandCollapseIcon svg g use {
+    fill: currentColor;
+}
+
+.expandCollapseIcon {
+    width: 8px;
+    height: 10px;
+    color: #375D9A;
+}
+
+::ng-deep .expandCollapse .expandCollapseIcon {
+    color: #375D9A;
+}

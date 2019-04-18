@@ -1,0 +1,28 @@
+<div class="container-fluid" style="background-color: white; height: 65px;">
+    <div class="flexColumnContainer" style="align-items: center; height: 60px;">
+        <div class="hamburgerIcon svg-size">
+            <icon-button icon="navigation:hamburger" pressedCircle="true" (onButton)="toggleMenuIcon()"
+                         title="Collapse the Navigation panel"
+                         i18n-title="HeaderComponent Collapse Navigation panel@@HeaderComponent_CollapseNavigationPanel"></icon-button>
+        </div>
+        <div class=" flexColumnFill">
+            <mat-icon svgIcon="common:trimblelogo" class="logo" aria-label="Trimble, Inc."></mat-icon>
+        </div>
+        <div class="flexColumnStatic">
+            <ul class="header-icon-panel">
+                <li>
+                    <mat-icon svgIcon="common:notifications" class="alerts svg-size"
+                      title="Notifications"
+                      i18n-title="HeaderComponent Notifications Tooltip@@HeaderComponent_NotificationsToolTip">
+                    </mat-icon>
+                </li>
+                <li>
+                    <user-icon></user-icon>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+<ng-container>
+    <span hidden id="HeaderComponent_PressedTitle" i18n="HeaderComponent Expand Navigation panel@@HeaderComponent_ExpandNavigationPanel">Expand the Navigation panel</span>
+</ng-container>

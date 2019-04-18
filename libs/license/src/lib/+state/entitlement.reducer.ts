@@ -55,6 +55,13 @@ export function entitlementReducer(
       };
       break;
     }
+    case EntitlementActionTypes.EntitlementLoadError: {
+      state = {
+        ...state,
+        loaded: false,
+        error: action.payload
+      }
+    }
   }
   return state;
 }

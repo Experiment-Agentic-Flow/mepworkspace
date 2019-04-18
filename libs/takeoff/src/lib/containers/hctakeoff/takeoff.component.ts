@@ -58,6 +58,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showProperties = false;
   showTicksheet = true;
   editActiveScale = false;
+  editRotation = false;
 
   contextPosition = {
     position: 'absolute',
@@ -121,6 +122,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         }
         this.editActiveScale = false;
 
+
         if(!this.activeDrawing){
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
@@ -129,6 +131,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           //if the same drawing is reloaded dont reload annotations, only affects scale change, need a better way to orchestrate these
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
+          this.editRotation = false
         }
 
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
@@ -188,14 +191,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
     this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive)).subscribe(allTakeoff => {
       if (allTakeoff && allTakeoff.length > 0) {
-        // if (this.scaleChangedReload) {
-        //   this.activeAnnotations = null;
-        //   this.activeAnnotations = this.combineTakeoff(allTakeoff);
-        //   this.scaleChangedReload = false;
-        // }
-
         this.activeAuditTrail = null;
-
         this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
       }
     });
@@ -275,11 +271,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
             this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects),
             event.data.groupCount
           );
-          // fix for broken link to ticksheet if initial takeoff fix is bad and causes the first object to vanish
-          // if (this.activeAnnotations.objects !== null && this.activeAnnotations.objects.length === 0) {
-          //   this.takeoffFacade.unloadTakeoff();
-          //   this.takeoffFacade.loadAll(this.activeDrawing.id);
-          // }
           this.clearNotificationMessage();
 
           if (this.activeCommandId) {
@@ -420,11 +411,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onScaleChangedEvent(event: any) {
-  //  this.activeDrawing.scale = event;
-    // const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, event);
-    // this.setActiveCommand(command, null);
-    //this.activeCommand = command;
-    // this.drawingsFacade.editDrawingScale(this.activeDrawing.id, event, this.activeDrawing.scaleId);
     this.takeoffFacade.unloadTakeoff();
     this.takeoffFacade.changeScale(this.activeDrawing.id, event); //change scale on the backend
     this.editActiveScale = false;
@@ -434,7 +420,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onCalibrateScaleEvent(event: any) {
     this.displayNotificationMessage('Click to draw two points of a known distance.');
     const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event);
-    // this.activeCommand = command;
     this.setActiveCommand(command, null);
   }
 
@@ -442,7 +427,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.clearNotificationMessage();
     this.calculatedScale = null;
     const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
-    // this.activeCommand = command;
     this.setActiveCommand(command, null);
     this.editActiveScale = false;
   }
@@ -450,7 +434,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onCalibrateKnownLengthChangedEvent(event: any) {
     const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event);
     this.setActiveCommand(command, null);
-    // this.activeCommand = command;
   }
 
   // replace this with a proper event dispatcher,
@@ -461,7 +444,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
     if (event.command !== null) {
       this.setActiveCommand(event, 'selected object event');
-      // this.activeCommand = event;
     }
   }
 
