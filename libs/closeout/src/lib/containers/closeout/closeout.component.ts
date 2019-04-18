@@ -47,9 +47,9 @@ export class CloseoutComponent implements OnInit {
     this.closeoutFacade.saveLabor(e);
   }
 
-  onSaveSubContractor(e: ContractPayloadModel){
-    this.closeoutFacade.saveSub(e); 
-  }
+  // onSaveSubContractor(e: ContractPayloadModel){
+  //   this.closeoutFacade.saveSub(e); 
+  // }
 
   onUpdateFooterNav(callingComponent: string){
     switch (callingComponent) {
