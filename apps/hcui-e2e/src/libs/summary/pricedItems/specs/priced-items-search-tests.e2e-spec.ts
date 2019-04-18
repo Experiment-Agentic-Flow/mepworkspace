@@ -79,13 +79,13 @@ describe('Priced Items - Search Tests', () => {
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(11);
     })    
 
-    it('Test 10 - ensure that no data is displayed when searched on "Quantity" column', () => {
+    it('FAILING !! - Test 10 - ensure that no data is displayed when searched on "Quantity" column', () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('ft')
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
     })
 
-    it('Test 11 - ensure that no data is displayed when searched on "Price" column', () => {
+    it('FAILING !! - Test 11 - ensure that no data is displayed when searched on "Price" column', () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('2.')
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
@@ -103,7 +103,7 @@ describe('Priced Items - Search Tests', () => {
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
     })
 
-    it('Test 14 - ensure that no data is displayed when searched on "Labor" column', () => {
+    it('FAILING !! - Test 14 - ensure that no data is displayed when searched on "Labor" column', () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('0.5')
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
