@@ -1,0 +1,63 @@
+<div style="align-items: center; display: flex; margin-right:15px;">
+    <div class="dropdown button">
+        <button id="{{id}}" class="btn btn-primary dropdown-toggle filter-size" type="button" data-toggle="dropdown" data-placement="top" aria-expanded="false" (click)="openDropDown($event)">
+            <span>{{displayColumnName}}</span>
+            <div *ngIf="filterCount>0" class="rectangle"> <span class="userCountNumber">{{filterCount}}</span></div>
+            <span style="margin-left: 17px;" class="caret"></span>
+        </button>
+
+        <!--Dropdown Template-->
+
+        <div [ngStyle]="{'display' :hideFilter === true? 'block' : 'none'}" class="dropdown-menu dropdown-menu-right dropdown-size" (click)="onClickEvent($event)" >
+            <div style="margin:16px 16px 0px 16px;">
+                <div class="expandCollapse" style="cursor: pointer" (click)="onExpandCollapseClick()">
+                    <mat-icon [svgIcon]="showFilterOptions ? 'role:expand' : 'role:collapse'" inline="true" class="expandCollapseIcon"></mat-icon>
+                    <span style="font-size: 14px; font-family: Open Sans; line-height: 15px; font-weight: 600; padding-left:10px;">Filter by values...</span>
+                </div>
+                <div *ngIf="!showFilterOptions">
+
+                    <!--Select all & Clear-->
+                    <div style="margin-top:6px;padding-bottom: 16px;">
+                        <a style="text-decoration: underline; font-size: 13px; font-weight: 600; cursor: pointer; color: #005f9e;">Select all</a>
+                        <span style="margin: 5px 5px;">-</span>
+                        <a (click)="clearFilterOption()" style="text-decoration: underline; font-size: 13px; font-weight: 600; cursor:pointer; color: #005f9e;">Clear</a>
+                    </div>
+                    <!--Search textbox-->
+                    <div class="flexColumnContainer text-input-div" style="border: 1px solid rgba(0,0,0,.2); height: 27px; width: 100%; margin-bottom:1px; margin-left: 1px;">
+                        <div class="flexColumnStatic" style="width: 90%; height: 24px;"><input style="border:none; outline: none;" /></div>
+                        <div class="flexColumnFill" style="width: 5%;">
+                            <mat-icon class="searchicon" svgIcon="wizard:searchmember"></mat-icon>
+                        </div>
+                    </div>
+
+                    <!--Filter Dropdown Options-->
+                    <div class="filter-size">
+                        <ul style="list-style-type:none; margin-left:-15px" (click)="onClick($event)">
+                            <li *ngFor="let filter of dispalySource">
+                                <!-- TODO: Hover style -->
+                                <div class="dropdown-menu-div text-overflow">
+                                    <div style="padding-left: 15px;">
+                                        <custom-checkbox [checked]="filter.checked" [value]="filter.value" (onCheckbox)="filterChecked(filter)"></custom-checkbox>
+                                    </div>
+                                    <span class="dropdown-menu-item text-overflow">{{filter.text}}</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div><hr style=" margin: 8px 0px 0px 0px !important; border-top: 1px solid #ebebeb;"></div>
+            <div class="flexColumnContainer" style="margin: 16px;">
+                <div id="ok-button" class="flexColumnStatic" style="padding-left: 8px; padding-right: 8px;">
+                    <primary-button text="OK" (onButton)="filterData()" isButtonMedium="true" [style.width]="6" [style.height]="2"></primary-button>
+                </div>
+
+                <div id="cancel-button" class="flexColumnFill">
+                    <secondary-button [isButtonMedium]="true" text="Cancel" (onButton)="cancelFilter()"></secondary-button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

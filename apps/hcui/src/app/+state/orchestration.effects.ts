@@ -3,6 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo } from 'rxjs/operators'
 import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, LicenseActionTypes, LicenseSelected } from '@hcworkspace/persist';
+import { EntitlementActionTypes } from '@hcworkspace/license';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -31,6 +32,12 @@ export class OrchestrationEffects {
           );
       })
     );
+
+    @Effect(  {dispatch: false})
+    entitlementLicenseError$ = this.actions$.pipe(
+      ofType(EntitlementActionTypes.EntitlementLoadError),
+      tap(() => this.router.navigate(['licenseError']))
+    )
 
   constructor(private actions$: Actions, private router: Router,
     private authFacade: AuthFacade, private credentialsService: CredentialService) {}

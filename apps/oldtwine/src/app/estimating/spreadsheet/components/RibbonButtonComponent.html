@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+
+<div style="height: 100%">
+    <div class="flexRowContainer" style="justify-content: center;" [title]="command.tooltip">
+        <button class="toolbarButton buttonIcon flexRowFill"
+                (click)="onClick()" [disabled]="command.disabled" (mouseover)="onMouseOver($event)" (mouseout)="onMouseOut($event)">
+            <div *ngIf="command.icon != undefined; then icon else caption"></div>
+            <ng-template #icon>
+                <div *ngIf="command.iconIsMaterial; then material else svg"></div>
+                <ng-template #material>
+                    <mat-icon [innerHtml]="command.icon"></mat-icon>
+                </ng-template>
+                <ng-template #svg>
+                    <div style="width: 32px; height: 32px;">
+                        <mat-icon [svgIcon]="command.icon"></mat-icon>
+                    </div>
+                </ng-template>
+            </ng-template>
+            <ng-template #caption>
+                <span style="font-size: 18px;">{{command.caption}}</span>
+            </ng-template>
+        </button>
+        <span *ngIf="command.caption && command.labelBelowCaption" class="buttonCaption flexRowStatic">{{command.caption}}</span>
+    </div>
+</div>
