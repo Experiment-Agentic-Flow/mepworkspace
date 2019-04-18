@@ -13,7 +13,7 @@ import { ContractPayloadModel, CloseoutFacade, SubContractorGroup, NewSubContrac
 export class SubgrouplistComponent implements OnInit{
 
   @Input() currencyCode: string;
-  @Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
+  //@Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
  
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
   subAsync = this.closeoutFacade.subGroups$;
@@ -118,9 +118,9 @@ isEditing(subContractorGroup: SubContractorGroup) {
     return true;
   }
 
-  onSaveSubContractor(e: ContractPayloadModel){
-    this.saveSubContractor.emit(e);
-  }
+  // onSaveSubContractor(e: ContractPayloadModel){
+  //   this.saveSubContractor.emit(e);
+  // }
 
   private isSubContractorGroupEditValid() {
     return this.currentlyEditingSubContractorGroup 

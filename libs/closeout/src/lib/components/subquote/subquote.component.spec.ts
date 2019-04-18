@@ -14,7 +14,8 @@ describe('SubquoteComponent', () => {
     name: '',
     using: false,
     lumpSum: 0,
-    deleted: false
+    deleted: false,
+    active: false
   };
 
   beforeEach(async(() => {

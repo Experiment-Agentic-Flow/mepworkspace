@@ -1,4 +1,4 @@
-<mep-subaddgroup [subContractorGroupsModels]="subContractorGroupsModels" (saveSubContractor)="onSaveSubContractor($event)"></mep-subaddgroup>
+<mep-subaddgroup [subContractorGroupsModels]="subContractorGroupsModels"></mep-subaddgroup>
 
  
 <dx-list [dataSource]="subContractorGroupDataSource" itemTemplate="item" labelLocation="top" selectionMode="single"
@@ -15,11 +15,11 @@
     <div class="row">
        <div class="col-2">
          <!--  this is a  Dashed box, rounded corners for adding a subcontractor -->
-          <mep-subaddquote [subContractorGroupModel]="item" (saveSubContractor)="onSaveSubContractor($event)"></mep-subaddquote>
+          <mep-subaddquote [subContractorGroupModel]="item"></mep-subaddquote>
         </div> 
       <div class="col-10">
         <!-- this is a the subcontractor personnel: Joe Smity, Jane Doe, lump sum, use quote -->
-        <mep-subquotelist [subContractors]=item.subContractors [currencyCode]="currencyCode" (saveSubContractor)="onSaveSubContractor($event)"></mep-subquotelist>
+        <mep-subquotelist [subContractors]=item.subContractors [currencyCode]="currencyCode"></mep-subquotelist>
         
       </div>
       <div class="row">
