@@ -1,23 +1,25 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDestroy } from '@angular/core';
 import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, NewGeneralExpenseViewModel, UpdatablePropertyNamesGeneralExpense } from '@hcworkspace/persist';
-import { getLocaleCurrencySymbol } from '@angular/common';
+import { Observable } from 'rxjs';
+import { map, takeWhile } from 'rxjs/operators';
+
 
 @Component({
   selector: 'mep-getab',
   templateUrl: './getab.component.html',
   styleUrls: ['./getab.component.scss']
 })
-export class GetabComponent implements OnInit {
-
+export class GetabComponent implements OnInit, OnDestroy {
+  @Input() currencyCode: string; 
   @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
-  dataSource;
+
   currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
   updatedGeneralExpensePayload: GeneralExpensePayloadModel
   generalExpenseAsync = this.closeoutFacade.generalExpense$;
-  currencyCode: string;
+  alive = true;
 
   newGeneralExpense: GeneralExpenseViewModel = {
     id: null,
@@ -32,26 +34,27 @@ export class GetabComponent implements OnInit {
     adjustedTotal: 0,
     delete: false
   };
+  public dataSource$: Observable<DataSource>;
+  private readonly keyFieldName = 'id';
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);
-    this.closeoutFacade.generalExpense$.subscribe((data) => {
-      this.updatedGeneralExpensePayload = data;
+  
+  this.dataSource$ = this.closeoutFacade.generalExpense$.pipe(
+    map(data => new DataSource({
+      store: new ArrayStore({
+       
+        data: data.generalExpenseList.map(generalExpenseItem => new NewGeneralExpenseViewModel(generalExpenseItem)),
+        key: this.keyFieldName,
+        onUpdating: (key, update) => this.dataSourceUpdating(key, update)
+      })
+    }))
+  );
 
-      this.dataSource = new DataSource({
-        store: new ArrayStore(
-          {
-            data: data.generalExpenseList.map(generalExpenseItem => new NewGeneralExpenseViewModel(generalExpenseItem)),
-            key: 'id',
-            onUpdating: (key, update) => this.dataSourceUpdating(key, update),
-          }),
-      });
-
-      this.dataSource.load().done(() => { });
-    });
-
-  }
+  this.closeoutFacade.generalExpense$.pipe( takeWhile(() => this.alive ) ).subscribe(x=>{
+    this.updatedGeneralExpensePayload = x;
+  });
+}
   deleteRow(data) {
     this.dataSourceDeleting(data.row.rowIndex);
   }
@@ -105,20 +108,29 @@ export class GetabComponent implements OnInit {
     this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
   }
 
-
-  // penciled in here if we turn it tup
-  // onExporting(e) {
-  //   e.component.beginUpdate();
-  // };
-
-  // onExported(e) {
-  //   e.component.endUpdate();
-  // }
-
   onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.columnIndex === 3 || e.columnIndex === 7)) {
+    if (e.rowType === 'data' && (e.column.dataField === 'initialTotal' || e.column.dataField === 'adjustedTotal')) {
       e.cellElement.bgColor = '#f7f8fa';
     }
+  }
+
+  onEditorPreparing(e) {
+    if(e.parentType === "dataRow"){
+             
+      e.editorOptions.onFocusIn = function(args){            
+        args.element.querySelector('.dx-texteditor-input').select();
+      }          
+   }
+  }
+
+  onKeyPress(e) {
+    if (e.event.keyCode === 46) {
+      e.event.preventDefault();
+    }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
 }

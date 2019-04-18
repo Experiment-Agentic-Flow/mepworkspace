@@ -1,0 +1,35 @@
+<!-- Add dropdown needs inline-block -->
+<div class="dropdown" style="display: inline-block">
+    <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
+    <!-- Button size is independent from its class -->
+    <button [id]="'bsdropdown-button-' +text" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown" [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height">
+        <div class="centerVertical">
+            <span *ngIf="charIcon" class="char-icon mr-2">{{charIcon}}</span>
+            <span *ngIf="text" class="flex-Fill" style="margin-right: 8px">{{text}}</span>
+            <span *ngIf="!isChevronIconNotVisible">
+                <mat-icon [svgIcon]="icon" class="flexColumnStatic" [ngClass]="iconClass"></mat-icon>
+            </span>
+        </div>
+    </button>
+
+    <!-- Others are based on this; changes must be in sync -->
+    <!-- dropdown-item and href are required for up/down nav; href w/ # messes up routing, so use javascript:void(0) -->
+    <ul id="bsdropdown-list" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
+        <li *ngFor="let item of items">
+            <!-- Default implementation -->
+            <ng-container *ngIf="!useTemplate">
+                <!-- Prefer url to others -->
+                <a [id]="'bsdropdown-route-item-' +item.text" *ngIf="item.url" class="dropdown-item useEllipses" [ngClass]="item.disabled? 'disabled' : ''" [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [routerLink]="item.url"
+                   [title]="item.text" (keyup)="onKeyUp($event, item)">{{item.text}}</a>
+                <a [id]="'bsdropdown-noroute-item-' +item.text" *ngIf="!item.url" class="dropdown-item useEllipses" [ngClass]="item.disabled? 'disabled' : ''" [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" href="javascript:void(0)"
+                   [title]="item.text" (click)="itemClicked(item)" (keyup)="onKeyUp($event, item)">{{item.text}}</a>
+            </ng-container>
+
+            <!-- Custom implementation -->
+            <ng-template *ngIf="useTemplate"
+                         [ngTemplateOutlet]="itemTemplate"
+                         [ngTemplateOutletContext]="{ item: item }">
+            </ng-template>
+        </li>
+    </ul>
+</div>

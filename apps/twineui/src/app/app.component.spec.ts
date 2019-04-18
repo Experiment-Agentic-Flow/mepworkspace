@@ -1,0 +1,80 @@
+import { TestBed, async } from '@angular/core/testing';
+import { AppComponent } from './app.component';
+import { Component, Input, Directive } from '@angular/core';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Store } from '@ngrx/store';
+import { of, empty } from 'rxjs';
+import { By } from '@angular/platform-browser';
+import { getTestScheduler } from 'jasmine-marbles';
+import { MatIconModule } from '@angular/material';
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'dx-popover', template: '' })
+class DxPopoverStubComponent {
+  @Input() visible;
+  @Input() closeOnOutsideClick;
+}
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'mep-active-user', template: '' })
+class MepActiveUserStubComponent { }
+
+// tslint:disable-next-line:component-selector
+@Component({ selector: 'mep-parentnav', template: '' })
+class MepParentNavStubComponent {
+  @Input() menuData;
+}
+
+// tslint:disable-next-line:directive-selector
+@Directive({ selector: '[dxTemplateOf]' })
+class DxTemplateStubDirective {
+  @Input() dxTemplateOf;
+}
+
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+}
+
+describe('AppComponent', () => {
+  beforeEach(async(() => {
+
+    const storeStub = {
+      select() { return empty(); }
+    }
+
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, MatIconModule],
+      declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
+        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective],
+      providers: [
+        { provide: Store, useFactory: () => storeStub },
+      ]
+    }).compileComponents();
+  }));
+
+  it('should create the app', async(() => {
+
+    const fixture = TestBed.createComponent(AppComponent);
+    const subject = fixture.debugElement.componentInstance;
+
+    expect(subject).toBeTruthy();
+  }));
+
+  it('should display a large busy indicator when the app is busy', async(() => {
+    const storeStub = TestBed.get(Store);
+    spyOn(storeStub, 'select').and.returnValue(of(true))
+    const fixture = TestBed.createComponent(AppComponent);
+
+    const mepBusy = fixture.debugElement
+      .queryAll(By.directive(BusyStubDirective))
+      .map(e => e.injector.get(BusyStubDirective))[0];
+
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
+    expect(mepBusy.mepBusySize).toBe('large')
+    expect(mepBusy.mepBusy).toBeTruthy();
+  }));
+});
