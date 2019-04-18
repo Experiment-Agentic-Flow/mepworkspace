@@ -108,7 +108,7 @@ describe('Reorder drawings tests', ()=>{
         expect(drawingsPage.getNumberOfDisplayedReorderDrawingIcons()).toEqual(5);   
     });
 
-    it('Test 13 - ensure that while a drawing is being edited and reorder drawing is disabled, when preview image is displayed for a drawing, reorder drawing icons become avilable', ()=> {  
+    it('Test 13 - ensure that while a drawing is being edited and reorder drawing is disabled, when preview image is displayed for a drawing, reorder drawing icons become available', ()=> {  
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.clickDrawingThumbnail(1);
         browserWaitUntilVisibilityOf(previewImagePopUpPage.previewImage, 15000);
