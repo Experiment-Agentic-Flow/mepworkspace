@@ -1,0 +1,12 @@
+<div #panel id="panel" class=" constainer d-flex flex-column side-panel-border" [class.side-panel-show]="isVisible">
+    <div class="row m-0 p-0 justify-content-end">
+        <div class="col-auto p-0">
+            <mat-icon class="side-panel-close" fontSet="twine" fontIcon="icon-close" (click)="hide()"></mat-icon>
+        </div>
+    </div>
+    <div class="row m-0 flex-grow-1">
+        <div class="col p-0">
+            <ng-content></ng-content>
+        </div>
+    </div>
+</div>

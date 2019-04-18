@@ -1,0 +1,23 @@
+<div
+    #expandoRow
+    [id]="expandoRow"
+    class="row expando-row"
+    [style.height]="!isExpanded ? rowHeight : 'auto'">
+    <div
+        #expandoRowItems
+        id="expandoRowItems"
+        class="col d-flex flex-row flex-wrap">
+        <ng-content></ng-content>
+    </div>
+    <div class="col-auto d-flex align-items-center" [style.height]="rowHeight">
+        <mat-icon
+            id="expandoRowButton"
+            class="expando-row-btn"
+            tabindex="0"
+            [hidden]="!isExpanded && expandoRow.clientHeight >= expandoRow.scrollHeight"
+            (click)="isExpanded = !isExpanded" click-on-enter>
+            <ng-container *ngIf="!isExpanded">unfold_more</ng-container>
+            <ng-container *ngIf="isExpanded">unfold_less</ng-container>
+        </mat-icon>
+    </div>
+</div>

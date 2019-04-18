@@ -1,0 +1,26 @@
+<div class='row noscrollbar h-100' [mepBusy]="showBusy$ | async" mepBusySize="large" [style.overflow-y]="isModal? 'auto' : 'inherit'" >
+   <div class="col d-flex flex-column">
+    <div class="row" *ngIf="!isModal" style="background-color: white; height: 50px">
+      <div class="col">
+        <!-- <twine-header></twine-header> -->
+        <mat-icon class="trimble-icon" fontSet="twine" fontIcon="icon-trimble-blue-icon">Trimble</mat-icon>
+        <!-- Header here -->
+      </div>
+    </div>
+    <div class='row flex-grow-1'>
+        <div class='col-auto' *ngIf="!isModal" style="background-color: #363545; width: 160px;">
+            <!-- <nav-menu></nav-menu> -->
+            <ul *ngFor="let item of menuItems">
+              <li><a routerLink="{{item.link}}" class="btn btn-link">{{item.text}}</a> </li>
+          </ul>
+        </div>
+        <!-- general.css controls overflow -->
+        <!-- Snackbar requires relative position -->
+        <div class='col' style="background-color: #f3f3f7;" >
+            <!-- <banner></banner> -->
+            <router-outlet></router-outlet>
+            <!-- <snackbar></snackbar> -->
+        </div>
+    </div>
+   </div>
+</div>

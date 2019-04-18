@@ -1,0 +1,60 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { BlendedrateComponent } from './blendedrate.component';
+import { ReactiveFormsModule } from '@angular/forms';
+import { DevExtremeModule } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
+import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
+import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
+import { of } from 'rxjs';
+
+describe('BlendedrateComponent', () => {
+  let component: BlendedrateComponent;
+  let fixture: ComponentFixture<BlendedrateComponent>;
+  let closeoutFacadeStub: CloseoutFacade;
+
+  const dummyPayload: LaborPayloadModel = {
+
+    id: 'a',
+    estimateId: '',
+    rateType: 0,
+    crewItemList: [],
+    indirectLaborCrewItemList: [],
+    blended: {cost: 0, fringe: 0, burden: 0},
+    crewCostPerHour: 0,
+    directLaborTotalHours: 0,
+    directLaborCostTotal: 0,
+    indirectLaborCostTotal: 0,
+    indirectLaborHoursTotal: 0,
+
+    totalHours: 0,
+    laborCostTotal: 0,
+  }
+
+  closeoutFacadeStub = <any> {
+    labor$: of(dummyPayload),
+  }
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ BlendedrateComponent,
+        MockComponent(SwitchRateComponent)
+       ],
+       providers: [
+         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+       ],
+      imports: [ReactiveFormsModule, DevExtremeModule],
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(BlendedrateComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

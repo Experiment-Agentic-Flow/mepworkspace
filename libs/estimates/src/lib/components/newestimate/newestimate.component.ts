@@ -36,11 +36,18 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   buttonSaveOptions: any = {
-    text: 'Save',
+    text: 'Create Estimate',
     type: 'default',
     useSubmitBehavior: true,
-    width: '100%',
-    elementAttr: { id: 'btnSaveEstimate' }
+    elementAttr: { id: 'btnSaveEstimate', class: 'btn btn-primary --small'}
+  };
+
+  buttonCancelOptions: any = {
+    text: 'Cancel',
+    type: 'default',
+    useSubmitBehavior: false,
+    elementAttr: { id: 'btnCancelEstimate', class: 'btn btn-secondary --small' },
+    onClick: () => this.onCancel()
   };
 
   ngOnInit() {
@@ -85,18 +92,23 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     return e.isValid;
   }
 
-  onFormSubmit() {
-    // UPDATE
-    if (this.estimateViewModel.id) {
-      this.estimateFacade.editEstimate(this.estimateViewModel);
-      this.logsFacade.saveLog('Estimate updated', 'success');
+  onFormSubmit(e) {
+
+    e.preventDefault();
+    if (this.estimateForm.instance.validate().isValid){
+      // UPDATE
+      if (this.estimateViewModel.id) {
+        this.estimateFacade.editEstimate(this.estimateViewModel);
+        this.logsFacade.saveLog('Estimate updated', 'success');
+      }
+      // INSERT
+      else {
+        this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.logsFacade.saveLog('Estimate created', 'success');
+      }
+      this.saved.emit(true);
     }
-    // INSERT
-    else {
-      this.estimateFacade.createEstimate(this.estimateViewModel);
-      this.logsFacade.saveLog('Estimate created', 'success');
-    }
-    this.saved.emit(true);
+
   }
 
   onCancel() {
