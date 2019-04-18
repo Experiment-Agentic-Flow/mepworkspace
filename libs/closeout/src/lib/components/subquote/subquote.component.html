@@ -32,17 +32,16 @@
         <i class="trimble-button trimble-pencil" [ngClass]="{'trimble-button-disabled': isEditing }"
           (click)="beginEdit.emit(subContractor)">
         </i>
-
-        <i class="trimble-button trimble-trash" (click)="deleteSubContractor.emit(subContractor.id)">
-        </i>
-
+        <i class="trimble-button trimble-trash" (click)="deleteSubContractor.emit(subContractor)">
+        </i> 
       </div>
     </div>
   </div>
   <div class="col">
     <div class="row">
-      <div> <span class="btn btn-link" (click)="useQuoteForSubContractor(subContractor)">
-          {{subContractor.using===true ? "Using" : "Use Quote"}}</span></div>
+      
+          <div> <span class="btn btn-link" (click)="useQuoteForSubContractor(subContractor)">
+            {{subContractor.using===true ? "Using" : "Use Quote"}}</span></div>
     </div>
   </div>
 </div>

@@ -7,7 +7,7 @@
       
     <!-- sub contractor group i.e.L Painters, Plumbers, Electricians-->
     <mep-subgroup [subGroup]=item [index]="i" [isEditing]="isEditing(item)" (beginEdit)="beginEdit($event)"
-      (acceptEdit)="acceptEdit($event)" (deleteSubGroup)="deleteSubGroup($event)">
+      (acceptEdit)="acceptEdit($event)" (deleteSubGroup)="deleteSubGroup($event, i, item)">
     </mep-subgroup>
 
 

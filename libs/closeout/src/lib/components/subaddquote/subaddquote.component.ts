@@ -1,15 +1,13 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { SubContractorGroup, ContractPayloadModel, SubContractor, NewContractPayloadModel, CloseoutFacade } from '@hcworkspace/persist';
-import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-subaddquote',
   templateUrl: './subaddquote.component.html',
   styleUrls: ['./subaddquote.component.scss']
 })
-export class SubaddquoteComponent implements OnInit, OnDestroy {
+export class SubaddquoteComponent implements OnInit {
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
-  alive = true;
   contractPayloadModel: NewContractPayloadModel = new NewContractPayloadModel({
     id: null,
     estimateId: null,
@@ -25,26 +23,18 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
       name: 'Add Quote',
       using: false,
       lumpSum: 0,
-      deleted: false
+      deleted: false, 
+      active: false
     };
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
-    this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.contractPayloadModel = x
-    });
-
+    
   }
 
   addSubContractor() {
-    this.subContractorGroupModel.subContractors.push(this.subContractorsSingle);
-    const subContractorGroupModelIndex = this.contractPayloadModel.groups.findIndex(x => x.id === this.subContractorGroupModel.id)
-    this.contractPayloadModel.groups[subContractorGroupModelIndex] = this.subContractorGroupModel;
-    this.saveSubContractor.emit(this.contractPayloadModel);
- 
+    this.closeoutFacade.updateQuote(this.subContractorsSingle);
   }
 
-  ngOnDestroy() {
-    this.alive = false;
-  }
+   
 }
