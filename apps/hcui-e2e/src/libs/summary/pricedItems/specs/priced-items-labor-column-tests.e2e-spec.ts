@@ -39,7 +39,7 @@ describe('Priced Items - Labor column Tests', () => {
         })
     })
 
-    it('Test 3 - ensure that cancel changes icon is displayed when "Labor (hrs)" cis set to -1', () => {
+    it('Test 3 - ensure that cancel changes icon is displayed when "Labor (hrs)" is set to -1', () => {
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '-1.00')
         expect(pricedItemsPage.isCancelChangesIconDisplayed()).toBeTruthy();
     })
