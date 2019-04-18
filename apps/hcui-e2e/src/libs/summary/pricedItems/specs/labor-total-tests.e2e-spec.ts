@@ -29,7 +29,7 @@ describe('Priced Items - Labor total Tests', () => {
         expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
     })
 
-    it('Test 3 - ensure that displayed labor total calculation is correct when labor value is changes when itmes are ungrouped', () => {
+    it('Test 3 - ensure that displayed labor total calculation is correct when labor value is changed when itmes are ungrouped', () => {
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '99.999');
         expect(calculateLaborTotal()).toEqual('1206.990');
     })
@@ -53,18 +53,20 @@ describe('Priced Items - Labor total Tests', () => {
         expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
     })
 
-    it('FAILING!! Test 7 - ensure that labor total calculation is correct when labor value is changed for multiple items when multi-grouped', () => {
+    it('Test 7 - ensure that labor total calculation is correct when labor value is changed for multiple items when multi-grouped', () => {
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);
         pricedItemsPage.expandGroup('Chilled water,Cast Iron (Weld)');
         pricedItemsPage.expandGroup('Cold water,Copper (Sweat)');
         pricedItemsPage.expandGroup('Domestic hot water,Copper (Sweat)');
+        pricedItemsPage.expandGroup('Cold water,Steel');
+        
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, 23.333);
         pricedItemsPage.enterNewValueInGridCell(5, PricedItemsGridColumns.Labor, 0);
-        expect(calculateLaborTotal()).toEqual('5500.279'); // Expected '5468.279' to equal '5500.279'.
+        expect(calculateLaborTotal()).toEqual('5500.279'); 
     })
 
-    it('FAILING!! Test 8 - ensure that displayed labor total is correct when labor value is changed for multiple items when multi-grouped', () => {
-        expect(isCorrectLaborTotalDisplayed()).toBeTruthy(); // Expected false to be truthy.
+    it('Test 8 - ensure that displayed labor total is correct when labor value is changed for multiple items when multi-grouped', () => {
+        expect(isCorrectLaborTotalDisplayed()).toBeTruthy(); 
     })
 
     it('Test 9 - ensure that displayed labor total is correct when items are ungrouped', () => {

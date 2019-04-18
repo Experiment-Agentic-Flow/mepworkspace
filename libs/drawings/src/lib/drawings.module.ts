@@ -34,6 +34,7 @@ import { DrawingListItemComponent } from './components/drawing-list-item/drawing
 import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { ShareModule } from '@hcworkspace/share';
+import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [AuthguardService] }
@@ -67,9 +68,9 @@ export const drawingRoutes: Route[] = [
   ],
   declarations: [
     DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent,
-    DrawingListItemComponent, DrawingScaleComponent],
+    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent],
   exports : [
-    DrawingSelectComponent, DrawingScaleComponent
+    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent
   ]
 
 })
