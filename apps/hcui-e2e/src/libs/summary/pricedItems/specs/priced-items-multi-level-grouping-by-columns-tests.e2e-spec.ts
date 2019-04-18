@@ -38,28 +38,28 @@ describe('Priced Items - Multi-level grouping extension Tests', () => {
         pricedItemsPage.collapseGroup('Domestic hot water');
     })
 
-    it('Test 4 - ensure that correct number of rows are displayed under each group - Group 1', () => {
+    it('Test 3 - ensure that correct number of rows are displayed under each group - Group 1', () => {
         pricedItemsPage.expandGroup('Chilled water');
         pricedItemsPage.expandGroup('Chilled water,Cast Iron (Weld)');
         expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(6);
         pricedItemsPage.collapseGroup('Chilled water');
     })
 
-    it('Test 5 - ensure that correct number of rows are displayed under each group - Group 2', () => {
+    it('Test 4 - ensure that correct number of rows are displayed under each group - Group 2', () => {
         pricedItemsPage.expandGroup('Cold water');
         pricedItemsPage.expandGroup('Cold water,Copper (Sweat)');
         expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(3);
         pricedItemsPage.collapseGroup('Cold water');
     })
 
-    it('Test 6 - ensure that correct number of rows are displayed under each group - Group 3', () => {
+    it('Test 5 - ensure that correct number of rows are displayed under each group - Group 3', () => {
         pricedItemsPage.expandGroup('Domestic hot water');
         pricedItemsPage.expandGroup('Domestic hot water,Copper (Sweat)');
         expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(9);
         pricedItemsPage.collapseGroup('Domestic hot water');
     })
 
-    it('Test 7 - ensure that total price summary value is correct for "Chilled water - Cast Iron" System group', () => {
+    it('Test 6 - ensure that total price summary value is correct for "Chilled water - Cast Iron" System group', () => {
         pricedItemsPage.expandGroup('Chilled water');
         expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled water,Cast Iron (Weld)')).toEqual(
             ['', '', 'Cast Iron (Weld)', '50.00', '34.000']
@@ -69,7 +69,7 @@ describe('Priced Items - Multi-level grouping extension Tests', () => {
         pricedItemsPage.collapseGroup('Chilled water');
     })
 
-    it('Test 8 - ensure that total labor summary value is correct for "Chilled water - Cast Iron" System group', () => {
+    it('Test 7 - ensure that total labor summary value is correct for "Chilled water - Cast Iron" System group', () => {
         pricedItemsPage.expandGroup('Chilled water');
         pricedItemsPage.expandGroup('Chilled water,Cast Iron (Weld)');
 
