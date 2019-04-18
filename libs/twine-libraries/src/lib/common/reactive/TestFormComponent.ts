@@ -1,6 +1,6 @@
 // Experiment
 import { Component } from "@angular/core"
-import { FormControl, FormGroup, FormBuilder, Validators, ValidationErrors, ValidatorFn, AbstractControl } from "@angular/forms"
+import { FormGroup, FormBuilder, Validators, ValidationErrors, ValidatorFn, AbstractControl } from "@angular/forms"
 import { TextInput1Config } from "./TextInput1Component"
 
 // Reactive form
