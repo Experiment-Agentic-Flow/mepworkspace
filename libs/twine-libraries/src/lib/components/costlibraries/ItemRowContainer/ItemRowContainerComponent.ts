@@ -2,6 +2,7 @@ import { Component, Input, ViewChild } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
+import { DxiConstantLineModule } from "devextreme-angular/ui/nested/constant-line-dxi";
 
 @Component({
     selector: "item-row-container",
@@ -23,7 +24,7 @@ export class ItemRowContainerComponent {
         {field: "wbsType.name", name: "WBS", width: "200px"},
         {field: "code", name: "Code", width: "100px"},
         {field: "name", name: "Name", width: "300px"},
-        {field: "unit", name: "Unit", width: "100px"},
+        /*{field: "unit", name: "Unit", width: "100px"},*/
     ]
 
     get id() {
@@ -36,6 +37,24 @@ export class ItemRowContainerComponent {
 
     get isSelected() {
         return false;
+    }
+
+    saveChange(field) {
+        var cell = document.getElementById(this.item.id + "." + field);
+        if (cell) {
+            var before = this.item[field];
+            var after = cell.innerHTML;
+            if (before != after) {
+                //todo: save the change
+                if (!cell.innerText)
+                    after = " ";
+                //console.log(after);
+                after = after.replace(/&lt;/g, "<");
+                after = after.replace(/&gt;/g, ">");
+                console.log(after);
+                this.item[field] = after;
+            }
+        }
     }
 }
 

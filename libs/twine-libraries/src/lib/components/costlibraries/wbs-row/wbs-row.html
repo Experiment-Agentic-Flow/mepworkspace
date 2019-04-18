@@ -1,7 +1,7 @@
 <div [id]="id" class="wbs-row">
     <div>
         <ng-container *ngFor="let column of wbsColumns">
-            <span class="wbs-cell" [style.width]="column.width">{{column.field == "wbsType.name" ? wbs.wbsType.name : wbs[column.field] ? wbs[column.field] : "&nbsp;"}}</span>
+            <span class="wbs-cell" [style.width]="column.width">{{column.field == "wbsType.name" ? wbs.wbsType.name : wbs[column.field]}}</span>
         </ng-container>
     </div>
 </div>

@@ -144,7 +144,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       //second item
       item = new ItemVM();
       library.items.push(item);
-      item.id = "2";
+      item.id = "" + (2 + ix);
       item.code = "0020";
       item.description = "Concrete slab finishing " + (ix + 1);
       item.takeoffUnit = "sqft";
