@@ -1,8 +1,8 @@
 <div [id]="id" class="item-row-container">
-    <div>
-        <span class="item-cell" (click)="isExpanded = !isExpanded" style="width: 32px; cursor:pointer">{{isExpanded ? "v" : "&gt;"}}</span>
+    <div class="item-row">
+        <span class="item-cell" (click)="isExpanded = !isExpanded" style="border: none; width: 32px; cursor:pointer">{{isExpanded ? "v" : "&gt;"}}</span>
         <ng-container *ngFor="let column of itemColumns">
-            <span class="item-cell" [style.width]="column.width">{{item[column.field] ? item[column.field] : "&nbsp;"}}</span>
+            <span class="item-cell" [id]="item.id + '.' + column.field" (blur)="saveChange(column.field)" contenteditable="true" [style.width]="column.width" [innerHtml]="item[column.field]"></span>
         </ng-container>
     </div>
     <div style="background-color: white" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
@@ -38,10 +38,10 @@
             </twn-tab>
             <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
                 <div class="tab-div">
-                    <div style="background-color:#CFE1EE; padding:8px">
-                        <div>
+                    <div>
+                        <div class="column-heading-row">
                             <ng-container *ngFor="let column of wbsColumns">
-                                <span class="column-heading" [style.width]="column.width">{{column.name}}</span>
+                                <span class="column-heading-cell" [style.width]="column.width">{{column.name}}</span>
                             </ng-container>
                         </div>
                         <div>

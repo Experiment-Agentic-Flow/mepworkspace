@@ -14,10 +14,10 @@ export class ItemsContainerComponent {
   @Input() library: LibraryDataVM;
 
   itemColumns: ItemColumn[] = [
-    {field: "code", name: "Item Code", width: "80px"},
-    {field: "description", name: "Description", width: "300px"},
-    {field: "takeoffUnit", name: "Takeoff Unit", width: "80px"},
-    {field: "partNumber", name: "Part Number", width: "100px"},
+    {field: "code", name: "Item Code", width: "100px"},
+    {field: "description", name: "Description", width: "370px"},
+    {field: "takeoffUnit", name: "Unit", width: "130px"},
+    {field: "partNumber", name: "Part #", width: "100px"},
     {field: "priceCode", name: "Price Code", width: "100px"},
     {field: "note", name: "Note", width: "300px"},
   ]
