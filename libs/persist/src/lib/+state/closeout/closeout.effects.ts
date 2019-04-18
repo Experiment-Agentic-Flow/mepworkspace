@@ -180,16 +180,11 @@ export class CloseoutEffects {
       
       for (let i = 0; i < payload.groups.length; i++) {
         const idx = payload.groups[i].subContractors.findIndex(x => x.id === action.payload.id);
-
         if (idx !== -1){
           payload.groups[i].subContractors[idx] = action.payload;
           break;
-        }
-        else{
-          payload.groups[i].subContractors.push(action.payload)
-        }
+        }  
       }
-
        return this.closeoutService.saveSub(payload).pipe(
          map(data => {
            return new CreateSubPayloadModelSaved(data);

@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubgrouplistComponent } from './subgrouplist.component';
 import { MockComponent } from 'ng-mocks';
-import { SubparentaddgroupComponent } from '../subparentaddgroup/subparentaddgroup.component';
+import { SubaddgroupComponent } from '../subaddgroup/subaddgroup.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { SubgroupComponent } from '../subgroup/subgroup.component';
 import { SubaddquoteComponent } from '../subaddquote/subaddquote.component';
@@ -28,7 +28,7 @@ describe('SubgrouplistComponent', () => {
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],
       declarations: [ SubgrouplistComponent,
-      MockComponent(SubparentaddgroupComponent),
+      MockComponent(SubaddgroupComponent),
       MockComponent(SubgroupComponent),
       MockComponent(SubaddquoteComponent),
       MockComponent(SubquotelistComponent),
