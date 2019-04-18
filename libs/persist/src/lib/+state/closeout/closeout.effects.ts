@@ -1,3 +1,4 @@
+import { ContractPayloadModel } from './models/subContractors';
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -7,7 +8,7 @@ import { LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipm
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError, 
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, 
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, 
-  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved, UpdateSubPayloadModel } from './closeout.actions';
+  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel } from './closeout.actions';
 import { CloseoutService } from './services/closeout.service';
 import { map } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated } from '../estimates/estimates/estimates.actions';
@@ -153,7 +154,12 @@ export class CloseoutEffects {
      run: (action: UpdateSubPayloadModel, state: CloseoutPartialState) => {
        const payload = state[CLOSEOUT_FEATURE_KEY].sub;
        const idx = payload.groups.findIndex(x => x.id === action.payload.id);
+       if(idx !== -1){ 
        payload.groups[idx] = action.payload;
+       }
+       else{
+        payload.groups.push(action.payload);
+       }
 
        return this.closeoutService.saveSub(payload).pipe(
          map(data => {
@@ -162,6 +168,35 @@ export class CloseoutEffects {
        )
      },
      onError: (action: UpdateSubPayloadModel, error) => {
+       console.error('Error', error);
+       return new CreateSubPayloadModelSaveError(error);
+     }
+   });
+
+   @Effect()
+   updateQuote$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateQuoteSubPayloadModel, {
+     run: (action: UpdateQuoteSubPayloadModel, state: CloseoutPartialState) => {
+       const payload = state[CLOSEOUT_FEATURE_KEY].sub;
+      
+      for (let i = 0; i < payload.groups.length; i++) {
+        const idx = payload.groups[i].subContractors.findIndex(x => x.id === action.payload.id);
+
+        if (idx !== -1){
+          payload.groups[i].subContractors[idx] = action.payload;
+          break;
+        }
+        else{
+          payload.groups[i].subContractors.push(action.payload)
+        }
+      }
+
+       return this.closeoutService.saveSub(payload).pipe(
+         map(data => {
+           return new CreateSubPayloadModelSaved(data);
+         })
+       )
+     },
+     onError: (action: UpdateQuoteSubPayloadModel, error) => {
        console.error('Error', error);
        return new CreateSubPayloadModelSaveError(error);
      }

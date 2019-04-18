@@ -14,13 +14,13 @@ export class SubquoteComponent implements OnInit {
 
   @Output() beginEdit = new EventEmitter<SubContractorGroup>();
   @Output() acceptEdit = new EventEmitter<SubContractorGroup>();
-  @Output() deleteSubContractor = new EventEmitter<string>();
+  @Output() deleteSubContractor = new EventEmitter<SubContractor>();
   @Output() useQuote = new EventEmitter<SubContractor>();
 
   constructor() { }
 
   ngOnInit() {
-
+   
   }
 
   useQuoteForSubContractor(e: SubContractor) {

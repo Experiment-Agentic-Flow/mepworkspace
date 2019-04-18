@@ -61,4 +61,5 @@ export interface SubContractor
     using: boolean;
     lumpSum: number;
     deleted: boolean;
+    active: boolean;
 }

@@ -1,8 +1,7 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnInit, Input, Output, EventEmitter, HostListener, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { ContractPayloadModel, CloseoutFacade, SubContractorGroup, NewSubContractorGroupModel } from '@hcworkspace/persist';
-import { takeWhile } from 'rxjs/operators';
 
 
 
@@ -11,7 +10,7 @@ import { takeWhile } from 'rxjs/operators';
   templateUrl: './subgrouplist.component.html',
   styleUrls: ['./subgrouplist.component.scss']
 })
-export class SubgrouplistComponent implements OnInit, OnDestroy {
+export class SubgrouplistComponent implements OnInit{
 
   @Input() currencyCode: string;
   @Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
@@ -23,7 +22,7 @@ export class SubgrouplistComponent implements OnInit, OnDestroy {
   subContractorGroupsModels: SubContractorGroup[] = [];
   subContractorGroupDataSource: DataSource;
   contractPayloadModel: ContractPayloadModel;
-  alive=true;
+  
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit(): void {
@@ -45,6 +44,7 @@ export class SubgrouplistComponent implements OnInit, OnDestroy {
         data: this.subContractorGroupsModels,
        })
     });
+
   }
 
 
@@ -68,27 +68,13 @@ isEditing(subContractorGroup: SubContractorGroup) {
     if (!this.currentlyEditingSubContractorGroup) { return; }
     this.currentlyEditingSubContractorGroup = null;
    
-
-    if (this.originalSubContractorGroupName && this.originalSubContractorGroupName.trim() !== subContractorGroup.name.trim()) {
-
-      this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x=>{
-       const subContractorGroupRecIndex = x.groups.findIndex(y=>y.id === subContractorGroup.id);
-       x.groups[subContractorGroupRecIndex].name = subContractorGroup.name;
-       this.contractPayloadModel = x;
-      });
-     
-      this.saveSubContractor.emit(this.contractPayloadModel);
-    }
+     this.closeoutFacade.updateSub(subContractorGroup); 
   }
 
-  deleteSubGroup(e:string){
-    this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x=>{
-      const subContractorGroupRecIndex = x.groups.findIndex(y=>y.id === e);
-      x.groups[subContractorGroupRecIndex].deleted = true;
-      this.contractPayloadModel = x;
-     });
-    
-    this.saveSubContractor.emit(this.contractPayloadModel);
+  deleteSubGroup(e, index, item: SubContractorGroup){
+   
+    item.deleted = true; 
+    this.closeoutFacade.updateSub(item); 
   }
 
   cancelEdit(subContractorGroup: SubContractorGroup) {
@@ -141,7 +127,5 @@ isEditing(subContractorGroup: SubContractorGroup) {
     && this.currentlyEditingSubContractorGroup.name.trim() !== '';
  
   }
-  ngOnDestroy() {
-    this.alive = false;
-  }
+ 
 }

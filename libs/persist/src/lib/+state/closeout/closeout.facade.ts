@@ -5,11 +5,11 @@ import { select, Store } from '@ngrx/store';
 
 import { CloseoutPartialState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
-import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel } from './closeout.actions';
+import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel } from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
-import { ContractPayloadModel, SubContractorGroup } from './models/subContractors'
+import { ContractPayloadModel, SubContractorGroup, SubContractor } from './models/subContractors'
 
 @Injectable({
   providedIn: 'root'
@@ -100,6 +100,10 @@ export class CloseoutFacade {
     this.store.dispatch(new UpdateSubPayloadModel(data));
   }
 
+  updateQuote(subContractor: SubContractor) {
+    this.store.dispatch(new UpdateQuoteSubPayloadModel(subContractor));
+  }
+ 
   //END SUBCONTRACTORS
   loadFinalPricing(estimateId: string) {
     this.store.dispatch(new LoadFinalPricing(estimateId));
