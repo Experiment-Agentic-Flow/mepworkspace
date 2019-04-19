@@ -1,18 +1,20 @@
 .wbs-row {
     display: table;
-    padding-left: 0px;
-    /*background-color: #CFE1EE;*/
+    padding-left: 16px;
+    padding-top: 8px;
+    background-color: white;
 }
 
 .wbs-cell {
     display: table-cell;
-    float: left;
     border: solid 1px #D8D8D8;
     background-color: white;
-    text-align: left;
-    font-size: 14px;
-    height: 32px;
+    float: left;
     margin-right: 8px;
-    margin-top: 8px;
+    font-size: 14px;
+    align-content: center;
+    text-align: left;
     padding: 8px;
+    max-height: 100px;
+    overflow-y: auto;
 }

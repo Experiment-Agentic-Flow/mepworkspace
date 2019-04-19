@@ -21,7 +21,7 @@ export class ItemRowContainerComponent {
     @Input() itemColumns: ItemColumn[];
 
     wbsColumns: WbsColumn[] = [
-        {field: "wbsType.name", name: "WBS", width: "200px"},
+        /*{field: "wbsType.name", name: "WBS", width: "200px"},*/
         {field: "code", name: "Code", width: "100px"},
         {field: "name", name: "Name", width: "300px"},
         /*{field: "unit", name: "Unit", width: "100px"},*/
