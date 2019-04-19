@@ -1,8 +1,9 @@
 .item-row-container {
     /*margin-left: 6px;*/
     /*padding: 16px;*/
-    /*background-color: #CFE1EE;*/
-    background-color: white;
+    background-color: #E9EDF4;
+    border: solid 1px white; /*without this it draws a white bar across the screen at the bottom of the tab control
+    /*background-color: white;*/
     /*box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);*/
     /* It affects child color
     opacity: 0.25;*/
@@ -28,7 +29,9 @@
 
 .item-row {
     display: table;
-    padding-top: 8px;
+    padding-bottom: 2px;
+    background-color: white;
+    width: 100%;
 }
 
 .item-cell {
@@ -43,23 +46,13 @@
     padding: 8px;
     max-height: 100px;
     overflow-y: auto;
-/*
-    border: 1px solid gray;
-    text-align: left;
-    font-size: 14px;
-    height: 32px;
-    margin-right: 8px;
-    margin-top: 8px;
-    padding: 8px;
-    background-color: white;
-    display: inline-table;
-*/
 }
 
 .column-heading-row {
     display: table;
     padding-top: 8px;
     padding-bottom: 8px;
+    padding-left: 16px;
     background-color: #F9F9FB;
 }
 

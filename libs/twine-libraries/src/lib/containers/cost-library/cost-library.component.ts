@@ -61,7 +61,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private addItem()
   {
     let item = new ItemVM();
-    //item.id = "2";
+    item.id = "" + (this.library.items.length + 1);
     item.description = `Test Item ${Math.random()}`;
     item.takeoffUnit = "sqft";
     this.library.items.push(item);
@@ -141,7 +141,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs.name = "Driveway";
     item.wbses[wbs.wbsType.code] = wbs;
 
-    for (let ix = 0; ix < 5000; ix++) {
+    for (let ix = 0; ix < 100; ix++) {
       //second item
       item = new ItemVM();
       library.items.push(item);
