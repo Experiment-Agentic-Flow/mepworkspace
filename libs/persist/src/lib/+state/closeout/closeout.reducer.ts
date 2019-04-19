@@ -107,28 +107,6 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
-    case CloseoutActionTypes.UpdateSubPayloadModel: {
-      state = {
-        ...state,
-        subLoaded: false
-      };
-      break;
-    }
-    case CloseoutActionTypes.UpdateQuoteSubPayloadModel: {
-      state = {
-        ...state,
-        subLoaded: false
-      };
-      break;
-    }
-    // case CloseoutActionTypes.SubContractorsLoaded: {
-    //   state = {
-    //     ...state,
-    //     subContractors: action.payload,
-    //     subContractorsLoaded: true
-    //   };
-    //   break;
-    // }
     case CloseoutActionTypes.FinalPricingLoaded: {
       state = {
         ...state,
