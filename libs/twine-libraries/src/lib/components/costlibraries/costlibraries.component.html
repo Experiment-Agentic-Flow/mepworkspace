@@ -1,59 +1,45 @@
-<div class="row d-flex flex-row h-100 w-100">
-  <div class="col">
-    <!--Title-->
-    <div id="libraries-title" class="row">
-      <div class="col">
-        <combo-title title="Cost Libraries & System-Level Tables"
-                     i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
-                     isVisibleSearchIcon="true"
-                     style="width: 100%">
-        </combo-title>
+<div class="row d-flex flex-row justify-content-between w-100 m-4">
+  <div class="col" style="margin-right: 40px">
+    <section-header>
+      <!-- Title -->
+      <!-- <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb> -->
+      <div id="section-title" class="section-title" i18n="@@Generic_CostLibraries">COST LIBRARIES</div>
+      <!-- Action buttons -->
+      <div id="new-library-button" class="section-action btn-group">
+        <bs-dropdown
+          id="new-cost-library"
+          height="40px"
+          icon="wizard:chevrondown"
+          [items]="menuItems"
+          [text]="getElementText('Generic_NewLibrary')"
+          style="float: right"
+          menuWidth="240px"
+          itemTextAlign="left"
+          itemFontSize="14px"
+        ></bs-dropdown>
       </div>
-    </div>
-    <div class="row">
-      <div class="col p-3">
-        <div class="row">
-          <div class="col">
-            <section-header>
-              <!-- Title -->
-              <!-- <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb> -->
-              <div id="section-title" class="section-title" i18n="@@Generic_CostLibraries">COST LIBRARIES</div>
-              <!-- Action buttons -->
-              <div id="new-library-button" class="section-action btn-group">
-                <bs-dropdown height="40px"
-                             icon="wizard:chevrondown"
-                             [items]="menuItems"
-                             [text]="getElementText('Generic_NewLibrary')"
-                             style="float: right"
-                             menuWidth="240px"
-                             itemTextAlign="left"
-                             itemFontSize="14px"></bs-dropdown>
-              </div>
-            </section-header>
-          </div>
-        </div>
-        
-        <div class="row">
-          <!--Cost Libraries-->
-          <hcworkspace-viewcostlibraries></hcworkspace-viewcostlibraries>
-        </div>
-          <div class="row mt-4">
-            <!-- TODO: The route should use a cost library Id.  Testing with 12345. -->
-            <a routerLink="costs/12345" routerLinkActive="active">Temporary Link to a test Cost Library page</a>
-          </div>
-        
-        <div class="row">
-          <!--System Level Table-->
-          <!-- <system-level-table></system-level-table> -->
-          <!-- TODO: Find way to add LOC to app -->
-        </div>
-      </div>
-    </div>
+    </section-header>
   </div>
 </div>
+
+<div class="row">
+  <!--Cost Libraries-->
+  <hcworkspace-viewcostlibraries></hcworkspace-viewcostlibraries>
+</div>
+
 <!-- For TypeScript strings -->
 <ng-container>
   <span hidden id="Generic_NewLibrary" i18n="@@Generic_NewLibrary">NEW LIBRARY</span>
-  <span hidden id="CostLibrariesComponent_ImportExistingCostLibrary" i18n="New Cost Libraries Import Existing CostLibrary@@CostLibrariesComponent_ImportExistingCostLibrary">Import Existing Cost Library</span>
-  <span hidden id="CostLibrariesComponent_StartFromScratch" i18n="New Cost Libraries Start from scratch@@CostLibrariesComponent_StartFromScratch">Start from Scratch</span>
+  <span
+    hidden
+    id="CostLibrariesComponent_ImportExistingCostLibrary"
+    i18n="New Cost Libraries Import Existing CostLibrary@@CostLibrariesComponent_ImportExistingCostLibrary"
+    >Import Existing Cost Library</span
+  >
+  <span
+    hidden
+    id="CostLibrariesComponent_StartFromScratch"
+    i18n="New Cost Libraries Start from scratch@@CostLibrariesComponent_StartFromScratch"
+    >Start from Scratch</span
+  >
 </ng-container>

@@ -51,8 +51,8 @@ describe(CostlibrariesComponent.name, () => {
 
   it("should display required section UI items", () => {
             const helper = new TestHelper(fixture.debugElement);
-            helper.mustHaveIds(["libraries-title", "section-title"]);
-    
+            helper.mustHaveIds(["new-library-button", "section-title"]);
+
             let elementBsDropdown = helper.getElementById("new-library-button");
             expect(elementBsDropdown.textContent).toContain(component.menuItems[0].text);
             expect(elementBsDropdown.textContent).toContain(component.menuItems[1].text);

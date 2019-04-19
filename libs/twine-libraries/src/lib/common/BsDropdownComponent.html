@@ -2,7 +2,8 @@
 <div class="dropdown" style="display: inline-block">
     <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
     <!-- Button size is independent from its class -->
-    <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown" [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height">
+    <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown" data-placement="top"
+    [title]="text" [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height">
         <div class="centerVertical">
             <span *ngIf="charIcon" class="char-icon mr-2" id="{{id}}CharIcon">{{charIcon}}</span>
             <span *ngIf="text" class="flex-grow-1" style="margin-right: 8px" id="{{id}}Text">{{text}}</span>
