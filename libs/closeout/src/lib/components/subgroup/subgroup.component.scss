@@ -1,0 +1,48 @@
+.subGroup-values .row {
+    min-height: 22px;
+
+    [class^='col']:not(.subGroup-name) {
+        padding: 3px 0 0 17px  
+    }
+
+    .subGroup-name {
+        white-space: normal;
+
+        input {
+            width: 100%;
+        }
+
+        input.error {
+            border: 0.5px solid red;
+            outline-color: red;
+        }
+
+        div {
+            margin-top: 3px;
+            margin-left: 2px;
+        }
+    }
+}
+
+.icons-tray {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin: 5px 0 5px 0;
+}
+
+.trimble-pencil {
+    background-image: url("/assets/images/pencil_icon.svg");
+    background-repeat: no-repeat;
+    width: 1.33em;
+    height: 1.33em;
+    margin-left: 0.3em;
+}
+
+.trimble-trash {
+    background-image: url("/assets/images/delete_icon.png");
+    background-repeat: no-repeat;
+    width: 1.33em;
+    height: 1.33em;
+    margin-left: 0.3em;
+}

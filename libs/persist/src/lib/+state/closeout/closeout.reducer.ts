@@ -1,7 +1,7 @@
 import { CloseoutAction, CloseoutActionTypes } from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { GeneralExpensePayloadModel } from './models/generalExpense';
-import { SubContractors } from './models/subContractors';
+import { ContractPayloadModel } from './models/subContractors';
 import { FinalPricing } from './models/finalPricing';
 import { LaborPayloadModel } from './models/labor';
 
@@ -13,13 +13,13 @@ export interface CloseoutState {
   labor: LaborPayloadModel;
   equipment: EquipmentPayloadModel;
   generalExpense: GeneralExpensePayloadModel;
-  subContractors: SubContractors[];
+  sub: ContractPayloadModel;
   finalPricing: FinalPricing;
   selectedLaborTotalId?: string | number;
   laborLoaded: boolean;
   equipmentLoaded: boolean;
   generalExpenseLoaded: boolean;
-  subContractorsLoaded: boolean;
+  subLoaded: boolean;
   finalPricingLoaded: boolean;
   error?: any; // last error (if any)
 }
@@ -32,12 +32,12 @@ export const initialCloseoutState: CloseoutState = {
   labor: null,
   equipment: null,
   generalExpense: null,
-  subContractors: [],
+  sub: null,
   finalPricing: null,
   laborLoaded: false,
   equipmentLoaded: false,
   generalExpenseLoaded: false,
-  subContractorsLoaded: false,
+  subLoaded: false,
   finalPricingLoaded: false
 };
 
@@ -91,14 +91,44 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
-    case CloseoutActionTypes.SubContractorsLoaded: {
+    case CloseoutActionTypes.SubLoaded: {
       state = {
         ...state,
-        subContractors: action.payload,
-        subContractorsLoaded: true
+        sub: action.payload,
+        subLoaded: true
       };
       break;
     }
+    case CloseoutActionTypes.CreateSubPayloadModelSaved: {
+      state = {
+        ...state,
+        sub: action.payload,
+        subLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.UpdateSubPayloadModel: {
+      state = {
+        ...state,
+        subLoaded: false
+      };
+      break;
+    }
+    case CloseoutActionTypes.UpdateQuoteSubPayloadModel: {
+      state = {
+        ...state,
+        subLoaded: false
+      };
+      break;
+    }
+    // case CloseoutActionTypes.SubContractorsLoaded: {
+    //   state = {
+    //     ...state,
+    //     subContractors: action.payload,
+    //     subContractorsLoaded: true
+    //   };
+    //   break;
+    // }
     case CloseoutActionTypes.FinalPricingLoaded: {
       state = {
         ...state,
