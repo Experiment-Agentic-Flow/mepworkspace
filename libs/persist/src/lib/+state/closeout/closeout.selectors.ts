@@ -24,17 +24,7 @@ const getCrewRateList = createSelector(
   return isLoaded ? state.labor.crewItemList : [];
 });
 
-// const getSelectedLaborTotalId = createSelector(
-//   getCloseoutState,
-//   (state: CloseoutState) => state.selectedLaborTotalId);
 
-// const getSelectedLaborTotal = createSelector(
-//   getLabor,
-//   getSelectedLaborTotalId,
-//   (labor, id) => {
-//   const result = allLaborTotals.labor.find(it => it['id'] === id);
-//   return result ? Object.assign({}, result) : undefined;
-// });
 
 //end labor
 
@@ -78,16 +68,29 @@ const getGeneralExpenseList = createSelector(
 });
 //end general expense
 
-const getLoadedSubContractors = createSelector(
+//begin subcontracctors
+const getLoadedSub= createSelector(
   getCloseoutState,
-  (state: CloseoutState) => state.subContractorsLoaded);
+  (state: CloseoutState) => state.subLoaded);
 
-const getSubContractors = createSelector(
+const getSub = createSelector(
   getCloseoutState,
-  getLoadedSubContractors,
+  getLoadedSub,
   (state: CloseoutState, isLoaded) => {
-  return isLoaded ? state.subContractors : [];
+  return isLoaded ? state.sub : null;
 });
+
+const getSubGroup = createSelector(
+  getCloseoutState,
+  getLoadedSub,
+  (state: CloseoutState, isLoaded) => {
+    if(state.sub){ 
+      if(state.sub.groups){ 
+  return isLoaded ? state.sub.groups : [];
+    }}
+});
+
+ 
 
 const getLoadedFinalPricing = createSelector(
   getCloseoutState,
@@ -110,8 +113,9 @@ export const closeoutQuery = {
   getLoadedGeneralExpense,
   getGeneralExpense,
   getGeneralExpenseList,
-  getLoadedSubContractors,
-  getSubContractors,
+  getLoadedSub,
+  getSub,
+  getSubGroup,
   getLoadedFinalPricing,
   getFinalPricing,
   getError,
