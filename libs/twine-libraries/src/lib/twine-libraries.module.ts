@@ -22,6 +22,7 @@ import { CostLibraryComponent } from './containers/cost-library/cost-library.com
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
+import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -45,6 +46,7 @@ export const librariesRoutes: Route[] = [
     ItemsContainerComponent,
     ItemRowContainerComponent,
     ViewcostlibrariesComponent,
+    SystemlevelTablesComponent,
   ],
   providers: [CreateComponent]
 })

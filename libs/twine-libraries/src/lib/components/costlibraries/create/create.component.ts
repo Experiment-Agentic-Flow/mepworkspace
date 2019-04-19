@@ -58,7 +58,7 @@ export class CreateComponent implements OnInit {
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
-    this.name.setInitialValue('Cost Library[1]');
+    this.name.setInitialValue('Cost Library [1]');
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
   }
