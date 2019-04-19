@@ -65,6 +65,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.description = `Test Item ${Math.random()}`;
     item.takeoffUnit = "sqft";
     this.library.items.push(item);
+    console.log("Added an item");
   }
 
   private createMockLibrary () : LibraryDataVM
