@@ -1,13 +1,18 @@
 {
-    "costLibrarySection": {
-        "defaultCardTitle": "Sample Cost Library",
-        "defaultCardOwnerName": "Owner: Trimble Inc",
-        "dropDownButtonText": "NEW LIBRARY",
-        "dropDownOption1": "Import Existing Cost Library",
-        "dropDownOption2": "Start from Scratch"
+    "costLibraryTileDetails": {
+        "defaultCostLibraryName": "Sample Cost Library",
+        "defaultCLOwnerName": "Owner: Trimble Inc"
     },
 
-    "dropDownItems":{
-    "expdditems": ["Import Existing Cost Library", "Start from Scratch"]   
+    "buttonText": {
+        "newLibrary": "NEW LIBRARY"
+    },
+
+    "dropDownListItems": {
+        "newLibrary": [
+            "Import Existing Cost Library",
+            "Start from Scratch"
+        ],
+        "moreMenu": ["Delete"]
     }
 }
