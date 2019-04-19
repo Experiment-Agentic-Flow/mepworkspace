@@ -17,11 +17,11 @@ export class MyGlobals {
     static ccCountAfterDeletion: number;
     static retrievedCount: number;
     static ccCountBeforeDeletion: number;
+    static clTileCountBeforeCreation: number;
+    static clTileCountAfterCreation: number;
     defaultorder = new Array();
     sortedasc = new Array();
     sorteddsc = new Array();
     retrievedOrderAscending = new Array();
     retrievedOrderDescending = new Array();
-    static costLibraryTileBeforeCreation: number;
-    static costLibraryTileAfterCreation: number;
 }
