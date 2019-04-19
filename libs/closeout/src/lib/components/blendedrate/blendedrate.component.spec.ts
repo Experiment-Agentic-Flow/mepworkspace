@@ -57,4 +57,11 @@ describe('BlendedrateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit on save', () => {
+    spyOn(component.saveLabor, 'emit');
+    component.saveLaborVals(null);
+    fixture.detectChanges();
+    expect(component.saveLabor.emit).toHaveBeenCalled();
+  })
 });

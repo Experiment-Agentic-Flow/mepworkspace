@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
-import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, SetCalibratedDrawingScale, EditDrawingScale, DeleteDrawing, EditDrawingOrder, SaveCalibratedDrawingScale } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, SetCalibratedDrawingScale, EditDrawingScale, DeleteDrawing, EditDrawingOrder, SaveCalibratedDrawingScale, EditDrawingRotation } from './drawings.actions';
 import { take, switchMap, map, tap } from 'rxjs/operators';
 import { DrawingsConfig } from '../config/drawings.config';
 import { Scale } from '../models/scale-model';
@@ -83,6 +83,10 @@ export class DrawingsFacade {
 
   editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
     this.store.dispatch(new EditDrawingOrder(drawingId, newOrder, oldOrder));
+  }
+
+  editDrawingRotation(drawingId: string, newRotation: any, oldRotation: any) {
+    this.store.dispatch(new EditDrawingRotation(drawingId, newRotation, oldRotation));
   }
 
   editDrawingScale(drawingId: string, newScale: any, oldScale: any) {

@@ -1,0 +1,38 @@
+<div style="padding-top: 10px">
+  <div class="row">
+    <div class="col-4">
+      <div style="text-align: right">
+        <div style="padding-top: 10px">Sub-Total</div>
+        <p *ngIf="subContractorGroup.calculated" style="font-weight: bold" >  {{ subContractorGroup.subtotal | currency }} </p>
+        <p *ngIf="!subContractorGroup.calculated" style="font-weight: bold">Not Calculated</p>
+      </div>
+    </div>
+    <div class="col-8">
+      <div class="row">
+        <div class="col-3">
+          <div><h5>Tax</h5></div>
+          <dx-number-box id="tax" [(value)]="subContractorGroup.tax" format="#0.##%" (change)="onDataChange($event)"
+            [step]="0">
+          </dx-number-box>
+        </div>
+        <div class="col-3">
+          <div><h5>Overhead</h5></div>
+          <dx-number-box id="overhead" [(value)]="subContractorGroup.overhead" format="#0.##%"
+            (change)="onDataChange($event)" [step]="0">
+          </dx-number-box>
+        </div>
+        <div class="col-3">
+          <div><h5>Markup</h5></div>
+          <dx-number-box id="markup" [(value)]="subContractorGroup.markup" format="#0.##%" (change)="onDataChange($event)"
+            [step]="0">
+          </dx-number-box>
+        </div>
+        <div class="col-3">
+          <div style="padding-top: 10px"><h5>Total Cost</h5></div>
+          <p *ngIf="subContractorGroup.calculated" style="font-weight: bold"> {{ subContractorGroup.total | currency }} </p>
+          <p *ngIf="!subContractorGroup.calculated" style="font-weight: bold">Not Calculated</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

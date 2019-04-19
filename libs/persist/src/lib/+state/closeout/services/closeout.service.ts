@@ -3,10 +3,10 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { Observable, of, BehaviorSubject } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { GeneralExpensePayloadModel } from '../models/generalExpense';
-import { SubContractors } from '../models/subContractors';
+import { ContractPayloadModel } from '../models/subContractors';
 import { FinalPricing } from '../models/finalPricing';
 import { LaborPayloadModel } from '../models/labor';
 
@@ -15,6 +15,13 @@ import { LaborPayloadModel } from '../models/labor';
 })
 export class CloseoutService {
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) { }
+
+  initCloseData(estimateId: string): Observable<boolean> {
+    return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, { responseType: 'text' as 'json' }).pipe(
+      catchError(this.handleError('init closeout data', null)
+      ));
+
+  }
 
   getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
     return this.httpClient
@@ -34,8 +41,7 @@ export class CloseoutService {
       catchError(this.handleError('save closeout labor', null)
       ));
   }
-
-//END LABOR
+  //END LABOR
 
   //BEGIN EQUIPMENT
   getEquipment(estimateId: string): Observable<EquipmentPayloadModel> {
@@ -65,21 +71,28 @@ export class CloseoutService {
   }
   //END GENERAL EXPENSE
 
-  initCloseData(estimateId: string): Observable<boolean> {
-    return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, { responseType: 'text' as 'json' }).pipe(
-      catchError(this.handleError('init closeout data', null)
+
+  //BEGIN SUBCONTRACTORS
+  getSub(estimateId): Observable<ContractPayloadModel> {
+    return this.httpClient.get<ContractPayloadModel>(this.config.closeoutURI + '/subcontractor/' + estimateId).pipe(
+      catchError(this.handleError('get closeout sub', null)
       ));
-
   }
 
-
-  getSubContractors(estimateId): Observable<SubContractors[]> {
-    // return this.httpClient
-    //   .get(this.config.closeoutUrl + '/subcon' + estimateId)
-    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
-
-    return of(this.getMockSubContractors());
+  saveSub(labor: ContractPayloadModel): Observable<ContractPayloadModel> {
+    return this.httpClient.post<ContractPayloadModel>(this.config.closeoutURI + '/subcontractor', labor).pipe(
+      catchError(this.handleError('save closeout sub', null)
+      ));
   }
+  //END SUBCONTRACTORS
+
+  // getSubContractors(estimateId): Observable<SubContractors[]> {
+  //   // return this.httpClient
+  //   //   .get(this.config.closeoutUrl + '/subcon' + estimateId)
+  //   //   .pipe(catchError(this.handleError('getLaborTotals', [])));
+
+  //   return of(this.getMockSubContractors());
+  // }
 
   getFinalPricing(estimateId): Observable<FinalPricing> {
     // return this.httpClient
@@ -155,33 +168,33 @@ export class CloseoutService {
   //   return generalExpenses;
   // }
 
-  private getMockSubContractors() {
-    const subContractors: Array<SubContractors> = [
-      {
-        id: 'mockSub1',
-        name: 'Painters',
-        quotes: [
-          {
-            id: 'mockquote1',
-            name: 'Joe Smith',
-            lumpSum: 15000
-          },
-          {
-            id: 'mockquote2',
-            name: 'Jane Smith',
-            lumpSum: 10000
-          }
-        ],
-        preAdjustTotal: 620,
-        tax: .05,
-        markup: .02,
-        overhead: 0
-      }
+  // private getMockSubContractors() {
+  //   const subContractors: Array<SubContractors> = [
+  //     {
+  //       id: 'mockSub1',
+  //       name: 'Painters',
+  //       quotes: [
+  //         {
+  //           id: 'mockquote1',
+  //           name: 'Joe Smith',
+  //           lumpSum: 15000
+  //         },
+  //         {
+  //           id: 'mockquote2',
+  //           name: 'Jane Smith',
+  //           lumpSum: 10000
+  //         }
+  //       ],
+  //       preAdjustTotal: 620,
+  //       tax: .05,
+  //       markup: .02,
+  //       overhead: 0
+  //     }
 
-    ];
+  //   ];
 
-    return subContractors;
-  }
+  //   return subContractors;
+  // }
 
   private getMockFinalPricing() {
     const finalPricing: FinalPricing =

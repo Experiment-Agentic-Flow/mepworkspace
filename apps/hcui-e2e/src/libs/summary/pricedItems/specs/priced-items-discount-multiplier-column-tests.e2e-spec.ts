@@ -41,19 +41,19 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
         })
     })
 
-    it('Test 4 - ensure that error message text is correct when "Discount Multiplier" grid cell is blanked out ', () => {
+    it('Test 4 - ensure that error message text is correct when a value greater than 99.999 is entered in "Discount Multiplier"', () => {
         pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
             expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.001 and 99.999');
         })
     })
 
-    it('Test 5 - ensure that "Discount Multiplier" grid cell displays cancel changes icon on error', () => {
+    it('Test 5 - ensure that "Discount Multiplier" grid cell displays cancel changes icon  when a value greater than 99.999 is entered in "Discount Multiplier"', () => {
         pricedItemsPage.isCancelChangesIconDisplayed().then((cancelChangesIcon) => {
             expect(cancelChangesIcon).toBe(true);
         })
     })
 
-    it('Test 6 - ensure that "Discount Multiplier" grid cell edit can be cancelled on error', () => {
+    it('Test 6 - ensure that "Discount Multiplier" grid cell edit can be cancelled on error when a value greater than 99.999 is entered in "Discount Multiplier"', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
             expect(discountMultiplier).toEqual('9.990');
@@ -67,13 +67,13 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
         })
     })
 
-    it('Test 8 - ensure that "Discount Multiplier" grid cell displays cancel changes icon on error', () => {
+    it('Test 8 - ensure that "Discount Multiplier" grid cell displays cancel changes icon on error when blanked out', () => {
         pricedItemsPage.isCancelChangesIconDisplayed().then((cancelChangesIcon) => {
             expect(cancelChangesIcon).toBe(true);
         })
     })
 
-    it('Test 9 - ensure that "Discount Multiplier" grid cell edit can be cancelled on error', () => {
+    it('Test 9 - ensure that "Discount Multiplier" grid cell edit can be cancelled on error when blanked out', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
             expect(discountMultiplier).toEqual('0.500');
@@ -93,7 +93,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
         })
     })
 
-    it('Test 12 - ensure that "Discount Multiplier" edit can be cancelled', () => {
+    it('Test 12 - ensure that "Discount Multiplier" edit can be cancelled when set to -1', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
             expect(discountMultiplier).toEqual('9.990');
@@ -107,13 +107,13 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
         })
     })
 
-    it('Test 14 - ensure that correct error message is displayed when "Discount Multiplier" is set to -1', () => {
+    it('Test 14 - ensure that correct error message is displayed when "Discount Multiplier" is set to less than lower value allowed', () => {
         pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
             expect(errorMessageText).toEqual('Discount multiplier must be a number between 0.001 and 99.999');
         })
     })
 
-    it('Test 15 - ensure that "Discount Multiplier" edit can be cancelled', () => {
+    it('Test 15 - ensure that "Discount Multiplier" edit can be cancelled  when "Discount Multiplier" is set to less than lower value allowed', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
             expect(discountMultiplier).toEqual('9.990');

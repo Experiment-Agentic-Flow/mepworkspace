@@ -1,0 +1,56 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { DrawingRotationComponent } from './drawing-rotation.component';
+import { DrawingsFacade } from '../../+state/drawings.facade';
+import { of } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+
+describe('DrawingRotationComponent', () => {
+  let component: DrawingRotationComponent;
+  let fixture: ComponentFixture<DrawingRotationComponent>;
+  let drawingFacadeStub: DrawingsFacade;
+  let drawingFacade: DrawingsFacade;
+
+  drawingFacadeStub = <any> {
+    loaded$: of([]),
+    allDrawingScales$: of([]),
+    editDrawingScale() {},
+    selectedScale$: of({}),
+    suggestedScale$: of({}),
+    loadAllScales() {},
+    editDrawingRotation() {},
+    selectDrawingScale() {},
+    saveCalibratedDrawingScale() {}
+  }
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [FormsModule],
+      declarations: [ DrawingRotationComponent ],
+      providers: [        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub}]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(DrawingRotationComponent);
+    component = fixture.componentInstance;
+    component.activeDrawing = {id:'mockymock', rotation:180};
+    drawingFacade = TestBed.get(DrawingsFacade);
+    spyOn(drawingFacade, 'editDrawingRotation');
+
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should call editDrawingRotation if rotation value is changed', ()=>{
+
+    component.onRotationChanged(90);
+    expect(drawingFacade.editDrawingRotation).toHaveBeenCalled();
+
+
+  })
+});
