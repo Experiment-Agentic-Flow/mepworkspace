@@ -53,17 +53,18 @@ describe('Priced Items - Material total Tests', () => {
         expect(isCorrectMaterialTotalDisplayed()).toBeTruthy();
     })
 
-    it('FAILING!! Test 7 - ensure that material total calculation is correct when net price is changed for multiple items when multi-grouped', () => {
+    it('Test 7 - ensure that material total calculation is correct when net price is changed for multiple items when multi-grouped', () => {
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);
         pricedItemsPage.expandGroup('Chilled water,Cast Iron (Weld)');
         pricedItemsPage.expandGroup('Cold water,Copper (Sweat)');
         pricedItemsPage.expandGroup('Domestic hot water,Copper (Sweat)');
+        pricedItemsPage.expandGroup('Cold water,Steel');
         pricedItemsPage.enterNewValueInGridCell(6, PricedItemsGridColumns.NetPrice, 99999.00);
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, 23.33);
         expect(calculateMaterialTotal()).toEqual('2006958.76'); // Expected '2006843.76' to equal '2006958.76'.
     })
 
-    it('FAILING!! Test 8 - ensure that displayed material total is correct when net price is changed for multiple items when multi-grouped', () => {
+    it('Test 8 - ensure that displayed material total is correct when net price is changed for multiple items when multi-grouped', () => {
         expect(isCorrectMaterialTotalDisplayed()).toBeTruthy();
     })
 

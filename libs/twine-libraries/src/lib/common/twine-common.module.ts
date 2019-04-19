@@ -8,24 +8,40 @@ import { SectionHeaderComponent } from './section-header/section-header.componen
 import { TabComponent, TabsComponent } from './tabs/TabsComponent';
 import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
+import { BsComboBoxComponent } from './BsComboBoxComponent';
 import { PrimaryButtonComponent } from './buttons/PrimaryButtonComponent';
 import { IconButtonComponent } from './buttons/IconButtonComponent';
+import { SecondaryButtonComponent } from './buttons/SecondaryButtonComponent';
+import { MoreMenuComponent } from "./MoreMenuComponent";
+
+// Experiment for reactive component and its form
+import { ReactiveFormsModule } from '@angular/forms'
+import { InputRefDirective } from './reactive/InputRefDirective'
+import { TextInput1Component } from './reactive/TextInput1Component'
+import { TestFormComponent } from './reactive/TestFormComponent'
 
 @NgModule({
+  imports: [
+    CommonModule,
+    MatIconModule,
+    RouterModule,
+    ReactiveFormsModule
+  ],
   declarations: [
     ComboTitleComponent,
     SectionHeaderComponent,
     TabComponent,
     TabsComponent,
     BreadcrumbComponent,
+    BsComboBoxComponent,
     BsDropdownComponent,
     PrimaryButtonComponent,
-    IconButtonComponent
-  ],
-  imports: [
-    CommonModule,
-    MatIconModule,
-    RouterModule
+    IconButtonComponent,
+    SecondaryButtonComponent,
+    MoreMenuComponent,
+    InputRefDirective,
+    TextInput1Component,
+    TestFormComponent
   ],
   exports: [
     ComboTitleComponent,
@@ -33,9 +49,15 @@ import { IconButtonComponent } from './buttons/IconButtonComponent';
     TabComponent,
     TabsComponent,
     BreadcrumbComponent,
+    BsComboBoxComponent,
     BsDropdownComponent,
     PrimaryButtonComponent,
-    IconButtonComponent
+    IconButtonComponent,
+    SecondaryButtonComponent,
+    MoreMenuComponent,
+    InputRefDirective,
+    TextInput1Component,
+    TestFormComponent
   ]
 })
 export class TwineCommonModule { }

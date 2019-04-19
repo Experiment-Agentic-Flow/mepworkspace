@@ -4,11 +4,11 @@
     window.__environment.isUnitTestEnvironment = "false";
     window.__environment.production = "true";
     window.__environment.tpassUrl = "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
-    window.__environment.redirectUrl = "https://hcui.trimbleplatform.com/login";
+    window.__environment.redirectUrl = "https://truest.trimble.com/login";
     window.__environment.clientIdQ = "&client_id=";
     window.__environment.consumerKey = "GyGa0ALlYBdCQcORFi14S3hJ_LYa";
     window.__environment.productId = "5C5DA0D7-70CD-4CBE-9E5A-D754B46D2549";
-    window.__environment.logoutUrl = "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fhcui.trimbleplatform.com%3A%2Flogin";
+    window.__environment.logoutUrl = "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftruest.trimble.com%3A%2Flogin";
     window.__environment.authenticationURI = "https://services.trimbleplatform.com/authentications";
     window.__environment.licenseURI = "https://services.trimbleplatform.com/licenses";
     window.__environment.estimateURI = "https://services.trimbleplatform.com/estimates";

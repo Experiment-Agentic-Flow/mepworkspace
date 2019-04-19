@@ -40,7 +40,8 @@ describe('CanvasComponent', () => {
     hideAnnotations: () => null,
     showAnnotations: () => null,
     cancelRun: (externalRequest: boolean) => null,
-    clearAnnotations: () => null
+    clearAnnotations: () => null,
+    rotateDrawing: (rotation: any) => null
   };
 
   beforeEach(async(() => {

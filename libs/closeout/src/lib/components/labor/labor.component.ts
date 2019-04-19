@@ -41,10 +41,8 @@ export class LaborComponent implements OnInit, OnDestroy {
       }
     });
     this.checkShowIndirectLaborTotals();
-
-  
-   
   }
+  
   checkShowIndirectLaborTotals(){
     this.closeoutFacade.onShowDirectLaborTotals.pipe(takeWhile(() => this.alive)).subscribe(showDirectLabTots => {
       this.showDirectLaborTotal = showDirectLabTots;
