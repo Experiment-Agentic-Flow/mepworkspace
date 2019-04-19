@@ -32,12 +32,6 @@ import { SortingColumnHeaderComponent } from './SortingColumnHeaderComponent'
 
 // TODO: Should directives go in their own module?  Should we just make a CommonModule instead of CommonComponentsModule?
 import { ClickOnEnterDirective } from "../directives/ClickOnEnterDirective";
-
-// Experiment
-import { ReactiveFormsModule } from '@angular/forms'
-import { InputRefDirective } from './reactive/InputRefDirective'
-import { TextInput1Component } from './reactive/TextInput1Component'
-import { TestFormComponent } from './reactive/TestFormComponent'
 import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirective";
 
 // This module defines the components that make up the spreadsheet's context menu.
@@ -47,7 +41,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         FormsModule,
         MatIconModule,
         RouterModule,
-        ReactiveFormsModule,
         TwineCommonModule
     ],
     declarations: [
@@ -76,10 +69,7 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         SortingColumnHeaderComponent,
         TwineLocComponent,
         UserAvatarComponent,
-        WaitingTextComponent,
-        InputRefDirective,
-        TextInput1Component,
-        TestFormComponent
+        WaitingTextComponent
     ],
     exports: [
         Attribute,
@@ -107,10 +97,7 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         SortingColumnHeaderComponent,
         TwineLocComponent,
         UserAvatarComponent,
-        WaitingTextComponent,
-        InputRefDirective,
-        TextInput1Component,
-        TestFormComponent
+        WaitingTextComponent
     ],
     bootstrap: [
     ]
