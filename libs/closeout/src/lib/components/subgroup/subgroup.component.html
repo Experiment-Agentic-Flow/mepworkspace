@@ -1,0 +1,30 @@
+
+
+<div [attr.id]="'subContractor_' + index" class="row">
+  <div class="col subGroup-values">
+    <div class="row">
+      <div class="col subGroup-name">
+        <div *ngIf="!isEditing" (click)="beginEdit.emit(subGroup)">
+          <strong>
+            <h4> {{subGroup.name}}</h4>
+          </strong>
+        </div>
+    <div *ngIf="isEditing">
+          <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid" data-save="false" required
+            pattern=".*\S+.*" mepAutoFocus [(ngModel)]="subGroup.name" #nameEdit="ngModel">
+          <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">Name is required.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-auto icons-tray">
+
+    <i class="trimble-button trimble-pencil" [ngClass]="{'trimble-button-disabled': isEditing }"
+      (click)="beginEdit.emit(subGroup)">
+    </i>
+
+    <i class="trimble-button trimble-trash" (click)="deleteSubGroup.emit(subGroup.id)">
+    </i>
+ 
+  </div>

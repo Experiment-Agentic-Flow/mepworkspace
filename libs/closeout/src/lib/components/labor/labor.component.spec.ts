@@ -8,7 +8,7 @@ import { IndirectlaborComponent } from '../indirectlabor/indirectlabor.component
 import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 
-xdescribe('LaborComponent', () => {
+describe('LaborComponent', () => {
   let component: LaborComponent;
   let fixture: ComponentFixture<LaborComponent>;
   let closeoutFacadeStub: CloseoutFacade;
@@ -31,10 +31,14 @@ xdescribe('LaborComponent', () => {
     laborCostTotal: 0,
   }
 
+  const dummyBoolean = true;
+
   closeoutFacadeStub = <any> {
     labor$: of(dummyPayload),
     LaborLandingShow(x: boolean) {},
-    onShowLaborLanding: of(Boolean)
+    onShowLaborLanding: of(dummyBoolean),
+    onShowDirectLaborTotals: of(dummyBoolean),
+    DirectLaborTotalsShow(x : boolean) {}
   }
 
   beforeEach(() => {
