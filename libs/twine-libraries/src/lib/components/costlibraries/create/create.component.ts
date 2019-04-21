@@ -6,15 +6,28 @@ import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostlibrariesFacade } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../common/TextInputLogic';
 import { TextInputComponent } from '../common/TextInputComponent';
-import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
+
+export const CostLibraryCreationComponentConsts = {
+  maxLengths: {
+    costLibraryName: 100
+  },
+  minLengths: {
+    LibraryName: 3
+  }
+};
 
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({
   selector: 'hcworkspace-create',
   templateUrl: './create.component.html',
-  styleUrls: ['./create.component.scss']
+  styleUrls: ['./create.component.scss'],
+  host: {
+    "(document:keyup)": "onKeyUp($event)"
+   }
 })
-export class CreateComponent extends NewCostLibraryComponent implements OnInit {
+export class CreateComponent implements OnInit {
+  public name: TextInputLogic;
+  consts = CostLibraryCreationComponentConsts;
   public createCostLibraryURL: string;
   enableOrDisableButtons: boolean = false;
   wizardWbsChipConfig = new Type2ChipConfig();
@@ -22,6 +35,7 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
   systemWbses = null;
   costCenters: CostCenter[] = [];
   costLibrary: CostLibraryDto;
+  public key = 'costlibrary'
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -42,8 +56,11 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostlibrariesFacade
   ) {
-    super();
     this.createCostLibraryURL = '/libraries/costs/create';
+    this.name = new TextInputLogic();
+    this.name.setInitialValue('Cost Library[1]');
+    this.name.validateKey = () => this.validateNameKey();
+    this.name.validateBlur = () => this.validateNameBlur();
   }
 
   ngOnInit() {
@@ -54,12 +71,6 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
   cancel() {
     if (this.router.url.match(this.createCostLibraryURL)) {
       this.router.navigate(['/libraries']);
-    }
-  }
-
-  onTabKeyEscape(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space || event.keyCode === Key.Escape) {
-      this.cancel();
     }
   }
 
@@ -119,6 +130,19 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
     }
   }
 
+private onKeyUp(event: KeyboardEvent) {
+    switch (event.keyCode) {
+        case Key.Escape:
+            this.cancel();
+            break;
+    }
+}
+onTabKeyEscape(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        this.cancel();
+    }
+}
+
   addCostCenters(value: string, costcenter: ChipWbsBoxComponent) {
     // TODO: Push value to the appropriate model
     let center: CostCenter = { id: value, name: value };
@@ -133,8 +157,50 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
     this.costCenters.remove(item);
   }
 
+  validateNameKey(): boolean {
+
+    if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
+      return false;
+    }
+
+    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
+      return false;
+    }
+
+    this.name.errorCode = '';
+    return true;
+  }
+
+  validateNameBlur(): boolean {
+    if (!this.name.hasValue || this.name.value.trim() == '') {
+      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+
+    if (this.name.hasError) return false;
+
+    return true;
+  }
+
+  get createButtonDisabled() {
+    if (this.step === 2) return this.buttonDisabled;
+    return false;
+  }
+
+  private get buttonDisabled() {
+    return this.name.hasError;
+  }
+
   createCostLibrary() {
+    // Just creating object using localStorage to create Cost Library
+    // Remove it when facade done (Real api service)
     let cl: CostLibraryDto = { id: '1', name: this.name.value };
-    this.costLibraryFacade.createCostLibrary(cl);
+    localStorage.setItem(this.key, cl.name)
+    this.router.navigate([`/libraries/costs/${cl.id}`]);
+    // this.costLibraryFacade.createCostLibrary(cl);
   }
 }

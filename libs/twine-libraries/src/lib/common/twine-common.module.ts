@@ -14,7 +14,19 @@ import { IconButtonComponent } from './buttons/IconButtonComponent';
 import { SecondaryButtonComponent } from './buttons/SecondaryButtonComponent';
 import { MoreMenuComponent } from "./MoreMenuComponent";
 
+// Experiment for reactive component and its form
+import { ReactiveFormsModule } from '@angular/forms'
+import { InputRefDirective } from './reactive/InputRefDirective'
+import { TextInput1Component } from './reactive/TextInput1Component'
+import { TestFormComponent } from './reactive/TestFormComponent'
+
 @NgModule({
+  imports: [
+    CommonModule,
+    MatIconModule,
+    RouterModule,
+    ReactiveFormsModule
+  ],
   declarations: [
     ComboTitleComponent,
     SectionHeaderComponent,
@@ -26,12 +38,10 @@ import { MoreMenuComponent } from "./MoreMenuComponent";
     PrimaryButtonComponent,
     IconButtonComponent,
     SecondaryButtonComponent,
-    MoreMenuComponent
-  ],
-  imports: [
-    CommonModule,
-    MatIconModule,
-    RouterModule
+    MoreMenuComponent,
+    InputRefDirective,
+    TextInput1Component,
+    TestFormComponent
   ],
   exports: [
     ComboTitleComponent,
@@ -44,7 +54,10 @@ import { MoreMenuComponent } from "./MoreMenuComponent";
     PrimaryButtonComponent,
     IconButtonComponent,
     SecondaryButtonComponent,
-    MoreMenuComponent
+    MoreMenuComponent,
+    InputRefDirective,
+    TextInput1Component,
+    TestFormComponent
   ]
 })
 export class TwineCommonModule { }
