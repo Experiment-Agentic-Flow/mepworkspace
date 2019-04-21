@@ -1,17 +1,21 @@
 import { element, by, browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { RolesPermissions } from "./rolesPermissionsPage";
-import { CompanySettings } from "./CompanySettingsPage";
+// import { CompanySettings } from "./CompanySettingsPage";
 import { NavigationHelper } from "../utils/navigationHelper.util";
 import { Common } from "../utils/common.util";
 import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
+import { CompanyDivisions } from "./divisionsCompanySettingsPage";
+
 
 const common = new Common();
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
 const rolesPermissions = new RolesPermissions();
-const companySettings = new CompanySettings();
+// const companySettings = new CompanySettings();
+const companyDivisions = new CompanyDivisions();
+
 
 const jsonUsers = require('../testData/usersData.json');
 
@@ -40,6 +44,12 @@ export class UsersPage {
     assignedRoleComboBox1Truncation = element(by.css(".list.profile > div.container > div:nth-child(1) > div > div:nth-child(3) > div > combo-box > div > div:nth-child(1) > div:nth-child(1)"))
     divisionComboBox1Truncation = element(by.css(".list.profile > div.container > div:nth-child(1) > div > div:nth-child(4) > div > combo-box > div > div:nth-child(1) > div:nth-child(1)"))
     usersPageSnackbar = element(by.css("tr td[class='snacktext']"));
+    userNameFirstUser = element(by.css(".list.profile > div.container > div:nth-child(1) > div > div:nth-child(1) > h4"));
+    userRoleFirstUser = element(by.css(".list.profile > div.container > div:nth-child(1) > div > div:nth-child(3) > div > combo-box > div > div > div > span > span"));
+    userpageAdminNameList = element.all(by.xpath("//span[@class='selected-Text' and @title='TWINE Admin']/ancestor::div/div[@class='useEllipses']/h4"));
+    userpageAdminEmailList = element.all(by.xpath("//span[@class='selected-Text' and @title='TWINE Admin']/ancestor::div/div[@class='link useEllipses']/h4"));
+    adminRoleFirstUser = element(by.css(".list.profile > div.container > div:nth-child(1) > div > div:nth-child(3) > div > combo-box > div > div:nth-child(2) > div > span[title='TWINE Admin']"));
+    viewerRoleFirstUser = element(by.css(".list.profile > div.container > div:nth-child(1) > div > div:nth-child(3) > div > combo-box > div > div:nth-child(2) > div > span[title='TWINE Viewer']"));
 
     //Method to retrieve available role suggestions from assigned role drop down list
     retrieveassignedRoleDropDownListItems(): any {
@@ -60,7 +70,7 @@ export class UsersPage {
     //Method to verify that the assigned role drop down list doesn't contain deleted role
     verifyDeletedRoleIsNotDispalyedInRoleDropDownList(): any {
         const arr = [];
-        browser.sleep(3000)
+        browser.sleep(5000)
         common.clickOnElement(this.assignedRoleComboBox1);
         this.assignedRoleDropDown1ListItems.each((role) => {
             browser.actions().mouseMove(role).perform();
@@ -119,7 +129,7 @@ export class UsersPage {
     //Method to verify that the list of divisions displayed in the division drop down list matches the list of available divisions in company settings page
     compareDivisionDropDownListItemsWithAvailableDivisions(): void {
         navigationHelper.navigateToCompanySettingsPage();
-        companySettings.retrieveAvailableListOfDivisions();
+        companyDivisions.retrieveAvailableListOfDivisions();
         navigationHelper.navigateToUsersPage();
         this.retrieveDivisionDropDownListItems();
         expect(MyGlobals.divisionsList).toEqual(MyGlobals.divisionDropDownListItems);
@@ -185,8 +195,6 @@ export class UsersPage {
 
     //Method to ensure that the user is able to select newly added role from the assigned role drop down list
     async selectNewlyAddedRole(): Promise<void> {
-        navigationHelper.navigateToRolesAndPermissionsPage();
-        await rolesPermissions.addNewRole();
         navigationHelper.navigateToUsersPage();
         browser.sleep(3000)
         common.clickOnElement(this.assignedRoleComboBox1);
@@ -206,8 +214,6 @@ export class UsersPage {
 
     //Method to ensure that the user is able to select newly added division from the division drop down list
     async selectNewlyAddedDivision(): Promise<void> {
-        navigationHelper.navigateToCompanySettingsPage();
-        companySettings.addNewDivision();
         navigationHelper.navigateToUsersPage();
         browser.sleep(3000);
         common.clickOnElement(this.divisionComboBox1);
