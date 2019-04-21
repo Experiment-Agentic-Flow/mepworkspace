@@ -1,4 +1,4 @@
-import { element, by} from 'protractor'
+import { element, by } from 'protractor'
 
 let quickaccessdropdown = require('../testData/quickAccessMenuData.json')
 let expdditems = quickaccessdropdown.quickAccessDropdown;
