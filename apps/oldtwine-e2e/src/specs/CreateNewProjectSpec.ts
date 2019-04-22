@@ -1,9 +1,9 @@
 import { by, element, browser, protractor, $ } from 'protractor';
 import { LoginPage } from '../pageObjects/loginPage'
-import{DashboardPage} from '../pageObjects/dashboardPage'
+import { DashboardPage } from '../pageObjects/dashboardPage'
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { Common } from '../utils/common.util';
-import { QuickAccessMenu } from '../pageObjects/quickAccessMenuPage';  
+import { QuickAccessMenu } from '../pageObjects/quickAccessMenuPage';
 import { CreateNewProject } from '../pageObjects/createNewProjectPage';
 
 const params = browser.params;
@@ -11,7 +11,7 @@ const loginPage = new LoginPage();
 const dashboardPage = new DashboardPage();
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
-const quickAccessMenu = new QuickAccessMenu();  
+const quickAccessMenu = new QuickAccessMenu();
 const createNewProject = new CreateNewProject();
 const projectName = common.fnRandomChar()
 
@@ -25,13 +25,13 @@ const jsonCreateNewProjectPage3 = jsonCreateNewProjectPage.createNewProjectPage3
 
 
 describe('Create new project validation', () => {
-    it('User should be able to sign in to twine with valid credentials',()=>{
+    it('User should be able to sign in to twine with valid credentials', () => {
         loginPage.login(params.username, params.password);
         browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
         expect(dashboardPage.dashboardHeader.isDisplayed).toBeTruthy();
     })
 
-    it('Clicking on the Project to create a new project from the quick access menu', () => {            
+    it('Clicking on the Project to create a new project from the quick access menu', () => {
         quickAccessMenu.dropdownmenu.click();
         quickAccessMenu.project.click();
     });
@@ -317,7 +317,7 @@ describe('Create new project validation', () => {
     });
 
     it('Project code field accepts alphanumeric', () => {
-        common.supportedCharacters(createNewProject.projectCodeInput, jsonTextBoxInput.inputAlphanumeric,createNewProject.projectCodeBorderBottom)
+        common.supportedCharacters(createNewProject.projectCodeInput, jsonTextBoxInput.inputAlphanumeric, createNewProject.projectCodeBorderBottom)
     });
 
     it('Project code field should not allow special characters as input', () => {
