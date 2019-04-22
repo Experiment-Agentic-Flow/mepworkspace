@@ -1,7 +1,7 @@
 @import './styles/variables';
 @import './styles/bootstrap-overrides';
 @import './styles/devextreme-overrides';
-@import '../../../libs/ui-common/src/lib/styles/bootstrap-overrides/_font.scss';
+@import '../../../libs/ui-common/src/lib/styles/font.scss';
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
@@ -114,7 +114,7 @@ input{
 
 /* Drawing Select and scale change inside app header */
 .fixed-top-left-header {
-  position: fixed; top: 2px; left: 70px; z-index: 10010; width:450px;
+  position: fixed; top: 2px; left: 70px; z-index: 10010; width:600px;
 }
 
 .fixed-top-center-header {

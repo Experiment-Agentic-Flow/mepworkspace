@@ -26,7 +26,7 @@
       </div>
       <div class="col text-center py-3">
         <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
-          <h4>Tick sheet <i *ngIf="enableOST" class="fas fa-external-link-alt"></i></h4>
+          <h4>Ticksheet <i *ngIf="enableOST" class="fas fa-external-link-alt"></i></h4>
         </a>
       </div>
       <div class="col-2 text-right py-3">
@@ -103,7 +103,7 @@
                 </dx-select-box>
               </div>
             </dxi-column>
-            <dxi-column dataField="itemId" caption="Description" [setCellValue]="setItemValue"
+            <dxi-column dataField="itemId" caption="Item Description" [setCellValue]="setItemValue"
               cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate">
               <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
               <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
@@ -162,7 +162,7 @@
               </div>
 
             </dxi-column>
-            <dxi-column dataField="quantity" caption="Qty/Len" cellTemplate="quantityTemplate"
+            <dxi-column dataField="quantity" caption="Quantity" cellTemplate="quantityTemplate"
               editCellTemplate="quantityEditTemplate">
 
               <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
@@ -235,19 +235,19 @@
             </dxi-column>
 
             <!-- Column Header Templates -->
-            <div *dxTemplate="let cell of 'unitPriceHeader'" [attr.data-test-header]="cell.column.dataField">Unit Price
+            <div *dxTemplate="let cell of 'unitPriceHeader'" [attr.data-test-header]="cell.column.dataField">Price
               ({{currencyCode}})</div>
 
-            <div *dxTemplate="let cell of 'priceTotalHeader'" [attr.data-test-header]="cell.column.dataField">Price
-              Total
+            <div *dxTemplate="let cell of 'priceTotalHeader'" [attr.data-test-header]="cell.column.dataField">Total
+              Price
               ({{currencyCode}})</div>
 
-            <div *dxTemplate="let cell of 'unitLaborHeader'" [attr.data-test-header]="cell.column.dataField">Unit Labor
-              (hrs)
+            <div *dxTemplate="let cell of 'unitLaborHeader'" [attr.data-test-header]="cell.column.dataField">Labor
+              (Hrs)
             </div>
 
-            <div *dxTemplate="let cell of 'laborTotalHeader'" [attr.data-test-header]="cell.column.dataField">Labor
-              Total (hrs)
+            <div *dxTemplate="let cell of 'laborTotalHeader'" [attr.data-test-header]="cell.column.dataField">Total
+              Labor (Hrs)
             </div>
 
             <!-- Cell Templates-->
