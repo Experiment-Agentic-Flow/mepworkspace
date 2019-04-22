@@ -5,10 +5,11 @@ import { select, Store } from '@ngrx/store';
 
 import { CloseoutPartialState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
-import { LoadEquipment, LoadFinalPricing, LoadSubContractors, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadLabor, CreateLaborPayloadModel } from './closeout.actions';
+import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel } from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
+import { ContractPayloadModel, SubContractorGroup, SubContractor } from './models/subContractors'
 
 @Injectable({
   providedIn: 'root'
@@ -27,8 +28,9 @@ export class CloseoutFacade {
   generalExpense$ = this.store.pipe(select(closeoutQuery.getGeneralExpense));
   generalExpenseList$ = this.store.pipe(select(closeoutQuery.getGeneralExpenseList));
 
-  loadedSubContractors$ = this.store.pipe(select(closeoutQuery.getLoadedSubContractors));
-  subContractors$ = this.store.pipe(select(closeoutQuery.getSubContractors));
+  loadedSub$ = this.store.pipe(select(closeoutQuery.getLoadedSub));
+  sub$ = this.store.pipe(select(closeoutQuery.getSub));
+  subGroups$ = this.store.pipe(select(closeoutQuery.getSubGroup));
 
   loadedFinalPricing$ = this.store.pipe(select(closeoutQuery.getLoadedFinalPricing));
   finalPricing$ = this.store.pipe(select(closeoutQuery.getFinalPricing));
@@ -81,10 +83,28 @@ export class CloseoutFacade {
 
   //END GENERAL EXPENSE
 
-  loadSubContractors(estimateId: string) {
-    this.store.dispatch(new LoadSubContractors(estimateId));
+  // loadSubContractors(estimateId: string) {
+  //   this.store.dispatch(new LoadSubContractors(estimateId));
+  // }
+
+  //BEGIN SUBCONTRACTORS
+  loadSub() {
+    this.store.dispatch(new LoadSub());
   }
 
+  saveSub(subPayloadModel: ContractPayloadModel) {
+    this.store.dispatch(new CreateSubPayloadModel(subPayloadModel));
+  }
+
+  updateSub(data: SubContractorGroup) {
+    this.store.dispatch(new UpdateSubPayloadModel(data));
+  }
+
+  updateQuote(subContractor: SubContractor) {
+    this.store.dispatch(new UpdateQuoteSubPayloadModel(subContractor));
+  }
+ 
+  //END SUBCONTRACTORS
   loadFinalPricing(estimateId: string) {
     this.store.dispatch(new LoadFinalPricing(estimateId));
   }

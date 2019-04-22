@@ -1,5 +1,10 @@
 /* DEV EXTREME OVERRIDES*/
 
+@import '../../../../libs/ui-common/src/lib/styles/devextreme-overrides/dxi-form-overrides.scss';
+@import '../../../../libs/ui-common/src/lib/styles/devextreme-overrides/dxi-button-overrides.scss';
+@import '../../../../libs/ui-common/src/lib/styles/devextreme-overrides/dxi-popup-overrides.scss';
+
+
 .dx-overlay-wrapper {
   color: $trimble_gray;
   font-size: $font-size-xsmall;
@@ -17,21 +22,6 @@
   font-family: $primary-font;
   font-size: $font-size-small;
   color: $trimble_gray;
-}
-
-.dx-field-item-label-text {
-  font-family: $primary-font;
-  font-size: $font-size-xsmall;
-  color: $gray_6;
-}
-
-.dx-button {
-  font-family: $primary-font;
-  font-size: $font-size-regular;
-  font-weight: $font-weight-bold;
-  color: $trimble_gray;
-  border-radius: 2px;
-  height: 40px;
 }
 
 .dx-widget input,
@@ -96,38 +86,7 @@
   background-color: $gray_half;
 }
 
-.dx-dropdowneditor-button {
-  background-color: $white !important;
-}
 
-.dx-button-normal {
-  background-color: $gray_1;
-  color: $trimble_gray;
-}
-.dx-button-normal.dx-state-hover {
-  background-color: $gray_2;
-}
-.dx-button-normal:hover:enabled {
-  background-color: $gray_2;
-}
-.dx-button-normal:disabled {
-  opacity: 0.5;
-}
-
-.dx-button-default {
-  background-color: $blue_light;
-  color: $white;
-}
-.dx-button-default.dx-state-hover {
-  background-color: $blue;
-}
-.dx-button-default:hover:enabled {
-  background-color: $blue;
-}
-
-.dx-button-default:disabled {
-  opacity: 0.5;
-}
 
 .dx-fileuploader-files-container {
   .dx-progressbar-animating-container {
@@ -246,4 +205,3 @@ border: 0;
   border: 0 !important;
   font-size: 24px;
 }
-

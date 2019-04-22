@@ -35,14 +35,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
   }
 
-  buttonSaveOptions: any = {
-    text: 'Save',
-    type: 'default',
-    useSubmitBehavior: true,
-    width: '100%',
-    elementAttr: { id: 'btnSaveEstimate' }
-  };
-
   ngOnInit() {
     this.initUomOptions();
 
@@ -85,18 +77,23 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     return e.isValid;
   }
 
-  onFormSubmit() {
-    // UPDATE
-    if (this.estimateViewModel.id) {
-      this.estimateFacade.editEstimate(this.estimateViewModel);
-      this.logsFacade.saveLog('Estimate updated', 'success');
+  onFormSubmit(e) {
+
+    e.preventDefault();
+    if (this.estimateForm.instance.validate().isValid){
+      // UPDATE
+      if (this.estimateViewModel.id) {
+        this.estimateFacade.editEstimate(this.estimateViewModel);
+        this.logsFacade.saveLog('Estimate updated', 'success');
+      }
+      // INSERT
+      else {
+        this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.logsFacade.saveLog('Estimate created', 'success');
+      }
+      this.saved.emit(true);
     }
-    // INSERT
-    else {
-      this.estimateFacade.createEstimate(this.estimateViewModel);
-      this.logsFacade.saveLog('Estimate created', 'success');
-    }
-    this.saved.emit(true);
+
   }
 
   onCancel() {

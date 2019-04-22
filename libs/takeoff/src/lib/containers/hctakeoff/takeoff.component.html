@@ -5,7 +5,7 @@
       <!-- Drawing Select -->
       <div class="fixed-top-left-header">
         <div class="row py-2">
-          <div class="col-6">
+          <div class="col-4">
             <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)">
             </mep-drawing-select>
           </div>
@@ -17,6 +17,16 @@
             </button>
             <button *ngIf="activeDrawing?.scaleId && editActiveScale" class="btn btn-link btn-link-header"
               (click)="editActiveScale = false">
+              Cancel
+            </button>
+          </div>
+          <div class="col text-white">
+            <button *ngIf="activeAnnotations?.objects?.length == 0 && !editRotation" class="btn btn-link btn-link-header"
+              (click)="editRotation = true">
+              Rotate
+            </button>
+            <button *ngIf="activeAnnotations?.objects?.length == 0 && editRotation" class="btn btn-link btn-link-header"
+              (click)="editRotation = false">
               Cancel
             </button>
           </div>
@@ -35,7 +45,7 @@
       <div class="card shadow fixed-bottom-bar">
         <div>
           <div class="row justify-content-end">
-            <div class="col-2 px-2 py-3">
+            <div class="col-3 px-2 py-3">
               <h5>ANNOTATE</h5>
               <mep-toolbar [tools]="tools" [filter]="TOOL_CATEGORY.annotations"
                 (toolSelectedEvent)="onToolSelected($event)">
@@ -66,7 +76,7 @@
       <!-- Expand Ticksheet caret -->
       <div *ngIf="!showTicksheet" class="fixed-expand-caret">
         <button class="btn btn-light shadow" (click)="toggleTicksheet()">
-          <i class="fas fa-caret-right"></i> Tick sheet
+          <i class="fas fa-caret-right"></i> Ticksheet
         </button>
       </div>
 
@@ -142,6 +152,26 @@
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
         </mep-drawing-scale>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+<!-- Edit Rotation -->
+<div *ngIf="editRotation" class="card shadow fixed-bottom-left-panel">
+  <div class="card-body">
+    <div class="row">
+      <div class="col text-right">
+        <button class="btn btn-link btn-close" (click)="editRotation = false">
+          X
+        </button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mep-drawing-rotation [activeDrawing]="activeDrawing" ></mep-drawing-rotation>
       </div>
     </div>
 

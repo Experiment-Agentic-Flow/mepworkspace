@@ -1,0 +1,12 @@
+<div style="height: 100%; border-left: 1px solid #E2E2E7; display: flex; align-items: center; padding-left: 20px; padding-right: 20px;"
+     (click)="onClick()" id="more">
+    <!-- Sometimes More disappears. TODO: Fix it -->
+    <div #more class="more" i18n="@@MoreComponent_More">More</div>
+    <i class="material-icons grid-colheader-arrow" style="cursor: pointer;">&#xE5C5;</i>
+
+    <div #morePopup class="flexColumnContainer itemPopup" style="display: flex; height: 70px;">
+        <div *ngFor="let group of moreGroups" class="flexColumnStatic" style="display: flex;">
+            <tool-group [group]="group"></tool-group>
+        </div>
+    </div>
+</div>

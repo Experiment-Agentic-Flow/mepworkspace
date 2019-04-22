@@ -28,7 +28,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
-  this.closeoutFacade.DirectLaborTotalsShow(true);
+  this.closeoutFacade.DirectLaborTotalsShow(false);
     this.closeoutFacade.onShowLaborLanding.pipe(takeWhile(() => this.alive)).subscribe(landedLabor => {
       this.isLaborLanded = landedLabor;
       if (this.isLaborLanded) {
@@ -41,10 +41,8 @@ export class LaborComponent implements OnInit, OnDestroy {
       }
     });
     this.checkShowIndirectLaborTotals();
-
-  
-   
   }
+  
   checkShowIndirectLaborTotals(){
     this.closeoutFacade.onShowDirectLaborTotals.pipe(takeWhile(() => this.alive)).subscribe(showDirectLabTots => {
       this.showDirectLaborTotal = showDirectLabTots;

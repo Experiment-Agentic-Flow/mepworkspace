@@ -1,0 +1,24 @@
+/* Remove margins and paddings from all rows and columns in the component by default */
+.row,
+.col,
+[class*="col-"] {
+    padding: 0;
+    margin: 0;
+}
+
+.expando-row {
+    overflow: hidden;
+}
+
+.expando-row-btn {
+    color: #363545;
+    font-size: 1.5em;
+    width: 1em;
+    height: 1em;
+    cursor: pointer;
+}
+
+.expando-row-btn:focus {
+    color: #005f9e;
+    outline: none;
+}
