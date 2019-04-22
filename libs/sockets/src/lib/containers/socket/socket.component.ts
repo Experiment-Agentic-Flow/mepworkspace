@@ -71,16 +71,30 @@ class WssConnection implements IConnection {
 
       const s = this.socket = new WebSocket(url, protocols);
 
-      s.onopen = this.onSocketOpen;
-      s.onclose = this.onSocketClose;
+    //  s.onopen = this.onSocketOpen;
+    s.onopen = (event)=> {if (this.listener.onOpen) {
+      this.listener.onOpen(this, event);
+      this.sendMessage(
+        new Message(
+            MessageType.WsAuth,
+            accessToken)
+    );
+  }}
+
+   //   s.onclose = this.onSocketClose;
+   s.onclose = (event)=>{
+    if (this.listener.onClose) {
+      this.listener.onClose(this, event);
+  }
+   }
       s.onerror = this.onSocketError;
       s.onmessage = this.onSocketMessage;
 
-      this.sendMessage(
-          new Message(
-              MessageType.WsAuth,
-              accessToken)
-      );
+      // this.sendMessage(
+      //     new Message(
+      //         MessageType.WsAuth,
+      //         accessToken)
+      // );
   }
 
   public sendMessage(message: IMessage) {
