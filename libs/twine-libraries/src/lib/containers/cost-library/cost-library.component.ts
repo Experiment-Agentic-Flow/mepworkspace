@@ -2,9 +2,17 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
-import { CostDto } from 'apps/twineui/src/app/dto/cost';
+
+//import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
+//import { ItemDto } from 'apps/twineui/src/app/dto/item';
+//import { CostDto } from 'apps/twineui/src/app/dto/cost';
+
+import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { CostVM } from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
+import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
+import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -14,55 +22,18 @@ import { CostDto } from 'apps/twineui/src/app/dto/cost';
 export class CostLibraryComponent implements OnInit, OnDestroy {
   costLibraryId: number;
   private sub: any;
-  public library: LibraryDataDto;
+  public library: LibraryDataVM;
+  
+  //TODO: these are for mock data, remove when get real data
+  private costTypes: CostTypeVM[];
+  private wbsTypes: WbsTypeVM[];
 
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
 
   constructor(private route: ActivatedRoute) {
-
-    //TODO: get real library data
-    this.library = new LibraryDataDto;
-    this.library.items = [];
-    this.library.name = "Sample Cost Library";
-
-    var item = new ItemDto();
-    item.id = "1";
-    item.description = "4 inch concrete slab";
-    item.takeoffUnit = "sqft";
-    item.costs = {};
-
-    var cost = new CostDto();
-    cost.conversion = 0.1;
-    cost.rate = 20;
-    cost.unit = "hour";
-    cost.unitCost = 2;
-    item.costs["Labor"] = cost;
-
-    cost = new CostDto();
-    cost.conversion = 0.012345679012345678;
-    cost.rate = 80;
-    cost.unit = "cuyd";
-    cost.unitCost = 2;
-    item.costs["Material"] = cost;
-
-    this.library.items.push(item);
-
-    item = new ItemDto();
-    item.id = "2";
-    item.description = "Concrete slab finishing";
-    item.takeoffUnit = "sqft";
-    item.costs = {};
-    
-    cost = new CostDto();
-    cost.conversion = 0.1;
-    cost.rate = 20;
-    cost.unit = "hour";
-    cost.unitCost = 0.9876543209876543;
-    item.costs["Labor"] = cost;
-
-    this.library.items.push(item);
+    this.library = this.createMockLibrary();
   }
 
   ngOnInit() {
@@ -89,10 +60,120 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // TODO: Call items component's
   private addItem()
   {
-    let item = new ItemDto();
-    item.libraryId = this.library.id;
-    item.description = "new item";  // TODO: I18N
-    item.takeoffUnit = "each";
+    let item = new ItemVM();
+    item.id = "" + (this.library.items.length + 1);
+    item.description = `Test Item ${Math.random()}`;
+    item.takeoffUnit = "sqft";
     this.library.items.push(item);
+    console.log("Added an item");
+  }
+
+  private createMockLibrary () : LibraryDataVM
+  {
+    //TODO: get real library data
+    var library = new LibraryDataVM;
+    library.items = [];
+    library.wbsTypes = [];
+    library.name = "Sample Cost Library";
+
+    //cost types
+    this.costTypes = [];
+
+    var costType = new CostTypeVM();
+    costType.code = "Labor";
+    costType.name = "Labour";
+    this.costTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.code = "Material";
+    costType.name = "Material";
+    this.costTypes.push(costType);
+
+    //wbs types
+    this.wbsTypes = [];
+
+    var wbsType = new WbsTypeVM();
+    wbsType.code = "Minor";
+    wbsType.name = "Minor Section";
+    this.wbsTypes.push(wbsType);
+
+    wbsType = new WbsTypeVM();
+    wbsType.code = "Location";
+    wbsType.name = "Location";
+    this.wbsTypes.push(wbsType);
+
+    //first item
+    var item = new ItemVM();
+    library.items.push(item);
+    item.id = "1";
+    item.code = "0010";
+    item.description = "4 inch concrete slab";
+    item.takeoffUnit = "sqft";
+    item.costs = {};
+    item.wbses = {};
+
+    //first item costs
+    var cost = new CostVM();
+    cost.costType = this.costTypes[0];
+    cost.conversion = 0.1;
+    cost.rate = 20;
+    cost.unit = "hour";
+    cost.unitCost = 2;
+    item.costs[cost.costType.code] = cost;
+
+    cost = new CostVM();
+    cost.costType = this.costTypes[1];
+    cost.conversion = 0.012345679012345678;
+    cost.rate = 80;
+    cost.unit = "cuyd";
+    cost.unitCost = 2;
+    item.costs[cost.costType.code] = cost;
+
+    //first item wbses
+    var wbs = new WbsVM();
+    wbs.wbsType = this.wbsTypes[0];
+    wbs.code = "021010";
+    wbs.name = "Concrete Slab";
+    item.wbses[wbs.wbsType.code] = wbs;
+
+    wbs = new WbsVM();
+    wbs.wbsType = this.wbsTypes[1];
+    wbs.name = "Driveway";
+    item.wbses[wbs.wbsType.code] = wbs;
+
+    for (let ix = 0; ix < 100; ix++) {
+      //second item
+      item = new ItemVM();
+      library.items.push(item);
+      item.id = "" + (2 + ix);
+      item.code = "0020";
+      item.description = "Concrete slab finishing " + (ix + 1);
+      item.takeoffUnit = "sqft";
+      item.costs = {};
+      item.wbses = {};
+      
+      //second item costs
+      cost = new CostVM();
+      cost.costType = this.costTypes[0];
+      cost.conversion = 0.1;
+      cost.rate = 20;
+      cost.unit = "hour";
+      cost.unitCost = 0.9876543209876543;
+      item.costs[cost.costType.code] = cost;
+
+      //second item wbses
+      var wbs = new WbsVM();
+      wbs.wbsType = this.wbsTypes[0];
+      wbs.code = "021010";
+      wbs.name = "Concrete Slab";
+      item.wbses[wbs.wbsType.code] = wbs;
+
+      wbs = new WbsVM();
+      wbs.wbsType = this.wbsTypes[1];
+      wbs.name = "Driveway";
+      item.wbses[wbs.wbsType.code] = wbs;
+    }
+
+    return library;
   }
 }

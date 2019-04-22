@@ -2,7 +2,8 @@
     border-bottom: 1px solid #D0D0D7;
     display: flex;
     align-items: center;
-    margin: 1.0em 1.5em 1.0em 1.0em;
+    /*margin: 1.0em 1.5em 1.0em 1.0em;*/
+    background-color:white;
 }
 
 .tab-header, .tab-header-active, .tab-header-disabled {
