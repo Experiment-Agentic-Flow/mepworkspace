@@ -4,9 +4,8 @@ import { IConnection } from '../../models/IConnection';
 import { Message, IMessage } from '../../models/Message';
 import { MessageType } from '../../models/MessageType';
 import { SocketsConfig } from '../../config/sockets.config';
-import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
-import { AuthState } from '@hcworkspace/persist';
+import { AuthFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-socket',
@@ -16,6 +15,7 @@ import { AuthState } from '@hcworkspace/persist';
 export class SocketComponent implements OnInit {
   token: string;
   connect: Connect;
+  connection: any;
   listener: IConnectionListener = {
     onMessage(connection: IConnection, message: string) {
       console.log('onMessage called: ', message);
@@ -33,13 +33,17 @@ export class SocketComponent implements OnInit {
       console.log('onError called.');
     }
   };
-  constructor(private config: SocketsConfig, private store: Store<{ auth: AuthState }>) {
-    this.store.select(state => state.auth.accessToken).pipe(map(token => (this.token = token)));
+  constructor(private config: SocketsConfig, private authFacade: AuthFacade) {
+
    }
 
   ngOnInit() {
     this.connect = new Connect();
-    const connection = this.connect.toServer(this.config.socketsURI, this.token, this.listener);
+    const authSub = this.authFacade.token$.subscribe(token =>{
+      this.token = token;
+      this.connection = this.connect.toServer(this.config.socketsURI, this.token, this.listener);
+    })
+
   }
 
 }
@@ -92,7 +96,7 @@ class WssConnection implements IConnection {
       this.socket.close(code, reason);
   }
 
-  private needsPrefix(type: MessageType): boolean {
+  public needsPrefix(type: MessageType): boolean {
       if (type === MessageType.WsSubscribe ||
           type === MessageType.WsUnsubscribe ||
           type === MessageType.WsNotify) {
@@ -103,23 +107,23 @@ class WssConnection implements IConnection {
       return false;
   }
 
-  private onSocketMessage(message: MessageEvent) {
+  public onSocketMessage(message: MessageEvent) {
       this.listener.onMessage(this, message.data);
   }
 
-  private onSocketOpen(event: Event) {
+  public onSocketOpen(event: Event) {
       if (this.listener.onOpen) {
           this.listener.onOpen(this, event);
       }
   }
 
-  private onSocketClose(event: CloseEvent) {
+  public onSocketClose(event: CloseEvent) {
       if (this.listener.onClose) {
           this.listener.onClose(this, event);
       }
   }
 
-  private onSocketError(event: Event) {
+  public onSocketError(event: Event) {
       if (this.listener.onError) {
           this.listener.onError(this, event);
       }
