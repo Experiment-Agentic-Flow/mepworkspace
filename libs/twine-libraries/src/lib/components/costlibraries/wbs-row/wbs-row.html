@@ -1,0 +1,8 @@
+<div [id]="id" class="wbs-row">
+    <div>{{wbs.wbsType.name}}</div>
+    <div>
+        <ng-container *ngFor="let column of wbsColumns">
+            <span contenteditable="true" class="wbs-cell" [style.width]="column.width">{{wbs[column.field]}}</span>
+        </ng-container>
+    </div>
+</div>
