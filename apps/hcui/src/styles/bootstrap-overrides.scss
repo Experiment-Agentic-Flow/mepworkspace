@@ -1,16 +1,11 @@
 /* BOOTSTRAP OVERRIDES */
-@import "colors";
+@import '../../../../libs/ui-common/src/lib/styles/font.scss';
+@import '../../../../libs/ui-common/src/lib/styles/bootstrap-overrides/_buttons.scss';
 
-.btn-default {
-  background-color: $gray_1;
-  color: $trimble_gray;
-  width: 100%;
-}
-.btn-default:hover:enabled {
-  background-color: $gray_2;
-}
-.btn-default:disabled {
-  opacity: 0.5;
+
+// Layout & nav
+.card {
+  max-width: 672px;
 }
 
 .nav{
@@ -28,114 +23,15 @@
     z-index: 1030;
 
 }
+
 .second-nav {
   height: 48px;
 }
 
-/*Start Drews css pulled out of the button component (we could do with just having this stuff here and not in two places)*/
-.btn{
-  font-size: 14px;
-  font-weight: 600;
-  padding: 9px 16px;
-  border: none;
-  border-radius: 2px;
 
-  &:disabled{
-    opacity: 0.5;
-  }
-
-  &.--small{
-    font-size: 12px;
-    height: 32px;
-  }
-}
-
-.btn-primary{
-  background-color: $col_blue;
-  color: $col_white;
-
-  &:hover:enabled{
-    background-color: $col_blue_dark;
-  }
-
-  &:disabled {
-    opacity: 0.5;    
-  }
-}
-
-//Secondary button
-.btn-secondary{
-  background-color: $col_gray_1;
-  color: $col_trimble_gray;
-
-  &:hover:enabled{
-    background-color: $col_gray_2;
-  }
-}
-/*End Drews css pulled out of the button component*/
-
-.btn-light{
-  background-color: $white;
-  border-color: $white;
-  color: $trimble_gray;
-}
-
-.btn-link {
-  font-family: $primary-font;
-  font-size: $font-size-regular;
-  color: $trimble_gray;
-  height: 44px;
-  padding-top: 12px;
-}
-
+// Typography
 .text-white{
   color: $white;
-}
-
-.btn-link:hover {
-  border-bottom: 2px solid $blue_light;
-  color:$blue_light;
-  font-weight: $font-weight-bold;
-  border-radius: 0;
-  text-decoration: none;
-}
-
-
-.btn-link.focus, .btn-link:focus {
-  border-bottom: 2px solid $blue_light;
-  color:$blue_light;
-  font-weight: $font-weight-bold;
-  border-radius: 0;
-  text-decoration: none;
-}
-
-.btn-link-header{
-  border-bottom: none;
-  color: $white;
-  padding: 0;
-  text-decoration: underline;
-  width: 75px;
-  height: 35px;
-}
-
-.btn-link-header:hover {
-  border-bottom: none;
-  padding: 0;
-  color:$white;
-  font-weight: $font-weight-regular;
-  border-radius: 0;
-  text-decoration: underline;
-  width: 75px;
-  height: 35px;
-}
-
-
-.btn-link-header.focus, .btn-link-header:focus {
-  border-bottom: none;
-  color:$white;
-  font-weight: $font-weight-regular;
-  border-radius: 0;
-  text-decoration: underline;
 }
 
 .h4, h4{
@@ -146,8 +42,4 @@
 .h5, h5{
   color: $gray_6;
   font-size: $font-size-small;
-}
-
-.card {
-  max-width: 672px;
 }

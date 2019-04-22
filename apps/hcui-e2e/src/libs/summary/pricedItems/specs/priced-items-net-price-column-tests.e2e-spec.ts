@@ -39,7 +39,7 @@ describe('Priced Items - Net Price Column Tests', () => {
     })
 
 
-    it('Test 4 - ensure that "Net Price ($)" grid cell displays cancel changes icon on error', () => {
+    it('Test 4 - ensure that "Net Price ($)" grid cell displays cancel changes icon on error - boundry value ( above maximum )', () => {
         pricedItemsPage.isCancelChangesIconDisplayed().then((cancelChangesIcon) => {
             expect(cancelChangesIcon).toBe(true);
         })
@@ -80,7 +80,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         })
     })
 
-    it('Test 10 - ensure that "Net Price ($)" grid cell edit can be cancelled on error ', () => {
+    it('Test 10 - ensure that "Net Price ($)" grid cell edit can be cancelled on error - blank net price', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
@@ -101,7 +101,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         })
     })
 
-    it('Test 13 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', () => {
+    it('Test 13 - ensure that "Net Price ($)" grid cell edit can be cancelled on error - 0', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
@@ -122,7 +122,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         })
     })
 
-    it('Test 16 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', () => {
+    it('Test 16 - ensure that "Net Price ($)" grid cell edit can be cancelled on error - negative value', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {

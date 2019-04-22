@@ -29,6 +29,8 @@
       "@hcworkspace/adminpicklist": ["libs/adminpicklist/src/index.ts"],
       "@hcworkspace/picklist": ["libs/picklist/src/index.ts"],
       "@hcworkspace/share": ["libs/share/src/index.ts"],
+      "@hcworkspace/twine-persist": ["libs/twine-persist/src/index.ts"],
+      "@hcworkspace/twine-libraries": ["libs/twine-libraries/src/index.ts"],
       "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"],
       "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
       "@hcworkspace/logger": ["libs/logger/src/index.ts"]

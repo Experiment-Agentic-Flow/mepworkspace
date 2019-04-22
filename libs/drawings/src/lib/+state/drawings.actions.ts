@@ -25,6 +25,8 @@ export enum DrawingsActionTypes {
   EditDrawingScaleError = '[Drawings] Revert Drawing Scale Error',
   EditDrawingOrder = '[Drawings] Edit Drawing Order',
   EditDrawingOrderError = '[Drawings] Edit Drawing Order Error',
+  EditDrawingRotation = '[Drawings] Edit Drawing Rotation',
+  EditDrawingRotationError = '[Drawings] Revert Drawing Scale Rotation',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -118,6 +120,16 @@ export class EditDrawingOrderError implements Action {
   constructor(public id: string, public oldValue: number) {}
 }
 
+export class EditDrawingRotation implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingRotation;
+  constructor(public drawingId: string, public newRotation: any, public oldRotation: any) {}
+}
+
+export class EditDrawingRotationError implements Action {
+  readonly type = DrawingsActionTypes.EditDrawingRotationError;
+  constructor(public drawingId: string, public oldRotation: any) {}
+}
+
 
 //TODO verify that drawing scales should be included with drawings or placed somewhere else...
 export class EditDrawingScale implements Action {
@@ -199,6 +211,7 @@ export type DrawingsAction =
   | EditDrawingName | EditDrawingNameError
   | EditDrawingOrder | EditDrawingOrderError
   | EditDrawingScale | EditDrawingScaleError
+  | EditDrawingRotation | EditDrawingRotationError
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
@@ -225,6 +238,9 @@ export const fromDrawingsActions = {
 
   EditDrawingOrder,
   EditDrawingOrderError,
+
+  EditDrawingRotation,
+  EditDrawingRotationError,
 
   EditDrawingScale,
   EditDrawingScaleError,

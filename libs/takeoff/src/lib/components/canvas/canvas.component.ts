@@ -34,6 +34,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
 
   changeLog: string[] = [];
+  currentRotation = 0;
   @ViewChild('canvasContainer') canvasContainerElement: ElementRef;
 
   ngOnInit() {
@@ -121,7 +122,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
         }
 
         if (propName === 'activeDrawing' && !changedProp.isFirstChange()) {
-          this.processDrawingChange(changedProp.currentValue);
+          this.processDrawingChange(changedProp.currentValue, changedProp.previousValue);
         }
 
       }
@@ -188,12 +189,25 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
       id: this.activeDrawing.id,
       name: this.activeDrawing.name,
       scale: this.activeDrawing.scale,
-      imagePath: this.activeDrawing.imagePath
+      imagePath: this.activeDrawing.imagePath,
+      rotation: this.activeDrawing.rotation ? this.activeDrawing.rotation : null
     }
     this.MEPCanvas.loadAnnotations(annotations, drawingInfo, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
   }
 
-  processDrawingChange(drawing) {
+  processDrawingChange(drawing, oldDrawing) {
+
+    if(drawing.rotation !== this.currentRotation){
+      console.log("canvas drawingChanged handler");
+      const drawingInfo = {
+        imagePath: drawing.imagePath,
+        rotation: drawing.rotation
+      }
+      this.currentRotation = drawing.rotation;
+      this.MEPCanvas.rotateDrawing(drawingInfo);
+    }
+
+
     //relevant drawing info is set on the canvas when annotations are loaded,
     //this handler could be used for other processing, leaving it in for now
   }

@@ -1,0 +1,8 @@
+<div *ngFor="let attribute of attributes" class="row attribute-row">
+    <div id="attribute-{{attribute.name}}" class="col label">
+        {{attribute.name}}:
+    </div>
+    <div id="attribute-{{attribute.name}}-value" class="col d-flex flex-row justify-content-end value">
+        {{attribute.value}}
+    </div>
+</div>
