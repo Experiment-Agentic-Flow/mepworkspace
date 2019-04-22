@@ -18,7 +18,6 @@ import { TextInputComponent } from './components/costlibraries/common/TextInputC
 import { InputLabelComponent } from './components/costlibraries/common/InputLabelComponent';
 import './components/extensions/ExtensionsModule';
 import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
-import { NewCostLibraryComponent } from './components/costlibraries/newcostlibrary/newcostlibrary.component';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
@@ -26,6 +25,7 @@ import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { ScrollDispatchModule } from "@angular/cdk/scrolling";
 import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
+import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -54,12 +54,13 @@ export const librariesRoutes: Route[] = [
     InputLabelComponent,
     TextInputErrorComponent,
     ErrorMessagesComponent,
-    NewCostLibraryComponent,
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
     WbsRowComponent,
-]
+    ViewcostlibrariesComponent,
+  ],
+  providers: [CreateComponent]
 })
 
 export class TwineLibrariesModule {

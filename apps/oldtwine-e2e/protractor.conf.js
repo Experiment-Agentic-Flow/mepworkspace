@@ -11,7 +11,8 @@ exports.config = {
     params: {
         username: 'dinesh_chandramohan@trimble.com',
         password: 'Welcome@123',
-        baseUrl:  'http://localhost:4200/'
+        // baseUrl:  'http://localhost:4200/'
+        baseUrl : 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
         { 'browserName': 'chrome' }
@@ -19,7 +20,12 @@ exports.config = {
     framework: 'jasmine', 
     specs: [
         // './src/**/QuickAccessMenuSpec.ts'   
-        './src/**/CostLibraryCreationWizardSpec.ts'
+        // './src/**/CostLibraryCreationWizardSpec.ts'
+        // './src/**/LeftNavigationPanelSpec.ts'
+        // './src/**/CostLibraryCreationWizardSpec.ts'
+        // './src/**/LeftNavigationPanelSpec.ts'
+        './src/**/costLibrarySectionSpec.ts'
+        // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts'
     ],
@@ -34,7 +40,8 @@ exports.config = {
         let globals = require('protractor');
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
-        browser.get("http://localhost:4200/");
+        // browser.get("http://localhost:4200/");
+        browser.get("https://staging.stimating.com/twine/");
         browser.manage().window().maximize();
         browser.manage().timeouts().implicitlyWait(90000);
         jasmine.getEnv().addReporter(new SpecReporter({

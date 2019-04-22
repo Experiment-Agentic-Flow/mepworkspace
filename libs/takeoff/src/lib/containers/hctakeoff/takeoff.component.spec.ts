@@ -46,6 +46,7 @@ import { takeoffRoutes } from '../../takeoff.module';
 import { AppRoutingModule } from 'apps/hcui/src/app/app-routing.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
+import { DrawingRotationComponent } from 'libs/drawings/src/lib/components/drawing-rotation/drawing-rotation.component';
 
 
 describe('TakeoffComponent', () => {
@@ -144,7 +145,8 @@ describe('TakeoffComponent', () => {
     hideAnnotations: () => null,
     showAnnotations: () => null,
     cancelRun: (externalRequest: boolean) => null,
-    clearAnnotations: () => null
+    clearAnnotations: () => null,
+    rotateDrawing: (rotation: any) => null
   };
 
   mockDrawings = [
@@ -217,6 +219,7 @@ describe('TakeoffComponent', () => {
         EditTextComponent,
         HoverPanelComponent,
         DrawingScaleComponent,
+        DrawingRotationComponent,
         FilterTakeoffComponent,
         NotificationPanelComponent,
         MockComponent(TakeoffTicksheetComponent),

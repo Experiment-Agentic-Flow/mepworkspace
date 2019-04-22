@@ -1,18 +1,24 @@
 {
-    "colourCode" : {
-        "selectedChipBgColour": "rgba(0, 154, 217, 1)",
+    "colourCode": {
+        "selectedChipBgColour": "rgba(62, 178, 226, 1)",
         "deselectedChipBgColour": "rgba(226, 226, 231, 1)",
         "chipTextDeselectedState": "rgba(54, 53, 69, 1)",
         "chipTextSelectedState": "rgba(255, 255, 255, 1)"
     },
 
-    "toggleAttribute": {
-        "Disabled": "wizard:switchoff",
-        "Enabled": "wizard:switchon"
+    "toggleAttributeValue": {
+        "disabled": "wizard:switchoff",
+        "enabled": "wizard:switchon"
+    },
+
+    "radioButtonAttributeValue": {
+        "selected": "wizard:radiochecked",
+        "deselected": "wizard:radiounchecked"
     },
 
     "titles": {
-        "pageTitle": "CREATE NEW COST LIBRARY",
+        "page1Title": "CREATE NEW COST LIBRARY",
+        "page2Title": "WORKING WITH ADDING COST LIBRARY ITEMS",
         "multiPricing": "Enable multi-dimensional pricing for items"
     },
 
@@ -23,16 +29,17 @@
 
     "fieldLabels": {
         "WBS": "Choose Work breakdown structures (WBS)",
-        "costCenter": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location"
+        "costCenter": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
+        "clName": "Cost Library Name"
     },
 
     "textInput": {
-        "singleChar": "E",
         "ccValidInput1": "East",
         "ccValidInput2": "West",
         "ccValidInput3": "North",
         "ccValidInput4": "Central",
-        "editedCC": "NorthE"
+        "editedCC": "NorthE",
+        "defaultCLName": "Cost Library [1]"
     },
 
     "errorString": {
