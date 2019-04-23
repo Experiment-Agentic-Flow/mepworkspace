@@ -1,8 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { IConnectionListener } from '../../models/IConnectionListener';
 import { IConnection } from '../../models/IConnection';
-import { Message, IMessage } from '../../models/Message';
-import { MessageType } from '../../models/MessageType';
+
+import { SocketsConfig } from '../../config/sockets.config';
+import { AuthFacade } from '@hcworkspace/persist';
+import { Connect } from '../../socket-lib/connect';
+import { SocketsFacade } from '../../+state/sockets.facade';
+import { CommandBrokerService } from 'libs/command-broker/src/lib/services/command-broker.service';
 
 @Component({
   selector: 'mep-socket',
@@ -10,109 +14,50 @@ import { MessageType } from '../../models/MessageType';
   styleUrls: ['./socket.component.scss']
 })
 export class SocketComponent implements OnInit {
+  token: string;
+  connect: Connect;
+  connected$: any;
+  connection: any;
+  listener: IConnectionListener = {
+    socketFacade: null,
+    commandBrokerService: null,
+    onMessage(connection: IConnection, message: any) {
+      this.commandBrokerService.processCommand(message);
+      console.log('onMessage called: ', message);
+    },
 
-  constructor() { }
+    onOpen(connection: IConnection, event: Event) {
+      this.socketFacade.connectSocket();
+      console.log('onOpen called.');
+    },
+
+    onClose(connection: IConnection, event: CloseEvent) {
+      this.socketFacade.disconnectSocket();
+      console.log('onClose called.');
+    },
+
+    onError(connection: IConnection, event: Event) {
+      console.log('onError called.');
+    }
+  };
+  constructor(private config: SocketsConfig,
+    private authFacade: AuthFacade,
+    private socketsFacade: SocketsFacade,
+    private commandBrokerService: CommandBrokerService) {
+    this.listener.socketFacade = socketsFacade;
+    this.listener.commandBrokerService = commandBrokerService;
+  }
 
   ngOnInit() {
-  }
+    this.connect = new Connect();
+    const authSub = this.authFacade.token$.subscribe(token => {
+      this.token = token;
+      this.connection = this.connect.toServer(this.config.socketsURI, this.token, this.listener);
+    });
 
-}
-
-
-
-class WssConnection implements IConnection {
-  public socket: WebSocket;
-  public listener: IConnectionListener;
-  public messageKeyPrefix?: string;
-
-  public get rawSocket(): WebSocket {
-      return this.socket;
-  }
-
-  public connect(
-      url: string,
-      accessToken: string,
-      listener: IConnectionListener,
-      messageKeyPrefix?: string,
-      protocols?: string | string[]) {
-
-      this.listener = listener;
-      this.messageKeyPrefix = messageKeyPrefix;
-
-      const s = this.socket = new WebSocket(url, protocols);
-
-      s.onopen = this.onSocketOpen;
-      s.onclose = this.onSocketClose;
-      s.onerror = this.onSocketError;
-      s.onmessage = this.onSocketMessage;
-
-      this.sendMessage(
-          new Message(
-              MessageType.WsAuth,
-              accessToken)
-      );
-  }
-
-  public sendMessage(message: IMessage) {
-      if (this.needsPrefix(message.type)) {
-          message = { ...message };
-          message.key = this.messageKeyPrefix + '/' + message.key;
-      }
-
-      this.socket.send(JSON.stringify(message));
-  }
-
-  public close(code?: number, reason?: string) {
-      this.socket.close(code, reason);
-  }
-
-  private needsPrefix(type: MessageType): boolean {
-      if (type === MessageType.WsSubscribe ||
-          type === MessageType.WsUnsubscribe ||
-          type === MessageType.WsNotify) {
-
-          return !!this.messageKeyPrefix;
-      }
-
-      return false;
-  }
-
-  private onSocketMessage(message: MessageEvent) {
-      this.listener.onMessage(this, message.data);
-  }
-
-  private onSocketOpen(event: Event) {
-      if (this.listener.onOpen) {
-          this.listener.onOpen(this, event);
-      }
-  }
-
-  private onSocketClose(event: CloseEvent) {
-      if (this.listener.onClose) {
-          this.listener.onClose(this, event);
-      }
-  }
-
-  private onSocketError(event: Event) {
-      if (this.listener.onError) {
-          this.listener.onError(this, event);
-      }
+    this.connected$ = this.socketsFacade.connected$;
   }
 }
 
 
-class Connect {
-  public toServer(
-      url: string,
-      accessToken: string,
-      listener: IConnectionListener,
-      messageKeyPrefix?: string,
-      protocols?: string | string[]): IConnection {
 
-      const connection = new WssConnection();
-
-      connection.connect(url, accessToken, listener, messageKeyPrefix, protocols);
-
-      return connection;
-  }
-}
