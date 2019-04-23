@@ -1,4 +1,5 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, LOCALE_ID, Inject } from "@angular/core";
+import { formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -35,7 +36,7 @@ export class PricedItemsComponent implements OnInit {
   
   private readonly keyFieldName = 'id';
   
-  constructor(private summaryFacade: SummaryFacade) { }
+  constructor(private summaryFacade: SummaryFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
@@ -111,13 +112,20 @@ export class PricedItemsComponent implements OnInit {
   }
 
   formatPriceSummaryTotal(e) {
-    return parseFloat(e.value).toFixed(2);
+    return formatNumber(parseFloat(e.value), this.locale, '1.2-2');
   }
 
   formatLaborSummaryTotal(e) {
-    return parseFloat(e.value).toFixed(3);
+    return formatNumber(parseFloat(e.value), this.locale, '1.3-3');
   }
 
+  formatEditedCell(cell) {
+    if (cell.column.allowEditing) {
+      return cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original'];
+    }
+    return false;
+  }
+  
   onOptionChanged(e) {
     // Clear group state on both ungroup all and ungroup of specific column.
     if (e.fullName.indexOf(".groupIndex") > 1 && ((!e.value && e.previousValue === 0) ||  e.value === -1)) 
