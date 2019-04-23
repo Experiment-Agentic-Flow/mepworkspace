@@ -8,9 +8,9 @@ import { Store } from '@ngrx/store';
 
 import { CostlibrariesComponent } from './costlibraries.component';
 import { ItemRowContainerComponent } from './ItemRowContainer/ItemRowContainerComponent';
-import { ViewcostlibrariesComponent } from '../../viewcostlibraries/viewcostlibraries.component';
 import { CreateComponent } from './create/create.component';
 import { TestHelper } from '../../../test/TestHelper';
+import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
 
 describe(CostlibrariesComponent.name, () => {
   let component: CostlibrariesComponent;

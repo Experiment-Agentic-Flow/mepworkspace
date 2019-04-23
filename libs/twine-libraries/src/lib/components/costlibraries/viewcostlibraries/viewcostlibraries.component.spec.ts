@@ -6,8 +6,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { Store } from '@ngrx/store';
 
 import { ViewcostlibrariesComponent } from './viewcostlibraries.component';
-import { CreateComponent } from '../components/costlibraries/create/create.component';
-import { MoreMenuComponent } from '../common/MoreMenuComponent';
+import { CreateComponent } from '../../costlibraries/create/create.component';
+import { MoreMenuComponent } from '../../../common/MoreMenuComponent';
 
 describe('ViewcostlibrariesComponent', () => {
   let component: ViewcostlibrariesComponent;
@@ -18,7 +18,7 @@ describe('ViewcostlibrariesComponent', () => {
     const createComponentStub = <any>{}
 
     TestBed.configureTestingModule({
-      declarations: [ ViewcostlibrariesComponent, MoreMenuComponent ],
+      declarations: [ ViewcostlibrariesComponent,MoreMenuComponent  ],
       imports : [ RouterTestingModule, MatIconModule, FormsModule, HttpClientModule ],
       providers: [{provide: Store},
         {provide: CreateComponent, useFactory: () => createComponentStub}]

@@ -1,9 +1,9 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { CreateComponent } from '../components/costlibraries/create/create.component';
-import { DropdownItem } from '../common/BaseDropdown';
-import { LocalizationManager } from '../common/localization/LocalizationManager';
-import { MoreKeys } from '../common/MoreMenuComponent';
+import { CreateComponent } from '../../../components/costlibraries/create/create.component';
+import { DropdownItem } from '../../../common/BaseDropdown';
+import { LocalizationManager } from '../../../common/localization/LocalizationManager';
+import { MoreKeys } from '../../../common/MoreMenuComponent';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
