@@ -104,7 +104,6 @@ describe("Verify the cost library section", () => {
         libraries.costLibrarynames.get(1).getText().then((text) => {
             expect(text).toBe(MyGlobals.newCLName);
         })
-        // expect(libraries.costLibrarynames.get(1).getText()).toBe(MyGlobals.newCLName);
     })
 
     it("Make sure that the cost library tile count is incremented by 1 after creating a new cost library", () => {
@@ -125,7 +124,6 @@ describe("Verify the cost library section", () => {
     })    
 
     it("Verify that the user is able to access more menu by hitting ENTER key when more button has focus", () => {
-        libraries.newLibraryButton.sendKeys(protractor.Key.TAB);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         expect(libraries.moreMenu.isDisplayed()).toBeTruthy();
     })

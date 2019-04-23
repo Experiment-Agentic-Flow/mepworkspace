@@ -537,25 +537,26 @@ describe('Create new project validation', () => {
 
     it('User can able to open and close the architect drop down suggestion by clicking on the dropdown arrow', () => {
         createNewProject.architectDropDownArrow.click();
-        expect(createNewProject.architectDropDownList.isDisplayed()).toBeTruthy;
+        expect(createNewProject.architectDropDownList.isDisplayed()).toBeTruthy();
         createNewProject.architectDropDownArrow.click();
     })
 
     it('Clicking on Architect field drop-down arrow should display the drop-down list and drop-down list should be closed upon clicking outside', () => {
         createNewProject.architectDropDownArrow.click();
-        expect(createNewProject.architectDropDownList.isDisplayed()).toBeTruthy;
+        expect(createNewProject.architectDropDownList.isDisplayed()).toBeTruthy();
         createNewProject.stepIndicator.click();
     })
 
-    // it('Error message should be displayed upon entering 2 charcters - Architect',()=>{
-    //     createNewProject.architectInput.sendKeys("ve");
-    //     expect(createNewProject.architectError.isDisplayed()).toBeTruthy();
-    ///// common.retrieveErrorString(createNewProject.architectError,jsonCreateNewProjectPage3.architectErrorMinimum3Characters);
-    ///// // common.deleteText(createNewProject.architectInput);
-    // });
+    it('Error message should be displayed upon entering 2 charcters - Architect', () => {
+        createNewProject.architectInput.sendKeys("ve");
+        expect(createNewProject.architectError.isDisplayed()).toBeTruthy();
+        common.retrieveErrorString(createNewProject.architectError, jsonCreateNewProjectPage3.architectErrorMinimum3Characters);
+        common.deleteText(createNewProject.architectInput);
+    });
 
 
     it('Upon entering the architect name with minimum 3 char, closest matches should be displayed', () => {
+        common.deleteText(createNewProject.architectInput);
         createNewProject.compareDropDownItemsWithExpectedList(createNewProject.architectInput, createNewProject.architectDropDownList, createNewProject.architectDropDownListItems);
     })
 
@@ -724,25 +725,26 @@ describe('Create new project validation', () => {
 
     it('User can able to open and close the Client Name drop-down suggestion by clicking on the dropdown arrow', () => {
         createNewProject.clientNameDropDownArrow.click();
-        expect(createNewProject.clientNameDropDownList.isDisplayed()).toBeTruthy;
+        expect(createNewProject.clientNameDropDownList.isDisplayed()).toBeTruthy();
         createNewProject.clientNameDropDownArrow.click();
     })
 
     it('Clicking on the Client Name drop-down arrow should display the drop-down list and drop-down list should be closed upon clicking outside', () => {
         createNewProject.clientNameDropDownArrow.click();
-        expect(createNewProject.clientNameDropDownList.isDisplayed()).toBeTruthy;
+        expect(createNewProject.clientNameDropDownList.isDisplayed()).toBeTruthy();
         createNewProject.stepIndicator.click();
     })
 
-    // it('Error message should be displayed upon entering 2 charcters - Client Name',()=>{
-    //     createNewProject.clientNameInput.sendKeys("ve");
-    //     expect(createNewProject.clientNameError.isDisplayed()).toBeTruthy();
-    // common.retrieveErrorString(createNewProject.architectError,jsonCreateNewProjectPage3.clientNameErrorMinimum3Characters);
-    // common.deleteText(createNewProject.architectInput);
-    // });
+    it('Error message should be displayed upon entering 2 charcters - Client Name', () => {
+        createNewProject.clientNameInput.sendKeys("ve");
+        expect(createNewProject.clientNameError.isDisplayed()).toBeTruthy();
+        common.retrieveErrorString(createNewProject.architectError, jsonCreateNewProjectPage3.clientNameErrorMinimum3Characters);
+        common.deleteText(createNewProject.architectInput);
+    });
 
 
     it('Upon entering the Client name with a minimum of 3 char, closest matches should be displayed', () => {
+        common.deleteText(createNewProject.architectInput);
         createNewProject.compareDropDownItemsWithExpectedList(createNewProject.clientNameInput, createNewProject.clientNameDropDownList, createNewProject.clientNameDropDownListItems);
     });
 
