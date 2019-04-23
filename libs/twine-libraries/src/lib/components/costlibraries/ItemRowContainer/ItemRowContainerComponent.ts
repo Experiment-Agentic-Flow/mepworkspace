@@ -1,7 +1,7 @@
 import { Component, Input, ViewChild } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
+import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
 import { DxiConstantLineModule } from "devextreme-angular/ui/nested/constant-line-dxi";
 
 @Component({
@@ -15,10 +15,11 @@ export class ItemRowContainerComponent {
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
 
-    isExpanded: boolean = false;
+    @Input() isExpanded: boolean = false;
 
     @Input() item: ItemVM;
     @Input() itemColumns: ItemColumn[];
+    @Input() selected: Selected;
 
     wbsColumns: WbsColumn[] = [
         /*{field: "wbsType.name", name: "WBS", width: "200px"},*/
@@ -28,19 +29,30 @@ export class ItemRowContainerComponent {
     ]
 
     get id() {
-        return `irc${this.item.id}`;
+        return this.item ? `irc${this.item.id}` : "none";
     }
 
     get wbsKeys() {
-        return Object.keys(this.item.wbses);
+        return this.item && this.item.wbses ? Object.keys(this.item.wbses) : [];
     }
 
     // TODO: Need ItemRow as view model of ItemDto or move isSelected (and others) to ItemDto
-    isSelected = false;
+    //isSelected = false;
 
     onExpandCollapseClick() {
-        this.isExpanded = !this.isExpanded;
-        this.isSelected = true;
+        //this.isExpanded = !this.isExpanded;
+        //this.isSelected = true;
+        //this.selected.item = this.isExpanded ? this.item : null;
+
+        if (! this.selected.item) {
+            let div = document.getElementById("items-list");
+            let scrollTop = div.scrollTop;
+            this.selected.scrollY = scrollTop;
+            this.selected.item = this.item;
+        }
+        else {
+            this.selected.item = null;
+        }
     }
 
     saveChange(field) {
