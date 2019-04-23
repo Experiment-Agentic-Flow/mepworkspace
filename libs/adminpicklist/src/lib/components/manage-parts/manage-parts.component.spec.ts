@@ -1,4 +1,3 @@
-import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePartsComponent } from './manage-parts.component';
 import { Component, Input } from '@angular/core';
@@ -7,6 +6,8 @@ import { PersistConfigService, PickListViewModel, Fitting, ItemService, Measurem
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
 import { of } from 'rxjs';
+import { MockComponent } from 'ng-mocks';
+import { DevExtremeModule } from 'devextreme-angular';
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;
@@ -18,22 +19,17 @@ class MepSearchItemDoubleComponent {
 describe('ManagePartsComponent', () => {
   let fixture: ComponentFixture<ManagePartsComponent>;
   let subject: ManagePartsComponent;
-  // class MockRestServiceStub {
-
-
-  // }
-  //const mockRestService = new MockRestServiceStub();
   beforeEach(async(() => {
 
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule, HttpClientTestingModule, CommonModule],
+      imports: [HttpClientTestingModule, CommonModule, DevExtremeModule],
       declarations: [
-        ManagePartsComponent, MepSearchItemDoubleComponent
+        ManagePartsComponent, MepSearchItemDoubleComponent, 
+          
       ],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: PersistConfigService, useValue: {} },
-        //{ provide: ItemService, useValue: mockRestService}
       ]
     }).compileComponents();
   }));
@@ -93,7 +89,6 @@ describe('ManagePartsComponent', () => {
 
     subject.allpicklists.push(allpicklistsSingle);
     subject.systempicklists.push(allpicklistsSingle);
-
     fixture.detectChanges();
   });
 
@@ -102,5 +97,38 @@ describe('ManagePartsComponent', () => {
     expect(subject).toBeTruthy();
   });
 
+  it('should emit on delete', () => {
+    spyOn( subject.deleteSelectedPicklist, 'emit');
+    subject.deletePicklist();
+    fixture.detectChanges();
+    expect(subject.deleteSelectedPicklist.emit).toHaveBeenCalled();
+  });
+
+  it('should emit on submit', () => {
+    spyOn( subject.editSelectedPicklist, 'emit');
+    subject.onFormSubmit();
+    fixture.detectChanges();
+    expect(subject.editSelectedPicklist.emit).toHaveBeenCalled();
+  });
+
+  it('should set search to true on add item', () => {
+    subject.addItem(null);
+    fixture.detectChanges();
+    expect(subject.searchVisible).toBeTruthy();
+  });
+
+  it('should emit on validate picklist not taken', () => {
+    spyOn( subject.picklistNameUniqueEmit, 'emit');
+    subject.validateCallBackPicklistNotTaken( { value: 'foo'});
+    fixture.detectChanges();
+    expect(subject.picklistNameUniqueEmit.emit).toHaveBeenCalled();
+  });
+
+  it('should turn false on cancel', () => {
+    subject.editPicklistForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    subject.cancelEditPicklistName(null);
+    fixture.detectChanges();
+    expect(subject.editPicklistPopupVisible).toBeFalsy();
+  })
 
 });

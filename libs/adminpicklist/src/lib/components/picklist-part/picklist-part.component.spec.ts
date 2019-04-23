@@ -43,4 +43,20 @@ describe('PicklistPartsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should show managed parts on picklist emit', () => {
+    spyOn( component.selectedPicklistEmit, 'emit');
+    component.onSelectedPicklistEmit(null);
+    fixture.detectChanges();
+    expect(component.selectedPicklistEmit.emit).toHaveBeenCalled();
+  });
+
+  it('should emit on back button clicked', () => {
+    spyOn( component.backButtonClicked, 'emit');
+    component.onBackButtonClicked(null);
+    fixture.detectChanges();
+    expect(component.backButtonClicked.emit).toHaveBeenCalled();
+  });
+
 });
+
