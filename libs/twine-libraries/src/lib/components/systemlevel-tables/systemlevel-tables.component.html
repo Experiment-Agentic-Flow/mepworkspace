@@ -92,10 +92,10 @@
         <span class="centerVertical" style="padding: 10px; float: right">
           <icon-button
             id="grid-icon-button"
-            (click)="x.status = !x.status"
+            (onButton)="x.status = !x.status"
             icon="common:expand"
             pressedIcon="common:collapse"
-            [shouldShowCircle]="false"
+            [shouldShowCircle]="true"
             style="position: relative"
           ></icon-button>
         </span>
