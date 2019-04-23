@@ -216,6 +216,7 @@ describe('Priced items component', () => {
 
     // Arrange
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    subject.locale = 'en-US';
     const eventData = { value: '100' }
 
     // Act
@@ -229,6 +230,7 @@ describe('Priced items component', () => {
 
     // Arrange
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    subject.locale = 'en-US';
     const eventData = { value: '100' }
 
     // Act
@@ -237,6 +239,41 @@ describe('Priced items component', () => {
     // Assert
     expect(result).toEqual("100.000");
   })
+
+  it ('formatEditedCell should return false if cell is not editable',()=>{
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    expect(subject.formatEditedCell({
+      column: { allowEditing: false }
+    })).toEqual(false);
+  });
+
+  it('formatEditedCell should return false if cell is editable but value has not been changed', () => {
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    expect(subject.formatEditedCell({
+      data: {
+        field: 10,
+        fieldOriginal: 10
+      },
+      column: {
+          allowEditing: true, dataField: 'field'
+        }
+      }
+    )).toEqual(false);
+  });
+
+  it('formatEditedCell should return false if cell is editable but value has not been changed', () => {
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    expect(subject.formatEditedCell({
+      data: {
+        field: 20,
+        fieldOriginal: 10
+      },
+      column: {
+        allowEditing: true, dataField: 'field'
+      }
+    }
+    )).toEqual(true);
+  });
 
   it('onContentReady, should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
 

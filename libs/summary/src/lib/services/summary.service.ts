@@ -29,8 +29,8 @@ export class SummaryService {
           discountMultiplierOriginal: 0.8,
           netPrice: 1.6,
           netPriceOriginal: 1.6,
-          laborHours: 1,
-          laborHoursOriginal: 1.1,
+          laborHours: 1.0,
+          laborHoursOriginal: 1.0,
           laborFactor: 1.0
         },
         {
