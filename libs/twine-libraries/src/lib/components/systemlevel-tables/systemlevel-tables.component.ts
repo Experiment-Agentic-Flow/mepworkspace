@@ -22,7 +22,7 @@ export class SystemlevelTablesComponent implements OnInit {
       type: 'cost',
       name: 'Cost Types',
       status: true,
-      elements: [{ name: 'Cost Type Table', action: 'newPage', route: '/libraries/cost/costtypetable' }]
+      elements: [{ name: 'Cost Type Table', action: 'newPage', route: '/libraries/costs/costtypetable' }]
     },
     {
       type: 'wbs',
