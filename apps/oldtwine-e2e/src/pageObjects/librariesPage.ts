@@ -14,9 +14,9 @@ const newCLName = common.fnRandomChar();
 
 export class Libraries {
     librariesHeader = element(by.id("title-header-text"));
-    newLibraryButton = element(by.css("button[class='dropdown-toggle d-flex flex-row text-button primary-button'][id='Button']"));
+    newLibraryButton = element(by.id("new-cost-libraryButton"));
     newLibraryDropDownList = element(by.className("dropdown-menu dropdown-list dropdown-menu-right show"));
-    newLibraryDropDownListItems = element.all(by.className("dropdown-item useEllipses"))
+    newLibraryDropDownListItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'] li a"));
     importExistingCostLibraryOption = element(by.linkText("Import Existing Cost Library"));
     startFromScratchOption = element(by.linkText("Start from Scratch"));
     costLibrarySectionHeader = element(by.id("section-title"));
@@ -24,10 +24,11 @@ export class Libraries {
     defaultCLOwnerName = element(by.id("cost-libraries-card-owner-info"));
     defaultCostLibraryCard = element(by.id("default-cost-library-tile-view-card"));
     costLibraryTiles = element.all(by.className("cost-library-card mr-3"));
+    costLibraryImages = element.all(by.css("a img"));
     costLibrarynames = element.all(by.css("div[class='cost-library-name useEllipses'] span"));
     moreButton = element(by.className("flexColumnStatic mat-icon more-icon mat-icon-no-color"));
-    moreMenu = element(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='List']"));
-    moreMenuItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='List'] li a"));
+    moreMenu = element(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList']"));
+    moreMenuItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList'] li a"));
 
     //Method to create new cost library using dynamic cost library name
     createNewCostLibrary(): void {
