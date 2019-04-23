@@ -31,6 +31,7 @@ import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
+import { summaryConfig } from './module-configs/summaryConfig';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -53,7 +54,7 @@ const env = browserWindow['__environment'] || {}
     TicksheetModule,
     AccountModule,
     AdminpicklistModule,
-    SummaryModule,
+    SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,
     UiCommonModule,
