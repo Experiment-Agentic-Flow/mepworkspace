@@ -24,12 +24,13 @@ import { ItemRowContainerComponent } from './components/costlibraries/ItemRowCon
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
 import { ViewcostlibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
+import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]},
-  { path: 'costs/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]}
+  { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]}
 ];
 
 @NgModule({
@@ -50,6 +51,7 @@ export const librariesRoutes: Route[] = [
     ViewcostlibrariesComponent,
     SystemlevelTablesComponent,
     CosttypeTableComponent,
+    CosttypeRowComponent,
   ],
   providers: [CreateComponent]
 })
