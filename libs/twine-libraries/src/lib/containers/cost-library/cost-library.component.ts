@@ -141,12 +141,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs.name = "Driveway";
     item.wbses[wbs.wbsType.code] = wbs;
 
-    for (let ix = 0; ix < 100; ix++) {
+    for (let ix = 0; ix < 50000; ix++) {
       //second item
       item = new ItemVM();
       library.items.push(item);
-      item.id = "" + (2 + ix);
-      item.code = "0020";
+      item.id = "" + (ix + 2);
+      item.code = "00" + ((ix + 2) * 10);
       item.description = "Concrete slab finishing " + (ix + 1);
       item.takeoffUnit = "sqft";
       item.costs = {};

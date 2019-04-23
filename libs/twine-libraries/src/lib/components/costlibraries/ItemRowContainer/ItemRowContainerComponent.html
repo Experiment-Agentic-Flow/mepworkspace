@@ -1,4 +1,4 @@
-<div [id]="id" class="item-row-container">
+<div *ngIf="item" [id]="id" class="item-row-container">
     <div class="item-row">
         <!--<span class="item-cell" (click)="isExpanded = !isExpanded" style="border: none; width: 32px; cursor:pointer">{{isExpanded ? "v" : "&gt;"}}</span>-->
         <icon-button (click)="onExpandCollapseClick()" 
@@ -43,7 +43,7 @@
             </twn-tab>
             <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
                 <div class="tab-div">
-                    <div style="padding-bottom: 8px;">
+                    <div *ngIf="item.wbses" style="padding-bottom: 8px;">
                         <div class="column-heading-row">
                             <ng-container *ngFor="let column of wbsColumns">
                                 <span class="column-heading-cell" [style.width]="column.width">{{column.name}}</span>
