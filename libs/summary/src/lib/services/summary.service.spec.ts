@@ -1,6 +1,9 @@
 import { TestBed } from "@angular/core/testing";
 import { SummaryService } from "./summary.service";
 import { TestScheduler } from "rxjs/testing";
+import { SummaryConfig } from "@hcworkspace/summary";
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TakeoffSummary } from "../models/takeoff-summary.model";
 
 const scheduler = new TestScheduler((actual, expected) => {
   // asserting the two objects are equal
@@ -9,61 +12,53 @@ const scheduler = new TestScheduler((actual, expected) => {
 });
 
 describe('Summary Services', () => {
-
   beforeEach(() => {
-
     TestBed.configureTestingModule({
+      imports: [
+        HttpClientTestingModule
+      ],
       providers: [
         SummaryService,
+        { provide: SummaryConfig, useValue: {  } }
       ]
     });
-
   });
 
   it('should be created', () => {
-
     const subject = TestBed.get(SummaryService);
     expect(subject).toBeTruthy();
-
   });
 
   describe('getSummary', () => {
-    it('should return summary data', () => {
-      scheduler.run(({ expectObservable, cold }) => {
-        const subject: SummaryService = TestBed.get(SummaryService);
+    it('should call httpClient get with correct URL.', () => {
+      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      config.summaryURI = 'http://summary.service';
 
-        expectObservable(subject.getSummary('2')).toBe('10ms (a|)', {
-          a: {
-            id: "2",
-            pricedItems: [
-              {
-                id: '1',
-                system: 'Domestic hot water',
-                material: 'Copper (Sweat)',
-                materialImage: '',
-                itemDescription: 'Reducer',
-                itemType: 'Fitting',
-                manufacturer: 'Elkhart',
-                size: '1/4"',
-                quantity: 10,
-                quantityUnit: '',
-                price: 2.0,
-                priceUnit: 'ea',
-                discountMultiplier: 0.8,
-                discountMultiplierOriginal: 0.8,
-                netPrice: 2.0,
-                netPriceOriginal: 2.0,
-                laborHours: 1,
-                laborHoursOriginal: 1,
-                laborFactor: 1.0
-              }
-            ],
-            quotedItems: [
-              { id: '1', category: 'Quoted item catagory with a very very long description.', name: 'Some kind of job item.', quantity: 87 }
-            ]
-          }
-        });
-      });
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: SummaryService = TestBed.get(SummaryService);
+
+      subject.getSummary("estimate-id").subscribe();
+
+      const req = httpTestingController.expectOne('http://summary.service/estimate-id');
+      expect(req.request.method).toEqual('GET');
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      config.summaryURI = 'http://summary.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: SummaryService = TestBed.get(SummaryService);
+
+      let data: TakeoffSummary;
+      const result = subject.getSummary("estimate-id").subscribe(summary => data = summary);
+
+      const req = httpTestingController.expectOne('http://summary.service/estimate-id');
+      req.flush({ id: 'summary-item-id' });
+
+      expect(data).toEqual(<any>{ id: 'summary-item-id' });
     });
   })
 });
