@@ -2,7 +2,9 @@
 import { IConnection } from './IConnection';
 
 export interface IConnectionListener {
-    onMessage(connection: IConnection, message: string): void;
+    socketFacade: any;
+    commandBrokerService: any;
+    onMessage(connection: IConnection, message: any): void;
     onOpen?(connection: IConnection, event: Event): void;
     onClose?(connection: IConnection, event: CloseEvent): void;
     onError?(connection: IConnection, event: Event): void;
