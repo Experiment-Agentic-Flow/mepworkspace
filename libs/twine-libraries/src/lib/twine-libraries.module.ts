@@ -21,9 +21,9 @@ import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorM
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
-import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
+import { ViewcostlibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },

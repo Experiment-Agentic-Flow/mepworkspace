@@ -10,8 +10,8 @@ import { TwineCommonModule } from '../common/twine-common.module';
 import { CreateComponent } from '../components/costlibraries/create/create.component';
 import { Store } from '@ngrx/store';
 import { CostlibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { ViewcostlibrariesComponent } from '../viewcostlibraries/viewcostlibraries.component';
 import { SystemlevelTablesComponent } from '../components/systemlevel-tables/systemlevel-tables.component';
+import { ViewcostlibrariesComponent } from '../components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 
 describe(LibrariesComponent.name, () => {
   let component: LibrariesComponent;
