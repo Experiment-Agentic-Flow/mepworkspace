@@ -1,11 +1,14 @@
 import { Injectable } from '@angular/core';
+import { HotkeysService } from 'angular2-hotkeys';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CommandBrokerService {
 
-  constructor() { }
+  constructor(private hotkeysService: HotkeysService) {
+
+  }
 
   processCommand(command) {
     //command switching logic goes here,
