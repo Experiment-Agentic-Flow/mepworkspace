@@ -7,7 +7,6 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { SOCKETS_FEATURE_KEY, initialState as socketsInitialState, socketsReducer } from './+state/sockets.reducer';
 import { SocketsEffects } from './+state/sockets.effects';
-import { WssProvider } from './interfaces/Iwss';
 import { SocketsConfig } from './config/sockets.config';
 import { CommandBrokerModule } from '@hcworkspace/command-broker';
 
@@ -22,7 +21,7 @@ import { CommandBrokerModule } from '@hcworkspace/command-broker';
     EffectsModule.forFeature([SocketsEffects])
   ],
   declarations: [SocketComponent, ConnectedStatusComponent],
-  providers: [SocketService, WssProvider],
+  providers: [SocketService],
   exports:[SocketComponent, ConnectedStatusComponent]
 })
 export class SocketsModule {
