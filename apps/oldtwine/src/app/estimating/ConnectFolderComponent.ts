@@ -9,7 +9,7 @@ import { ConnectFolderItemWrapper, FolderLogic, FolderLogicI18N } from "./Folder
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
 import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
 import { DropdownItem } from "../../common/components/BaseDropdown"
-import { MoreKeys } from "../../common/components/MoreMenuComponent"
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 
 @Component({
     selector: 'connect-folder',

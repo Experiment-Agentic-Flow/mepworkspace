@@ -29231,7 +29231,6 @@ var HotkeyHandler;
 })();
 var MEPCanvas = (function(self) {
   // Core Annotation Manager functions including "public" API
-  // TODO further break out common functionality into smaller files
 
   // toggles to turn event processing on or off
   self.processEvent = {
@@ -29244,6 +29243,7 @@ var MEPCanvas = (function(self) {
     name: "Select"
   };
   self.annotationVersion = 1;
+  self.canvasVersion = 1;
   self.activeIndustry = "";
   self.activeLayer = "";
   self.activeLayerId = "";
@@ -29391,53 +29391,7 @@ var MEPCanvas = (function(self) {
               }
             }
           }
-        } else {
-          //fall back for old objects, creates connections based on line1id and line2id
-          // if (objects[obj].line1Id && objects[obj].line1Id !== -1) {
-          //   for (var line1obj in objects) {
-          //     if (objects.hasOwnProperty(line1obj)) {
-          //       if (objects[line1obj].type === "line" && objects[line1obj].id === objects[obj].line1Id) {
-          //         var connection1 = [{ attach: "end", line: objects[line1obj] }];
-          //         var connectionIds = [{ attach: "end", lineId: objects[line1obj].id }];
-          //         self.connections.connect(
-          //           objects[obj],
-          //           connection1
-          //         );
-          //         objects[obj].connectionIds = connectionIds;
-          //         objects[obj].updateConnections(true);
-          //       }
-          //     }
-          //   }
-          // }
-          // //if connectee has an exiting line (line2)
-          // if (objects[obj].line2Id && objects[obj].line2Id !== -1) {
-          //   for (var line2obj in objects) {
-          //     if (objects.hasOwnProperty(line2obj)) {
-          //       if (objects[line2obj].type === "line" && objects[line2obj].id === objects[obj].line2Id) {
-          //         var connection2 = [{ attach: "start", line: objects[line2obj] }];
-          //         var connection2Ids = [{ attach: "start", lineId: objects[line2obj].id }];
-          //         self.connections.connect(
-          //           objects[obj],
-          //           connection2
-          //         );
-          //         objects[obj].connectionIds = connection2Ids;
-          //         objects[obj].updateConnections(true);
-          //       }
-          //     }
-          //   }
-          // }
-
-          // //if connectee has a related vertex (relatedVertex)
-          // if (objects[obj].relatedVertexId && objects[obj].relatedVertexId !== -1) {
-          //   for (var vertobj in objects) {
-          //     if (objects.hasOwnProperty(vertobj)) {
-          //       if (objects[vertobj].type === "amorphousVertex" && objects[vertobj].id === objects[obj].relatedVertexId) {
-          //         objects[obj].relatedVertex = objects[vertobj];
-          //       }
-          //     }
-          //   }
-          // }
-        }
+        } 
       }
     }
   };
@@ -29581,6 +29535,7 @@ var MEPCanvas = (function(self) {
   self.setActiveRevisionName = setActiveRevisionName;
   self.setBackgroundImage = setBackgroundImage;
   self.loadAnnotations = loadAnnotations;
+  self.rotateDrawing = rotateDrawing;
   self.clearAnnotations = clearAnnotations;
   self.changeTool = changeTool;
   self.changeMode = changeMode;
@@ -29619,6 +29574,7 @@ var MEPCanvas = (function(self) {
   self.setUoMList = setUoMList;
   self.calibrateScaleMode = calibrateScaleMode;
   self.setDrawingScale = setDrawingScale;
+  self.setDrawingRotation = setDrawingRotation;
   self.setGroupMode = setGroupMode;
   self.selectObjectsByGroupId = selectObjectsByGroupId;
   self.selectObjectsByTakeoffId = selectObjectsByTakeoffId;
@@ -29667,7 +29623,8 @@ var MEPCanvas = (function(self) {
       enableRetinaScaling: false,
       skipOffscreen: true,
       objectCaching: true,
-      defaultCursor: "default"
+      defaultCursor: "default",
+      centeredRotation: true
     });
 
     if (options.viewport) setViewport(options.viewport);
@@ -29815,7 +29772,8 @@ var MEPCanvas = (function(self) {
     }
 
     if (drawing) {
-      self.setBackgroundImage(drawing.imagePath);
+      if (!drawing.rotation) drawing.rotation =0;      
+      self.setBackgroundImage(drawing.imagePath, drawing.rotation);
       self.setActiveRevisionId(drawing.id);
       self.setActiveRevisionName(drawing.name);
       if (drawing.scale) self.setDrawingScale(drawing.scale);
@@ -29826,6 +29784,11 @@ var MEPCanvas = (function(self) {
       type: "notify",
       data: { notifyConnectedClient: true }
     });
+  }
+
+  function rotateDrawing(drawing) {
+    if (!drawing.rotation) drawing.rotation =0;      
+    self.setBackgroundImage(drawing.imagePath, drawing.rotation);
   }
 
   function toggleShadows(state) {
@@ -30647,6 +30610,12 @@ var MEPCanvas = (function(self) {
     }
   }
 
+  function setDrawingRotation(rotation) {
+    if(rotation) {
+      self.canvas.backgroundImage.setAngle(rotation);
+    }
+  }
+
   function setGroupMode(groupMode) {
     self.groupMode = groupMode;
   }
@@ -30699,11 +30668,17 @@ var MEPCanvas = (function(self) {
     return self.selectors.getAllCountedTakeoffByGroupTypes(type);
   }
 
-  function setBackgroundImage(imageUrl) {
+  function setBackgroundImage(imageUrl, rotation) {
+
+    var center = self.canvas.getCenter();
+
     self.canvas.setBackgroundImage(imageUrl, self.canvas.renderAll.bind(self.canvas), {
+      top: center.top,
+      left: center.left,
       stroke: "red",
-      originX: "left",
-      originY: "top"
+      originX: "center",
+      originY: "center",
+      angle: rotation
     });
   }
 

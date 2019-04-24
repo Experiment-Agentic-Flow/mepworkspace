@@ -57,11 +57,11 @@ export class CommonSvgIconCollection {
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-table-sort-ascending.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "sortdes",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-table-sort-descending.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-table-sort-descending.svg")));*/
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "moreicon",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-more-icon.svg")));
-        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "breadcrumb",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-bread-crumb.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
@@ -117,20 +117,20 @@ export class CommonSvgIconCollection {
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./nav-admin-defined-role.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "launchbrowser",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-launch-browser.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-launch-browser.svg")));*/
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "expand",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-expand.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "collapse",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-collapse.svg")));*/
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-collapse.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "gridon",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./grid-on.svg")));
-        /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "addcircle",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./add-circle-outline.svg")));
-        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "unfoldless",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./unfold-less.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
@@ -142,9 +142,9 @@ export class CommonSvgIconCollection {
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "chipdown",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./chip-down-arrow.svg")));
-        /*registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "emptystateitem",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-empty-state-item.svg")));*/
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-empty-state-item.svg")));
         registry.addSvgIconLiteralInNamespace(CommonSvgIconCollection.namespace,
             "costtypes",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./common-cost-types.svg")));

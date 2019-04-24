@@ -61,6 +61,15 @@ export class PricedItemsPage {
     }
     getGridCell(rowIndex: number, column: PricedItemsGridColumns): ElementFinder { 
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex);
+    }    
+    getGroupHeaderRow(groupRowValue): ElementFinder {
+        return this.pricedItemsDataTable.all(by.css('[data-test-group-value="' + groupRowValue + '"]')).first().element(by.xpath('ancestor::tr'));
+    }    
+    getFirstGroupHeaderRow(): ElementFinder {
+        return this.pricedItemsDataTable.all(by.className("dx-row dx-column-lines dx-group-row")).first();
+    }
+    getNumberOfAllGroupHeaderRows(): promise.Promise<number> {
+        return this.pricedItemsDataTable.all(by.className("dx-row dx-column-lines dx-group-row")).count();
     }
 
     private getAllGroupedByColumnsInHeaderPanel(): ElementArrayFinder { return this.groupPanel.all(by.css('div[class="dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action"]')) }
@@ -73,10 +82,6 @@ export class PricedItemsPage {
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]'))
     }
 
-    getGroupHeaderRow(groupRowValue): ElementFinder {
-        return this.pricedItemsDataTable.all(by.css('[data-test-group-value="' + groupRowValue + '"]')).first().element(by.xpath('ancestor::tr'));
-    };
-
     private getAllColumnsInGroupHeaderRow(requiredHeaderRowText): ElementArrayFinder {
         return this.getGroupHeaderRow(requiredHeaderRowText).all(by.tagName("td"));
     }
@@ -84,15 +89,6 @@ export class PricedItemsPage {
         return this.getGroupHeaderRow(requiredHeaderRowText)
             .element(by.css('td[class="dx-command-expand dx-datagrid-group-space dx-datagrid-expand dx-selection-disabled"]'));
     }
-
-    getFirstGroupHeaderRow(): ElementFinder {
-        return this.pricedItemsDataTable.all(by.className("dx-row dx-column-lines dx-group-row")).first();
-    }
-
-    getNumberOfAllGroupHeaderRows(): promise.Promise<number> {
-        return this.pricedItemsDataTable.all(by.className("dx-row dx-column-lines dx-group-row")).count();
-    }
-
     private getColumnInGroupPanel(column: PricedItemsGridColumns): ElementFinder {
         return this.getAllGroupedByColumnsInHeaderPanel().filter((columnInHeaderPanel) => {
             return columnInHeaderPanel.getText().then((columnName) => {
@@ -443,7 +439,6 @@ export class PricedItemsPage {
         browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
         this.gridEditInputBox.isDisplayed().then(() => {
         }, () => {
-            console.log("clicking grid editing cell");
             this.getGridCell(rowIndex, column).click();
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
         });
@@ -469,10 +464,13 @@ export class PricedItemsPage {
     isGridCellEditable(rowIndex: number, column: PricedItemsGridColumns): promise.Promise<boolean> {
         this.getGridCell(rowIndex, column).click();
         return this.gridEditInputBox.isDisplayed().then(() => {
+            this.clickOutsideOfGridCell();
             return true;
         }, () => {
+            this.clickOutsideOfGridCell();
             return false
         })
+        
     }
 
     clickOutsideOfGridCell(): void {

@@ -67,13 +67,61 @@ describe('Priced Items - Search Tests', () => {
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
     })
 
-    it('Test 8 - correct number of rows are displayed when searching on "Manufacturer" column', () => {
+    it('Test 8 - ensure that no data is displayed when searched on "Size" column', () => {
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('"')
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+    })
+
+    it('Test 9 - correct number of rows are displayed when searching on "Manufacturer" column', () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('Elk')
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(11);
+    })    
+
+    it('FAILING !! - Test 10 - ensure that no data is displayed when searched on "Quantity" column', () => {
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('ft')
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
     })
 
-    it('Test 9 - ensure that no data is displayed when searching for item that does not exist', () => {
+    it('FAILING !! - Test 11 - ensure that no data is displayed when searched on "Price" column', () => {
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('2.')
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+    })    
+
+    it('Test 12 - ensure that no data is displayed when searched on "Discount Multiplier" column', () => {
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('2.33')
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+    })
+
+    it('Test 13 - ensure that no data is displayed when searched on "Net Price" column', () => {
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('4.')
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+    })
+
+    it('FAILING !! - Test 14 - ensure that no data is displayed when searched on "Labor" column', () => {
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('0.5')
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+    })
+
+    it('Test 15 - ensure that no data is displayed when searched on "Total Price" column', () => {
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('46.')
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+    })
+
+    it('Test 16 - ensure that no data is displayed when searched on "Total Labor" column', () => {
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('5.5')
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+    })     
+    
+    it('Test 17 - ensure that no data is displayed when searching for item that does not exist', () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('test')
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
