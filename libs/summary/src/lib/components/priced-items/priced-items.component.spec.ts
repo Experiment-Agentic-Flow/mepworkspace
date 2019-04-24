@@ -570,6 +570,26 @@ describe('Priced items component', () => {
       expect(subject.groupState['Chilled water'].rowKeys).toEqual(['1', '1.1']);
     });
   });
+
+  describe('onEditorPreparing', ()=> {
+
+    it('should ONLY disable editing of the discount multiplier cell when the row being edited is discount multiplier and the item price is 0', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const component = { cancelEditData() {} };
+      const cancelSpy = spyOn(component, 'cancelEditData');
+
+      // Act
+      let onEditorPreparingArgs = { dataField: 'otherField', component: component, row: {  } };
+      subject.onEditorPreparing(onEditorPreparingArgs);
+      expect(cancelSpy).not.toHaveBeenCalled();
+
+      onEditorPreparingArgs = { dataField: 'discountMultiplier', component: component, row: { data: { price: 0 } } };
+      subject.onEditorPreparing(onEditorPreparingArgs);
+      expect(cancelSpy).toHaveBeenCalled();
+    });
+  })
   
   it('onSelectionChanged should call the facade to update the selected items ', () => {
 

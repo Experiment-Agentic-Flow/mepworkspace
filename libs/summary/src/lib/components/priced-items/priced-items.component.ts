@@ -8,7 +8,7 @@ import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 import { map, tap, distinctUntilChanged, take } from "rxjs/operators";
 import { Observable } from "rxjs";
 
-declare interface GroupInfo { 
+declare interface GroupInfo {
   key: string[],
   isExpanded: boolean,
   rowKeys: string[];
@@ -26,15 +26,15 @@ export class PricedItemsComponent implements OnInit {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
 
-  public groupState: { [groupRowKey: string]: GroupInfo } = { };
+  public groupState: { [groupRowKey: string]: GroupInfo } = {};
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
   public dataSource$: Observable<DataSource>;
   public expandedGroups: string[][] = [];
   public currentFilter = { key: 'auto', name: 'Immediately' };
-  
+
   private readonly keyFieldName = 'id';
-  
+
   constructor(private summaryFacade: SummaryFacade) { }
 
   ngOnInit() {
@@ -120,8 +120,7 @@ export class PricedItemsComponent implements OnInit {
 
   onOptionChanged(e) {
     // Clear group state on both ungroup all and ungroup of specific column.
-    if (e.fullName.indexOf(".groupIndex") > 1 && ((!e.value && e.previousValue === 0) ||  e.value === -1)) 
-    {
+    if (e.fullName.indexOf(".groupIndex") > 1 && ((!e.value && e.previousValue === 0) || e.value === -1)) {
       this.groupState = {};
     }
   }
@@ -130,16 +129,16 @@ export class PricedItemsComponent implements OnInit {
 
     const groupInfo = this.groupState[e.key.toString()];
 
-    if(!groupInfo) return;
+    if (!groupInfo) return;
 
     return this.selectedPricedItems$.pipe(take(1)).pipe(
       map((selectedRowKeys) => {
         let selectedRowsCount = 0;
         for (let i = 0; i < groupInfo.rowKeys.length; i++) {
-          if(selectedRowKeys.indexOf(groupInfo.rowKeys[i]) >= 0) {
+          if (selectedRowKeys.indexOf(groupInfo.rowKeys[i]) >= 0) {
             selectedRowsCount++;
           }
-          else if(selectedRowsCount > 1) { break; }
+          else if (selectedRowsCount > 1) { break; }
         }
 
         return (selectedRowsCount === groupInfo.rowKeys.length ? true : (selectedRowsCount > 0 ? undefined : false));
@@ -148,44 +147,50 @@ export class PricedItemsComponent implements OnInit {
 
   toggleGroupRowSelection(isChecked, e) {
 
-    if(isChecked === undefined) return;
+    if (isChecked === undefined) return;
 
     const groupInfo = this.groupState[e.key.toString()];
-    
+
     isChecked ? e.component.selectRows(groupInfo.rowKeys, true) : e.component.deselectRows(groupInfo.rowKeys);
   }
 
   onRowPrepared(e) {
-    
+
     if (e.rowType !== "group") return;
-    
+
     const groupRowKey = e.key.toString();
 
-    if(!this.groupState[groupRowKey]) {
-      const groupInfo = { 
-        key: e.key,        
+    if (!this.groupState[groupRowKey]) {
+      const groupInfo = {
+        key: e.key,
         isExpanded: e.data.items ? true : false,
         rowKeys: [],
       };
 
-      this.getRowKeysForGroup(groupInfo, e.data);     
-      
+      this.getRowKeysForGroup(groupInfo, e.data);
+
       this.groupState[groupRowKey] = groupInfo;
     }
   }
 
+  onEditorPreparing(e) {
+
+    if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
+      e.component.cancelEditData()
+    }
+  }
+  
   private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
 
     const dataItems = groupRowData.items || groupRowData.collapsedItems;
 
     for (let i = 0; i < dataItems.length; i++) {
-        const childItems = dataItems[i].items || dataItems[i].collapsedItems;
-        if (childItems) {
-          this.getRowKeysForGroup(groupInfo, dataItems[i]);
-        } else {
-          groupInfo.rowKeys.push(dataItems[i][this.keyFieldName]);
-        }
+      const childItems = dataItems[i].items || dataItems[i].collapsedItems;
+      if (childItems) {
+        this.getRowKeysForGroup(groupInfo, dataItems[i]);
+      } else {
+        groupInfo.rowKeys.push(dataItems[i][this.keyFieldName]);
+      }
     }
   }
-  
 }
