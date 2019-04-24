@@ -5,6 +5,8 @@
                     style="width: 32px; padding: 4px; display: table-cell; transform: scale(0.5, 0.5)"
                     icon="common:expand"
                     pressedIcon="common:collapse"
+                    [preventPressedToggle] = "true"
+                    [pressed]="selected.item == item"
                     [shouldShowCircle]="false"></icon-button>
         <ng-container *ngFor="let column of itemColumns">
             <span class="item-cell" [id]="item.id + '.' + column.field" (blur)="saveChange(column.field)" contenteditable="true" [style.width]="column.width" [innerHtml]="item[column.field]"></span>
