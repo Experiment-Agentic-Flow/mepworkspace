@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SearchItemComponent } from './search-item.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { PersistConfigService, MeasurementSystem } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, PickListViewModel, ContextSetting } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
 
@@ -57,6 +57,7 @@ describe('SearchItemComponent', () => {
       modifiedDate: null,
       jobItem: false
     }];
+    subject.currentKey = 11;
     subject.manufacturers = [{
       manufacturerID: 1,
       manufacturerName: null
@@ -67,4 +68,82 @@ describe('SearchItemComponent', () => {
   it('should create', () => {
     expect(subject).toBeTruthy();
   });
+
+  it('should emit on row click', () => {
+    const foo  = { id: 'id',
+      context: ContextSetting.Seed,
+      name: '',
+      used: false,
+      imageBase64: '',
+      estimateId: '',
+      tid: '',
+      parts: null,
+      systems: ['abc'],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false,
+    }
+    subject.selectedPicklist = foo;
+    const event = { 'rowType': 'data', 'key': 11, 
+    'component': {
+      getRowIndexByKey(val) { return val},
+      getRowElement(val) { return []}
+    },
+    'data': {'fittingEntryID': 'a', 'base64Image': '', 'textMatchScore': ''}  };
+    
+    spyOn( subject.BDPartUniqueEmit, 'emit');
+    subject.rowClicked(event);
+    fixture.detectChanges();
+    expect(subject.BDPartUniqueEmit.emit).toHaveBeenCalled();
+  });
+
+  it('should emit on select', () => {
+      const foo  = { id: 'id',
+      context: ContextSetting.Seed,
+      name: 'name',
+      used: false,
+      imageBase64: '',
+      estimateId: '',
+      tid: '',
+      parts: null,
+      systems: ['abc'],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false,
+    }
+    subject.selectedPicklist = foo;
+    subject.allpicklists = [ foo ];
+
+    spyOn( subject.addNewBDItem, 'emit');
+    subject.onSelectItem();
+    fixture.detectChanges();
+    expect(subject.addNewBDItem.emit).toHaveBeenCalled();
+  });
+
+  it('should emmit on cancel', () => {
+    subject.searchBDForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    spyOn( subject.cancelNewItem, 'emit');
+    subject.onCancel();
+    fixture.detectChanges();
+    expect(subject.cancelNewItem.emit).toHaveBeenCalled();
+  });
+
+  xit('should set key on row prepared', () => {
+    const event = { 'rowType': 'data', 'key': 11, 
+    'component': {
+      getRowIndexByKey(val) { return val},
+      getRowElement(val) { return []}
+    },
+    'data': {'fittingEntryID': 'a', 'base64Image': '', 'textMatchScore': ''}  };
+
+    subject.rowPreparedHandler(event);
+    // fixture.detectChanges();
+    expect(subject.currentKey).toBe(11);
+  });
+
+  xit('should show results on search', () => {
+    subject.onSearch();
+    fixture.detectChanges();
+    expect(subject.showSearchResults).toBeTruthy();
+  })
 });
