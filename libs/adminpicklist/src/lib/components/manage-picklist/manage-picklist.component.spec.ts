@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManagePicklistComponent } from './manage-picklist.component';
 import { DevExtremeModule } from 'devextreme-angular';
-import { PersistConfigService, MeasurementSystem } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, PickListViewModelClass } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -82,5 +82,50 @@ describe('ManagePicklistComponent', () => {
   it('should create', () => {
     expect(subject).toBeTruthy();
   });
+
+  it('should be true on show add picklist', () => {
+    subject.showAddPicklistPopup();
+    fixture.detectChanges();
+    expect(subject.addPicklistPopupVisible).toBeTruthy();
+  })
+
+  it('should emit on form submit', () => {
+    subject.newPicklistForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    spyOn( subject.saveSystemWithPicklist, 'emit');
+    subject.onNewPicklistFormSubmit(null);
+    fixture.detectChanges();
+    expect(subject.saveSystemWithPicklist.emit).toHaveBeenCalled();
+  } ) 
+
+  it('should emit on validate', () => {
+    subject.newPicklist = new PickListViewModelClass();
+    subject.newPicklist.id = 'id';
+    spyOn(subject.picklistNameUniqueEmit, 'emit');
+    subject.validateCallBackPicklistNotTaken( { value: 'foo'});
+    fixture.detectChanges();
+    expect(subject.picklistNameUniqueEmit.emit).toHaveBeenCalled();
+  })
+
+  it('should be false on cancel', () => {
+    subject.newPicklistForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    subject.onCancel(null);
+    fixture.detectChanges();
+    expect(subject.addPicklistPopupVisible).toBeFalsy();
+  })
+
+  it('should be false on cancel import', () => {
+    subject.importPicklistForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    subject.onCancelImport(null);
+    fixture.detectChanges();
+    expect(subject.importPicklistPopupVisible).toBeFalsy();
+  })
+
+  it('should be false on submit', () => {
+
+    subject.picklistItem.id = '123';
+    subject.onExistingPicklistFormSubmit(null);
+    fixture.detectChanges();
+    expect(subject.importPicklistPopupVisible).toBeFalsy();
+  })
 
 });
