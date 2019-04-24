@@ -92,33 +92,21 @@ describe('Priced Items - Grid Tests', () => {
         })
     })
 
-    it('Test 9 - ensure that new value can be entered for "Discount Multiplier"', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '9.99');
-        pricedItemsPage.clickOutsideOfGridCell();
-        expect(pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier)).toEqual('9.990')
-    })
-
-    it('Test 10 - ensure that new value can be entered for "Net price"', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '9');
-        pricedItemsPage.clickOutsideOfGridCell();
-        expect(pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice)).toEqual('9.00')
-    })
-
-    it('Test 11 - ensure that correct row is selected when select row is checked', () => {
+    it('Test 9 - ensure that correct row is selected when select row is checked', () => {
         pricedItemsPage.selectRows(0);
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
             [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
         );
     })
 
-    it('Test 12 - ensure that all rows are selected when select all rows is checked', () => {
+    it('Test 10 - ensure that all rows are selected when select all rows is checked', () => {
         pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
             [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
         );
     })
 
-    it('Test 13 - ensure that all rows are de-selected when select all rows is unchecked', () => {
+    it('Test 11 - ensure that all rows are de-selected when select all rows is unchecked', () => {
         pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
             [false, false, false, false, false, false, false, false, false, false, false, false, false, false,false, false,false, false, false, false]

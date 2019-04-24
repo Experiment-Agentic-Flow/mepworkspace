@@ -2,11 +2,11 @@
 <div class="dropdown" style="display: inline-block">
     <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
     <!-- Button size is independent from its class -->
-    <button [id]="'bsdropdown-button-' +text" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown" [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height">
+    <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown" [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height">
         <div class="centerVertical">
-            <span *ngIf="charIcon" class="char-icon mr-2">{{charIcon}}</span>
-            <span *ngIf="text" class="flex-Fill" style="margin-right: 8px">{{text}}</span>
-            <span *ngIf="!isChevronIconNotVisible">
+            <span *ngIf="charIcon" class="char-icon mr-2" id="{{id}}CharIcon">{{charIcon}}</span>
+            <span *ngIf="text" class="flex-grow-1" style="margin-right: 8px" id="{{id}}Text">{{text}}</span>
+            <span *ngIf="!isChevronIconNotVisible" id="{{id}}Svg">
                 <mat-icon [svgIcon]="icon" class="flexColumnStatic" [ngClass]="iconClass"></mat-icon>
             </span>
         </div>
@@ -14,7 +14,7 @@
 
     <!-- Others are based on this; changes must be in sync -->
     <!-- dropdown-item and href are required for up/down nav; href w/ # messes up routing, so use javascript:void(0) -->
-    <ul id="bsdropdown-list" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
+    <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
         <li *ngFor="let item of items">
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">

@@ -1,10 +1,10 @@
-import { Component, Input, Output, EventEmitter, ContentChild, TemplateRef, SimpleChanges } from "@angular/core"
+import { Component, Input, ContentChild, TemplateRef, SimpleChanges } from "@angular/core"
 import { Router } from "@angular/router"
-import { LocalizationManager } from "./localization/LocalizationManager"
 import { BaseDropdown, DropdownItem, BsBaseItem } from "./BaseDropdown"
 
 // Declarative drop down menu based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Wijmo ComboBox can't be customized to use our down arrow and remove the vertical line on the left
+// Note: Callers must set icon since BaseDropdown no longer does it
 @Component({
     selector: "bs-dropdown",
     templateUrl: "./BsDropdownComponent.html",

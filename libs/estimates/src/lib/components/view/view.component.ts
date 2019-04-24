@@ -1,4 +1,4 @@
-import { EstimateViewModel } from '@hcworkspace/persist';
+import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/persist';
 import { Component, OnInit } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
@@ -18,6 +18,7 @@ export class ViewComponent implements OnInit {
 
   popupVisible: boolean;
   popupVisibleEdit: boolean;
+  popupVisibleDuplicate: boolean;
 
   estimates$ = this.estimatesFacade.allEstimates$.pipe(
     map(estimates =>
@@ -34,6 +35,7 @@ export class ViewComponent implements OnInit {
   user: string;
 
   estimateViewModel: EstimateViewModel;
+  dupEstimateViewModel: DuplicateEstimateViewModel;
 
   constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute) {}
 
@@ -86,7 +88,16 @@ export class ViewComponent implements OnInit {
   }
 
   copyEstimate(estimate) {
-    alert('Copy Clicked for Estimate:' + estimate.name);
+    this.dupEstimateViewModel = new DuplicateEstimateViewModel(estimate.id);
+    this.popupVisibleDuplicate = true;
+  }
+
+  onEstimateDuplicate() {
+    if (this.dupEstimateViewModel.duplicate) {
+
+    }
+    this.popupVisibleDuplicate = false;
+
   }
 
   onFilterChanged(searchTerm: string) {

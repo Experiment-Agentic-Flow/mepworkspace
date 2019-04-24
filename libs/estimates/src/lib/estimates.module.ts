@@ -23,9 +23,11 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
+import { LicenseGuard } from '@hcworkspace/license';
+import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [AuthguardService],
+  { path: '', component: EstimatesComponent, canActivate: [AuthguardService, LicenseGuard],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
@@ -52,7 +54,8 @@ export const estimatesRoutes: Route[] = [
   declarations: [
     EstimatesComponent, CreateComponent, EstimatesnavComponent,
     ViewComponent, NewestimateComponent, StartsWithPipe, ContainsPipe,
-    EstimateNameComponent
+    EstimateNameComponent,
+    DupestimateComponent
   ],
   providers: [EstimatesResolverService, UserResolverService]
 })

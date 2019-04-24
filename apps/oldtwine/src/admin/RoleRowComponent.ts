@@ -2,7 +2,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from "@angular/core";
 import { DropdownItem } from "../common/components/BaseDropdown";
 import { ErrorMessagesComponent } from "../common/components/ErrorMessagesComponent";
-import { MoreKeys } from "../common/components/MoreMenuComponent";
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { TextInputLogic } from "../common/components/TextInputLogic";
 import { WaitingTextLogic } from "../common/components/WaitingTextLogic";
 import { RoleDto } from "../common/dto/Role";

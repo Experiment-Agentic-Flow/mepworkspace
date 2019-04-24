@@ -85,4 +85,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);
   }
+
+  // TODO: Call items component's
+  private addItem()
+  {
+    let item = new ItemDto();
+    item.libraryId = this.library.id;
+    item.description = "new item";  // TODO: I18N
+    item.takeoffUnit = "each";
+    this.library.items.push(item);
+  }
 }

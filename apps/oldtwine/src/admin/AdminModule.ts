@@ -32,6 +32,7 @@ import { NavigationSvgIconCollection } from "../app/images/NavigationSvgIconColl
 import { WizardSvgIconCollection } from "../app/images/WizardSvgIconCollection";
 import { EstimatingSvgCollection } from "../app/estimating/images/EstimatingSvgCollection";
 import { UserFilterPipe } from "./UserFilterPipe";
+import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 
 export const adminRoutes: Routes = [
     {
@@ -57,7 +58,8 @@ export const adminRoutes: Routes = [
         RouterModule,
         MatIconModule,
         LoadingModule,
-        CommonComponentsModule
+        CommonComponentsModule,
+        TwineCommonModule
     ],
     declarations: [
         AdminComponent,

@@ -4,7 +4,7 @@ import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
 import { accountRoutes } from '@hcworkspace/account';
 
-import { CustomersComponent, CustomerGuard } from '@hcworkspace/license';
+import { CustomersComponent, CustomerGuard, LicenseErrorsComponent } from '@hcworkspace/license';
 import { LoginComponent, AuthguardService, TheronGuard } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
@@ -64,7 +64,8 @@ const appRoutes: Routes = [
             allpicklists: AllpicklistsResolveService
         },
         data: { context: 'SEED' }
-    }
+    },
+    {path: 'licenseError', component: LicenseErrorsComponent}
 ];
 
 @NgModule({
