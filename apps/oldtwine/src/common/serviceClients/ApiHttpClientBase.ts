@@ -1,11 +1,13 @@
 import { HttpClient } from "@angular/common/http"
 import { Location } from '@angular/common';
 import { Observable } from "rxjs"
+import { LegacyTwineConfig } from "../../legacyTwineConfig";
 
 export class ApiHttpClientBase {
      constructor(
         protected client: HttpClient,
-        protected location: Location
+        protected location: Location,
+        protected readonly _legacyTwineConfig: LegacyTwineConfig
     ) { }
 
     // CRUD (asynchrounous)
@@ -43,8 +45,7 @@ export class ApiHttpClientBase {
 
     // Helpers
     protected getApiUri(requestTarget: string): string {
-        // TODO: FIX! local service location hard coded for now.
-        return `http://localhost:60321/${this.api}/${requestTarget}`;
+        return `${this._legacyTwineConfig.legacyTwineURI}/${this.api}/${requestTarget}`;
     }
 
     protected apiPath = "api";
@@ -57,8 +58,8 @@ export class ApiHttpClientBase {
 }
 
 export class AreaServiceClient extends ApiHttpClientBase {
-    protected constructor(public area: string, client: HttpClient, location: Location) {
-        super(client, location);
+    protected constructor(public area: string, client: HttpClient, location: Location, legacyTwineConfig: LegacyTwineConfig) {
+        super(client, location, legacyTwineConfig);
         this._baseRequestUri = area;
     }
 
@@ -68,16 +69,15 @@ export class AreaServiceClient extends ApiHttpClientBase {
     }
 
     get apiRequestUri(): string {
-        // TODO: FIX! local service location hard coded for now.
-        return `http://localhost:60321/${this.api}/${this.baseRequestUri}`;
+        return `${this._legacyTwineConfig.legacyTwineURI}/${this.api}/${this.baseRequestUri}`;
     }
 
     protected _baseRequestUri: string;
 }
 
 export class SetAndAreaServiceClient extends AreaServiceClient {
-    protected constructor(public setName: string, area: string, client: HttpClient, location: Location) {
-        super(area, client, location);
+    protected constructor(public setName: string, area: string, client: HttpClient, location: Location, legacyTwineConfig: LegacyTwineConfig) {
+        super(area, client, location, legacyTwineConfig);
         this._baseRequestUri = `${area}/${setName}`;
     }
 }
