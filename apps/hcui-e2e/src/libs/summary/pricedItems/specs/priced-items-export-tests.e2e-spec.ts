@@ -17,7 +17,7 @@ describe('Priced Items - Export Tests', () => {
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const estimateName = generateUniqueName('PricedItemsGridTests');
     const workbook = new Excel.Workbook();
-    const rowIndexes: number[] = [0, 2]; 
+    const rowIndexes: number[] = [0, 1];
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
@@ -51,7 +51,7 @@ describe('Priced Items - Export Tests', () => {
         })
     })
 
-    it('Test 4 - ensure that correct row headings are displayed in exported file', () => {
+    it('Test 4 - ensure that correct column headings are displayed in exported file', () => {
         workbook.xlsx.readFile(fileName).then(() => {
             const worksheet = workbook.getWorksheet(1);
             for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {
@@ -63,13 +63,10 @@ describe('Priced Items - Export Tests', () => {
     it('Test 5 - ensure that correct data rows are displayed in exported file', () => {
         workbook.xlsx.readFile(fileName).then(() => {
             const worksheet = workbook.getWorksheet(1);
-            rowIndexes.forEach((rowIndex)=>{
-                for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {                    
-                    if(rowIndex === 0){
-                        expect(worksheet.getRow(rowIndex+2).getCell(cellIndex).value).toEqual(pricedItemsData[rowIndex+1][cellIndex]);
-                    }else {
-                        expect(worksheet.getRow(rowIndex+1).getCell(cellIndex).value).toEqual(pricedItemsData[rowIndex+1][cellIndex]);
-                    }                    
+            rowIndexes.forEach((rowIndex) => {
+                for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {
+                    console.log('Row = ' + rowIndex, 'Column = ' + cellIndex, 'Value =' + worksheet.getRow(rowIndex + 2).getCell(cellIndex).value, 'Data = ' + pricedItemsData[rowIndex + 1][cellIndex])
+                    expect(worksheet.getRow(rowIndex + 2).getCell(cellIndex).value).toEqual(pricedItemsData[rowIndex + 1][cellIndex]);
                 }
             })
         })
@@ -90,5 +87,5 @@ describe('Priced Items - Export Tests', () => {
         })
     })*/
 
-    
+
 });
