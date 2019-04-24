@@ -174,6 +174,11 @@ export class PricedItemsComponent implements OnInit {
     }
   }
 
+  onEditorPreparing(e) {
+
+    e.editorOptions.onFocusIn = (args) => args.element.querySelector('.dx-texteditor-input').select();
+  }
+
   private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
 
     const dataItems = groupRowData.items || groupRowData.collapsedItems;
