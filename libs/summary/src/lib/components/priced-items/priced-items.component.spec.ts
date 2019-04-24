@@ -10,7 +10,8 @@ import { Directive, Input, Pipe, PipeTransform } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import ArrayStore from 'devextreme/data/array_store';
-import { ShareModule } from "@hcworkspace/share";
+import { ShareModule, LocaleService } from "@hcworkspace/share";
+
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -40,6 +41,10 @@ describe('Priced items component', () => {
       updateSelectedPricedItems(ids) { }
     };
 
+    const localeFacade = <any> {
+      getCountryCode() { return 'en-US'; }
+    }
+
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
@@ -50,7 +55,9 @@ describe('Priced items component', () => {
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, ShareModule],
       providers: [
         PricedItemsComponent,
-        { provide: SummaryFacade, useFactory: () => summaryFacade }
+        { provide: SummaryFacade, useFactory: () => summaryFacade },
+        { provide: LocaleService, useFactory: () => localeFacade }
+
       ]
     }).compileComponents();
   }));
@@ -216,7 +223,6 @@ describe('Priced items component', () => {
 
     // Arrange
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    subject.locale = 'en-US';
     const eventData = { value: '100' }
 
     // Act
@@ -230,7 +236,6 @@ describe('Priced items component', () => {
 
     // Arrange
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    subject.locale = 'en-US';
     const eventData = { value: '100' }
 
     // Act
