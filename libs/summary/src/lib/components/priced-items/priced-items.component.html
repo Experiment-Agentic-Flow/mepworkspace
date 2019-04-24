@@ -9,6 +9,7 @@
     (onContentReady)="onContentReady($event)"
     (onOptionChanged)="onOptionChanged($event)"
     (onRowPrepared)="onRowPrepared($event)"
+    (onEditorPreparing)="onEditorPreparing($event)"
     (onSelectionChanged)="onSelectionChanged($event)"
     [selectedRowKeys]="selectedPricedItems$ | async">
 
@@ -87,17 +88,17 @@
       [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [visible]="false">
     </dxi-column>
 
-    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="editableCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
+    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" groupCellTemplate="groupedHeaderCell" 
+      [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }" >
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
-        <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule> 
+        <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false" message="Discount multiplier must be a number greater than or equal to 0"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="editableCell" groupCellTemplate="groupedHeaderCell" 
       [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-        <dxi-validation-rule type="range" min="0.01" max="99999.00" message="Net price must be between 0.01 and 99999.00" ></dxi-validation-rule>
+        <dxi-validation-rule type="range" min="0.00" max="99999.00" message="Net price must be between 0.00 and 99999.00" ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
@@ -149,6 +150,12 @@
       [attr.data-test-field]="cell.column.dataField"
       [ngClass]="{'edited-cell-value': cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original']}">
       {{cell.text}}
+    </div>
+
+    <div *dxTemplate="let cell of 'discountMultiplierCell'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField">
+      <span *ngIf="cell.data.price > 0">{{cell.text}}</span>
     </div>
 
     <div *dxTemplate="let cell of 'materialCell'"
