@@ -1,0 +1,59 @@
+<!-- <p>
+  finallabordetail works!
+</p> -->
+<div style="padding-top: 10px;">
+    <div class="row" style="border: 1px solid #e2e2e7;background-color:#F9F9FB">
+      <div class="col-3">
+        <div style="text-align: right">
+          <div style="padding-top: 10px;white-space: nowrap;">
+            <h5>Direct Labor</h5>
+              <span class="btn btn-link" (click)="onViewDirectLabor()">
+                (View)</span>
+          </div>
+        </div>
+      </div>
+  
+      <div class="col-9">
+        <div style="padding-top: 10px; padding-right: 5px;text-align: right;">
+          <h5>Total Cost</h5>
+          <p> {{(laborPricing | async)?.directLaborTotalCost  | currency}}</p>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="border: 1px solid #e2e2e7;background-color:#F9F9FB">
+      <div class="col-3">
+        <div style="text-align: right">
+          <div style="padding-top: 10px;white-space: nowrap;">
+            <h5>Breakdown Factoring</h5>
+              <span class="btn btn-link" (click)="onViewBreakdownFactoring()">
+                (View) </span>
+          </div>
+        </div>
+      </div>
+  
+      <div class="col-9">
+        <div style="padding-top: 10px; padding-right: 5px;text-align: right;">
+          <h5>Total Cost</h5>
+          <p> {{(laborPricing | async)?.breakdownFactoringTotalCost  | currency}}</p>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="border: 1px solid #e2e2e7;background-color:#F9F9FB">
+        <div class="col-3">
+          <div style="text-align: right">
+            <div style="padding-top: 10px;white-space: nowrap;">
+              <h5>Indirect Labor</h5>
+                <span class="btn btn-link" (click)="onViewIndirectLabor()">
+                  (View) </span>
+            </div>
+          </div>
+        </div>
+    
+        <div class="col-9">
+          <div style="padding-top: 10px; padding-right: 5px;text-align: right;">
+            <h5>Total Cost</h5>
+            <p> {{(laborPricing | async)?.indirectLaborTotalCost  | currency}}</p>
+          </div>
+        </div>
+      </div>
+  </div>

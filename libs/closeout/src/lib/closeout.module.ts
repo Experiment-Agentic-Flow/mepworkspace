@@ -32,6 +32,16 @@ import { SubgroupfooterComponent } from './components/subgroupfooter/subgroupfoo
 import { SubgrouplistComponent } from './components/subgrouplist/subgrouplist.component';
 import { SubquoteComponent } from './components/subquote/subquote.component';
 import { ShareModule } from '@hcworkspace/share';
+import { FinalmaterialComponent } from './components/finalmaterial/finalmaterial.component';
+import { FinalmaterialcalculatorComponent } from './components/finalmaterialcalculator/finalmaterialcalculator.component';
+import { FinallaborComponent } from './components/finallabor/finallabor.component';
+import { FinallaborcalculatorComponent } from './components/finallaborcalculator/finallaborcalculator.component';
+import { FinalrentalequipmentComponent } from './components/finalrentalequipment/finalrentalequipment.component';
+import { FinalgeneralexpenseComponent } from './components/finalgeneralexpense/finalgeneralexpense.component';
+import { FinalsubcontractorComponent } from './components/finalsubcontractor/finalsubcontractor.component';
+import { FinallabordetailComponent } from './components/finallabordetail/finallabordetail.component';
+import { FinalmaterialdetailComponent } from './components/finalmaterialdetail/finalmaterialdetail.component';
+import { FinalmasterComponent } from './components/finalmaster/finalmaster.component';
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [AuthguardService]}
 ];
@@ -75,7 +85,17 @@ export const closeoutRoutes: Route[] = [
     SubaddquoteComponent,
     SubaddgroupComponent,
     SubgroupfooterComponent,
-    SubquoteComponent
+    SubquoteComponent,
+    FinalmaterialComponent,
+    FinalmaterialcalculatorComponent,
+    FinallaborComponent,
+    FinallaborcalculatorComponent,
+    FinalrentalequipmentComponent,
+    FinalgeneralexpenseComponent,
+    FinalsubcontractorComponent,
+    FinallabordetailComponent,
+    FinalmaterialdetailComponent,
+    FinalmasterComponent
 
   ] 
 })

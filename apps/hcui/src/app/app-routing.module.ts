@@ -1,4 +1,4 @@
-import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService } from '@hcworkspace/closeout';
+import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService, FinalpricingResolverService } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
@@ -54,7 +54,8 @@ const appRoutes: Routes = [
         equipments: EquipmentResolverService,
         generalexpenses: GeneralExpenseResolverService,
         labors: LaborResolverService,
-        subs: SubResolverService
+        subs: SubResolverService,
+        //finalpricings: FinalpricingResolverService
     }, },
     {
         path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard],
