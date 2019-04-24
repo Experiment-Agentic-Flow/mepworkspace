@@ -179,7 +179,14 @@ export class PricedItemsComponent implements OnInit {
       e.component.cancelEditData()
     }
   }
-  
+
+  customizeExcelCell(options) {
+    
+    if (options.gridCell.rowType === 'data' && options.gridCell.column.dataField === 'discountMultiplier' && options.gridCell.data.price === 0) {
+      options.value = undefined;
+    }
+  }
+
   private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
 
     const dataItems = groupRowData.items || groupRowData.collapsedItems;

@@ -22,14 +22,14 @@ class RouterLinkTestDoubleDirective {
 
 @Pipe({ name: 'localeAwareFormatter' })
 class LocaleFormatterPipeStub implements PipeTransform {
-  transform(value: string, ...args: any[]) {}
+  transform(value: string, ...args: any[]) { }
 }
 
 describe('Priced items component', () => {
 
   beforeEach(async(() => {
 
-    const summaryFacade = <any> {
+    const summaryFacade = <any>{
       get selectedPricedItemIds$() { return of(); },
       get pricedItems$() {
         return of();
@@ -117,44 +117,85 @@ describe('Priced items component', () => {
     })
 
     it('should hide the labor factor column when the export is starting', () => {
-     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-     const eventData = {
-       component: {
-         beginUpdate() {},
-         columnOption() {},
-       }
-     }
-     const optionsSpy = spyOn(eventData.component, 'columnOption');
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventData = {
+        component: {
+          beginUpdate() { },
+          columnOption() { },
+        }
+      }
+      const optionsSpy = spyOn(eventData.component, 'columnOption');
 
       // Act
-     subject.onExporting(eventData);
+      subject.onExporting(eventData);
 
-     // Asert
-     expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
-   })
+      // Asert
+      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
+    })
 
-   it('should hide the unit column when export has finished',()=> {
+    it('should hide the unit column when export has finished', () => {
 
-     // Arrange
-     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-     const eventData = {
-       component: {
-         endUpdate() {},
-         columnOption() {},
-       }
-     }
-     const optionsSpy = spyOn(eventData.component, 'columnOption');
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventData = {
+        component: {
+          endUpdate() { },
+          columnOption() { },
+        }
+      }
+      const optionsSpy = spyOn(eventData.component, 'columnOption');
 
-     // Act
-     subject.onExported(eventData);
+      // Act
+      subject.onExported(eventData);
 
-     // Assert
-     expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
-   })
+      // Assert
+      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
+    })
+
+    it('should ONLY blank values for the discountMultiplier field', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const exportArgs = {
+        gridCell: {
+          rowType: 'data',
+          column: { dataField: 'otherField' },
+          data: { price: 0 }
+        },
+        value: 10
+      }
+
+      subject.customizeExcelCell(exportArgs);
+      expect(exportArgs.value).toBe(10);
+
+    });
+
+    it('should ONLY blank values for the discount multiplier field when the item price is 0', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const exportArgs = {
+        gridCell: {
+          rowType: 'data',
+          column: { dataField: 'discountMultiplier' },
+          data: { price: 0 }
+        },
+        value: 10
+      }
+
+      exportArgs.gridCell.data.price = 1
+      subject.customizeExcelCell(exportArgs);
+      expect(exportArgs.value).toBe(10);
+
+      exportArgs.gridCell.data.price = 0
+      subject.customizeExcelCell(exportArgs);
+      expect(exportArgs.value).toBeUndefined();
+
+    });
   });
 
-  describe('grid functions', ()=> {
-    it('should format the price summary totals to two decimal places when the value is a whole number',()=> {
+  describe('grid functions', () => {
+    it('should format the price summary totals to two decimal places when the value is a whole number', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -267,7 +308,7 @@ describe('Priced items component', () => {
     ]);
   });
 
-  describe('onOptionChanged', ()=> {
+  describe('onOptionChanged', () => {
     it('should reset the group state when ungrouping all columns at once', () => {
 
       // Arrange
@@ -303,7 +344,7 @@ describe('Priced items component', () => {
     });
   });
 
-  describe('toggleGroupRowSelection', ()=> {
+  describe('toggleGroupRowSelection', () => {
     it('should not toggle the group rows when checked value is undefined', () => {
 
       // Arrange
@@ -402,7 +443,7 @@ describe('Priced items component', () => {
     });
   })
 
-  describe('isGroupSelected', ()=> {
+  describe('isGroupSelected', () => {
     it('should return true when all rows in the group have been selected', (done) => {
       // Arrange
       const summaryFacade = TestBed.get(SummaryFacade);
@@ -443,11 +484,11 @@ describe('Priced items component', () => {
         expect(result).toBeUndefined();
         done();
       });
-      
+
     });
   })
-  
-  describe('onRowPrepared', ()=> {
+
+  describe('onRowPrepared', () => {
 
     it('should add the groupInfo to state ONLY when a group row is created', () => {
 
@@ -571,17 +612,17 @@ describe('Priced items component', () => {
     });
   });
 
-  describe('onEditorPreparing', ()=> {
+  describe('onEditorPreparing', () => {
 
     it('should ONLY disable editing of the discount multiplier cell when the row being edited is discount multiplier and the item price is 0', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const component = { cancelEditData() {} };
+      const component = { cancelEditData() { } };
       const cancelSpy = spyOn(component, 'cancelEditData');
 
       // Act
-      let onEditorPreparingArgs = { dataField: 'otherField', component: component, row: {  } };
+      let onEditorPreparingArgs = { dataField: 'otherField', component: component, row: {} };
       subject.onEditorPreparing(onEditorPreparingArgs);
       expect(cancelSpy).not.toHaveBeenCalled();
 
@@ -590,7 +631,7 @@ describe('Priced items component', () => {
       expect(cancelSpy).toHaveBeenCalled();
     });
   })
-  
+
   it('onSelectionChanged should call the facade to update the selected items ', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
