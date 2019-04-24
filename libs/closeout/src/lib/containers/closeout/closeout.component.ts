@@ -3,7 +3,7 @@ import { Component, OnInit, Inject, LOCALE_ID } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
 
- 
+
 
 @Component({
   selector: 'mep-closeout',
@@ -22,17 +22,17 @@ export class CloseoutComponent implements OnInit {
   showSubContractors = false;
   showFinal = false;
   selectedPanel = 'labor';
-  nextButtonText='Rental Equipment';
+  nextButtonText = 'Rental Equipment';
   subAsync = this.closeoutFacade.subGroups$;
+  callingComponetRef: string;
 
-  
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
- 
+
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
-    this.finalPricing = this.closeoutFacade.finalPricing$;
-    this.closeoutFacade.loadFinalPricing('estimateId');
+    //this.finalPricing = this.closeoutFacade.finalPricing$;
+    //this.closeoutFacade.loadFinalPricing('estimateId');
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
@@ -43,7 +43,7 @@ export class CloseoutComponent implements OnInit {
     this.closeoutFacade.saveGeneralExpense(e);
   }
 
-  onSaveLabor(e: LaborPayloadModel){
+  onSaveLabor(e: LaborPayloadModel) {
     this.closeoutFacade.saveLabor(e);
   }
 
@@ -51,7 +51,8 @@ export class CloseoutComponent implements OnInit {
   //   this.closeoutFacade.saveSub(e); 
   // }
 
-  onUpdateFooterNav(callingComponent: string){
+  onUpdateFooterNav(callingComponent: string) {
+    this.callingComponetRef = callingComponent;
     switch (callingComponent) {
       case 'mep-crewrate':
         {
@@ -76,8 +77,8 @@ export class CloseoutComponent implements OnInit {
           break;
         }
 
+    }
   }
-}
 
   showPanel(panel) {
     this.selectedPanel = panel;
@@ -92,7 +93,7 @@ export class CloseoutComponent implements OnInit {
         this.showFinal = false;
         break;
 
-        case 'ge':
+      case 'ge':
         this.nextButtonText = 'Sub Contractors';
         this.showLabor = false;
         this.showEquipment = false;
@@ -135,7 +136,7 @@ export class CloseoutComponent implements OnInit {
     const selectedPanel = this.selectedPanel;
     switch (selectedPanel) {
       case 'equipment':
-       this.nextButtonText = 'Rental Equipment';
+        this.nextButtonText = 'Rental Equipment';
         this.selectedPanel = 'labor';
         this.showLabor = true;
         this.showEquipment = false;
@@ -176,6 +177,11 @@ export class CloseoutComponent implements OnInit {
 
       case 'labor':
       default:
+        //special handling if current this.nextButtonText='labor'
+        //const spythisnextButtonText = this.nextButtonText;
+        if (this.callingComponetRef) {
+          this.closeoutFacade.DirectLaborTotalsShow(true);
+        }
         this.nextButtonText = 'Rental Equipment';
         this.selectedPanel = 'labor';
         this.showLabor = true;
