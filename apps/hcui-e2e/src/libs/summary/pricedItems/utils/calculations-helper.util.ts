@@ -1,7 +1,6 @@
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { promise, browser } from "protractor";
 import { formatNumber } from "@angular/common";
-import { constants } from "http2";
 
 export function recalculateTotalLabor(row): promise.Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
@@ -10,6 +9,7 @@ export function recalculateTotalLabor(row): promise.Promise<string> {
         return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Labor).then((laborValue) => {
             let totalLabor: string;
             totalLabor = (parseFloat(quantityValue) * parseFloat(laborValue)).toFixed(3);
+            
             return totalLabor;
         })
     })

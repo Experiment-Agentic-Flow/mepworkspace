@@ -4,16 +4,16 @@ import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.p
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { calculateMaterialTotal, isCorrectMaterialTotalDisplayed } from "../utils/calculations-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { browser } from "protractor";
 
 describe('Priced Items - Material total Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-
     const estimateName = generateUniqueName('PricedItemsMaterialTotalTests');
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
+        createNewEstimates(estimateName);        
         secondaryNavigationPage.clickSummaryLink();
     })
 
@@ -76,6 +76,7 @@ describe('Priced Items - Material total Tests', () => {
 
     it('Test 10 - ensure that displayed material total calculation is correct when discount multiplier is changed when items are ungrouped', () => {
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '99.999');
+        browser.sleep(5000);
         expect(calculateMaterialTotal()).toEqual('2007958.84');
     })
 
