@@ -60,23 +60,16 @@ export class PricedItemsComponent implements OnInit {
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
+    if(update.discountMultiplier !== undefined) {
+      this.summaryFacade.updatePricedItemDiscountMultiplier(key, update.discountMultiplier);
+    }
 
-    switch (Object.keys(update)[0]) {
-      case 'discountMultiplier':
-        {
-          this.summaryFacade.updatePricedItemDiscountMultiplier(key, Object.values(update)[0]);
-          break;
-        }
-      case 'netPrice':
-        {
-          this.summaryFacade.updatePricedItemNetPrice(key, Object.values(update)[0]);
-          break;
-        }
-      case 'laborHours':
-        {
-          this.summaryFacade.updatePricedItemLaborHours(key, Object.values(update)[0]);
-          break;
-        }
+    if(update.netPrice !== undefined) {
+      this.summaryFacade.updatePricedItemNetPrice(key, update.netPrice);
+    }
+
+    if(update.laborHours !== undefined) {
+      this.summaryFacade.updatePricedItemLaborHours(key, update.laborHours);
     }
   }
 
@@ -180,6 +173,11 @@ export class PricedItemsComponent implements OnInit {
 
       this.groupState[groupRowKey] = groupInfo;
     }
+  }
+
+  onEditorPreparing(e) {
+
+    e.editorOptions.onFocusIn = (args) => args.element.querySelector('.dx-texteditor-input').select();
   }
 
   private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
