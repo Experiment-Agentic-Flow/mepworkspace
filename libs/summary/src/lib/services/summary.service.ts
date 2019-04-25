@@ -23,7 +23,7 @@ export class SummaryService {
           size: '1/4"',
           quantity: 10,
           quantityUnit: '',
-          price: 0.0,
+          price: 2.0,
           priceUnit: 'ea',
           discountMultiplier: 0.8,
           discountMultiplierManuallyChanged: false,
