@@ -160,7 +160,7 @@
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
       [ngClass]="{'edited-cell-value': formatEditedCell(cell)}">
-      <span *ngIf="cell.data.price > 0">{{cell.text | number: '1.3-3'}}}</span>
+      <span *ngIf="cell.data.price > 0">{{cell.text | number: '1.3-3'}}</span>
     </div>
 
     <div *dxTemplate="let cell of 'materialCell'"
