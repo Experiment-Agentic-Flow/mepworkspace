@@ -34,7 +34,20 @@ describe('Summary Reducer', () => {
 
     });
 
-    it('should update priced item discount multiplier field for selected rows when processing BulkUpdatePricedItemDiscountMultiplier action', () => {
+    it('should NOT update priced item discount multiplier field for an item that has a price of 0 when processing UpdatePricedItemDiscountMultiplier action ', () => {
+
+      const state: SummaryState = <any>{
+        summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 0.0, price: 0 }] },
+        summaryLoaded: true
+      };
+      summaryReducer(state, <any>{});
+
+      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const currentState = summaryReducer(state, action);
+      expect(currentState.summary.pricedItems[0].discountMultiplier).toBe(0.0);
+    });
+
+    it('should update priced item discount multiplier field for selected items when processing BulkUpdatePricedItemDiscountMultiplier action', () => {
 
       const selectedItemIds = ['id-1', 'id-3'];
 
@@ -54,6 +67,28 @@ describe('Summary Reducer', () => {
       const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => selectedItemIds.indexOf(item.id) >= 0).some(item => item.discountMultiplier !== 0.5)).toBe(false);
+
+    });
+
+    it('should NOT update priced item discount multiplier field for selected items where the item price is 0 when processing BulkUpdatePricedItemDiscountMultiplier action', () => {
+
+      const selectedItemIds = ['id-1', 'id-2'];
+
+      const state: SummaryState = <any>{
+        summary: {
+          pricedItems: [
+            <any>{ id: 'id-1', netPrice: 10, discountMultiplier: 1.0, price: 10 },
+            <any>{ id: 'id-2', netPrice: 10, discountMultiplier: 0.0, price: 0 }
+          ],
+          selectedPricedItemIds: selectedItemIds
+        },
+        summaryLoaded: true
+      };
+      summaryReducer(state, <any>{});
+
+      const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
+      const currentState = summaryReducer(state, action);
+      expect(currentState.summary.pricedItems[1].discountMultiplier).toBe(0.0);
 
     });
 
@@ -90,6 +125,19 @@ describe('Summary Reducer', () => {
       const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].netPrice).toBe(5);
+    });
+
+    it('should NOT recalculate the net price when updating the discount multiplier when the item price is 0', () => {
+
+      const state: SummaryState = <any>{
+        summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 0 }] },
+        summaryLoaded: true
+      };
+      summaryReducer(state, <any>{});
+
+      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const currentState = summaryReducer(state, action);
+      expect(currentState.summary.pricedItems[0].netPrice).toBe(10);
     });
 
     it('should update priced item net price field when processing UpdatePricedItemNetPrice action', () => {
