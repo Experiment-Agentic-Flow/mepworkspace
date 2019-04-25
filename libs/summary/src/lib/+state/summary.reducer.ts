@@ -48,7 +48,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
     case SummaryActionTypes.BulkUpdatePricedItemDiscountMultiplier: {
 
-      const items = state.summary.pricedItems.filter(item => state.summary.selectedPricedItemIds.indexOf(item.id) >= 0);
+      const items = state.summary.pricedItems.filter(item => state.summary.selectedPricedItemIds.indexOf(item.id) >= 0 && item.price > 0);
       const update = getDiscountMultiplierUpdate(items, action.payload.discountMultiplier);
 
       state = {
@@ -62,25 +62,22 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
     case SummaryActionTypes.UpdatePricedItemDiscountMultiplier: {
 
-      const item: PricedItem = state.summary.pricedItems.find(items => items.id === action.payload.id);
-      console.log("action UpdatePricedItemDiscountMultiplier")
-
-      const update = getDiscountMultiplierUpdate([item], action.payload.discountMultiplier);
+      const items: PricedItem[] = state.summary.pricedItems.filter(pricedItem => pricedItem.id === action.payload.id && pricedItem.price > 0);
+      
+      const update = getDiscountMultiplierUpdate(items, action.payload.discountMultiplier);
 
       state = {
         ...state,
         summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, update) }
       };
-
+      
       break;
-
     }
 
     case SummaryActionTypes.UpdatePricedItemNetPrice: {
 
       const item = state.summary.pricedItems.find(p => p.id === action.payload.id);
-      console.log("action UpdatePricedItemNetPrice")
-      console.dir(action.payload);
+      
       const update: Update =
       {
         id: item.id,
@@ -140,6 +137,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
 function getDiscountMultiplierUpdate(items: PricedItem[], discountMultiplier: number): Update[] {
   const update: Update[] = [];
+
   items.forEach(item => {
     update.push(
       {
