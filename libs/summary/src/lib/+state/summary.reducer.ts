@@ -97,7 +97,12 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
             property: 'netPriceManuallyChanged',
             value: true
           },
+          {
+            property: 'discountMultiplierManuallyChanged',
+            value: false
+          },
         ]
+
       };
 
       state = {
@@ -165,7 +170,11 @@ function getDiscountMultiplierUpdate(items: PricedItem[], discountMultiplier: nu
           {
             property: 'discountMultiplierManuallyChanged',
             value: true
-          }
+          },
+          {
+            property: 'netPriceManuallyChanged',
+            value: false
+          },          
         ]
       });
   });

@@ -159,6 +159,31 @@ describe('Summary Reducer', () => {
       ]);
     });
 
+    it('should set reset netPriceManuallyChanged to false for selected rows when processing BulkUpdatePricedItemDiscountMultiplier action', () => {
+      const selectedItemIds = ['id-1', 'id-3'];
+
+      const state: SummaryState = <any>{
+        summary: {
+          pricedItems: [
+            <any>{ id: 'id-1', netPrice: 10, discountMultiplier: 1.0, price: 10 },
+            <any>{ id: 'id-2', netPrice: 10, discountMultiplier: 1.0, price: 10 },
+            <any>{ id: 'id-3', netPrice: 10, discountMultiplier: 1.0, price: 10 }
+          ],
+          selectedPricedItemIds: selectedItemIds
+        },
+        summaryLoaded: true
+      };
+      summaryReducer(state, <any>{});
+
+      const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
+      const currentState=summaryReducer(state, action);
+      expect(currentState.summary.pricedItems).toEqual(<any>[
+        jasmine.objectContaining({ id: 'id-1', netPriceManuallyChanged: false }),
+        jasmine.objectContaining({ id: 'id-2' }),
+        jasmine.objectContaining({ id: 'id-3', netPriceManuallyChanged: false }),
+      ]);
+    });
+
     it('should set discountMultiplierManuallyChanged to true when processing UpdatePricedItemDiscountMultiplier action ', () => {
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
@@ -170,6 +195,20 @@ describe('Summary Reducer', () => {
       const currentState=summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({id: 'id', discountMultiplierManuallyChanged: true})
+      ]);
+    });
+
+    it('should set netPriceManuallyChanged to false when processing UpdatePricedItemDiscountMultiplier action ', () => {
+      const state: SummaryState = <any>{
+        summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
+        summaryLoaded: true
+      };
+      summaryReducer(state, <any>{});
+
+      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const currentState=summaryReducer(state, action);
+      expect(currentState.summary.pricedItems).toEqual(<any>[
+        jasmine.objectContaining({id: 'id', netPriceManuallyChanged: false})
       ]);
     });
 
@@ -185,6 +224,21 @@ describe('Summary Reducer', () => {
       const currentState=summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({ id: 'id', netPriceManuallyChanged: true })
+      ]);
+    });
+
+    it('should set discountMultiplierManuallyChanged to false when processing UpdatePricedItemNetPrice action', () => {
+
+      const state: SummaryState = <any>{
+        summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
+        summaryLoaded: true
+      };
+      summaryReducer(state, <any>{});
+
+      const action = new UpdatePricedItemNetPrice({ id: 'id', netPrice: 5 });
+      const currentState=summaryReducer(state, action);
+      expect(currentState.summary.pricedItems).toEqual(<any>[
+        jasmine.objectContaining({ id: 'id', discountMultiplierManuallyChanged: false })
       ]);
     });
 
