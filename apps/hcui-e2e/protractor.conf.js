@@ -92,7 +92,9 @@ exports.config = {
     'browserName': 'chrome',
      chromeOptions: {
       args: [
-        "--disable-gpu", "--window-size=1920,1080"
+        "--disable-gpu", 
+        "--window-size=1920,1084", "--headless"
+        //"--window-size=1280,1024", "--headless"
       ]
     },
   },
