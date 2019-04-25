@@ -4,7 +4,9 @@ import { TakeoffSummary, SummaryModel } from '../models/takeoff-summary.model';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
-export type UpdatablePropertyNames = 'netPrice' | 'discountMultiplier' | 'laborHours'
+export type UpdatablePropertyNames = 'netPrice' | 'netPriceManuallyChanged'
+  |  'discountMultiplier' | 'discountMultiplierManuallyChanged'
+  | 'laborHours' | 'laborHoursManuallyChanged'
 export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames>;
 
 interface UpdateItem {
@@ -86,9 +88,18 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
           },
           {
             property: 'discountMultiplier',
-            value: item.price === 0 ? 0 : action.payload.netPrice / item.price
-          }
+            value: action.payload.netPrice / item.price
+          },
+          {
+            property: 'netPriceManuallyChanged',
+            value: true
+          },
+          {
+            property: 'discountMultiplierManuallyChanged',
+            value: false
+          },
         ]
+
       };
 
       state = {
@@ -108,6 +119,10 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
           {
             property: 'laborHours',
             value: action.payload.laborHours
+          },
+          {
+            property: 'laborHoursManuallyChanged',
+            value: true
           }
         ]
       };
@@ -148,7 +163,15 @@ function getDiscountMultiplierUpdate(items: PricedItem[], discountMultiplier: nu
           {
             property: 'netPrice',
             value: item.price * discountMultiplier
-          }
+          },
+          {
+            property: 'discountMultiplierManuallyChanged',
+            value: true
+          },
+          {
+            property: 'netPriceManuallyChanged',
+            value: false
+          },          
         ]
       });
   });

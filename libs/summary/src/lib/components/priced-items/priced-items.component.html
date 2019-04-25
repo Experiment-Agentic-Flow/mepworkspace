@@ -150,7 +150,7 @@
     <div *dxTemplate="let cell of 'editableCell'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      [ngClass]="{'edited-cell-value': cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original']}">
+      [ngClass]="{'edited-cell-value': cell.data[cell.column.dataField + 'ManuallyChanged']}">
       {{cell.text}}
     </div>
 
