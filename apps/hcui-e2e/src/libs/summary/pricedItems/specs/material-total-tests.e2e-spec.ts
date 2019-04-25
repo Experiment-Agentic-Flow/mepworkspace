@@ -61,7 +61,7 @@ describe('Priced Items - Material total Tests', () => {
         pricedItemsPage.expandGroup('Cold water,Steel');
         pricedItemsPage.enterNewValueInGridCell(6, PricedItemsGridColumns.NetPrice, 99999.00);
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, 23.33);
-        expect(calculateMaterialTotal()).toEqual('2006958.76'); // Expected '2006843.76' to equal '2006958.76'.
+        expect(calculateMaterialTotal()).toEqual('2006958.76');
     })
 
     it('Test 8 - ensure that displayed material total is correct when net price is changed for multiple items when multi-grouped', () => {
@@ -71,7 +71,7 @@ describe('Priced Items - Material total Tests', () => {
     it('Test 9 - ensure that displayed Material total is correct when items are ungrouped', () => {
         pricedItemsPage.ungroupColumnDragAndDrop(PricedItemsGridColumns.Material);
         pricedItemsPage.ungroupColumnDragAndDrop(PricedItemsGridColumns.System);
-        expect(isCorrectMaterialTotalDisplayed()).toBeTruthy(); // Expected false to be truthy.
+        expect(isCorrectMaterialTotalDisplayed()).toBeTruthy();
     })
 
     it('Test 10 - ensure that displayed material total calculation is correct when discount multiplier is changed when items are ungrouped', () => {
@@ -83,7 +83,7 @@ describe('Priced Items - Material total Tests', () => {
         expect(isCorrectMaterialTotalDisplayed()).toBeTruthy();
     })
 
-    it('FAILING!! Test 12 - ensure that material total is calculated correctly when discount multiplier is changed for multiple items when grouped', () => {
+    it('Test 12 - ensure that material total is calculated correctly when discount multiplier is changed for multiple items when grouped', () => {
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
         pricedItemsPage.expandGroup('Chilled water');
         pricedItemsPage.expandGroup('Cold water');
@@ -91,10 +91,10 @@ describe('Priced Items - Material total Tests', () => {
         pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.DiscountMultiplier, 99.99);
         pricedItemsPage.enterNewValueInGridCell(7, PricedItemsGridColumns.DiscountMultiplier, 99.99);
         pricedItemsPage.enterNewValueInGridCell(10, PricedItemsGridColumns.DiscountMultiplier, 99.99);
-        expect(calculateMaterialTotal()).toEqual('2024440.68'); // Expected '2024440.67' to equal '2024440.68'.
+        expect(calculateMaterialTotal()).toEqual('2024440.68');
     })
 
-    it('FAILING!! Test 13 - ensure that displayed material total is correct when discount multiplier is changed for multiple items when grouped', () => {
-        expect(isCorrectMaterialTotalDisplayed()).toBeTruthy(); // Expected false to be truthy.
+    it('Test 13 - ensure that displayed material total is correct when discount multiplier is changed for multiple items when grouped', () => {
+        expect(isCorrectMaterialTotalDisplayed()).toBeTruthy();
     })
 })
