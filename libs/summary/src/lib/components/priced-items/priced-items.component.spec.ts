@@ -709,4 +709,25 @@ describe('Priced items component', () => {
       getTestScheduler().flush();
     })
   });
+
+  describe('onEditorPreparing', () => {
+
+    it('should highlight the entire value for editing value', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const texteditorInput = { select: () => { } };
+      const selectInputTextSpy = spyOn(texteditorInput, 'select');
+
+      const onEditorPreparing = { editorOptions: { onFocusIn: (args) => { } } }
+      const editorFocusArgs = { element: { querySelector: () => texteditorInput } }
+
+      // Act
+      subject.onEditorPreparing(onEditorPreparing);
+      onEditorPreparing.editorOptions.onFocusIn(editorFocusArgs);
+
+      // Assert
+      expect(selectInputTextSpy).toHaveBeenCalled();
+    });
+  });
 });

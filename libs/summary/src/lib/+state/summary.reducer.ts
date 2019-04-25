@@ -79,8 +79,6 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
     case SummaryActionTypes.UpdatePricedItemNetPrice: {
 
       const item = state.summary.pricedItems.find(p => p.id === action.payload.id);
-      console.log("action UpdatePricedItemNetPrice")
-      console.dir(action.payload);
       const update: Update =
       {
         id: item.id,
