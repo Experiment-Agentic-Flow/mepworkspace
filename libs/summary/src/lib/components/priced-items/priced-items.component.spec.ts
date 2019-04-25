@@ -245,11 +245,9 @@ describe('Priced items component', () => {
     expect(result).toEqual("100.000");
   })
 
-  it ('formatEditedCell should return false if cell is not editable',()=>{
+  it('formatEditedCell should return false if cell is not editable',()=>{
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    expect(subject.formatEditedCell({
-      column: { allowEditing: false }
-    })).toEqual(false);
+    expect(subject.formatEditedCell({ column: { allowEditing: false } })).toEqual(false);
   });
 
   it('formatEditedCell should return false if cell is editable but value has not been changed', () => {
@@ -257,21 +255,22 @@ describe('Priced items component', () => {
     expect(subject.formatEditedCell({
       data: {
         field: 10,
-        fieldOriginal: 10
+        fieldManuallyChanged: false
       },
       column: {
           allowEditing: true, dataField: 'field'
         }
       }
     )).toEqual(false);
+    
   });
 
-  it('formatEditedCell should return false if cell is editable but value has not been changed', () => {
+  it('formatEditedCell should return true if cell is editable and value has not been changed', () => {
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject.formatEditedCell({
       data: {
         field: 20,
-        fieldOriginal: 10
+        fieldManuallyChanged: true
       },
       column: {
         allowEditing: true, dataField: 'field'
