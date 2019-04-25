@@ -434,27 +434,6 @@ export class SummaryService {
           laborHoursOriginal: 1,
           laborFactor: 1.0
         },
-        {
-          id: '21',
-          system: 'Domestic hot water',
-          material: 'Copper (Sweat)',
-          materialImage: '',
-          itemDescription: 'Reducer',
-          itemType: 'Fitting',
-          manufacturer: 'Elkhart',
-          size: '1/2"',
-          quantity: 10,
-          quantityUnit: '',
-          price: 0,
-          priceUnit: 'ea',
-          discountMultiplier: 1,
-          discountMultiplierOriginal: 1,
-          netPrice: 0.0,
-          netPriceOriginal: 1.0,
-          laborHours: 1,
-          laborHoursOriginal: 1.1,
-          laborFactor: 1.0
-        },
       ],
       quotedItems: [
         { id: '1', category: 'Quoted item catagory with a very very long description.', name: 'Some kind of job item.', quantity: 87 },
