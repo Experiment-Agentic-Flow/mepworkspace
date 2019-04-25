@@ -6,13 +6,14 @@ import { MatIconModule } from '@angular/material';
 import { TwineCommonModule } from '../../common/twine-common.module';
 import { TestHelper } from '../../../test/TestHelper';
 
+
 describe('SystemlevelTablesComponent', () => {
   let component: SystemlevelTablesComponent;
   let fixture: ComponentFixture<SystemlevelTablesComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SystemlevelTablesComponent ],
+      declarations: [ SystemlevelTablesComponent],
       imports: [RouterTestingModule, MatIconModule, TwineCommonModule],
     })
     .compileComponents();
@@ -29,7 +30,7 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   it("should display required section UI items", () => {
-    const helper = new TestHelper(fixture.debugElement);
+        const helper = new TestHelper(fixture.debugElement);
 
     let elementBsDropdown = helper.getElementById("new-library-text-button");
     expect(elementBsDropdown.textContent).toContain(component.menuItems[0].text);
@@ -40,5 +41,10 @@ describe('SystemlevelTablesComponent', () => {
     let sectionTitle = helper.getElementById("system-level-tables");
     expect(sectionTitle.textContent).toContain(component.nomenclature.title);
  });
+ 
+ it('should have required UI items', () => {
+  const helper = new TestHelper(fixture.debugElement);
+  helper.mustHaveIds([ "grid-icon-button"]);
+});
 
 });
