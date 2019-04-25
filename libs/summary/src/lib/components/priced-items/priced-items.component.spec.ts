@@ -52,7 +52,7 @@ describe('Priced items component', () => {
         RouterLinkTestDoubleDirective,
         LocaleFormatterPipeStub
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, ShareModule],
+      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
