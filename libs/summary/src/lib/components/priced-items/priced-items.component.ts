@@ -178,6 +178,7 @@ export class PricedItemsComponent implements OnInit {
     if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
       e.component.cancelEditData()
     }
+    e.editorOptions.onFocusIn = (args) => args.element.querySelector('.dx-texteditor-input').select();
   }
 
   customizeExcelCell(options) {
@@ -185,6 +186,7 @@ export class PricedItemsComponent implements OnInit {
     if (options.gridCell.rowType === 'data' && options.gridCell.column.dataField === 'discountMultiplier' && options.gridCell.data.price === 0) {
       options.value = undefined;
     }
+    
   }
 
   private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
