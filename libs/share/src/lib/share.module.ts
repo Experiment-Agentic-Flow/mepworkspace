@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AutoFocusDirective } from './directives/auto-focus.directive';
 import { LocaleAwareFormatterPipe } from './pipes/locale-aware-formatter.pipe';
-
+import { LogPipe } from './pipes/log.pipe';
 
 @NgModule({
   imports: [
@@ -14,8 +14,8 @@ import { LocaleAwareFormatterPipe } from './pipes/locale-aware-formatter.pipe';
     RouterModule, 
     DevExtremeModule,
     FormsModule],
-  exports: [ColorselectorComponent, AutoFocusDirective, LocaleAwareFormatterPipe],
-  declarations: [ColorselectorComponent, AutoFocusDirective, LocaleAwareFormatterPipe]
+  exports: [ColorselectorComponent, AutoFocusDirective, LocaleAwareFormatterPipe, LogPipe],
+  declarations: [ColorselectorComponent, AutoFocusDirective, LocaleAwareFormatterPipe, LogPipe]
  
 })
 

@@ -1,4 +1,5 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, LOCALE_ID, Inject } from "@angular/core";
+import { formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -7,6 +8,7 @@ import { PricedItem } from "../../models/priced-item.model";
 import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 import { map, tap, distinctUntilChanged, take } from "rxjs/operators";
 import { Observable } from "rxjs";
+import { LocaleService } from "@hcworkspace/share";
 
 declare interface GroupInfo {
   key: string[],
@@ -35,7 +37,7 @@ export class PricedItemsComponent implements OnInit {
 
   private readonly keyFieldName = 'id';
 
-  constructor(private summaryFacade: SummaryFacade) { }
+  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService) { }
 
   ngOnInit() {
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
@@ -103,12 +105,19 @@ export class PricedItemsComponent implements OnInit {
     this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
   }
 
-  formatPriceSummaryTotal(e) {
-    return parseFloat(e.value).toFixed(2);
+  formatPriceSummaryTotal = (e) => {
+    return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.2-2');
   }
 
-  formatLaborSummaryTotal(e) {
-    return parseFloat(e.value).toFixed(3);
+  formatLaborSummaryTotal = (e) => {
+    return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.3-3');
+  }
+
+  formatEditedCell(cell) {
+    if (cell.column.allowEditing) {
+      return cell.data[cell.column.dataField + 'ManuallyChanged'];
+    }
+    return false;
   }
 
   onOptionChanged(e) {
@@ -172,7 +181,6 @@ export class PricedItemsComponent implements OnInit {
       e.component.cancelEditData();
     }
     else if(e.editorOptions) {
-      console.log(JSON.stringify(e));
       e.editorOptions.onFocusIn = (args) => args.element.querySelector('.dx-texteditor-input').select(); 
     }
   }
