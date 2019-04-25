@@ -152,7 +152,7 @@ describe('Priced items component', () => {
       expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
     })
 
-    it('should ONLY blank values for the discountMultiplier field', () => {
+    it('should ONLY blank values for the discount multiplier field', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -622,13 +622,31 @@ describe('Priced items component', () => {
       const cancelSpy = spyOn(component, 'cancelEditData');
 
       // Act
-      let onEditorPreparingArgs = { dataField: 'otherField', component: component, row: {} };
+      let onEditorPreparingArgs = { dataField: 'otherField', component: component, row: {}, editorOptions: {} };
       subject.onEditorPreparing(onEditorPreparingArgs);
       expect(cancelSpy).not.toHaveBeenCalled();
 
-      onEditorPreparingArgs = { dataField: 'discountMultiplier', component: component, row: { data: { price: 0 } } };
+      onEditorPreparingArgs = { dataField: 'discountMultiplier', component: component, row: { data: { price: 0 } }, editorOptions: {} };
       subject.onEditorPreparing(onEditorPreparingArgs);
       expect(cancelSpy).toHaveBeenCalled();
+    });
+
+    it('should highlight the entire value for editing value', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const texteditorInput = { select: () => { } };
+      const selectInputTextSpy = spyOn(texteditorInput, 'select');
+
+      const onEditorPreparing = { editorOptions: { onFocusIn: (args) => { } } }
+      const editorFocusArgs = { element: { querySelector: () => texteditorInput } }
+
+      // Act
+      subject.onEditorPreparing(onEditorPreparing);
+      onEditorPreparing.editorOptions.onFocusIn(editorFocusArgs);
+
+      // Assert
+      expect(selectInputTextSpy).toHaveBeenCalled();
     });
   })
 

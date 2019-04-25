@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
   selector: 'mep-connected-status',
@@ -6,6 +6,8 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./connected-status.component.scss']
 })
 export class ConnectedStatusComponent implements OnInit {
+
+  @Input() status: any;
 
   constructor() { }
 
