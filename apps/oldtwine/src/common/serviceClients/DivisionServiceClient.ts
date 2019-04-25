@@ -12,8 +12,9 @@ import { DivisionDto } from '../../common/dto/Division'
 export class DivisionServiceClient extends EntityServiceClient<DivisionDto> {
     private _divisions: DivisionDto[] | undefined;
 
-    constructor(client: HttpClient, location: Location) {
-        super(`company/${AdminAreaAndSetNames.divisionSetName}`, AdminAreaAndSetNames.commonAreaName, client, location);
+    constructor(client: HttpClient, location: Location,
+        @Inject(LegacyTwineConfigService) legacyTwineConfig: LegacyTwineConfig) {
+        super(`company/${AdminAreaAndSetNames.divisionSetName}`, AdminAreaAndSetNames.commonAreaName, client, location, legacyTwineConfig);
     }
 
     get(): Observable<DivisionDto[]> {
