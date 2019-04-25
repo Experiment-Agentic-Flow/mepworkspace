@@ -2,13 +2,13 @@ import {  ContextSetting, SystemSetupViewModel, PickListSetupViewModel } from '@
 import { SystemselectorComponent } from './../systemselector/systemselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostComponent } from './systemhost.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { RestSystemService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
 import { ColorselectorComponent } from '@hcworkspace/share';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 class MockRestServiceStub {
 
  // public ConfigureMaterialList: ConfigureMaterialView[];
@@ -27,7 +27,7 @@ describe('SystemhostComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule, HttpClientTestingModule,
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule,
         RouterTestingModule],
       declarations: [
         SystemhostComponent,

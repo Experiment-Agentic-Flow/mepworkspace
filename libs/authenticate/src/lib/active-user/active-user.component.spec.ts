@@ -1,10 +1,9 @@
-import { DevExtremeModule } from 'devextreme-angular';
-import { Store } from '@ngrx/store';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ActiveUserComponent } from './active-user.component';
-import { of, empty } from 'rxjs';
-import { AuthState, AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { empty } from 'rxjs';
+import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DxPopoverModule } from 'devextreme-angular';
 
 describe('HeaderComponent', () => {
   let component: ActiveUserComponent;
@@ -20,7 +19,7 @@ describe('HeaderComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       declarations: [ActiveUserComponent],
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub},

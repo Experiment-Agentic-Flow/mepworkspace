@@ -1,10 +1,10 @@
 import { Observable } from 'rxjs/internal/Observable';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
@@ -72,7 +72,7 @@ describe('SystemUpdateComponent', () => {
 
 
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       declarations: [
         SystemUpdateComponent,
         MepMaterialInstallTestDoubleComponent,
