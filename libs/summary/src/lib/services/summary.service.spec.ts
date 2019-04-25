@@ -50,11 +50,11 @@ describe('Summary Services', () => {
                 price: 2.0,
                 priceUnit: 'ea',
                 discountMultiplier: 0.8,
-                discountMultiplierOriginal: 0.8,
+                discountMultiplierManuallyChanged: false,
                 netPrice: 2.0,
-                netPriceOriginal: 2.0,
+                netPriceManuallyChanged: false,
                 laborHours: 1,
-                laborHoursOriginal: 1,
+                laborHoursManuallyChanged: false,
                 laborFactor: 1.0
               }
             ],
