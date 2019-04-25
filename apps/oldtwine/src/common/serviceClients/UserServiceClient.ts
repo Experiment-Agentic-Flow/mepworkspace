@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Location } from '@angular/common';
 import { Observable, ReplaySubject } from "rxjs";
@@ -8,6 +8,7 @@ import { DivisionDto } from '../../common/dto/Division'
 import { DivisionUsersDto } from "../../common/dto/DivisionUsers";
 import { EntityServiceClient } from "../../common/serviceClients/EntityServiceClient"
 import { AdminAreaAndSetNames } from "../../common/serviceClients/AdminAreaAndSetNames"
+import { LegacyTwineConfigService, LegacyTwineConfig } from '../../legacyTwineConfig';
 
 // For Admin SPA
 // TODO: Factor out caching and share w/ Project client
@@ -20,8 +21,9 @@ export class UserServiceClient extends EntityServiceClient<UserDto> {
     private _divisionsByUser: Map<string, DivisionDto>;
     private _usersSubject: ReplaySubject<UserDto[]> | undefined;
 
-    constructor(client: HttpClient, location: Location) {
-        super(AdminAreaAndSetNames.userSetName, AdminAreaAndSetNames.commonAreaName, client, location);
+    constructor(client: HttpClient, location: Location,
+        @Inject(LegacyTwineConfigService) legacyTwineConfig: LegacyTwineConfig) {
+        super(AdminAreaAndSetNames.userSetName, AdminAreaAndSetNames.commonAreaName, client, location, legacyTwineConfig);
         this._rolesByUser = new Map<string, RoleDto>();
         this._divisionsByUser = new Map<string, DivisionDto>();
     }
