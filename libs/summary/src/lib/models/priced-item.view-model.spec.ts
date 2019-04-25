@@ -17,11 +17,11 @@ describe('Priced Item view model', () => {
     price: 2.0,
     priceUnit: 'ea',
     discountMultiplier: 1.0,
-    discountMultiplierOriginal: 1.0,
+    discountMultiplierManuallyChanged: false,
     netPrice: 2.0,
-    netPriceOriginal: 2.0,
+    netPriceManuallyChanged: false,
     laborHours: 1,
-    laborHoursOriginal: 1,
+    laborHoursManuallyChanged: false,
     laborFactor: 1.0
   }
 
