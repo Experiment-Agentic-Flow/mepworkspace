@@ -115,7 +115,7 @@ export class PricedItemsComponent implements OnInit {
 
   formatEditedCell(cell) {
     if (cell.column.allowEditing) {
-      return cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original'];
+      return cell.data[cell.column.dataField + 'ManuallyChanged'];
     }
     return false;
   }
