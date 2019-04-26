@@ -22,4 +22,6 @@
     window.__environment.summaryURI = "";
     window.__environment.loggerURI = "";
 
+    window.__environment.legacyTwineURI = "https://staging.stimating.com/twine-dev";
+
 }(this));

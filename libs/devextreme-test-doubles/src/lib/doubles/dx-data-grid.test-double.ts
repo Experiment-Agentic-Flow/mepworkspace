@@ -12,6 +12,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() showBorders;
   @Input() selectedRowKeys;
   @Input() height;
+  @Input() disabled;
 
   instance = {
     cellValue: () => { },
@@ -25,6 +26,17 @@ export class DxoHeaderFilterTestDoubleComponent {
   @Input() allowSearch;
 }
 
+@Component({ selector: 'dxo-load-panel', template: '' })
+export class DxoLoadPanelTestDoubleComponent {
+  @Input() enabled
+}
+
+@Component({ selector: 'dxo-pager', template: '' })
+export class DxoPagerTestDoubleComponent {
+  @Input() showNavigationButtons
+  @Input() showInfo
+  @Input() infoText
+}
 @Component({ selector: 'dxo-search-panel', template: '' })
 export class DxoSearchPanelTestDoubleComponent {
   @Input() visible;
@@ -36,6 +48,7 @@ export class DxoSearchPanelTestDoubleComponent {
 export class DxoFilterPanelTestDoubleComponent {
   @Input() visible;
   @Input() applyFilter
+
 }
 
 @Component({ selector: 'dxo-filter-row', template: '' })
@@ -109,7 +122,8 @@ export class DxoExportTestDoubleComponent {
 export class DxoGroupingTestDoubleComponent {
  @Input() contextMenuEnabled;
  @Input() autoExpandAll;
- @Input() expandMode
+ @Input() expandMode;
+ @Input() allowCollapsing;
 }
 
 @Component({ selector: 'dxo-group-panel', template: '' })

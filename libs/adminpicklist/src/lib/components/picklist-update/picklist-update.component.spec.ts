@@ -1,8 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistUpdateComponent } from './picklist-update.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MeasurementSystem } from '@hcworkspace/persist';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('PicklistUpdateComponent', () => {
   let subject: PicklistUpdateComponent;
@@ -12,7 +12,7 @@ describe('PicklistUpdateComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        DevExtremeModule
+        DevextremeTestDoublesModule
       ],
       declarations: [PicklistUpdateComponent]
     })
