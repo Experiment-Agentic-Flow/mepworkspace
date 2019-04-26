@@ -1,6 +1,6 @@
-import{ browser }from 'protractor'
+import { browser } from 'protractor'
 import { LoginPage } from '../pageObjects/loginPage'
-import{DashboardPage} from '../pageObjects/dashboardPage'
+import { DashboardPage } from '../pageObjects/dashboardPage'
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { NavigationHelper } from '../utils/navigationHelper.util';
 

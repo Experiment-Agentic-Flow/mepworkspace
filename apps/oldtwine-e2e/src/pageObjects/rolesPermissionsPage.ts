@@ -43,15 +43,15 @@ export class RolesPermissions {
                 MyGlobals.newlyAddedRole = text;
             });
         })
-        return MyGlobals.newlyAddedRole;  
+        return MyGlobals.newlyAddedRole;
     }
-    
+
     //Method to delete a newly added role
-    deleteNewlyAddedRole(): void {        
+    deleteNewlyAddedRole(): void {
         browser.sleep(3000)
         const title = MyGlobals.newlyAddedRole;
-        const moreButtonNewRole =  element(by.xpath('//input[@title="'+title+'"]/ancestor::tr/td[16]/div'))
-        const deleteButton = element.all(by.xpath('//input[@title="'+title+'"]/ancestor::tr/td[16]/div/more-menu/div/ul/li')).get(1)
+        const moreButtonNewRole = element(by.xpath('//input[@title="' + title + '"]/ancestor::tr/td[16]/div'))
+        const deleteButton = element.all(by.xpath('//input[@title="' + title + '"]/ancestor::tr/td[16]/div/more-menu/div/ul/li')).get(1)
         browser.actions().mouseMove(moreButtonNewRole).perform()
         common.clickOnElement(moreButtonNewRole);
         common.clickOnElement(deleteButton);

@@ -21,12 +21,10 @@
         "onHoverScrollBar": "auto",
         "disabledHeader": "0.5"
     },
-
     "costTypePageHeaders": {
         "costTypesHeader": "COST TYPES",
         "costTypeTableHeader": "COST TYPE TABLE"
     },
-
     "iconButtonColour": {
         "panelBorderColour": "4px solid rgb(0, 154, 217)",
         "newTableButtonDefaultColour": "rgba(0, 67, 123, 1)",

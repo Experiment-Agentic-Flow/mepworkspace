@@ -7,7 +7,7 @@ import { browser } from "protractor";
 import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
 import { DashboardPage } from "../pageObjects/dashboardPage";
-import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
+import { MyGlobals } from "../../globals";
 
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
@@ -48,7 +48,7 @@ describe("Verify the cost library section", () => {
 
     it("Verify that the user is able to close the new library drop down by clicking on the new library drop down button once again", () => {
         libraries.newLibraryButton.click();
-    })    
+    })
 
     it("Verify that the user is able to access new library drop down by hitting ENTER key when NEW LIBRARY drop down button has focus", () => {
         libraries.newLibraryButton.sendKeys(protractor.Key.ENTER);
@@ -57,7 +57,7 @@ describe("Verify the cost library section", () => {
 
     it("Verify that the user is able to close the new library drop down by hitting ENTER key when NEW LIBRARY drop down button has focus", () => {
         libraries.newLibraryButton.sendKeys(protractor.Key.ENTER);
-    }) 
+    })
 
     it("Verify that the user is able to access new library drop down by hitting SPACE key when NEW LIBRARY drop down button has focus", () => {
         libraries.newLibraryButton.sendKeys(protractor.Key.SPACE);
@@ -107,7 +107,7 @@ describe("Verify the cost library section", () => {
     })
 
     it("Make sure that the cost library tile count is incremented by 1 after creating a new cost library", () => {
-        expect(MyGlobals.clTileCountAfterCreation).toEqual(MyGlobals.clTileCountBeforeCreation+1);
+        expect(MyGlobals.clTileCountAfterCreation).toEqual(MyGlobals.clTileCountBeforeCreation + 1);
     })
 
     it("Ensure the presence of more button on newly created cost library tile", () => {
@@ -121,7 +121,7 @@ describe("Verify the cost library section", () => {
 
     it("Verify that the user is able to close more menu by clicking on the more button once again", () => {
         libraries.moreButton.click();
-    })    
+    })
 
     it("Verify that the user is able to access more menu by hitting ENTER key when more button has focus", () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
@@ -130,7 +130,7 @@ describe("Verify the cost library section", () => {
 
     it("Verify that the user is able to close more menu by hitting ENTER key when more button has focus", () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    }) 
+    })
 
     it("Verify that the user is able to access more menu by hitting SPACE key when more button has focus", () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);

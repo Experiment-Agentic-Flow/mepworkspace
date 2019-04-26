@@ -26,7 +26,7 @@ describe('System Level Table', () => {
 
   it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
     adminDashboard.verifyMenuIconColourInSelectedUnselectedState(systemLevelTables.librariesIconLeftPanelMenu, jsonSystemLevelTable.iconButtonColour.defaultColourIcon);
-    systemLevelTables.costLibrariesPageNavigation(); 
+    systemLevelTables.costLibrariesPageNavigation();
   });
 
   it('Verify that the System level table has four columns and three default table category rows that are enabled', () => {
