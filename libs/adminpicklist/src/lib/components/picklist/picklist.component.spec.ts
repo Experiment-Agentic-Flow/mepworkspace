@@ -1,8 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistComponent } from './picklist.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { Input, Component } from '@angular/core';
 import { PickListViewModel, ContextSetting } from '@hcworkspace/persist';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 @Component({ selector: 'mep-picklist-update', template: '' })
 class MepMangePicklistUpdateDoubleComponent {
@@ -30,7 +30,7 @@ describe('PicklistComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule
+        DevextremeTestDoublesModule
       ],
       declarations: [ PicklistComponent, MepMangePicklistUpdateDoubleComponent, 
         MepMangePicklistPartDoubleComponent, MepColorSelectortDoubleComponent ]

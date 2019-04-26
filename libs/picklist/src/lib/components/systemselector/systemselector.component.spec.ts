@@ -1,4 +1,3 @@
-import { DxPopupModule, DxFormModule, DxFormComponent } from 'devextreme-angular';
 import {  ContextSetting } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemselectorComponent } from './systemselector.component';
@@ -7,10 +6,9 @@ import { MockComponent } from 'ng-mocks';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RestSystemService } from '@hcworkspace/persist';
 import { RouterTestingModule } from '@angular/router/testing';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
  class MockRestServiceStub {
- // public ConfigureMaterialList: ConfigureMaterialView[];
-
   constructor() {   }
  }
 
@@ -22,7 +20,7 @@ describe('SystemselectorComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule, ReactiveFormsModule, RouterTestingModule, DxPopupModule, DxFormModule],
+      imports: [FormsModule, ReactiveFormsModule, RouterTestingModule, DevextremeTestDoublesModule],
       declarations: [
         SystemselectorComponent,
         MockComponent(NgSelectComponent)

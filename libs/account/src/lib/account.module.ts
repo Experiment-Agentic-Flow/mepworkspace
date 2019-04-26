@@ -4,7 +4,7 @@ import { RouterModule, Route } from '@angular/router';
 import { AccountComponent } from './containers/account/account.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { ViewComponent } from './components/view/view.component';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DxDataGridModule } from 'devextreme-angular';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { customerReducer, CustomerEffects, initialStateCust as customerInitialState, LicenseEffects, licenseReducer, initialStateLicense as licenseInitialState } from '@hcworkspace/persist';
@@ -17,7 +17,7 @@ export const accountRoutes: Route[] = [
 @NgModule({
   imports: [CommonModule,
      RouterModule,
-      DevExtremeModule,
+      DxDataGridModule,
       StoreModule.forFeature('customer', customerReducer, {initialState: customerInitialState}),
       EffectsModule.forFeature([CustomerEffects]),
       StoreModule.forFeature('license', licenseReducer, { initialState: licenseInitialState }),
