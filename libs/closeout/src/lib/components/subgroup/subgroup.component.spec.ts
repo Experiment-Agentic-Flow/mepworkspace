@@ -1,9 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ShareModule } from '@hcworkspace/share';
 import { SubgroupComponent } from './subgroup.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { SubContractorGroup } from '@hcworkspace/persist';
 import { FormsModule } from '@angular/forms';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 describe('SubgroupComponent', () => {
   let component: SubgroupComponent;
   let fixture: ComponentFixture<SubgroupComponent>;
@@ -23,7 +23,7 @@ describe('SubgroupComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports:[DevExtremeModule, ShareModule, FormsModule],
+      imports:[DevextremeTestDoublesModule, ShareModule, FormsModule],
       declarations: [ SubgroupComponent ]
     })
     .compileComponents();

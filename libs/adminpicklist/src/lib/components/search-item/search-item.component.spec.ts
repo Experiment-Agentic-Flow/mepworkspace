@@ -1,10 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { SearchItemComponent } from './search-item.component';
-import { DevExtremeModule } from 'devextreme-angular';
-import { PersistConfigService, MeasurementSystem, PickListViewModel, ContextSetting } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, ContextSetting } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
@@ -15,7 +14,7 @@ describe('SearchItemComponent', () => {
       imports: [
         StoreModule.forRoot({}),
         HttpClientTestingModule,
-        DevExtremeModule
+        DevextremeTestDoublesModule
       ],
       declarations: [SearchItemComponent],
       providers: [

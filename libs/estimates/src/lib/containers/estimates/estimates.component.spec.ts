@@ -1,6 +1,5 @@
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesComponent } from './estimates.component';
 import { RouterTestingModule} from '@angular/router/testing';
@@ -9,6 +8,7 @@ import { of } from 'rxjs';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { hot, getTestScheduler } from 'jasmine-marbles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 class MockRouter { public navigate() {}; }
 
@@ -29,7 +29,7 @@ describe('EstimatesComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [ RouterTestingModule, DevExtremeModule, StoreModule.forRoot({}) ],
+      imports: [ RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}) ],
       declarations: [ EstimatesComponent, CreateEstimateStubComponent, ViewEstimatesStubComponent ],
       providers: [ 
         Store,

@@ -1,14 +1,14 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AdminpicklistComponent } from './adminpicklist.component';
-import { DevExtremeModule } from 'devextreme-angular';
-import { Component, Input } from '@angular/core';
+
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService, SystemViewModel, ContextSetting, MeasurementSystem, ItemService, PickListViewModel, SeedSystemPayload, FittingDetail } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { PicklistComponent } from '../../components/picklist/picklist.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('AdminpicklistComponent', () => {
   let component: AdminpicklistComponent;
@@ -32,7 +32,7 @@ describe('AdminpicklistComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule,
+        DevextremeTestDoublesModule,
         RouterTestingModule,
         HttpClientTestingModule,
       ],

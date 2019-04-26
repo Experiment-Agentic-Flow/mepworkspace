@@ -1,9 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
  
 import { SubaddquoteComponent } from './subaddquote.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('SubaddquoteComponent', () => {
   let component: SubaddquoteComponent;
@@ -15,7 +15,7 @@ describe('SubaddquoteComponent', () => {
   }
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       declarations: [ SubaddquoteComponent ],
       providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}

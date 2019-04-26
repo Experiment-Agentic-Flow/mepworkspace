@@ -1,10 +1,11 @@
 import { Router } from "@angular/router"
-import { Component, ViewChild, Injectable, EventEmitter } from "@angular/core";
+import { Component, ViewChild, Injectable, EventEmitter, Inject } from "@angular/core";
 import { Location } from "@angular/common";
 import { WindowProvider } from "../../common/utilities/WindowProvider";
 import { UserSystems } from "../../common/utilities/UserSystems"
 import { Key } from "wijmo/wijmo";
 import "../../common/extensions/ObjectExtensions";
+import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineConfig";
 
 // User icon component
 @Component({
@@ -20,12 +21,12 @@ export class UserComponent {
         private readonly _window: WindowProvider,
         private readonly _location: Location,
         private readonly _router: Router,
-        private readonly _userSystems: UserSystems) {
+        private readonly _userSystems: UserSystems,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig) {
     }
 
     get avatar() {
-        // TODO: FIX! Hard coded for now.
-        return `url(http://localhost:60321/tpaas/userprofile/me/avatar)`;
+        return `url(${this._legacyTwineConfig.legacyTwineURI}/tpaas/userprofile/me/avatar)`;
     }
 
     get displayName(): string {
