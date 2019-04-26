@@ -31,7 +31,9 @@ export class ChipWbsBoxComponent {
     @Input() placeHolder: string;
     @Output() onCostCenter = new EventEmitter<any>();
     @Output() onCostcenterRemove = new EventEmitter<any>();
+    @Output() onEditCostCenterRemove = new EventEmitter<any>();
     @Output() onTogglePlaceholder = new EventEmitter<any>();
+    @Output() onErrorValidator = new EventEmitter<any>();
     //For Input Field
     @Input() backgroundColor: string;
     @Input() cssBorderBottom: string;
@@ -97,6 +99,19 @@ export class ChipWbsBoxComponent {
         }
     }
 
+    removeEditingChip(chipId: string){
+        const item = this.items.firstOrDefault(i => i.id == chipId);
+        if (item) {
+            console.log(`TODO: Handle removed chip ${chipId}`);
+            this.items.remove(item);
+            this.placeHolderText();
+            this.calculateWidth();
+        }
+        if (this.onEditCostCenterRemove) {
+            this.onEditCostCenterRemove.emit(item);
+        }
+    }
+
     chipClicked(arg: [string, MouseEvent]) {
       //  Just use default impl.
         this.chipSelector.chipClicked(arg[0], arg[1].shiftKey, this.items);
@@ -107,7 +122,7 @@ export class ChipWbsBoxComponent {
         // TODO: Check duplicate
         if (value && value["name"] && value["name"].length > 0) {
             // TODO: Other id policy
-            const item = this.config.createChipItem(`${this.id}-${value["id"]}`, value["name"]);
+            const item = this.config.createChipItem(`${value["id"]}`, value["name"]);
             this.items.push(item);
             this.placeHolderText();
         }
@@ -149,7 +164,7 @@ export class ChipWbsBoxComponent {
                 this.onCostCenter.emit(this.textInput.value);
                 this.textInput.value = "";
             }
-        }
+        }        
     }
 
     // event: KeyboardEvent;
@@ -159,16 +174,14 @@ export class ChipWbsBoxComponent {
             this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
             return false;
         }
-    
-        if (this.textInput.value && this.textInput.value.trim() == "") {
+        if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == "") {
             this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
             return false;
         }
-
         this.textInput.errorCode = "";
         return true;
     }
-
+    
     onTabKeyAddCostCenter(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
             this.addingCostCenter();
@@ -278,4 +291,4 @@ export class ChipWbsBoxComponent {
     get showMagicLabel(): boolean {
         return this.textInput.hasValue || this.items.length > 0;
     }
-}
+}       
