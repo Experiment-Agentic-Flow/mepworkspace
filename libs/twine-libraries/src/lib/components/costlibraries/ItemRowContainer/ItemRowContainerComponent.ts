@@ -3,6 +3,7 @@ import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
 import { DxiConstantLineModule } from "devextreme-angular/ui/nested/constant-line-dxi";
+import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 
 @Component({
     selector: "item-row-container",
@@ -17,6 +18,7 @@ export class ItemRowContainerComponent {
 
     @Input() isExpanded: boolean = false;
 
+    @Input() library: LibraryDataVM;
     @Input() item: ItemVM;
     @Input() itemColumns: ItemColumn[];
     @Input() selected: Selected;
@@ -26,7 +28,7 @@ export class ItemRowContainerComponent {
         {field: "code", name: "Code", width: "100px"},
         {field: "name", name: "Name", width: "300px"},
         /*{field: "unit", name: "Unit", width: "100px"},*/
-    ]
+    ];
 
     get id() {
         return this.item ? `irc${this.item.id}` : "none";
@@ -34,6 +36,12 @@ export class ItemRowContainerComponent {
 
     get wbsKeys() {
         return this.item && this.item.wbses ? Object.keys(this.item.wbses) : [];
+    }
+
+    get wbsTypes() {
+        console.log(this.library ? "got library" : "no library");
+        console.log(this.library && this.library.wbsTypes ? "got types" : "no types");
+        return this.library.wbsTypes;
     }
 
     // TODO: Need ItemRow as view model of ItemDto or move isSelected (and others) to ItemDto
