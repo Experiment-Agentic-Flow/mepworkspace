@@ -1,16 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
-import { DxButtonModule } from 'devextreme-angular';
 import { Store } from '@ngrx/store';
 import { CloseoutFacade } from '@hcworkspace/persist';
-import { Input, Output, Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { LaborComponent } from '../../components/labor/labor.component';
 import { MockComponent } from 'ng-mocks';
 import { EquipmenttabComponent } from '../../components/equipmenttab/equipmenttab.component';
 import { GetabComponent } from '../../components/getab/getab.component';
-import { SubContractorsComponent } from '../../components/sub-contractors/sub-contractors.component';
 import { FinalPricingComponent } from '../../components/final-pricing/final-pricing.component';
+import { SubgrouplistComponent } from '../../components/subgrouplist/subgrouplist.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('CloseoutComponent', () => {
 
@@ -37,14 +36,14 @@ describe('CloseoutComponent', () => {
     const activatedRoute: ActivatedRoute = <any>{};
 
     TestBed.configureTestingModule({
-      imports:[DxButtonModule],
+      imports:[DevextremeTestDoublesModule],
       declarations: [ 
        CloseoutComponent,
         MockComponent(LaborComponent),
         MockComponent(EquipmenttabComponent),
         MockComponent(GetabComponent),
-        MockComponent(SubContractorsComponent),
-        MockComponent(FinalPricingComponent)
+        MockComponent(FinalPricingComponent),
+        MockComponent(SubgrouplistComponent)
       ],
       providers: [
         { provide: ActivatedRoute, useFactory: () => activatedRoute },

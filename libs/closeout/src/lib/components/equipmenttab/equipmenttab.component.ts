@@ -153,14 +153,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     };
   }
 
-  // penciled in here if we turn it tup
-  // onExporting(e) {
-  //   e.component.beginUpdate();
-  // };
-
-  // onExported(e) {
-  //   e.component.endUpdate();
-  // }
+ 
 
   onCellPrepared(e) {
 
