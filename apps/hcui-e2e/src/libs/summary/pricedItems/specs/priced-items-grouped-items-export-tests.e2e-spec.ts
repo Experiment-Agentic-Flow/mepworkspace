@@ -3,7 +3,7 @@ import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigat
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser, promise } from "protractor";
-import { exportSelectedRows } from "../utils/export-helper.util";
+import { exportSelectedRows, getGroupRowHeading } from "../utils/export-helper.util";
 import { EstimatesPage } from "../../../estimates/pages/estimates.page";
 
 const Excel = require('exceljs');
@@ -17,7 +17,7 @@ describe('Priced Items - Grid Tests', () => {
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const estimatesPage = new EstimatesPage();
     const workbook = new Excel.Workbook();
-    const rowIndexes: number[] = [0, 1, 6]; //18, //19];
+    const rowIndexes: number[] = [0, 1, 6, 18, 19];
     const estimateName = 'PricedItemsGridTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
 
     beforeAll(() => {
@@ -32,6 +32,11 @@ describe('Priced Items - Grid Tests', () => {
         pricedItemsPage.expandGroup('Chilled water,Cast Iron (Weld)');
         pricedItemsPage.expandGroup('Cold water');
         pricedItemsPage.expandGroup('Cold water,Copper (Sweat)');
+        
+        pricedItemsPage.expandGroup('Domestic hot water');
+        pricedItemsPage.expandGroup('Cold water,Steel');
+        pricedItemsPage.expandGroup('Domestic hot water,Copper (Sweat)')
+
 
         const allCellValuesInGrid: promise.Promise<{ [prop: string]: string }[]>[] = []
         rowIndexes.forEach((rowIndex) => {
@@ -54,7 +59,7 @@ describe('Priced Items - Grid Tests', () => {
     it('Test 1 - ensure that correct number of rows are displayed in exported file', () => {
         workbook.xlsx.readFile(fileName).then(() => {
             const worksheet = workbook.getWorksheet(1);
-            expect(worksheet.rowCount).toEqual(8);
+            expect(worksheet.rowCount).toEqual(12);
         })
         
     })
@@ -66,7 +71,7 @@ describe('Priced Items - Grid Tests', () => {
         })
     })
 
-    it('Test 3 - ensure that correct row headings are displayed in exported file', () => {
+    it('Test 3 - ensure that correct columns are displayed in exported file', () => {
         workbook.xlsx.readFile(fileName).then(() => {
             const worksheet = workbook.getWorksheet(1);
             for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {
@@ -75,19 +80,82 @@ describe('Priced Items - Grid Tests', () => {
         })
     })
 
-    it('Test 4 - ensure that correct group header row and data is displayed', () => {
-        workbook.xlsx.readFile(fileName).then(() => {
-            const worksheet = workbook.getWorksheet(1);
-            expect(worksheet.getRow(2).getCell(1).toString()).toEqual('System: Chilled water');
-            expect(worksheet.getRow(2).getCell(11).toString()).toEqual('15.00');
-            expect(worksheet.getRow(2).getCell(12).toString()).toEqual('10.000');
-            expect(worksheet.getRow(3).getCell(1).toString()).toEqual('Material: Cast Iron (Weld)');
-            expect(worksheet.getRow(3).getCell(11).toString()).toEqual('15.00');
-            expect(worksheet.getRow(3).getCell(12).toString()).toEqual('10.000');
+    it('Test 4 - ensure that correct group row headings are displayed in exported file', () => {
+        getGroupRowHeading(fileName).then((groupRowHeadings)=>{
+            for(let dataIndex = 0; dataIndex < groupRowHeadings.length; dataIndex++){
+                expect(groupRowHeadings[dataIndex]).toEqual(pricedItemsData[1][dataIndex]);
+            }
         })
     })
 
-    it('Test 5 - ensure that correct data rows are displayed in exported file', () => {
+
+    it('Test 5 - ensure that correct total price summary is displayed for group header rows', () => {
+        workbook.xlsx.readFile(fileName).then(() => {
+            const worksheet = workbook.getWorksheet(1);
+            const totalPriceSummaryForGroupRows : number[] = [];
+            let totalPriceSummary =0;
+            let totalPrice = 0;
+            for(let excelRowIndex=2; excelRowIndex <= worksheet.rowCount; excelRowIndex++){
+                while(worksheet.getRow(excelRowIndex).getCell(2).toString() === ''){
+                    totalPriceSummary = worksheet.getRow(excelRowIndex).getCell(11).value;
+                    totalPriceSummaryForGroupRows.push(totalPriceSummary);
+                    excelRowIndex++;
+                    if(worksheet.getRow(excelRowIndex).getCell(2).toString() === ''){
+                        totalPriceSummary = worksheet.getRow(excelRowIndex).getCell(11).value;
+                        totalPriceSummaryForGroupRows.push(totalPriceSummary);
+                        excelRowIndex++;
+                        continue;
+                    }
+                    while(worksheet.getRow(excelRowIndex).getCell(2).toString() !== ''){
+                        totalPrice = totalPrice + worksheet.getRow(excelRowIndex).getCell(11).value;
+                        excelRowIndex++;
+                        continue;
+                    }
+                    totalPriceSummaryForGroupRows.forEach((totalPriceSummaryForGroupRow)=>{
+                        expect(totalPriceSummaryForGroupRow).toEqual(totalPrice);
+                    })
+                    break;
+                }
+                totalPriceSummary =0;
+                totalPrice = 0;
+            }
+        })
+    })
+
+    it('Test 6 - ensure that correct total labor summary is displayed for group header rows', () => {
+        workbook.xlsx.readFile(fileName).then(() => {
+            const worksheet = workbook.getWorksheet(1);
+            const totalLaborSummaryForGroupRows : number[] = [];
+            let totalLaborSummary =0;
+            let totalLabor = 0;
+            for(let excelRowIndex=2; excelRowIndex <= worksheet.rowCount; excelRowIndex++){
+                while(worksheet.getRow(excelRowIndex).getCell(2).toString() === ''){
+                    totalLaborSummary = worksheet.getRow(excelRowIndex).getCell(12).value;
+                    totalLaborSummaryForGroupRows.push(totalLaborSummary);
+                    excelRowIndex++;
+                    if(worksheet.getRow(excelRowIndex).getCell(2).toString() === ''){
+                        totalLaborSummary = worksheet.getRow(excelRowIndex).getCell(12).value;
+                        totalLaborSummaryForGroupRows.push(totalLaborSummary);
+                        excelRowIndex++;
+                        continue;
+                    }
+                    while(worksheet.getRow(excelRowIndex).getCell(2).toString() !== ''){
+                        totalLabor = totalLabor + worksheet.getRow(excelRowIndex).getCell(12).value;
+                        excelRowIndex++;
+                        continue;
+                    }
+                    totalLaborSummaryForGroupRows.forEach((totalPriceSummaryForGroupRow)=>{
+                        expect(totalPriceSummaryForGroupRow).toEqual(totalLabor);
+                    })
+                    break;
+                }
+                totalLaborSummary =0;
+                totalLabor = 0;
+            }
+        })
+    })
+
+    it('Test 7 - ensure that correct data rows are displayed in exported file', () => {
         workbook.xlsx.readFile(fileName).then(() => {
             const worksheet = workbook.getWorksheet(1);
             for (let excelRowIndex = 2, appRowIndex =0; excelRowIndex <= worksheet.rowCount; excelRowIndex++, appRowIndex++) {
@@ -109,19 +177,4 @@ describe('Priced Items - Grid Tests', () => {
             }
         })
     })
-
-    /*it('Test 6 - ensure that correct data rows are displayed in exported file', () => {
-        workbook.xlsx.readFile(fileName).then(() => {
-            const worksheet = workbook.getWorksheet(1);
-            for (let rowIndex = 1; rowIndex <= worksheet.rowCount; rowIndex++) {
-                for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {
-                    pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns[colIndex]).then((cellValues)=>{
-                        console.log(JSON.stringify(cellValues));
-                    })
-                }                
-            }
-        })
-    })*/
-
-
 });

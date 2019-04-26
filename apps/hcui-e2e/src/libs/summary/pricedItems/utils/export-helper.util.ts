@@ -1,11 +1,11 @@
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { promise, browser } from "protractor";
-import { fstat } from "fs";
 
 const dateFormat = require('dateformat');
 const glob = require('glob');
 const os = require('os');
 const fs = require('fs');
+const Excel = require('exceljs');
 const home = os.homedir();
 const pricedItemsPage = new PricedItemsPage();
 
@@ -41,4 +41,23 @@ export function deleteExistingExcelFiles(): void {
             });
         });
     }
+}
+
+export function getGroupRowHeading(fileName) : promise.Promise<string> {
+    const workbook = new Excel.Workbook();
+    return workbook.xlsx.readFile(fileName).then(() => {
+        const worksheet = workbook.getWorksheet(1);
+        let groupRowHeading : string;
+        const groupRowHeadingArray : string[] = [];
+        for(let excelRowIndex=2; excelRowIndex <= worksheet.rowCount; excelRowIndex++){
+            while(worksheet.getRow(excelRowIndex).getCell(2).toString() === ''){
+                groupRowHeading = worksheet.getRow(excelRowIndex).getCell(1).value;             
+                groupRowHeadingArray.push(groupRowHeading);
+                excelRowIndex++;                    
+            }if(worksheet.getRow(excelRowIndex).getCell(2).toString() !== ''){
+                continue;
+            }
+        }
+        return groupRowHeadingArray;
+    })
 }

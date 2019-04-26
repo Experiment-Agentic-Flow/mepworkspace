@@ -43,7 +43,7 @@ exports.config = {
       //  './src/**/priced-items-grouping-by-columns-tests.e2e-spec.ts',
       //   './src/**/priced-items-ungrouping-tests.e2e-spec.ts',
       //  './src/**/priced-items-multi-level-grouping-by-columns-tests.e2e-spec.ts',
-       //  './src/**/priced-items-grouped-items-export-tests.e2e-spec.ts',
+      //   './src/**/priced-items-grouped-items-export-tests.e2e-spec.ts',
       //   './src/**/quoted-items-grid-ui-tests.e2e-spec.ts',
       //   './src/**/priced-items-discount-multiplier-column-tests.e2e-spec.ts',
       //   './src/**/priced-items-net-price-column-tests.e2e-spec.ts',
