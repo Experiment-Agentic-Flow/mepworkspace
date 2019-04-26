@@ -3,16 +3,16 @@
         "defaultCostLibraryName": "Sample Cost Library",
         "defaultCLOwnerName": "Owner: Trimble Inc"
     },
-
     "buttonText": {
         "newLibrary": "NEW LIBRARY"
     },
-
     "dropDownListItems": {
         "newLibrary": [
             "Import Existing Cost Library",
             "Start from Scratch"
         ],
-        "moreMenu": ["Delete"]
+        "moreMenu": [
+            "Delete"
+        ]
     }
 }

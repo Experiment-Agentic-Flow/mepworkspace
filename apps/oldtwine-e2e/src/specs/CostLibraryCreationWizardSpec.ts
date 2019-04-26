@@ -285,7 +285,7 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Make sure that the chip count is decremented by 1 after deletion", () => {
-        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
+        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion - 1);
     })
 
     it("Verify that the user is able to remove a cost centerby hitting ENTER key when respective delete icon has focus", () => {
@@ -295,7 +295,7 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Make sure that the chip count is decremented by 1 after deletion", () => {
-        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
+        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion - 1);
     })
 
     it("Verify that the user is able to remove a cost centerby hitting SPACE key when respective delete icon has focus", () => {
@@ -305,7 +305,7 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Make sure that the chip count is decremented by 1 after deletion", () => {
-        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
+        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion - 1);
     })
 
     it("Error string should be displayed for blank cost center when user enter a blank space as input to the new cost center name", () => {
@@ -385,7 +385,7 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Make sure that the chip count is decremented by 1 after deletion", () => {
-        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion-1);
+        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion - 1);
     })
 
     it("Verify that the user is able to navigate to wizard 2 by clicking on next button", () => {
