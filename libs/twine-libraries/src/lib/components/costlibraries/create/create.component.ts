@@ -212,11 +212,8 @@ onTabKeyEscape(event: KeyboardEvent) {
   }
 
   createCostLibrary() {
-    // Just creating object using localStorage to create Cost Library
-    // Remove it when facade done (Real api service)
     let cl: CostLibraryDto = { id: '1', name: this.name.value };
-    localStorage.setItem(this.key, cl.name)
+    this.costLibraryFacade.createCostLibrary(cl);
     this.router.navigate([`/libraries/costs/${cl.id}`]);
-    // this.costLibraryFacade.createCostLibrary(cl);
   }
 }

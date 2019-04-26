@@ -14,7 +14,7 @@ export class CostlibrariesFacade {
 
   constructor(private store: Store<CostlibrariesPartialState>) {}
 
-  loadAll() {
+  loadAllCostLibraries() {
     this.store.dispatch(new LoadCostlibraries());
   }
 

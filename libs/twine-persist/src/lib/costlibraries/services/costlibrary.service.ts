@@ -1,25 +1,32 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { CostLibraryDto } from '../models/costlibrary';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CostlibraryService {
-  private costLibraryUrl = 'api/costlibraries';
+  costLibrariesArray: Array<CostLibraryDto> = [];
 
-  constructor(private http: HttpClient) {}
+  getAllCostLibraries(): Observable<CostLibraryDto[]> {
+    return of(this.getMockCostLibraries());
+  }
 
-  getCostLibraries(): Observable<CostLibraryDto[]> {
-    return this.http.get<CostLibraryDto[]>(this.costLibraryUrl).pipe(tap(data => console.log(JSON.stringify(data))));
+  private getMockCostLibraries() {
+    if (this.costLibrariesArray.length <= 0) {
+      let sampleItems: CostLibraryDto = { id: '0', name: 'Sample Cost Library Test' };
+
+      this.costLibrariesArray.push(sampleItems);
+    }
+    return this.costLibrariesArray;
   }
 
   createCostLibrary(costLibrary: CostLibraryDto): Observable<CostLibraryDto> {
-    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    return this.http
-      .post<CostLibraryDto>(this.costLibraryUrl, costLibrary, { headers: headers })
-      .pipe(tap(data => console.log('createCostLibrary: ' + JSON.stringify(data))));
+    return of(this.createMockCostLibrary(costLibrary));
+  }
+
+  private createMockCostLibrary(costLibrary: CostLibraryDto) {
+    this.costLibrariesArray.push(costLibrary);
+    return costLibrary;
   }
 }
