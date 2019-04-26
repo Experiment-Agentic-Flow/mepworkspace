@@ -85,6 +85,9 @@
     },
     "logger": {
       "tags": []
+    },
+    "command-broker": {
+      "tags": []
     }
   }
 }

@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { DupestimateComponent } from './dupestimate.component';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -9,7 +8,7 @@ describe('DupestimateComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       declarations: [ DupestimateComponent ]
     })
     .compileComponents();

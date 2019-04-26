@@ -2,6 +2,7 @@ import { Location } from "@angular/common";
 import { UserSystems } from "../../common/utilities/UserSystems"
 import { RoleDto } from "../../common/dto/Role"
 import { UserAvatarComponent } from "../../common/components/UserAvatarComponent"
+import { LegacyTwineConfig } from "../../legacyTwineConfig";
 
 export class ProjectRole {
     constructor(id: number, name: string, nameKey: string) {
@@ -17,7 +18,9 @@ export class ProjectRole {
 
 // TODO: What roles to choose if account doesn't have Viewer or Project Owner?
 export class PersonToInvite {
-    constructor(value: any, isEmail: boolean, role: ProjectRole) {
+    constructor(
+        value: any, isEmail: boolean, role: ProjectRole,
+        private readonly _legacyTwineConfig: LegacyTwineConfig) {
         if (!isEmail)
             this.person = value;
         else
@@ -54,21 +57,19 @@ export class PersonToInvite {
 
     setThumbnail(location: Location) {
         if (this.isOwner)
-            // TODO: FIX! Hard coded for now.
-            this.thumbnail = `url(http://localhost:60321/tpaas/userprofile/me/avatar)`;
+            this.thumbnail = `url(${this._legacyTwineConfig.legacyTwineURI}/tpaas/userprofile/me/avatar)`;
         else if (this.person)
         {
             // person is either UserDto or TC Person
             if (this.person.uuid) {
                 // Quotes required for GUID
-                // TODO: FIX! Hard coded for now.
-                this.thumbnail = `url("http://localhost:60321/tpaas/userprofile/${this.person.uuid}/avatar")`;
+                this.thumbnail = `url("${this._legacyTwineConfig.legacyTwineURI}/tpaas/userprofile/${this.person.uuid}/avatar")`;
             } else {
                 this.thumbnail = `url(${this.person.thumbnail})`;
             }
         }
         else
-            // TODO: FIX! What should this URL be now?
+            // TODO: FIX! What should this URL be now?  Resource server?
             this.thumbnail = `url(${location.prepareExternalUrl("/assets/images/" + UserAvatarComponent.constEmailMember)})`;
         //console.log(`setThumbnail: ${this.thumbnail}`)
     }

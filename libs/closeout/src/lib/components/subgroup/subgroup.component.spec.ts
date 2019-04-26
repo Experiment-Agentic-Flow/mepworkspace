@@ -1,0 +1,42 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ShareModule } from '@hcworkspace/share';
+import { SubgroupComponent } from './subgroup.component';
+import { SubContractorGroup } from '@hcworkspace/persist';
+import { FormsModule } from '@angular/forms';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+describe('SubgroupComponent', () => {
+  let component: SubgroupComponent;
+  let fixture: ComponentFixture<SubgroupComponent>;
+  let foo: SubContractorGroup;
+
+  foo = { id: '',
+    name: '',
+    subtotal: 0,
+    tax: 0,
+    markup: 0,
+    overhead: 9,
+    calculated: true,
+    subContractors: null,
+    total: 0,
+    deleted: false
+  };
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports:[DevextremeTestDoublesModule, ShareModule, FormsModule],
+      declarations: [ SubgroupComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SubgroupComponent);
+    component = fixture.componentInstance;
+    component.subGroup = foo;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
