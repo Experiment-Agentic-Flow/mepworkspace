@@ -18,7 +18,8 @@
         "tableMenu7": "Markups,Taxes & Bonds",
         "tableMenu8": "Subs & Suppliers Rates",
         "costTypeSubmenu": "Cost Type Table",
-        "onHoverScrollBar": "auto"
+        "onHoverScrollBar": "auto",
+        "disabledHeader": "0.5"
     },
 
     "costTypePageHeaders": {
