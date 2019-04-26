@@ -241,6 +241,7 @@ export class PricedItemsPage {
     }
 
     isGroupExpanded(requiredHeaderRowText): promise.Promise<boolean> {
+        browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRow(requiredHeaderRowText));
         return this.getGroupHeaderRow(requiredHeaderRowText)
             .getAttribute('aria-expanded').then((groupIsExpanded) => {
                 return (groupIsExpanded === 'true');
@@ -433,23 +434,23 @@ export class PricedItemsPage {
     getAllCellValuesForRow(rowIndex): promise.Promise<{ [prop: string]: string }[]> {
         const allCellValues = [];
 
-        Object.keys(PricedItemsGridColumns).forEach((key) => {           
+        Object.keys(PricedItemsGridColumns).forEach((key) => {
             allCellValues.push(
                 this.pricedItemsHeadersTable.element(by.css('[data-test-header="' + PricedItemsGridColumns[key] + '"]')).isPresent()
-                .then((result) => {
-                    if (result) {
-                        const columnValuePair = {};
-                        browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, PricedItemsGridColumns[key]));
-                        return this.getRequiredCellValue(rowIndex, PricedItemsGridColumns[key]).then((cellValue) => {
-                            //columnValuePair[key] = cellValue;
-                            return cellValue;
-                        });
-                    }
-                })
+                    .then((result) => {
+                        if (result) {
+                            const columnValuePair = {};
+                            browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, PricedItemsGridColumns[key]));
+                            return this.getRequiredCellValue(rowIndex, PricedItemsGridColumns[key]).then((cellValue) => {
+                                //columnValuePair[key] = cellValue;
+                                return cellValue;
+                            });
+                        }
+                    })
             );
-            });
+        });
 
-        return Promise.all(allCellValues).then((values) => values.filter((val)=> val !== undefined));
+        return Promise.all(allCellValues).then((values) => values.filter((val) => val !== undefined));
     }
 
     enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue): void {
