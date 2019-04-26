@@ -45,7 +45,7 @@ export class PricedItemsPage {
     materialTotal = browser.element(by.css('[data-test="total-material"]'));
     applyDiscountMultiplierButton = browser.element(by.id('apply-discount-multiplier'));
     changeDiscountMultiplierPopUp = browser.element(by.className("dx-overlay-content dx-popup-normal dx-resizable"));
-    discountMultiplierGroup = browser.element(by.id('discountValidation'));
+    discountMultiplierGroup = browser.element(by.id('discountValue'));
     discountMultiplierInputBox = this.discountMultiplierGroup.element(by.css('input[class="dx-texteditor-input"]'));
     cancelButton = browser.element(by.css('button[data-test="cancel-apply-discount"]'))
     changeMultiplierButton = browser.element(by.css('button[data-test="change-multiplier"]'));
@@ -149,8 +149,7 @@ export class PricedItemsPage {
         this.getTextDisplayedInDiscountMultiplierInputBox().then((existingText) => {
             for (let i = 0; i < existingText.length; i++) {
                 this.discountMultiplierInputBox.sendKeys(protractor.Key.BACK_SPACE);
-            }
-            this.discountMultiplierInputBox.sendKeys(protractor.Key.ENTER);
+            }            
         })
     }
 
@@ -347,7 +346,7 @@ export class PricedItemsPage {
             for (let i = 0; i < existingText.length; i++) {
                 this.gridEditInputBox.sendKeys(protractor.Key.BACK_SPACE);
             }
-            this.gridEditInputBox.sendKeys(protractor.Key.ENTER);
+            //this.gridEditInputBox.sendKeys(protractor.Key.ENTER);
         })
     }
 
@@ -443,7 +442,6 @@ export class PricedItemsPage {
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
         });
 
-        this.gridEditInputBox.clear();
         this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
     }
 
