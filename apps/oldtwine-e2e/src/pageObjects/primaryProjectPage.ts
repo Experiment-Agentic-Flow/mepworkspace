@@ -29,9 +29,11 @@ export class PrimaryProjectPage {
     projectInventoryCrumb = element(by.css("div[class='crumb-title']"));
     newTileProjectname = element.all(by.css("div[class='title useEllipses']")).get(0);
     newTileOwnerName = element(by.css("div[class='subtitle useEllipses']"));
-    overflowButton = element(by.css("body > app-startup > app-root > div > div.flexRowFill.flexColumnContainer > div.flexColumnFill > projects > div > div.flexRowContainer > div.project-list > div:nth-child(2) > div.card-container > div.dropdown > div"));
+    overFlowButton = element.all(by.xpath("//div[@class='title useEllipses']/ancestor::div/div[@class='dropdown']"));
+    newTileOverflowButton = element(by.css("body > app-startup > app-root > div > div.flexRowFill.flexColumnContainer > div.flexColumnFill > projects > div > div.flexRowContainer > div.project-list > div:nth-child(2) > div.card-container > div.dropdown > div"));
     addMembersButton = element(by.css("body > app-startup > app-root > div > div.flexRowFill.flexColumnContainer > div.flexColumnFill > projects > div > div.flexRowContainer > div.project-list > div:nth-child(2) > div.card-container > div.dropdown.show > ul > li:nth-child(1) > a"));
     deleteProjectButton = element(by.css("body > app-startup > app-root > div > div.flexRowFill.flexColumnContainer > div.flexColumnFill > projects > div > div.flexRowContainer > div.project-list > div:nth-child(2) > div.card-container > div.dropdown.show > ul > li:nth-child(2) > a"));
+
 
     //Method to check attributes of a text
     textAttributes(expectedTextLocator, expectedText, fontFamily, fontSize, fontWeight, fontColour): void {
@@ -45,7 +47,7 @@ export class PrimaryProjectPage {
     //Method to verify the UI content of My Project default tile
     verifyProjectTileContent(): void {
         this.textAttributes(this.defaultTileProjectName, jsonPrimaryProjectPage.allProjects.defProjectName, jsonPrimaryProjectPage.defaultProjectName.fontFamily, jsonPrimaryProjectPage.defaultProjectName.fontSize, jsonPrimaryProjectPage.defaultProjectName.fontWeight, jsonPrimaryProjectPage.defaultProjectName.color);
-        this.textAttributes(this.defaultTileOwnerName, jsonPrimaryProjectPage.allProjects.defOwnerName, jsonPrimaryProjectPage.defaultOwnerName.fontFamily, jsonPrimaryProjectPage.defaultOwnerName.fontSize, jsonPrimaryProjectPage.defaultOwnerName.fontWeight, jsonPrimaryProjectPage.defaultOwnerName.color);
+        //this.textAttributes(this.defaultTileOwnerName, jsonPrimaryProjectPage.allProjects.defOwnerName, jsonPrimaryProjectPage.defaultOwnerName.fontFamily, jsonPrimaryProjectPage.defaultOwnerName.fontSize, jsonPrimaryProjectPage.defaultOwnerName.fontWeight, jsonPrimaryProjectPage.defaultOwnerName.color);
         //expect(primaryProjectPage.btnoverflow.isDisplayed()).toBeFalsy();
     }
 
@@ -71,14 +73,32 @@ export class PrimaryProjectPage {
     }
 
     //Method to delete the newly created project
-    async deletingNewlyCreatedProject(): Promise<any> {
+    deletingNewlyCreatedProject(): any {
         browser.driver.navigate().refresh();
-        await this.newTileProjectname.getText().then((deletedProject) => {
+        this.newTileProjectname.getText().then((deletedProject) => {
             MyGlobals.deletedProject = deletedProject;
-            this.overflowButton.click();
-            this.deleteProjectButton.click();
+            this.newTileOverflowButton.click().then(() => {
+                expect(this.deleteProjectButton.isDisplayed()).toBeTruthy();
+                this.deleteProjectButton.click();
+                browser.sleep(4000);
+            })
         });
-        return MyGlobals.deletedProject;
+    }
+
+    //Method to delete all the created projects present
+    async deletingAllCreatedProjects(): Promise<any> {
+        browser.driver.navigate().refresh();
+        this.projectTiles.count().then((tileCount) => {
+            MyGlobals.projectTileCount = tileCount;
+            if (MyGlobals.projectTileCount > 1) {
+                for (let i = MyGlobals.projectTileCount; i >= 1; i--) {
+                    this.newTileOverflowButton.click().then(() => {
+                        this.deleteProjectButton.click();
+                        browser.sleep(5000);
+                    })
+                }
+            }
+        })
     }
 
     //Method to create a new project with dynamic project name
