@@ -1,6 +1,8 @@
 import { ItemVM } from "./item";
 import { WbsTypeVM } from "./wbstype";
 import { CostCenterVM } from "./costcenter";
+import { CostTypeVM } from "./costtype";
+import { WbsVM } from "./wbs";
 
 export class LibraryDataVM {
     id: string;
@@ -9,4 +11,7 @@ export class LibraryDataVM {
     items: ItemVM[];
     wbsTypes: WbsTypeVM[];
     costCenters: CostCenterVM[];
+    systemWbsTypes: WbsTypeVM[];
+    systemWbses: WbsVM[];
+    systemCostTypes: CostTypeVM[];
 }
