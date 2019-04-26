@@ -5,7 +5,7 @@ import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
@@ -15,7 +15,7 @@ describe('SearchItemComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        DevExtremeModule
+        DevextremeTestDoublesModule
       ],
       declarations: [ SearchItemComponent ],
       providers: [
