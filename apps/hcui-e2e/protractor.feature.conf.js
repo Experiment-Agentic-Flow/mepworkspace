@@ -13,18 +13,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-      './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
-      './src/**/apply-discount-multiplier-calculation-tests.e2e-spec.ts',
-      './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
-      './src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
-      
-      './src/**/priced-items-grid-tests.e2e-spec.ts',
-      './src/**/priced-items-grouping-by-columns-tests.e2e-spec.ts',
-      './src/**/priced-items-multi-level-grouping-by-columns-tests.e2e-spec.ts',
-      './src/**/priced-items-net-price-column-tests.e2e-spec.ts',
-      
-      './src/**/labor-total-tests.e2e-spec.ts',
-      './src/**/material-total-and-apply-discount-multiplier-test.e2e-spec.ts',
+      //'./src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
+      //'./src/**/material-total-and-apply-discount-multiplier-test.e2e-spec.ts',
       './src/**/material-total-tests.e2e-spec.ts'
   ],
   capabilities: {
@@ -33,7 +23,7 @@ exports.config = {
       args: [
         "--disable-gpu", 
         "--window-size=1920,1080"
-        //,"--headless"
+        //"--window-size=1280,1024", "--headless"
       ]
     },
   },

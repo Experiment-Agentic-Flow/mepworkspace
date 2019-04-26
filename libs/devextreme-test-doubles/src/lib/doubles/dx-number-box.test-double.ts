@@ -9,5 +9,6 @@ export class DxNumberBoxTestDoubleComponent {
   @Input() showSpinButtons;
   @Input() value;
   @Input() validationMessageMode;
+  @Input() step;
 
 }

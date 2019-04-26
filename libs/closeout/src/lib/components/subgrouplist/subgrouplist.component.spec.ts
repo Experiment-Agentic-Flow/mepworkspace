@@ -3,13 +3,13 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SubgrouplistComponent } from './subgrouplist.component';
 import { MockComponent } from 'ng-mocks';
 import { SubaddgroupComponent } from '../subaddgroup/subaddgroup.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { SubgroupComponent } from '../subgroup/subgroup.component';
 import { SubaddquoteComponent } from '../subaddquote/subaddquote.component';
 import { SubquotelistComponent } from '../subquotelist/subquotelist.component';
 import { SubgroupfooterComponent } from '../subgroupfooter/subgroupfooter.component';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('SubgrouplistComponent', () => {
   let component: SubgrouplistComponent;
@@ -23,7 +23,7 @@ describe('SubgrouplistComponent', () => {
   }
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],
