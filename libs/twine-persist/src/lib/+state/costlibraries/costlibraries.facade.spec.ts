@@ -64,7 +64,7 @@ describe(CostlibrariesFacade.name, () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        facade.loadAll();
+        facade.loadAllCostLibraries();
 
         list = await readFirst(facade.allCostlibraries$);
         isLoaded = await readFirst(facade.loaded$);

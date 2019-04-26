@@ -6,24 +6,27 @@ import { HttpClientModule } from '@angular/common/http';
 import { Store } from '@ngrx/store';
 
 import { ViewcostlibrariesComponent } from './viewcostlibraries.component';
-import { CreateComponent } from '../../costlibraries/create/create.component';
 import { MoreMenuComponent } from '../../../common/MoreMenuComponent';
+import { CostlibrariesFacade } from '@hcworkspace/twine-persist';
+import { of } from 'rxjs';
 
 describe('ViewcostlibrariesComponent', () => {
   let component: ViewcostlibrariesComponent;
   let fixture: ComponentFixture<ViewcostlibrariesComponent>;
 
   beforeEach(async(() => {
-
-    const createComponentStub = <any>{}
+    const costlibrariesFacadeStub = <any>{
+      get getAllCostLibraries() {
+        return of([]);
+      },
+      loadAllCostLibraries() {}
+    };
 
     TestBed.configureTestingModule({
-      declarations: [ ViewcostlibrariesComponent,MoreMenuComponent  ],
-      imports : [ RouterTestingModule, MatIconModule, FormsModule, HttpClientModule ],
-      providers: [{provide: Store},
-        {provide: CreateComponent, useFactory: () => createComponentStub}]
-    })
-    .compileComponents();
+      declarations: [ViewcostlibrariesComponent, MoreMenuComponent],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule],
+      providers: [{ provide: Store }, { provide: CostlibrariesFacade, useFactory: () => costlibrariesFacadeStub }]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
