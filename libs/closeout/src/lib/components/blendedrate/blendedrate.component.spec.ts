@@ -1,12 +1,11 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { BlendedrateComponent } from './blendedrate.component';
 import { ReactiveFormsModule } from '@angular/forms';
-import { DevExtremeModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('BlendedrateComponent', () => {
   let component: BlendedrateComponent;
@@ -43,7 +42,7 @@ describe('BlendedrateComponent', () => {
        providers: [
          {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
        ],
-      imports: [ReactiveFormsModule, DevExtremeModule],
+      imports: [ReactiveFormsModule, DevextremeTestDoublesModule],
     })
     .compileComponents();
   }));
