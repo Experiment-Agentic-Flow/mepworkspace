@@ -75,8 +75,11 @@ export class ToolbarComponent implements OnInit, OnChanges {
               console.log('Combo: ' + combo + ',' + tool.name); // 'Combo: meta+shift+g' or 'Combo: alt+shift+s'
               const e: ExtendedKeyboardEvent = event;
               e.returnValue = false; // Prevent bubbling
+              this.activateTool(tool, null);
               return e;
-            }
+            },
+            undefined,
+            tool.name
           )
         );
       }
