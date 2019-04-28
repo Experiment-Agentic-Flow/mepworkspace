@@ -2,6 +2,8 @@ import { Location } from "@angular/common";
 import { UserSystems } from "../../common/utilities/UserSystems"
 import { RoleDto } from "../../common/dto/Role"
 import { UserAvatarComponent } from "../../common/components/UserAvatarComponent"
+import { LegacyTwineConfig, LegacyTwineConfigService } from "../../legacyTwineConfig";
+import { Inject } from "@angular/core";
 
 export class ProjectRole {
     constructor(id: number, name: string, nameKey: string) {
@@ -17,7 +19,9 @@ export class ProjectRole {
 
 // TODO: What roles to choose if account doesn't have Viewer or Project Owner?
 export class PersonToInvite {
-    constructor(value: any, isEmail: boolean, role: ProjectRole) {
+    constructor(
+        value: any, isEmail: boolean, role: ProjectRole,
+        private readonly _legacyTwineConfig: LegacyTwineConfig) {
         if (!isEmail)
             this.person = value;
         else
@@ -54,21 +58,19 @@ export class PersonToInvite {
 
     setThumbnail(location: Location) {
         if (this.isOwner)
-            // TODO: FIX! Hard coded for now.
-            this.thumbnail = `url(http://localhost:60321/tpaas/userprofile/me/avatar)`;
+            this.thumbnail = `url(${this._legacyTwineConfig.legacyTwineURI}/tpaas/userprofile/me/avatar)`;
         else if (this.person)
         {
             // person is either UserDto or TC Person
             if (this.person.uuid) {
                 // Quotes required for GUID
-                // TODO: FIX! Hard coded for now.
-                this.thumbnail = `url("http://localhost:60321/tpaas/userprofile/${this.person.uuid}/avatar")`;
+                this.thumbnail = `url("${this._legacyTwineConfig.legacyTwineURI}/tpaas/userprofile/${this.person.uuid}/avatar")`;
             } else {
                 this.thumbnail = `url(${this.person.thumbnail})`;
             }
         }
         else
-            // TODO: FIX! What should this URL be now?
+            // TODO: FIX! What should this URL be now?  Resource server?
             this.thumbnail = `url(${location.prepareExternalUrl("/assets/images/" + UserAvatarComponent.constEmailMember)})`;
         //console.log(`setThumbnail: ${this.thumbnail}`)
     }
@@ -79,7 +81,9 @@ export class InvitePersonsLogic {
     readonly listedPersons = new Array<PersonToInvite>();
     roles: Array<ProjectRole> = [];
 
-    constructor(private readonly userSystems: UserSystems) { }
+    constructor(
+        private readonly userSystems: UserSystems,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig) { }
 
     location: Location;
     // Caller must set location before init
@@ -92,7 +96,7 @@ export class InvitePersonsLogic {
             po = this.roles.mustFind(r => r.nameKey == RoleDto.nameKeys.twineViewer);
 
         // UserSystems is loaded ready, and person has thumbnail
-        const me = new PersonToInvite(this.userSystems.person, false, po);
+        const me = new PersonToInvite(this.userSystems.person, false, po, this._legacyTwineConfig);
         me.isOwner = true;
         if (this.location)
             me.setThumbnail(this.location);
@@ -122,7 +126,7 @@ export class InvitePersonsLogic {
     addPersonNoDup(personOrEmail: any, isEmail: boolean) {
         // Viewer
         const viewer = this.roles.mustFind(r => r.nameKey == RoleDto.nameKeys.twineViewer);
-        const pi = new PersonToInvite(personOrEmail, isEmail, viewer);
+        const pi = new PersonToInvite(personOrEmail, isEmail, viewer, this._legacyTwineConfig);
         pi.id = this.idBase++;
 
         if (this.location)

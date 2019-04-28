@@ -1,11 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ManagePicklistComponent } from './manage-picklist.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { PersistConfigService, MeasurementSystem, PickListViewModelClass } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;
@@ -16,7 +15,7 @@ describe('ManagePicklistComponent', () => {
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule,
+        DevextremeTestDoublesModule,
         HttpClientTestingModule,
       ],
       declarations: [ManagePicklistComponent],
