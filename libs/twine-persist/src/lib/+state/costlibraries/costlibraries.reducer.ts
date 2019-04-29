@@ -47,7 +47,7 @@ export function costLibrariesReducer(
   action: CostLibrariesAction
 ): CostLibrariesState {
   switch (action.type) {
-    case CostLibrariesActionTypes.CostlibrariesLoaded: {
+    case CostLibrariesActionTypes.CostLibrariesLoaded: {
       state = {
         ...state,
         costLibraryList: action.payload,
