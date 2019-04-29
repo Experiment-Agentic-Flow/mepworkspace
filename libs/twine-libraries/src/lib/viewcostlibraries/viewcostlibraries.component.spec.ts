@@ -5,19 +5,19 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { Store } from '@ngrx/store';
 
-import { ViewcostlibrariesComponent } from './viewcostlibraries.component';
+import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
 import { CreateComponent } from '../components/costlibraries/create/create.component';
 
-describe('ViewcostlibrariesComponent', () => {
-  let component: ViewcostlibrariesComponent;
-  let fixture: ComponentFixture<ViewcostlibrariesComponent>;
+describe(ViewCostLibrariesComponent.name, () => {
+  let component: ViewCostLibrariesComponent;
+  let fixture: ComponentFixture<ViewCostLibrariesComponent>;
 
   beforeEach(async(() => {
 
     const createComponentStub = <any>{}
 
     TestBed.configureTestingModule({
-      declarations: [ ViewcostlibrariesComponent ],
+      declarations: [ ViewCostLibrariesComponent ],
       imports : [ RouterTestingModule, MatIconModule, FormsModule, HttpClientModule ],
       providers: [{provide: Store},
         {provide: CreateComponent, useFactory: () => createComponentStub}]
@@ -26,7 +26,7 @@ describe('ViewcostlibrariesComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ViewcostlibrariesComponent);
+    fixture = TestBed.createComponent(ViewCostLibrariesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

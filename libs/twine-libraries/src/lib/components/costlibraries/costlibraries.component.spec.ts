@@ -6,22 +6,22 @@ import { MatIconModule, MatIcon } from "@angular/material"
 import { MockMatIconComponent } from "../../../test/TestHelper"
 import { Store } from '@ngrx/store';
 
-import { CostlibrariesComponent } from './costlibraries.component';
+import { CostLibrariesComponent } from './costlibraries.component';
 import { ItemRowContainerComponent } from './ItemRowContainer/ItemRowContainerComponent';
-import { ViewcostlibrariesComponent } from '../../viewcostlibraries/viewcostlibraries.component';
+import { ViewCostLibrariesComponent } from '../../viewcostlibraries/viewcostlibraries.component';
 import { CreateComponent } from './create/create.component';
 import { TestHelper } from '../../../test/TestHelper';
 
-describe(CostlibrariesComponent.name, () => {
-  let component: CostlibrariesComponent;
-  let fixture: ComponentFixture<CostlibrariesComponent>;
+describe(CostLibrariesComponent.name, () => {
+  let component: CostLibrariesComponent;
+  let fixture: ComponentFixture<CostLibrariesComponent>;
 
   beforeEach(async(() => {
 
     const createComponentStub = <any>{}
 
     TestBed.configureTestingModule({
-      declarations: [ CostlibrariesComponent, ItemRowContainerComponent, ViewcostlibrariesComponent ],
+      declarations: [ CostLibrariesComponent, ItemRowContainerComponent, ViewCostLibrariesComponent ],
       imports: [RouterTestingModule, MatIconModule, TwineCommonModule],
       providers: [{provide: Store},
         {provide: CreateComponent, useFactory: () => createComponentStub}]
@@ -40,7 +40,7 @@ describe(CostlibrariesComponent.name, () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CostlibrariesComponent);
+    fixture = TestBed.createComponent(CostLibrariesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
