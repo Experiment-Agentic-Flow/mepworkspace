@@ -2,39 +2,39 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
-import { CostlibrariesPartialState } from './costlibraries.reducer';
+import { CostLibrariesPartialState } from './costlibraries.reducer';
 import {
-  LoadCostlibraries,
-  CostlibrariesLoaded,
-  CostlibrariesLoadError,
-  CostlibrariesActionTypes,
+  LoadCostLibraries,
+  CostLibrariesLoaded,
+  CostLibrariesLoadError,
+  CostLibrariesActionTypes,
   CreateCostLibrary,
   CostLibraryCreated,
   CostLibraryCreateError
 } from './costlibraries.actions';
-import { CostlibraryService } from '../../costlibraries/services/costlibrary.service';
+import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
 import { map, mergeMap } from 'rxjs/operators';
 
 @Injectable()
-export class CostlibrariesEffects {
+export class CostLibrariesEffects {
   @Effect()
-  loadCostlibraries$ = this.dataPersistence.fetch(CostlibrariesActionTypes.LoadCostlibraries, {
-    run: (action: LoadCostlibraries, state: CostlibrariesPartialState) => {
+  loadCostlibraries$ = this.dataPersistence.fetch(CostLibrariesActionTypes.LoadCostlibraries, {
+    run: (action: LoadCostLibraries, state: CostLibrariesPartialState) => {
       return this.costLibrariesService.getCostLibraries().pipe(
         map(data => {
-          return new CostlibrariesLoaded(data);
+          return new CostLibrariesLoaded(data);
         })
       );
     },
 
-    onError: (action: LoadCostlibraries, error) => {
+    onError: (action: LoadCostLibraries, error) => {
       console.error('Error', error);
-      return new CostlibrariesLoadError(error);
+      return new CostLibrariesLoadError(error);
     }
   });
 
   @Effect()
-  createCostlibraries$ = this.dataPersistence.pessimisticUpdate(CostlibrariesActionTypes.CreateCostLibrary, {
+  createCostlibraries$ = this.dataPersistence.pessimisticUpdate(CostLibrariesActionTypes.CreateCostLibrary, {
     run: (action: CreateCostLibrary) => {
       return this.costLibrariesService
         .createCostLibrary(action.payload)
@@ -48,7 +48,7 @@ export class CostlibrariesEffects {
 
   constructor(
     private actions$: Actions,
-    private costLibrariesService: CostlibraryService,
-    private dataPersistence: DataPersistence<CostlibrariesPartialState>
+    private costLibrariesService: CostLibraryService,
+    private dataPersistence: DataPersistence<CostLibrariesPartialState>
   ) {}
 }
