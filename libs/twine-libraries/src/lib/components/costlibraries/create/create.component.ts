@@ -207,7 +207,7 @@ onTabKeyEscape(event: KeyboardEvent) {
     return false;
   }
 
-  private get step2Disabled() {
+  get step2Disabled() {
     return this.name.hasError;
   }
 

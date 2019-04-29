@@ -6,7 +6,7 @@ import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.compon
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from "rxjs/testing";
 import { MatIconModule } from '@angular/material';
-import { ChipComponent } from '../chip/ChipComponent';
+import { ChipComponent, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { PrimaryButtonComponent } from '../../../common/buttons/PrimaryButtonComponent';
 import { TextInputComponent } from '../../costlibraries/common/TextInputComponent';
@@ -140,6 +140,15 @@ describe(CreateComponent.name, () => {
 
     component.setSwitchRadioOff();
     expect(component.enableOrDisableButtons).toBeTruthy();
-  })
+  });
+  it("should disabled next button", () => {
+    component.nextDisabled;
+    fixture.detectChanges();
+    expect(component.enableOrDisableButtons).toBeFalsy();
+
+    component.createButtonDisabled;
+    fixture.detectChanges();
+    expect(component.name.hasError).toBeFalsy();
+  });
 
 });

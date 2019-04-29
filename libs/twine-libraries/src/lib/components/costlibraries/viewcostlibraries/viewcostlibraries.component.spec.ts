@@ -9,6 +9,7 @@ import { ViewcostlibrariesComponent } from './viewcostlibraries.component';
 import { MoreMenuComponent } from '../../../common/MoreMenuComponent';
 import { CostlibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
+import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 
 describe('ViewcostlibrariesComponent', () => {
   let component: ViewcostlibrariesComponent;
@@ -16,10 +17,9 @@ describe('ViewcostlibrariesComponent', () => {
 
   beforeEach(async(() => {
     const costlibrariesFacadeStub = <any>{
-      get getAllCostLibraries() {
-        return of([]);
-      },
-      loadAllCostLibraries() {}
+      get getAllCostLibraries() {return of([]);},
+      loadAllCostLibraries() {},
+      get allCostlibraries$() { return of([]); }
     };
 
     TestBed.configureTestingModule({
@@ -37,5 +37,24 @@ describe('ViewcostlibrariesComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it ('should display UI elements', () =>{
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds(['default-cost-library-container-info',
+                        'default-cost-library-card-name', 'cost-libraries-card-date-info']);
+  })
+
+  describe('onInit', () => {
+    it('should assign systemwbses observables.', () => {
+      const costlibrariesFacadeStub = TestBed.get(CostlibrariesFacade);
+      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of([]));
+
+      const testFixture = TestBed.createComponent(ViewcostlibrariesComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(subject.newCostLibraries$).toBeTruthy();
+    });
   });
 });
