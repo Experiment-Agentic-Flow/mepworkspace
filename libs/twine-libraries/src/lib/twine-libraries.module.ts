@@ -25,6 +25,7 @@ import { SystemlevelTablesComponent } from './components/systemlevel-tables/syst
 import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
 import { ViewcostlibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
+import { ComboBoxComponent } from '../lib/common/ComboBoxComponent';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -52,6 +53,7 @@ export const librariesRoutes: Route[] = [
     SystemlevelTablesComponent,
     CosttypeTableComponent,
     CosttypeRowComponent,
+    ComboBoxComponent
   ],
   providers: [CreateComponent]
 })
