@@ -1,13 +1,13 @@
 import { PersistConfigService, SystemSetupViewModel, ContextSetting, PickListSetupViewModel } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostlistComponent } from './systemhostlist.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { SystemUpdateComponent } from '../system-update/system-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Observable, of } from 'rxjs';
 import { Store } from '@ngrx/store';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 
 describe('SystemhostlistComponent', () => {
@@ -17,7 +17,7 @@ describe('SystemhostlistComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule,
+        DevextremeTestDoublesModule,
         RouterTestingModule,
         HttpClientTestingModule
       ],

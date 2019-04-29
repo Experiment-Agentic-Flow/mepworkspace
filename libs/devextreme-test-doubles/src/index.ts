@@ -12,4 +12,7 @@ export * from './lib/doubles/dx-validation-group.test-double';
 export * from './lib/doubles/dx-validator.test-double';
 export * from './lib/doubles/dx-validation-summary.test-double';
 export * from './lib/doubles/dx-number-box.test-double';
-export * from './lib/doubles/dx-lookup.test-double'
+export * from './lib/doubles/dx-lookup.test-double';
+export * from './lib/doubles/dx-popover.test-double';
+export * from './lib/doubles/dx-list.test-double';
+export * from './lib/doubles/dx-menu.test-double';
