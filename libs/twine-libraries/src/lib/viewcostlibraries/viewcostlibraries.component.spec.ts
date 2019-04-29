@@ -6,7 +6,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { Store } from '@ngrx/store';
 
 import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
-import { CreateComponent } from '../components/costlibraries/create/create.component';
 
 describe(ViewCostLibrariesComponent.name, () => {
   let component: ViewCostLibrariesComponent;
@@ -14,13 +13,10 @@ describe(ViewCostLibrariesComponent.name, () => {
 
   beforeEach(async(() => {
 
-    const createComponentStub = <any>{}
-
     TestBed.configureTestingModule({
       declarations: [ ViewCostLibrariesComponent ],
       imports : [ RouterTestingModule, MatIconModule, FormsModule, HttpClientModule ],
-      providers: [{provide: Store},
-        {provide: CreateComponent, useFactory: () => createComponentStub}]
+      providers: [{provide: Store}]
     })
     .compileComponents();
   }));

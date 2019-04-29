@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { CreateComponent } from '../components/costlibraries/create/create.component';
+import { CostLibraryCreationComponentConsts } from '../components/costlibraries/create/create.component';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -11,14 +11,14 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   newCostLibraries = null;
 
 
-  constructor(private router: Router, private createComponent: CreateComponent) { }
+  constructor(private router: Router) { }
 
   ngOnInit() {
-    this.newCostLibraries = localStorage.getItem(this.createComponent.key);
+    this.newCostLibraries = localStorage.getItem(CostLibraryCreationComponentConsts.key);
 
   }
   ngOnDestroy() {
-    localStorage.removeItem(this.createComponent.key);
+    localStorage.removeItem(CostLibraryCreationComponentConsts.key);
   }
 
 }
