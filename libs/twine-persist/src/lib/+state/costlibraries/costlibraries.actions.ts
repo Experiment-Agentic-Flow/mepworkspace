@@ -2,13 +2,13 @@ import { Action } from '@ngrx/store';
 import { CostLibrary } from './costlibraries.reducer';
 
 export enum CostLibrariesActionTypes {
-  LoadCostlibraries = '[Costlibraries] Load Costlibraries',
-  CostlibrariesLoaded = '[Costlibraries] Costlibraries Loaded',
-  CostlibrariesLoadError = '[Costlibraries] Costlibraries Load Error',
+  LoadCostlibraries = '[CostLibraries] Load CostLibraries',
+  CostLibrariesLoaded = '[CostLibraries] CostLibraries Loaded',
+  CostLibrariesLoadError = '[CostLibraries] CostLibraries Load Error',
 
-  CreateCostLibrary = '[Costlibraries] Create CostLibrary',
-  CostLibraryCreated = '[Costlibraries] CostLibrary Created',
-  CostLibraryCreateError = '[Costlibraries] CostLibrary Create Error'
+  CreateCostLibrary = '[CostLibraries] Create CostLibrary',
+  CostLibraryCreated = '[CostLibraries] CostLibrary Created',
+  CostLibraryCreateError = '[CostLibraries] CostLibrary Create Error'
 }
 
 export class LoadCostLibraries implements Action {
@@ -16,12 +16,12 @@ export class LoadCostLibraries implements Action {
 }
 
 export class CostLibrariesLoadError implements Action {
-  readonly type = CostLibrariesActionTypes.CostlibrariesLoadError;
+  readonly type = CostLibrariesActionTypes.CostLibrariesLoadError;
   constructor(public payload: any) {}
 }
 
 export class CostLibrariesLoaded implements Action {
-  readonly type = CostLibrariesActionTypes.CostlibrariesLoaded;
+  readonly type = CostLibrariesActionTypes.CostLibrariesLoaded;
   constructor(public payload: CostLibrary[]) {}
 }
 
