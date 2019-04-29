@@ -8,7 +8,7 @@ import { MatIconModule, MatIconRegistry } from "@angular/material"
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { ChipWbsBoxComponent } from "./ChipWbsBoxComponent"
-import { ChipComponent, ChipTypes, Type2ChipConfig } from "../../../components/costlibraries/chip/ChipComponent";
+import { ChipComponent, ChipTypes, Type2ChipConfig, ChipItem } from "../../../components/costlibraries/chip/ChipComponent";
 import { TextInputComponent } from '../common/TextInputComponent';
 import { TextInputErrorComponent } from '../common/TextInputErrorComponent';
 import { InputLabelComponent } from '../common/InputLabelComponent';
@@ -81,6 +81,18 @@ describe(ChipWbsBoxComponent.name, () => {
         component.textInput.value = maxLength;
         component.validateNameKey();
         expect(component.textInput.errorCode).toBeTruthy();
+    });        
+
+    it("should be focused", () => {
+        component.onFocus(event);
+        fixture.detectChanges();      
+        expect(component.textInput.focused).toBeTruthy();
+    });
+
+    it("should be focused out", () => {
+        component.onFocusOut(event);
+        fixture.detectChanges();      
+        expect(component.textInput.focused).toBeFalsy();
     });        
 
 });
