@@ -1,7 +1,7 @@
 import { Action } from '@ngrx/store';
 import { CostLibrary } from './costlibraries.reducer';
 
-export enum CostlibrariesActionTypes {
+export enum CostLibrariesActionTypes {
   LoadCostlibraries = '[Costlibraries] Load Costlibraries',
   CostlibrariesLoaded = '[Costlibraries] Costlibraries Loaded',
   CostlibrariesLoadError = '[Costlibraries] Costlibraries Load Error',
@@ -11,47 +11,47 @@ export enum CostlibrariesActionTypes {
   CostLibraryCreateError = '[Costlibraries] CostLibrary Create Error'
 }
 
-export class LoadCostlibraries implements Action {
-  readonly type = CostlibrariesActionTypes.LoadCostlibraries;
+export class LoadCostLibraries implements Action {
+  readonly type = CostLibrariesActionTypes.LoadCostlibraries;
 }
 
-export class CostlibrariesLoadError implements Action {
-  readonly type = CostlibrariesActionTypes.CostlibrariesLoadError;
+export class CostLibrariesLoadError implements Action {
+  readonly type = CostLibrariesActionTypes.CostlibrariesLoadError;
   constructor(public payload: any) {}
 }
 
-export class CostlibrariesLoaded implements Action {
-  readonly type = CostlibrariesActionTypes.CostlibrariesLoaded;
+export class CostLibrariesLoaded implements Action {
+  readonly type = CostLibrariesActionTypes.CostlibrariesLoaded;
   constructor(public payload: CostLibrary[]) {}
 }
 
 export class CreateCostLibrary implements Action {
-  readonly type = CostlibrariesActionTypes.CreateCostLibrary;
+  readonly type = CostLibrariesActionTypes.CreateCostLibrary;
   constructor(public payload: CostLibrary) {}
 }
 
 export class CostLibraryCreateError implements Action {
-  readonly type = CostlibrariesActionTypes.CostLibraryCreateError;
+  readonly type = CostLibrariesActionTypes.CostLibraryCreateError;
   constructor(public payload: any) {}
 }
 
 export class CostLibraryCreated implements Action {
-  readonly type = CostlibrariesActionTypes.CostLibraryCreated;
+  readonly type = CostLibrariesActionTypes.CostLibraryCreated;
   constructor(public payload: CostLibrary) {}
 }
 
-export type CostlibrariesAction =
-  | LoadCostlibraries
-  | CostlibrariesLoaded
-  | CostlibrariesLoadError
+export type CostLibrariesAction =
+  | LoadCostLibraries
+  | CostLibrariesLoaded
+  | CostLibrariesLoadError
   | CreateCostLibrary
   | CostLibraryCreateError
   | CostLibraryCreated;
 
-export const fromCostlibrariesActions = {
-  LoadCostlibraries,
-  CostlibrariesLoaded,
-  CostlibrariesLoadError,
+export const fromCostLibrariesActions = {
+  LoadCostLibraries: LoadCostLibraries,
+  CostLibrariesLoaded: CostLibrariesLoaded,
+  CostLibrariesLoadError: CostLibrariesLoadError,
   CreateCostLibrary,
   CostLibraryCreateError,
   CostLibraryCreated

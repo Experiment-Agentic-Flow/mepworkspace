@@ -7,7 +7,7 @@ import { tap } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'
 })
-export class CostlibraryService {
+export class CostLibraryService {
   private costLibraryUrl = 'api/costlibraries';
 
   constructor(private http: HttpClient) {}

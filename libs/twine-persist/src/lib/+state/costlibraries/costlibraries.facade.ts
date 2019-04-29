@@ -2,20 +2,20 @@ import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
 
-import { CostlibrariesPartialState, CostLibrary } from './costlibraries.reducer';
-import { costlibrariesQuery } from './costlibraries.selectors';
-import { LoadCostlibraries, CreateCostLibrary } from './costlibraries.actions';
+import { CostLibrariesPartialState, CostLibrary } from './costlibraries.reducer';
+import { costLibrariesQuery } from './costlibraries.selectors';
+import { LoadCostLibraries, CreateCostLibrary } from './costlibraries.actions';
 
 @Injectable()
-export class CostlibrariesFacade {
-  loaded$ = this.store.pipe(select(costlibrariesQuery.getLoaded));
-  allCostlibraries$ = this.store.pipe(select(costlibrariesQuery.getAllCostlibraries));
-  selectedCostlibraries$ = this.store.pipe(select(costlibrariesQuery.getSelectedCostlibraries));
+export class CostLibrariesFacade {
+  loaded$ = this.store.pipe(select(costLibrariesQuery.getLoaded));
+  allCostlibraries$ = this.store.pipe(select(costLibrariesQuery.getAllCostlibraries));
+  selectedCostlibraries$ = this.store.pipe(select(costLibrariesQuery.getSelectedCostlibraries));
 
-  constructor(private store: Store<CostlibrariesPartialState>) {}
+  constructor(private store: Store<CostLibrariesPartialState>) {}
 
   loadAll() {
-    this.store.dispatch(new LoadCostlibraries());
+    this.store.dispatch(new LoadCostLibraries());
   }
 
   createCostLibrary(costLibrary: CostLibrary) {

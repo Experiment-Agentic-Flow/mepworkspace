@@ -1,5 +1,5 @@
-import { CostlibrariesLoaded } from './costlibraries.actions';
-import { CostlibrariesState, CostLibrary, initialState, costlibrariesReducer } from './costlibraries.reducer';
+import { CostLibrariesLoaded } from './costlibraries.actions';
+import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
 
 describe('Costlibraries Reducer', () => {
   const getCostlibrariesId = it => it['id'];
@@ -15,8 +15,8 @@ describe('Costlibraries Reducer', () => {
   describe('valid Costlibraries actions ', () => {
     it('should return set the list of known Costlibraries', () => {
       const costlibrariess = [createCostlibraries('PRODUCT-AAA'), createCostlibraries('PRODUCT-zzz')];
-      const action = new CostlibrariesLoaded(costlibrariess);
-      const result: CostlibrariesState = costlibrariesReducer(initialState, action);
+      const action = new CostLibrariesLoaded(costlibrariess);
+      const result: CostLibrariesState = costLibrariesReducer(initialState, action);
       const selId: string = getCostlibrariesId(result.costLibraryList[1]);
 
       expect(result.loaded).toBe(true);
@@ -28,7 +28,7 @@ describe('Costlibraries Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = costlibrariesReducer(initialState, action);
+      const result = costLibrariesReducer(initialState, action);
 
       expect(result).toBe(initialState);
     });
