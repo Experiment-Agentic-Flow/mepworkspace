@@ -11,4 +11,3 @@ export * from './lib/twine-persist.module';
 export * from './lib/costcenters/models/costcenter';
 export * from './lib/costtypes/models/costtypes';
 export * from './lib/costlibraries/models/costlibrary';
-export * from './lib/costlibraries/mockdata/costlibrary-data';

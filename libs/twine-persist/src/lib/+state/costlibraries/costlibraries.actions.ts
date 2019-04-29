@@ -8,7 +8,11 @@ export enum CostlibrariesActionTypes {
 
   CreateCostLibrary = '[Costlibraries] Create CostLibrary',
   CostLibraryCreated = '[Costlibraries] CostLibrary Created',
-  CostLibraryCreateError = '[Costlibraries] CostLibrary Create Error'
+  CostLibraryCreateError = '[Costlibraries] CostLibrary Create Error',
+
+  CostLibraryDelete = '[Costlibraries] CostLibrary Delete',
+  CostLibraryDeleted = '[Costlibraries] CostLibrary Deleted',
+  CostLibraryDeleteError = '[Costlibraries] CostLibrary Delete Error',
 }
 
 export class LoadCostlibraries implements Action {
@@ -40,13 +44,30 @@ export class CostLibraryCreated implements Action {
   constructor(public payload: CostLibrary) {}
 }
 
+export class CostLibraryDelete implements Action {
+  readonly type = CostlibrariesActionTypes.CostLibraryDelete;
+  constructor(public id: string) {}
+}
+
+export class CostLibraryDeleted implements Action {
+  readonly type = CostlibrariesActionTypes.CostLibraryDeleted;
+  constructor(public id: string) {}
+}
+
+export class CostLibraryDeleteError implements Action {
+  readonly type = CostlibrariesActionTypes.CostLibraryDeleteError;
+  constructor(public payload: any) {}
+}
+
 export type CostlibrariesAction =
   | LoadCostlibraries
   | CostlibrariesLoaded
   | CostlibrariesLoadError
   | CreateCostLibrary
   | CostLibraryCreateError
-  | CostLibraryCreated;
+  | CostLibraryCreated
+  | CostLibraryDelete
+  | CostLibraryDeleted;
 
 export const fromCostlibrariesActions = {
   LoadCostlibraries,
@@ -54,5 +75,7 @@ export const fromCostlibrariesActions = {
   CostlibrariesLoadError,
   CreateCostLibrary,
   CostLibraryCreateError,
-  CostLibraryCreated
+  CostLibraryCreated,
+  CostLibraryDelete,
+  CostLibraryDeleted
 };

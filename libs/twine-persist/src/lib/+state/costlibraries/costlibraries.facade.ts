@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { CostlibrariesPartialState, CostLibrary } from './costlibraries.reducer';
 import { costlibrariesQuery } from './costlibraries.selectors';
-import { LoadCostlibraries, CreateCostLibrary } from './costlibraries.actions';
+import { LoadCostlibraries, CreateCostLibrary, CostLibraryDelete } from './costlibraries.actions';
 
 @Injectable()
 export class CostlibrariesFacade {
@@ -20,5 +20,9 @@ export class CostlibrariesFacade {
 
   createCostLibrary(costLibrary: CostLibrary) {
     this.store.dispatch(new CreateCostLibrary(costLibrary));
+  }
+
+  deleteCostLibrary(id: string){
+    this.store.dispatch(new CostLibraryDelete(id))
   }
 }
