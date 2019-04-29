@@ -1,4 +1,4 @@
-import { Injectable, EventEmitter } from "@angular/core";
+import { Injectable, EventEmitter, Inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Location } from "@angular/common";
 import { Observable } from "rxjs";
@@ -6,6 +6,7 @@ import { AreaAndSetNames } from "./AreaAndSetNames";
 import { EntityServiceClient } from "../../../common/serviceClients/EntityServiceClient"
 import { ProjectDto } from "../dto/Project"
 import { ProjectFolderTypes } from "../dto/ProjectFolderTypes"
+import { LegacyTwineConfigService, LegacyTwineConfig } from "apps/oldtwine/src/legacyTwineConfig";
 
 // Required for API test on client side
 @Injectable({ providedIn: "root" })
@@ -18,8 +19,9 @@ export class ProjectServiceClient extends EntityServiceClient<ProjectDto> {
     projectsLoaded = new EventEmitter();
     foundPersonal = new EventEmitter<number>();
 
-    constructor(client: HttpClient, location: Location) {
-        super(AreaAndSetNames.projectSetName, AreaAndSetNames.estimatingAreaName, client, location);
+    constructor(client: HttpClient, location: Location,
+        @Inject(LegacyTwineConfigService) legacyTwineConfig: LegacyTwineConfig) {
+        super(AreaAndSetNames.projectSetName, AreaAndSetNames.estimatingAreaName, client, location, legacyTwineConfig);
         // AppComponent will get projects w/ others and call setProjects
         this.busy = true;
     }
