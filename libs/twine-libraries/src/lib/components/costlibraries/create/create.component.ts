@@ -13,7 +13,8 @@ export const CostLibraryCreationComponentConsts = {
   },
   minLengths: {
     LibraryName: 3
-  }
+  },
+  key: 'costlibrary'
 };
 
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
@@ -35,7 +36,7 @@ export class CreateComponent implements OnInit {
   systemWbses = null;
   costCenters: CostCenter[] = [];
   costLibrary: CostLibraryDto;
-  public key = 'costlibrary'
+  public key = CostLibraryCreationComponentConsts.key;
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
