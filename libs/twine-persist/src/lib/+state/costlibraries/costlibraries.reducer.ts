@@ -63,6 +63,19 @@ export function costlibrariesReducer(
       };
       break;
     }
+    case CostlibrariesActionTypes.CostLibraryDeleted: {
+      // TODO: Uncomment this when real delete api service get works
+      // const index = state.costLibraryList.findIndex(costLibrary => costLibrary.id === action.id);
+      // const oldCostLibraries = [...state.costLibraryList];
+      // oldCostLibraries.splice(index, 1);
+
+      state = {
+        ...state,
+        selectedId: null,
+        // costLibraryList: oldCostLibraries,
+      };
+      break;
+    }
   }
   return state;
 }

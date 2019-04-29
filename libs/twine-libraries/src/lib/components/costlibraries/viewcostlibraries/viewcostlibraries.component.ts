@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
-import { CostlibrariesFacade } from '@hcworkspace/twine-persist';
+import { CostlibrariesFacade, CostLibraryDto } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -24,9 +24,9 @@ export class ViewcostlibrariesComponent implements OnInit {
     this.moreItems.push(moreMenuItems);
   }
 
-  moreClicked(key: string) {
+  moreClicked(key: string, costLibrary: CostLibraryDto) {
     if (key == 'delete') {
-      alert('TODO: Delete Cost Library');
+      this.costLibrariesFacade.deleteCostLibrary(costLibrary.id);
     }
   }
 }
