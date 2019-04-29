@@ -8,12 +8,13 @@ import { tap } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class CostLibraryService {
-  private costLibraryUrl = 'api/costlibraries';
+  // TODO: Use right value; for dev, server side (mongo and CL API) must be installed and running
+  private costLibraryUrl = 'http://localhost:49792/customer/abc/libraries';
 
   constructor(private http: HttpClient) {}
 
   getCostLibraries(): Observable<CostLibraryDto[]> {
-    return this.http.get<CostLibraryDto[]>(this.costLibraryUrl).pipe(tap(data => console.log(JSON.stringify(data))));
+    return this.http.get<CostLibraryDto[]>(this.costLibraryUrl);
   }
 
   createCostLibrary(costLibrary: CostLibraryDto): Observable<CostLibraryDto> {
