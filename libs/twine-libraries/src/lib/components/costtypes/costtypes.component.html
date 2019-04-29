@@ -6,9 +6,10 @@
             isVisibleSearchIcon="true" style="width: 100%">
         </combo-title>
     </div>
+
     <div class="box-system" style="background-color:white;">
         <div class=" d-flex flex-row justify-content-between w-100 m-4">
-            <div id="cost-type-tables-title-bar" class="title-bar d-flex align-items-center">
+            <div id="cost-type-tables-title-bar" class="title-bar d-flex align-items-center">              
                 <!--<span id="cost-type-tables-text-title" class="text-title" data-toggle="tooltip" data-placement="top" title="COST TYPE TABLE">
                    <span id="cost-type-tables" i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes">COST TYPES > COST TYPE TABLE</span>
                 </span>-->
@@ -50,7 +51,12 @@
             </div>
             <div class="col-1"></div>
         </div>
+        <div class="row align-items-center" *ngFor="let costtype of (costtypes | async)" style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7;">
 
+                    <hcworkspace-costtype-row  id="costcategory" style="height: 48px; border-bottom: 1px solid #E2E2E7; margin-left:47px;"
+                    [costtype]="costtype"   >
+                    </hcworkspace-costtype-row>
+                </div>
 
     </div>
 

@@ -11,7 +11,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 
 
-describe('CosttypeTableComponent', () => {
+xdescribe('CosttypeTableComponent', () => {
   let component: CosttypeTableComponent;
   let fixture: ComponentFixture<CosttypeTableComponent>;
 
