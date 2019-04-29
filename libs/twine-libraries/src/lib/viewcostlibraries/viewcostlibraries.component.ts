@@ -7,7 +7,7 @@ import { CreateComponent } from '../components/costlibraries/create/create.compo
   templateUrl: './viewcostlibraries.component.html',
   styleUrls: ['./viewcostlibraries.component.scss']
 })
-export class ViewcostlibrariesComponent implements OnInit, OnDestroy {
+export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   newCostLibraries = null;
 
 
