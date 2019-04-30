@@ -2,7 +2,8 @@ import { Location } from "@angular/common";
 import { UserSystems } from "../../common/utilities/UserSystems"
 import { RoleDto } from "../../common/dto/Role"
 import { UserAvatarComponent } from "../../common/components/UserAvatarComponent"
-import { LegacyTwineConfig } from "../../legacyTwineConfig";
+import { LegacyTwineConfig, LegacyTwineConfigService } from "../../legacyTwineConfig";
+import { Inject } from "@angular/core";
 
 export class ProjectRole {
     constructor(id: number, name: string, nameKey: string) {
@@ -80,7 +81,9 @@ export class InvitePersonsLogic {
     readonly listedPersons = new Array<PersonToInvite>();
     roles: Array<ProjectRole> = [];
 
-    constructor(private readonly userSystems: UserSystems) { }
+    constructor(
+        private readonly userSystems: UserSystems,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig) { }
 
     location: Location;
     // Caller must set location before init
@@ -93,7 +96,7 @@ export class InvitePersonsLogic {
             po = this.roles.mustFind(r => r.nameKey == RoleDto.nameKeys.twineViewer);
 
         // UserSystems is loaded ready, and person has thumbnail
-        const me = new PersonToInvite(this.userSystems.person, false, po);
+        const me = new PersonToInvite(this.userSystems.person, false, po, this._legacyTwineConfig);
         me.isOwner = true;
         if (this.location)
             me.setThumbnail(this.location);
@@ -123,7 +126,7 @@ export class InvitePersonsLogic {
     addPersonNoDup(personOrEmail: any, isEmail: boolean) {
         // Viewer
         const viewer = this.roles.mustFind(r => r.nameKey == RoleDto.nameKeys.twineViewer);
-        const pi = new PersonToInvite(personOrEmail, isEmail, viewer);
+        const pi = new PersonToInvite(personOrEmail, isEmail, viewer, this._legacyTwineConfig);
         pi.id = this.idBase++;
 
         if (this.location)

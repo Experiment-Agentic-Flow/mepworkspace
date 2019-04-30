@@ -53,19 +53,19 @@ describe('Priced Items - Grid Tests', () => {
 
     it('Test 5 - ensure that correct grid cell values are displayed', () => {
         expect(pricedItemsPage.getAllCellValuesForRow(0)).toEqual([
-            { 'System': 'Domestic hot water' },
-            { 'Material': ' Copper (Sweat)' },
-            { 'ItemType': 'Fitting' },
-            { 'ItemDescription': 'Reducer' },
-            { 'Size': '1/4"' },
-            { 'Manufacturer': 'Elkhart' },
-            { 'Quantity': '10 ' },
-            { 'Price': '2.00' },
-            { 'DiscountMultiplier': '0.800' },
-            { 'NetPrice': '1.60' },
-            { 'Labor': '1.000' },
-            { 'TotalPrice': '16.00' },
-            { 'TotalLabor': '10.000' }])
+             'Domestic hot water' ,
+             ' Copper (Sweat)' ,
+             'Fitting' ,
+             'Reducer' ,
+             '1/4"' ,
+             'Elkhart' ,
+             '10 ' ,
+             '2.00' ,
+             '0.800' ,
+             '1.60' ,
+             '1.000' ,
+             '16.00' ,
+             '10.000' ])
     })
 
     it('Test 6 - ensure that images are displayed for all the items', () => {
