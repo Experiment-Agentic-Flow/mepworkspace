@@ -3,7 +3,7 @@ import { CostDto as CostItem } from "apps/twineui/src/app/dto/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
 import { CostCenterDto as CostCenter } from "apps/twineui/src/app/dto/costcenter";
 import { WbsDto as WbsItem } from "apps/twineui/src/app/dto/wbs";
-import { ItemVM as EstimateItem } from "apps/twineui/src/app/viewModel/item";
+//import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { throwError, Observable } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DataType } from 'wijmo/wijmo';
@@ -12,34 +12,7 @@ import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/Da
 import { PropertyBindingType } from "@angular/compiler";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 
-// TODO: maybe
-enum CostClass {
-    Labor = 0,
-    Material = 1,
-    Equipment = 2,
-    Subcontractor = 3,
-    Other = 4
-}
-/*
-interface EstimateItem {
-    id: string;
-    description: string;
-    unit: string;
-}
 
-interface WbsItem {
-    id: string;
-    code: string;
-    name: string;
-}
-
-interface WbsType {
-    id: string;
-    code: string;
-    name: string;
-    isJobCostCategoryType: boolean;
-}
-*/
 interface CostType {
     id: string;
     code: string;
@@ -65,11 +38,7 @@ interface CostType {
     displayNameGrossTotal: string;
 
     iconName: string;
-    //isLaborCostType: boolean;
-    //isEquipmentCostType: boolean;
-    //isMaterialCostType: boolean;
-    //isSubcontractorCostType: boolean;
-    //isOtherCostType: boolean;
+    //class: CostClass;
 }
 
 @Component({
@@ -83,7 +52,8 @@ export class ItemFormCostRowComponent implements OnInit {
     // TODO: this is temp, if we support this we will find a place for this
     static prodUnits = [{id: "qty/time", name: "qty/time"}, {id: "time/qty", name: "time/qty"}, ];
     
-    @Input() item: EstimateItem;
+    //@Input() item: Item;
+    @Input() itemId: string;
     @Input() costItem: CostItem;
     @Input() costType: CostType;
     @Input() costCenter: CostCenter;
@@ -113,6 +83,7 @@ export class ItemFormCostRowComponent implements OnInit {
 
         if (this.costItem) {
             const costTypeName = this.costType.name;
+            const costTypeCode = this.costType.code;
 
             this.hasProductivity = this.costTypeHasProductivity(this.costType);
 
@@ -133,7 +104,7 @@ export class ItemFormCostRowComponent implements OnInit {
             const valueChanged = (id: string, fieldName: string, newValue: any) => {
 
                 // is unit is a produnit, then newValue is id of combobox entries
-                if (fieldName == this.nameof<CostItem>("unit") && this.hasProductivity) {
+                if (fieldName === this.nameof<CostItem>("unit") && this.hasProductivity) {
                     const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
                     if (match)
                         newValue = match.name;
@@ -148,7 +119,7 @@ export class ItemFormCostRowComponent implements OnInit {
 
             // create the DataEntryLogic from each of the entries that describe a control
             entries.forEach(entry => {
-                const elementId = "item-" + this.item.id + "-" +  costTypeName + "-" + entry.fieldDisplayName;
+                const elementId = "item-" + this.itemId + "-" +  costTypeName + "-" + entry.fieldDisplayName;
                 const isJcc = this.nameof<CostItem>("jobCostCategoryId") === entry.fieldName;
                 let addThisColumn = true;
                 
@@ -201,8 +172,6 @@ export class ItemFormCostRowComponent implements OnInit {
     }
 
     private costTypeHasProductivity(costType: CostType) {
-        //return costType.isLaborCostType  || costType.isEquipmentCostType || costType.isSubcontractorCostType; 
-        //return costType.code === "Labor" || costType.code === "Equipment" || costType.code === "Subcontractor"; 
         return this.isLaborCostType(costType)  || this.isEquipmentCostType(costType) || this.isSubcontractorCostType(costType); 
     }
 
@@ -231,7 +200,7 @@ export class ItemFormCostRowComponent implements OnInit {
     }
 
 
-    // this is an ide  for how to build the field list based on what is defined in the CostType "DisplayNameXXX fields.
+    // this is an idea for how to build the field list based on what is defined in the CostType "DisplayNameXXX fields.
     getColumnInfosForCostType2(costType: CostType): any[] {//ColumnInfo[] {
  
         const genericColInfos = [
@@ -339,23 +308,35 @@ export class ItemFormCostRowComponent implements OnInit {
 
     // this is temp stuff
     isLaborCostType(costType: CostType): boolean {
-        return costType.code == "Labor"; 
+        //return costType.class == CostClass.Labor; 
+        return costType.code === "Labor"; 
     }
 
     isEquipmentCostType(costType: CostType): boolean {
-        return costType.code == "Equipment"; 
+        return costType.code === "Equipment"; 
     }
 
     isMaterialCostType(costType: CostType): boolean {
-        return costType.code == "Material"; 
+        return costType.code === "Material"; 
     }
 
     isSubcontractorCostType(costType: CostType): boolean {
-        return costType.code == "Subcontractor"; 
+        return costType.code === "Subcontractor"; 
     }
 
     isOtherCostType(costType: CostType): boolean {
-        return costType.code == "Other"; 
+        return costType.code === "Other"; 
     }
 }
+
+// TODO: still think the day will come where keeping track of this will make sense
+enum CostClass {
+    Labor = 0,
+    Material = 1,
+    Equipment = 2,
+    Subcontractor = 3,
+    Other = 4
+}
+
+
 
