@@ -53,13 +53,13 @@ export class ItemFormCostRowComponent implements OnInit {
     static prodUnits = [{id: "qty/time", name: "qty/time"}, {id: "time/qty", name: "time/qty"}, ];
     
     //@Input() item: Item;
-    @Input() itemId: string;
+    @Input() itemId: string; // this is used for HTML element ids, and also passed back when a field is changed
     @Input() costItem: CostItem;
     @Input() costType: CostType;
     @Input() costCenter: CostCenter;
     @Input() jobCostCategoryWbsItems: WbsItem[];
     //@Input() unitSearchProvider: SearchProvider; // for material types
-    @Output() fieldChanged = new EventEmitter<{costItem: CostItem, fieldName: string}>();
+    @Output() fieldChanged = new EventEmitter<{itemId: string, costItem: CostItem, fieldName: string}>();
  
     public columnInfos: any[];// TODO: find a place for ColumnInfo[];
     public includeJcc = true; 
@@ -113,7 +113,7 @@ export class ItemFormCostRowComponent implements OnInit {
                 const oldValue = this.getFieldValue(this.costItem, fieldName);
                 if (oldValue !== newValue) {
                     this.setFieldValue(this.costItem, fieldName, newValue);
-                    this.fieldChanged.emit({costItem: this.costItem, fieldName: fieldName});
+                    this.fieldChanged.emit({itemId: this.itemId, costItem: this.costItem, fieldName: fieldName});
                 }
             }
 
@@ -236,6 +236,8 @@ export class ItemFormCostRowComponent implements OnInit {
     }
 
     getColumnInfosForCostType(costType: CostType): any[] {//ColumnInfo[] {
+        //return this. getColumnInfosForCostType2(costType);
+        
         const labeqColInfo = [
             { "fieldDisplayName": "Productivity", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "Productivity Unit", "fieldName": "unit", "dataType": DataType.String, "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
