@@ -36,9 +36,9 @@
   </div>
   <div class="row">
     <div class="col-6 p-2 text-center">
-      <button class="btn btn-default" (click)="ignorePrevious = true">Set new scale</button>
+      <button class="btn btn-default" id="btnSetNewScale" (click)="ignorePrevious = true">Set new scale</button>
     </div>
-    <div class="col-6 p-2 text-center"><button class="btn btn-primary" (click)="setScale()">Use Scale</button></div>
+    <div class="col-6 p-2 text-center"><button id="btnUseScale" class="btn btn-primary" (click)="setScale()">Use Scale</button></div>
   </div>
 </div>
 
@@ -58,7 +58,7 @@
       >
       </dx-select-box>
     </div>
-    <div class="col-4"><button class="btn btn-default btn-block" (click)="setScale()">Set Scale</button></div>
+    <div class="col-4"><button class="btn btn-default btn-block" id="btnSetScale2" (click)="setScale()">Set Scale</button></div>
   </div>
 
   <!-- custom scale entry -->
@@ -85,7 +85,7 @@
     </div>
     <div class="col-3">
       <br />
-      <button class="btn btn-primary btn-block" (click)="calibrateScale()">Draw</button>
+      <button class="btn btn-primary btn-block" id="btnDrawScale" (click)="calibrateScale()">Draw</button>
     </div>
   </div>
 
@@ -96,8 +96,8 @@
         <p>
           The scale you have entered is close to '{{ (suggestedScale$ | async).name }}'. Would you like to set this as your scale?
           The drawing will be calibrated to this scale.
-          <button class="btn btn-default" (click)="setCalibratedScale()">Use my scale</button>
-          <button class="btn btn-primary" (click)="setSuggestedScale()" >Calibrate</button>
+          <button class="btn btn-default" id="btnSetCalibratedScale" (click)="setCalibratedScale()">Use my scale</button>
+          <button class="btn btn-primary" id="btnSetSuggestedScale" (click)="setSuggestedScale()" >Calibrate</button>
         </p>
       </div>
       <div *ngIf="(!suggestedScale$ | async)">
@@ -105,7 +105,7 @@
         <p>
           {{ calculatedScale.drawingLength }} = {{ knownLength.value }} <br />
           Drawing successfully calibrated, would you like to use this scale?
-          <button class="btn btn-default btn-block" (click)="setCalibratedScale()">Set Scale</button>
+          <button class="btn btn-default btn-block" id="btnSetCalibratedScale2" (click)="setCalibratedScale()">Set Scale</button>
         </p>
       </div>
     </div>
@@ -114,10 +114,10 @@
   <div class="row py-4"><div class="col text-center">- OR -</div></div>
   <div class="row">
     <div class="col">
-      <button *ngIf="customScale" class="btn btn-primary btn-block" (click)="customScale = false; cancelCalibrate()">
+      <button *ngIf="customScale" id="btnSelectPresetScale" class="btn btn-primary btn-block" (click)="customScale = false; cancelCalibrate()">
         Select Preset Scale
       </button>
-      <button *ngIf="!customScale" class="btn btn-primary btn-block" (click)="customScale = true">Measure Scale</button>
+      <button *ngIf="!customScale" id="btnMeasureScale" class="btn btn-primary btn-block" (click)="customScale = true">Measure Scale</button>
     </div>
   </div>
 </div>
