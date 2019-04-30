@@ -165,7 +165,7 @@ export class ChipWbsBoxComponent {
                 this.onCostCenter.emit(this.textInput.value);
                 this.textInput.value = "";
             }
-        }        
+        }
     }
 
     // event: KeyboardEvent;
@@ -184,7 +184,6 @@ export class ChipWbsBoxComponent {
     }
 
     validateNameBlur(): boolean {
-        debugger;
         if (this.items.length < 1 && !this.textInput.hasValue) {
             this.textInput.errorCode = "FieldDataError_FieldIsRequired";
             return false;
@@ -194,7 +193,7 @@ export class ChipWbsBoxComponent {
 
         return true;
     }
-    
+
     onTabKeyAddCostCenter(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
             this.addingCostCenter();
@@ -253,7 +252,7 @@ export class ChipWbsBoxComponent {
         this.textInput.focused = true;
         return valid;
     }
-    
+
     onKeyDown(event: KeyboardEvent) {
          if (event.keyCode === Key.Tab) {
             let reverseDirection = event.shiftKey;
@@ -369,7 +368,6 @@ export class ChipWbsBoxComponent {
         } else if ((!this.textInput.focused && this.textInput.value === undefined) || (!this.textInput.focused && this.textInput.value === "")) {
             this.cssMarginBottom = "131px";
         } else if (!this.textInput.focused && this.textInput.hasError) {
-            debugger;
             this.cssMarginBtmForError = "0px";
         } else {
             this.cssMarginBottom = "0px"
@@ -432,4 +430,4 @@ export class ChipWbsBoxComponent {
     get showMagicLabel(): boolean {
         return this.textInput.hasValue || this.items.length > 0;
     }
-}       
+}
