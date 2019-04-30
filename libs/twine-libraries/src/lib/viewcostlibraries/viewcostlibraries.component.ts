@@ -10,18 +10,22 @@ import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 })
 export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   newCostLibraries = null;
+  realService = false;
 
   constructor(private router: Router, private costLibraryFacade: CostLibrariesFacade) { }
 
   ngOnInit() {
-    // Needed?
-    localStorage.getItem(CostLibraryCreationComponentConsts.key);
-
-    this.newCostLibraries = this.costLibraryFacade.allCostlibraries$;
-    this.costLibraryFacade.loadAll();
+    if (!this.realService){
+      this.newCostLibraries = localStorage.getItem(CostLibraryCreationComponentConsts.key);
+    }      
+    else{
+      this.newCostLibraries = this.costLibraryFacade.allCostlibraries$;
+      this.costLibraryFacade.loadAll();
+    }
   }
 
   ngOnDestroy() {
-    localStorage.removeItem(CostLibraryCreationComponentConsts.key);
+    if (!this.realService)
+      localStorage.removeItem(CostLibraryCreationComponentConsts.key);
   }
 }
