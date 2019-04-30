@@ -38,7 +38,7 @@ describe(CreateComponent.name, () => {
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule,StoreModule.forRoot({})],
       declarations: [CreateComponent, NewCostLibraryComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
                      TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ],
-      providers: [{provide: Store}, 
+      providers: [{provide: Store},
                   {provide: CostlibrariesFacade},
                   {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
                  ]
@@ -136,10 +136,10 @@ describe(CreateComponent.name, () => {
     component.next();
     fixture.detectChanges();
     component.setSwitchRadioOn();
-    expect(component.enableOrDisableButtons).toBeFalsy();
+    expect(component.enableOrDisableRadioButton).toBeFalsy();
 
     component.setSwitchRadioOff();
-    expect(component.enableOrDisableButtons).toBeTruthy();
+    expect(component.enableOrDisableRadioButton).toBeTruthy();
   });
   it("should disabled next button", () => {
     component.nextDisabled;

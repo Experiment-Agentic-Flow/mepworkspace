@@ -30,6 +30,7 @@ export class CreateComponent implements OnInit {
   consts = CostLibraryCreationComponentConsts;
   public createCostLibraryURL: string;
   enableOrDisableButtons: boolean = false;
+  enableOrDisableRadioButton: boolean = false;
   wizardWbsChipConfig = new Type2ChipConfig();
   wizardCostCenterChipConfig = new Type1ChipConfig(false);
   systemWbses = null;
@@ -109,11 +110,11 @@ export class CreateComponent implements OnInit {
   }
 
   setSwitchRadioOn() {
-    if (this.enableOrDisableButtons) this.enableOrDisableButtons = !this.enableOrDisableButtons;
+    if (this.enableOrDisableRadioButton) this.enableOrDisableRadioButton = !this.enableOrDisableRadioButton;
   }
 
   setSwitchRadioOff() {
-    if (this.enableOrDisableButtons === false) this.enableOrDisableButtons = !this.enableOrDisableButtons;
+    if (this.enableOrDisableRadioButton === false) this.enableOrDisableRadioButton = !this.enableOrDisableRadioButton;
   }
 
   onTabRadioSwitchOn(event: KeyboardEvent) {
@@ -162,7 +163,7 @@ onTabKeyEscape(event: KeyboardEvent) {
     let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id);
     if(chipItem.isSelected = true)
     return this.costCenters.remove(item);
-  }  
+  }
 
   validateNameKey(): boolean {
     if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
