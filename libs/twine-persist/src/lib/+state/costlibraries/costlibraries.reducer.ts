@@ -63,6 +63,14 @@ export function costLibrariesReducer(
       };
       break;
     }
+    case CostLibrariesActionTypes.CostLibrarySelected: {
+      state = {
+        ...state,
+        selectedId: action.id
+      };
+      console.log(`CL selected: ${state.selectedId}`);
+      break;
+    }
   }
   return state;
 }

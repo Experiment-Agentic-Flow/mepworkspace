@@ -5,6 +5,7 @@ import { LocalizationManager } from "../../common/localization/LocalizationManag
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostDto } from 'apps/twineui/src/app/dto/cost';
+import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -12,15 +13,16 @@ import { CostDto } from 'apps/twineui/src/app/dto/cost';
   styleUrls: ['./cost-library.component.scss']
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
-  costLibraryId: number;
+  costLibraryId: string;
   private sub: any;
+  private sub1: any;
   public library: LibraryDataDto;
 
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
 
-  constructor(private route: ActivatedRoute) {
+  constructor(private route: ActivatedRoute, private costLibraryFacade: CostLibrariesFacade) {
 
     //TODO: get real library data
     this.library = new LibraryDataDto;
@@ -66,17 +68,40 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.sub = this.route.params.subscribe(params => {
-      this.costLibraryId = +params['costLibraryId']; // (+) converts string 'id' to a number
+    // Call it in case before VCL does
+    this.costLibraryFacade.loadAll();
 
-      // TODO: Load CL using twine-persist
-      this.library.id = this.costLibraryId.toString();
-      this.setBreadcrumbs(this.library.name);
+    this.sub1 = this.costLibraryFacade.selectedCostlibraries$.subscribe(data => {
+      if (data){
+        console.log("Got CL", data);
+        this.library.name = data.name;
+        this.library.id = data.id;
+        // TODO: Others
+
+        this.setBreadcrumbs(this.library.name);
+      }
+    });
+    
+    this.sub = this.route.params.subscribe(params => {
+      this.costLibraryId = params['costLibraryId'];
+      console.log(`Selecting CL: ${this.costLibraryId}`)
+
+      if (this.costLibraryId != "12345") {
+        // Load CL using twine-persist
+        this.costLibraryFacade.selectCostLibrary(this.costLibraryId);
+      }
+      else {
+        this.library.id = this.costLibraryId;
+        this.library.name = "Sample Cost Library";
+        this.setBreadcrumbs(this.library.name);
+      }
     });
   }
 
   ngOnDestroy() {
     this.sub.unsubscribe();
+    if (this.sub1)
+      this.sub1.unsubscribe();
   }
 
   private setBreadcrumbs(libName: string) {
