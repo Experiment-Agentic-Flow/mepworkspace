@@ -26,6 +26,7 @@
     "buttonText": {
         "esc": "Esc",
         "next": "NEXT",
-        "create": "CREATE"
+        "create": "CREATE",
+        "previous": "PREVIOUS"
     }
 }
