@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from "@angular/core"
+import { Component, OnInit, ViewChild, Inject } from "@angular/core"
 import { Location } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http"
 import { Router } from "@angular/router"
@@ -27,6 +27,7 @@ import { NomenclatureManager, NomenclatureItems } from "../../common/localizatio
 import { ProjectDto } from "./dto/Project";
 import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
 import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineConfig";
 
 @Component({
     selector: "project-creation",
@@ -65,7 +66,8 @@ export class ProjectCreationComponent extends ProjectCreationLogic implements On
         private readonly roleClient: RoleServiceClient,
         private readonly userClient: UserServiceClient,
         public readonly dateTimeFormats: DateTimeFormats,
-        public readonly nomenclatureManager: NomenclatureManager) {
+        public readonly nomenclatureManager: NomenclatureManager,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig) {
 
         super();
         // this is declared in the base class
@@ -226,7 +228,7 @@ export class ProjectCreationComponent extends ProjectCreationLogic implements On
     }
 
     // Step 2 stuff
-    private readonly invitePersonsLogic = new InvitePersonsLogic(this.userSystems);
+    private readonly invitePersonsLogic = new InvitePersonsLogic(this.userSystems, this._legacyTwineConfig);
 
     private setEveryOne() {
         this.searchPersonLogic.init(this.members);

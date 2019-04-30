@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core"
+import { Injectable, Inject } from "@angular/core"
 import { HttpClient } from "@angular/common/http"
 import { Location } from "@angular/common"
 import { Observable, Subject } from "rxjs"
@@ -7,6 +7,7 @@ import { EntityServiceClient } from "../../common/serviceClients/EntityServiceCl
 import { AdminAreaAndSetNames } from "../../common/serviceClients/AdminAreaAndSetNames"
 import { RoleDto } from "../../common/dto/Role";
 import { PermissionDto } from "../../common/dto/Permission";
+import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineConfig";
 
 // Just for DI
 // TODO: RoleDto
@@ -15,8 +16,9 @@ export class RoleServiceClient extends EntityServiceClient<RoleDto> {
 
     private _roles: RoleDto[] | undefined;
 
-    constructor(client: HttpClient, location: Location) {
-        super(AdminAreaAndSetNames.roleSetName, AdminAreaAndSetNames.commonAreaName, client, location);
+    constructor(client: HttpClient, location: Location,
+        @Inject(LegacyTwineConfigService) legacyTwineConfig: LegacyTwineConfig) {
+        super(AdminAreaAndSetNames.roleSetName, AdminAreaAndSetNames.commonAreaName, client, location, legacyTwineConfig);
     }
 
     get(): Observable<RoleDto[]> {
