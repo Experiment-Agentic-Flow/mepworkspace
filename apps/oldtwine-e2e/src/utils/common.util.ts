@@ -198,6 +198,13 @@ export class Common {
         ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     }
 
+    //Method to clear text using keyboard action
+    clearTextUsingBackspace(charCount): void {
+        for(let i=charCount; i>=0; i--) {
+            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+        }
+    }
+
     //Method to verify the text field's border bottom colour in default state
     borderbottomblue(ele): any {
         expect(ele.getCssValue("border-bottom")).toContain(jsonBorderBottom.blueBorderBottom);

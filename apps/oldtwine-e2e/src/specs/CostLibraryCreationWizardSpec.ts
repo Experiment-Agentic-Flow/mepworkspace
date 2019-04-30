@@ -190,11 +190,19 @@ describe("Verify Dashboard Page", () => {
         expect(costLibraryCreationWizard.costCenterTextInput.isDisplayed()).toBeTruthy();
     })
 
+    it("Verify that the next button is disabled once the enable multi-pricing toggle is enabled", () => {
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeFalsy();
+    })
+
     it("Verify that the user is able to disable multi-pricing toggle by clicking on it", () => {
         common.clickOnElement(costLibraryCreationWizard.toggleButton);
         costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
             expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
         })
+    })
+
+    it("Verify that the next button is enabled once the enable multi-pricing toggle is disabled", () => {
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
     })
 
     it("Verify that the user is able to enable multi-pricing toggle by pressing ENTER key when the toggle is focused", () => {
@@ -236,6 +244,14 @@ describe("Verify Dashboard Page", () => {
         common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
     })
 
+    it("Verify that the error message for mandatory field is displayed under cost center bounding box as soon as the user tabs out of the cost center bounding box without entering value into it", () => {
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
+        expect(costLibraryCreationWizard.costCenterErrorMsg.isDisplayed()).toBeTruthy();
+        common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCommon.errorString.blankInput);
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeFalsy();
+    })
+
     it("As soon as the user starts entering text watermark text should be replaced by appropriate field label", () => {
         costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCommon.textBoxInput.singleChar);
         expect(costLibraryCreationWizard.costCenterFieldLabel.isDisplayed()).toBeTruthy();
@@ -245,19 +261,32 @@ describe("Verify Dashboard Page", () => {
         costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
     })
 
-    it("As soon as the user starts entering text hint text should be displayed under cost center bounding box stating Add new Cost Center/Location", () => {
+    it("As soon as the user enters a blank space into the empty cost center bounding box which doesn't atleast one valid chip, error message for blank cost center should be displayed", () => {
+        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.SPACE);
+        common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
+        common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.blankCostCenter)
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeFalsy();
+        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
+    })
+
+    it("Error string displayed for blank cost center should disappear as soon as the user enters a character followed by blank space and Add new Cost Center/Location hint text should be displayed", () => {
         costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCommon.textBoxInput.singleChar);
+        common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
         expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
         costLibraryCreationWizard.addNewCCtext.getText().then((text) => {
             expect(text).toBe(jsonCostLibraryCreationWizard.hintText.addNewCostCenter)
         })
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
     })
 
     it("Verify that the user is able to add new cost center by clicking on the add new cost center hint text", () => {
+        common.deleteText(costLibraryCreationWizard.costCenterTextInput);
         costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
         common.clickOnElement(costLibraryCreationWizard.addNewCCtext);
         costLibraryCreationWizard.verifyPresenceOfNewlyAddedCostCenterChip(1, 0, jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+    })
+
+    it("Verify that the next button is enabled when the user adds atleast one valid cost center chip", () => {
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
     })
 
     it("Verify that the user is able to add new cost center by hitting enter after he/she completes typing text", () => {
@@ -276,6 +305,7 @@ describe("Verify Dashboard Page", () => {
 
     it("Make sure that the duplication error message disappears after clearing the duplicate cost center", () => {
         common.deleteText(costLibraryCreationWizard.costCenterTextInput);
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
     })
 
     it("Verify that the user is able to remove a cost center by clicking on delete icon", () => {
@@ -308,19 +338,6 @@ describe("Verify Dashboard Page", () => {
         expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion - 1);
     })
 
-    it("Error string should be displayed for blank cost center when user enter a blank space as input to the new cost center name", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.SPACE);
-        common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
-        common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.blankCostCenter)
-    })
-
-    it("Error string displayed for blank cost center should disappear as soon as the user enters a character followed by blank space", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCommon.textBoxInput.singleChar);
-        common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
-        expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
-        common.deleteText(costLibraryCreationWizard.costCenterTextInput);
-    })
-
     it("Cost center field should not throw any error message for maxlength upto 50 characters", () => {
         costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCommon.textBoxInput.input50Characters);
         common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
@@ -332,6 +349,7 @@ describe("Verify Dashboard Page", () => {
         common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
         expect(costLibraryCreationWizard.costCenterErrorMsg.isDisplayed()).toBeTruthy();
         common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.maxLength);
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeFalsy();
     })
 
     it("User should not be able to add a cost center with lengthy name which has more than 50 characters", () => {
@@ -359,16 +377,6 @@ describe("Verify Dashboard Page", () => {
         costLibraryCreationWizard.ensureDuplicateCCIsNotAllowedUponEditing();
     })
 
-    it("Blank space should not be allowed as an input to an existing cost center upon editing", () => {
-        costLibraryCreationWizard.ensureCCDoesNotAllowBlankSpaceUponEditing();
-    })
-
-    it("Error string displayed for blank cost center should disappear as soon as the user enters a character followed by blank space", () => {
-        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
-        common.borderbottomblue(costLibraryCreationWizard.ccEditBar);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    })
-
     it("Upon editing a cost center field it should accept only 50 characters", () => {
         costLibraryCreationWizard.ensureCCAcceptsOnly50CharacUponEditing();
     })
@@ -386,6 +394,33 @@ describe("Verify Dashboard Page", () => {
 
     it("Make sure that the chip count is decremented by 1 after deletion", () => {
         expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion - 1);
+    })
+
+    it("Make sure that the user is able to remove a cost center chip by clearing the cost center's text", () => {
+        costLibraryCreationWizard.retrieveCostCenterCountBeforeDeletion();
+        browser.actions().doubleClick(costLibraryCreationWizard.costCenterChips.first()).perform();
+        browser.sleep(2000);
+        common.clearTextUsingBackspace(51);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        costLibraryCreationWizard.retrieveCostCenterCountAfterDeletion();
+    })
+
+    it("Make sure that the chip count is decremented by 1 after deletion", () => {
+        expect(MyGlobals.ccCountAfterDeletion).toEqual(MyGlobals.ccCountBeforeDeletion - 1);
+    })
+
+    it("Make sure that the next button is disabled after removing the last available cost center chip", () => {
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeFalsy();
+        browser.sleep(5000);
+    })
+
+    it("Make sure that the error message for mandatory field is displayed after removing the last available cost center chip from cost center bounding box", () => {
+        common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
+        common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCommon.errorString.blankInput);
+    })
+
+    it("Add a new cost center chip in order to enable the next button", () => {
+        costLibraryCreationWizard.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput1, 1, 0)
     })
 
     it("Verify that the user is able to navigate to wizard 2 by clicking on next button", () => {
@@ -533,6 +568,40 @@ describe("Verify Dashboard Page", () => {
         costLibraryCreationWizard.clNameInputText.sendKeys(protractor.Key.TAB);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
         costLibraryCreationWizard.verifyFormViewIsSelected();
+    })
+
+    it("Verify that the user is able to navigate to wizard 1 by clicking on the previous button", () => {
+        costLibraryCreationWizard.clickOnPreviousButton();
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard2Header, jsonCostLibraryCreationWizard.titles.page1Title);
+    })
+
+    it("Verify that the user is able to navigate to wizard 2 from wizard 1 by hitting ENTER key on next button when it has tab focus", () => {
+        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.TAB);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard2Header, jsonCostLibraryCreationWizard.titles.page2Title);
+    })
+
+    it("Verify that the user is able to navigate to wizard 1 from wizard 2 by hitting ENTER key on previous button when it has tab focus", () => {
+        costLibraryCreationWizard.gridViewRadioButton.sendKeys(protractor.Key.TAB);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard2Header, jsonCostLibraryCreationWizard.titles.page1Title);
+    })
+
+    it("Verify that the user is able to navigate to wizard 2 from wizard 1 by hitting SPACE key on next button when it has tab focus", () => {
+        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.TAB);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard2Header, jsonCostLibraryCreationWizard.titles.page2Title);
+    })
+
+    it("Verify that the user is able to navigate to wizard 1 from wizard 2 by hitting SPACE key on previous button when it has tab focus", () => {
+        costLibraryCreationWizard.gridViewRadioButton.sendKeys(protractor.Key.TAB);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard2Header, jsonCostLibraryCreationWizard.titles.page1Title);
+    })
+
+    it("Verify that the user is able to navigate to wizard 2 by clicking on the next button", () => {
+        costLibraryCreationWizard.clickOnNextButton();
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard2Header, jsonCostLibraryCreationWizard.titles.page2Title);
     })
 
     it("Verify that clicking on the create button should navigate to items and assemblies page", () => {
