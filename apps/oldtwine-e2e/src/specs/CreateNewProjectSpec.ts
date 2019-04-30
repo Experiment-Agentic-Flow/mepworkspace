@@ -1,4 +1,4 @@
-import { by, element, browser, protractor, $ } from 'protractor';
+import { browser, protractor } from 'protractor';
 import { LoginPage } from '../pageObjects/loginPage'
 import { DashboardPage } from '../pageObjects/dashboardPage'
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';

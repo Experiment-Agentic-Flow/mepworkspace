@@ -13,6 +13,7 @@ export class MyGlobals {
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
+    static newlyAddedEstimatetName = ""
     static projectTileCount;
     static ccCountAfterDeletion: number;
     static retrievedCount: number;
