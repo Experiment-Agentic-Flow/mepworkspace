@@ -63,7 +63,7 @@ describe('Priced Items - Apply discount multiplier when grouped calculation Test
 
     it('Test 7 - ensure that group total is correct when discount multiplier is applied to multiple grouped rows - group 2', () => {
         pricedItemsPage.getCellValuesForGroupHeaderRow('Cold water').then((groupHeaderRowValues) => {
-            expect(groupHeaderRowValues[2]).toEqual('2325.00');
+            expect(groupHeaderRowValues[2]).toEqual('2,325.00');
         })
     })
 

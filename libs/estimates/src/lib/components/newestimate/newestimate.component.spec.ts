@@ -1,13 +1,13 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EstimatesFacade, PersistConfigService, EstimateViewModel } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevExtremeModule } from 'devextreme-angular';
 
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
@@ -26,7 +26,7 @@ describe('NewestimateComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevExtremeModule, HttpClientTestingModule, UiCommonModule],
+      imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule],
       declarations: [ NewestimateComponent ],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },

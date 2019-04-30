@@ -1,15 +1,17 @@
-import { Injectable } from "@angular/core"
+import { Injectable, Inject } from "@angular/core"
 import { HttpClient } from "@angular/common/http"
 import { Location } from "@angular/common"
 import { AreaAndSetNames } from "./AreaAndSetNames"
 import { EntityServiceClient } from "../../../common/serviceClients/EntityServiceClient"
 import { ActivityInfoDto } from "../../../common/dto/ActivityInfo"
 import { Observable } from "rxjs/Observable";
+import { LegacyTwineConfigService, LegacyTwineConfig } from "apps/oldtwine/src/legacyTwineConfig";
 
 @Injectable({ providedIn: "root" })
 export class ActivityServiceClient extends EntityServiceClient<ActivityInfoDto> {
-    constructor(client: HttpClient, location: Location) {
-        super(AreaAndSetNames.activitySetName, AreaAndSetNames.commonAreaName, client, location);
+    constructor(client: HttpClient, location: Location,
+        @Inject(LegacyTwineConfigService) legacyTwineConfig: LegacyTwineConfig) {
+        super(AreaAndSetNames.activitySetName, AreaAndSetNames.commonAreaName, client, location, legacyTwineConfig);
     }
 
     get(): Observable<any> {
