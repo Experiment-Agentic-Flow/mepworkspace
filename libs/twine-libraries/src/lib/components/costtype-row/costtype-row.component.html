@@ -1,4 +1,6 @@
-<div class="row align-items-center" style="background-color: white; margin-left: 15px; margin-right: 0px; height: 48px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
+<div class="row align-items-center w-100 ml-0" style="background-color: white; height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
+    <div class="col-auto"></div>
+    <div class="col-4" style="width: 294px; ">
     <text-input [id]="'costcategory-name-' + costtype.id"
                 [textInput]="name"
                 bind-placeHolder="'Enter costCategory name'"
@@ -12,9 +14,9 @@
                 (onFocusOutEvent)="applyNameChanges()"
                 >
     </text-input>
-
-    <div style="height:48px; min-width:180px; margin-left: 100px">
-        <div style="width:180px; height: 48px; max-width:180px; cursor: pointer;">
+    </div>
+    <div class="col-3" style="width: 360px; ">
+        <div style="height: 48px; cursor: pointer;">
             <div class="form-group">
                 <label for="sel1"></label>
                 <select class="form-control" id="sel1">
@@ -33,10 +35,10 @@
         </div>
     </div>
    
-    <div class="centerVertical" style="width:180px; height: 56px; margin-left: 200px; max-width:180px; cursor: pointer;">
+    <div class="centerVertical col-3" style=" width: 328px; cursor: pointer;">
         {{costtype.datemodified | date:'medium'}}
     </div>
-    <div style="float: right; width:111px; max-width:180px; margin-left: -40px; margin-right: 25px; cursor: pointer; padding-left: 78px;">
+    <div class="col-auto" style="float: right; cursor: pointer;">
         <more-menu id="cost-type-more-menu" [items]="moreItems" (onItem)="moreClicked($event)"></more-menu>
     </div>
 
