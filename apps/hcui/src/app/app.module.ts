@@ -33,6 +33,7 @@ import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
+import { HotkeyModule } from 'angular2-hotkeys';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -48,6 +49,7 @@ const env = browserWindow['__environment'] || {}
     HttpClientModule,
     DxPopoverModule,
     NxModule.forRoot(),
+    HotkeyModule.forRoot(),
     AuthenticateModule,
     EstimatesModule,
     TakeoffModule,

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Location } from '@angular/common';
 import { Observable, Subject } from "rxjs";
@@ -6,14 +6,16 @@ import { of as toObservable } from "rxjs/observable/of";
 import { EntityServiceClient } from "../../common/serviceClients/EntityServiceClient"
 import { AdminAreaAndSetNames } from "../../common/serviceClients/AdminAreaAndSetNames"
 import { DivisionDto } from '../../common/dto/Division'
+import { LegacyTwineConfigService, LegacyTwineConfig } from '../../legacyTwineConfig';
 
 // Just for DI
 @Injectable({ providedIn: "root" })
 export class DivisionServiceClient extends EntityServiceClient<DivisionDto> {
     private _divisions: DivisionDto[] | undefined;
 
-    constructor(client: HttpClient, location: Location) {
-        super(`company/${AdminAreaAndSetNames.divisionSetName}`, AdminAreaAndSetNames.commonAreaName, client, location);
+    constructor(client: HttpClient, location: Location,
+        @Inject(LegacyTwineConfigService) legacyTwineConfig: LegacyTwineConfig) {
+        super(`company/${AdminAreaAndSetNames.divisionSetName}`, AdminAreaAndSetNames.commonAreaName, client, location, legacyTwineConfig);
     }
 
     get(): Observable<DivisionDto[]> {
