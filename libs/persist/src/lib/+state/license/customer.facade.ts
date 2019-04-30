@@ -12,7 +12,8 @@ import { LoadCustomer, CustomerSelected, CreateUserCustomer,
   UserCustomerCreated, 
   //AdminCustomerCreated, 
   //AdminCustomerCreatedError, CreateAdminCustomer, UserCustomerDelete, 
-  SaveCustomer } from './customer.actions';
+  SaveCustomer, 
+  SelectCurrentCustomer} from './customer.actions';
 
   @Injectable({
     providedIn: 'root'
@@ -24,6 +25,9 @@ export class CustomerFacade {
   customerCount$ = this.store.select(customerQuery.getCustomerCount);
   singleCustomer$ = this.store.select(customerQuery.getSingleCustomer);
   customerSelected$ = this.store.select(customerQuery.customerSelected);
+  selectedOrSingle$ = this.store.select(customerQuery.selectedOrSingle);
+  customerClaimAdded$ = this.store.select(customerQuery.getCustomerClaimAdded);
+
    
   constructor(private store: Store<{ customer: CustomerState }>) {}
 
@@ -46,4 +50,9 @@ export class CustomerFacade {
   selectCustomer(customer: string) {
     this.store.dispatch(new CustomerSelected(customer));
   }
+
+  selectCurrentCustomer() {
+    this.store.dispatch(new SelectCurrentCustomer());
+  }
+
 }

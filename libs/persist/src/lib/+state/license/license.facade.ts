@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense } from './license.actions';
+import { LoadLicense, LicenseSelected, LoadSingleLicense, AcquireCustomerClaim } from './license.actions';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +14,7 @@ export class LicenseFacade {
   allLicense$ = this.store.select(licenseQuery.getAllLicense);
   selectedLicense$ = this.store.select(licenseQuery.getSelectedLicense);
   licenseSelected$ = this.store.select(licenseQuery.licenseSelected);
+  license$ = this.store.select(licenseQuery.license);
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 
@@ -32,5 +33,9 @@ export class LicenseFacade {
 
   selectLicense(license: string) {
     this.store.dispatch(new LicenseSelected(license));
+  }
+
+  acquireCustomerClaim(customerId: string) {
+    this.store.dispatch(new AcquireCustomerClaim(customerId));
   }
 }
