@@ -9,7 +9,7 @@
 
     <div class="box-system" style="background-color:white;">
         <div class=" d-flex flex-row justify-content-between w-100 m-4">
-            <div id="cost-type-tables-title-bar" class="title-bar d-flex align-items-center">              
+            <div id="cost-type-tables-title-bar" class="title-bar d-flex align-items-center">
                 <!--<span id="cost-type-tables-text-title" class="text-title" data-toggle="tooltip" data-placement="top" title="COST TYPE TABLE">
                    <span id="cost-type-tables" i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes">COST TYPES > COST TYPE TABLE</span>
                 </span>-->
@@ -32,31 +32,26 @@
                 </span>
             </div>
         </div>
-        <div class="row align-items-center"
-            style="background-color: #F9F9FB; margin-left: 0px; margin-right: 0px; height: 56px; align-content: center;">
-            <div id="Cost-Category-label" class="col-4"
-                style=" margin-left: 28px;	width: 294px; 	color: #363545;font-size: 14px;	font-weight: 600;	line-height: 19px;"
-                data-toggle="tooltip" data-placement="top" title="Cost Category">
+        <div class="row align-items-center w-100 header-row">
+            <div class="col-auto"></div>
+            <div id="Cost-Category-label" class="col-4 cost-category-header" data-toggle="tooltip" data-placement="top"
+                title="Cost Category">
                 Cost Category
             </div>
-            <div id="Cost-Type-label" class="col-4"
-                style="	width: 360px; 	color: #363545;font-size: 14px;	font-weight: 600;	line-height: 19px;"
-                data-toggle="tooltip" data-placement="top" title="Cost Type">
+            <div id="Cost-Type-label" class="col-3 cost-type-header" data-toggle="tooltip" data-placement="top"
+                title="Cost Type">
                 Cost Type
             </div>
-            <div id="Date-Modified-label" class="col-3"
-                style="	width: 328px; 	color: #363545;font-size: 14px;	font-weight: 600;	line-height: 19px;"
-                data-toggle="tooltip" data-placement="top" title="Date Modified">
+            <div id="Date-Modified-label" class="col-3 date-modified-header" data-toggle="tooltip" data-placement="top"
+                title="Date Modified">
                 Date Modified
             </div>
-            <div class="col-1"></div>
+            <div class="col-auto"></div>
         </div>
-        <div class="row align-items-center" *ngFor="let costtype of (costtypes | async)" style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7;">
-
-                    <hcworkspace-costtype-row  id="costcategory" style="height: 48px; border-bottom: 1px solid #E2E2E7; margin-left:47px;"
-                    [costtype]="costtype"   >
-                    </hcworkspace-costtype-row>
-                </div>
+        <div class="row align-items-center w-100 cost-type-rows m-0" *ngFor="let costtype of (costtypes | async)">
+            <hcworkspace-costtype-row class="w-100" id="costcategory" [costtype]="costtype">
+            </hcworkspace-costtype-row>
+        </div>
 
     </div>
 

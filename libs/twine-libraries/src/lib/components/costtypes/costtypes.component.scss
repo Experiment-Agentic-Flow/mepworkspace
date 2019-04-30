@@ -1,28 +1,66 @@
 .new-library-text {
-    height: 40px;
-    color: #FFFFFF;
-    font-family: "Open Sans";
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 20px;
+  height: 40px;
+  color: #ffffff;
+  font-family: 'Open Sans';
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
 }
 
 .box-system {
-    border-radius: 2px;
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
-    margin-left: 19px;
-    margin-right: 17px;
+  border-radius: 2px;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+  margin-left: 19px;
+  margin-right: 17px;
 }
 
 .text-title {
-    color: #6A6976;
-    font-size: 16px;
-    font-weight: 300;
-    margin-top: 19px;
+  color: #6a6976;
+  font-size: 16px;
+  font-weight: 300;
+  margin-top: 19px;
 }
 
 .crumb-title {
-    color: #6A6976;
-    font-size: 16px;
-    font-weight: 300;
+  color: #6a6976;
+  font-size: 16px;
+  font-weight: 300;
+}
+
+.header-row {
+  background-color: #f9f9fb;
+  margin-left: 0px;
+  margin-right: 0px;
+  height: 56px;
+  align-content: center;
+}
+.cost-category-header {
+  width: 294px;
+  color: #363545;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.cost-type-header {
+  width: 360px;
+  color: #363545;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.date-modified-header {
+  width: 328px;
+  color: #363545;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.cost-type-rows {
+  background-color: white;
+  height: 56px;
+  font-size: 14px;
+  border-bottom: 1px solid #e2e2e7;
 }
