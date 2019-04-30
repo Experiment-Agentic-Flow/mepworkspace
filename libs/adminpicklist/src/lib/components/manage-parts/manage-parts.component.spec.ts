@@ -2,12 +2,11 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePartsComponent } from './manage-parts.component';
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { PersistConfigService, PickListViewModel, Fitting, ItemService, MeasurementSystem } from '@hcworkspace/persist';
+import { PersistConfigService, PickListViewModel, MeasurementSystem } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
 import { of } from 'rxjs';
-import { MockComponent } from 'ng-mocks';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;
@@ -22,7 +21,7 @@ describe('ManagePartsComponent', () => {
   beforeEach(async(() => {
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, CommonModule, DevExtremeModule],
+      imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule],
       declarations: [
         ManagePartsComponent, MepSearchItemDoubleComponent, 
           

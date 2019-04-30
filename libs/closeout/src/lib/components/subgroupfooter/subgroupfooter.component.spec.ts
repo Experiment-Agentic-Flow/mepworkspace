@@ -1,8 +1,8 @@
  import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubgroupfooterComponent } from './subgroupfooter.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { SubContractorGroup } from '@hcworkspace/persist';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('SubgroupfooterComponent', () => {
   let component: SubgroupfooterComponent;
@@ -24,7 +24,7 @@ describe('SubgroupfooterComponent', () => {
   
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports:[DevExtremeModule],
+      imports:[DevextremeTestDoublesModule],
       declarations: [ SubgroupfooterComponent ]
     })
     .compileComponents();

@@ -5,14 +5,14 @@ import { EffectsModule } from '@ngrx/effects';
 import { initialState as entitlementInitialState, entitlementReducer } from './+state/entitlement.reducer';
 import { EntitlementEffects } from './+state/entitlement.effects';
 import { CustomersComponent } from './customers/customers.component';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DxSelectBoxModule, DxValidatorModule } from 'devextreme-angular';
 import { LicenseErrorsComponent } from './error/license-errors/license-errors.component';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 
 @NgModule({
   imports: [
     CommonModule,
-    DevExtremeModule,
+    DxSelectBoxModule, DxValidatorModule,
     StoreModule.forFeature('entitlement', entitlementReducer, { initialState: entitlementInitialState }),
     EffectsModule.forFeature([EntitlementEffects])
   ],

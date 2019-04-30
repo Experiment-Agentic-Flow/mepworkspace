@@ -5,7 +5,9 @@ import { Injectable } from '@angular/core';
 })
 export class CommandBrokerService {
 
-  constructor() { }
+  constructor() {
+
+  }
 
   processCommand(command) {
     //command switching logic goes here,

@@ -3,7 +3,9 @@ import { CommonModule } from '@angular/common';
 import { PicklistComponent } from './containers/picklist/picklist.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
+  DxListModule, DxPopupModule, DxFormModule
+} from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { SystemhostlistComponent } from './components/systemhostlist/systemhostlist.component';
@@ -29,7 +31,8 @@ export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent
   imports: [
     CommonModule,
     RouterModule,
-    DevExtremeModule,
+    DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
+    DxListModule, DxPopupModule, DxFormModule,
     NgSelectModule,
     FormsModule,
     ShareModule,

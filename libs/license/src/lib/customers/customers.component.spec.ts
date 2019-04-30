@@ -1,6 +1,5 @@
 import { LicenseAcquisitionService } from './../services/license-aquistion.service';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { CustomersComponent } from './customers.component';
 import { of } from 'rxjs';
 import { LicenseFacade, CustomerFacade } from '@hcworkspace/persist';
