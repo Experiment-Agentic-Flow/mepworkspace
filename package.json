@@ -61,6 +61,7 @@
     "dateformat": "^3.0.3",
     "devextreme": "^18.2.3",
     "devextreme-angular": "^18.2.3",
+    "exceljs": "^1.9.1",
     "font-awesome": "^4.7.0",
     "guid-typescript": "^1.0.9",
     "jasmine": "^3.4.0",

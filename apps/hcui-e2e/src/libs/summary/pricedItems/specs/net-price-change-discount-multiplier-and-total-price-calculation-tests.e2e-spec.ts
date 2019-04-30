@@ -62,4 +62,18 @@ describe('Priced Items - Changing Net Price Tests', () => {
         })
     })
 
+    it('Test 8 - ensure that discount multiplier is 0 when net price is 0', () => {
+        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '0');
+        pricedItemsPage.clickOutsideOfGridCell();
+        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discount) => {
+            expect(discount).toEqual('0.000');
+        })
+    })
+
+    it('Test 9 - ensure that total Price is 0 when net price is 0', () => {
+        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice).then((totalPrice) => {
+            expect(totalPrice).toEqual('0.00');
+        })
+    })
+
 })
