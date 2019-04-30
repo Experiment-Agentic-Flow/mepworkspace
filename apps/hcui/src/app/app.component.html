@@ -1,9 +1,9 @@
 <div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100">
   <div class="row nav fixed-top p-2">
     <div class="col-5">
-      <a *ngIf="!hideMenu" href="/"><img id="logo" src="../assets/images/honeycomb-logo.png"></a>
+      <a *ngIf="!hideMenu" href="/"><img id="logo" class="header-logo" src="../assets/images/truEst_logoText-03.svg"></a>
       <a *ngIf="hideMenu" id="verticalMenu" (click)="showVerticalMenu = !showVerticalMenu" >
-        <img id="logo_hide" src="../assets/images/honeycomb-logo-sm.png">
+        <img id="logo_hide" class="header-logo" src="../assets/images/truEst_logoOnly-04.svg">
         <i class="fas fa-chevron-down" data-test="drop-down-arrow"></i>
       </a>
 
@@ -15,14 +15,18 @@
         </div>
       </dx-popover>
     </div>
-    <div class="col-5">
+    <div class="col-4">
       <router-outlet name="nav-center"></router-outlet>
     </div>
     <div class="col-1 text-right">
-        <mep-logs></mep-logs>
+        <mep-socket></mep-socket>
     </div>
     <div class="col-1 text-right">
+      <mep-logs></mep-logs>
+  </div>
+    <div class="col-1 text-right">
       <mep-active-user></mep-active-user>
+
     </div>
   </div>
 
@@ -34,3 +38,4 @@
 
 
 </div>
+<hotkeys-cheatsheet></hotkeys-cheatsheet>

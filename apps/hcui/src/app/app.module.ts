@@ -27,10 +27,13 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { CloseoutModule } from '@hcworkspace/closeout';
+import { SocketsModule } from '@hcworkspace/sockets';
+import { socketsConfig } from './module-configs/socketsConfig';
 import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
+import { HotkeyModule } from 'angular2-hotkeys';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -46,6 +49,7 @@ const env = browserWindow['__environment'] || {}
     HttpClientModule,
     DxPopoverModule,
     NxModule.forRoot(),
+    HotkeyModule.forRoot(),
     AuthenticateModule,
     EstimatesModule,
     TakeoffModule,
@@ -56,6 +60,7 @@ const env = browserWindow['__environment'] || {}
     SummaryModule,
     CloseoutModule,
     PicklistModule,
+    SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),

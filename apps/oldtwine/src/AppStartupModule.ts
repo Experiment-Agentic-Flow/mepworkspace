@@ -31,6 +31,8 @@ import * as $ from "jquery";
 (<any>window).$ = $;
 import "./common/extensions/ExtensionsModule";
 import "./common/wijmo/extensions/CellRangeExtensions"
+import { LegacyTwineConfigService } from "./legacyTwineConfig";
+import { legacyTwineConfig } from "./module-configs/legacyTwineConfig";
 
 interface Account {
     name: string;
@@ -81,7 +83,11 @@ interface Account {
     entryComponents: [
     ],
     providers: [
-        RedirectGuard
+        RedirectGuard,
+        {
+            provide: LegacyTwineConfigService,
+            useValue: legacyTwineConfig
+          }
     ],
     bootstrap: [AppStartupComponent]
 })

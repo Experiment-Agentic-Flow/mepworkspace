@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Location } from '@angular/common';
 import { Observable } from "rxjs";
@@ -6,11 +6,13 @@ import { Observable } from "rxjs";
 //import { AreaAndSetNames } from './AreaAndSetNames';
 import { EntityServiceClient } from '../../common/serviceClients/EntityServiceClient';
 import { BannerItemDto } from '../../common/dto/BannerItem'
+import { LegacyTwineConfigService, LegacyTwineConfig } from '../../legacyTwineConfig';
 
 @Injectable({ providedIn: "root" })
 export class BannerItemServiceClient extends EntityServiceClient<BannerItemDto> {
-    constructor(client: HttpClient, location: Location) {
-        super("banneritems", "common", client, location);
+    constructor(client: HttpClient, location: Location,
+        @Inject(LegacyTwineConfigService) legacyTwineConfig: LegacyTwineConfig) {
+        super("banneritems", "common", client, location, legacyTwineConfig);
     }
 
     getForUser(userId: string): Observable<BannerItemDto[]> {
