@@ -15,6 +15,7 @@
 
     </text-input>
 </div>
+<!-- TODO: restore autocomplete
 <div *ngIf="isAutoComplete" [style.width]="logic.widthInPx" [style.padding]="'5px 5px 5px 5px'">
     <auto-complete id="{{id}}"
                    [textInput]="logic.textInputLogic"
@@ -29,6 +30,7 @@
                    (suggestionEntered)="logic.onSuggestionEntered($event, id)">
     </auto-complete>
 </div>
+-->
 <div *ngIf="isComboBox" [style.width]="logic.widthInPx" [style.padding]="'5px 5px 5px 5px'">
     <input-label [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
     <div class="combo-box">
@@ -41,7 +43,7 @@
                    [textAlign]="left"
                    [source]="logic.comboBoxSource"
                    [selectedValue]="logic.comboBoxSelectedId"
-                   (onSelected)="logic.onComboChanged($event, id, logic.comboBoxSelectedId)">
+                   (onSelected)="logic.onComboChanged($event)">
         </combo-box>
     </div>
 </div>
@@ -50,17 +52,19 @@
     <!--<label *ngIf="includeMagicLabel" id="{{id}}-Label" for="{{id}}" class="field-name">{{logic.label}}</label>-->
     <input-label [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
     <div class="combo-box">
-        <combo-box id="{{id}}"
+        <check-box-combo-box id="{{id}}"
                    magicLabelHack="{{id}}-Label"
                    [includeMagicLabel]="logic.includeMagicLabel"
                    [alwaysShowLabel]="logic.alwaysShowLabel"
                    [label]="logic.label"
                    icon="wizard:chevrondown"
                    [textAlign]="left"
+                   [includeOkCancel]="false"
+                   [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
                    [source]="logic.comboBoxSource"
-                   [selectedValue]="logic.comboBoxSelectedId"
-                   (onSelected)="logic.onComboChanged($event, id, logic.comboBoxSelectedId)">
-        </combo-box>
+                   (onClosed)="logic.onCheckboxComboClosed($event)"
+                   (onChecked)="logic.onCheckboxComboChanged($event)">
+        </check-box-combo-box>
     </div>
 </div>
 <div *ngIf="isSpacer" [style.width]="logic.widthInPx" [style.padding]="'5px 5px 5px 5px'">
