@@ -1,6 +1,6 @@
  
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { LicenseState } from './license.reducer';
  
@@ -9,9 +9,12 @@ import {
   LicenseLoadError,
   LicenseActionTypes,
   LicenseSingleLoaded,
-  MaterialsAndItemsSeededTenant
+  MaterialsAndItemsSeededTenant,
+  AcquireCustomerClaim,
+  CustomerClaimAcquired,
+  CustomerClaimError
 } from './license.actions';
-import { map } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 import { RestLicenseService } from '../../license/services/rest-license.service';
 import { RestConfigureService } from '../../config/services/rest-configure.service';
 
@@ -41,6 +44,14 @@ export class LicenseEffects {
       return new LicenseLoadError(error);
     }
   });
+
+  @Effect()
+  acquireCustomerClaim$ = this.actions$
+    .pipe(ofType(LicenseActionTypes.AcquireCustomerClaim), map((action: AcquireCustomerClaim) => action.payload),
+      switchMap(customerId => this.restlicenseService.addCustomerClaim(customerId).pipe(map(data => {
+        return new CustomerClaimAcquired();
+    })))
+  );
 
 
   constructor(
