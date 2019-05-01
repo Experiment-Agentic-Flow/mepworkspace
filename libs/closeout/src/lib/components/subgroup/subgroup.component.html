@@ -20,11 +20,11 @@
 
   <div class="col-auto icons-tray">
 
-    <i class="trimble-button trimble-pencil" [ngClass]="{'trimble-button-disabled': isEditing }"
+    <i class="trimble-button trimble-pencil" id="iconEditSubGroup" [ngClass]="{'trimble-button-disabled': isEditing }"
       (click)="beginEdit.emit(subGroup)">
     </i>
 
-    <i class="trimble-button trimble-trash" (click)="deleteSubGroup.emit(subGroup.id)">
+    <i class="trimble-button trimble-trash" id="iconDeleteSubGroup" (click)="deleteSubGroup.emit(subGroup.id)">
     </i>
- 
+
   </div>
