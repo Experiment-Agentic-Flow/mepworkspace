@@ -179,6 +179,11 @@ input{
   width:250px;
 }
 
-div.addSearchPanelPadding .dx-toolbar-after .dx-toolbar-button{
+// Reposition search for grid (needs to be here due to component scoping of CSS styles)
+div.ostTicksheet .dx-toolbar-after .dx-toolbar-button{
   padding: 14px 0;
+}
+
+div.noOstTicksheet .dx-toolbar{
+  padding-bottom: 14px;
 }
