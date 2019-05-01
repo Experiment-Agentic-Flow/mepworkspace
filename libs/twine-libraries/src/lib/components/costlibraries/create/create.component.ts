@@ -217,7 +217,7 @@ onTabKeyEscape(event: KeyboardEvent) {
       // Give above a bit time
       setTimeout(() => {
         this.checkCreated();
-      }, 500);
+      }, 750);
 
     } else {
       localStorage.setItem(this.key, cl.name)
