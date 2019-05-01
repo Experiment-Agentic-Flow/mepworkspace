@@ -101,6 +101,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.onloadPriceAndLabor();
   }
 
+  onToolbarPreparing(e) {
+
+    
+    e.toolbarOptions.items.unshift({
+      location: 'before',
+      template: 'ticksheetHeaderAddButton'
+    },
+    {
+      location: 'center',
+      template: 'ticksheetHeaderTitle'
+    });
+  }
+
   createCustomItem(itemName: string, picklistId: string) {
     this.createJobItem = new NewJobItemViewModel();
     this.createJobItem.itemName = itemName;
