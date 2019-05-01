@@ -14,8 +14,8 @@ export class FinalmaterialcalculatorComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    // const materialPricingModelSpy = this.materialPricingModel;
   }
+  
   onDataChange(e) {
     this.materialChanged.emit(this.materialPricingModel);
   }

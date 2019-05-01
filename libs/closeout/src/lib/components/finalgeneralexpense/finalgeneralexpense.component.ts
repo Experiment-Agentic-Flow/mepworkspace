@@ -6,13 +6,14 @@ import { GeneralExpensePricingModel } from '@hcworkspace/persist';
   templateUrl: './finalgeneralexpense.component.html',
   styleUrls: ['./finalgeneralexpense.component.scss']
 })
+
 export class FinalgeneralexpenseComponent implements OnInit {
   @Input() generalExpensePricingModel: GeneralExpensePricingModel;
   @Output() generalExpenseChanged: EventEmitter<GeneralExpensePricingModel> = new EventEmitter();
+   
   constructor() { }
 
-  ngOnInit() {
-   // const spyygeneralExpensePricingModel = this.generalExpensePricingModel;
+  ngOnInit() { 
   }
 
   onDataChange(e) {

@@ -9,9 +9,11 @@ import { LaborPricingModel } from '@hcworkspace/persist';
 export class FinallaborComponent implements OnInit {
   @Input() laborPricingModel: LaborPricingModel;
   @Output() laborChanged: EventEmitter<LaborPricingModel> = new EventEmitter();
+
   constructor() { }
 
   ngOnInit() {
+ 
   }
   
   onLaborChanged(e){
