@@ -434,6 +434,27 @@ export class SummaryService {
           laborHoursManuallyChanged: false,
           laborFactor: 1.0
         },
+        {
+          id: '21',
+          system: 'Domestic hot water',
+          material: 'Copper (Sweat)',
+          materialImage: '',
+          itemDescription: '90 Elbow',
+          itemType: 'Fitting',
+          manufacturer: 'Elkhart',
+          size: '1/2"',
+          quantity: 17,
+          quantityUnit: 'ft',
+          price: 0,
+          priceUnit: 'ft',
+          discountMultiplier: 1,
+          discountMultiplierManuallyChanged: false,
+          netPrice: 5.0,
+          netPriceManuallyChanged: false,
+          laborHours: 1,
+          laborHoursManuallyChanged: false,
+          laborFactor: 1.0
+        },
       ],
       quotedItems: [
         { id: '1', category: 'Quoted item catagory with a very very long description.', name: 'Some kind of job item.', quantity: 87 },
