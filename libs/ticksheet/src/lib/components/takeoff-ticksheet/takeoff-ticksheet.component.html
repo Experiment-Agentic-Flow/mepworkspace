@@ -40,9 +40,10 @@
         <dx-resizable id="tickSheetResizable">
           <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true"
             [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
-            (onRowPrepared)="onRowPrepared($event)" (onRowUpdating)="onRowUpdating($event)"
-            (onRowClick)="rowClicked($event)" (onInitNewRow)="onInitNewRow($event)"
-            (onEditingStart)="onEditingStart($event)" (onRowPrepared)="rowPreparedHandler($event)">
+            (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"
+            (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false" 
+            (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
+            (onRowClick)="rowClicked($event)">
             <dxo-search-panel [visible]="showSearch" [width]="150" placeholder="Search...">
             </dxo-search-panel>
             <dxo-paging [enabled]="true"></dxo-paging>
@@ -53,7 +54,7 @@
 
             <dxi-column dataField="id" [visible]=false></dxi-column>
             <dxi-column dataField="takeoffId" [visible]=false></dxi-column>
-            <dxi-column dataField="materialIcon" [visible]=false></dxi-column>
+            <dxi-column dataField="picklistName" [visible]=false></dxi-column>
             <dxi-column dataField="systemId" [visible]=false></dxi-column>
             <dxi-column dataField="systemName" [visible]=false></dxi-column>
             <dxi-column dataField="systemColor" [visible]=false></dxi-column>
@@ -67,38 +68,44 @@
               cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate">
               <dxi-validation-rule type="required"></dxi-validation-rule>
               <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
-                <!-- devnote: dummy image in place until building data provides us the real images in their endpoint-->
-                <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(sys.data.materialIcon)" class="img-thumbnail"> -->
-                <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')"
-                  class="img-thumbnail">
+
+                <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp;&nbsp; <div
+                  style="display:inline-block" (click)="onPicklistClicked(sys.data)"
+                  title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">{{sys.data.picklistName}}</div>
+
               </div>
+
               <div *dxTemplate="let sys of 'systemsEditTemplate'">
+
                 <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250"
                   [dataSource]="groupedSystems" [value]="sys.data.picklistId" valueExpr="picklistId" [grouped]="true"
                   displayExpr="name" [readOnly]="sys.data.quantity >0" groupTemplate="group" itemTemplate="item"
                   fieldTemplate="field" (onContentReady)="onSysSelContentReady($event, sys)"
-                  (onValueChanged)="systemChanged($event, sys, sys.setValue)">
+                  (onValueChanged)="systemChanged($event, sys, sys.setValue)"> 
+>
                   <!--sys.setValue sets the materialId column value!!-->
 
                   <!-- edit mode primary field -->
                   <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
-                    <!-- <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'"> -->
-                    <img *ngIf="data" [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')"
-                      class="img-thumbnail" [title]="data.systemName +'-'+data.picklistName">
+
+                    <div *ngIf="data">
+                        <i [ngStyle]="{'color':  sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;&nbsp; <div
+                        title="{{data.picklistName +'-'+ data.systemName}}">
+                        {{data.picklistName}}</div>
+                    </div>
                     <i class="fas fa-caret-down fa-lg"></i>
                     <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
                     <!--dummy textbox is required here for dx requirement-->
                   </div>
                   <!-- group section header -->
                   <div *dxTemplate="let data of 'group'">
-                    <label [ngStyle]="{'color': data.items[0].color}">{{data.key}}</label>
+                    <i [ngStyle]="{'color': data.items[0].color}" class="fas fa-circle"></i> &nbsp;&nbsp;
+                    <span [ngStyle]="{'color': data.items[0].color}">{{data.key}}</span>
                   </div>
                   <!-- individual list item-->
                   <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
-                    <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(data.icon)" class="img-thumbnail" [title]="data.systemName +'-'+data.materialName +' (' + data.jointName + ')'"> -->
-                    <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/material_icon_abs.png')"
-                      class="img-thumbnail" [title]="data.systemName +'-'+data.picklistName">
-                    <div style="display:inline-block">{{data.picklistName}}</div>
+                    <div title="{{data.picklistName +'-'+ data.systemName}}" style="display:inline-block"
+                      (click)="onPicklistClicked(data)">{{data.picklistName}}</div>
                   </div>
                 </dx-select-box>
               </div>
@@ -136,9 +143,7 @@
                 <label>{{pkp.data.sizeId}}</label>
               </div>
 
-
               <div *dxTemplate="let ekp of 'barEditTemplate'">
-
                 <div *ngIf="ekp.data.customItem === false">
                   <dx-select-box #sizesSelectBox [dataSource]="sizes$ | async" [value]="ekp.data.sizeId"
                     (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)">

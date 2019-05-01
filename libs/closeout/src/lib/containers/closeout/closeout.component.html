@@ -50,7 +50,7 @@
       <div *ngIf="showSubContractors" class="row">
         <div class="col py-2"></div>
         <div class="col-6 py-2">
-          <mep-subgrouplist [subContractorGroups]="subAsync | async" [currencyCode]="currencyCode" (saveSubContractor)="onSaveSubContractor($event)"></mep-subgrouplist>
+          <mep-subgrouplist [subContractorGroups]="subAsync | async" [currencyCode]="currencyCode"></mep-subgrouplist>
         </div>
         <div class="col py-2"></div>
       </div>
@@ -58,7 +58,7 @@
       <div *ngIf="showFinal" class="row">
         <div class="col py-2"></div>
         <div class="col-6 py-2">
-          <mep-final-pricing [finalPricing]="finalPricing | async"></mep-final-pricing>
+          <mep-finalmaster></mep-finalmaster>
         </div>
         <div class="col py-2"></div>
       </div>
