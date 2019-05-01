@@ -18,7 +18,8 @@
 
 
     <div class="row align-items-start">
-      <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}">
+      <!-- <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}"> -->
+      <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
         <dx-resizable id="tickSheetResizable">
           <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true"
             [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
