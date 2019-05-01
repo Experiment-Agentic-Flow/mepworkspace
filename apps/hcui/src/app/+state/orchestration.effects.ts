@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo } from 'rxjs/operators'
-import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, LicenseActionTypes, LicenseSelected } from '@hcworkspace/persist';
+import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, CustomerSelected, LicenseActionTypes } from '@hcworkspace/persist';
 import { EntitlementActionTypes } from '@hcworkspace/license';
 
 @Injectable()
@@ -16,10 +16,10 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false})
   navigateToEstimates$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.LicenseSelected),
-    filter(Boolean),
-    tap((action:LicenseSelected) => this.router.navigate(['estimates']))
+    ofType(CustomerActionTypes.CustomerClaimAdded),
+    tap((action:CustomerSelected) => this.router.navigate(['estimates']))
   );
+
 
   @Effect({ dispatch: false})
   loggedOut$ = this.actions$.pipe(
@@ -38,6 +38,13 @@ export class OrchestrationEffects {
       ofType(EntitlementActionTypes.EntitlementLoadError),
       tap(() => this.router.navigate(['licenseError']))
     )
+
+    @Effect(  {dispatch: false})
+    licenseLoadError$ = this.actions$.pipe(
+      ofType(LicenseActionTypes.LicenseLoadError),
+      tap(() => this.router.navigate(['licenseError']))
+    )
+
 
   constructor(private actions$: Actions, private router: Router,
     private authFacade: AuthFacade, private credentialsService: CredentialService) {}
