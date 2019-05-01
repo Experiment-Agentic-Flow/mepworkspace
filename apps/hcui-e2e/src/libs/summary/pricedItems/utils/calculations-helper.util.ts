@@ -31,14 +31,11 @@ export function recalculateTotalPriceForRow(rowIndex): promise.Promise<number> {
     browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.Quantity));
     return pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Quantity).then((quantityValue) => {
 
-        browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.Price));
-        return pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Price).then((priceValue) => {
+        browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.NetPrice));
+        return pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice).then((netPriceValue) => {
 
-            browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.DiscountMultiplier));
-            return pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.DiscountMultiplier).then((discount) => {
-                const totalPrice = (parseFloat(quantityValue) * parseFloat(priceValue.replace(',', '')) * parseFloat(discount.replace(',', '')));
+                const totalPrice = (parseFloat(quantityValue) * parseFloat(netPriceValue.replace(',', '')));
                 return totalPrice;
-            });
         });
     });
 }
@@ -92,7 +89,7 @@ export function recalculateNetPrice(row): promise.Promise<string> {
         return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplierValue) => {
             const discountMultiplier = parseFloat(discountMultiplierValue);
             let recalculatedNetPrice: string;
-            recalculatedNetPrice = (price * discountMultiplier).toFixed(2);
+            recalculatedNetPrice = formatNumber(price * discountMultiplier, 'en-US', '1.2-2').replace(',', '');
             return recalculatedNetPrice;
         })
     })

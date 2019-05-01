@@ -55,7 +55,7 @@ describe('Priced Items - Multi-level grouping extension Tests', () => {
     it('Test 5 - ensure that correct number of rows are displayed under each group - Group 3', () => {
         pricedItemsPage.expandGroup('Domestic hot water');
         pricedItemsPage.expandGroup('Domestic hot water,Copper (Sweat)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(9);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(10);
         pricedItemsPage.collapseGroup('Domestic hot water');
     })
 
