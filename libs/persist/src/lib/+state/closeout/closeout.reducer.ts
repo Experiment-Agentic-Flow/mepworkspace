@@ -63,7 +63,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         labor: action.payload,
-        laborLoaded: true
+        laborLoaded: true 
       };
       break;
     }
@@ -79,7 +79,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         equipment: action.payload,
-        equipmentLoaded: true
+        equipmentLoaded: true  
       };
       break;
     }
@@ -95,7 +95,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         generalExpense: action.payload,
-        generalExpenseLoaded: true
+        generalExpenseLoaded: true  
       };
       break;
     }
@@ -111,7 +111,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         sub: action.payload,
-        subLoaded: true
+        subLoaded: true  
       };
       break;
     }

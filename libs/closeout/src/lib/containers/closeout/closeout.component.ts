@@ -29,10 +29,8 @@ export class CloseoutComponent implements OnInit {
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
-
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
-    //this.finalPricing = this.closeoutFacade.finalPricing$;
-    //this.closeoutFacade.loadFinalPricing('estimateId');
+    this.closeoutFacade.loadFinalPricing();
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {

@@ -7,11 +7,10 @@ import { CorrectionFactoringComponent } from './components/labor/correction-fact
 import { PerformanceFactoringComponent } from './components/labor/performance-factoring/performance-factoring.component';
 import { LaborRatesComponent } from './components/labor/labor-rates/labor-rates.component';
 import { IncidentalLaborComponent } from './components/labor/incidental-labor/incidental-labor.component';
-import { FinalPricingComponent } from './components/final-pricing/final-pricing.component';
 import { Route } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
-import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule } from '@hcworkspace/persist';
+import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule, CLOSEOUT_FEATURE_KEY } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
 import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxPopupModule, DxListModule, DxTextBoxModule } from 'devextreme-angular';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
@@ -42,6 +41,7 @@ import { FinalsubcontractorComponent } from './components/finalsubcontractor/fin
 import { FinallabordetailComponent } from './components/finallabordetail/finallabordetail.component';
 import { FinalmaterialdetailComponent } from './components/finalmaterialdetail/finalmaterialdetail.component';
 import { FinalmasterComponent } from './components/finalmaster/finalmaster.component';
+
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [AuthguardService]}
 ];
@@ -56,7 +56,7 @@ export const closeoutRoutes: Route[] = [
     DxListModule,
     DxTextBoxModule,
     PersistModule,
-    StoreModule.forFeature('closeout', closeoutReducer, { initialState: initialCloseoutState }),
+    StoreModule.forFeature(CLOSEOUT_FEATURE_KEY, closeoutReducer, { initialState: initialCloseoutState }),
     EffectsModule.forFeature([CloseoutEffects]),
     NgxDatatableModule,
     NgSelectModule,
@@ -71,7 +71,6 @@ export const closeoutRoutes: Route[] = [
     PerformanceFactoringComponent,
     LaborRatesComponent,
     IncidentalLaborComponent,
-    FinalPricingComponent,
     EquipmenttabComponent,
     GetabComponent,
     CrewrateComponent,
@@ -97,7 +96,7 @@ export const closeoutRoutes: Route[] = [
     FinalmaterialdetailComponent,
     FinalmasterComponent
 
-  ] 
+  ]  
 })
 export class CloseoutModule {
 
