@@ -68,14 +68,15 @@ export function costLibrariesReducer(
         costLibraryList: [...state.costLibraryList, action.payload],
         selectedId: action.payload.id
       };
+      console.log("CL created:", action.payload.id);
       break;
     }
     case CostLibrariesActionTypes.CostLibrarySelected: {
       state = {
         ...state,
-        selectedId: action.payload
+        selectedId: action.id
       };
-      console.log("CL selected", action);
+      console.log("CL selected:", action.id);
       break;
     }
     case CostLibrariesActionTypes.GotLibraryForSpreadsheet: {
