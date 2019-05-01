@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/persist';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
@@ -23,7 +22,7 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   currentOpacity;
 
 
-  constructor(private closeoutFacade: CloseoutFacade, private formBuilder: FormBuilder) { }
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
     this.laborAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
