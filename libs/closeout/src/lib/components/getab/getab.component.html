@@ -9,7 +9,7 @@
     </header>
   </div>
 
-  <dx-data-grid id="gridContainerGeneralExpense" [dataSource]="dataSource$ | async" showRowLines="true"
+  <dx-data-grid #gridContainerGeneralExpense id="gridContainerGeneralExpense" [dataSource]="dataSource$ | async" showRowLines="true"
     [showBorders]="true" (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
     (onEditorPreparing)="onEditorPreparing($event)"  (onContentReady)="onContentReady($event)">
 
