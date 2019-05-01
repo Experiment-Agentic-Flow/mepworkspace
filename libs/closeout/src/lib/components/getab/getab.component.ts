@@ -38,7 +38,7 @@ export class GetabComponent implements OnInit, OnDestroy {
   };
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
-  @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent;
+  @ViewChild('gridContainerGeneralExpense') generalExpenseDataGrid;
   added = false;
   gridRowLength: number;
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
@@ -137,81 +137,26 @@ export class GetabComponent implements OnInit, OnDestroy {
     }
   }
 
+  //allows columnn 1 to be ready to enter text on add new row
   onContentReady(e) {
     const gridRowLengthCurrent = this.gridRowLength - 1;
-    this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
+    this.gridRowLength = this.generalExpenseDataGrid.instance.totalCount() - 1;
     if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
 
       //console.log("gridRowLength "+this.gridRowLength)
       if (this.added) {
         this.added = false;
         setTimeout(() => {
-          const cell = this.dataGrid.instance.getCellElement(this.gridRowLength, 'generalExpense');
-          this.dataGrid.instance.focus(cell);
-          this.dataGrid.instance.editCell(this.gridRowLength, 'generalExpense');
+          const cell = this.generalExpenseDataGrid.instance.getCellElement(this.gridRowLength, 'generalExpense');
+          this.generalExpenseDataGrid.instance.focus(cell);
+          this.generalExpenseDataGrid.instance.editCell(this.gridRowLength, 'generalExpense');
         }, 700);
       }
     }
   }
 
-  // onKeyDown(e) {
-  //   // if (e.event.keyCode === 38 /* down arrow */ 
-  //   //   || e.event.keyCode === 40 /* up arrow */)
-  //   // { 
-  //   //   e.event.stopPropagation();
-  //   // }
-  //   const  selKey =e.event.keyCode;// e.component.getSelectedRowKeys();
-  //   if (selKey.length) {
-  //   const currentKey = selKey[0];
-  //   let index = e.component.getRowIndexByKey(currentKey);
-  //   if (e.event.keyCode === 38)
-  //   {
-  //     index--;
-  //     if (index >= 0) {
-  //         e.component.selectRowsByIndexes([index]);
-  //         e.event.stopPropagation();
-  //     }
-  //   }
-  //   else if (e.event.keyCode === 40)
-  //   {
-  //     if (index >= 0) {
-  //       index++;                
-  //       e.component.selectRowsByIndexes([index]);
-  //       e.event.stopPropagation();
-  //     }
-  //   }
-  //   }
-
-  // }
-
   ngOnDestroy() {
     this.alive = false;
   }
-
-
-  //   function (e) {
-  //     if (e.parentType !== 'dataRow') {
-  //         return;
-  //     }
-
-  //     e.editorElement[e.editorName]('instance').on('keyDown', function (arg) {
-
-  //         var gridComponent = e.component;
-  //         var event = arg.jQueryEvent;
-  //         if (event.keyCode === keyCodes.DOWN) {
-  //             if (e.editorName == "dxNumberBox" ) {
-  //                 event.stopPropagation();
-  //             event.preventDefault();
-  //             }
-  //             ...
-  //         } else if (event.keyCode === keyCodes.UP) {
-  //             if (e.editorName == "dxNumberBox" ) {
-  //                 event.stopPropagation();
-  //             event.preventDefault();
-  //             }
-  //            ...
-  //         }
-  //     });
-  // });
 
 }
