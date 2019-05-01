@@ -4,14 +4,13 @@ import { select, Store } from '@ngrx/store';
 
 import { CostLibrariesPartialState, CostLibrary } from './costlibraries.reducer';
 import { costLibrariesQuery } from './costlibraries.selectors';
-import { LoadCostLibraries, CreateCostLibrary, CostLibrarySelected } from './costlibraries.actions';
+import { LoadCostLibraries, CreateCostLibrary, CostLibrarySelected, GetLibraryForSpreadsheet } from './costlibraries.actions';
 
 @Injectable()
 export class CostLibrariesFacade {
   loaded$ = this.store.pipe(select(costLibrariesQuery.getLoaded));
   allCostlibraries$ = this.store.pipe(select(costLibrariesQuery.getAllCostlibraries));
-  // Actually singular
-  selectedCostlibraries$ = this.store.pipe(select(costLibrariesQuery.getSelectedCostlibraries));
+  selectedSpreadsheet$ = this.store.pipe(select(costLibrariesQuery.getSelectedSpreadsheet));
 
   constructor(private store: Store<CostLibrariesPartialState>) {}
 
@@ -25,5 +24,9 @@ export class CostLibrariesFacade {
 
   selectCostLibrary(id: string) {
     this.store.dispatch(new CostLibrarySelected(id));
+  }
+
+  getLibraryForSpreadsheet(id: string) {
+    this.store.dispatch(new GetLibraryForSpreadsheet(id));
   }
 }

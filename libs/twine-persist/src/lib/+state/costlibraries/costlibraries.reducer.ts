@@ -16,6 +16,11 @@ export interface CostLibrary {
   name: string;
 }
 
+/* tslint:disable:no-empty-interface */
+export interface LibraryForSpreadsheet extends CostLibrary {
+  costCenters: any[];
+}
+
 // this model is used to bind the data to the edit and create cost library
 export class CostLibraryViewModel implements CostLibrary {
   constructor() {
@@ -31,6 +36,7 @@ export interface CostLibrariesState {
   selectedId?: string | number; // which Costlibraries record has been selected
   loaded: boolean; // has the Costlibraries list been loaded
   error?: any; // last none error (if any)
+  spreadsheetList: LibraryForSpreadsheet[];
 }
 
 export interface CostLibrariesPartialState {
@@ -39,7 +45,8 @@ export interface CostLibrariesPartialState {
 
 export const initialState: CostLibrariesState = {
   costLibraryList: [],
-  loaded: false
+  loaded: false,
+  spreadsheetList: [],
 };
 
 export function costLibrariesReducer(
@@ -66,9 +73,18 @@ export function costLibrariesReducer(
     case CostLibrariesActionTypes.CostLibrarySelected: {
       state = {
         ...state,
-        selectedId: action.id
+        selectedId: action.payload
       };
-      console.log(`CL selected: ${state.selectedId}`);
+      console.log("CL selected", action);
+      break;
+    }
+    case CostLibrariesActionTypes.GotLibraryForSpreadsheet: {
+      state = {
+        ...state,
+        spreadsheetList: [...state.spreadsheetList, action.payload],
+        selectedId: action.payload.id
+      };
+      console.log("SP recv", action);
       break;
     }
   }

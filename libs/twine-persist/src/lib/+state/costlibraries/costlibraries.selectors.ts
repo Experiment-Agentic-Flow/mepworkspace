@@ -10,8 +10,16 @@ const getError = createSelector(getCostlibrariesState, (state: CostLibrariesStat
 const getAllCostlibraries = createSelector(getCostlibrariesState, getLoaded, (state: CostLibrariesState, isLoaded) => {
   return isLoaded ? state.costLibraryList : [];
 });
+const getAllSpreadsheets = createSelector(getCostlibrariesState, getLoaded, (state: CostLibrariesState, isLoaded) => {
+  return isLoaded ? state.spreadsheetList : [];
+});
+
 const getSelectedId = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.selectedId);
 const getSelectedCostlibraries = createSelector(getAllCostlibraries, getSelectedId, (costlibraries, id) => {
+  const result = costlibraries.find(it => it['id'] === id);
+  return result ? Object.assign({}, result) : undefined;
+});
+const getSelectedSpreadsheet = createSelector(getAllSpreadsheets, getSelectedId, (costlibraries, id) => {
   const result = costlibraries.find(it => it['id'] === id);
   return result ? Object.assign({}, result) : undefined;
 });
@@ -20,5 +28,6 @@ export const costLibrariesQuery = {
   getLoaded,
   getError,
   getAllCostlibraries,
-  getSelectedCostlibraries
+  getSelectedCostlibraries,
+  getSelectedSpreadsheet
 };
