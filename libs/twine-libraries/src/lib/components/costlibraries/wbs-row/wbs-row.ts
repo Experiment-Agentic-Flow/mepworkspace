@@ -19,6 +19,10 @@ export class WbsRowComponent {
     @Input() item: ItemVM;
     @Input() wbsColumns: WbsColumn[];
 
+    get id() {
+        return "wbsType" + this.wbsType.id;
+    }
+
     private _wbses: WbsVM[];
 
     private findWbsChild(wbsType: WbsTypeVM) : WbsTypeVM {

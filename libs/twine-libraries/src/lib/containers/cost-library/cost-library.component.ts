@@ -94,6 +94,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //wbs types
     var csiWbsType = new WbsTypeVM();
     csiWbsType.id = "1";
+    csiWbsType.order = 1;
     csiWbsType.code = "CSI";
     csiWbsType.name = "CSI";
     library.wbsTypes.push(csiWbsType);
@@ -101,6 +102,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     var divWbsType = new WbsTypeVM();
     divWbsType.id = "2";
+    divWbsType.order = 2;
     divWbsType.code = "Division";
     divWbsType.name = "Division";
     divWbsType.parent = csiWbsType;
@@ -108,6 +110,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     var majorWbsType = new WbsTypeVM();
     majorWbsType.id = "3";
+    majorWbsType.order = 3;
     majorWbsType.code = "Major";
     majorWbsType.name = "Major Section";
     majorWbsType.parent = divWbsType;
@@ -115,6 +118,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     var minorWbsType = new WbsTypeVM();
     minorWbsType.id = "4";
+    minorWbsType.order = 4;
     minorWbsType.code = "Minor";
     minorWbsType.name = "Minor Section";
     minorWbsType.parent = majorWbsType;
@@ -122,16 +126,26 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     var locWbsType = new WbsTypeVM();
     locWbsType.id = "5";
+    locWbsType.order = 5;
     locWbsType.code = "Location";
     locWbsType.name = "Location";
     library.systemWbsTypes.push(locWbsType);
 
     var jobCostWbsType = new WbsTypeVM();
     jobCostWbsType.id = "6";
+    jobCostWbsType.order = 6;
     jobCostWbsType.code = "JobCost";
-    jobCostWbsType.name = "JobCost";
+    jobCostWbsType.name = "Job Cost Phase";
     library.wbsTypes.push(jobCostWbsType);
     library.systemWbsTypes.push(jobCostWbsType);
+
+    var acctWbsType = new WbsTypeVM();
+    acctWbsType.id = "7";
+    acctWbsType.order = 7;
+    acctWbsType.code = "Acct";
+    acctWbsType.name = "Accounting";
+    library.wbsTypes.push(acctWbsType);
+    library.systemWbsTypes.push(acctWbsType);
 
     //system wbses (wbs items)
     var div = new WbsVM();
@@ -166,6 +180,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     jc.code = "03.100";
     jc.name = "Concrete Flatwork";
     library.systemWbses.push(jc);
+
+    var acct1 = new WbsVM();
+    acct1.wbsType = library.systemWbsTypes[6];
+    acct1.code = "123123";
+    acct1.name = "Self Perform Concrete Work";
+    library.systemWbses.push(acct1);
 
     //first item
     var item = new ItemVM();
@@ -219,8 +239,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       item.costs[cost.costType.code] = cost;
 
       //second item wbses
-      //item.wbses[minorWbsType.code] = min2;
+      item.wbses[minorWbsType.code] = min2;
       item.wbses[jobCostWbsType.code] = jc;
+      item.wbses[acctWbsType.code] = acct1;
       }
 
     return library;

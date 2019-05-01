@@ -1,6 +1,11 @@
 .wbs-row {
-    display: table;
-    padding-left: 16px;
+    padding-top: 8px;
+    background-color: white;
+}
+
+.flat-wbs {
+    display: inline-block;
+    margin-top: 16px;
     padding-top: 8px;
     background-color: white;
 }
@@ -17,4 +22,16 @@
     padding: 8px;
     max-height: 100px;
     overflow-y: auto;
+}
+
+.hierarchy-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #363545;
+    margin-left: 8px;
+}
+
+.wbs-type-name {
+    margin-left: 8px;
+    color: #363545;
 }
