@@ -26,7 +26,7 @@
         [applyFilter]="currentFilter">
     </dxo-filter-row>
 
-    <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true" 
+    <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"
       [customizeExcelCell]="customizeExcelCell">
     </dxo-export>
 
@@ -90,15 +90,9 @@
       [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [visible]="false">
     </dxi-column>
 
-<<<<<<< HEAD
-    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
-        <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
-=======
-    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" groupCellTemplate="groupedHeaderCell"
       [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }" >
         <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false" message="Discount multiplier must be a number greater than or equal to 0"></dxi-validation-rule>
->>>>>>> develop
         <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
