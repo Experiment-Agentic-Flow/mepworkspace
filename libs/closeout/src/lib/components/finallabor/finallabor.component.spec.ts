@@ -1,6 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { FinallaborComponent } from './finallabor.component';
+import { MockComponent } from 'ng-mocks';
+import { FinallaborcalculatorComponent } from '../finallaborcalculator/finallaborcalculator.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('FinallaborComponent', () => {
   let component: FinallaborComponent;
@@ -8,7 +11,8 @@ describe('FinallaborComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ FinallaborComponent ]
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
+      declarations: [ FinallaborComponent, MockComponent(FinallaborcalculatorComponent), ]
     })
     .compileComponents();
   }));
