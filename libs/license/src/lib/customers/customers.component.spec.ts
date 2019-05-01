@@ -12,7 +12,8 @@ class MockLicenseStub {
   hcSKU = jasmine.createSpy('honeycombsku');
 }
 
-describe('CustomersComponent', () => {
+// DEPRECATED IN FAVOR OF MEP-CUSTOMER
+xdescribe('CustomersComponent', () => {
   let component: CustomersComponent;
   let fixture: ComponentFixture<CustomersComponent>;
 
