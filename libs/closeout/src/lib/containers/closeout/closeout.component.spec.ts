@@ -7,8 +7,8 @@ import { LaborComponent } from '../../components/labor/labor.component';
 import { MockComponent } from 'ng-mocks';
 import { EquipmenttabComponent } from '../../components/equipmenttab/equipmenttab.component';
 import { GetabComponent } from '../../components/getab/getab.component';
-import { FinalPricingComponent } from '../../components/final-pricing/final-pricing.component';
 import { SubgrouplistComponent } from '../../components/subgrouplist/subgrouplist.component';
+import { FinalmasterComponent } from '../../components/finalmaster/finalmaster.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('CloseoutComponent', () => {
@@ -42,8 +42,8 @@ describe('CloseoutComponent', () => {
         MockComponent(LaborComponent),
         MockComponent(EquipmenttabComponent),
         MockComponent(GetabComponent),
-        MockComponent(FinalPricingComponent),
-        MockComponent(SubgrouplistComponent)
+        MockComponent(SubgrouplistComponent),
+        MockComponent(FinalmasterComponent)
       ],
       providers: [
         { provide: ActivatedRoute, useFactory: () => activatedRoute },

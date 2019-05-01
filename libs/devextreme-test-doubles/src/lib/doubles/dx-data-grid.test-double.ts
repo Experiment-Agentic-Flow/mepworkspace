@@ -114,7 +114,8 @@ export class DxoColumnChooserTestDoubleComponent {
 export class DxoExportTestDoubleComponent {
  @Input() enabled;
  @Input() fileName;
- @Input()allowExportSelectedData
+ @Input() allowExportSelectedData;
+ @Input() customizeExcelCell;
 }
 
 @Component({ selector: 'dxo-grouping', template: '' })

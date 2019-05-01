@@ -20,7 +20,7 @@ describe('Priced Items - Material total and apply discount multiplier Tests', ()
         deleteAllEstimates();
     });
 
-    it('Test 1 - ensure that correct material total is displayed when itmes are ungrouped', () => {
+    it('FAILING !!! - Test 1 - ensure that correct material total is displayed when itmes are ungrouped', () => {
         pricedItemsPage.selectAllRows();
         pricedItemsPage.applyDiscountMultiplierButton.click();
         pricedItemsPage.enterNewDiscountMultiplier(2.333);
@@ -29,6 +29,6 @@ describe('Priced Items - Material total and apply discount multiplier Tests', ()
     })
 
     it('Test 2 - ensure that material total is calculated correctly when itmes are ungrouped', () => {
-        expect(calculateMaterialTotal()).toEqual('1371.80');
+        expect(calculateMaterialTotal()).toEqual('1457.72');
     })
 })

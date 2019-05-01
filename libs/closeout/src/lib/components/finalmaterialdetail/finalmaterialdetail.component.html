@@ -1,0 +1,41 @@
+<!-- <p>
+  finalmaterialdetail works!
+</p> -->
+<div style="padding-top: 10px;">
+  <div class="row" style="border: 1px solid #e2e2e7;background-color:#F9F9FB">
+    <div class="col-3">
+      <div style="text-align: right">
+        <div style="padding-top: 10px;white-space: nowrap;">
+          <h5>Priced Items</h5>
+            <span class="btn btn-link" (click)="onViewPricedItems()">
+              (View)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-9">
+      <div style="padding-top: 10px; padding-right: 5px;text-align: right;">
+        <h5>Total Cost</h5>
+        <p> {{(materialPricing | async)?.pricedItemsTotalCost | currency}}</p>
+      </div>
+    </div>
+  </div>
+  <div class="row" style="border: 1px solid #e2e2e7;background-color:#F9F9FB">
+    <div class="col-3">
+      <div style="text-align: right">
+        <div style="padding-top: 10px;white-space: nowrap;">
+          <h5>Quoted Items</h5>
+            <span class="btn btn-link" (click)="onViewQuotedItems()">
+              (View) </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-9">
+      <div style="padding-top: 10px; padding-right: 5px;text-align: right;">
+        <h5>Total Cost</h5>
+        <p> {{(materialPricing | async)?.quotedItemsTotalCost | currency}}</p>
+      </div>
+    </div>
+  </div>
+</div>

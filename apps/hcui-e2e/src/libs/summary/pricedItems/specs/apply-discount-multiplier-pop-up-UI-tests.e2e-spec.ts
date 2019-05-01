@@ -3,6 +3,7 @@ import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigat
 import { PricedItemsPage } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { protractor } from "protractor/built/ptor";
 
 describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -36,39 +37,5 @@ describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
     it('Test 3 - ensure that default value of discount multiplier is 1.0', () => {
         pricedItemsPage.applyDiscountMultiplierButton.click();
         expect(pricedItemsPage.getTextDisplayedInDiscountMultiplierInputBox()).toEqual('1.000');  
-    })
-
-    it('Test 4 - ensure that correct error message is displayed when discount multiplier is set to blank', () => {
-        pricedItemsPage.clearDiscountMultiplierInputBoxUsingBackspace();
-        expect(pricedItemsPage.isCorrectValidationErrorMessageDisplayed('Discount multiplier must be a number between 0.001 and 99.999')).toBeTruthy();  
-        pricedItemsPage.cancelChangesToDiscountMultiplier(); 
-    })
-
-    it('Test 5 - ensure that correct error message is displayed when discount multiplier is set to out of range value - Above maximum', () => {
-        pricedItemsPage.applyDiscountMultiplierButton.click();
-        pricedItemsPage.enterNewDiscountMultiplier(100.00);
-        expect(pricedItemsPage.isCorrectValidationErrorMessageDisplayed('Discount multiplier must be a number between 0.001 and 99.999')).toBeTruthy();  
-        pricedItemsPage.cancelChangesToDiscountMultiplier(); 
-    })
-
-    it('Test 6 - ensure that correct error message is displayed when discount multiplier is set to out of range value - Below minimum', () => {
-        pricedItemsPage.applyDiscountMultiplierButton.click();
-        pricedItemsPage.enterNewDiscountMultiplier(0.000);
-        expect(pricedItemsPage.isCorrectValidationErrorMessageDisplayed('Discount multiplier must be a number between 0.001 and 99.999')).toBeTruthy();  
-        pricedItemsPage.cancelChangesToDiscountMultiplier(); 
-    })
-
-    it('Test 7 - ensure that correct error message is displayed when alphabets are entered in discount multiplier', () => {
-        pricedItemsPage.applyDiscountMultiplierButton.click();
-        pricedItemsPage.enterNewDiscountMultiplier('abc');
-        expect(pricedItemsPage.isCorrectValidationErrorMessageDisplayed('Discount multiplier must be a number between 0.001 and 99.999')).toBeTruthy();  
-        pricedItemsPage.cancelChangesToDiscountMultiplier(); 
-    })
-
-    it('Test 8 - ensure that change multiplier does not do anything when there is validation error', () => {
-        pricedItemsPage.applyDiscountMultiplierButton.click();
-        pricedItemsPage.enterNewDiscountMultiplier('abc');
-        pricedItemsPage.clickChangeDiscountMultiplierButton();  
-        expect(pricedItemsPage.changeDiscountMultiplierPopUp.isDisplayed()).toBeTruthy();
     })
 })

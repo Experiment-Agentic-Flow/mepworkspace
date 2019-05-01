@@ -29,7 +29,7 @@
                         <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.tid
                         (removePicklistSelected)="onRemovePicklistSelected(i)" [used]=item.used [beforeSavingPicklist]="isValid">
                       </mep-picklistedit>
-                   
+
                 </div>
             </div>
         </div>
@@ -46,9 +46,9 @@
                 </div>
                 <div style="text-align: right; padding-right: 10px; padding-top: 10px">
                     <span style="padding-right: 10px">
-                        <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
+                        <dx-button text="Cancel" id="btnCancelSystem" (onClick)="onCancel()"></dx-button>
                     </span>
-                    <dx-button type="default" class=".btnSave" text="Save" [useSubmitBehavior]="true"></dx-button>
+                    <dx-button type="default" id="btnSaveSystem" class=".btnSave" text="Save" [useSubmitBehavior]="true"></dx-button>
                 </div>
             </div>
         </div>

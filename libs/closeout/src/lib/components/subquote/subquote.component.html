@@ -6,10 +6,10 @@
           <h5 style="width: 150px;word-wrap: break-word;white-space: normal;">  {{subContractor.name}}</h5>
         </strong>
       <h5><label for="lumpSum-name">Lump Sum ({{currencyCode}})</label></h5>
-       {{subContractor.lumpSum | currency}} 
+       {{subContractor.lumpSum | currency}}
           <!-- &nbsp;&nbsp;{{useQuoteText}} -->
           <!-- <input type="text"  [(ngModel)]="subContractor.lumpSum" name="lumpSum-name" readonly="true" id="lumpSum-nameReadOnly"> -->
-        
+
       </div>
 
       <div *ngIf="isEditing" style="padding-top: 0px;padding-left: 6px">
@@ -29,18 +29,18 @@
 
       <div class="col-auto icons-tray row">
 
-        <i class="trimble-button trimble-pencil" [ngClass]="{'trimble-button-disabled': isEditing }"
+        <i class="trimble-button trimble-pencil" id="iconEditSubContractor" [ngClass]="{'trimble-button-disabled': isEditing }"
           (click)="beginEdit.emit(subContractor)">
         </i>
-        <i class="trimble-button trimble-trash" (click)="deleteSubContractor.emit(subContractor)">
-        </i> 
+        <i class="trimble-button trimble-trash" id="iconDeleteSubContractor" (click)="deleteSubContractor.emit(subContractor)">
+        </i>
       </div>
     </div>
   </div>
   <div class="col">
     <div class="row">
-      
-          <div> <span class="btn btn-link" (click)="useQuoteForSubContractor(subContractor)">
+
+          <div> <span class="btn btn-link" id="spanUseSubContractorQuote" (click)="useQuoteForSubContractor(subContractor)">
             {{subContractor.using===true ? "Using" : "Use Quote"}}</span></div>
     </div>
   </div>

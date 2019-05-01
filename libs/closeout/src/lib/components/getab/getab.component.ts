@@ -1,9 +1,11 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDestroy, ViewChild } from '@angular/core';
 import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, NewGeneralExpenseViewModel, UpdatablePropertyNamesGeneralExpense } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
+import { DxDataGridComponent } from 'devextreme-angular';
+
 
 
 @Component({
@@ -12,7 +14,7 @@ import { map, takeWhile } from 'rxjs/operators';
   styleUrls: ['./getab.component.scss']
 })
 export class GetabComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string; 
+  @Input() currencyCode: string;
   @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
 
   currentDate = Date.now();
@@ -20,7 +22,7 @@ export class GetabComponent implements OnInit, OnDestroy {
   updatedGeneralExpensePayload: GeneralExpensePayloadModel
   generalExpenseAsync = this.closeoutFacade.generalExpense$;
   alive = true;
-
+  dataSourceLength = 0;
   newGeneralExpense: GeneralExpenseViewModel = {
     id: null,
     estimateId: null,
@@ -36,25 +38,28 @@ export class GetabComponent implements OnInit, OnDestroy {
   };
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
+  @ViewChild('gridContainerGeneralExpense') generalExpenseDataGrid;
+  added = false;
+  gridRowLength: number;
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
-  
-  this.dataSource$ = this.closeoutFacade.generalExpense$.pipe(
-    map(data => new DataSource({
-      store: new ArrayStore({
-       
-        data: data.generalExpenseList.map(generalExpenseItem => new NewGeneralExpenseViewModel(generalExpenseItem)),
-        key: this.keyFieldName,
-        onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-      })
-    }))
-  );
 
-  this.closeoutFacade.generalExpense$.pipe( takeWhile(() => this.alive ) ).subscribe(x=>{
-    this.updatedGeneralExpensePayload = x;
-  });
-}
+    this.dataSource$ = this.closeoutFacade.generalExpense$.pipe(
+      map(data => new DataSource({
+        store: new ArrayStore({
+
+          data: data.generalExpenseList.map(generalExpenseItem => new NewGeneralExpenseViewModel(generalExpenseItem)),
+          key: this.keyFieldName,
+          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
+        })
+      }))
+    );
+
+    this.closeoutFacade.generalExpense$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.updatedGeneralExpensePayload = x;
+    });
+  }
   deleteRow(data) {
     this.dataSourceDeleting(data.row.rowIndex);
   }
@@ -106,6 +111,7 @@ export class GetabComponent implements OnInit, OnDestroy {
   addGeneralExpense() {
     this.updatedGeneralExpensePayload.generalExpenseList.push(this.newGeneralExpense);
     this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
+    this.added = true;
   }
 
   onCellPrepared(e) {
@@ -115,16 +121,15 @@ export class GetabComponent implements OnInit, OnDestroy {
   }
 
   onEditorPreparing(e) {
-    if(e.parentType === "dataRow"){
-             
-      e.editorOptions.onFocusIn = function(args){            
+    if (e.parentType === "dataRow") {
+
+      e.editorOptions.onFocusIn = function (args) {
         args.element.querySelector('.dx-texteditor-input').select();
-      }          
-   }
+      }
+    }
   }
 
-
-
+  //allows for integer only value 
   onKeyPress(e) {
 
     if (e.event.keyCode === 46 /* period/decimal sign */) {
@@ -132,64 +137,26 @@ export class GetabComponent implements OnInit, OnDestroy {
     }
   }
 
-  // onKeyDown(e) {
-  //   // if (e.event.keyCode === 38 /* down arrow */ 
-  //   //   || e.event.keyCode === 40 /* up arrow */)
-  //   // { 
-  //   //   e.event.stopPropagation();
-  //   // }
-  //   const  selKey =e.event.keyCode;// e.component.getSelectedRowKeys();
-  //   if (selKey.length) {
-  //   const currentKey = selKey[0];
-  //   let index = e.component.getRowIndexByKey(currentKey);
-  //   if (e.event.keyCode === 38)
-  //   {
-  //     index--;
-  //     if (index >= 0) {
-  //         e.component.selectRowsByIndexes([index]);
-  //         e.event.stopPropagation();
-  //     }
-  //   }
-  //   else if (e.event.keyCode === 40)
-  //   {
-  //     if (index >= 0) {
-  //       index++;                
-  //       e.component.selectRowsByIndexes([index]);
-  //       e.event.stopPropagation();
-  //     }
-  //   }
-  //   }
+  //allows columnn 1 to be ready to enter text on add new row
+  onContentReady(e) {
+    const gridRowLengthCurrent = this.gridRowLength - 1;
+    this.gridRowLength = this.generalExpenseDataGrid.instance.totalCount() - 1;
+    if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
 
-  // }
+      //console.log("gridRowLength "+this.gridRowLength)
+      if (this.added) {
+        this.added = false;
+        setTimeout(() => {
+          const cell = this.generalExpenseDataGrid.instance.getCellElement(this.gridRowLength, 'generalExpense');
+          this.generalExpenseDataGrid.instance.focus(cell);
+          this.generalExpenseDataGrid.instance.editCell(this.gridRowLength, 'generalExpense');
+        }, 700);
+      }
+    }
+  }
 
   ngOnDestroy() {
     this.alive = false;
   }
-
-
-//   function (e) {
-//     if (e.parentType !== 'dataRow') {
-//         return;
-//     }
-
-//     e.editorElement[e.editorName]('instance').on('keyDown', function (arg) {
-
-//         var gridComponent = e.component;
-//         var event = arg.jQueryEvent;
-//         if (event.keyCode === keyCodes.DOWN) {
-//             if (e.editorName == "dxNumberBox" ) {
-//                 event.stopPropagation();
-//             event.preventDefault();
-//             }
-//             ...
-//         } else if (event.keyCode === keyCodes.UP) {
-//             if (e.editorName == "dxNumberBox" ) {
-//                 event.stopPropagation();
-//             event.preventDefault();
-//             }
-//            ...
-//         }
-//     });
-// });
 
 }
