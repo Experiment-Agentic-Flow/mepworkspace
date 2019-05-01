@@ -39,7 +39,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   @Input() activeAuditTrail: AuditTrailRecord[];
   @Input() activeCommand: CanvasCommand;
   @Input() currencyCode: string;
-  
+
   @Output() takeoffTicksheetEvent = new EventEmitter();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
 
@@ -178,8 +178,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onSysSelContentReady(e, sys) {
-    if(sys.data.quantity >0) {
-      e.component.disabled= true;
+    if (sys.data.quantity > 0) {
+      e.component.disabled = true;
     }
   }
 
@@ -233,7 +233,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   startRun(data) {
     const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
     if (validateResult) {
-      console.log(data);
       if (this.appendExistingTakeoff && data.data.quantity !== 0) {
         data.data.isAddition = true;
       }
@@ -252,9 +251,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       this.takeoffTicksheetEvent.emit({
         command: command
       });
-
-
-
     }
   }
 
@@ -263,7 +259,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       e.data.isValid = this.isValidRecord(e.data);
     }
     if (e.rowType === 'data' && (e.column.dataField === 'unitPrice' || e.column.dataField === 'unitLabor'
-    || e.column.dataField === 'priceTotal' || e.column.dataField === 'laborTotal')) {
+      || e.column.dataField === 'priceTotal' || e.column.dataField === 'laborTotal')) {
       e.cellElement.bgColor = '#f7f8fa';
     }
   }
@@ -308,7 +304,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   deleteRow(row, data) {
     if (data.data.takeoffId) {
-      const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, data.data.takeoffId, {displayName: "Delete Takeoff", cssIcon: 'far fa-meh', executeImmediately: true});
+      const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, data.data.takeoffId, { displayName: "Delete Takeoff", cssIcon: 'far fa-meh', executeImmediately: true });
       this.takeoffTicksheetEvent.emit({ command: command, message: null });
 
     }
@@ -321,6 +317,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdating(event) {
+
     if (event.oldData && event.newData) {
       const newRecord = this.consolidateChanges(event.oldData, event.newData);
       this.updateRecord(newRecord);
@@ -333,21 +330,20 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     const item = this.getItemById(record.itemId);
     record.itemName = item.itemName;
     this.saveRecord(record);
-
   }
 
   saveRecord(newRecord) {
     if (newRecord.id) {
-      const updateItem = this.activeAuditTrail.find(
-        this.findIndexToUpdate,
-        newRecord.id
-      );
+      const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
+
+      const selectedFitting = this.items.find((item) => item.fittingEntryId === newRecord.fittingEntryId)
+      newRecord.materialName = selectedFitting.materialName;
+      newRecord.itemType = selectedFitting.product;
 
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
 
       this.takeoffTicksheetDataEvent.emit(newRecord);
-
     }
   }
 
@@ -494,13 +490,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     return { name: name, tag: true };
   }
 
-
   onCreateNewSize(e, search) {
     if (search) {
       this.picklistService.AddCustomSize(search);
     }
   }
-
 
   searchCancelItem(e) {
     this.searchVisible = false;
@@ -515,5 +509,4 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.picklistService.unloadPricing();
     this.alive = false;
   }
-
 }
