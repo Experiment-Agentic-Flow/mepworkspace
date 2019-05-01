@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { MockComponent } from 'ng-mocks';
 import { FinalmaterialComponent } from './finalmaterial.component';
+import { FinalmaterialcalculatorComponent } from '../finalmaterialcalculator/finalmaterialcalculator.component';
 
 describe('FinalmaterialComponent', () => {
   let component: FinalmaterialComponent;
@@ -8,7 +9,7 @@ describe('FinalmaterialComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ FinalmaterialComponent ]
+      declarations: [ FinalmaterialComponent, MockComponent(FinalmaterialcalculatorComponent) ]
     })
     .compileComponents();
   }));

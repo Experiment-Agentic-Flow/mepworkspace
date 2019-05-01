@@ -1,21 +1,34 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { FinalgeneralexpenseComponent } from './finalgeneralexpense.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { GeneralExpensePricingModel } from '@hcworkspace/persist';
 
 describe('FinalgeneralexpenseComponent', () => {
   let component: FinalgeneralexpenseComponent;
   let fixture: ComponentFixture<FinalgeneralexpenseComponent>;
 
+  
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
       declarations: [ FinalgeneralexpenseComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
+
+    const dummyGeneralExpensePricingModel: GeneralExpensePricingModel = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0,
+    }
+
     fixture = TestBed.createComponent(FinalgeneralexpenseComponent);
     component = fixture.componentInstance;
+    component.generalExpensePricingModel = dummyGeneralExpensePricingModel;
     fixture.detectChanges();
   });
 
