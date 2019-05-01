@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { CustomerState } from './customer.reducer';
-import { map, switchMap } from 'rxjs/operators'
+import { map, switchMap, mapTo } from 'rxjs/operators'
 
 
 import {
@@ -17,9 +17,14 @@ import {
   SaveCustomerError,
   CustomerSaved,
   CustomerSelected,
+  CustomerSelectedError,
+  CustomerClaimAdded,
+  SelectCurrentCustomer,
+  RemoveCustomerClaim,
 
 } from './customer.actions';
 import { RestLicenseService } from '../../license/services/rest-license.service';
+import { SetToken, AuthActionTypes } from '../authenticate/actions/actions';
 
 
 @Injectable()
@@ -81,11 +86,18 @@ export class CustomerEffects {
 
   @Effect()
   customerClaim$ = this.actions$
-    .pipe(ofType(CustomerActionTypes.CustomerSelected), map((action: CustomerSelected) => action.customerId),
+    .pipe ( ofType(CustomerActionTypes.CustomerSelected), map((action: CustomerSelected) => action.customerId),
       switchMap(customerId => this.restlicenseService.addCustomerClaim(customerId).pipe(map(data => {
-        return new UserCustomerCreated();
+        return new CustomerClaimAdded(customerId);
     })))
   );
+
+  @Effect()
+  removeCustomerClaim$ = this.actions$.pipe( 
+    ofType(  AuthActionTypes.SetToken), 
+    mapTo(  new RemoveCustomerClaim() )
+    );
+
 
   constructor(
     private actions$: Actions,
