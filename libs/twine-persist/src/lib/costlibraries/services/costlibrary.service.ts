@@ -26,7 +26,7 @@ export class CostLibraryService {
   createCostLibrary(costLibrary: CostLibraryCreateDto): Observable<CostLibraryCreateDto> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http
-      .post<CostLibraryCreateDto>(this.costLibraryUrl, costLibrary, { headers: headers })
+      .post<CostLibraryCreateDto>(`${this.costLibraryUrl}/create`, costLibrary, { headers: headers })
       .pipe(tap(data => console.log('createCostLibrary: ' + JSON.stringify(data))));
   }
 
