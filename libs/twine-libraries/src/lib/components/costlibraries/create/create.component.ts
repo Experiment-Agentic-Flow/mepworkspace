@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade, CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../common/TextInputLogic';
-import { TextInputComponent } from '../common/TextInputComponent';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
@@ -214,12 +214,29 @@ onTabKeyEscape(event: KeyboardEvent) {
         this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
       }
       this.costLibraryFacade.createCostLibrary(cl);
-      // HOW do I know a lib is created???
+      // Give above a bit time
+      setTimeout(() => {
+        this.checkCreated();
+      }, 500);
+
     } else {
       localStorage.setItem(this.key, cl.name)
       this.router.navigate([`/libraries/costs/${cl.id}`]);
     }
   }
 
+  private checkCreated(){
+    this.costLibraryFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.costLibraryFacade.allCostlibraries$))
+    .subscribe(([loaded, libs]) => {
+      if (loaded && libs.length > 0) {
+        let created = libs[libs.length - 1];
+        console.log("CL found:", created.id);
+        this.router.navigate([`/libraries/costs/${created.id}`]);
+      }
+      // TODO: Handle error here?
+    });
+  }
+
   realService = false;
+  alive = true;
 }

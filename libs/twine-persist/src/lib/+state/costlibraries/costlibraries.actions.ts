@@ -48,7 +48,7 @@ export class CostLibraryCreated implements Action {
 
 export class CostLibrarySelected implements Action {
   readonly type = CostLibrariesActionTypes.CostLibrarySelected;
-  constructor(public payload: string) {}
+  constructor(public id: string) {}
 }
 
 export class GetLibraryForSpreadsheet implements Action {
