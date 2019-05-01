@@ -1,0 +1,61 @@
+{
+    "companyDivisionsTextInput": {
+        "hundredAndOneCharacters": "abc123aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabc123aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "alphaNumeric": "abc123",
+        "singleCharacter": "a",
+        "cityName": "delhi",
+        "stateName": "andhra",
+        "emailName": "delhi@gmail.com",
+        "acceptedSplCharacters": "-'+!@#$%&*^",
+        "ellipSis": "ellipsis"
+    },
+    "companySettingsHeaders": {
+        "english": "COMPANY SETTINGS"
+    },
+    "buttonText": {
+        "add": "ADD"
+    },
+    "HQDetails": {
+        "corporateHeadquartersText": "Corporate Headquarters",
+        "denver": "Denver",
+        "co": "CO",
+        "hqEmail": "HQ@mycompany.com"
+    },
+    "textLabel": {
+        "companyDivisionsGroups": "COMPANY DIVISIONS / GROUPS",
+        "divisionGroup": "Division/Group",
+        "city": "City",
+        "stateProvince": "State/Province",
+        "mainContact": "Main Contact"
+    },
+    "kebabOptions": {
+        "deleteText": "Delete",
+        "duplicateText": "Duplicate"
+    },
+    "watermarkText": {
+        "watermarkName": "Enter division/group name",
+        "watermarkCity": "Enter city name",
+        "watermarkState": "Enter state/province name",
+        "watermarkContact": "Enter email address"
+    },
+    "colorCode": {
+        "errorColor": "rgba(231, 43, 45, 1)",
+        "lineItemColorDivisionRGB": "rgb(207, 225, 238)",
+        "lineItemColorDivisionRGBA": "rgba(207, 225, 238, 1)",
+        "redBorderBottom": "rgb(231, 43, 45)"
+    },
+    "snackBar": {
+        "divisionAddedSnackBar": "Division successfully added",
+        "divisionUpdatedSnackBar": "Division successfully updated",
+        "divisionDuplicatedSnackBar": "Division successfully duplicated",
+        "divisionDeletedSnackBar": "Division successfully deleted"
+    },
+    "errorMessage": {
+        "mailError": "Invalid Email Address",
+        "mandatoryFieldError": "This field is required",
+        "minLengthError": "This field must be at least 3 characters long",
+        "maxLengthError": "This field must be no more than 100 characters long",
+        "unSupportedCharError": "This field must only have letters, numbers, space, or any of -'\"._+!@#$%&*^",
+        "duplicationError": "This name is already in use by another Division"
+    }
+}

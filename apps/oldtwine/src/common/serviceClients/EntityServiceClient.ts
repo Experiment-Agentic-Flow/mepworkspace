@@ -2,10 +2,13 @@ import { HttpClient } from "@angular/common/http"
 import { Location } from "@angular/common";
 import { Observable } from "rxjs"
 import { SetAndAreaServiceClient } from "./ApiHttpClientBase"
+import { LegacyTwineConfig, LegacyTwineConfigService } from "../../legacyTwineConfig";
+import { Inject } from "@angular/core";
 
 export class EntityServiceClient<T> extends SetAndAreaServiceClient {
-    public constructor(setName: string, area: string, client: HttpClient, location: Location) {
-        super(setName, area, client, location);
+    public constructor(setName: string, area: string, client: HttpClient, location: Location,
+        @Inject(LegacyTwineConfigService) private readonly legacyTwineConfig: LegacyTwineConfig) {
+        super(setName, area, client, location, legacyTwineConfig);
     }
 
     get(): Observable<T[]> {

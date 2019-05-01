@@ -3,8 +3,8 @@ FROM nginx
 WORKDIR /etc/nginx
 
 COPY dest /var/www
-COPY apps/hcui/nginx/default.conf /etc/nginx/conf.d/
-COPY apps/hcui/substituteEnvironment.sh  /var/www/substituteEnvironment.sh
+COPY nginx/default.conf /etc/nginx/conf.d/
+COPY nginx/substituteEnvironment.sh  /var/www/substituteEnvironment.sh
 
 RUN chmod +x /var/www/substituteEnvironment.sh
 

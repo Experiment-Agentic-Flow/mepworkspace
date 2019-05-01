@@ -10,7 +10,8 @@ import { Directive, Input, Pipe, PipeTransform } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import ArrayStore from 'devextreme/data/array_store';
-import { ShareModule } from "@hcworkspace/share";
+import { ShareModule, LocaleService } from "@hcworkspace/share";
+
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -22,14 +23,14 @@ class RouterLinkTestDoubleDirective {
 
 @Pipe({ name: 'localeAwareFormatter' })
 class LocaleFormatterPipeStub implements PipeTransform {
-  transform(value: string, ...args: any[]) {}
+  transform(value: string, ...args: any[]) { }
 }
 
 describe('Priced items component', () => {
 
   beforeEach(async(() => {
 
-    const summaryFacade = <any> {
+    const summaryFacade = <any>{
       get selectedPricedItemIds$() { return of(); },
       get pricedItems$() {
         return of();
@@ -40,6 +41,10 @@ describe('Priced items component', () => {
       updateSelectedPricedItems(ids) { }
     };
 
+    const localeFacade = <any> {
+      getCountryCode() { return 'en-US'; }
+    }
+
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
@@ -47,10 +52,12 @@ describe('Priced items component', () => {
         RouterLinkTestDoubleDirective,
         LocaleFormatterPipeStub
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, ShareModule],
+      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
       providers: [
         PricedItemsComponent,
-        { provide: SummaryFacade, useFactory: () => summaryFacade }
+        { provide: SummaryFacade, useFactory: () => summaryFacade },
+        { provide: LocaleService, useFactory: () => localeFacade }
+
       ]
     }).compileComponents();
   }));
@@ -117,44 +124,85 @@ describe('Priced items component', () => {
     })
 
     it('should hide the labor factor column when the export is starting', () => {
-     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-     const eventData = {
-       component: {
-         beginUpdate() {},
-         columnOption() {},
-       }
-     }
-     const optionsSpy = spyOn(eventData.component, 'columnOption');
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventData = {
+        component: {
+          beginUpdate() { },
+          columnOption() { },
+        }
+      }
+      const optionsSpy = spyOn(eventData.component, 'columnOption');
 
       // Act
-     subject.onExporting(eventData);
+      subject.onExporting(eventData);
 
-     // Asert
-     expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
-   })
+      // Asert
+      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
+    })
 
-   it('should hide the unit column when export has finished',()=> {
+    it('should hide the unit column when export has finished', () => {
 
-     // Arrange
-     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-     const eventData = {
-       component: {
-         endUpdate() {},
-         columnOption() {},
-       }
-     }
-     const optionsSpy = spyOn(eventData.component, 'columnOption');
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const eventData = {
+        component: {
+          endUpdate() { },
+          columnOption() { },
+        }
+      }
+      const optionsSpy = spyOn(eventData.component, 'columnOption');
 
-     // Act
-     subject.onExported(eventData);
+      // Act
+      subject.onExported(eventData);
 
-     // Assert
-     expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
-   })
+      // Assert
+      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
+    })
+
+    it('should ONLY blank values for the discount multiplier field', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const exportArgs = {
+        gridCell: {
+          rowType: 'data',
+          column: { dataField: 'otherField' },
+          data: { price: 0 }
+        },
+        value: 10
+      }
+
+      subject.customizeExcelCell(exportArgs);
+      expect(exportArgs.value).toBe(10);
+
+    });
+
+    it('should ONLY blank values for the discount multiplier field when the item price is 0', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const exportArgs = {
+        gridCell: {
+          rowType: 'data',
+          column: { dataField: 'discountMultiplier' },
+          data: { price: 0 }
+        },
+        value: 10
+      }
+
+      exportArgs.gridCell.data.price = 1
+      subject.customizeExcelCell(exportArgs);
+      expect(exportArgs.value).toBe(10);
+
+      exportArgs.gridCell.data.price = 0
+      subject.customizeExcelCell(exportArgs);
+      expect(exportArgs.value).toBeUndefined();
+
+    });
   });
 
-  describe('grid functions', ()=> {
-    it('should format the price summary totals to two decimal places when the value is a whole number',()=> {
+  describe('grid functions', () => {
+    it('should format the price summary totals to two decimal places when the value is a whole number', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -238,6 +286,40 @@ describe('Priced items component', () => {
     expect(result).toEqual("100.000");
   })
 
+  it('formatEditedCell should return false if cell is not editable',()=>{
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    expect(subject.formatEditedCell({ column: { allowEditing: false } })).toEqual(false);
+  });
+
+  it('formatEditedCell should return false if cell is editable but value has not been changed', () => {
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    expect(subject.formatEditedCell({
+      data: {
+        field: 10,
+        fieldManuallyChanged: false
+      },
+      column: {
+          allowEditing: true, dataField: 'field'
+        }
+      }
+    )).toEqual(false);
+    
+  });
+
+  it('formatEditedCell should return true if cell is editable and value has not been changed', () => {
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    expect(subject.formatEditedCell({
+      data: {
+        field: 20,
+        fieldManuallyChanged: true
+      },
+      column: {
+        allowEditing: true, dataField: 'field'
+      }
+    }
+    )).toEqual(true);
+  });
+
   it('onContentReady, should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
 
     // Arrange
@@ -267,7 +349,7 @@ describe('Priced items component', () => {
     ]);
   });
 
-  describe('onOptionChanged', ()=> {
+  describe('onOptionChanged', () => {
     it('should reset the group state when ungrouping all columns at once', () => {
 
       // Arrange
@@ -303,7 +385,7 @@ describe('Priced items component', () => {
     });
   });
 
-  describe('toggleGroupRowSelection', ()=> {
+  describe('toggleGroupRowSelection', () => {
     it('should not toggle the group rows when checked value is undefined', () => {
 
       // Arrange
@@ -402,7 +484,7 @@ describe('Priced items component', () => {
     });
   })
 
-  describe('isGroupSelected', ()=> {
+  describe('isGroupSelected', () => {
     it('should return true when all rows in the group have been selected', (done) => {
       // Arrange
       const summaryFacade = TestBed.get(SummaryFacade);
@@ -443,11 +525,11 @@ describe('Priced items component', () => {
         expect(result).toBeUndefined();
         done();
       });
-      
+
     });
   })
-  
-  describe('onRowPrepared', ()=> {
+
+  describe('onRowPrepared', () => {
 
     it('should add the groupInfo to state ONLY when a group row is created', () => {
 
@@ -570,7 +652,45 @@ describe('Priced items component', () => {
       expect(subject.groupState['Chilled water'].rowKeys).toEqual(['1', '1.1']);
     });
   });
-  
+
+  describe('onEditorPreparing', () => {
+
+    it('should ONLY disable editing of the discount multiplier cell when the row being edited is discount multiplier and the item price is 0', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const component = { cancelEditData() { } };
+      const cancelSpy = spyOn(component, 'cancelEditData');
+
+      // Act
+      let onEditorPreparingArgs = { dataField: 'otherField', component: component, row: {}, editorOptions: {} };
+      subject.onEditorPreparing(onEditorPreparingArgs);
+      expect(cancelSpy).not.toHaveBeenCalled();
+
+      onEditorPreparingArgs = { dataField: 'discountMultiplier', component: component, row: { data: { price: 0 } }, editorOptions: {} };
+      subject.onEditorPreparing(onEditorPreparingArgs);
+      expect(cancelSpy).toHaveBeenCalled();
+    });
+
+    it('should highlight the entire value for editing value', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const texteditorInput = { select: () => { } };
+      const selectInputTextSpy = spyOn(texteditorInput, 'select');
+
+      const onEditorPreparing = { editorOptions: { onFocusIn: (args) => { } } }
+      const editorFocusArgs = { element: { querySelector: () => texteditorInput } }
+
+      // Act
+      subject.onEditorPreparing(onEditorPreparing);
+      onEditorPreparing.editorOptions.onFocusIn(editorFocusArgs);
+
+      // Assert
+      expect(selectInputTextSpy).toHaveBeenCalled();
+    });
+  })
+
   it('onSelectionChanged should call the facade to update the selected items ', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);

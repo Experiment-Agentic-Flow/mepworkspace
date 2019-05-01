@@ -1,4 +1,4 @@
-import { Component, OnInit, Attribute, SimpleChanges, OnChanges } from "@angular/core"
+import { Component, OnInit, Attribute, SimpleChanges, OnChanges, Inject } from "@angular/core"
 import { Location } from "@angular/common";
 import { ActivatedRoute, Router } from "@angular/router"
 import { EstimateDto } from "./dto/Estimate"
@@ -23,6 +23,7 @@ import { NomenclatureManager, NomenclatureItems } from "../../common/localizatio
 import { ActivityFeedUtils } from "./ActivityFeedUtils"
 import { SortingColumnHeadersLogic } from "../../common/components/SortingColumnHeaderComponent";
 import { WaitingTextLogic } from "../../common/components/WaitingTextLogic";
+import { LegacyTwineConfig, LegacyTwineConfigService } from "../../legacyTwineConfig";
 
 @Component({
     selector: "estimates",
@@ -53,6 +54,7 @@ export class EstimatesComponent implements OnInit {
         private readonly activityClient: ActivityServiceClient,
         private readonly nomenclatureManager: NomenclatureManager,
         private readonly location: Location,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig,
         public readonly dateTimeFormats: DateTimeFormats,
         // Template needs it
         readonly userSystems: UserSystems) {
@@ -262,8 +264,7 @@ export class EstimatesComponent implements OnInit {
         return est[0].isDeleted;
     }
     avatar(val: string) {
-        // TODO: FIX! Hard coded for now.
-        return `url(http://localhost:60321/tpaas/userprofile/${val}/avatar)`;
+        return `url(${this._legacyTwineConfig.legacyTwineURI}/tpaas/userprofile/${val}/avatar)`;
     }
 
     onTabKeyEstimate(event: KeyboardEvent, x: EstimateDto) {
