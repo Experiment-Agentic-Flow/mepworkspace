@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { Store } from '@ngrx/store';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { ActivatedRoute } from '@angular/router';
@@ -10,6 +9,7 @@ import { EquipmenttabComponent } from '../../components/equipmenttab/equipmentta
 import { GetabComponent } from '../../components/getab/getab.component';
 import { SubgrouplistComponent } from '../../components/subgrouplist/subgrouplist.component';
 import { FinalmasterComponent } from '../../components/finalmaster/finalmaster.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('CloseoutComponent', () => {
 
@@ -36,7 +36,7 @@ describe('CloseoutComponent', () => {
     const activatedRoute: ActivatedRoute = <any>{};
 
     TestBed.configureTestingModule({
-      imports:[DevExtremeModule],
+      imports:[DevextremeTestDoublesModule],
       declarations: [ 
        CloseoutComponent,
         MockComponent(LaborComponent),

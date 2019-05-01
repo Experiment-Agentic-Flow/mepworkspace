@@ -1,8 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { SubaddgroupComponent } from './subaddgroup.component'
-import { DevExtremeModule } from 'devextreme-angular';
 import { of } from 'rxjs';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('SubaddgroupComponent', () => {
   let component: SubaddgroupComponent;
@@ -16,7 +16,7 @@ describe('SubaddgroupComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ SubaddgroupComponent ],
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ]

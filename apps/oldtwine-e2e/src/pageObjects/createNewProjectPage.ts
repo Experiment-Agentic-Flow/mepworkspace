@@ -1,7 +1,11 @@
-import { element, by, protractor } from 'protractor';
+import { browser, element, by, protractor } from 'protractor';
+import { Common } from '../utils/common.util';
+import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
 
 const jsonCreateNewProjectData = require('../testData/createNewProjectData.json')
 const architectsug = jsonCreateNewProjectData.architectdropdownsuggesion;
+const common = new Common();
+const projectName = common.fnRandomChar();
 
 export class CreateNewProject{
     escButton = element(by.css("div[class='cancel-button cursor-pointer']"));
@@ -67,5 +71,16 @@ export class CreateNewProject{
     });
     txtInput.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE)
 }
+
+    //Method to add new project name dynamically during creation
+    async enterDynamicValueIntoProjectNameTextBox(): Promise<any> {
+        browser.sleep(4000);
+        this.projectNameInput.click();
+        this.projectNameInput.sendKeys(projectName);
+        await this.projectNameInput.getAttribute("title").then((text) => {
+            MyGlobals.newlyAddedProjectName = text;
+        })
+        return MyGlobals.newlyAddedProjectName;
+    }
 
 }

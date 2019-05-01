@@ -1,11 +1,11 @@
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
-import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from "@angular/router/testing";
 import { Router, RouterOutlet } from "@angular/router";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { EstimatesnavComponent } from './estimatesnav.component';
 import { EstimatesFacade} from '@hcworkspace/persist';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+
 class MockRouter { public navigate() {}; }
 
 describe('EstimatesnavComponent', () => {
@@ -14,7 +14,7 @@ describe('EstimatesnavComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevExtremeModule,  StoreModule.forRoot({}),
+      imports: [RouterTestingModule, DevextremeTestDoublesModule,  StoreModule.forRoot({}),
       ],
       declarations: [ EstimatesnavComponent ],
       providers: [ Store,

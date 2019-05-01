@@ -4,21 +4,21 @@
       <div class="row">
         <div class="col py-2">
           <div class="text-center border-bottom">
-            <button (click)="showPanel('labor')" [ngClass]="{'active': showLabor}" class="btn btn-link midwidth">
+            <button (click)="showPanel('labor')" id="btnShowLaborPanel" [ngClass]="{'active': showLabor}" class="btn btn-link midwidth">
               Labor
             </button>
-            <button (click)="showPanel('equipment')" [ngClass]="{'active': showEquipment}"
+            <button (click)="showPanel('equipment')" id="btnShowEquipmentPanel" [ngClass]="{'active': showEquipment}"
               class="btn btn-link midwidth">
               Rental Equipment
             </button>
-            <button (click)="showPanel('ge')" [ngClass]="{'active': showGE}" class="btn btn-link midwidth">
+            <button (click)="showPanel('ge')" id="btnShowGEPanel" [ngClass]="{'active': showGE}" class="btn btn-link midwidth">
               General Expenses
             </button>
-            <button (click)="showPanel('subContractors')" [ngClass]="{'active': showSubContractors}"
+            <button (click)="showPanel('subContractors')" id="btnShowSubContractPanel" [ngClass]="{'active': showSubContractors}"
               class="btn btn-link midwidth">
               Sub-contractors
             </button>
-            <button (click)="showPanel('final')" [ngClass]="{'active': showFinal}" class="btn btn-link midwidth">
+            <button (click)="showPanel('final')" id="btnShowFinalPanel" [ngClass]="{'active': showFinal}" class="btn btn-link midwidth">
               Final Pricing
             </button>
           </div>
@@ -37,11 +37,11 @@
 
             <mep-equipmenttab [currencyCode]="currencyCode"
             (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
- 
+
       </div>
 
       <div *ngIf="showGE" class="row" class="text-center">
- 
+
           <mep-getab [currencyCode]="currencyCode" (saveGeneralExpense)="onSaveGeneralExpense($event)">
           </mep-getab>
 
@@ -71,14 +71,14 @@
     <div class="col-sm-2">
       <button (click)="showPreviousPanel()" class="btn midwidth" id="btnPrevious">
         <h4>
-          < Back </h4> </button> 
-    </div> 
+          < Back </h4> </button>
+    </div>
     <!-- <div *ngIf="selectedPanel===final">  -->
     <div class="col-md-1 text-right">
       <div *ngIf="selectedPanel==='final'">
             <h5> Total Markup</h5>
             <h4>$ pending</h4>
-           
+
           </div>
     </div>
     <div class="col-sm-1 text-right">

@@ -22,11 +22,11 @@ export class Common {
     }
 
     // Method to retrieve the default order of the list 
-    retrieveDefaultOrder(listItems): any{
-        listItems.each(function(item) {
+    retrieveDefaultOrder(listItems): any {
+        listItems.each(function (item) {
             browser.actions().mouseMove(item).perform()
-            item.getText().then(function(txt) {
-                if(moment(txt, "MMM DD YYYY hh:mm a", true).isValid()) {
+            item.getText().then(function (txt) {
+                if (moment(txt, "MMM DD YYYY hh:mm a", true).isValid()) {
                     const convertedDate = moment(txt, "MMM DD YYYY hh:mm a").format("MM DD YYYY HH:mm")
                     myGlobals.defaultorder.push(convertedDate);
                 }
@@ -41,10 +41,10 @@ export class Common {
 
     // Method to sort the list in ascending order
     sortAsc(listItems): any {
-        listItems.each(function(item) {
+        listItems.each(function (item) {
             browser.actions().mouseMove(item).perform()
-            item.getText().then(function(txt) {
-                if(moment(txt, "MMM DD YYYY hh:mm a", true).isValid()) {
+            item.getText().then(function (txt) {
+                if (moment(txt, "MMM DD YYYY hh:mm a", true).isValid()) {
                     const convertedDate = moment(txt, "MMM DD YYYY hh:mm a").format("MM DD YYYY HH:mm")
                     myGlobals.retrievedOrderAscending.push(convertedDate);
                 }
@@ -64,10 +64,10 @@ export class Common {
 
     //Method to sort the list in descending order
     sortDsc(listItems): any {
-        listItems.each(function(item) {
+        listItems.each(function (item) {
             browser.actions().mouseMove(item).perform()
-            item.getText().then(function(txt) {
-                if(moment(txt, "MMM DD YYYY hh:mm a", true).isValid()) {
+            item.getText().then(function (txt) {
+                if (moment(txt, "MMM DD YYYY hh:mm a", true).isValid()) {
                     const convertedDate = moment(txt, "MMM DD YYYY hh:mm a").format("MM DD YYYY HH:mm")
                     myGlobals.retrievedOrderDescending.push(convertedDate);
                 }
@@ -87,12 +87,12 @@ export class Common {
 
     //Method to sort list in ascending or descending order based on the requirement
     sortTable(listItems, header, sortorder?: string): void {
-        if(sortorder === "asc") {
+        if (sortorder === "asc") {
             this.retrieveDefaultOrder(listItems);
             this.clickOnElement(header);
             this.sortAsc(listItems);
         }
-        else if(sortorder === "des") {
+        else if (sortorder === "des") {
             this.retrieveDefaultOrder(listItems);
             this.clickOnElement(header);
             this.clickOnElement(header);
@@ -153,7 +153,7 @@ export class Common {
     }
 
     //Click away from the drop down list to close the drop down list
-    clickAwayFromDropDownListtoCloseDropDownlist(comboBox,dropDownList,pageHeader): void {
+    clickAwayFromDropDownListtoCloseDropDownlist(comboBox, dropDownList, pageHeader): void {
         this.clickOnElement(comboBox);
         browserWaitHelper.waitForElement(dropDownList);
         this.clickOnElement(pageHeader);
@@ -164,14 +164,14 @@ export class Common {
     accessingDropDownListItemsUsingArrowKeys(comboBox, dropDownListItems, ): void {
         this.clickOnElement(comboBox);
         dropDownListItems.count().then((count) => {
-            for(let i=1; i<=count+1; i++) {
-                if (i===count+1) {
+            for (let i = 1; i <= count + 1; i++) {
+                if (i === count + 1) {
                     break;
                 }
                 browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN);
             }
-            for(let i=1; i<=count+1; i++) {
-                if (i===count+1) {
+            for (let i = 1; i <= count + 1; i++) {
+                if (i === count + 1) {
                     break;
                 }
                 browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_UP);
@@ -194,8 +194,8 @@ export class Common {
     }
 
     //Method to clear the text from text field
-    deleteText(ele): any{
-        ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE)
+    deleteText(ele): any {
+        ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     }
 
     //Method to verify the text field's border bottom colour in default state
@@ -235,6 +235,12 @@ export class Common {
         const absolutePath = path.resolve(__dirname, fileToUpload);
         ele.sendKeys(absolutePath);
     }
+
+        // Method to clear the field and sends input
+        clearTextFieldAndInputText(ele, textInput): any {
+            ele.clear();
+            ele.sendKeys(textInput);
+        }
 
     //Method to compare drop down items with the expected list
     compareDropDownItemsWithExpectedList(dropdownmenu,dropdownoptions,dropdownitems,expdditems): any {
