@@ -27,7 +27,7 @@
             (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false" 
             (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
             (onRowClick)="rowClicked($event)" (onToolbarPreparing)="onToolbarPreparing($event)">
-            <dxo-search-panel [visible]="showSearch" [width]="150" placeholder="Search...">
+            <dxo-search-panel [visible]=true [width]="150" placeholder="Search...">
             </dxo-search-panel>
             <dxo-paging [enabled]="true"></dxo-paging>
             <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false"
