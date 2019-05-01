@@ -5,11 +5,16 @@ import { select, Store } from '@ngrx/store';
 
 import { CloseoutPartialState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
-import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel } from './closeout.actions';
+import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, 
+  LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, 
+  CreateFinalPricingPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, 
+  UpdateGeneralExpensePricingModel, 
+  UpdateSubContractorsPricingModel} from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
 import { ContractPayloadModel, SubContractorGroup, SubContractor } from './models/subContractors'
+import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from './models/finalPricing';
 
 @Injectable({
   providedIn: 'root'
@@ -35,6 +40,11 @@ export class CloseoutFacade {
   loadedFinalPricing$ = this.store.pipe(select(closeoutQuery.getLoadedFinalPricing));
   finalPricing$ = this.store.pipe(select(closeoutQuery.getFinalPricing));
 
+  materialPricing$ =  this.store.pipe(select(closeoutQuery.getMaterialPricing));
+  laborPricing$ = this.store.pipe(select(closeoutQuery.getLaborPricing));
+  rentalEquipmentPricing$ = this.store.pipe(select(closeoutQuery.getRentalEquipmentPricing));
+  generalExpensePricing$ = this.store.pipe(select(closeoutQuery.getGeneralExpensePricing));
+  subContractorPricing$ = this.store.pipe(select(closeoutQuery.getSubcontractorPricing));
 
   constructor(private store: Store<CloseoutPartialState>) { }
 
@@ -83,9 +93,7 @@ export class CloseoutFacade {
 
   //END GENERAL EXPENSE
 
-  // loadSubContractors(estimateId: string) {
-  //   this.store.dispatch(new LoadSubContractors(estimateId));
-  // }
+ 
 
   //BEGIN SUBCONTRACTORS
   loadSub() {
@@ -103,9 +111,36 @@ export class CloseoutFacade {
   updateQuote(subContractor: SubContractor) {
     this.store.dispatch(new UpdateQuoteSubPayloadModel(subContractor));
   }
- 
   //END SUBCONTRACTORS
-  loadFinalPricing(estimateId: string) {
-    this.store.dispatch(new LoadFinalPricing(estimateId));
+ 
+
+  //BEGIN FINAL PRICING
+  loadFinalPricing() {
+    this.store.dispatch(new LoadFinalPricing());
   }
+
+  saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel) {
+    this.store.dispatch(new CreateFinalPricingPayloadModel(finalPricingPayloadModel));
+  }
+
+  updateMaterial(data: MaterialPricingModel) {
+    this.store.dispatch(new UpdateMaterialPricingModel(data));
+  }
+
+  updateLabor(data: LaborPricingModel) {
+    this.store.dispatch(new UpdateLaborPricingModel(data));
+  }
+
+  updateRentalEquipment(data: RentalEquipmentPricingModel){
+    this.store.dispatch(new UpdateRentalEquipmentPricingModel(data));
+  }
+
+  updateGeneralExpense(data: GeneralExpensePricingModel){
+    this.store.dispatch(new UpdateGeneralExpensePricingModel(data));
+  }
+
+  updateSubContractors(data: SubContractorsPricingModel){
+    this.store.dispatch(new UpdateSubContractorsPricingModel(data));
+  }
+  //END FINAL PRICING
 }
