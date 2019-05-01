@@ -29,4 +29,9 @@ export class CostLibraryService {
       .post<CostLibraryDto>(this.costLibraryUrl, costLibrary, { headers: headers })
       .pipe(tap(data => console.log('createCostLibrary: ' + JSON.stringify(data))));
   }
+
+  // TODO: Spreadsheet
+  getLibraryForSpreadsheet(id: string): Observable<any> {
+    return this.http.get<any>(`${this.costLibraryUrl}/${id}/spreadsheet`);
+  }
 }

@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { CostLibrary } from './costlibraries.reducer';
+import { CostLibrary, LibraryForSpreadsheet } from './costlibraries.reducer';
 
 export enum CostLibrariesActionTypes {
   LoadCostlibraries = '[CostLibraries] Load CostLibraries',
@@ -10,7 +10,10 @@ export enum CostLibrariesActionTypes {
   CostLibraryCreated = '[CostLibraries] CostLibrary Created',
   CostLibraryCreateError = '[CostLibraries] CostLibrary Create Error',
 
-  CostLibrarySelected = '[CostLibraries] CostLibrary Selected'
+  CostLibrarySelected = '[CostLibraries] CostLibrary Selected',
+  GetLibraryForSpreadsheet = '[CostLibraries] Get Library For Spreadsheet',
+  GotLibraryForSpreadsheet = '[CostLibraries] Got Library For Spreadsheet',
+  GetLibraryForSpreadsheetError = '[CostLibraries] Library For Spreadsheet Error'
 }
 
 export class LoadCostLibraries implements Action {
@@ -44,7 +47,22 @@ export class CostLibraryCreated implements Action {
 
 export class CostLibrarySelected implements Action {
   readonly type = CostLibrariesActionTypes.CostLibrarySelected;
-  constructor(public id: string) {}
+  constructor(public payload: string) {}
+}
+
+export class GetLibraryForSpreadsheet implements Action {
+  readonly type = CostLibrariesActionTypes.GetLibraryForSpreadsheet;
+  constructor(public payload: string) {}
+}
+
+export class GotLibraryForSpreadsheet implements Action {
+  readonly type = CostLibrariesActionTypes.GotLibraryForSpreadsheet;
+  constructor(public payload: LibraryForSpreadsheet) {}
+}
+
+export class GetLibraryForSpreadsheetError implements Action {
+  readonly type = CostLibrariesActionTypes.GetLibraryForSpreadsheetError;
+  constructor(public payload: any) {}
 }
 
 export type CostLibrariesAction =
@@ -54,7 +72,10 @@ export type CostLibrariesAction =
   | CreateCostLibrary
   | CostLibraryCreateError
   | CostLibraryCreated
-  | CostLibrarySelected;
+  | CostLibrarySelected
+  | GetLibraryForSpreadsheet
+  | GotLibraryForSpreadsheet
+  | GetLibraryForSpreadsheetError;
 
 export const fromCostLibrariesActions = {
   LoadCostLibraries,
@@ -62,6 +83,5 @@ export const fromCostLibrariesActions = {
   CostLibrariesLoadError,
   CreateCostLibrary,
   CostLibraryCreateError,
-  CostLibraryCreated,
-  //CostLibrarySelected
+  CostLibraryCreated
 };

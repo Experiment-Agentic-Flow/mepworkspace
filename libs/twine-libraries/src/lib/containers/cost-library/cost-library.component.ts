@@ -71,9 +71,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     // Call it in case before VCL does
     this.costLibraryFacade.loadAll();
 
-    this.sub1 = this.costLibraryFacade.selectedCostlibraries$.subscribe(data => {
+    this.sub1 = this.costLibraryFacade.selectedSpreadsheet$.subscribe(data => {
       if (data){
-        console.log("Got CL", data);
+        console.log("Got SP", data);
         this.library.name = data.name;
         this.library.id = data.id;
         // TODO: Others
@@ -88,7 +88,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
       if (this.costLibraryId != "12345") {
         // Load CL using twine-persist
-        this.costLibraryFacade.selectCostLibrary(this.costLibraryId);
+        this.costLibraryFacade.getLibraryForSpreadsheet(this.costLibraryId);
       }
       else {
         this.library.id = this.costLibraryId;

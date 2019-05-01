@@ -10,7 +10,10 @@ import {
   CostLibrariesActionTypes,
   CreateCostLibrary,
   CostLibraryCreated,
-  CostLibraryCreateError
+  CostLibraryCreateError,
+  GetLibraryForSpreadsheet,
+  GotLibraryForSpreadsheet,
+  GetLibraryForSpreadsheetError
 } from './costlibraries.actions';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
 import { map, mergeMap } from 'rxjs/operators';
@@ -26,7 +29,6 @@ export class CostLibrariesEffects {
         })
       );
     },
-
     onError: (action: LoadCostLibraries, error) => {
       console.error('Error', error);
       return new CostLibrariesLoadError(error);
@@ -43,6 +45,21 @@ export class CostLibrariesEffects {
     onError: (action: CreateCostLibrary, error) => {
       console.error('Error', error);
       return new CostLibraryCreateError(error);
+    }
+  });
+
+  @Effect()
+  getLibraryForSpreadsheet$ = this.dataPersistence.fetch(CostLibrariesActionTypes.GetLibraryForSpreadsheet, {
+    run: (action: GetLibraryForSpreadsheet, state: CostLibrariesPartialState) => {
+      return this.costLibrariesService.getLibraryForSpreadsheet(action.payload).pipe(
+        map(data => { 
+          return new GotLibraryForSpreadsheet(data);
+        })
+      );
+    },
+    onError: (action: GetLibraryForSpreadsheet, error) => {
+      console.error('Error', error);
+      return new GetLibraryForSpreadsheetError(error);
     }
   });
 
