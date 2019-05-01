@@ -13,8 +13,8 @@ export class FinallaborcalculatorComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-   //const laborPricingModelSpy = this.laborPricingModel;
   }
+  
   onDataChange(e){
     this.laborChanged.emit(this.laborPricingModel);
   }

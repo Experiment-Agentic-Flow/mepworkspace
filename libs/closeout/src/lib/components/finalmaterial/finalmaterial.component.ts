@@ -9,15 +9,13 @@ import { MaterialPricingModel } from '@hcworkspace/persist';
 export class FinalmaterialComponent implements OnInit {
   @Input() materialPricingModel: MaterialPricingModel;
   @Output() materialChanged: EventEmitter<MaterialPricingModel> = new EventEmitter();
+   
   constructor() { }
 
   ngOnInit() {
-   
-const materialPricingModelSpy = this.materialPricingModel;
-
   }
 
-  onMaterialChanged(e){
+  onMaterialChanged(e) {
     this.materialChanged.emit(e);
   }
 

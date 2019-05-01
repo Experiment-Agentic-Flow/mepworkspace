@@ -1,36 +1,42 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
  
 import { takeWhile } from 'rxjs/operators';
+
 
 @Component({
   selector: 'mep-finalmaster',
   templateUrl: './finalmaster.component.html',
   styleUrls: ['./finalmaster.component.scss']
 })
-export class FinalmasterComponent implements OnInit {
+export class FinalmasterComponent implements OnInit, OnDestroy {
+ 
 
   constructor(private closeoutFacade: CloseoutFacade) { }
   alive= true;
-  
+
   materialPricingModel: MaterialPricingModel;
-  laborPricingModel: LaborPricingModel;
+  laborPricingModel: LaborPricingModel
   rentalEquipmentPricingModel: RentalEquipmentPricingModel;
   generalExpensePricingModel: GeneralExpensePricingModel;
   subContractorsPricingModel: SubContractorsPricingModel;
   
+
   ngOnInit() {
 
-    this.closeoutFacade.loadFinalPricing();
-
     this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
-         this.materialPricingModel = x.materialPricing;
-         this.laborPricingModel = x.laborPricing;
-         this.rentalEquipmentPricingModel = x.rentalEquipmentPricing;
-         this.generalExpensePricingModel = x.generalExpensePricing;
-         this.subContractorsPricingModel = x.subContractorsPricing
+
+        //making copy so component values are immutable and redux take care of state change
+         this.materialPricingModel = {... x.materialPricing};
+         this.laborPricingModel = {...x.laborPricing};
+         this.rentalEquipmentPricingModel = {...x.rentalEquipmentPricing};
+         this.generalExpensePricingModel = {... x.generalExpensePricing};
+         this.subContractorsPricingModel =  {...x.subContractorsPricing};
     });
-  }
+   
+   }
+
+    
 
   onMaterialChanged(e){
     this.closeoutFacade.updateMaterial(e);
@@ -51,5 +57,7 @@ export class FinalmasterComponent implements OnInit {
   onSubContractorsChanged(e){
     this.closeoutFacade.updateSubContractors(e);
   }
-
+  ngOnDestroy(){
+    this.alive = false;
+  }
 }

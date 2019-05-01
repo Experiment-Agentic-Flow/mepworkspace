@@ -9,6 +9,7 @@ import { RentalEquipmentPricingModel } from '@hcworkspace/persist';
 export class FinalrentalequipmentComponent implements OnInit {
   @Input() rentalEquipmentPricingModel: RentalEquipmentPricingModel;
   @Output() rentalEquipmentChanged: EventEmitter<RentalEquipmentPricingModel> = new EventEmitter();
+
   constructor() { }
 
   ngOnInit() {

@@ -9,6 +9,7 @@ import { SubContractorsPricingModel } from '@hcworkspace/persist';
 export class FinalsubcontractorComponent implements OnInit {
   @Input() subContractorsPricingModel: SubContractorsPricingModel;
   @Output() subContractorsChanged: EventEmitter<SubContractorsPricingModel> = new EventEmitter();
+
   constructor() { }
 
   ngOnInit() {
