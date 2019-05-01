@@ -27,13 +27,14 @@ export class ItemsContainerComponent {
 
   get itemsHeight(): string {
     let div = document.getElementById("items-list");
-    if (div)
-    {
+    if (div) {
+      /*
       if (this.selected.scrollY != 0) {
         div.scrollTop = this.selected.scrollY;
-        console.log("setting scrollTop to " + this.selected.scrollY);
+        //console.log("setting scrollTop to " + this.selected.scrollY);
         this.selected.scrollY = 0;
       }
+      */
 
       let top = div.offsetTop;
       let client = window.innerHeight;
@@ -42,34 +43,33 @@ export class ItemsContainerComponent {
         return "200px";
       }
       else {
-        console.log("setting items-list height to " + height);
+        //console.log("setting items-list height to " + height);
         return height + "px";
       }
-  }
+    }
 
-    console.log("setting items-list height to 200px");
+    //console.log("setting items-list height to 200px");
     return "200px";
   }
 
   get itemFormHeight(): string {
     let div = document.getElementById("item-form");
-    if (div)
-    {
+    if (div) {
       let top = div.offsetTop;
       let client = window.innerHeight;
       let height = client - top - 128;
-      console.log("setting item-form height to " + height);
+      //console.log("setting item-form height to " + height);
       return height + "px";
     }
 
-    console.log("setting item-form height to 200px");
+    //console.log("setting item-form height to 200px");
     return "200px";
   }
 }
 
 export class Selected {
   item: ItemVM = null;
-  scrollY: number = 0;
+  //scrollY: number = 0;
 }
 
 export class ItemColumn {

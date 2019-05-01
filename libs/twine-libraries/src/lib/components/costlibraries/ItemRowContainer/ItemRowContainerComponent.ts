@@ -55,7 +55,7 @@ export class ItemRowContainerComponent {
         if (! this.selected.item) {
             let div = document.getElementById("items-list");
             let scrollTop = div.scrollTop;
-            this.selected.scrollY = scrollTop;
+            //this.selected.scrollY = scrollTop;
             this.selected.item = this.item;
         }
         else {

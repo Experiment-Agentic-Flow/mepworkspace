@@ -45,7 +45,7 @@
             </twn-tab>
             <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
                 <div class="tab-div">
-                    <div style="padding-bottom: 8px;">
+                    <div style="padding-bottom: 8px; margin-left: 16px">
                         <div>
                             <ng-container *ngFor="let wbsType of wbsTypes">
                                 <wbs-row [library]="library" [wbsType]="wbsType" [item]="item" [wbsColumns]="wbsColumns"></wbs-row>

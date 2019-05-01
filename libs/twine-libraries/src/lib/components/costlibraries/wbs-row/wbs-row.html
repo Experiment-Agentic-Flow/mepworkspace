@@ -1,10 +1,18 @@
-<div [id]="id" class="wbs-row">
-    <div>{{wbses.length > 1 ? wbsType.name : ""}}</div>
+<span [id]="id" *ngIf="wbses.length == 1">
+    <ng-container *ngFor="let wbs of wbses">
+        <span class="flat-wbs">
+            <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
+            <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'">{{wbs.code + " " + wbs.name}}</div>
+        </span>
+    </ng-container>
+</span>
+<div [id]="id" class="wbs-row" *ngIf="wbses.length > 1">
+    <div class="hierarchy-name">{{wbses.length > 1 ? wbsType.name : ""}}</div>
     <div style="display: table-row">
         <ng-container *ngFor="let wbs of wbses">
             <span style="display: table-cell">
-                <div>{{wbs.wbsType.name}}</div>
-                <div contenteditable="true" class="wbs-cell" [style.width]="'300px'">{{wbs.code + " " + wbs.name}}</div>
+                <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
+                <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'">{{wbs.code + " " + wbs.name}}</div>
             </span>
         </ng-container>
     </div>
