@@ -10,6 +10,8 @@ import { LogsFacade } from '@hcworkspace/logger';
   templateUrl: './customers.component.html',
   styleUrls: ['./customers.component.scss']
 })
+
+// DEPRECATED IN FAVOR OF MEP-CUSTOMER
 export class CustomersComponent implements OnInit, OnDestroy  {
 
   private alive = true;
