@@ -34,13 +34,15 @@ export interface CustomerState {
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
   deletedUserIndex: -1;
+  jwtHasCustomerClaim: boolean;
 }
 
 export const initialStateCust: CustomerState = {
   list: [],
   loaded: false,
   deletedUserIndex: -1,
-  selectedId: null
+  selectedId: null,
+  jwtHasCustomerClaim: false
 };
 
 export function customerReducer(
@@ -56,6 +58,14 @@ export function customerReducer(
       };
       break;
     }
+    case CustomerActionTypes.SelectCurrentCustomer: {
+      state = {
+        ...state,
+        jwtHasCustomerClaim: false
+      };
+      break;
+    }
+
     case CustomerActionTypes.CustomerSelected: {
       state = {
         ...state,
@@ -64,7 +74,24 @@ export function customerReducer(
       };
       break;
     }
-     
+
+    case CustomerActionTypes.CustomerClaimAdded: {
+      state = {
+        ...state,
+        jwtHasCustomerClaim: true,
+      };
+      break;
+    }
+
+    case CustomerActionTypes.RemoveCustomerClaim: {
+      state = {
+        ...state,
+        jwtHasCustomerClaim: false,
+      };
+      break;
+    }
+
+    
   }
   return state;
 }

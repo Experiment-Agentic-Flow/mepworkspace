@@ -49,4 +49,17 @@ describe('GetabComponent', () => {
     expect(closeoutFacadeSpy).toHaveBeenCalled();
     expect(subject.updatedGeneralExpensePayload.id.startsWith('ge 1'));
   });
+
+
+  fit('should call deleteRow when deleteRow is clicked', ()=>{
+    const subject:GetabComponent = TestBed.get(GetabComponent);
+    spyOn(subject,'dataSourceDeleting').and.callFake(() => { });
+    
+    const data = {row: {rowIndex: 1}};
+    
+    subject.deleteRow(data);
+
+    expect(subject.dataSourceDeleting).toHaveBeenCalled();
+     
+  })
 });

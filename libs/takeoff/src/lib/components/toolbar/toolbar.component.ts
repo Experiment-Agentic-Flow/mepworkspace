@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges } from '@angular/core';
 import { CanvasCommand, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/persist';
+import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
 @Component({
   selector: 'mep-toolbar',
@@ -9,18 +10,17 @@ import { CanvasCommand, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/persist';
 export class ToolbarComponent implements OnInit, OnChanges {
   @Input() tools: Array<CanvasCommand>;
   @Input() filter: TOOL_CATEGORY = null;
+  @Input() keybindings: any;
   @Input() orientation: string;
- // @Input() activeToolId: string;
+  // @Input() activeToolId: string;
   @Input() readOnly: boolean;
-
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
   activeTool: CanvasCommand = null;
   localActiveToolId = null;
   orientationClass = 'btn-group';
   tooltipPosition = 'top';
-  constructor() {
-  }
+  constructor(private hotkeysService: HotkeysService) {}
 
   ngOnInit() {
     if (this.filter) {
@@ -32,6 +32,9 @@ export class ToolbarComponent implements OnInit, OnChanges {
       this.tooltipPosition = 'right';
     }
 
+    if (this.keybindings) {
+      this.bindKeys(this.tools, this.keybindings);
+    }
   }
 
   ngOnChanges() {
@@ -44,8 +47,7 @@ export class ToolbarComponent implements OnInit, OnChanges {
   }
 
   filterTools(filter: TOOL_CATEGORY) {
-    const filtered = this.tools.filter(
-      tool => tool.category === filter);
+    const filtered = this.tools.filter(tool => tool.category === filter);
     return filtered;
   }
 
@@ -62,4 +64,27 @@ export class ToolbarComponent implements OnInit, OnChanges {
     this.toolSelectedEvent.emit(this.activeTool);
   }
 
+  bindKeys(tools: Array<CanvasCommand>, keybindings) {
+    for (const tool of tools) {
+      if (tool.hotkey) {
+        const binding = keybindings[tool.hotkey];
+        this.hotkeysService.add(
+          new Hotkey(
+            binding,
+            (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+              console.log('Combo: ' + combo + ',' + tool.name); // 'Combo: meta+shift+g' or 'Combo: alt+shift+s'
+              const e: ExtendedKeyboardEvent = event;
+              e.returnValue = false; // Prevent bubbling
+              this.activateTool(tool, null);
+              return e;
+            },
+            undefined,
+            tool.name
+          )
+        );
+      }
+    }
+  }
+
+  handleKeybinding(keybinding) {}
 }
