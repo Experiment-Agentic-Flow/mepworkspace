@@ -71,7 +71,7 @@
 
                 <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp;&nbsp; <div
                   style="display:inline-block" (click)="onPicklistClicked(sys.data)"
-                  title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">{{sys.data.picklistName}}b1</div>
+                  title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">{{sys.data.picklistName}}</div>
 
               </div>
 
@@ -91,7 +91,7 @@
                     <div *ngIf="data">
                         <i [ngStyle]="{'color':  sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;&nbsp; <div
                         title="{{data.picklistName +'-'+ data.systemName}}">
-                        {{data.picklistName}}b2</div>
+                        {{data.picklistName}}</div>
                     </div>
                     <i class="fas fa-caret-down fa-lg"></i>
                     <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
@@ -105,7 +105,7 @@
                   <!-- individual list item-->
                   <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
                     <div title="{{data.picklistName +'-'+ data.systemName}}" style="display:inline-block"
-                      (click)="onPicklistClicked(data)">{{data.picklistName}}b3</div>
+                      (click)="onPicklistClicked(data)">{{data.picklistName}}</div>
                   </div>
                 </dx-select-box>
               </div>
