@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { CostLibraryDto } from '../models/costlibrary';
+import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
@@ -23,14 +23,14 @@ export class CostLibraryService {
     return this.http.get<CostLibraryDto[]>(this.costLibraryUrl);
   }
 
-  createCostLibrary(costLibrary: CostLibraryDto): Observable<CostLibraryDto> {
+  createCostLibrary(costLibrary: CostLibraryCreateDto): Observable<CostLibraryCreateDto> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http
-      .post<CostLibraryDto>(this.costLibraryUrl, costLibrary, { headers: headers })
+      .post<CostLibraryCreateDto>(this.costLibraryUrl, costLibrary, { headers: headers })
       .pipe(tap(data => console.log('createCostLibrary: ' + JSON.stringify(data))));
   }
 
-  // TODO: Spreadsheet
+  // TODO: Return Spreadsheet
   getLibraryForSpreadsheet(id: string): Observable<any> {
     return this.http.get<any>(`${this.costLibraryUrl}/${id}/spreadsheet`);
   }

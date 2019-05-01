@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
-import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade, CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../common/TextInputLogic';
 import { TextInputComponent } from '../common/TextInputComponent';
 
@@ -199,9 +199,27 @@ onTabKeyEscape(event: KeyboardEvent) {
   createCostLibrary() {
     // Just creating object using localStorage to create Cost Library
     // Remove it when facade done (Real api service)
-    let cl: CostLibraryDto = { id: '1', name: this.name.value };
-    localStorage.setItem(this.key, cl.name)
-    this.router.navigate([`/libraries/costs/${cl.id}`]);
-    // this.costLibraryFacade.createCostLibrary(cl);
+    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value };
+    if (this.realService)
+    {
+      cl.id = null;
+
+      // Gee, it's an Observable
+      // TODO: Get it right
+      //cl.systemWbsIds = this.systemWbses;
+
+      if (this.costCenters.length > 0)
+      {
+        cl.costCenterNames = new Array<string>();
+        this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
+      }
+      this.costLibraryFacade.createCostLibrary(cl);
+      // HOW do I know a lib is created???
+    } else {
+      localStorage.setItem(this.key, cl.name)
+      this.router.navigate([`/libraries/costs/${cl.id}`]);
+    }
   }
+
+  realService = false;
 }

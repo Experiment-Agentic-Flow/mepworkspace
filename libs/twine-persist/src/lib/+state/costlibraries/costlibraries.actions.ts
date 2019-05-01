@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { CostLibrary, LibraryForSpreadsheet } from './costlibraries.reducer';
+import { CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 
 export enum CostLibrariesActionTypes {
   LoadCostlibraries = '[CostLibraries] Load CostLibraries',
@@ -32,7 +33,7 @@ export class CostLibrariesLoaded implements Action {
 
 export class CreateCostLibrary implements Action {
   readonly type = CostLibrariesActionTypes.CreateCostLibrary;
-  constructor(public payload: CostLibrary) {}
+  constructor(public payload: CostLibraryCreateDto) {}
 }
 
 export class CostLibraryCreateError implements Action {
