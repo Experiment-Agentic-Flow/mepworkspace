@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
+import { map, mergeMap, mapTo } from 'rxjs/operators';
 
 import { CostLibrariesPartialState } from './costlibraries.reducer';
 import {
@@ -19,7 +20,6 @@ import {
   CostLibraryDeleteError
 } from './costlibraries.actions';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
-import { map, mergeMap, mapTo } from 'rxjs/operators';
 
 @Injectable()
 export class CostLibrariesEffects {
