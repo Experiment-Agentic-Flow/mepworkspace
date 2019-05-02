@@ -1,9 +1,55 @@
-import { PriceSummary } from "./priceSummary";
+export interface FinalPricingPayloadModel
+    {
+        id: string;
+        estimateId: string;
 
-export interface FinalPricing {
-  id: string;
-  summaries?: Array<PriceSummary>,
-  totalMarkup?: number;
-  totalLaborHours?: number;
-  projectTotal?: number;
-}
+        materialPricing: MaterialPricingModel;
+        laborPricing: LaborPricingModel;
+        rentalEquipmentPricing: RentalEquipmentPricingModel;
+        generalExpensePricing: GeneralExpensePricingModel;
+        subContractorsPricing: SubContractorsPricingModel;
+    }
+
+    export interface MaterialPricingModel
+    {
+        subtotal: number;
+        tax: number;
+        overhead: number;
+        markup: number;
+        total: number;
+        pricedItemsTotalCost: number;
+        quotedItemsTotalCost: number;
+    }
+
+    export interface LaborPricingModel
+    {
+        subtotal: number;
+        tax: number;
+        overhead: number;
+        markup: number;
+        total: number;
+        directLaborTotalCost: number;
+        breakdownFactoringTotalCost: number;
+        indirectLaborTotalCost: number;
+    }
+
+    export interface RentalEquipmentPricingModel
+    {
+        subtotal: number;
+        adjustment: number;
+        total: number;
+    }
+
+    export interface GeneralExpensePricingModel
+    {
+        subtotal: number;
+        adjustment: number;
+        total: number;
+    }
+
+    export interface SubContractorsPricingModel
+    {
+        subtotal: number;
+        adjustment: number;
+        total: number;
+    }

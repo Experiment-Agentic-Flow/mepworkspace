@@ -8,13 +8,13 @@
 
 <!--TODO MOVE THESE TEMPLATES INTO THEIR OWN FILES-->
 <ng-template #runActiveTemplate let-contextInfo="selection">
-  <button class="btn btn-primary" (click)="endRun()">End Run</button>
-  <button class="btn btn-primary" (click)="cancelRun()">Cancel Run</button>
+  <button class="btn btn-primary" id="btnEndRun" (click)="endRun()">End Run</button>
+  <button class="btn btn-primary" id="btnCancelRun" (click)="cancelRun()">Cancel Run</button>
   <!-- <button class="btn btn-primary" [hidden]="!supportsMulti" (click)="multiPageRun()">
     <i class="fa fa-link"></i>Multipage</button> -->
   <div>{{selection.runType}}</div>
   <input type="number" id="inputElevationChange" [(ngModel)]="elevation" />
-  <button class="btn btn-default" (click)="setElevation(elevation)">Change Elevation</button>
+  <button class="btn btn-default" id="btnSetElevation" (click)="setElevation(elevation)">Change Elevation</button>
 </ng-template>
 
 <ng-template #canvasToolsTemplate let-tools="tools">
