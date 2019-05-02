@@ -1,27 +1,46 @@
 import { BaseInputLogic } from "./BaseInputLogic"
 // import { LocaleFormats } from "./Region"
 
+export enum TextInputLogicMode {
+    Text = 0,
+    Integer = 1,
+    FloatingPoint = 2
+}
+
 export class TextInputLogic extends BaseInputLogic {
-    constructor(logicMode: TextInputLogicMode = TextInputLogicMode.Text, floatingPointFormat: string = "") {
+    constructor(logicMode: TextInputLogicMode = TextInputLogicMode.Text, floatingPointFormat: string = "", numberFormatterParser: NumberFormatterParser | undefined = undefined) {
         super();
-        this.integerValue = 0;
-        this.floatingPointValue = 0;
-        this.floatingPointFormat = "N2";
         this.logicMode = logicMode;
+        this._numberValue = 0;
+        this._floatingPointFormat = "N2";
         this._valueOriginal = undefined;
+ 
+        if (numberFormatterParser)
+            this._numberFormatterParser = numberFormatterParser;
+        else
+            this._numberFormatterParser = { formatNumber: (valueNumber: number, format: string) => valueNumber.toString(), parseNumber: (valueText: string, format: string) => parseFloat(valueText)}
     }
 
-    // optional, might make a derived class
-    integerValue: number;
-    floatingPointValue: number;
-    floatingPointFormat: string;
+    private _value: string;
+    private _valueOriginal: string | undefined;
+    private _numberFormatterParser: NumberFormatterParser; 
+    private _numberValue: number;
+    private _floatingPointFormat: string;
 
-    logicMode: TextInputLogicMode;
+    public logicMode: TextInputLogicMode;
+    public dirty = false;
+    public focused = false;
+    // Indicate if input is ending during tab key down/up
+    public tabDown = false;
+    // Functions to validate input and if error, set message and return false
+    // For key event
+    public validatorKey: () => boolean;
+    // For blur
+    public validatorBlur: () => boolean;
 
-    dirty = false;
+
 
     // optional
-    private _valueOriginal: string | undefined;
     revertToOriginal() {
         if (this._valueOriginal != undefined) {
             this._value = this._valueOriginal;
@@ -46,7 +65,6 @@ export class TextInputLogic extends BaseInputLogic {
     }
 
     // To hold value from inputs like project name or code
-    private _value: string;
     get value() { return this._value; }
     set value(val: string) {
         this._value = val;
@@ -59,9 +77,10 @@ export class TextInputLogic extends BaseInputLogic {
     // if you are supporting escape-key revert, you will want to
     // use this to initialize the value
     setInitialValue(val: string | number, validateKey: boolean = false) {
-        if (typeof val == "number") {
-            // this._valueOriginal = LocaleFormats.getFormattedNumberText(val, this.floatingPointFormat);
-            // this._value = this._valueOriginal;
+        if (typeof val === "number") {
+            this._valueOriginal = this._numberFormatterParser.formatNumber(val, this._floatingPointFormat);
+            this._value = this._valueOriginal;
+            this._numberValue = val;
         } else {
             this._valueOriginal = val ? val : "";
             this._value = val;
@@ -73,29 +92,25 @@ export class TextInputLogic extends BaseInputLogic {
     }
 
     // this avoids setting the dirty flag
-    setValueDirect(val: string) {
-        this._value = val;
-        this.validateKey();
-        this.parseNumberValues(val);
+    setValueDirect(val: string | number) {
+        if (typeof val === "number") {
+            this._value = this._numberFormatterParser.formatNumber(val, this._floatingPointFormat);
+            this.validateKey();
+            this._numberValue = val;
+        } else {
+            this._value = val;
+            this.validateKey();
+            this.parseNumberValues(val);
+        }
     }
 
     get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
     get hasOptionFieldValue(): boolean { return this.value != undefined && this.value.length >= 0; }
 
-    focused = false;
-    // Indicate if input is ending during tab key down/up
-    tabDown = false;
-
-    // Functions to validate input and if error, set message and return false
-    // For key event
-    validatorKey: () => boolean;
 
     validateKey(): boolean {
         return this.validatorKey ? this.validatorKey() : true;
     }
-
-    // For blur
-    validatorBlur: () => boolean;
 
     validateBlur(): boolean {
         if (this.hasError)
@@ -107,17 +122,25 @@ export class TextInputLogic extends BaseInputLogic {
         return res;
     }
 
+    public get integerValue() {
+        return Math.round(this._numberValue);
+    }
+
+    public get floatingPointValue() {
+        return this._numberValue;
+    }
+
     parseNumberValues(value: string) {
-        if (this.logicMode == TextInputLogicMode.Integer) {
-            this.integerValue = parseInt(value, 10);
+        if (this.logicMode === TextInputLogicMode.Integer) {
+            this._numberValue = parseInt(value, 10);
         } else if (this.logicMode === TextInputLogicMode.FloatingPoint) {
-            // this.floatingPointValue = LocaleFormats.parseFloatFromFormat(value, this.floatingPointFormat);
+            this._numberValue = this._numberFormatterParser.parseNumber(value, this._floatingPointFormat);
         }
     }
 }
 
-export enum TextInputLogicMode {
-    Text = 0,
-    Integer = 1,
-    FloatingPoint = 2
+export interface NumberFormatterParser {
+    formatNumber(valueNumber: number, format: string): string;
+    // NOTE that a format string in TWINE can optionally contain locale info so we should pass it to parseNumber to ensure non-digit chars are parsed correctly
+    parseNumber(valueText: string, format: string): number;
 }
