@@ -39,8 +39,9 @@ export class CostLibraryService {
   }
 
   updateCostLibrary(id: string, costLibrary: CostLibraryDto): Observable<CostLibraryDto> {
-    // It gets HTTP 400 for some reason
-    return this.http.patch<CostLibraryDto>(`${this.costLibraryUrl}/${id}`, costLibrary, { headers: this.headers });
+    // Must use JSON patch format: http://jsonpatch.com/
+    // TODO: Use right package to build the patch (w/ more props in future)
+    return this.http.patch<CostLibraryDto>(`${this.costLibraryUrl}/${id}`, [{ "op": "replace", "path": "/name", "value": costLibrary.name }]);
   }
 
   private readonly headers = new HttpHeaders({ 'Content-Type': 'application/json' });
