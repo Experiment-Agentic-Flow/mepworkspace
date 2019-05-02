@@ -24,10 +24,13 @@ const getSelectedSpreadsheet = createSelector(getAllSpreadsheets, getSelectedId,
   return result ? Object.assign({}, result) : undefined;
 });
 
+const getCreatedId = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.createdId);
+
 export const costLibrariesQuery = {
   getLoaded,
   getError,
   getAllCostlibraries,
   getSelectedCostlibraries,
-  getSelectedSpreadsheet
+  getSelectedSpreadsheet,
+  getCreatedId
 };

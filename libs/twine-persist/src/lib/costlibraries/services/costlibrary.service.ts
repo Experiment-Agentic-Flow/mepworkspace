@@ -8,6 +8,7 @@ import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
   providedIn: 'root'
 })
 export class CostLibraryService {
+  // Use persist or not
   private realService = false;
   // TODO: Use right value from config svc; for dev, server side (mongo and CL svc) must be installed and running
   private costLibraryUrl: string;

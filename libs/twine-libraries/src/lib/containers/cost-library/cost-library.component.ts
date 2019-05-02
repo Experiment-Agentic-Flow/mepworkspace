@@ -69,24 +69,26 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // Call it in case before VCL does
-    this.costLibraryFacade.loadAll();
+    if (this.costLibraryFacade.realService){
+      // TODO: How do I check if libs aren't loaded?
+      this.costLibraryFacade.loadAll();
 
-    this.sub1 = this.costLibraryFacade.selectedSpreadsheet$.subscribe(data => {
-      if (data){
-        console.log("Got SP", data);
-        this.library.name = data.name;
-        this.library.id = data.id;
-        // TODO: Others
+      this.sub1 = this.costLibraryFacade.selectedSpreadsheet$.subscribe(data => {
+        if (data){
+          console.log("Got SP", data);
+          this.library.name = data.name;
+          this.library.id = data.id;
+          // TODO: Others
 
-        this.setBreadcrumbs(this.library.name);
-      }
-    });
+          this.setBreadcrumbs(this.library.name);
+        }
+      });
+    }
     
     this.sub = this.route.params.subscribe(params => {
       this.costLibraryId = params['costLibraryId'];
-      console.log(`Selecting CL: ${this.costLibraryId}`)
 
-      if (this.costLibraryId != "12345") {
+      if (this.costLibraryId != "12345" && this.costLibraryFacade.realService) {
         // Load CL using twine-persist
         this.costLibraryFacade.getLibraryForSpreadsheet(this.costLibraryId);
       }

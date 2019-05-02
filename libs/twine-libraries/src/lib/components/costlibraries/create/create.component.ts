@@ -200,7 +200,7 @@ onTabKeyEscape(event: KeyboardEvent) {
     // Just creating object using localStorage to create Cost Library
     // Remove it when facade done (Real api service)
     let cl: CostLibraryCreateDto = { id: '1', name: this.name.value };
-    if (this.realService)
+    if (this.costLibraryFacade.realService)
     {
       cl.id = null;
 
@@ -213,30 +213,18 @@ onTabKeyEscape(event: KeyboardEvent) {
         cl.costCenterNames = new Array<string>();
         this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
       }
+
+      this.costLibraryFacade.createdId$.subscribe(createdId => {
+        // Validation required
+        if (createdId)
+          this.router.navigate([`/libraries/costs/${createdId}`]);
+      });
+      
       this.costLibraryFacade.createCostLibrary(cl);
-      // Give above a bit time
-      setTimeout(() => {
-        this.checkCreated();
-      }, 750);
 
     } else {
-      localStorage.setItem(this.key, cl.name)
+      localStorage.setItem(this.key, cl.name);
       this.router.navigate([`/libraries/costs/${cl.id}`]);
     }
   }
-
-  private checkCreated(){
-    this.costLibraryFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.costLibraryFacade.allCostlibraries$))
-    .subscribe(([loaded, libs]) => {
-      if (loaded && libs.length > 0) {
-        let created = libs[libs.length - 1];
-        console.log("CL found:", created.id);
-        this.router.navigate([`/libraries/costs/${created.id}`]);
-      }
-      // TODO: Handle error here?
-    });
-  }
-
-  realService = false;
-  alive = true;
 }

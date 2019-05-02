@@ -11,6 +11,10 @@ export class CostLibrariesFacade {
   loaded$ = this.store.pipe(select(costLibrariesQuery.getLoaded));
   allCostlibraries$ = this.store.pipe(select(costLibrariesQuery.getAllCostlibraries));
   selectedSpreadsheet$ = this.store.pipe(select(costLibrariesQuery.getSelectedSpreadsheet));
+  createdId$ = this.store.pipe(select(costLibrariesQuery.getCreatedId));
+
+  // Copied from CostLibraryService to be used by facade clients
+  realService = false;
 
   constructor(private store: Store<CostLibrariesPartialState>) {}
 
