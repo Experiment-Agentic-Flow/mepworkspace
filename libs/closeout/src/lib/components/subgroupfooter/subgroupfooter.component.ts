@@ -19,4 +19,12 @@ export class SubgroupfooterComponent implements OnInit {
   onDataChange(e) {
     this.dataChanged.emit(this.subContractorGroup);
   }
+
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    setTimeout(() => {
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
+  }, 700);
+  }
 }
