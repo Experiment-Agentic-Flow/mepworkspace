@@ -141,22 +141,25 @@ export class Takeoff {
   systemId?: string;
   systemName: string;
   itemId?: string;
+  itemType: string;
   picklistId?: string;
   jobItem?: boolean;
   fittingEntryId?: string;
   type: string;
   customItem?: boolean;
   sizeId?: string;
-  unitPrice: number;
-  unitLabor: number;
+  unitPrice?: number;
+  unitLabor?: number;
   priceTotal?: number;
   laborTotal?: number;
   isAddition?: boolean;
   itemName: string;
   estimateId: string;
-  manufacturerName: string;
+  manufacturerName?: string;
   discountMultiplier?: number;
   netPrice?: number;
   totalPrice?: number;
   totalLabor?: number;
+  picklistName: string;
+  drawingName: string;
 }
