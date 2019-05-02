@@ -47,11 +47,12 @@ export class DataEntryLogic {
             this.textInputEscapeKeyReverts = true;
             this.textInputRestoreFocusOnError = false;
 
-            // defaults
-            this.includeMagicLabel = true;
-            this.alwaysShowLabel = true;
         }
         
+        // defaults
+        this.includeMagicLabel = true;
+        this.alwaysShowLabel = true;
+
         //if (dataEntryMode === DataEntryMode.AutoComplete) {
         //    this.autoCompleteProvider = new SearchProvider();
         //}
