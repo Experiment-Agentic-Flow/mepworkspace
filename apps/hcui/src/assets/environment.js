@@ -22,6 +22,8 @@
     window.__environment.summaryURI = "";
     window.__environment.socketsURI = "wss://dev-services.trimbleplatform.ninja/sockets/ws";
     window.__environment.loggerURI = "";
+    window.__environment.version = 0;
+    window.__environment.environment = "localhost";
 
     // local
     // window.__environment.closeoutURI= "http://localhost:49792/closeouts";
