@@ -13,10 +13,13 @@ import {
   CostLibraryCreateError,
   GetLibraryForSpreadsheet,
   GotLibraryForSpreadsheet,
-  GetLibraryForSpreadsheetError
+  GetLibraryForSpreadsheetError,
+  DeleteCostLibrary,
+  CostLibraryDeleted,
+  CostLibraryDeleteError
 } from './costlibraries.actions';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
-import { map, mergeMap } from 'rxjs/operators';
+import { map, mergeMap, mapTo } from 'rxjs/operators';
 
 @Injectable()
 export class CostLibrariesEffects {
@@ -62,6 +65,20 @@ export class CostLibrariesEffects {
       return new GetLibraryForSpreadsheetError(error);
     }
   });
+
+  @Effect()
+  deleteCostLibrary$ = this.dataPersistence.fetch(
+    CostLibrariesActionTypes.DeleteCostLibrary,
+    {
+      run: (action: DeleteCostLibrary) => {
+        return this.costLibrariesService.deleteCostLibrary(action.id).pipe(
+          mapTo(new CostLibraryDeleted(action.id))
+      )},
+      onError: (action: DeleteCostLibrary, error) => {
+        return new CostLibraryDeleteError(error);
+      }
+    }
+  );
 
   constructor(
     private actions$: Actions,

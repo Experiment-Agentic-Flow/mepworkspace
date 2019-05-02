@@ -68,7 +68,7 @@ export function costLibrariesReducer(
         costLibraryList: [...state.costLibraryList, action.payload],
         selectedId: action.payload.id
       };
-      console.log("CL created:", action.payload.id);
+      //console.log("CL created:", action.payload.id);
       break;
     }
     case CostLibrariesActionTypes.CostLibrarySelected: {
@@ -76,7 +76,7 @@ export function costLibrariesReducer(
         ...state,
         selectedId: action.id
       };
-      console.log("CL selected:", action.id);
+      //console.log("CL selected:", action.id);
       break;
     }
     case CostLibrariesActionTypes.GotLibraryForSpreadsheet: {
@@ -85,7 +85,19 @@ export function costLibrariesReducer(
         spreadsheetList: [...state.spreadsheetList, action.payload],
         selectedId: action.payload.id
       };
-      console.log("SP recv", action);
+      //console.log("SP recv", action);
+      break;
+    }
+    case CostLibrariesActionTypes.CostLibraryDeleted: {
+      const index = state.costLibraryList.findIndex(cl => cl.id === action.id);
+      const oldLibs = [...state.costLibraryList];
+      oldLibs.splice(index, 1);
+      
+      state = {
+        ...state,
+        selectedId: null,
+        costLibraryList: oldLibs,
+      };
       break;
     }
   }

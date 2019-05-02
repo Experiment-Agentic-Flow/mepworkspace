@@ -13,8 +13,10 @@ export class CostLibraryService {
   private costLibraryUrl: string;
 
   constructor(private http: HttpClient) {
-    if (this.realService)
+    if (this.realService) {
+      // TODO: Right value from config svc
       this.costLibraryUrl = 'http://localhost:49792/customer/abc/libraries';
+    }
     else
       this.costLibraryUrl = 'api/costlibraries';
   }
@@ -33,5 +35,9 @@ export class CostLibraryService {
   // TODO: Return Spreadsheet
   getLibraryForSpreadsheet(id: string): Observable<any> {
     return this.http.get<any>(`${this.costLibraryUrl}/${id}/spreadsheet`);
+  }
+
+  deleteCostLibrary(id: string): Observable<boolean> {
+    return this.http.delete<boolean>(`${this.costLibraryUrl}/${id}`);
   }
 }
