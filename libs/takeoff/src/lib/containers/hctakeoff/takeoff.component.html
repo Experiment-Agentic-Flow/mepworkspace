@@ -11,21 +11,21 @@
           </div>
           <div class="col text-white">
             <strong>{{ activeScale?.name }}</strong>
-            <button *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale" class="btn btn-link btn-link-header"
+            <button id="btnEditActiveScale" *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale" class="btn btn-link btn-link-header"
               (click)="editActiveScale = true">
               Edit scale
             </button>
-            <button *ngIf="activeDrawing?.scaleId && editActiveScale" class="btn btn-link btn-link-header"
+            <button id="btnCancelActiveScaleEdit" *ngIf="activeDrawing?.scaleId && editActiveScale" class="btn btn-link btn-link-header"
               (click)="editActiveScale = false">
               Cancel
             </button>
           </div>
           <div class="col text-white">
-            <button *ngIf="activeAnnotations?.objects?.length == 0 && !editRotation" class="btn btn-link btn-link-header"
+            <button id="btnEditRotation" *ngIf="activeAnnotations?.objects?.length == 0 && !editRotation" class="btn btn-link btn-link-header"
               (click)="editRotation = true">
               Rotate
             </button>
-            <button *ngIf="activeAnnotations?.objects?.length == 0 && editRotation" class="btn btn-link btn-link-header"
+            <button id="btnCancelRotationEdit" *ngIf="activeAnnotations?.objects?.length == 0 && editRotation" class="btn btn-link btn-link-header"
               (click)="editRotation = false">
               Cancel
             </button>
@@ -47,19 +47,19 @@
           <div class="row justify-content-end">
             <div class="col-3 px-2 py-3">
               <h5>ANNOTATE</h5>
-              <mep-toolbar [tools]="tools" [filter]="TOOL_CATEGORY.annotations"
+              <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
                 (toolSelectedEvent)="onToolSelected($event)">
               </mep-toolbar>
             </div>
             <div class="col-2 px-2 py-3">
               <h5>NAVIGATE</h5>
-              <mep-toolbar [tools]="tools" [filter]="TOOL_CATEGORY.views" (toolSelectedEvent)="onToolSelected($event)">
+              <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views" (toolSelectedEvent)="onToolSelected($event)">
               </mep-toolbar>
             </div>
             <div class="col-2 py-3 grey-background">
               <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
             </div>
-            <div class="col-2 py-3"><button class="btn btn-primary btn-lg btn-block" (click)="navigateCloseout()"> Next: Bid
+            <div class="col-2 py-3"><button id="btnNavigateCloseout" class="btn btn-primary btn-lg btn-block" (click)="navigateCloseout()"> Next: Bid
                 Closeout
               </button></div>
           </div>
@@ -68,14 +68,14 @@
 
       <!-- Collapse Ticksheet caret -->
       <div *ngIf="showTicksheet && activeDrawing" class="fixed-collapse-caret">
-        <button class="btn btn-default btn-sidemenu-collapse shadow" (click)="toggleTicksheet()">
+        <button id="btnCollapseTicksheet" class="btn btn-default btn-sidemenu-collapse shadow" (click)="toggleTicksheet()">
           <i class="fas fa-caret-left"></i>
         </button>
       </div>
 
       <!-- Expand Ticksheet caret -->
       <div *ngIf="!showTicksheet" class="fixed-expand-caret">
-        <button class="btn btn-light shadow" (click)="toggleTicksheet()">
+        <button id="btnExpandTicksheet" class="btn btn-light shadow" (click)="toggleTicksheet()">
           <i class="fas fa-caret-right"></i> Ticksheet
         </button>
       </div>
@@ -139,7 +139,7 @@
   <div class="card-body">
     <div class="row">
       <div class="col text-right">
-        <button class="btn btn-link btn-close" (click)="editActiveScale = false">
+        <button id="btnCancelActiveScaleEdit2" class="btn btn-link btn-close" (click)="editActiveScale = false">
           X
         </button>
       </div>
@@ -164,7 +164,7 @@
   <div class="card-body">
     <div class="row">
       <div class="col text-right">
-        <button class="btn btn-link btn-close" (click)="editRotation = false">
+        <button id="btnCancelActiveRotationEdit2" class="btn btn-link btn-close" (click)="editRotation = false">
           X
         </button>
       </div>

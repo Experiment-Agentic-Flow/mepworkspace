@@ -14,7 +14,7 @@
           </div>
         </div>
         <div class="row">
-         
+
           <div class="col-10"></div>
           <div class="col-2"></div>
         </div>
@@ -70,7 +70,7 @@
               <strong>{{currencyCode}}{{(laborAsync | async)?.indirectLaborCostTotal.toFixed(2) | number:'1.2-2'}}</strong>
             </div>
             <div class="col-2">
-              <button class="btn btn-default" (click)="setVisibility('mep-indirectlabor')">
+              <button class="btn btn-default" id="btnIndirectLaborStart" (click)="setVisibility('mep-indirectlabor')">
                 Start
               </button>
             </div>
@@ -99,7 +99,7 @@
               <strong>$2,750.00</strong>
             </div>
             <div class="col-2">
-              <button class="btn btn-default">
+              <button class="btn btn-default" id="btnBreakdownReview">
                 Review
               </button>
             </div>

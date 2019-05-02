@@ -45,15 +45,22 @@ export class LaborComponent implements OnInit, OnDestroy {
   
   checkShowIndirectLaborTotals(){
     this.closeoutFacade.onShowDirectLaborTotals.pipe(takeWhile(() => this.alive)).subscribe(showDirectLabTots => {
-      this.showDirectLaborTotal = showDirectLabTots;
+      //this.showDirectLaborTotal = showDirectLabTots;
+      if (showDirectLabTots){
+        this.crewRateVisible = false;
+        this.indirectLaborVisible = false;
+        this.directLaborMenuVisible = true;
+        this.indirectLaborMenuVisible = true;
+        this.breakdownLaborMenuVisible = true;
+      }
     });
   }
 
   setVisibility(component) {
+    this.closeoutFacade.DirectLaborTotalsShow(false);
     switch (component) {
       case 'mep-crewrate':
         {
-        
           this.crewRateVisible = true;
           this.indirectLaborVisible = false;
           this.directLaborMenuVisible = false;
@@ -64,7 +71,6 @@ export class LaborComponent implements OnInit, OnDestroy {
         }
       case 'mep-indirectlabor':
         {
-         
           this.indirectLaborVisible = true;
           this.crewRateVisible = false;
           this.directLaborMenuVisible = false;
