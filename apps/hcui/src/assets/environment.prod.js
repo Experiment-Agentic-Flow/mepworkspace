@@ -21,5 +21,6 @@
     window.__environment.closeoutURI = "TBD";
     window.__environment.drawingConvertURI = "https://services.trimbleplatform.com/conversions";
     window.__environment.summaryURI = "";
+    window.__environment.socketsURI = "wss://services.trimbleplatform.ninja/sockets/ws";
     window.__environment.loggerURI = "";
 }(this));
