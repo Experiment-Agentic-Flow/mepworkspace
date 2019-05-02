@@ -10,7 +10,7 @@
 <div id="selectedObjectDiv" [ngStyle]="position" *ngIf="display && displayFull" style="width:750px;">
   <div class="card shadow">
     <div class="card-body" style="padding: .25rem;">
-      <button class="btn btn-light pull-right" (click)="displaySmall = true; displayFull = false;">
+      <button class="btn btn-light pull-right" id="btnShowFullDetails" (click)="displaySmall = true; displayFull = false;">
           <i class="fas fa-times"></i>
       </button>
       <div *ngIf="inputType==CANVAS_INPUT.edit">

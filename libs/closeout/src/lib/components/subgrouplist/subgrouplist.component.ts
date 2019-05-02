@@ -15,8 +15,8 @@ export class SubgrouplistComponent implements OnInit{
   @Input() currencyCode: string;
   //@Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
  
-  contractPayLoadModelAsync = this.closeoutFacade.sub$;
-  subAsync = this.closeoutFacade.subGroups$;
+  //contractPayLoadModelAsync$ = this.closeoutFacade.sub$;
+  //subAsync$ = this.closeoutFacade.subGroups$;
   private currentlyEditingSubContractorGroup: SubContractorGroup;
   private originalSubContractorGroupName: string;
   subContractorGroupsModels: SubContractorGroup[] = [];
@@ -27,7 +27,6 @@ export class SubgrouplistComponent implements OnInit{
 
   ngOnInit(): void {
   
- 
   }
 
   @Input()

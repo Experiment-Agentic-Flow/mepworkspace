@@ -16,7 +16,6 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
     groups: new Array<SubContractorGroup>()
   });
   @Input() subContractorGroupModel: SubContractorGroup;
-  //@Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
 
   newSubContractor: SubContractor[] = new Array<SubContractor>();
   subContractorsSingle: SubContractor =
