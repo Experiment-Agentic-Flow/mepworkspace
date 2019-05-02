@@ -59,7 +59,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
         pricedItemsPage.getAllCellValuesForColumn(PricedItemsGridColumns.DiscountMultiplier).then((cellValues)=>{
             expect(cellValues).toEqual([
                 '9.000', '9.000', '9.000', '9.000', '9.000','9.000', '9.000', '9.000', '9.000', '9.000','9.000', 
-                '9.000', '9.000', '9.000', '9.000','9.000', '9.000', '9.000', '9.000', '9.000'
+                '9.000', '9.000', '9.000', '9.000','9.000', '9.000', '9.000', '9.000', '9.000', ''
             ]);
         })           
     })
@@ -68,7 +68,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
         pricedItemsPage.getAllCellValuesForColumn(PricedItemsGridColumns.NetPrice).then((cellValues)=>{
             expect(cellValues).toEqual(
                 ['18.00','18.00','4.50','4.50','27.00','18.00','18.00','18.00','4.50','4.50','27.00','18.00',
-                '18.00','18.00','4.50','4.50','27.00','18.00', '18.00', '45.00'
+                '18.00','18.00','4.50','4.50','27.00','18.00', '18.00', '45.00','5.00'
                 ]);
         })           
     })
@@ -81,7 +81,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
         pricedItemsPage.getAllCellValuesForColumn(PricedItemsGridColumns.TotalPrice).then((cellValues)=>{
             expect(cellValues).toEqual(
                 ['180.00','180.00','45.00','45.00','540.00','180.00','288.00','198.00','54.00','58.50','675.00','270.00','288.00','198.00','54.00','58.50',
-                '675.00','270.00', '270.00', '765.00']);
+                '675.00','270.00', '270.00', '765.00','85.00']);
         })           
     })
 

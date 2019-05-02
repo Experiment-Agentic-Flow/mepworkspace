@@ -22,6 +22,7 @@ import {
   FlatSystemsView,
   AuditTrailRecord,
   CreateJobItemModel,
+  CustomSizeData,
 } from '@hcworkspace/persist';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
@@ -69,13 +70,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   createJobItemVisible: boolean;
   createJobItem: NewJobItemViewModel;
   customSizeItem: CustomSizeViewModel;
+  newCustomSizeItem:  CustomSizeViewModel;
   appendExistingTakeoff = true;
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
-
+  selectedSystemId: string;
+  // selectedSystemName: string;
+  // selectedPicklistId: string;
+  // selectedPicklistName: string;
+  // selectedSystemColor: string;
   constructor(
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
@@ -87,11 +93,25 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit() {
+  
     //devnote: these are our flattened systems for the ticksheet
     this.onLoadSystemPicklists();
     this.loadPicklistParts();
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
+  }
+
+  onToolbarPreparing(e) {
+
+    
+    e.toolbarOptions.items.unshift({
+      location: 'before',
+      template: 'ticksheetHeaderAddButton'
+    },
+    {
+      location: 'center',
+      template: 'ticksheetHeaderTitle'
+    });
   }
 
   createCustomItem(itemName: string, picklistId: string) {
@@ -138,12 +158,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
           this.systems = allFlatSystems;
           this.groupedSystems = new DataSource({
             store: this.systems,
-            group: 'systemName'
+            group: 'systemName'//,
+            //key: 'systemId'
           });
           this.logsFacade.saveLog('Ticksheet systems loaded', 'success');
         }
       });
   }
+
 
   @HostListener('document:click', ['$event'])
   onCLick() {
@@ -172,9 +194,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
           this.picklistService.selectTakeoffItem(target);
         }
       });
-
-
-
   }
 
   onSysSelContentReady(e, sys) {
@@ -201,27 +220,26 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     event.data.quantity = 0;
     //to save keystrokes/speed of ticksheet, we're settting values in the next row to
     //previous row
-    if (this.activeAuditTrail.length > 0) {
-      event.data.systemColor = this.activeAuditTrail[0].systemColor;
-      event.data.materialIcon = this.activeAuditTrail[0].materialIcon;
-      event.data.systemId = this.activeAuditTrail[0].systemId;
-      event.data.systemName = this.activeAuditTrail[0].systemName;
-      event.data.styleId = this.activeAuditTrail[0].styleId;
-      event.data.picklistId = this.activeAuditTrail[0].picklistId;
-      this.picklistService.selectTakeoffPicklist(event.data.picklistId);
-    }
-    else {
+    // if (this.activeAuditTrail.length > 0) {
+    //   event.data.systemColor = this.activeAuditTrail[0].systemColor;
+    //   //event.data.materialIcon = this.activeAuditTrail[0].materialIcon;
+    //   event.data.systemId = this.activeAuditTrail[0].systemId;
+    //   event.data.systemName = this.activeAuditTrail[0].systemName;
+    //   event.data.styleId = this.activeAuditTrail[0].styleId;
+    //   event.data.picklistId = this.activeAuditTrail[0].picklistId;
+
+    //     this.systems.forEach(x => {
+    //       if (x.picklistId === event.data.picklistId) {
+    //         event.data.picklistName = x.picklistName;
+    //       }
+    //     });
+      
+    //   this.picklistService.selectTakeoffPicklist(event.data.picklistId);
+    // }
+    // else {
       // items and sizes need to be cleared
       this.picklistService.resetSelectedPicklist();
-    }
-  }
-
-
-  onRowPrepared(e) {
-    //force
-    if (e.rowType === 'data' && this.activeCommand && this.activeCommand.commandArgs && e.data.id === this.activeCommand.commandArgs.groupId) {
-      e.rowElement.style.backgroundColor = '#fffae3';
-    }
+    //}
   }
 
   addItem(event) {
@@ -251,6 +269,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       this.takeoffTicksheetEvent.emit({
         command: command
       });
+
     }
   }
 
@@ -297,6 +316,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }, 50);
   }
 
+  onRowPrepared(e) {
+    if (e.rowType === 'data' && this.activeCommand && this.activeCommand.commandArgs && e.data.id === this.activeCommand.commandArgs.groupId) {
+      e.rowElement.style.borderColor = '#fffae3';
+    }
+  }
+
+
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
     this.isEditing = false;
@@ -342,7 +368,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
-
+       
       this.takeoffTicksheetDataEvent.emit(newRecord);
     }
   }
@@ -400,13 +426,27 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     (<any>this).defaultSetCellValue(rowData, value);
   }
 
-  systemChanged(event, item, setValueMethod) {
-    const material = this.getPicklistById(event.value);
+  //to pass correct systemid to this.getPicklistById
+  onPicklistClicked(e){
+    this.selectedSystemId = e.systemId;
+    // this.selectedSystemName = e.systemName;
+    // this.selectedPicklistId = e.picklistId;
+    // this.selectedPicklistName = e.picklistName;
+    // if(e.color){
+    // this.selectedSystemColor = e.color;
+    // }
+    // if(e.systemColor){
+    //   this.selectedSystemColor = e.systemColor;
+    // }
+  }
+
+  systemChanged(event, item, setValueMethod ) {
+    const material = this.getPicklistById(event.value, this.selectedSystemId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemColor', material.color);
-    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'materialIcon', material.icon);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemName', material.systemName);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'picklistId', material.picklistId);
+    this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'picklistName', material.picklistName);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'jobItem', material.jobItem);
     setValueMethod(material.picklistId);
 
@@ -445,18 +485,25 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCreateCustomSize(customSize: CustomSizeViewModel) {
+  onCreateCustomSize(customSize: CustomSizeData) {
+
+    this.newCustomSizeItem = new CustomSizeViewModel();
+    this.newCustomSizeItem.laborHours = customSize.laborHours === undefined ? 0: customSize.laborHours,
+    this.newCustomSizeItem.unitPrice = customSize.unitPrice === undefined ? 0: customSize.unitPrice
+    this.newCustomSizeItem.size = customSize.size,
+    this.newCustomSizeItem.itemId = null;
+  
     this.addCustomSizeVisible = false;
-    this.picklistService.AddCustomSize(customSize);
+    this.picklistService.AddCustomSize(this.newCustomSizeItem);
   }
 
   onCancelCustomSize(e) {
     this.addCustomSizeVisible = false;
   }
 
-  private getPicklistById(id) {
+  private getPicklistById(id, systemId) {
     for (const picklist of this.systems) {
-      if (picklist.picklistId === id) {
+      if (picklist.picklistId === id  && picklist.systemId === systemId) {
         return picklist;
       }
     }

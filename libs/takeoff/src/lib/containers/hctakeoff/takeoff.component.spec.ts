@@ -47,6 +47,7 @@ import { AppRoutingModule } from 'apps/hcui/src/app/app-routing.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 import { DrawingRotationComponent } from 'libs/drawings/src/lib/components/drawing-rotation/drawing-rotation.component';
+import { HotkeysService } from 'angular2-hotkeys';
 
 
 describe('TakeoffComponent', () => {
@@ -247,6 +248,7 @@ describe('TakeoffComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub},
         { provide: Router, useValue: {} },
+        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) }
       ]
     }).compileComponents();
   });

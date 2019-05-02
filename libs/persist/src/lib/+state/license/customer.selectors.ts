@@ -52,6 +52,25 @@ const customerSelected = createSelector(
   }
 );
 
+const selectedOrSingle = createSelector(
+  getCustomerState,
+  getLoaded,
+  getCustomerCount,
+  (state: CustomerState, isLoaded, customerCount) => {
+    if (isLoaded && (customerCount === 1 || state.selectedId ) ) {
+      return true;
+    }
+    else {
+      return false;
+    }
+  }
+);
+
+const getCustomerClaimAdded = createSelector(
+  getCustomerState,
+  (state: CustomerState) => state.jwtHasCustomerClaim
+);
+
 export const customerQuery = {
   getLoaded,
   getError,
@@ -59,5 +78,7 @@ export const customerQuery = {
   getSelectedCustomer,
   getCustomerCount,
   getSingleCustomer,
-  customerSelected
+  customerSelected,
+  selectedOrSingle,
+  getCustomerClaimAdded
 };

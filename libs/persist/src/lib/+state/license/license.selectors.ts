@@ -27,8 +27,8 @@ const getSelectedId = createSelector(
 const getSelectedLicense = createSelector(
   getAllLicense,
   getSelectedId,
-  (license, id) => {
-    const result = license;//.find(it => it['id'] === id);
+  (singlelicense, id) => {
+    const result = singlelicense;//.find(it => it['id'] === id);
     return result ? Object.assign({}, result) : undefined;
   }
 );
@@ -40,10 +40,16 @@ const licenseSelected = createSelector(
   }
 );
 
+const license = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.single
+);
+
 export const licenseQuery = {
   getLoaded,
   getError,
   getAllLicense,
   getSelectedLicense,
-  licenseSelected
+  licenseSelected,
+  license
 };

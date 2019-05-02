@@ -7,7 +7,7 @@ import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { GeneralExpensePayloadModel } from '../models/generalExpense';
 import { ContractPayloadModel } from '../models/subContractors';
-import { FinalPricing } from '../models/finalPricing';
+import { FinalPricingPayloadModel } from '../models/finalPricing';
 import { LaborPayloadModel } from '../models/labor';
 
 @Injectable({
@@ -86,6 +86,20 @@ export class CloseoutService {
   }
   //END SUBCONTRACTORS
 
+  //BEGIN FINALPRICING
+    getFinalPricing(estimateId): Observable<FinalPricingPayloadModel> {
+      return this.httpClient.get<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing/' + estimateId).pipe(
+        catchError(this.handleError('get closeout final pricing', null)
+        ));
+    }
+  
+    saveFinalPricing(labor: FinalPricingPayloadModel): Observable<FinalPricingPayloadModel> {
+      return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing', labor).pipe(
+        catchError(this.handleError('save closeout final pricing', null)
+        ));
+    }
+  //END FINALPRICING
+
   // getSubContractors(estimateId): Observable<SubContractors[]> {
   //   // return this.httpClient
   //   //   .get(this.config.closeoutUrl + '/subcon' + estimateId)
@@ -94,13 +108,13 @@ export class CloseoutService {
   //   return of(this.getMockSubContractors());
   // }
 
-  getFinalPricing(estimateId): Observable<FinalPricing> {
-    // return this.httpClient
-    //   .get(this.config.closeoutUrl + '/subcon' + estimateId)
-    //   .pipe(catchError(this.handleError('getLaborTotals', [])));
+  // getFinalPricing(estimateId): Observable<FinalPricing> {
+  //   // return this.httpClient
+  //   //   .get(this.config.closeoutUrl + '/subcon' + estimateId)
+  //   //   .pipe(catchError(this.handleError('getLaborTotals', [])));
 
-    return of(this.getMockFinalPricing());
-  }
+  //   return of(this.getMockFinalPricing());
+  // }
 
   /**
    * Handle Http operation that failed.
@@ -196,83 +210,83 @@ export class CloseoutService {
   //   return subContractors;
   // }
 
-  private getMockFinalPricing() {
-    const finalPricing: FinalPricing =
-    {
-      id: 'mockFinal1',
-      summaries: [
-        {
-          id: 'sum1',
-          name: 'Shop Labor',
-          tax: 10,
-          markup: 20,
-          overhead: 60,
-          preAdjustTotal: 70,
-          total: 7770
-        },
-        {
-          id: 'sum2',
-          name: 'Field Labor',
-          tax: 5,
-          markup: 2,
-          overhead: 87,
-          preAdjustTotal: 2,
-          total: 45654
-        },
-        {
-          id: 'sum3',
-          name: 'Incidental Labor',
-          tax: 20,
-          markup: 5,
-          overhead: 20,
-          preAdjustTotal: 70,
-          total: 345754360
-        },
-        {
-          id: 'sum4',
-          name: 'Indirect Labor',
-          tax: 50,
-          markup: 80,
-          overhead: 20,
-          preAdjustTotal: 20,
-          total: 346540
-        },
-        {
-          id: 'sum5',
-          name: 'Equipment',
-          tax: 20,
-          markup: 50,
-          overhead: 60,
-          preAdjustTotal: 20,
-          total: 70
-        },
-        {
-          id: 'sum6',
-          name: 'Sub-contractors',
-          tax: 70,
-          markup: 20,
-          overhead: 50,
-          preAdjustTotal: 80,
-          total: 880
-        },
-        {
-          id: 'sum7',
-          name: 'G + A',
-          tax: 60,
-          markup: 40,
-          overhead: 60,
-          preAdjustTotal: 20,
-          total: 23540
-        }
-      ],
-      totalLaborHours: 20,
-      totalMarkup: 43.40,
-      projectTotal: 663.50
+  // private getMockFinalPricing() {
+  //   const finalPricing: FinalPricing =
+  //   {
+  //     id: 'mockFinal1',
+  //     summaries: [
+  //       {
+  //         id: 'sum1',
+  //         name: 'Shop Labor',
+  //         tax: 10,
+  //         markup: 20,
+  //         overhead: 60,
+  //         preAdjustTotal: 70,
+  //         total: 7770
+  //       },
+  //       {
+  //         id: 'sum2',
+  //         name: 'Field Labor',
+  //         tax: 5,
+  //         markup: 2,
+  //         overhead: 87,
+  //         preAdjustTotal: 2,
+  //         total: 45654
+  //       },
+  //       {
+  //         id: 'sum3',
+  //         name: 'Incidental Labor',
+  //         tax: 20,
+  //         markup: 5,
+  //         overhead: 20,
+  //         preAdjustTotal: 70,
+  //         total: 345754360
+  //       },
+  //       {
+  //         id: 'sum4',
+  //         name: 'Indirect Labor',
+  //         tax: 50,
+  //         markup: 80,
+  //         overhead: 20,
+  //         preAdjustTotal: 20,
+  //         total: 346540
+  //       },
+  //       {
+  //         id: 'sum5',
+  //         name: 'Equipment',
+  //         tax: 20,
+  //         markup: 50,
+  //         overhead: 60,
+  //         preAdjustTotal: 20,
+  //         total: 70
+  //       },
+  //       {
+  //         id: 'sum6',
+  //         name: 'Sub-contractors',
+  //         tax: 70,
+  //         markup: 20,
+  //         overhead: 50,
+  //         preAdjustTotal: 80,
+  //         total: 880
+  //       },
+  //       {
+  //         id: 'sum7',
+  //         name: 'G + A',
+  //         tax: 60,
+  //         markup: 40,
+  //         overhead: 60,
+  //         preAdjustTotal: 20,
+  //         total: 23540
+  //       }
+  //     ],
+  //     totalLaborHours: 20,
+  //     totalMarkup: 43.40,
+  //     projectTotal: 663.50
 
-    }
+  //   }
 
 
-    return finalPricing;
-  }
+  //   return finalPricing;
+  // }
 
 }

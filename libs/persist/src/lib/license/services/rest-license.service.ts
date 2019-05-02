@@ -6,8 +6,9 @@ import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { User, Customer } from '../../+state/license/customer.reducer';
-import { License, Entitlement } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
+import { Entitlement } from '../models/entitlement-model';
+import { License } from '../../+state/license/license.reducer';
 
 @Injectable({
   providedIn: 'root'

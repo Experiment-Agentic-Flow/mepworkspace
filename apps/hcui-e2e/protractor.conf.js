@@ -12,76 +12,64 @@ if (result.error) {
 
 exports.config = {
   allScriptsTimeout: 60000,
-  //specs: [
-      //'./src/**/*.e2e-spec.ts',
-      //'./src/**/material-total-and-apply-discount-multiplier-test.e2e-spec.ts',
-      //'./src/**/labor-total-tests.e2e-spec.ts',
-      //'./src/**/material-total-tests.e2e-spec.ts',
-      //'./src/**/priced-items-search-tests.e2e-spec.ts',
-      //'./src/**/edited-cell-value-color-tests.e2e-spec.ts',
-      // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
-      // './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
-      // './src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
-      // './src/**/apply-discount-multiplier-calculation-tests.e2e-spec.ts',
-      // './src/**/priced-items-grouping-by-columns-tests.e2e-spec.ts',
-      //  './src/**/priced-items-ungrouping-tests.e2e-spec.ts',
-      // './src/**/priced-items-multi-level-grouping-by-columns-tests.e2e-spec.ts',
-      //  './src/**/priced-items-export-tests.e2e-spec.ts',
-      //  './src/**/quoted-items-grid-ui-tests.e2e-spec.ts',
-      //  './src/**/priced-items-discount-multiplier-column-tests.e2e-spec.ts',
-      //  './src/**/priced-items-net-price-column-tests.e2e-spec.ts',
-      // './src/**/priced-items-grid-tests.e2e-spec.ts',
-      // './src/**/discount-multiplier-change-net-price-and-total-price-calculation-tests.ts',
-      //  './src/**/net-price-change-discount-multiplier-and-total-price-calculation-tests.ts',
-      //  './src/**/priced-items-labor-column-tests.e2e-spec.ts',
-      //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
-      //'./src/**/priced-items-page-footer-tests.e2e-spec.ts',
-      //  './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
-      //  './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
-      //  './src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
-      //  './src/**/apply-discount-multiplier-calculation-tests.e2e-spec.ts',
-      //  './src/**/priced-items-grouping-by-columns-tests.e2e-spec.ts',
-      //   './src/**/priced-items-ungrouping-tests.e2e-spec.ts',
-      //  './src/**/priced-items-multi-level-grouping-by-columns-tests.e2e-spec.ts',
-      //   './src/**/priced-items-export-tests.e2e-spec.ts',
-      //   './src/**/quoted-items-grid-ui-tests.e2e-spec.ts',
-      //   './src/**/priced-items-discount-multiplier-column-tests.e2e-spec.ts',
-      //   './src/**/priced-items-net-price-column-tests.e2e-spec.ts',
-      //  './src/**/priced-items-grid-tests.e2e-spec.ts',
-      //  './src/**/discount-multiplier-change-net-price-and-total-price-calculation-tests.ts',
-      //   './src/**/net-price-change-discount-multiplier-and-total-price-calculation-tests.ts',
-      //   './src/**/priced-items-labor-column-tests.e2e-spec.ts',
-      // //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
-      //'./src/**/tile-thumbnail-tests.e2e-spec.ts'
-      //'./src/**/reorder-multi-page-drawings-tests.e2e-spec.ts'
-      //'./src/**/reorder-drawings-tests.e2e-spec.ts',
-      //'./src/**/busy-indicator-tests.e2e-spec.ts',
-      //'./src/**/filtering-estimates-tests.e2e-spec.ts'
-      //'./src/**/redirect-to-takeoff-estimates-navigation-drawing-conversion-in-progress.e2e-spec.ts',
-      //'./src/**/redirect-to-takeoff-opening-estimates-basic-tests.e2e-spec.ts',
-      //'./src/**/redirect-to-takeoff-refreshing-drawing-page-drawing-conversion-in-progress-test.e2e-spec.ts',
-      //'./src/**/upload-multi-page-file-tests.e2e-spec.ts',
-      //'./src/**/redirect-to-takeoff-refreshing-drawing-page-with-uploaded-drawing-test.e2e-spec.ts',
-      //'./src/**/refreshing-drawing-page-test.e2e-spec.ts',
-      //'./src/**/refreshing-drawing-page-when-drawing-conversion-in-progress-test.e2e-spec.ts'
-      //'./src/**/secondary-navigation.e2e-spec.ts'
-      //'./src/**/drawing-conversion-test-refreshing-the-page.e2e-spec.ts',
-      //'./src/**/drawing-conversion-test-navigating-between-the-estimates.e2e-spec.ts',
-      //'./src/**/drawing-conversion-test-refreshing-the-page.e2e-spec.ts'
-      //'./src/**/upload-multiple-files-tests.e2e-spec.ts',
-      //'./src/**/next-select-systems.e2e-spec.ts',
-      //'./src/**/blank-drawing-name-tests.e2e-spec.ts',
-      //'./src/**/preview-image-tests.e2e-spec.ts',
-      //'./src/**/navigation-header-estimate-name.e2e-spec.ts',
-      //'./src/**/delete-drawings-tests.e2e-spec.ts',
-      //'./src/**/delete-multiple-drawings-tests.e2e-spec.ts',
-      //'./src/**/upload-multi-page-file-tests.e2e-spec.ts',
-      //'./src/**/upload-single-file-tests.e2e-spec.ts',
-      //'./src/**/edit-drawing-tests.e2e-spec.ts',
-      //'./src/**/preview-multi-page-file-tests.e2e-spec.ts',
-  //],
+ // specs: [
+    //'./src/**/*.e2e-spec.ts',
+    // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
+    // './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
+    // './src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
+    // './src/**/apply-discount-multiplier-calculation-tests.e2e-spec.ts',
+    //'./src/**/discount-multiplier-change-net-price-and-total-price-calculation-tests.e2e-spec.ts',
+    //'./src/**/edited-cell-value-color-tests.e2e-spec.ts',
+    //'./src/**/labor-total-tests.e2e-spec.ts',
+    //'./src/**/list-price-0-tests.e2e-spec.ts',
+    //'./src/**/material-total-and-apply-discount-multiplier-test.e2e-spec.ts',   ****  FAILING TESTS ****
+    //'./src/**/material-total-tests.e2e-spec.ts',                                //****  FAILING TESTS ****
+    // './src/**/net-price-change-discount-multiplier-and-total-price-calculation-tests.e2e-spec.ts'
+    //'./src/**/priced-items-discount-multiplier-column-tests.e2e-spec.ts',
+    //'./src/**/priced-items-export-tests.e2e-spec.ts',
+    // './src/**/priced-items-grid-tests.e2e-spec.ts',
+    // './src/**/priced-items-grouped-items-export-tests.e2e-spec.ts',
+    //'./src/**/priced-items-grouping-by-columns-tests.e2e-spec.ts',
+    //'./src/**/priced-items-labor-column-tests.e2e-spec.ts',
+    //'./src/**/priced-items-multi-level-grouping-by-columns-tests.e2e-spec.ts',
+    // './src/**/priced-items-net-price-column-tests.e2e-spec.ts',
+    // './src/**/priced-items-page-footer-tests.e2e-spec.ts',
+    // './src/**/priced-items-search-tests.e2e-spec.ts',
+    // './src/**/priced-items-ungrouping-tests.e2e-spec.ts',
 
-  suites: {
+    //  './src/**/quoted-items-grid-ui-tests.e2e-spec.ts',
+
+    // './src/**/blank-drawing-name-tests.e2e-spec.ts'
+    //'./src/**/tile-thumbnail-tests.e2e-spec.ts'
+    //'./src/**/reorder-multi-page-drawings-tests.e2e-spec.ts'
+    //'./src/**/reorder-drawings-tests.e2e-spec.ts',
+    //'./src/**/busy-indicator-tests.e2e-spec.ts',
+    //'./src/**/filtering-estimates-tests.e2e-spec.ts'
+    //'./src/**/redirect-to-takeoff-estimates-navigation-drawing-conversion-in-progress.e2e-spec.ts',
+    //'./src/**/redirect-to-takeoff-opening-estimates-basic-tests.e2e-spec.ts',
+    //'./src/**/redirect-to-takeoff-refreshing-drawing-page-drawing-conversion-in-progress-test.e2e-spec.ts',
+    //'./src/**/upload-multi-page-file-tests.e2e-spec.ts',
+    //'./src/**/redirect-to-takeoff-refreshing-drawing-page-with-uploaded-drawing-test.e2e-spec.ts',
+    //'./src/**/refreshing-drawing-page-test.e2e-spec.ts',
+    //'./src/**/refreshing-drawing-page-when-drawing-conversion-in-progress-test.e2e-spec.ts'
+    //'./src/**/secondary-navigation.e2e-spec.ts'
+    //'./src/**/drawing-conversion-test-refreshing-the-page.e2e-spec.ts',
+    //'./src/**/drawing-conversion-test-navigating-between-the-estimates.e2e-spec.ts',
+    //'./src/**/drawing-conversion-test-refreshing-the-page.e2e-spec.ts'
+    //'./src/**/upload-multiple-files-tests.e2e-spec.ts',
+    //'./src/**/next-select-systems.e2e-spec.ts',
+    //'./src/**/blank-drawing-name-tests.e2e-spec.ts',
+    //'./src/**/preview-image-tests.e2e-spec.ts',
+    //'./src/**/navigation-header-estimate-name.e2e-spec.ts',
+    //'./src/**/delete-drawings-tests.e2e-spec.ts',
+    //'./src/**/delete-multiple-drawings-tests.e2e-spec.ts',
+    //'./src/**/upload-multi-page-file-tests.e2e-spec.ts',
+    //'./src/**/upload-single-file-tests.e2e-spec.ts',
+    //'./src/**/edit-drawing-tests.e2e-spec.ts',
+    //'./src/**/preview-multi-page-file-tests.e2e-spec.ts',
+ // ],
+
+   suites: {
     Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
     PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',
     QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
@@ -91,10 +79,10 @@ exports.config = {
   },
   capabilities: {
     'browserName': 'chrome',
-     chromeOptions: {
+    chromeOptions: {
       args: [
-        "--disable-gpu", 
-        "--window-size=1920,1084", "--headless"
+        "--disable-gpu",
+        //"--window-size=1920,1084", "--headless"
         //"--window-size=1280,1024", "--headless"
       ]
     },
@@ -105,7 +93,7 @@ exports.config = {
   jasmineNodeOpts: {
     showColors: true,
     defaultTimeoutInterval: 250000,
-    print: function() {
+    print: function () {
 
     }
   },
@@ -115,11 +103,12 @@ exports.config = {
     });
     jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
     jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
+    //jasmine.getEnv().throwOnExpectationFailure(true);
   },
   params: {
-       login: {
-         username: process.env.E2E_USER_NAME,
-         password: process.env.E2E_USER_PWD
-       }
+    login: {
+      username: process.env.E2E_USER_NAME,
+      password: process.env.E2E_USER_PWD
+    }
   },
 };

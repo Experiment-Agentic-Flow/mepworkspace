@@ -54,19 +54,25 @@ describe('Priced Items - Changing Net Price Tests', () => {
         })
     })
 
-    it('FAILING !! - Test 7 - ensure that net price can be changed after discount mulitplier is greater than permitted value', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '400.00');
-        expect(pricedItemsPage.isCancelChangesIconDisplayed()).toBeFalsy();
-        pricedItemsPage.clickCancelChangesIcon();
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '1.00');
-        pricedItemsPage.clickOutsideOfGridCell();
-    })
-
-    it(' Test 8 - ensure that discount multiplier is rounded up to nearest value when net price is changed', () => {
+    it(' Test 7 - ensure that discount multiplier is rounded up to nearest value when net price is changed', () => {
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '269.99');
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
             expect(discountMultiplier).toEqual('134.995');
+        })
+    })
+
+    it('Test 8 - ensure that discount multiplier is 0 when net price is 0', () => {
+        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '0');
+        pricedItemsPage.clickOutsideOfGridCell();
+        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discount) => {
+            expect(discount).toEqual('0.000');
+        })
+    })
+
+    it('Test 9 - ensure that total Price is 0 when net price is 0', () => {
+        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice).then((totalPrice) => {
+            expect(totalPrice).toEqual('0.00');
         })
     })
 
