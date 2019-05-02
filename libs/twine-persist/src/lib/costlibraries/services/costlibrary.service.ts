@@ -1,22 +1,20 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
+import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CostLibraryService {
   private realService = false;
-  // TODO: Use right value; for dev, server side (mongo and CL API) must be installed and running
+  // TODO: Use right value from config svc; for dev, server side (mongo and CL svc) must be installed and running
   private costLibraryUrl: string;
 
   constructor(private http: HttpClient) {
-    if (this.realService) {
-      // TODO: Right value from config svc
+    if (this.realService)
       this.costLibraryUrl = 'http://localhost:49792/customer/abc/libraries';
-    }
     else
       this.costLibraryUrl = 'api/costlibraries';
   }
