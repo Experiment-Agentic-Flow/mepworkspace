@@ -38,6 +38,6 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
         this.costLibraryFacade.deleteEstimate(id);
       }
     });*/
-    this.costLibraryFacade.deleteLibrary(id);
+    this.costLibraryFacade.deleteCostLibrary(id);
   }
 }

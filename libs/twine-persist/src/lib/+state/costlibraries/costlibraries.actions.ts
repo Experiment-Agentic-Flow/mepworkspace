@@ -18,7 +18,11 @@ export enum CostLibrariesActionTypes {
 
   DeleteCostLibrary = '[CostLibraries] Delete CostLibrary',
   CostLibraryDeleted = '[CostLibraries] CostLibrary Deleted',
-  CostLibraryDeleteError = '[CostLibraries] CostLibrary Delete Error'
+  CostLibraryDeleteError = '[CostLibraries] CostLibrary Delete Error',
+
+  UpdateCostLibrary = '[CostLibraries] Update CostLibrary',
+  CostLibraryUpdated = '[CostLibraries] CostLibrary Updated',
+  CostLibraryUpdateError = '[CostLibraries] CostLibrary Update Error'
 }
 
 export class LoadCostLibraries implements Action {
@@ -85,6 +89,21 @@ export class CostLibraryDeleteError implements Action {
   constructor(public payload: any) {}
 }
 
+export class UpdateCostLibrary implements Action {
+  readonly type = CostLibrariesActionTypes.UpdateCostLibrary;
+  constructor(public payload: CostLibrary) {}
+}
+
+export class CostLibraryUpdateError implements Action {
+  readonly type = CostLibrariesActionTypes.CostLibraryDeleteError;
+  constructor(public payload: any) {}
+}
+
+
+export class CostLibraryUpdated implements Action {
+  readonly type = CostLibrariesActionTypes.CostLibraryUpdated;
+}
+
 export type CostLibrariesAction =
   | LoadCostLibraries
   | CostLibrariesLoaded
@@ -98,7 +117,10 @@ export type CostLibrariesAction =
   | GetLibraryForSpreadsheetError
   | DeleteCostLibrary
   | CostLibraryDeleted
-  | CostLibraryDeleteError;
+  | CostLibraryDeleteError
+  | UpdateCostLibrary
+  | CostLibraryUpdated
+  | CostLibraryUpdateError;
 
 export const fromCostLibrariesActions = {
   LoadCostLibraries,

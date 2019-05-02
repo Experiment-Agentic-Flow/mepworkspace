@@ -17,9 +17,14 @@ import {
   GetLibraryForSpreadsheetError,
   DeleteCostLibrary,
   CostLibraryDeleted,
-  CostLibraryDeleteError
+  CostLibraryDeleteError,
+  UpdateCostLibrary,
+  CostLibraryUpdated,
+  CostLibraryUpdateError
 } from './costlibraries.actions';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
+
+import { CostLibraryDto } from '../../costlibraries/models/costlibrary';
 
 @Injectable()
 export class CostLibrariesEffects {
@@ -79,6 +84,21 @@ export class CostLibrariesEffects {
       }
     }
   );
+
+  @Effect()
+  updateCostLibrary$ = this.dataPersistence.pessimisticUpdate(CostLibrariesActionTypes.UpdateCostLibrary, {
+    run: (action: UpdateCostLibrary) => {
+      // TODO: Revisit
+      let dto = {name: action.payload.name} as CostLibraryDto;
+      return this.costLibrariesService.updateCostLibrary(action.payload.id, dto).pipe( 
+        mapTo(new CostLibraryUpdated())
+      );
+    },
+    onError: (action: UpdateCostLibrary, error) => {
+      console.error('Error', error);
+      return new CostLibraryUpdateError(error);
+    }
+  });
 
   constructor(
     private actions$: Actions,
