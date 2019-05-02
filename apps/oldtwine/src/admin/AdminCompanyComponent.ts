@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef } from "@angular/core";
+import { Component, ViewChild, ElementRef, Inject } from "@angular/core";
 import _ from "lodash";
 import { forkJoin } from "rxjs";
 import { map } from "rxjs/operators";
@@ -19,6 +19,7 @@ import { CompanyDto } from "../common/dto/Company";
 import { CompanyServiceClient } from "./serviceClients/CompanyServiceClient";
 import { Key } from "wijmo/wijmo";
 import { DropdownItem } from "../common/components/BaseDropdown";
+import { LegacyTwineConfig, LegacyTwineConfigService } from "../legacyTwineConfig";
 
 // Company component
 
@@ -63,7 +64,8 @@ export class AdminCompanyComponent {
         private readonly _divisionClient: DivisionServiceClient,
         private readonly _location: Location,
         private readonly _userClient: UserServiceClient,
-        private readonly _userSystems: UserSystems
+        private readonly _userSystems: UserSystems,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig
     ) {
         this.company = new TextInputLogic();
         // TODO: Validators
@@ -141,8 +143,7 @@ export class AdminCompanyComponent {
     }
 
     avatar(id) {
-        // TODO: FIX! Hard coded for now.
-        return `url(http://localhost:60321/tpaas/userprofile/${id}/avatar)`;
+        return `url(${this._legacyTwineConfig.legacyTwineURI}/tpaas/userprofile/${id}/avatar)`;
     }
 
     firstLetter(): string {

@@ -1,8 +1,9 @@
-import { Injectable } from "@angular/core";
+import { Injectable, Inject } from "@angular/core";
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot } from "@angular/router";
 import { HttpClient } from "@angular/common/http";
 import { Observable, of } from "rxjs";
 import { map, catchError } from "rxjs/operators";
+import { LegacyTwineConfigService, LegacyTwineConfig } from "./legacyTwineConfig";
 
 /**
  * A navigation guard that requires the user have an active account before
@@ -17,7 +18,8 @@ export class LicenseGuard implements CanActivate {
     }
 
     constructor(
-        private readonly _httpClient: HttpClient) {
+        private readonly _httpClient: HttpClient,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig) {
 
     }
 
@@ -28,7 +30,7 @@ export class LicenseGuard implements CanActivate {
 
         // (ED - 032219) Hard coded URL for now.
         return this._httpClient
-            .get<boolean>("http://localhost:60321/api/common/users/me/licensed")
+            .get<boolean>(`${this._legacyTwineConfig.legacyTwineURI}/api/common/users/me/licensed`)
             .pipe(
                 // TODO: Might consider using retry operator here to avoid nasty failures.
                 map(data => {

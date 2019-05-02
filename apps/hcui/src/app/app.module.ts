@@ -27,6 +27,8 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { CloseoutModule } from '@hcworkspace/closeout';
+import { SocketsModule } from '@hcworkspace/sockets';
+import { socketsConfig } from './module-configs/socketsConfig';
 import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
@@ -57,6 +59,7 @@ const env = browserWindow['__environment'] || {}
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,
+    SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),

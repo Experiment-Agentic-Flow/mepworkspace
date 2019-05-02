@@ -228,9 +228,9 @@ describe('TakeoffComponent', () => {
       imports: [
         StoreModule.forRoot({}),
         StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
+        FormsModule,
         DxDataGridModule,
         DxColorBoxModule,
-        FormsModule,
         DxSelectBoxModule,
         DxTextBoxModule,
         DxTooltipModule,
@@ -328,6 +328,15 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.deleteTakeoff).toHaveBeenCalled();
   });
 
+  it('should include the current drawing name as part of the secondary payload when saving the takeoff', () => {
+
+    const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const saveSpy = spyOn(facade, 'saveTakeoff');
+    component.activeDrawing = { id: 'id', name: 'drawing-a' };
+    
+    component.onTicksheetDataEvent({});
+    expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
+  });
 
   describe('onNotifyUser event handler', () => {
     it('should display context menu when openContextMenuCallBack event is received', () => {

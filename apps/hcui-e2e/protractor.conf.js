@@ -87,12 +87,15 @@ exports.config = {
     QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
     Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     Common : './src/**/common/specs/*.e2e-spec.ts',
+    Test : './src/**/pricedItems/specs/test.e2e-spec.ts',
   },
   capabilities: {
     'browserName': 'chrome',
      chromeOptions: {
       args: [
-        "--disable-gpu", "--window-size=1920,1080"
+        "--disable-gpu", 
+        "--window-size=1920,1084", "--headless"
+        //"--window-size=1280,1024", "--headless"
       ]
     },
   },
