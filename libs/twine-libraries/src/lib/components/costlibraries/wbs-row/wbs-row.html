@@ -6,14 +6,15 @@
         </span>
     </ng-container>
 </span>
-<div [id]="id" class="wbs-row" *ngIf="wbses.length > 1">
+<span [id]="id" class="wbs-row" *ngIf="wbses.length > 1">
     <div class="hierarchy-name">{{wbses.length > 1 ? wbsType.name : ""}}</div>
-    <div style="display: table-row">
-        <ng-container *ngFor="let wbs of wbses">
-            <span style="display: table-cell">
+    <div>
+        <ng-container *ngFor="let wbs of wbses; let i = index">
+            <span style="display: inline-block">
                 <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
                 <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'">{{wbs.code + " " + wbs.name}}</div>
             </span>
+            <!--<br *ngIf="flatCount % 2 == 1" />-->
         </ng-container>
     </div>
-</div>
+</span>
