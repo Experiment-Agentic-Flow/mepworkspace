@@ -27,6 +27,10 @@
                               (onButton)="addItem()">
               </primary-button>
             </section-header>
+            <!-- TODO: Delete when done -->
+            <div class="row" *ngIf="costLibraryFacade.realService">
+              Name: <input type="text" [(ngModel)]="library.name"/>&nbsp;<button (click)="updateCostLibrary()">Save</button>
+            </div>
             <div class="row chip-panels">
               <div class="col-6 m-0 p-0 pr-3">
                 <!-- <chip-panel #panel1 id="panel1" [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
