@@ -2,8 +2,7 @@ import * as request from 'request-promise-native';
 import { CoreOptions } from 'request';
 import * as fs from 'fs';
 
-export class SeedDataUtils
-{
+export class SeedDataUtils {
   private authUrl = 'https://dev-services.trimbleplatform.ninja/authentications/authentication';
   private estimatesUrl = 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
   private convertUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert';
@@ -29,7 +28,7 @@ export class SeedDataUtils
   }
 
   async seedData(estimateName: string, estimateId: string, drawing: string, data: Takeoff[]) {
-    if(!this.accessToken) { throw new Error('You must login first.'); }
+    if (!this.accessToken) { throw new Error('You must login first.'); }
 
     const estimate = await this.createEstimate(estimateName, estimateId);
     const upload = await this.uploadDrawing(drawing)
@@ -37,25 +36,28 @@ export class SeedDataUtils
     await this.startConversion(upload.convertId, 'E1.1 - Trimble WCO.pdf', this.uuid);
     await this.waitForConvert(upload.convertId);
     const drawings = await this.getDrawings(estimate.id);
+
     await this.uploadTakeoff(drawings[0].id, data);
+
   }
 
   createEstimate(name: string, estimateId: string): Promise<Estimate> {
     return this.post(
       this.estimatesUrl,
       {
-          dueDate: '2019-05-01T09:54:00.000Z',
-          estimateid: estimateId,
-          laborUnits: 'Trimble Labor',
-          measurementSystem: 'US customary units (feet, inches)',
-          name
+        dueDate: '2019-05-01T09:54:00.000Z',
+        estimateid: estimateId,
+        laborUnits: 'Trimble Labor',
+        measurementSystem: 'US customary units (feet, inches)',
+        name
       });
   }
 
   async waitForConvert(convertId: string): Promise<void> {
+    let r;
     do {
-      var r = await this.get<{ completed: Date }>(`${this.queryConvertJobUrl}/${convertId}`)
-    } while(!r.completed)
+      r = await this.get<{ completed: Date }>(`${this.queryConvertJobUrl}/${convertId}`);
+    } while (!r.completed)
   }
 
   uploadDrawing(file: string): Promise<{ convertId: string }> {
@@ -74,28 +76,25 @@ export class SeedDataUtils
     return this.get<{ id: string }[]>(`${this.drawingsUrl}/${estimateId}`);
   }
 
-  uploadTakeoff(drawingId: string, data: Takeoff[]): Promise<void> {
-    var puts: Promise<void>[] = []
-
-    for(var i = 0; i < data.length; i++) {
-      puts.push(this.put(this.takeoffUrl, {
+  async uploadTakeoff(drawingId: string, data: Takeoff[]) {
+    for (let i = 0; i < data.length; i++) {
+      await this.put(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
         secondaryPayload: JSON.stringify(data[i])
-      }));  
+      })
     }
 
-    return <any>Promise.all(puts);
   }
 
   post<T>(url: string, body: any = '', options: CoreOptions = {}): Promise<T> {
-    if(body !== '') { options.body = body };
+    if (body !== '') { options.body = body };
     return this.request('POST', url, true, options);
   }
 
   put<T>(url: string, body: any = '', options: CoreOptions = {}): Promise<T> {
-    if(body !== '') { options.body = body };
+    if (body !== '') { options.body = body };
     return this.request('PUT', url, true, options);
   }
 
@@ -109,7 +108,7 @@ export class SeedDataUtils
   }
 
   request<T>(method: string, url: string, json: boolean, options: CoreOptions = {}): Promise<T> {
-    if(!options.headers) { options.headers = {}; }
+    if (!options.headers) { options.headers = {}; }
     Object.assign(options.headers, { Authorization: `Bearer ${this.accessToken}` });
 
     return <any>request(Object.assign({ url, method, json }, options));
@@ -121,14 +120,14 @@ export class Estimate {
   name: string;
   createdDate: Date;
   modifiedDate: Date;
-  isDeleted: boolean; 
+  isDeleted: boolean;
   projectId: string;
   estimateid: string;
   estimatorName: string;
   dueDate: Date;
   deletedDate: Date;
   measurementSystem: number;
-  laborUnits: 'Trimble Labour' | 'PHCC Labor' | 'MCAA Labor'; 
+  laborUnits: 'Trimble Labour' | 'PHCC Labor' | 'MCAA Labor';
 }
 
 export class Takeoff {
@@ -137,6 +136,7 @@ export class Takeoff {
   quantity: number;
   isValid?: boolean;
   systemColor?: string;
+  materialName?: string;
   materialIcon?: string;
   systemId?: string;
   systemName: string;
@@ -154,4 +154,9 @@ export class Takeoff {
   isAddition?: boolean;
   itemName: string;
   estimateId: string;
+  manufacturerName: string;
+  discountMultiplier?: number;
+  netPrice?: number;
+  totalPrice?: number;
+  totalLabor?: number;
 }
