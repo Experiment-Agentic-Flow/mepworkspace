@@ -29,6 +29,32 @@ export class WbsRowComponent {
         return this.library.systemWbsTypes.find( w => w.parent && w.parent.code == wbsType.code);
     }
 
+    /*
+    //get the number of flat wbses before this one since the last hierarchical one
+    private getFlatCount() : number {
+        let count = 0;
+        let ixthis = this.library.wbsTypes.indexOf(this.wbsType);
+
+        for (let ix = 0; ix < ixthis; ix++) {
+            let wt = this.library.wbsTypes[ix];
+            if (this.findWbsChild(wt)) {
+                count = 0;
+            }
+            else {
+                ++count;
+            }
+        }
+
+        console.log("flat count = " + count);
+
+        return count;
+    }
+
+    get flatCount(): number {
+        return this.getFlatCount();
+    }
+    */
+
     private getWbses() : WbsVM[] {
         if (! this._wbses) {
             //get wbstype hierarchy

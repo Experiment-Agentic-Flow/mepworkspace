@@ -39,8 +39,8 @@ export class ItemRowContainerComponent {
     }
 
     get wbsTypes() {
-        console.log(this.library ? "got library" : "no library");
-        console.log(this.library && this.library.wbsTypes ? "got types" : "no types");
+        //console.log(this.library ? "got library" : "no library");
+        //console.log(this.library && this.library.wbsTypes ? "got types" : "no types");
         return this.library.wbsTypes;
     }
 
