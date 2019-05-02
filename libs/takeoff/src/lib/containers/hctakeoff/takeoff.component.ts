@@ -49,6 +49,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   systems = null;
   scales = null;
   takeoffItems = null;
+  keybindings = null;
 
   displayContext = false;
   displaySelectedObjectBar = false;
@@ -113,7 +114,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   ngOnInit() {
     // active user settings is still mocked
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
-
+    this.keybindings = this.activeUserSettings.keybindings;
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(selectedDrawing => {
       if (selectedDrawing) {
         if (this.calculatedScale) {
@@ -175,12 +176,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       }
     })
 
-    this.takeoffSub = this.takeoffFacade.loaded$
-      .pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.takeoffFacade.allTakeoff$)
-      )
-      .subscribe(([isLoaded, allTakeoffData]) => {
+    this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$)).subscribe(([isLoaded, allTakeoffData]) => {
         if (isLoaded) {
           this.activeAnnotations = null;
           this.activeAuditTrail = null;

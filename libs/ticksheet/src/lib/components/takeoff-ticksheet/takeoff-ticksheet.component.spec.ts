@@ -102,6 +102,7 @@ describe('TakeoffTicksheetComponent', () => {
     unloadPricing() { },
     loadPickListParts() { },
     selectTakeoffPicklist() { },
+    resetSelectedPicklist() {},
     loadedFlatSystems$: of([]),
     allFlatSystems$: of([]),
     takeoffItemPricing$: of([])

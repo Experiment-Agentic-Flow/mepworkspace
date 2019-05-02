@@ -15,7 +15,9 @@ export enum CustomerActionTypes {
   SaveCustomerError = '[Customer] Save Customer Error',
   CustomerSaved = '[Customer] Customer Saved',
   CustomerSavedError = '[Customer] Customer Saved Error',
-  CustomerClaimAdded = '[Customer] Customer Claim Added'
+  CustomerClaimAdded = '[Customer] Customer Claim Added',
+  SelectCurrentCustomer = "[Customer] Select Current Customer",
+  RemoveCustomerClaim = "[Customer]  Remove Customer Claim"
 }
 
 export class LoadCustomer implements Action {
@@ -31,6 +33,11 @@ export class CustomerSelected implements Action {
   readonly type = CustomerActionTypes.CustomerSelected;
   constructor(public customerId: string) {}
 }
+
+export class SelectCurrentCustomer implements Action {
+  readonly type = CustomerActionTypes.SelectCurrentCustomer;
+}
+
 
 export class CustomerSelectedError implements Action {
   readonly type = CustomerActionTypes.CustomerSelectedError;
@@ -77,15 +84,21 @@ export class UserCustomerCreated implements Action {
 
 export class CustomerClaimAdded implements Action {
   readonly type = CustomerActionTypes.CustomerClaimAdded;
+  constructor(public payload: string) {}
+
 }
 export class UserCustomerCreatedError implements Action {
   readonly type = CustomerActionTypes.UserCustomerCreatedError;
 }
 
+export class RemoveCustomerClaim implements Action {
+  readonly type = CustomerActionTypes.RemoveCustomerClaim;
+}
+
 export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError 
 | CustomerSelected | CustomerSelectedError | CreateUserCustomer | CreateUserCustomerError 
 | UserCustomerCreated | UserCustomerCreatedError | 
-  SaveCustomer | SaveCustomerError | CustomerSaved | CustomerSavedError;
+  SaveCustomer | SaveCustomerError | CustomerSaved | CustomerSavedError | CustomerClaimAdded | SelectCurrentCustomer | RemoveCustomerClaim;
 
 export const fromCustomerActions = {
   LoadCustomer,
@@ -100,5 +113,8 @@ export const fromCustomerActions = {
   SaveCustomer,
   SaveCustomerError,
   CustomerSaved,
-  CustomerSavedError
+  CustomerSavedError,
+  CustomerClaimAdded,
+  SelectCurrentCustomer,
+  RemoveCustomerClaim
 };

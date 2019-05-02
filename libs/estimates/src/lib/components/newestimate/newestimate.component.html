@@ -32,7 +32,7 @@
         </dxi-validation-rule>
       </dxi-item>
 
-      <dxi-item dataField="laborUnits" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Labor units'}"
+      <dxi-item dataField="laborUnits" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Labor Units'}"
    [editorOptions]="{ items: laborUnits }"></dxi-item>
 
    <dxi-item dataField="measurementSystem" cssClass="form-row" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}"
@@ -48,6 +48,7 @@
   <div class="form-row">
     <div class="col-6">
       <dx-button
+        id="btnCancelNewEstimate"
         itemType="button"
         text="Cancel"
         [useSubmitBehavior]="false"
@@ -58,6 +59,7 @@
     </div>
     <div class="col-6">
       <dx-button
+      id="btnCreateNewEstimate"
         itemType="button"
         text="Create estimate"
         [useSubmitBehavior]="true"

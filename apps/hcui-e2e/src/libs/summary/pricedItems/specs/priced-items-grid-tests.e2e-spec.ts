@@ -25,7 +25,7 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     it('Test 2 - ensure that correct number of rows are displayed in priced items data table', () => {
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(20);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(21);
     })
 
     it('Test 3 - ensure that correct number of columns are  displayed in priced items table', () => {
@@ -53,23 +53,23 @@ describe('Priced Items - Grid Tests', () => {
 
     it('Test 5 - ensure that correct grid cell values are displayed', () => {
         expect(pricedItemsPage.getAllCellValuesForRow(0)).toEqual([
-            { 'System': 'Domestic hot water' },
-            { 'Material': ' Copper (Sweat)' },
-            { 'ItemType': 'Fitting' },
-            { 'ItemDescription': 'Reducer' },
-            { 'Size': '1/4"' },
-            { 'Manufacturer': 'Elkhart' },
-            { 'Quantity': '10 ' },
-            { 'Price': '2.00' },
-            { 'DiscountMultiplier': '0.800' },
-            { 'NetPrice': '1.60' },
-            { 'Labor': '1.000' },
-            { 'TotalPrice': '16.00' },
-            { 'TotalLabor': '10.000' }])
+             'Domestic hot water' ,
+             ' Copper (Sweat)' ,
+             'Fitting' ,
+             'Reducer' ,
+             '1/4"' ,
+             'Elkhart' ,
+             '10 ' ,
+             '2.00' ,
+             '0.800' ,
+             '1.60' ,
+             '1.000' ,
+             '16.00' ,
+             '10.000' ])
     })
 
     it('Test 6 - ensure that images are displayed for all the items', () => {
-        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(20);
+        expect(pricedItemsPage.getNumberOfMaterailImages()).toEqual(21);
     })
 
     it('Test 7 - ensure that correct image is displayed for Material', () => {
@@ -81,7 +81,7 @@ describe('Priced Items - Grid Tests', () => {
                 browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png',
                 browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', 
                 browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png',
-                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png'
+                browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png', browser.baseUrl + '/assets/images/material_icon_abs.png'
             ])
         })
     })
@@ -95,21 +95,21 @@ describe('Priced Items - Grid Tests', () => {
     it('Test 9 - ensure that correct row is selected when select row is checked', () => {
         pricedItemsPage.selectRows(0);
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
-            [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+            [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
         );
     })
 
     it('Test 10 - ensure that all rows are selected when select all rows is checked', () => {
         pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
-            [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+            [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
         );
     })
 
     it('Test 11 - ensure that all rows are de-selected when select all rows is unchecked', () => {
         pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
-            [false, false, false, false, false, false, false, false, false, false, false, false, false, false,false, false,false, false, false, false]
+            [false, false, false, false, false, false, false, false, false, false, false, false, false, false,false, false,false, false, false, false, false]
         );
     })
 });

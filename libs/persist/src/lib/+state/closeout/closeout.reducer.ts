@@ -2,7 +2,7 @@ import { CloseoutAction, CloseoutActionTypes } from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { GeneralExpensePayloadModel } from './models/generalExpense';
 import { ContractPayloadModel } from './models/subContractors';
-import { FinalPricing } from './models/finalPricing';
+import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, SubContractorsPricingModel } from './models/finalPricing';
 import { LaborPayloadModel } from './models/labor';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
@@ -14,7 +14,11 @@ export interface CloseoutState {
   equipment: EquipmentPayloadModel;
   generalExpense: GeneralExpensePayloadModel;
   sub: ContractPayloadModel;
-  finalPricing: FinalPricing;
+  finalPricing: FinalPricingPayloadModel;
+  materialPricing: MaterialPricingModel;
+  laborPricing: LaborPricingModel;
+  rentalEquipmentPricing: RentalEquipmentPricingModel;
+  subContractorPricing: SubContractorsPricingModel; 
   selectedLaborTotalId?: string | number;
   laborLoaded: boolean;
   equipmentLoaded: boolean;
@@ -34,6 +38,10 @@ export const initialCloseoutState: CloseoutState = {
   generalExpense: null,
   sub: null,
   finalPricing: null,
+  materialPricing: null,
+  laborPricing: null,
+  rentalEquipmentPricing: null,
+  subContractorPricing: null,
   laborLoaded: false,
   equipmentLoaded: false,
   generalExpenseLoaded: false,
@@ -55,7 +63,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         labor: action.payload,
-        laborLoaded: true
+        laborLoaded: true 
       };
       break;
     }
@@ -71,7 +79,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         equipment: action.payload,
-        equipmentLoaded: true
+        equipmentLoaded: true  
       };
       break;
     }
@@ -87,7 +95,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         generalExpense: action.payload,
-        generalExpenseLoaded: true
+        generalExpenseLoaded: true  
       };
       break;
     }
@@ -103,11 +111,19 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         sub: action.payload,
-        subLoaded: true
+        subLoaded: true  
       };
       break;
     }
     case CloseoutActionTypes.FinalPricingLoaded: {
+      state = {
+        ...state,
+        finalPricing: action.payload,
+        finalPricingLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateFinalPricingPayloadModelSaved: {
       state = {
         ...state,
         finalPricing: action.payload,
