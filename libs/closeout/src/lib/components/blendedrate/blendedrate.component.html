@@ -1,13 +1,13 @@
 <div class="row my-2">
   <div class="col">
-    <div class="card" style="max-width: 100%;">
+    <div class="card" style="max-width: 100%;border-top:5px solid #00437B;">
       <div class="card-body">
         <div class="row">
           <div class="col-3">
             <h4>Direct Labor</h4>
             <!-- <small>Covers factors related to costs for different systems.</small> -->
           </div>
-          <div class="col-9"  (click)="activate()" [ngStyle]="fetchOpacity()"  >
+          <div class="col-9" (click)="activate()" [ngStyle]="fetchOpacity()">
             <div class="row">
               <div class="col-3">
                 <strong>
@@ -15,40 +15,28 @@
                 </strong>
                 <!-- <small>Covers factors related to costs for different systems.</small> -->
               </div>
-              <div class="col-2" >
-                <h5>Cost ({{this.currencyCode}})</h5>
-                <form [formGroup]="blendedFormCost">
-    
-                  <input id="cost" (change)="saveLaborVals($event)" formControlName="cost" type="number" min="0.00" max="999999.00"
-                    onclick="this.select()" width="25x">
-                  <!-- conflicts with mep-apptwodigitdecimalnumber directive onclick="this.select()" -->
-                  <!-- <div *ngIf="submitted && invalidCost">
-                    <div class="text-danger">Cost is limited to two decimals</div>
-                  </div> -->
-                </form>
+              <div class="col-2">
+                <h5>Cost</h5> <!-- ({{this.currencyCode}})-->
+                <!-- https://community.devexpress.com/blogs/oliver/archive/2017/11/17/localization-formatting-and-mask-improvements-for-devextreme-html5-widgets-v17-2.aspx -->
+                <dx-number-box id="cost" [(value)]="laborModel.blended.cost" format= "$#,##0.##"
+                  (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" type="fixedPoint"
+                  precision="2" dataType="number">
+                </dx-number-box>
               </div>
               <div class="col-2">
-                <h5>Burden ({{this.percentSymbol}})</h5>
-                <form [formGroup]="blendedFormBurden">
-                  <input id="burden" (change)="saveLaborVals($event)" formControlName="burden" type="number" min="0.000" max="100.000"
-                    onclick="this.select()" width="25x">
-                  <!-- <div *ngIf="submitted && invalidBurden">
-                    <div class="text-danger">Blended is limited to three decimals</div>
-                  </div> -->
-                </form>
+                <h5>Burden</h5> <!-- ({{this.percentSymbol}}) -->
+                <dx-number-box id="burden" [(value)]="laborModel.blended.burden" format="#0.000%" [value]="0.000"
+                  (change)="onDataChange($event)" type="fixedPoint" [step]="0" (onFocusIn)="onFocusInAction($event)"
+                  dataType="number" precision="3">
+                </dx-number-box>
               </div>
               <div class="col-2">
-                <h5>Fringe ({{this.currencyCode}})</h5>
-                <form [formGroup]="blendedFormFringe">
-                  <input id="fringe" (change)="saveLaborVals($event)" formControlName="fringe" type="number" min="0.00" max="999999.00"
-                    onclick="this.select()" width="25px">
-                  <!-- <div *ngIf="submitted && invalidFringe">
-                    <div class="text-danger">Fringe is limited to two decimals</div>
-                  </div> -->
-                </form>
+                <h5>Fringe </h5> <!-- ({{this.currencyCode}}) -->
+                <dx-number-box id="fringe" [(value)]="laborModel.blended.fringe" format="$#,##0.##"
+                  (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" dataType="number"
+                  type="fixedPoint" precision="2">
+                </dx-number-box>
               </div>
-            
-              
             </div>
           </div>
 
