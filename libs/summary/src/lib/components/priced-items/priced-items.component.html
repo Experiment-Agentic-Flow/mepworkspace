@@ -53,6 +53,10 @@
     <!-- Column Definitions-->
     <dxi-column type="selection" [showInColumnChooser]="false"></dxi-column>
 
+    <dxi-column dataField="drawingName" caption="Drawing" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
+      [allowEditing]="false" width="150" [showInColumnChooser]="false">
+    </dxi-column>
+
     <dxi-column dataField="system" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
       [allowEditing]="false" width="150" [showInColumnChooser]="false">
     </dxi-column>
