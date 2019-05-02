@@ -32,11 +32,16 @@ export class CostLibraryViewModel implements CostLibrary {
 }
 
 export interface CostLibrariesState {
+  // What if some of them become stale?
   costLibraryList: CostLibrary[]; // list of Costlibraries; analogous to a sql normalized table
   selectedId?: string | number; // which Costlibraries record has been selected
   loaded: boolean; // has the Costlibraries list been loaded
   error?: any; // last none error (if any)
-  spreadsheetList: LibraryForSpreadsheet[];
+  // Caution: Updating lib must also update its spreadsheet
+  // TODO: Find better solution
+  spreadsheetList: LibraryForSpreadsheet[]; 
+  // Which Costlibraries is just created?
+  createdId?: string | number; 
 }
 
 export interface CostLibrariesPartialState {
@@ -46,7 +51,7 @@ export interface CostLibrariesPartialState {
 export const initialState: CostLibrariesState = {
   costLibraryList: [],
   loaded: false,
-  spreadsheetList: [],
+  spreadsheetList: []
 };
 
 export function costLibrariesReducer(
@@ -66,11 +71,13 @@ export function costLibrariesReducer(
       state = {
         ...state,
         costLibraryList: [...state.costLibraryList, action.payload],
-        selectedId: action.payload.id
+        selectedId: action.payload.id,
+        createdId: action.payload.id
       };
       //console.log("CL created:", action.payload.id);
       break;
     }
+    // May not need this
     case CostLibrariesActionTypes.CostLibrarySelected: {
       state = {
         ...state,
@@ -101,19 +108,34 @@ export function costLibrariesReducer(
       break;
     }
     case CostLibrariesActionTypes.UpdateCostLibrary: {
-      const index = state.costLibraryList.findIndex(x => x.id === action.payload.id);
+      // Update the library
+      let index = state.costLibraryList.findIndex(x => x.id === action.payload.id);
       const library = state.costLibraryList[index];
-      const updated = {
+      const updatedLibrary = {
         ...library,
         ...action.payload
       };
 
       const costLibraryList = [...state.costLibraryList];
-      costLibraryList[index] = updated;
+      costLibraryList[index] = updatedLibrary;
 
+      // Update its spreadsheet
+      index = state.spreadsheetList.findIndex(x => x.id === action.payload.id);
+
+      const spreadsheet = state.spreadsheetList[index];
+      const updatedSpreadsheet = {
+        ...spreadsheet,
+        ...action.payload
+      };
+
+      const spreadsheetList = [...state.spreadsheetList];
+      spreadsheetList[index] = updatedSpreadsheet;
+
+      // Put them back together
       state = {
         ...state,
         costLibraryList: costLibraryList,
+        spreadsheetList: spreadsheetList
       };
       break;
     }
