@@ -19,6 +19,9 @@ import { ReactiveFormsModule } from '@angular/forms'
 import { InputRefDirective } from './reactive/InputRefDirective'
 import { TextInput1Component } from './reactive/TextInput1Component'
 import { TestFormComponent } from './reactive/TestFormComponent'
+import { ComboBoxComponent } from './combobox/ComboBoxComponent';
+import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
+import { CustomCheckBoxComponent } from './checkbox/CustomCheckBoxComponent';
 
 @NgModule({
   imports: [
@@ -29,6 +32,9 @@ import { TestFormComponent } from './reactive/TestFormComponent'
   ],
   declarations: [
     ComboTitleComponent,
+    ComboBoxComponent,
+    CheckBoxComboBoxComponent,
+    CustomCheckBoxComponent,
     SectionHeaderComponent,
     TabComponent,
     TabsComponent,
@@ -45,6 +51,9 @@ import { TestFormComponent } from './reactive/TestFormComponent'
   ],
   exports: [
     ComboTitleComponent,
+    ComboBoxComponent,
+    CheckBoxComboBoxComponent,
+    CustomCheckBoxComponent,
     SectionHeaderComponent,
     TabComponent,
     TabsComponent,
