@@ -43,9 +43,9 @@ interface CostType {
 
 @Component({
     selector: "item-form-cost-row", // [] is required in selector for the component to be used as table row
-    templateUrl: "./ItemFormCostRowComponent.html",
+    templateUrl: "./item-form-cost-row.component.html",
     styleUrls: [
-        "./ItemFormCostRowComponent.css"
+        "./item-form-cost-row.component.css"
     ]
 })
 export class ItemFormCostRowComponent implements OnInit {
@@ -59,7 +59,7 @@ export class ItemFormCostRowComponent implements OnInit {
     @Input() costCenter: CostCenter;
     @Input() jobCostCategoryWbsItems: WbsItem[];
     //@Input() unitSearchProvider: SearchProvider; // for material types
-    @Output() fieldChanged = new EventEmitter<{itemId: string, costItem: CostItem, fieldName: string}>();
+    @Output() fieldChanged = new EventEmitter<string>();
  
     public columnInfos: any[];// TODO: find a place for ColumnInfo[];
     public includeJcc = true; 
@@ -113,7 +113,7 @@ export class ItemFormCostRowComponent implements OnInit {
                 const oldValue = this.getFieldValue(this.costItem, fieldName);
                 if (oldValue !== newValue) {
                     this.setFieldValue(this.costItem, fieldName, newValue);
-                    this.fieldChanged.emit({itemId: this.itemId, costItem: this.costItem, fieldName: fieldName});
+                    this.fieldChanged.emit(fieldName);
                 }
             }
 

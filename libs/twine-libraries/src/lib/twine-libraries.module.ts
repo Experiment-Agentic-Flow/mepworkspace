@@ -22,6 +22,11 @@ import { CostLibraryComponent } from './containers/cost-library/cost-library.com
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
+import { ItemsContainer2Component } from './components/costlibraries/items-container/items-container2.component';
+import { ItemRowContainer2Component } from './components/costlibraries/item-row-container/item-row-container2.component';
+import { ItemFormItemRowComponent } from './components/costlibraries/item-form-item-row/item-form-item-row.component';
+import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
+import { DataEntryComponent } from './common/DataEntryComponent';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -45,6 +50,11 @@ export const librariesRoutes: Route[] = [
     ItemsContainerComponent,
     ItemRowContainerComponent,
     ViewcostlibrariesComponent,
+    ItemsContainer2Component,    
+    ItemRowContainer2Component,    
+    ItemFormItemRowComponent,    
+    ItemFormCostRowComponent, 
+    DataEntryComponent   
   ],
   providers: [CreateComponent]
 })
