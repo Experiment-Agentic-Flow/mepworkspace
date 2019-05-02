@@ -1,7 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { JobItemComponent } from './job-item.component';
-import { DxFormModule } from 'devextreme-angular';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
 import { PicklistsFacade, PersistConfigService } from '@hcworkspace/persist';

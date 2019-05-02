@@ -31,7 +31,8 @@ const getSelectedEntitlement = createSelector(
   getSelectedId,
   (entitlement, id) => {
     const result = entitlement.find(it => it['id'] === id);
-    return result ? Object.assign({}, result) : undefined;
+    return result;
+    // return result ? Object.assign({}, result) : undefined;
   }
 );
 
