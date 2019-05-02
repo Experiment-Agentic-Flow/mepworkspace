@@ -100,6 +100,23 @@ export function costLibrariesReducer(
       };
       break;
     }
+    case CostLibrariesActionTypes.UpdateCostLibrary: {
+      const index = state.costLibraryList.findIndex(x => x.id === action.payload.id);
+      const library = state.costLibraryList[index];
+      const updated = {
+        ...library,
+        ...action.payload
+      };
+
+      const costLibraryList = [...state.costLibraryList];
+      costLibraryList[index] = updated;
+
+      state = {
+        ...state,
+        costLibraryList: costLibraryList,
+      };
+      break;
+    }
   }
   return state;
 }

@@ -120,4 +120,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.takeoffUnit = "each";
     this.library.items.push(item);
   }
+
+  updateCostLibrary(){
+    this.costLibraryFacade.updateCostLibrary(this.library);
+  }
 }

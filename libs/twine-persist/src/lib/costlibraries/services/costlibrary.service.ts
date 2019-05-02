@@ -24,9 +24,8 @@ export class CostLibraryService {
   }
 
   createCostLibrary(costLibrary: CostLibraryCreateDto): Observable<CostLibraryCreateDto> {
-    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http
-      .post<CostLibraryCreateDto>(`${this.costLibraryUrl}/create`, costLibrary, { headers: headers })
+      .post<CostLibraryCreateDto>(`${this.costLibraryUrl}/create`, costLibrary, { headers: this.headers })
       .pipe(tap(data => console.log('createCostLibrary: ' + JSON.stringify(data))));
   }
 
@@ -38,4 +37,11 @@ export class CostLibraryService {
   deleteCostLibrary(id: string): Observable<boolean> {
     return this.http.delete<boolean>(`${this.costLibraryUrl}/${id}`);
   }
+
+  updateCostLibrary(id: string, costLibrary: CostLibraryDto): Observable<CostLibraryDto> {
+    // It gets HTTP 400 for some reason
+    return this.http.patch<CostLibraryDto>(`${this.costLibraryUrl}/${id}`, costLibrary, { headers: this.headers });
+  }
+
+  private readonly headers = new HttpHeaders({ 'Content-Type': 'application/json' });
 }
