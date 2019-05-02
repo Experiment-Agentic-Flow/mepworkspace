@@ -5,7 +5,7 @@ import { select, Store } from '@ngrx/store';
 import { CostLibrariesPartialState } from './costlibraries.reducer';
 import { CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 import { costLibrariesQuery } from './costlibraries.selectors';
-import { LoadCostLibraries, CreateCostLibrary, CostLibrarySelected, GetLibraryForSpreadsheet } from './costlibraries.actions';
+import { LoadCostLibraries, CreateCostLibrary, CostLibrarySelected, GetLibraryForSpreadsheet, DeleteCostLibrary } from './costlibraries.actions';
 
 @Injectable()
 export class CostLibrariesFacade {
@@ -29,5 +29,9 @@ export class CostLibrariesFacade {
 
   getLibraryForSpreadsheet(id: string) {
     this.store.dispatch(new GetLibraryForSpreadsheet(id));
+  }
+
+  deleteLibrary(id: string){
+    this.store.dispatch(new DeleteCostLibrary(id))
   }
 }
