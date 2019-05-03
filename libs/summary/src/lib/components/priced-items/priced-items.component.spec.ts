@@ -11,6 +11,7 @@ import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import ArrayStore from 'devextreme/data/array_store';
 import { ShareModule, LocaleService } from "@hcworkspace/share";
+import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 
 
 @Directive({
@@ -41,8 +42,12 @@ describe('Priced items component', () => {
       updateSelectedPricedItems(ids) { }
     };
 
-    const localeFacade = <any> {
+    const localeFacade = <any>{
       getCountryCode() { return 'en-US'; }
+    }
+
+    const pricedItemsOrderServiceFacade = <any>{
+      getItemTypeOrder() { return [] }
     }
 
     TestBed.configureTestingModule({
@@ -56,7 +61,8 @@ describe('Priced items component', () => {
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
-        { provide: LocaleService, useFactory: () => localeFacade }
+        { provide: LocaleService, useFactory: () => localeFacade },
+        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade }
 
       ]
     }).compileComponents();
@@ -286,7 +292,7 @@ describe('Priced items component', () => {
     expect(result).toEqual("100.000");
   })
 
-  it('formatEditedCell should return false if cell is not editable',()=>{
+  it('formatEditedCell should return false if cell is not editable', () => {
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject.formatEditedCell({ column: { allowEditing: false } })).toEqual(false);
   });
@@ -299,9 +305,9 @@ describe('Priced items component', () => {
         fieldManuallyChanged: false
       },
       column: {
-          allowEditing: true, dataField: 'field'
-        }
+        allowEditing: true, dataField: 'field'
       }
+    }
     )).toEqual(false);
     
   });
@@ -318,6 +324,72 @@ describe('Priced items component', () => {
       }
     }
     )).toEqual(true);
+  });
+
+  describe('sortPricedItemsByItemType', () => {
+    
+    const itemTypeData = [
+      { group: 'group1', itemType: 'type 1' },
+      { group: 'group1', itemType: 'type 2' },
+      { group: 'group2', itemType: 'type 1' },
+      { group: 'group2', itemType: 'type 2' },
+      { group: 'group3', itemType: 'type' }
+    ];
+      
+    it('should compare values and return 0 if both values are the same', () => {
+      
+      const subject = TestBed.get(PricedItemsComponent);
+      spyOn(this.pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+
+      const item1 = { group: 'group1', itemType: 'item1' };
+      const item2 = { group: 'group1', itemType: 'item1' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(0);
+    });
+
+    it('should compare values and return -1 if value 1 should come before value 2', () => {
+      
+      const subject = TestBed.get(PricedItemsComponent);
+      spyOn(this.pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+
+      expect(subject.sortPricedItemsByItemType('Item 1', 'Item 2')).toEqual(-1);
+    });
+
+    it('should compare values and return -1 if value 1 is not in the defined list returned by the service', () => {
+      
+      const subject = TestBed.get(PricedItemsComponent);
+      spyOn(this.pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue([
+        'Item 1',
+        'Item 2'
+      ]);
+
+      expect(subject.sortPricedItemsByItemType('Not present', 'Item 1')).toEqual(-1);
+    });
+
+    it('should compare values and return +1 if value 1 should come after value 2', () => {
+      
+      const subject = TestBed.get(PricedItemsComponent);
+      spyOn(this.pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+
+      expect(subject.sortPricedItemsByItemType('Item 1', 'Item 2')).toEqual(1);
+    });
+
+    it('should compare values and return +1 if value 2 is not in the defined list returned by the service', () => {
+      
+      const subject = TestBed.get(PricedItemsComponent);
+      spyOn(this.pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+
+      expect(subject.sortPricedItemsByItemType('Item 2', 'Not Present')).toEqual(1);
+    });
+  });
+
+  describe('getItemTypeSortValue', () => {
+
+    it('should create an item which includes the component group and item type for sort comparison', () => {
+
+      const subject = TestBed.get(PricedItemsComponent);
+      expect(subject.getItemTypeSortValue({ itemType: 'Item Type', componentGroup: 'Component Group' })).toBe({ itemType: 'Item Type', componentGroup: 'Component Group' });
+    });
   });
 
   it('onContentReady, should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
@@ -347,6 +419,7 @@ describe('Priced items component', () => {
       [['grouped-row-1']],
       [['grouped-row-1', 'grouped-row-2']]
     ]);
+
   });
 
   describe('onOptionChanged', () => {

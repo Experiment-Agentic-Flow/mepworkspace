@@ -9,6 +9,7 @@ import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 import { map, tap, distinctUntilChanged, take } from "rxjs/operators";
 import { Observable } from "rxjs";
 import { LocaleService } from "@hcworkspace/share";
+import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 
 declare interface GroupInfo {
   key: string[],
@@ -22,6 +23,7 @@ declare interface GroupInfo {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit {
+  
   get currentDate() { return Date.now() }
 
   get selectedPricedItems$() {
@@ -36,10 +38,16 @@ export class PricedItemsComponent implements OnInit {
   public currentFilter = { key: 'auto', name: 'Immediately' };
 
   private readonly keyFieldName = 'id';
-
-  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService) { }
+  private pricedItemTypeOrder: ItemTypeOrder[];
+  
+  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemOrderService: PricedItemsOrderService) { 
+   
+  }
 
   ngOnInit() {
+    
+    this.pricedItemTypeOrder = this.itemOrderService.getItemTypeOrder();
+
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
       map(items => items.reduce((current, item) => current + calculateTotalLabor(item), 0))
     );
@@ -205,5 +213,21 @@ export class PricedItemsComponent implements OnInit {
         groupInfo.rowKeys.push(dataItems[i][this.keyFieldName]);
       }
     }
+  }
+
+  getItemTypeSortValue = (rowData): ItemTypeOrder => {
+    return { componentGroup: rowData.componentGroup, itemType: rowData.itemType }
+  };
+
+  sortPricedItemsByItemType = (value1 : ItemTypeOrder, value2: ItemTypeOrder) => {
+
+    const value1Index = this.pricedItemTypeOrder.findIndex(value=>value.componentGroup===value1.componentGroup && value.itemType === value1.itemType);
+    const value2Index = this.pricedItemTypeOrder.findIndex(value => value.componentGroup === value2.componentGroup && value.itemType === value2.itemType);
+    
+    let result;
+
+    if (value1Index === value2Index) result = 0;
+    result = value1Index < value2Index ? -1 : 1;
+    return result;
   }
 }

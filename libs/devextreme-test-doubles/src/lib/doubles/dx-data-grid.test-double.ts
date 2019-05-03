@@ -95,6 +95,8 @@ export class DxiColumnTestDoubleComponent {
   @Input() editorOptions;
   @Input() allowSearch;
   @Input() allowGrouping;
+  @Input() sortingMethod;
+  @Input() sortIndex;
 
 }
 
@@ -157,4 +159,9 @@ export class DxoFormatTestDoubleComponent {
 export class DxoScrollingTestDoubleComponent {
   @Input() mode;
 }
+
+@Component({ selector: 'dxo-sorting', template: '' })
+export class DxoSortingTestDoubleComponent {
+  @Input() mode;
+};
 
