@@ -9,13 +9,16 @@ import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
 })
 export class CostLibraryService {
   // Use persist or not
+  // TODO: Delete when ready to turn on persist
   private realService = false;
   // TODO: Use right value from config svc; for dev, server side (mongo and CL svc) must be installed and running
   private costLibraryUrl: string;
 
   constructor(private http: HttpClient) {
-    if (this.realService)
+    if (this.realService){
+      // E.g. `${this.config.costLibraryURI}/customer/abc/libraries`
       this.costLibraryUrl = 'http://localhost:49792/customer/abc/libraries';
+    }
     else
       this.costLibraryUrl = 'api/costlibraries';
   }
@@ -41,7 +44,7 @@ export class CostLibraryService {
 
   updateCostLibrary(id: string, costLibrary: CostLibraryDto): Observable<CostLibraryDto> {
     // Must use JSON patch format: http://jsonpatch.com/
-    // TODO: Use right package to build the patch (w/ more props in future)
+    // TODO: Use right package or build the patch (w/ more props in future) yourself
     return this.http.patch<CostLibraryDto>(`${this.costLibraryUrl}/${id}`, [{ "op": "replace", "path": "/name", "value": costLibrary.name }]);
   }
 
