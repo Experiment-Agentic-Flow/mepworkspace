@@ -17,9 +17,16 @@
               <!-- Icon buttons -->
               <!-- These icons are in twineui app, and Button will be added to ids of their buttons -->
               <!-- TODO: (onButton)="settingsPanel.show()" -->
+              <!--
               <icon-button icon="navigation:settings" class="library-icon" id="settings"></icon-button>
               <icon-button icon="common:gridon" class="library-icon" id="gridon"></icon-button>
               <icon-button icon="common:filtericon" class="library-icon" id="filter"></icon-button>
+              -->
+              <!-- font buttons -->
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="icon-settings" class="library-icon" id="settings"></icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="icon-border-all" class="library-icon" id="gridon"></icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="icon-filter-default" class="library-icon" id="filter"></icon-button>
+
               <!-- Action buttons -->
               <!-- TODO: (onButton)="itemsComponent.addItem()" -->
               <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM"
@@ -27,7 +34,7 @@
                               (onButton)="addItem()">
               </primary-button>
             </section-header>
-            <div class="row chip-panels">
+          <div class="row chip-panels">
               <div class="col-6 m-0 p-0 pr-3">
                 <!-- <chip-panel #panel1 id="panel1" [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES"
