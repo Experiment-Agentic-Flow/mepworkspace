@@ -21,10 +21,9 @@ import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
 */
 import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
 import { WbsRowComponent } from "./wbs-row"
-import { ItemDto } from "apps/twineui/src/app/dto/item";
-import { WbsDto } from "apps/twineui/src/app/dto/wbs";
+import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 
-xdescribe(WbsRowComponent.name, () => {
+describe('WbsRowComponent', () => {
   let comp: WbsRowComponent;
   let fixture: ComponentFixture<WbsRowComponent>;
 
@@ -54,13 +53,13 @@ xdescribe(WbsRowComponent.name, () => {
     fixture = TestBed.createComponent(WbsRowComponent);
     comp = fixture.componentInstance;
 
-    comp.wbs = new WbsDto();
+    comp.wbsType = new WbsTypeVM();
     fixture.detectChanges();
   });
 
   it("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([comp.wbs.id, `${comp.wbs.id}-tab1`, `${comp.wbs.id}-tab2`, `${comp.wbs.id}-tab3`/*, `${comp.id}-nocost`*/]);
+    helper.mustHaveIds([`wbsType${comp.wbsType.id}`]);
   });
 });

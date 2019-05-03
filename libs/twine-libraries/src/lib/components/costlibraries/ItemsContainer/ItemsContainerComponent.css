@@ -5,7 +5,13 @@
 }
 
 .item-list {
+    padding-top: 0px;
+    display: block;
+}
+
+.item-list-hidden {
     padding-top: 8px;
+    display: none;
 }
 
 .column-heading-row {

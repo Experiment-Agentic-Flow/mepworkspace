@@ -1,8 +1,20 @@
-<div [id]="id" class="wbs-row">
-    <div>{{wbs.wbsType.name}}</div>
+<span [id]="id" *ngIf="wbses.length == 1">
+    <ng-container *ngFor="let wbs of wbses">
+        <span class="flat-wbs">
+            <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
+            <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'">{{wbs.code + " " + wbs.name}}</div>
+        </span>
+    </ng-container>
+</span>
+<span [id]="id" class="wbs-row" *ngIf="wbses.length > 1">
+    <div class="hierarchy-name">{{wbses.length > 1 ? wbsType.name : ""}}</div>
     <div>
-        <ng-container *ngFor="let column of wbsColumns">
-            <span contenteditable="true" class="wbs-cell" [style.width]="column.width">{{wbs[column.field]}}</span>
+        <ng-container *ngFor="let wbs of wbses; let i = index">
+            <span style="display: inline-block">
+                <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
+                <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'">{{wbs.code + " " + wbs.name}}</div>
+            </span>
+            <!--<br *ngIf="flatCount % 2 == 1" />-->
         </ng-container>
     </div>
-</div>
+</span>

@@ -1,20 +1,36 @@
 .wbs-row {
-    display: table;
-    padding-left: 16px;
+    padding-top: 8px;
+    background-color: white;
+    /*display: table;*/
+}
+
+.flat-wbs {
+    display: inline-block;
+    margin-top: 16px;
     padding-top: 8px;
     background-color: white;
 }
 
 .wbs-cell {
-    display: table-cell;
+    display: inline-block;
     border: solid 1px #D8D8D8;
     background-color: white;
-    float: left;
     margin-right: 8px;
     font-size: 14px;
-    align-content: center;
     text-align: left;
     padding: 8px;
     max-height: 100px;
     overflow-y: auto;
+}
+
+.hierarchy-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #363545;
+    margin-left: 8px;
+}
+
+.wbs-type-name {
+    margin-left: 8px;
+    color: #363545;
 }

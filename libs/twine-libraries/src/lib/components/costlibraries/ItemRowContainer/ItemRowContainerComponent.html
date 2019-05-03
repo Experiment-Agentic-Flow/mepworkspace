@@ -1,10 +1,12 @@
-<div [id]="id" class="item-row-container">
+<div *ngIf="item" [id]="id" class="item-row-container">
     <div class="item-row">
         <!--<span class="item-cell" (click)="isExpanded = !isExpanded" style="border: none; width: 32px; cursor:pointer">{{isExpanded ? "v" : "&gt;"}}</span>-->
         <icon-button (click)="onExpandCollapseClick()" 
                     style="width: 32px; padding: 4px; display: table-cell; transform: scale(0.5, 0.5)"
                     icon="common:expand"
                     pressedIcon="common:collapse"
+                    [preventPressedToggle] = "true"
+                    [pressed]="selected.item == item"
                     [shouldShowCircle]="false"></icon-button>
         <ng-container *ngFor="let column of itemColumns">
             <span class="item-cell" [id]="item.id + '.' + column.field" (blur)="saveChange(column.field)" contenteditable="true" [style.width]="column.width" [innerHtml]="item[column.field]"></span>
@@ -43,17 +45,10 @@
             </twn-tab>
             <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
                 <div class="tab-div">
-                    <div style="padding-bottom: 8px;">
-                        <div class="column-heading-row">
-                            <ng-container *ngFor="let column of wbsColumns">
-                                <span class="column-heading-cell" [style.width]="column.width">{{column.name}}</span>
-                            </ng-container>
-                        </div>
-                        <div>
-                            <ng-container *ngFor="let key of wbsKeys">
-                                <wbs-row [wbs]="item.wbses[key]" [item]="item" [wbsColumns]="wbsColumns"></wbs-row>
-                            </ng-container>
-                        </div>
+                    <div style="padding-bottom: 8px; margin-left: 16px">
+                        <ng-container *ngFor="let wbsType of wbsTypes">
+                            <wbs-row [library]="library" [wbsType]="wbsType" [item]="item" [wbsColumns]="wbsColumns"></wbs-row>
+                        </ng-container>
                     </div>
                 </div>
             </twn-tab>
