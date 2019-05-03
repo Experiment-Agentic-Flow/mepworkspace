@@ -2,14 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
-import { CostDto } from 'apps/twineui/src/app/dto/cost';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
-
-//import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
-//import { ItemDto } from 'apps/twineui/src/app/dto/item';
-//import { CostDto } from 'apps/twineui/src/app/dto/cost';
 
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
@@ -27,14 +20,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costLibraryId: string;
   private sub: any;
   private sub1: any;
-  public library: LibraryDataDto;
   public library: LibraryDataVM;
 
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
 
-  constructor(private route: ActivatedRoute) {
+  constructor(private route: ActivatedRoute, private costLibraryFacade: CostLibrariesFacade) {
     this.library = this.createMockLibrary();
   }
 
