@@ -297,7 +297,7 @@ tr.dx-data-row td.editable-cell > div{
     border-bottom: 1px solid $col_yellow_light;
 }
 
-// Special for totals (which is using h6 for now, may want to change that)
+// Special for totals (which is using h6 for now, we may want to change that)
 div.dx-template-wrapper[data-test-field="adjustedTotal"],
   div.dx-template-wrapper[data-test-field="total"]{
   display:flex;
