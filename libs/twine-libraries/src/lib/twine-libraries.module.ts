@@ -21,6 +21,10 @@ import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorM
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
+import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
+import { DragDropModule } from "@angular/cdk/drag-drop";
+import { ScrollDispatchModule } from "@angular/cdk/scrolling";
+import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
 import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
 
 export const librariesRoutes: Route[] = [
@@ -53,6 +57,7 @@ export const librariesRoutes: Route[] = [
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
+    WbsRowComponent,
     ViewCostLibrariesComponent,
   ],
   providers: [CreateComponent]
