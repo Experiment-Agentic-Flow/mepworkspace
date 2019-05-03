@@ -25,4 +25,30 @@ describe('CreateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should set popup visible false', () => {
+    component.popupVisible = true;
+    component.onEstimateCreated();
+    fixture.detectChanges();
+    expect(component.popupVisible).toBeFalsy();
+  });
+
+  it('should set popup visible false on cancel', () => {
+    component.popupVisible = true;
+    component.onEstimateSaveCanceled();
+    fixture.detectChanges();
+    expect(component.popupVisible).toBeFalsy();
+  });
+
+  it('should set popup visible true on create', () => {
+    component.popupVisible = false;
+    component.user = 'smokey';
+    component.createEstimate();
+    fixture.detectChanges();
+    expect(component.popupVisible).toBeTruthy();
+  });
+
+
+
+
 });
