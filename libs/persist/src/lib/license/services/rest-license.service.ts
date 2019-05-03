@@ -21,9 +21,7 @@ export class RestLicenseService {
   }
 
   getCustomers(): Observable<Customer[]> {
-    return this.httpClient.get<Customer[]>(this.env.licenseURI + '/customer/list').pipe(
-      catchError(this.handleError('getCustomers', []))
-    );
+    return this.httpClient.get<Customer[]>(this.env.licenseURI + '/customer/list');
   }
 
   addUserCustomer(customerId: string, email: string, adminEmail: string): Observable<User> {
