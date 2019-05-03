@@ -29,10 +29,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private sub1: any;
   public library: LibraryDataDto;
   public library: LibraryDataVM;
-  
-  //TODO: these are for mock data, remove when get real data
-  private costTypes: CostTypeVM[];
-  private wbsTypes: WbsTypeVM[];
 
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
@@ -109,33 +105,158 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     var library = new LibraryDataVM;
     library.items = [];
     library.wbsTypes = [];
+    library.systemWbsTypes = [];
+    library.systemWbses = [];
+    library.systemCostTypes = [];
     library.name = "Sample Cost Library";
 
     //cost types
-    this.costTypes = [];
-
     var costType = new CostTypeVM();
     costType.code = "Labor";
     costType.name = "Labour";
-    this.costTypes.push(costType);
+    library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
     costType.code = "Material";
     costType.name = "Material";
-    this.costTypes.push(costType);
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.code = "Equip";
+    costType.name = "Equipment";
+    library.systemCostTypes.push(costType);
 
     //wbs types
-    this.wbsTypes = [];
+    var csiWbsType = new WbsTypeVM();
+    csiWbsType.id = "1";
+    csiWbsType.order = 1;
+    csiWbsType.code = "CSI";
+    csiWbsType.name = "CSI";
+    library.wbsTypes.push(csiWbsType);
+    library.systemWbsTypes.push(csiWbsType);
 
-    var wbsType = new WbsTypeVM();
-    wbsType.code = "Minor";
-    wbsType.name = "Minor Section";
-    this.wbsTypes.push(wbsType);
+    var divWbsType = new WbsTypeVM();
+    divWbsType.id = "2";
+    divWbsType.order = 2;
+    divWbsType.code = "Division";
+    divWbsType.name = "Division";
+    divWbsType.parent = csiWbsType;
+    library.systemWbsTypes.push(divWbsType);
 
-    wbsType = new WbsTypeVM();
-    wbsType.code = "Location";
-    wbsType.name = "Location";
-    this.wbsTypes.push(wbsType);
+    var majorWbsType = new WbsTypeVM();
+    majorWbsType.id = "3";
+    majorWbsType.order = 3;
+    majorWbsType.code = "Major";
+    majorWbsType.name = "Major Section";
+    majorWbsType.parent = divWbsType;
+    library.systemWbsTypes.push(majorWbsType);
+
+    var minorWbsType = new WbsTypeVM();
+    minorWbsType.id = "4";
+    minorWbsType.order = 4;
+    minorWbsType.code = "Minor";
+    minorWbsType.name = "Minor Section";
+    minorWbsType.parent = majorWbsType;
+    library.systemWbsTypes.push(minorWbsType);
+
+    var locWbsType = new WbsTypeVM();
+    locWbsType.id = "5";
+    locWbsType.order = 5;
+    locWbsType.code = "Location";
+    locWbsType.name = "Location";
+    library.systemWbsTypes.push(locWbsType);
+
+    var jobCostWbsType = new WbsTypeVM();
+    jobCostWbsType.id = "6";
+    jobCostWbsType.order = 7;
+    jobCostWbsType.code = "JobCost";
+    jobCostWbsType.name = "Job Cost Phase";
+    library.wbsTypes.push(jobCostWbsType);
+    library.systemWbsTypes.push(jobCostWbsType);
+
+    var acctWbsType = new WbsTypeVM();
+    acctWbsType.id = "7";
+    acctWbsType.order = 6;
+    acctWbsType.code = "Acct";
+    acctWbsType.name = "Accounting";
+    library.wbsTypes.push(acctWbsType);
+    library.systemWbsTypes.push(acctWbsType);
+
+    var wbs8WbsType = new WbsTypeVM();
+    wbs8WbsType.id = "8";
+    wbs8WbsType.order = 8;
+    wbs8WbsType.code = "Wbs8";
+    wbs8WbsType.name = "Wbs 8";
+    library.wbsTypes.push(wbs8WbsType);
+    library.systemWbsTypes.push(wbs8WbsType);
+
+    var wbs9WbsType = new WbsTypeVM();
+    wbs9WbsType.id = "9";
+    wbs9WbsType.order = 9;
+    wbs9WbsType.code = "Wbs9";
+    wbs9WbsType.name = "Wbs 9";
+    library.wbsTypes.push(wbs9WbsType);
+    library.systemWbsTypes.push(wbs9WbsType);
+
+    library.wbsTypes.sort((wt1: WbsTypeVM, wt2: WbsTypeVM) => wt1.order - wt2.order);
+
+    //system wbses (wbs items)
+    var div = new WbsVM();
+    div.wbsType = library.systemWbsTypes[1];
+    div.code = "03";
+    div.name = "Concrete";
+    library.systemWbses.push(div);
+
+    var maj = new WbsVM();
+    maj.wbsType = library.systemWbsTypes[2];
+    maj.code = "0301";
+    maj.name = "Concrete Cast In Place";
+    maj.parent = div;
+    library.systemWbses.push(maj);
+
+    var min1 = new WbsVM();
+    min1.wbsType = library.systemWbsTypes[3];
+    min1.code = "030101";
+    min1.name = "Concrete Material";
+    min1.parent = maj;
+    library.systemWbses.push(min1);
+
+    var min2 = new WbsVM();
+    min2.wbsType = library.systemWbsTypes[3];
+    min2.code = "030102";
+    min2.name = "Concrete Finishing";
+    min2.parent = maj;
+    library.systemWbses.push(min2);
+
+    var jc = new WbsVM();
+    jc.wbsType = library.systemWbsTypes[5];
+    jc.code = "03.100";
+    jc.name = "Concrete Flatwork";
+    library.systemWbses.push(jc);
+
+    var acct1 = new WbsVM();
+    acct1.wbsType = library.systemWbsTypes[6];
+    acct1.code = "111222";
+    acct1.name = "Self Perform Concrete Work";
+    library.systemWbses.push(acct1);
+
+    var acct2 = new WbsVM();
+    acct2.wbsType = library.systemWbsTypes[6];
+    acct2.code = "111333";
+    acct2.name = "Self Perform Coordinated Concrete Work";
+    library.systemWbses.push(acct2);
+
+    var wbs8 = new WbsVM();
+    wbs8.wbsType = library.systemWbsTypes[7];
+    wbs8.code = "10";
+    wbs8.name = "Subcontracted work";
+    library.systemWbses.push(wbs8);
+
+    var wbs9 = new WbsVM();
+    wbs9.wbsType = library.systemWbsTypes[8];
+    wbs9.code = "AA";
+    wbs9.name = "Insured";
+    library.systemWbses.push(wbs9);
 
     //first item
     var item = new ItemVM();
@@ -149,7 +270,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     //first item costs
     var cost = new CostVM();
-    cost.costType = this.costTypes[0];
+    cost.costType = library.systemCostTypes[0];
     cost.conversion = 0.1;
     cost.rate = 20;
     cost.unit = "hour";
@@ -157,7 +278,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.costs[cost.costType.code] = cost;
 
     cost = new CostVM();
-    cost.costType = this.costTypes[1];
+    cost.costType = library.systemCostTypes[1];
     cost.conversion = 0.012345679012345678;
     cost.rate = 80;
     cost.unit = "cuyd";
@@ -165,23 +286,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.costs[cost.costType.code] = cost;
 
     //first item wbses
-    var wbs = new WbsVM();
-    wbs.wbsType = this.wbsTypes[0];
-    wbs.code = "021010";
-    wbs.name = "Concrete Slab";
-    item.wbses[wbs.wbsType.code] = wbs;
+    item.wbses[minorWbsType.code] = min1;
+    item.wbses[jobCostWbsType.code] = jc;
+    item.wbses[acctWbsType.code] = acct1;
+    item.wbses[wbs8WbsType.code] = wbs8;
+    item.wbses[wbs9WbsType.code] = wbs9;
 
-    wbs = new WbsVM();
-    wbs.wbsType = this.wbsTypes[1];
-    wbs.name = "Driveway";
-    item.wbses[wbs.wbsType.code] = wbs;
-
-    for (let ix = 0; ix < 100; ix++) {
+    for (let ix = 0; ix < 50000; ix++) {
       //second item
       item = new ItemVM();
       library.items.push(item);
-      item.id = "" + (2 + ix);
-      item.code = "0020";
+      item.id = "" + (ix + 2);
+      item.code = "00" + ((ix + 2) * 10);
       item.description = "Concrete slab finishing " + (ix + 1);
       item.takeoffUnit = "sqft";
       item.costs = {};
@@ -189,7 +305,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       
       //second item costs
       cost = new CostVM();
-      cost.costType = this.costTypes[0];
+      cost.costType = library.systemCostTypes[0];
       cost.conversion = 0.1;
       cost.rate = 20;
       cost.unit = "hour";
@@ -197,16 +313,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       item.costs[cost.costType.code] = cost;
 
       //second item wbses
-      var wbs = new WbsVM();
-      wbs.wbsType = this.wbsTypes[0];
-      wbs.code = "021010";
-      wbs.name = "Concrete Slab";
-      item.wbses[wbs.wbsType.code] = wbs;
-
-      wbs = new WbsVM();
-      wbs.wbsType = this.wbsTypes[1];
-      wbs.name = "Driveway";
-      item.wbses[wbs.wbsType.code] = wbs;
+      item.wbses[minorWbsType.code] = min2;
+      item.wbses[jobCostWbsType.code] = jc;
+      item.wbses[acctWbsType.code] = acct1;
+      item.wbses[wbs8WbsType.code] = wbs8;
+      item.wbses[wbs9WbsType.code] = wbs9;
     }
 
     return library;
