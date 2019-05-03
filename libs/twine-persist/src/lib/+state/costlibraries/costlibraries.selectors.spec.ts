@@ -5,7 +5,7 @@ describe('Costlibraries Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getCostlibrariesId = it => it['id'];
 
-  let storeState;
+  let storeState: CostLibrariesState;
 
   beforeEach(() => {
     const createCostlibraries = (id: string, name = ''): CostLibrary => ({
@@ -13,16 +13,13 @@ describe('Costlibraries Selectors', () => {
       name: name || `name-${id}`
     });
     storeState = {
-      costlibraries: {
-        list: [
-          createCostlibraries('PRODUCT-AAA'),
-          createCostlibraries('PRODUCT-BBB'),
-          createCostlibraries('PRODUCT-CCC')
-        ],
-        selectedId: 'PRODUCT-BBB',
-        error: ERROR_MSG,
-        loaded: true
-      }
+      costLibraryList: [
+        createCostlibraries('PRODUCT-AAA'),
+        createCostlibraries('PRODUCT-BBB'),
+        createCostlibraries('PRODUCT-CCC')
+      ],
+      error: ERROR_MSG,
+      loaded: true
     };
   });
 
@@ -33,13 +30,6 @@ describe('Costlibraries Selectors', () => {
       const selId = getCostlibrariesId(results[1]);
 
       expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
-    it('getSelectedCostlibraries() should return the selected Entity', () => {
-      const result = costLibrariesQuery.getSelectedCostlibraries(storeState);
-      const selId = getCostlibrariesId(result);
-
       expect(selId).toBe('PRODUCT-BBB');
     });
 
