@@ -45,6 +45,11 @@ footer {
     font-weight: bold;
 }
 
+
+::ng-deep #priced-items-grid tr.dx-freespace-row  {
+    border-color: white;
+}
+
 ::ng-deep #priced-items-grid .dx-row:not(.dx-group-row) > td:not([role='columnHeader']) {
     padding: 0;
 
