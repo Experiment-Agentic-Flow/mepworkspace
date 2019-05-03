@@ -27,8 +27,8 @@ export class SummaryService {
           priceUnit: 'ea',
           discountMultiplier: 0.8,
           discountMultiplierManuallyChanged: false,
-          netPrice: 1.6,
-          laborHours: 1.0,
+          netPrice: null,
+          laborHours: null,
           netPriceManuallyChanged: false,
           laborHoursManuallyChanged: true,
           laborFactor: 1.0
