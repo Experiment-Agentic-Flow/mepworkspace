@@ -28,7 +28,7 @@ exports.config = {
         // './src/**/costLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
-        // './src/**/UsersSpec.ts'
+        './src/**/UsersSpec.ts'
     ],
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000
