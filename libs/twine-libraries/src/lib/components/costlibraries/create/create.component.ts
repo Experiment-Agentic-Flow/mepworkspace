@@ -214,12 +214,14 @@ onTabKeyEscape(event: KeyboardEvent) {
         this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
       }
 
+      // Subscribe it first
       this.costLibraryFacade.createdId$.subscribe(createdId => {
         // Validation required
         if (createdId)
           this.router.navigate([`/libraries/costs/${createdId}`]);
       });
       
+      // Then call it
       this.costLibraryFacade.createCostLibrary(cl);
 
     } else {

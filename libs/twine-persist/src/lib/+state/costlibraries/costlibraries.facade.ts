@@ -4,10 +4,12 @@ import { select, Store } from '@ngrx/store';
 import { CostLibrariesPartialState, CostLibrary } from './costlibraries.reducer';
 import { CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 import { costLibrariesQuery } from './costlibraries.selectors';
-import { LoadCostLibraries, CreateCostLibrary, CostLibrarySelected, GetLibraryForSpreadsheet, DeleteCostLibrary, UpdateCostLibrary } from './costlibraries.actions';
+import { LoadCostLibraries, CreateCostLibrary, GetLibraryForSpreadsheet, DeleteCostLibrary, UpdateCostLibrary } from './costlibraries.actions';
 
+// Facade to hide details of actions, effects, reducer and selectors
 @Injectable()
 export class CostLibrariesFacade {
+  // Observerables
   loaded$ = this.store.pipe(select(costLibrariesQuery.getLoaded));
   allCostlibraries$ = this.store.pipe(select(costLibrariesQuery.getAllCostlibraries));
   selectedSpreadsheet$ = this.store.pipe(select(costLibrariesQuery.getSelectedSpreadsheet));
@@ -24,10 +26,6 @@ export class CostLibrariesFacade {
 
   createCostLibrary(costLibrary: CostLibraryCreateDto) {
     this.store.dispatch(new CreateCostLibrary(costLibrary));
-  }
-
-  selectCostLibrary(id: string) {
-    this.store.dispatch(new CostLibrarySelected(id));
   }
 
   getLibraryForSpreadsheet(id: string) {
