@@ -49,15 +49,15 @@ footer {
     padding: 0;
 
     > div.dx-template-wrapper {
-        height: 34px;
+       // height: 34px;
     }
 
-    > div.dx-template-wrapper:not(.image-cell) {
-        padding: 9px 7px 7px 7px;
-    }
+    // > div.dx-template-wrapper:not(.image-cell) {
+    //     padding: 9px 7px 7px 7px;
+    // }
 
     > div.dx-template-wrapper.image-cell {
         height: auto;
-        padding-top: 6px;
+        //padding-top: 6px;
     }
 }
