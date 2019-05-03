@@ -22,8 +22,10 @@ import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
 import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
 import { WbsRowComponent } from "./wbs-row"
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
+import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 
-describe('WbsRowComponent', () => {
+describe(WbsRowComponent.name, () => {
   let comp: WbsRowComponent;
   let fixture: ComponentFixture<WbsRowComponent>;
 
@@ -53,6 +55,11 @@ describe('WbsRowComponent', () => {
     fixture = TestBed.createComponent(WbsRowComponent);
     comp = fixture.componentInstance;
 
+    // Have to set up these inputs
+    comp.library = new LibraryDataVM();
+    comp.library.systemWbsTypes = [];
+    comp.item = new ItemVM();
+    comp.item.wbses = {};
     comp.wbsType = new WbsTypeVM();
     fixture.detectChanges();
   });
