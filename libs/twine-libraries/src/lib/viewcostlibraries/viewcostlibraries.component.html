@@ -8,7 +8,7 @@
 <div class="d-flex flex-row flex-wrap m-4 side-scrollbar">
       <div id="default-cost-library-tile-view-card" class="cost-library-card mr-3" >
           <div id="default-cost-library-card-default-image" class="cost-library-card-image">
-              <img src="assets/images/costlibrary-thumbnail.svg" width="272" height="152">
+              <a routerLink="costs/12345" routerLinkActive="active"><img src="assets/images/costlibrary-thumbnail.svg" width="272" height="152"></a>
           </div>
           <div id="default-cost-library-container-info" class="cost-library-card-container">
             <div id="default-cost-library-card-info" class="cost-library-info">
@@ -19,17 +19,38 @@
                      </div>
             </div>
       </div>
-      <div *ngIf="newCostLibraries != null" id="cost-library-tile-view-card" class="cost-library-card mr-3" >
-        <div id="cost-library-card-default-image" class="cost-library-card-image">
-            <img src="assets/images/costlibrary-thumbnail.svg" width="272" height="152">
-        </div>
-        <div id="cost-library-container-info" class="cost-library-card-container">
-          <div id="cost-library-card-info" class="cost-library-info">
-              <div id="cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
-                  <span>{{newCostLibraries}}</span></div>
-                  <div id="new-cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">  <span>Owner: Trimble Inc.</span></div>
-                  <div id="new-cost-libraries-card-date-info" class="cost-library-date-info useEllipses"><span>Last Modified: Jan 13 2019 11.23 AM</span></div>
-                   </div>
+      <div *ngIf="newCostLibraries != null">
+          <div *ngIf="!costLibraryFacade.realService">
+                <div id="cost-library-tile-view-card" class="cost-library-card mr-3" >
+                        <div id="cost-library-card-default-image" class="cost-library-card-image">
+                            <img src="assets/images/costlibrary-thumbnail.svg" width="272" height="152">
+                        </div>
+                        <div id="cost-library-container-info" class="cost-library-card-container">
+                          <div id="cost-library-card-info" class="cost-library-info">
+                              <div id="cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
+                                  <span>{{newCostLibraries}}</span></div>
+                                  <div id="new-cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">  <span>Owner: Trimble Inc.</span></div>
+                                  <div id="new-cost-libraries-card-date-info" class="cost-library-date-info useEllipses"><span>Last Modified: Jan 13 2019 11.23 AM</span></div>
+                                   </div>
+                          </div>
+                    </div>
           </div>
-    </div>
+          <div *ngIf="costLibraryFacade.realService">
+                <div *ngFor="let lib of newCostLibraries | async" id="cost-library-tile-view-card" class="cost-library-card mr-3" >
+                        <div id="cost-library-card-default-image" class="cost-library-card-image">
+                            <a routerLink="costs/{{lib.id}}" routerLinkActive="active"><img src="assets/images/costlibrary-thumbnail.svg" width="272" height="152"></a>
+                        </div>
+                        <div id="cost-library-container-info" class="cost-library-card-container">
+                          <div id="cost-library-card-info" class="cost-library-info">
+                              <div id="cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
+                                  <span>{{lib.name}}</span></div>
+                                  <div id="new-cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">  <span>Owner: Trimble Inc.</span></div>
+                                  <div id="new-cost-libraries-card-date-info" class="cost-library-date-info useEllipses"><span>Last Modified: Jan 13 2019 11.23 AM</span></div>
+                                   </div>
+                                   <!-- TODO: Use More -->
+                                   <button (click)="deleteLibrary(lib.name, lib.id)">Delete</button>
+                          </div>
+                    </div>
+          </div>
+      </div>
 </div>
