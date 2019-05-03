@@ -114,7 +114,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         if (change && this.source) {
             let item: any;
 
-            if (change.currentValue >= 0) {
+            if (change.currentValue != undefined) {
                 const selectItems = this.source.filter(type => type.id === change.currentValue);
                 if (selectItems.length > 0) {
                     item = selectItems[0];

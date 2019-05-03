@@ -10,9 +10,10 @@
         <div class="flexColumnFill useEllipses">
             <!-- TODO: Switch to text input after template I18N is done -->
             <!-- (ED - 121918) Not sure about using integer comparison here.  What if combobox works off something other than an int id?  Not generic enough. -->
-            <span *ngIf="!(selectedValue >= 0)" class="placeholder-text" [ngClass]="[(textStyle)?'placeholder-text-font-medium':'placeholder-text', (changeStyle)?'placeholder-style':'']" [style.font-weight]="fontWeight">{{placeHolder}}</span>
-            <span *ngIf="selectedValue >= 0  && !isIconItemList" class="selected-text" [ngClass]="(textStyle)?'selected-text-font-medium':'selected-text'">{{selectedText}}</span>
-            <span *ngIf="selectedValue >= 0 && isIconItemList" class="selectedText-Dropdwn role">
+            <!-- (DVR - 02MAY20129) With the change to Mongo, in most cases ids are now strings.  Changed selectedValue test to check "!= undefined" rather than ">= 0." This means "-1" is not a legit way to represent unassigned - use "undefined" instead-->
+            <span *ngIf="!(selectedValue != undefined)" class="placeholder-text" [ngClass]="[(textStyle)?'placeholder-text-font-medium':'placeholder-text', (changeStyle)?'placeholder-style':'']" [style.font-weight]="fontWeight">{{placeHolder}}</span>
+            <span *ngIf="selectedValue != undefined  && !isIconItemList" class="selected-text" [ngClass]="(textStyle)?'selected-text-font-medium':'selected-text'">{{selectedText}}</span>
+            <span *ngIf="selectedValue != undefined && isIconItemList" class="selectedText-Dropdwn role">
                 <mat-icon *ngIf="isSelected && selectedItem" [svgIcon]="selectedItem.icon" class="roleIcon" style="vertical-align: text-top;"></mat-icon>
                 <span [ngClass]="(isSelected)?'selected-Text':''" title="{{selectedText}}" data-placement="top">{{selectedText}}</span>
             </span>
