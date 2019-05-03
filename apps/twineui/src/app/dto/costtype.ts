@@ -3,6 +3,8 @@ export class CostTypeDto {
     code: string;
     name: string;
     order: number;
+    quantityAdjustmentMethod: number;
+    costAdjustmentMethod: number;
     displayNameCode: string;
     displayNameConversion: string;
     displayNameConversionAdjusted: string;
