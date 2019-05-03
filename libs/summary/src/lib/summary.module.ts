@@ -24,6 +24,7 @@ import { SummaryResolverService } from './services/summary-resolver.service';
 import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
+import { PricedItemsOrderService } from './services/priced-items-order.service';
 
 export const summaryRoutes: Route[] =
   [
@@ -61,7 +62,7 @@ export const summaryRoutes: Route[] =
   exports: [
     SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
   ],
-  providers: [SummaryFacade, SummaryService, SummaryResolverService]
+  providers: [SummaryFacade, SummaryService, SummaryResolverService, PricedItemsOrderService]
 })
 export class SummaryModule {
   static forRoot(config: SummaryConfig): ModuleWithProviders {

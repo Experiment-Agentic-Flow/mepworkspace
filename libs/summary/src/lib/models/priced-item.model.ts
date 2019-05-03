@@ -6,6 +6,7 @@ export class PricedItem {
   itemDescription: string;
   itemType: string;
   manufacturer: string;
+  componentGroup: string;
   size: string;
   quantity: number;
   quantityUnit: string;
