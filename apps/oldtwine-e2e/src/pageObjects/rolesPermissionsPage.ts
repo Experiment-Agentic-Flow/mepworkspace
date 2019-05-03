@@ -30,12 +30,17 @@ export class RolesPermissions {
         return MyGlobals.rolesList;
     }
 
-    //Method to add new role in roles and permissions page
-    async addNewRole(): Promise<any> {
+    //Method to click on the add button
+    clickOnAddButton(): void {
         this.addButton.getText().then((text) => {
             expect(text).toContain(jsonRolesPermissionsData.buttonText.add)
         })
         this.addButton.click();
+    }
+
+    //Method to add new role in roles and permissions page
+    async addNewRole(): Promise<any> {
+        this.clickOnAddButton();
         this.newRoleTextInput.sendKeys(newRoleName);
         await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
             browserWaitHelper.waitForTextToBePresentInElement(this.rolesSnackbar, "Role successfully added");

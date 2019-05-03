@@ -261,7 +261,7 @@ describe("Verify Dashboard Page", () => {
         costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
     })
 
-    it("As soon as the user enters a blank space into the empty cost center bounding box which doesn't atleast one valid chip, error message for blank cost center should be displayed", () => {
+    it("As soon as the user enters a blank space into the empty cost center bounding box which doesn't has at least one valid chip, error message for blank cost center should be displayed", () => {
         costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.SPACE);
         common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
         common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.blankCostCenter)
@@ -530,7 +530,7 @@ describe("Verify Dashboard Page", () => {
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
     })
 
-    it("Verify that once the user enters a valid cost library name the error message displayed for blank input should disappear", () => {
+    it("Verify that the user is able to enter a valid cost library name", () => {
         costLibraryCreationWizard.clNameInputText.sendKeys(newCLName);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
         costLibraryCreationWizard.retrieveDynamicInputEnteredIntoCLName();
