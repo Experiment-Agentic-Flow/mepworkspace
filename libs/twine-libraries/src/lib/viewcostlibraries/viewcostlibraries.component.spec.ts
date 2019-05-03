@@ -3,30 +3,33 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { Store } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
+import { of } from 'rxjs';
 
-import { ViewcostlibrariesComponent } from './viewcostlibraries.component';
-import { CreateComponent } from '../components/costlibraries/create/create.component';
+import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
+import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
 
-describe('ViewcostlibrariesComponent', () => {
-  let component: ViewcostlibrariesComponent;
-  let fixture: ComponentFixture<ViewcostlibrariesComponent>;
+// Share w/ others
+export const costLibrariesFacadeStub = <any>{
+  get allCostlibraries$() { return of([]); },
+  loadAll() { },
+}
+
+describe(ViewCostLibrariesComponent.name, () => {
+  let component: ViewCostLibrariesComponent;
+  let fixture: ComponentFixture<ViewCostLibrariesComponent>;
 
   beforeEach(async(() => {
-
-    const createComponentStub = <any>{}
-
     TestBed.configureTestingModule({
-      declarations: [ ViewcostlibrariesComponent ],
-      imports : [ RouterTestingModule, MatIconModule, FormsModule, HttpClientModule ],
-      providers: [{provide: Store},
-        {provide: CreateComponent, useFactory: () => createComponentStub}]
+      declarations: [ ViewCostLibrariesComponent ],
+      imports : [ RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({}) ],
+      providers: [{provide: Store}, {provide: CostLibrariesFacade,  useFactory: () => costLibrariesFacadeStub}]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ViewcostlibrariesComponent);
+    fixture = TestBed.createComponent(ViewCostLibrariesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
