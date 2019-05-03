@@ -18,7 +18,9 @@ export interface CostLibrary {
 
 /* tslint:disable:no-empty-interface */
 export interface LibraryForSpreadsheet extends CostLibrary {
+  // TODO: Correct type
   costCenters: any[];
+  // TODO: Other props
 }
 
 // this model is used to bind the data to the edit and create cost library
@@ -32,15 +34,13 @@ export class CostLibraryViewModel implements CostLibrary {
 }
 
 export interface CostLibrariesState {
-  // What if some of them become stale?
+  // The list is updated everytime libraries are loaded
   costLibraryList: CostLibrary[]; // list of Costlibraries; analogous to a sql normalized table
-  selectedId?: string | number; // which Costlibraries record has been selected
   loaded: boolean; // has the Costlibraries list been loaded
   error?: any; // last none error (if any)
-  // Caution: Updating lib must also update its spreadsheet
-  // TODO: Find better solution
-  spreadsheetList: LibraryForSpreadsheet[]; 
-  // Which Costlibraries is just created?
+  // Spreadsheet of clicked library; must be updated along w/ the library
+  spreadsheet?: LibraryForSpreadsheet;
+  // Which library is just created? It's different than selectedId
   createdId?: string | number; 
 }
 
@@ -50,8 +50,7 @@ export interface CostLibrariesPartialState {
 
 export const initialState: CostLibrariesState = {
   costLibraryList: [],
-  loaded: false,
-  spreadsheetList: []
+  loaded: false
 };
 
 export function costLibrariesReducer(
@@ -71,26 +70,15 @@ export function costLibrariesReducer(
       state = {
         ...state,
         costLibraryList: [...state.costLibraryList, action.payload],
-        selectedId: action.payload.id,
         createdId: action.payload.id
       };
       //console.log("CL created:", action.payload.id);
       break;
     }
-    // May not need this
-    case CostLibrariesActionTypes.CostLibrarySelected: {
-      state = {
-        ...state,
-        selectedId: action.id
-      };
-      //console.log("CL selected:", action.id);
-      break;
-    }
     case CostLibrariesActionTypes.GotLibraryForSpreadsheet: {
       state = {
         ...state,
-        spreadsheetList: [...state.spreadsheetList, action.payload],
-        selectedId: action.payload.id
+        spreadsheet: action.payload
       };
       //console.log("SP recv", action);
       break;
@@ -102,7 +90,6 @@ export function costLibrariesReducer(
       
       state = {
         ...state,
-        selectedId: null,
         costLibraryList: oldLibs,
       };
       break;
@@ -120,22 +107,16 @@ export function costLibrariesReducer(
       costLibraryList[index] = updatedLibrary;
 
       // Update its spreadsheet
-      index = state.spreadsheetList.findIndex(x => x.id === action.payload.id);
-
-      const spreadsheet = state.spreadsheetList[index];
       const updatedSpreadsheet = {
-        ...spreadsheet,
+        ...state.spreadsheet,
         ...action.payload
       };
-
-      const spreadsheetList = [...state.spreadsheetList];
-      spreadsheetList[index] = updatedSpreadsheet;
 
       // Put them back together
       state = {
         ...state,
         costLibraryList: costLibraryList,
-        spreadsheetList: spreadsheetList
+        spreadsheet: updatedSpreadsheet
       };
       break;
     }
