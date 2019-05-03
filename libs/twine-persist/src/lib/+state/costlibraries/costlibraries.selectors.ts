@@ -6,31 +6,17 @@ const getCostlibrariesState = createFeatureSelector<CostLibrariesState>(COSTLIBR
 
 const getLoaded = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.loaded);
 const getError = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.error);
+const getCreatedId = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.createdId);
 
 const getAllCostlibraries = createSelector(getCostlibrariesState, getLoaded, (state: CostLibrariesState, isLoaded) => {
   return isLoaded ? state.costLibraryList : [];
 });
-const getAllSpreadsheets = createSelector(getCostlibrariesState, getLoaded, (state: CostLibrariesState, isLoaded) => {
-  return isLoaded ? state.spreadsheetList : [];
-});
-
-const getSelectedId = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.selectedId);
-const getSelectedCostlibraries = createSelector(getAllCostlibraries, getSelectedId, (costlibraries, id) => {
-  const result = costlibraries.find(it => it['id'] === id);
-  return result ? Object.assign({}, result) : undefined;
-});
-const getSelectedSpreadsheet = createSelector(getAllSpreadsheets, getSelectedId, (costlibraries, id) => {
-  const result = costlibraries.find(it => it['id'] === id);
-  return result ? Object.assign({}, result) : undefined;
-});
-
-const getCreatedId = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.createdId);
+const getSelectedSpreadsheet = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.spreadsheet);
 
 export const costLibrariesQuery = {
   getLoaded,
   getError,
   getAllCostlibraries,
-  getSelectedCostlibraries,
   getSelectedSpreadsheet,
   getCreatedId
 };
