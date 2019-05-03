@@ -15,8 +15,10 @@ export class CostLibraryService {
   private costLibraryUrl: string;
 
   constructor(private http: HttpClient) {
-    if (this.realService)
+    if (this.realService){
+      // E.g. `${this.config.costLibraryURI}/customer/abc/libraries`
       this.costLibraryUrl = 'http://localhost:49792/customer/abc/libraries';
+    }
     else
       this.costLibraryUrl = 'api/costlibraries';
   }
