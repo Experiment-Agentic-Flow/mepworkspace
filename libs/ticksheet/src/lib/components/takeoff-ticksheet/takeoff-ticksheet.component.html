@@ -38,7 +38,7 @@
     <div class="row align-items-start">
       <div class="col">
         <dx-resizable id="tickSheetResizable">
-          <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true"
+          <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true" [showBorders] = true
             [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
             (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"
             (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false" 
