@@ -11,7 +11,6 @@ export enum CostLibrariesActionTypes {
   CostLibraryCreated = '[CostLibraries] CostLibrary Created',
   CostLibraryCreateError = '[CostLibraries] CostLibrary Create Error',
 
-  CostLibrarySelected = '[CostLibraries] CostLibrary Selected',
   GetLibraryForSpreadsheet = '[CostLibraries] Get Library For Spreadsheet',
   GotLibraryForSpreadsheet = '[CostLibraries] Got Library For Spreadsheet',
   GetLibraryForSpreadsheetError = '[CostLibraries] Library For Spreadsheet Error',
@@ -54,11 +53,6 @@ export class CostLibraryCreated implements Action {
   constructor(public payload: CostLibrary) {}
 }
 
-export class CostLibrarySelected implements Action {
-  readonly type = CostLibrariesActionTypes.CostLibrarySelected;
-  constructor(public id: string) {}
-}
-
 export class GetLibraryForSpreadsheet implements Action {
   readonly type = CostLibrariesActionTypes.GetLibraryForSpreadsheet;
   constructor(public payload: string) {}
@@ -99,7 +93,6 @@ export class CostLibraryUpdateError implements Action {
   constructor(public payload: any) {}
 }
 
-
 export class CostLibraryUpdated implements Action {
   readonly type = CostLibrariesActionTypes.CostLibraryUpdated;
 }
@@ -111,7 +104,6 @@ export type CostLibrariesAction =
   | CreateCostLibrary
   | CostLibraryCreated
   | CostLibraryCreateError
-  | CostLibrarySelected
   | GetLibraryForSpreadsheet
   | GotLibraryForSpreadsheet
   | GetLibraryForSpreadsheetError
