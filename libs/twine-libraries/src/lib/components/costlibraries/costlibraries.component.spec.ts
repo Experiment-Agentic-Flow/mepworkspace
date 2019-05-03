@@ -7,7 +7,6 @@ import { MockMatIconComponent } from "../../../test/TestHelper"
 import { Store, StoreModule } from '@ngrx/store';
 
 import { CostLibrariesComponent } from './costlibraries.component';
-import { ItemRowContainerComponent } from './ItemRowContainer/ItemRowContainerComponent';
 import { ViewCostLibrariesComponent } from '../../viewcostlibraries/viewcostlibraries.component';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { TestHelper } from '../../../test/TestHelper';
@@ -20,7 +19,7 @@ describe(CostLibrariesComponent.name, () => {
   beforeEach(async(() => {
 
     TestBed.configureTestingModule({
-      declarations: [ CostLibrariesComponent, ItemRowContainerComponent, ViewCostLibrariesComponent ],
+      declarations: [ CostLibrariesComponent, ViewCostLibrariesComponent ],
       imports: [RouterTestingModule, MatIconModule, TwineCommonModule, StoreModule.forRoot({})],
       providers: [{provide: Store},
         {provide: CostLibrariesFacade,  useFactory: () => costLibrariesFacadeStub}]
