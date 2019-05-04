@@ -44,8 +44,16 @@ export class CostLibraryService {
 
   updateCostLibrary(id: string, costLibrary: CostLibraryDto): Observable<CostLibraryDto> {
     // Must use JSON patch format: http://jsonpatch.com/
-    // TODO: Use right package or build the patch (w/ more props in future) yourself
-    return this.http.patch<CostLibraryDto>(`${this.costLibraryUrl}/${id}`, [{ "op": "replace", "path": "/name", "value": costLibrary.name }]);
+    return this.http.patch<CostLibraryDto>(`${this.costLibraryUrl}/${id}`, this.buildJsonPatch(costLibrary, ["name"]));
+  }
+
+  private buildJsonPatch(library: CostLibraryDto, names: string[]): object[] {
+    let items = [];
+    names.forEach(name => {
+      let item = {op: "replace", path: `/${name}`, value: library[name]};
+      items.push(item);
+    });
+    return items;
   }
 
   private readonly headers = new HttpHeaders({ 'Content-Type': 'application/json' });
