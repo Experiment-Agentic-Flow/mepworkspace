@@ -6,13 +6,14 @@ import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
 
 // Base class for all CRUD services (which can be used in persist layer) based on oldtwine's
 // Or you can use them w/o persist!
-// TODO: Move to right folder
+// TODO: Move to right folder and add unit tests
 export class CrudService
 {
   // serviceUri: Value like "http://localhost:49792" to be injected from config svc, for given type (and its related ones like item to library)
   // area: E.g. libraries. Must match of controller's
   constructor(serviceUri: string, area: string, protected client: HttpClient)
   {
+    // TODO: Remove when no longer offline
     if (serviceUri.startsWith("api")){
       // Existing stuff w/o using persist
       this.apiUri = serviceUri;
@@ -21,7 +22,7 @@ export class CrudService
       // TODO: customer/abc
       this.apiUri = `${serviceUri}/customer/abc/${area}`;
     }    
-    console.log(`apiUri=${this.apiUri}`);
+    //console.log(`CrudService: apiUri=${this.apiUri}`);
   }
 
   // Public CRUD ops
@@ -113,7 +114,7 @@ export class CostLibraryService extends CrudService {
     // For dev, server side (mongo and CL svc) must be installed and running before using persist
     // If not using persist, pass "api/costlibraries" to super; otherwise, pass "http://localhost:49792"
     // TODO: Add costLibraryURI to configuration service/PersistConfig
-    super("api/costlibraries", "libraries", http);
+    super("http://localhost:49792", "libraries", http);
   }
 
   // Library specific ops
