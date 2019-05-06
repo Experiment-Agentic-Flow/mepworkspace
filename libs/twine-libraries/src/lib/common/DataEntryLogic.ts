@@ -29,7 +29,7 @@ export class DataEntryLogic {
     includeMagicLabel: boolean;
     alwaysShowLabel: boolean;
 
-    constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, value: any) => void) {
+    constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
         const dataEntryMode = dataEntryInfo.dataEntryMode;
 
         if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete) {
@@ -89,28 +89,28 @@ export class DataEntryLogic {
         this.comboBoxSelectedId = selected.id;
         if (this.dataEntryInfo.fieldName) {
             // TODO: for now assume the field is the id, but will need to extend this
-            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.comboBoxSelectedId);
+            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.comboBoxSelectedId);
         }
     }
 
     onTextChanged(id: string) {
         if (this.dataEntryInfo.dataType === DataType.Number)
-            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.floatingPointValue);
+            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.floatingPointValue);
         else
-            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.value);
+            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.value);
     }
 
     onCheckboxComboChanged(selected: { id: number}) {
         // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on 
         if (this.dataEntryInfo.fieldName && ! this.checkBoxComboBoxHasOkCancel) {
-            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.checkBoxComboBoxSelectedIds);
+            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);
         }
     }
 
     onCheckboxComboClosed(acceptChanges) {
         // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on 
         if (this.dataEntryInfo.fieldName && this.checkBoxComboBoxHasOkCancel && acceptChanges) {
-            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.checkBoxComboBoxSelectedIds);
+            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);
         }
     }
 

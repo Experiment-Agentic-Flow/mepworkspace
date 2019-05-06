@@ -8,6 +8,7 @@ import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -75,12 +76,38 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     let wbsType = new WbsTypeVM();
     wbsType.code = "Minor";
     wbsType.name = "Minor Section";
+    wbsType.order = 1;
+    wbsType.wbses = [];
     this.library.wbsTypes.push(wbsType);
 
     wbsType = new WbsTypeVM();
     wbsType.code = "Location";
     wbsType.name = "Location";
+    wbsType.order = 2;
+    wbsType.wbses = [];
     this.library.wbsTypes.push(wbsType);
+
+    wbsType = new WbsTypeVM();
+    wbsType.code = "JobCostCat";
+    wbsType.name = "Job Cost Category";
+    wbsType.order = 3;
+    wbsType.wbses = [];
+    wbsType.isJobCostCategory = true;
+    this.library.wbsTypes.push(wbsType);
+
+    this.library.costCenters = [];
+
+    let costCenter = new CostCenterVM();
+    costCenter.id = "1";
+    costCenter.order = 1;
+    costCenter.name = "East";
+    this.library.costCenters.push(costCenter);
+
+    costCenter = new CostCenterVM();
+    costCenter.id = "2";
+    costCenter.order = 3;
+    costCenter.name = "Central";
+    this.library.costCenters.push(costCenter);
 
     //first item
     let item = new ItemVM();
@@ -92,6 +119,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.formulaId = "1";
     item.costs = {};
     item.wbses = {};
+    item.costCenters = {};
 
     //first item costs
     let cost = new CostVM();
@@ -100,27 +128,59 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     cost.rate = 20;
     cost.unit = "hour";
     cost.unitCost = 2;
+    
+    cost.costCenter = this.library.costCenters[0];
     item.costs[cost.costType.code] = cost;
-
+  
     cost = new CostVM();
     cost.costType = this.systemCostTypes[1];
     cost.conversion = 0.012345679012345678;
     cost.rate = 80;
     cost.unit = "cuyd";
     cost.unitCost = 2;
+    cost.costCenter = this.library.costCenters[0];
     item.costs[cost.costType.code] = cost;
+
+    wbsType = this.library.wbsTypes[0];  
 
     //first item wbses
     let wbs = new WbsVM();
-    wbs.wbsType = this.library.wbsTypes[0];
+    wbs.wbsType = wbsType;
     wbs.code = "021010";
     wbs.name = "Concrete Slab";
-    item.wbses[wbs.wbsType.code] = wbs;
+    item.wbses[wbsType.code] = wbs;
+    wbsType.wbses.push(wbs);
+
+    wbsType = this.library.wbsTypes[1];
 
     wbs = new WbsVM();
-    wbs.wbsType = this.library.wbsTypes[1];
+    wbs.wbsType = wbsType;
     wbs.name = "Driveway";
-    item.wbses[wbs.wbsType.code] = wbs;
+    item.wbses[wbsType.code] = wbs;
+    wbsType.wbses.push(wbs);
+
+    wbsType = this.library.wbsTypes[2];
+
+    wbs = new WbsVM();
+    wbs.wbsType = wbsType;
+    wbs.id = "";
+    wbs.code = "";
+    wbs.name = "";
+    wbsType.wbses.push(wbs);
+
+    wbs = new WbsVM();
+    wbs.wbsType = wbsType;
+    wbs.id = "JCC1";
+    wbs.code = "JCC 1";
+    wbs.name = "JCC 1";
+    wbsType.wbses.push(wbs);
+
+    wbs = new WbsVM();
+    wbs.wbsType = wbsType;
+    wbs.id = "JCC2";
+    wbs.code = "JCC 2";
+    wbs.name = "JCC 2";
+    wbsType.wbses.push(wbs);
 
     //second item
     item = new ItemVM();
@@ -132,7 +192,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.formulaId = "1";
     item.costs = {};
     item.wbses = {};
-    
+    item.costCenters = {};
+ 
     //second item costs
     cost = new CostVM();
     cost.costType = this.systemCostTypes[0];
@@ -153,7 +214,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs.wbsType = this.library.wbsTypes[1];
     wbs.name = "Driveway";
     item.wbses[wbs.wbsType.code] = wbs;
-  }
+    }
 
   ngOnInit() {
     this.sub = this.route.params.subscribe(params => {

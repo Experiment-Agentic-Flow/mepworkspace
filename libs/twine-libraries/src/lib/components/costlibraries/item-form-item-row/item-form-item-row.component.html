@@ -1,7 +1,7 @@
 <div style="outline: 0" tabindex="0" (focus)="itemRow.isSelected=true" (focusout)="itemRow.isSelected=false">
     <!-- TODO: Style class -->
     <div class="centerVertical" style="background-color: white; min-height: 64px;" [style.border-left]="itemRow.isSelected? '5px solid #009AD9' : '5px solid transparent'">
-        <icon-button (click)="onExpandCollapseClick()" [pressed]="showDetails" style="padding: 10px"
+        <icon-button (click)="onExpandCollapseClick()" [pressed]="itemRow.showDetails" style="padding: 10px"
                      icon="common:expand"
                      pressedIcon="common:collapse"
                      [shouldShowCircle]="false"></icon-button>
