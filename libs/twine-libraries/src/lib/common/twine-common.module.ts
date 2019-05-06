@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule} from '@angular/material'
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
 import { ComboTitleComponent } from './combotitle/combo-title.component';
 import { SectionHeaderComponent } from './section-header/section-header.component';
@@ -22,11 +23,17 @@ import { TestFormComponent } from './reactive/TestFormComponent'
 import { ComboBoxComponent } from './combobox/ComboBoxComponent';
 import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
 import { CustomCheckBoxComponent } from './checkbox/CustomCheckBoxComponent';
+import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
+import { TextInputComponent } from './textinput/TextInputComponent';
+import { InputLabelComponent } from './inputlabel/InputLabelComponent';
+import { DataEntryComponent } from './DataEntryComponent';
+import { ErrorMessagesComponent } from './errormessages/ErrorMessagesComponent';
 
 @NgModule({
   imports: [
     CommonModule,
     MatIconModule,
+    FormsModule,
     RouterModule,
     ReactiveFormsModule
   ],
@@ -47,7 +54,13 @@ import { CustomCheckBoxComponent } from './checkbox/CustomCheckBoxComponent';
     MoreMenuComponent,
     InputRefDirective,
     TextInput1Component,
-    TestFormComponent
+    TestFormComponent,
+    TextInputComponent,
+    InputLabelComponent,
+    TextInputErrorComponent,
+    ErrorMessagesComponent,
+    DataEntryComponent   
+
   ],
   exports: [
     ComboTitleComponent,
@@ -66,7 +79,12 @@ import { CustomCheckBoxComponent } from './checkbox/CustomCheckBoxComponent';
     MoreMenuComponent,
     InputRefDirective,
     TextInput1Component,
-    TestFormComponent
+    TestFormComponent,
+    TextInputComponent,
+    InputLabelComponent,
+    TextInputErrorComponent,
+    ErrorMessagesComponent,
+    DataEntryComponent   
   ]
 })
 export class TwineCommonModule { }
