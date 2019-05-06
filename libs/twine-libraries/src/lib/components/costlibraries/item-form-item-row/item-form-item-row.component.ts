@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core"
-import { TextInputLogic, TextInputLogicMode } from "../common/TextInputLogic"
+import { TextInputLogic, TextInputLogicMode } from "../../../common/textinput/TextInputLogic"
 //import { AutoCompleteComponent } from "common/components/AutoCompleteComponent"
 //import { ComboBoxComponent } from "common/components/ComboBoxComponent"
 //import { TextInputComponent } from "../common/TextInputComponent"

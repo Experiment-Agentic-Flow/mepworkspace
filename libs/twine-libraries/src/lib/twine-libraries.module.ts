@@ -13,11 +13,7 @@ import { MatIconModule } from '@angular/material';
 import { ChipComponent } from './components/costlibraries/chip/ChipComponent';
 import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
 import { FormsModule } from '@angular/forms';
-import { TextInputErrorComponent } from './components/costlibraries/common/TextInputErrorComponent';
-import { TextInputComponent } from './components/costlibraries/common/TextInputComponent';
-import { InputLabelComponent } from './components/costlibraries/common/InputLabelComponent';
 import './components/extensions/ExtensionsModule';
-import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
@@ -26,7 +22,6 @@ import { ItemsContainer2Component } from './components/costlibraries/items-conta
 import { ItemRowContainer2Component } from './components/costlibraries/item-row-container/item-row-container2.component';
 import { ItemFormItemRowComponent } from './components/costlibraries/item-form-item-row/item-form-item-row.component';
 import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
-import { DataEntryComponent } from './common/DataEntryComponent';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -42,10 +37,6 @@ export const librariesRoutes: Route[] = [
     CreateComponent,
     ChipComponent,
     ChipWbsBoxComponent,
-    TextInputComponent,
-    InputLabelComponent,
-    TextInputErrorComponent,
-    ErrorMessagesComponent,
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
@@ -53,8 +44,7 @@ export const librariesRoutes: Route[] = [
     ItemsContainer2Component,    
     ItemRowContainer2Component,    
     ItemFormItemRowComponent,    
-    ItemFormCostRowComponent, 
-    DataEntryComponent   
+    ItemFormCostRowComponent 
   ],
   providers: [CreateComponent]
 })

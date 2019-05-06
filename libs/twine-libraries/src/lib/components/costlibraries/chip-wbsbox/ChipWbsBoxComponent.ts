@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRe
 import { Key } from "wijmo/wijmo";
 
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipComponent } from "../chip/ChipComponent"
-import { TextInputLogic } from "../common/TextInputLogic"
+import { TextInputLogic } from "../../../common/textinput/TextInputLogic"
 
 export const ChipWbsBoxConsts = {
     maxLengths: {

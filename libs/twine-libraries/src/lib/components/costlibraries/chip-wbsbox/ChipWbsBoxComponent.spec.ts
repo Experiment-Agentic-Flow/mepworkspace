@@ -9,10 +9,10 @@ import { MatIconModule, MatIconRegistry } from "@angular/material"
 import { TestHelper } from "../../../../test/TestHelper"
 import { ChipWbsBoxComponent } from "./ChipWbsBoxComponent"
 import { ChipComponent, ChipTypes, Type2ChipConfig } from "../../../components/costlibraries/chip/ChipComponent";
-import { TextInputComponent } from '../common/TextInputComponent';
-import { TextInputErrorComponent } from '../common/TextInputErrorComponent';
-import { InputLabelComponent } from '../common/InputLabelComponent';
-import { ErrorMessagesComponent } from '../common/ErrorMessagesComponent';
+import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
+import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
+import { InputLabelComponent } from '../../../common/inputlabel//InputLabelComponent';
+import { ErrorMessagesComponent } from '../../../common/errormessages/ErrorMessagesComponent';
 
 describe(ChipWbsBoxComponent.name, () => {
     let component: ChipWbsBoxComponent;

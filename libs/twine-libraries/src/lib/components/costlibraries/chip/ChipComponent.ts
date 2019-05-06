@@ -1,7 +1,7 @@
 // TODO: Move to common if shared w/ others
 import { Component, Input, Output, EventEmitter } from "@angular/core"
 import { Key } from "wijmo/wijmo"
-import { TextInputLogic } from "../common/TextInputLogic"
+import { TextInputLogic } from "../../../common/textinput/TextInputLogic"
 
 // Chip style guide: https://sites.google.com/trimble.com/twine-styleguide/components/chips?pli=1&authuser=1
 export enum ChipTypes {

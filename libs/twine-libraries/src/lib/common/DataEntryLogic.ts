@@ -1,4 +1,4 @@
-import { TextInputLogic, TextInputLogicMode } from "../components/costlibraries/common/TextInputLogic";
+import { TextInputLogic, TextInputLogicMode } from "./textinput/TextInputLogic";
 import { DataType } from 'wijmo/wijmo';
 
 //TODO: add autocomplete stuff back
