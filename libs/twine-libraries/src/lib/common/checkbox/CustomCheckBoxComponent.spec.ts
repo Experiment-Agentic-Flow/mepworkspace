@@ -57,8 +57,8 @@ describe(CustomCheckBoxComponent.name, () => {
         const helper = new TestHelper(fixture.debugElement);
         let elem = helper.getByClassName("checkmark");
         // 1 way to check size
-        expect(elem.clientWidth).toBe(16, "Box width not match");
-        expect(elem.clientHeight).toBe(16, "Box height not match");
+        expect(elem.clientWidth).toBe(18, "Box width not match");
+        expect(elem.clientHeight).toBe(18, "Box height not match");
 
         let style = window.getComputedStyle(elem);
         // Must match w/ style
