@@ -274,6 +274,18 @@ tr.dx-header-row td {
   }
 }
 
+// Highlight rows on hover
+.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td {
+  background-color: $col_yellow_pale_darkened;
+
+  & div.dx-template-wrapper{
+    background-color: $col_yellow_pale_darkened;
+  }
+}
+
+
+
+
 // Styling for "group" rows, collapsible rows
 tr.dx-row.dx-group-row {
   height: 40px;
@@ -298,6 +310,7 @@ tr.dx-row.dx-group-row {
   }
 }
 
+// Change color/pointer of editable cells
 .dx-datagrid .dx-datagrid-content tr.dx-data-row td.editable-cell{
   background-color: $white; 
   cursor: pointer;
@@ -305,7 +318,15 @@ tr.dx-row.dx-group-row {
     background-color: $white;
     cursor: pointer;
   }
-  
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.editable-cell{
+  background-color: $col_yellow_pale_2; 
+  cursor: pointer;
+  &  > div{
+    background-color: $col_yellow_pale_2;
+    cursor: pointer;
+  }
 }
 
 // Styling for editor cell colors
