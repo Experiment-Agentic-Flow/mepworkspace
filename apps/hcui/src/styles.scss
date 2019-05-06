@@ -216,6 +216,12 @@ $warning-border-color: #F3A56F;
   border-color: $col_gray_1;
 }
 
+.dx-toolbar .dx-toolbar-items-container {
+  // Fix the toolbar to hide if there is nothing in it. max-height is 36 as that is the DevExtreme default height
+  height: auto;
+  max-height:36px;
+}
+
 // Headers styling
 .dx-datagrid div.dx-datagrid-headers{
   border: 1px solid $col_gray_1;
