@@ -1,4 +1,5 @@
 <div style="padding-top: 12px;">
+  <mep-missing-information-warning-box></mep-missing-information-warning-box>
 
   <dx-data-grid id="priced-items-grid"
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
@@ -145,14 +146,14 @@
     <div *dxTemplate="let cell of 'precisionTwoCell'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      [ngClass]="{'edited-cell-value': formatEditedCell(cell)}">
+      [ngClass]="{'edited-cell-value': formatEditedCell(cell), 'warning-cell-value': isWarningNecessary(cell)}">
       {{cell.text | number: '1.2-2'}}
     </div>
 
     <div *dxTemplate="let cell of 'precisionThreeCell'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      [ngClass]="{'edited-cell-value': formatEditedCell(cell)}">
+      [ngClass]="{'edited-cell-value': formatEditedCell(cell), 'warning-cell-value': isWarningNecessary(cell)}">
       {{cell.text | number: '1.3-3'}}
     </div>
 

@@ -1,4 +1,4 @@
-<div class="card-body h-100 p-0">
+ <div class="card-body h-100 p-0">
   <div class="container h-100" style="max-width: 100%;">
     <!-- Edit Mode active-->
     <div class="row align-items-start" *ngIf="isEditing">
@@ -16,35 +16,18 @@
       </div>
     </div>
 
-    <!-- Edit Mode inactive-->
-    <div class="row align-items-start" *ngIf="!isEditing">
-      <div class="col-2 text-left py-2">
-        <button class="btn btn-warning btn-circle btn-lg shadow" id="btnAddItem"
-          (click)="$event.stopPropagation; addItem($event)">
-          <i class="fas fa-plus"></i>
-        </button>
-      </div>
-      <div class="col text-center py-3">
-        <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
-          <h4>Ticksheet <i *ngIf="enableOST" class="fas fa-external-link-alt"></i></h4>
-        </a>
-      </div>
-      <div class="col-2 text-right py-3">
-        <i class="cursor-pointer fas" [ngClass]="{'fa-search' : !showSearch, 'fa-times': showSearch}"
-          (click)="showSearch = !showSearch"></i>
-      </div>
-    </div>
 
     <div class="row align-items-start">
-      <div class="col">
+      <!-- <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}"> -->
+      <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
         <dx-resizable id="tickSheetResizable">
           <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true" [showBorders] = true
             [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
             (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"
             (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false" 
             (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
-            (onRowClick)="rowClicked($event)">
-            <dxo-search-panel [visible]="showSearch" [width]="150" placeholder="Search...">
+            (onRowClick)="rowClicked($event)" (onToolbarPreparing)="onToolbarPreparing($event)">
+            <dxo-search-panel [visible]=true [width]="150" placeholder="Search...">
             </dxo-search-panel>
             <dxo-paging [enabled]="true"></dxo-paging>
             <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false"
@@ -260,6 +243,32 @@
               [attr.data-test-field]="cell.column.dataField">
               {{cell.text}}
             </div>
+
+            <!-- Header Templates -->
+            <div *dxTemplate="let data of 'ticksheetHeaderAddButton'">
+              <div *ngIf="!isEditing">
+                <div [ngClass]="{'py-2' : enableOST}">
+                  <button class="btn btn-warning btn-circle btn-lg shadow" id="btnAddItem"
+                    (click)="$event.stopPropagation; addItem($event)">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+
+            <div *dxTemplate="let data of 'ticksheetHeaderTitle'">
+              <div *ngIf="!isEditing">
+                <div class="py-3">
+                  <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
+                    <h4>Ticksheet <i *ngIf="enableOST" class="fas fa-external-link-alt"></i></h4>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+
+
           </dx-data-grid>
         </dx-resizable>
       </div>
@@ -291,3 +300,4 @@
       (cancelItem)="onCancelCustomSize($event)"></mep-new-size>
   </div>
 </dx-popup>
+

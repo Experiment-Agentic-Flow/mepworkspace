@@ -33,6 +33,7 @@ footer {
     max-height: 70vh;
 }
 
+
 ::ng-deep .dx-checkbox-icon {
     width: 16px !important;
     height: 16px !important;
@@ -40,4 +41,8 @@ footer {
 
 .edited-cell-value {
     font-weight: bold;
+}
+
+::ng-deep .dx-freespace-row td  {
+    border-color: transparent!important;
 }
