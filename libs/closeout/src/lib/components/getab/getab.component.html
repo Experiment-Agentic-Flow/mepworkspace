@@ -22,19 +22,19 @@
 
     <!-- Column Definitions-->
     <dxi-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
-      [allowEditing]="true" width="150">
+      [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
       <dxi-validation-rule type="required" message="General Expense is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
-      [allowEditing]="true" [width]="70" [editorOptions]="{onKeyPress: onKeyPress, step:0}"><!-- , onKeyDown: onKeyDown -->
+      [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70" [editorOptions]="{onKeyPress: onKeyPress, step:0}"><!-- , onKeyDown: onKeyDown -->
       <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
         message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="defaultCell" width="100"
-      [allowEditing]="true" [editorOptions]="{format: '#0.00', step:0 }">
+      [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }">
       <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
     </dxi-column>
 
@@ -44,7 +44,7 @@
     </dxi-column>
 
     <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell" [width]="100"
-      [allowEditing]="true" [editorOptions]="{format: '#0.00', step:0 }">
+      [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }">
       <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
       <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
         message="Tax must be a number between 0 and 100"></dxi-validation-rule>
@@ -52,7 +52,7 @@
     </dxi-column>
 
     <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell" [width]="100"
-      [allowEditing]="true" alignment="right" [editorOptions]="{format: '#0.00', step:0 }">
+      [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [editorOptions]="{format: '#0.00', step:0 }">
       <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
       <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
         message="Overhead must be a number between 0.001 and 99.999"></dxi-validation-rule>
@@ -60,7 +60,7 @@
     </dxi-column>
 
     <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell" [width]="85"
-      [allowEditing]="true" alignment="right" [visible]="true" [editorOptions]="{format: '#0.00', step:0 }">
+      [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [visible]="true" [editorOptions]="{format: '#0.00', step:0 }">
       <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
       <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
         message="Markup must be a number between 0 and 100"></dxi-validation-rule>

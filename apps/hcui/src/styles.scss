@@ -277,8 +277,14 @@ tr.dx-row.dx-group-row {
   }
 }
 
-tr.dx-data-row td.editable-cell > div{
-  background-color: $white; // Special styling for "selector" rows as adding cssClass breaks styling
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td.editable-cell{
+  background-color: $white; 
+  cursor: pointer;
+  &  > div{
+    background-color: $white;
+    cursor: pointer;
+  }
+  
 }
 
 // Styling for editor cell colors
