@@ -99,18 +99,30 @@ describe(ItemFormCostRowComponent.name, () => {
     console.log("Testing Item Form Cost Row - expect(component).toBeTruthy");
 
     expect(component).toBeTruthy();
+    // May check exact length
+    expect(component.dataEntryLogics.length).toBeGreaterThan(0);
   });
 
   it("should display required UI items", () => {
     
       const helper = new TestHelper(fixture.debugElement);
+      // Must have elements for data entry logic
+      component.dataEntryLogics.forEach(logic => {
+        let lid = logic.id;
+        //console.log(`lid=${lid}, type=${logic.dataEntryInfo.dataEntryMode}`)
+        let elem = helper.getById(lid);
+        expect(elem).toBeDefined();
+      });
+
       const id = component.generateElementId("rate");
 
       const element = helper.getElementById(id);
       expect(element).toBeTruthy();
+      //console.log("element", element)
 
       if (element) {
         const text = element.innerText;
+        // element has ng-reflect-model="12345", but why doesn't it set innerText to that value?
         // TODO: Find out why text isn't defined or is empty
         if (text){
           const rate = parseInt(text, 10);
@@ -119,6 +131,7 @@ describe(ItemFormCostRowComponent.name, () => {
           expect(rate).toBe(12345);
         }
       }
+
   });
 
 });
