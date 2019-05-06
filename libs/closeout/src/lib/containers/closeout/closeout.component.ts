@@ -25,10 +25,14 @@ export class CloseoutComponent implements OnInit {
   nextButtonText = 'Rental Equipment';
   subAsync = this.closeoutFacade.subGroups$;
   callingComponetRef: string;
-
+  ignoreLaborLanding: boolean;
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
+    this.ignoreLaborLanding = true;//if we're coming from another lib/outside closeout menu, we want
+    //to navigate to rental equipment on RentalEquipment click
+    //vs..when we're in a button click of the page, we want to
+    //stay on the labor page via LaborLandingShow(true)
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.closeoutFacade.loadFinalPricing();
   }
@@ -233,20 +237,30 @@ export class CloseoutComponent implements OnInit {
         this.showSubContractors = false;
         this.showFinal = true;
         break;
-
       case 'labor':
       default:
         this.closeoutFacade.DirectLaborTotalsShow(true);
-        this.nextButtonText = 'Rental Equipment';
+       
         this.selectedPanel = 'equipment';
-        this.closeoutFacade.LaborLandingShow(true);
-        this.showLabor = true;
-        this.showEquipment = false;
+        if (!this.ignoreLaborLanding)//infers we're showing/hiding page content via button clicks vs original navigation to page
+        {
+          this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
+          this.nextButtonText = 'Rental Equipment';
+          this.showLabor = true;
+          this.showEquipment = false;
+        }
+        else //infers original navigation to this page
+        {
+          this.nextButtonText = 'General Expenses';
+          this.showLabor = false;
+          this.showEquipment = true;
+        }
         this.showGE = false;
         this.showSubContractors = false;
         this.showFinal = false;
         break;
     }
+    this.ignoreLaborLanding = false;
   }
 
 }
