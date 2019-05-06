@@ -21,7 +21,7 @@
       <!-- <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}"> -->
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
         <dx-resizable id="tickSheetResizable">
-          <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true"
+          <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true" [showBorders] = true
             [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
             (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"
             (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false" 
@@ -48,7 +48,7 @@
             <dxi-column dataField="jobItem" [visible]=false></dxi-column>
 
             <dxi-column dataField="picklistId" caption="Picklist" [setCellValue]="setMaterialValue"
-              cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate">
+              cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'">
               <dxi-validation-rule type="required"></dxi-validation-rule>
               <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
 
@@ -94,7 +94,7 @@
               </div>
             </dxi-column>
             <dxi-column dataField="itemId" caption="Item Description" [setCellValue]="setItemValue"
-              cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate">
+              cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'">
               <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
               <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
                 <!-- READ ONLY -->
@@ -120,7 +120,7 @@
               </div>
             </dxi-column>
             <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
-              editCellTemplate="barEditTemplate">
+              editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'">
               <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
               <div style="padding-left: 8px" *dxTemplate="let pkp of 'barTemplate'">
                 <label>{{pkp.data.sizeId}}</label>
@@ -151,7 +151,7 @@
 
             </dxi-column>
             <dxi-column dataField="quantity" caption="Quantity" cellTemplate="quantityTemplate"
-              editCellTemplate="quantityEditTemplate">
+              editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'">
 
               <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
               <div *dxTemplate="let data of 'quantityTemplate'">
@@ -186,12 +186,12 @@
             </dxi-column>
 
             <dxi-column dataField="unitPrice" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
-              headerCellTemplate="unitPriceHeader">
+              headerCellTemplate="unitPriceHeader" [cssClass]="'editable-cell'">
               <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
             </dxi-column>
 
             <dxi-column dataField="unitLabor" [visible]=!enableOST cellTemplate="defaultCell"
-              headerCellTemplate="unitLaborHeader" editCellTemplate="unitLaborEditTemplate">
+              headerCellTemplate="unitLaborHeader" editCellTemplate="unitLaborEditTemplate" [cssClass]="'editable-cell'">
               <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
             </dxi-column>
 
@@ -201,7 +201,7 @@
             </dxi-column>
 
             <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="defaultCell"
-              headerCellTemplate="laborTotalHeader">
+              headerCellTemplate="laborTotalHeader" [cssClass]="'editable-cell'">
               <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
             </dxi-column>
 
