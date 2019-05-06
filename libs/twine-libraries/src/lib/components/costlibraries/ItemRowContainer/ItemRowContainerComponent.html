@@ -1,17 +1,21 @@
-<div [id]="id" class="item-row-container">
-    <div>
-        <!--<span (click)="isExpanded = !isExpanded" style="cursor:pointer; margin-right:8px">{{isExpanded ? "v" : "&gt;"}}</span>-->
-        <!-- TODO: [pressed]="showDetails" -->
-        <icon-button (click)="onExpandCollapseClick()" style="padding: 10px"
-                     icon="common:expand"
-                     pressedIcon="common:collapse"
-                     [shouldShowCircle]="false"></icon-button>
-        <span>{{item.description}}</span>
+<div *ngIf="item" [id]="id" class="item-row-container">
+    <div class="item-row">
+        <!--<span class="item-cell" (click)="isExpanded = !isExpanded" style="border: none; width: 32px; cursor:pointer">{{isExpanded ? "v" : "&gt;"}}</span>-->
+        <icon-button (click)="onExpandCollapseClick()" 
+                    style="width: 32px; padding: 4px; display: table-cell; transform: scale(0.5, 0.5)"
+                    icon="common:expand"
+                    pressedIcon="common:collapse"
+                    [preventPressedToggle] = "true"
+                    [pressed]="selected.item == item"
+                    [shouldShowCircle]="false"></icon-button>
+        <ng-container *ngFor="let column of itemColumns">
+            <span class="item-cell" [id]="item.id + '.' + column.field" (blur)="saveChange(column.field)" contenteditable="true" [style.width]="column.width" [innerHtml]="item[column.field]"></span>
+        </ng-container>
     </div>
-    <div style="background-color: white" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
+    <div style="margin: 16px" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
         [style.display]="isExpanded ? 'block' : 'none'">
         <twn-tabs tabWidth="350px">
-            <twn-tab id="{{id}}-tab1" tabTitle="Cost Types" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes">
+            <twn-tab id="{{id}}-tab1" tabTitle="Cost Types" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white">
                 <div *ngIf="item.costs; else noCost">
                   <!-- TODO: Uncomment when ready
                     <div class="tab-div">
@@ -19,7 +23,7 @@
                             <item-form-cost-row [cost]="cost" [item]="item"></item-form-cost-row>
                         </ng-container>
                     </div>
-                      -->
+                  -->
                 </div>
                 <ng-template #noCost>
                     <table id="{{id}}-nocost" class="nocost-table">
@@ -40,16 +44,16 @@
                 </ng-template>
             </twn-tab>
             <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
-              <div class="tab-div">
-                <!-- TODO: Uncomment when ready
-                      <ng-container *ngFor="let wbsItem of itemRow.wbsItems">
-                          <item-form-wbs-row [wbsItem]="wbsItem" [estimateItem]="itemRow.estimateItem"></item-form-wbs-row>
-                      </ng-container>
-                    -->
-                  </div>
-              </twn-tab>
-              <twn-tab id="{{id}}-tab3" tabTitle="Future Stuff" i18n-tabTitle="Future Stuff@@ItemRowContainer_TabTitle3" disabled="true">
-              </twn-tab>
-          </twn-tabs>
-      </div>
-  </div>
+                <div class="tab-div">
+                    <div style="padding-bottom: 8px; margin-left: 16px">
+                        <ng-container *ngFor="let wbsType of wbsTypes">
+                            <wbs-row [library]="library" [wbsType]="wbsType" [item]="item" [wbsColumns]="wbsColumns"></wbs-row>
+                        </ng-container>
+                    </div>
+                </div>
+            </twn-tab>
+            <twn-tab id="{{id}}-tab3" tabTitle="Future Stuff" i18n-tabTitle="Future Stuff@@ItemRowContainer_TabTitle3" disabled="true">
+            </twn-tab>
+        </twn-tabs>
+    </div>
+</div>

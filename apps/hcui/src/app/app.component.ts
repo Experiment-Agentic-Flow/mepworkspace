@@ -53,7 +53,6 @@ export class AppComponent implements OnInit {
       { text: 'Summary', link: '/summary', dataTest :  'summary-link'   },
       { text: 'Ticksheet', link: '/ticksheet' ,dataTest : 'ticksheet-link' },
       { text: 'Closeout', link: '/closeout' , dataTest : 'closeout-link' },
-      { text: 'Picklist', link: '/picklist', dataTest : 'systems-link'},
       { text: 'UI Components', link: '/uicommon', dataTest : 'systems-link'}
     ];
   }
