@@ -7,20 +7,20 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/nx';
 
-import { CostlibrariesEffects } from './costlibraries.effects';
-import { CostlibrariesFacade } from './costlibraries.facade';
+import { CostLibrariesEffects } from './costlibraries.effects';
+import { CostLibrariesFacade } from './costlibraries.facade';
 
-import { costlibrariesQuery } from './costlibraries.selectors';
-import { LoadCostlibraries, CostlibrariesLoaded } from './costlibraries.actions';
-import { CostlibrariesState, CostLibrary, initialState, costlibrariesReducer } from './costlibraries.reducer';
+import { costLibrariesQuery } from './costlibraries.selectors';
+import { LoadCostLibraries, CostLibrariesLoaded } from './costlibraries.actions';
+import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
 import { HttpClientModule } from "@angular/common/http"
 
 interface TestSchema {
-  costlibraries: CostlibrariesState;
+  costlibraries: CostLibrariesState;
 }
 
-describe(CostlibrariesFacade.name, () => {
-  let facade: CostlibrariesFacade;
+describe(CostLibrariesFacade.name, () => {
+  let facade: CostLibrariesFacade;
   let store: Store<TestSchema>;
   let createCostlibraries;
 
@@ -36,10 +36,10 @@ describe(CostlibrariesFacade.name, () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('costlibraries', costlibrariesReducer, { initialState }),
-          EffectsModule.forFeature([CostlibrariesEffects])
+          StoreModule.forFeature('costlibraries', costLibrariesReducer, { initialState }),
+          EffectsModule.forFeature([CostLibrariesEffects])
         ],
-        providers: [CostlibrariesFacade]
+        providers: [CostLibrariesFacade]
       })
       class CustomFeatureModule {}
 
@@ -50,7 +50,7 @@ describe(CostlibrariesFacade.name, () => {
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
-      facade = TestBed.get(CostlibrariesFacade);
+      facade = TestBed.get(CostLibrariesFacade);
     });
 
     /**
@@ -89,7 +89,7 @@ describe(CostlibrariesFacade.name, () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(new CostlibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')]));
+        store.dispatch(new CostLibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')]));
 
         list = await readFirst(facade.allCostlibraries$);
         isLoaded = await readFirst(facade.loaded$);
