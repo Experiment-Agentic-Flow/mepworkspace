@@ -42,17 +42,20 @@ export class CostLibraryService {
     return this.http.delete<boolean>(`${this.costLibraryUrl}/${id}`);
   }
 
-  updateCostLibrary(id: string, costLibrary: CostLibraryDto): Observable<CostLibraryDto> {
+  updateCostLibrary(values: {[key: string]: any}): Observable<CostLibraryDto> {
+    let id = values["id"];
     // Must use JSON patch format: http://jsonpatch.com/
-    return this.http.patch<CostLibraryDto>(`${this.costLibraryUrl}/${id}`, this.buildJsonPatch(costLibrary, ["name"]));
+    return this.http.patch<CostLibraryDto>(`${this.costLibraryUrl}/${id}`, this.buildJsonPatch(values));
   }
 
-  private buildJsonPatch(library: CostLibraryDto, names: string[]): object[] {
+  private buildJsonPatch(values: {[key: string]: any}): object[] {
     let items = [];
-    names.forEach(name => {
-      let item = {op: "replace", path: `/${name}`, value: library[name]};
-      items.push(item);
-    });
+    for (let key in values){
+      if (key !== "id"){
+        let item = {op: "replace", path: `/${key}`, value: values[key]};
+        items.push(item);
+      }
+    }
     return items;
   }
 
