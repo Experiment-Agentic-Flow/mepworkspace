@@ -32,9 +32,6 @@ footer {
     min-height: 70vh;
     max-height: 70vh;
 }
-::ng-deep td[role='columnheader']:not(.dx-command-select) {
-    text-align: left!important;
-}
 
 ::ng-deep .dx-checkbox-icon {
     width: 16px !important;
@@ -43,21 +40,4 @@ footer {
 
 .edited-cell-value {
     font-weight: bold;
-}
-
-::ng-deep #priced-items-grid .dx-row:not(.dx-group-row) > td:not([role='columnHeader']) {
-    //padding: 0;
-
-    > div.dx-template-wrapper {
-       // height: 34px;
-    }
-
-    // > div.dx-template-wrapper:not(.image-cell) {
-    //     padding: 9px 7px 7px 7px;
-    // }
-
-    > div.dx-template-wrapper.image-cell {
-        height: auto;
-        //padding-top: 6px;
-    }
 }
