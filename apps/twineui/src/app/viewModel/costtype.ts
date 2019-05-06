@@ -21,4 +21,6 @@ export class CostTypeVM {
     displayNameTotalAdjusted: string;
     displayNameGrossUnitcost: string;
     displayNameGrossTotal: string;
+
+    iconName: string;
 }
