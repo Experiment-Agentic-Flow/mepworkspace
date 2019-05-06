@@ -8,7 +8,7 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
   templateUrl: './costlibraries.component.html',
   styleUrls: ['./costlibraries.component.scss']
 })
-export class CostlibrariesComponent implements OnInit {
+export class CostLibrariesComponent implements OnInit {
   menuItems: DropdownItem[] = [];
   getElementText = LocalizationManager.getElementText;
 

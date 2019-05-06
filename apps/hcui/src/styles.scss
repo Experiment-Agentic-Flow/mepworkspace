@@ -183,6 +183,27 @@ input{
   width:250px;
 }
 
+// Reposition search for grid (needs to be here due to component scoping of CSS styles)
+div.ostTicksheet .dx-toolbar-after .dx-toolbar-button{
+  padding: 14px 0;
+}
+
+div.noOstTicksheet .dx-toolbar{
+  padding-bottom: 14px;
+}
+
+$warning-border-color: #F3A56F;
+
+.warning-box {
+  border-left: 2px solid $warning-border-color;
+  text-align: left;
+  padding: 0 10px 0 10px;
+  margin-bottom: 10px; 
+}
+
+.warning-cell-value {
+  border-left: 2px solid $warning-border-color;
+}
 
 
 // DevExtreme Grid Styles
