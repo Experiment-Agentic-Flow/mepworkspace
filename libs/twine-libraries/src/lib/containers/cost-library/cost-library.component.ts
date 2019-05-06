@@ -26,6 +26,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
 
+  // Or use CL svc client instead of facade
   constructor(private route: ActivatedRoute, private costLibraryFacade: CostLibrariesFacade) {
     this.library = this.createMockLibrary();
   }
