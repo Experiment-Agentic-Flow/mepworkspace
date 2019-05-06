@@ -1,8 +1,10 @@
 import { Component, Input, ViewChild, OnInit } from "@angular/core"
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
+import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
-import { ItemRow } from "../item-form-item-row/item-form-item-row.component";
+import { ItemRow } from "../item-row-container/item-row";
 
 @Component({
     selector: "items-container2",
@@ -26,8 +28,7 @@ export class ItemsContainer2Component implements OnInit {
     ];
 
     public itemRows: ItemRow[] = [];
-    public testItemUniqueKey = new TestCollectionField<T>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
-    //public itemRowToEdit: ItemRow;
+    public testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
 
     ngOnInit() {
         const formulas: {id: string, name: string}[] = [];
@@ -47,17 +48,13 @@ export class ItemsContainer2Component implements OnInit {
             
             itemRow.libraryCollections.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
             itemRow.libraryCollections.formulas = formulas;
-    
+
             this.itemRows.push(itemRow);
         });
     }
-
-    itemRowButtonPushed(arg: {item: any, buttonId: string}) {
-         console.log("button pushed: " + arg.buttonId);
-    }
     
     get itemsHeight(): string {
-        return "500px";
+        return "800px";
 
     // let div = document.getElementById("items-list");
     // if (div)
@@ -70,12 +67,53 @@ export class ItemsContainer2Component implements OnInit {
     // }
 
     // return "40px";
-  }
+    }
+
+
+    /* 
+    TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
+    costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {
+        // TODO save the change to persist
+        alert(`pretend we saved-to-persist the change to the '${costItem.costType.name}.${fieldName}' of the item '${itemRow.item.description}'`); 
+    }
+
+    costItemAdded(itemRow: ItemRow, costType: CostType) {
+        const costItem = new CostItem();
+        costItem.costType = costType;
+        itemRow.item.costs[costType.code] = costItem;
+        
+        // TODO save the change to persist
+        alert(`pretend we saved-to-persist the addition of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
+        itemRow.loadItemRowCostItems();
+    }
+    
+    costItemRemoved(itemRow: ItemRow, costType: CostType) {
+        delete(itemRow.item.costs[costType.code]);
+
+         // TODO save the change to persist
+         alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
+         itemRow.loadItemRowCostItems();
+        }
+
+    */    
 }
 
+
+// This is just an idea for testing collections, e.g managing special unique key fields on a collection
 export class TestCollectionField<T> {
-    constructor (private collection: T[], private match: (element: any, match: string | number) => T) {
+    constructor (private collection: T[], private match: (element: T, match: string | number) => boolean) {
     }
+
+    public isUnique(item: T, value: string | number): boolean {
+        for (const element of this.collection) {
+            if (item !== element && this.match(element, value)) {
+                return false;        
+            }
+        }
+    
+    return true;
+    }
+
 
     public matching(value: string | number): T[] {
         const elements: T[] = [];

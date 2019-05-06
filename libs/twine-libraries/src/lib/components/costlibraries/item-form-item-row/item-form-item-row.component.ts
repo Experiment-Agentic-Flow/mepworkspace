@@ -8,6 +8,7 @@ import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype"
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
+import { ItemRow } from "../item-row-container/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 
 import { DataType } from 'wijmo/wijmo'
@@ -29,11 +30,9 @@ import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/Da
 export class ItemFormItemRowComponent implements OnInit {
     @Input() itemRow: ItemRow;
     @Input() systemCostTypes: CostType[];
-    //@Input() formulas: {id: string, name: string}[];
     @Input() itemColumnInfos: any[];
-    @Input() testItemUniqueKey: {matching: (value: string) => ItemRow[]}; 
+    @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
     @Output() fieldChanged = new EventEmitter<string>();
-    @Output() buttonPushed = new EventEmitter<string>(); // for handling Next/Prev someday?
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
 
@@ -44,8 +43,8 @@ export class ItemFormItemRowComponent implements OnInit {
     public dataEntryLogics: DataEntryLogic[] = [];
     public label: string;
     public iconName: string;
-    public textInputLogicItemKey: TextInputLogic;
-    private itemKeyFieldName: string;
+    public textInputLogicItemCode: TextInputLogic;
+    private itemCodeFieldName: string;
     private nameof = <T>(name: keyof T) => name;
      
     get showDetails(): boolean {
@@ -63,7 +62,7 @@ export class ItemFormItemRowComponent implements OnInit {
     constructor() {
         this.label = "";
         this.iconName = "";
-        this.itemKeyFieldName = this.nameof<Item>("code") as string;
+        this.itemCodeFieldName = this.nameof<Item>("code") as string;
         this.columnInfos = [];
     }
 
@@ -80,7 +79,7 @@ export class ItemFormItemRowComponent implements OnInit {
             });
 
             // create the callback function for handling changes
-            const valueChanged = (id: string, fieldName: string, newValue: any) => {
+            const valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
                 // handle the checkbox combo as the array of ids that it is
                 if (fieldName === "costTypes") {
                     let selectedIds: string[]; // = newValue;
@@ -91,7 +90,12 @@ export class ItemFormItemRowComponent implements OnInit {
                         this.addOrRemoveCostTypes(selectedIds);
                 } else {
                     // regular fields
-                    const oldValue = this.getFieldValue(this.item, fieldName);
+                    let oldValue = this.getFieldValue(this.item, fieldName);
+                    
+                    if (oldValue == undefined) {
+                        oldValue = this.defaultValueFromDataType(dataType);
+                    }
+
                     if (oldValue != newValue) {
                         this.setFieldValue(this.item, fieldName, newValue);
                         this.fieldChanged.emit(fieldName);
@@ -100,7 +104,7 @@ export class ItemFormItemRowComponent implements OnInit {
             };
 
             entries.forEach(entry => {
-                const elementId = "item-" + this.item.id + "-" + entry.fieldName;
+                const elementId = this.generateElementId(entry.fieldName);
                 let logic: DataEntryLogic;
 
                 if (entry.fieldName === "costTypes") {
@@ -120,10 +124,10 @@ export class ItemFormItemRowComponent implements OnInit {
 
                     logic = new DataEntryLogic(elementId, value, entry, valueChanged);
 
-                    if (entry.fieldName === this.itemKeyFieldName) {
-                        this.textInputLogicItemKey = logic.textInputLogic;
-                        this.textInputLogicItemKey.validatorKey = () => this.validateItemKeyOnKey();
-                        this.textInputLogicItemKey.validatorBlur = () => this.validateItemKeyOnBlur();
+                    if (entry.fieldName === this.itemCodeFieldName) {
+                        this.textInputLogicItemCode = logic.textInputLogic;
+                        this.textInputLogicItemCode.validatorKey = () => this.validateItemCodeOnKey();
+                        this.textInputLogicItemCode.validatorBlur = () => this.validateItemCodeOnBlur();
                     } else if (entry.fieldName === this.nameof<Item>("formulaId"))
                         this.setupFormulaLogic(logic);
                 }
@@ -139,6 +143,11 @@ export class ItemFormItemRowComponent implements OnInit {
         }
     }
 
+    // this is handy also for unit testing
+    public generateElementId(fieldName: string): string {
+        return "item-" + this.item.id + "-" + fieldName;
+    }
+
     private getFieldValue(item: object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {
         // TODO: FieldUtils.getValueFromPropertyPath(item, fieldName);
         return item[fieldName];
@@ -149,10 +158,9 @@ export class ItemFormItemRowComponent implements OnInit {
         item[fieldName] = value;
     }
 
-    // TODO: should probably pass this in from the parent
     private getColumnInfosForItem(): any[] {//ColumnInfo[] {
         // TODO: get these from somewhere else
-        const columnInfos = [
+        const columnInfosDefaults = [
             { "fieldDisplayName": "Code", "fieldName": "code", "dataType": DataType.String, "format": "", "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "Description", "fieldName": "description", "dataType": DataType.String, "align": "left", "width": 500, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "Unit", "fieldName": "takeoffUnit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -161,52 +169,62 @@ export class ItemFormItemRowComponent implements OnInit {
             { "fieldDisplayName": "Cost Types", "fieldName": "costTypes", "dataType": DataType.Object, "format": "", "align": "left", "width": 250, "dataEntryMode": DataEntryMode.CheckboxComboBox },
             ];
 
-        return columnInfos;
+        if ( ! this.itemColumnInfos)
+            return columnInfosDefaults;
+
+        const columnInfosSubSet = [];
+        this.itemColumnInfos.forEach(ici => {
+            const match = columnInfosDefaults.firstOrDefault(ci => ci.fieldName === ici.fieldName);
+            if (match) {
+                const copy = {fieldDisplayName: match.fieldDisplayName, width: match.width};
+                Object.assign(copy, match);
+                if (ici.fieldDisplayName != undefined)
+                    copy.fieldDisplayName = ici.fieldDisplayName;
+                if (ici.width != undefined && typeof ici.width === "number")
+                    copy.width = ici.width;
+                
+                columnInfosSubSet.push(copy); 
+            }
+        })
+
+        return columnInfosSubSet;
     }
 
-    validateItemKeyOnKey(): boolean {
-        const itemKey = this.textInputLogicItemKey.value;
+    validateItemCodeOnKey(): boolean {
+        const itemKey = this.textInputLogicItemCode.value;
         let errorCode = "";
 
         if (itemKey && !itemKey.isAlphaNumericSpecials()) {
             errorCode = "FieldDataError_FieldMustBeSpecial";
         }
 
-        this.textInputLogicItemKey.errorCode = errorCode;
+        this.textInputLogicItemCode.errorCode = errorCode;
         return errorCode == "";
     }
 
-    validateItemKeyOnBlur(): boolean {
-        const itemKey = this.textInputLogicItemKey.value;
+    validateItemCodeOnBlur(): boolean {
+        const itemKey = this.textInputLogicItemCode.value;
         let errorCode = "";
         let errorArgs = {};
         
         // check if key field is in use by another
-        if (this.testItemUniqueKey != undefined) {
-            const matchingItemRows = this.testItemUniqueKey.matching(itemKey);
-            matchingItemRows.remove(this.itemRow);
-            if (matchingItemRows.length > 0) {
-                const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
-                const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
+        if (this.testItemUniqueItemCode != undefined) {
+            const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
+            if (! isUnique) {
+                const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemCodeFieldName);
+                const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemCodeFieldName;
 
                 errorCode = "FieldDataError_FieldValueAlreadyExists"; 
                 errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
             }
         }
 
-        this.textInputLogicItemKey.errorCode = errorCode;
-        this.textInputLogicItemKey.errorArgs = errorArgs;
+        this.textInputLogicItemCode.errorCode = errorCode;
+        this.textInputLogicItemCode.errorArgs = errorArgs;
         return errorCode == "";
     }
 
-    setupFormulaLogic(formulaLogic: DataEntryLogic) {
-        if (formulaLogic && formulaLogic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
-            formulaLogic.comboBoxSelectedId = this.item.formulaId;
-            formulaLogic.comboBoxSource = this.formulas;
-        }
-    }
-
-    costTypeSelectedIds(): string[] {
+     costTypeSelectedIds(): string[] {
         const usedCostTypeIds: string[] = [];
         const selectedIds: string[] = [];
 
@@ -266,9 +284,16 @@ export class ItemFormItemRowComponent implements OnInit {
                 this.costItemRemoved.emit(costType);
         });
      
-        this.itemRow.loadItemRowCostItems(this.getCostItemsAsArray(this.item));
     }
 
+    setupFormulaLogic(formulaLogic: DataEntryLogic) {
+        if (formulaLogic && formulaLogic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
+            formulaLogic.comboBoxSelectedId = this.item.formulaId;
+            formulaLogic.comboBoxSource = this.formulas;
+        }
+    }
+
+    // TODO: move this elsewhere
     defaultValueFromDataType(dataType: DataType) : any {
         let result: any = "";
 
@@ -276,101 +301,10 @@ export class ItemFormItemRowComponent implements OnInit {
             result = 0;
         } else if (dataType === DataType.Boolean) {
             result = false;
+        } else if (dataType === DataType.Object) {
+            result = undefined;
         }
 
         return result;
-    }
-
-    getCostItemsAsArray(item: Item) : CostItem[] {
-        const costItems:  CostItem[] = [];
-        
-        Object.keys(item.costs).forEach(key => 
-            costItems.push(item.costs[key])
-            );
-        
-        return costItems;
-    }
-}
-
-export class ItemRow {
-    item: Item;
-    showTheseCostCenters: CostCenter[] | undefined;
-    showTheseWbsTypes: WbsType[] = [];
-    costItems: CostItem[];
-    costCenters: CostCenter[];
-    wbsItems: WbsItem[];
-    
-    libraryCollections: {
-        jobCostCategoryWbsItems: WbsItem[];
-        formulas: {id: string, name: string}[];
-    }
-
-    
-    showDetails: boolean;
-    isSelected = false;
-
-    constructor(item: Item) {
-        this.item = item;
-        this.costItems = [];
-        this.costCenters = [];
-        this.wbsItems = [];
-        // TODO: consider
-        this.libraryCollections = {jobCostCategoryWbsItems: [], formulas: []};
-        }
-
-    loadItemRowCostItems(costItems: CostItem[]) {
-        this.costItems.clear();
-        costItems.forEach(ci => {
-            if (true) {//(!ci.isDeleted) {
-                let show = true;
-                if (ci.costCenter && this.showTheseCostCenters)
-                    show = this.showTheseCostCenters.firstOrDefault(cc => cc.id === ci.costCenter.id) != undefined;
-
-                if (show)
-                    this.costItems.push(ci);
-            }
-        });
-
-        // we want to sort the costItems by costCenter order (if there are costCenters) then costType order
-        // we are not assuming that the order fields are filled in, someday we can be sure they will be
-        this.costItems.sort((ci1, ci2) => {
-            let ci1Order = 0;
-            let ci2Order = 0;
-            const ci1CostCenter = ci1.costCenter;
-            const ci2CostCenter = ci2.costCenter;
-
-            if (ci1CostCenter && ci1CostCenter.order)
-                ci1Order = ci1CostCenter.order;
-
-            if (ci2CostCenter && ci2CostCenter.order) {
-                ci2Order = ci2CostCenter.order;
-            }
-
-            if (ci1Order === ci2Order) {
-                const ci1CostType = ci1.costType;
-                const ci2CostType = ci2.costType;
-                ci1Order = 0;
-                ci2Order = 0;
-
-                if (ci1CostType && ci1CostType.order)
-                    ci1Order = ci1CostType.order;
-
-                if (ci2CostType && ci2CostType.order) {
-                    ci2Order = ci2CostType.order;
-                }
-            }
-
-            return ci1Order - ci2Order;
-        });
-
-    }
-
-    loadItemRowWbsItems(wbsItems: WbsItem[]) {
-        this.wbsItems.clear();
-        this.showTheseWbsTypes.forEach(wt => {
-            const wbsItem = wbsItems.firstOrDefault(wi => wi.wbsType.id === wt.id);
-            if (wbsItem)
-                this.wbsItems.push(wbsItem);
-        });
     }
 }

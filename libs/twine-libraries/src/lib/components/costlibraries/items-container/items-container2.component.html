@@ -1,13 +1,19 @@
 <div class="items-container">
-    <!-- <div *ngIf="! itemRowToEdit" [style.height]="itemsHeight">
+    <div>
         <span class="column-heading" style="width: 62px">&nbsp;</span>
         <ng-container *ngFor="let columnInfo of itemColumnInfos">
             <span class="column-heading" [style.width]="(columnInfo.width - 10) + 'px'">{{columnInfo.fieldDisplayName}}</span>
         </ng-container>
-    </div> -->
+    </div>
     <div id="items-list" style="overflow: scroll" [style.height]="itemsHeight">
         <div *ngFor="let itemRow of itemRows">
-             <item-row-container2 [itemRow]="itemRow" [itemColumnInfos]="itemColumnInfos" [systemCostTypes]="systemCostTypes" [testItemUniqueKey]="testItemUniqueKey" (buttonPushed)="itemRowButtonPushed($event)"></item-row-container2> 
+             <item-row-container2 
+                [itemRow]="itemRow" 
+                [itemColumnInfos]="itemColumnInfos" 
+                [systemCostTypes]="systemCostTypes"
+                [testItemUniqueItemCode]="testItemUniqueItemCode">
+                <!-- (buttonPushed)="itemRowButtonPushed($event)"> -->
+            </item-row-container2> 
         </div>
     </div>
     <!-- <div *ngIf="itemRowToEdit" id="items-to-edit" style="overflow: scroll" [style.height]="itemsHeight">

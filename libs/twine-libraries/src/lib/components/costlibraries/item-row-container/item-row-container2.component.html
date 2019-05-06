@@ -1,14 +1,21 @@
 <div [id]="id" class="item-row-container">
     <div>
+        <icon-button (click)="onExpandCollapseClick()" [pressed]="showDetails" style="padding: 10px"
+                     icon="common:expand"
+                     pressedIcon="common:collapse"
+                     [shouldShowCircle]="false"></icon-button>
         <item-form-item-row 
             [itemRow]="itemRow" 
             [systemCostTypes]="systemCostTypes" 
             [itemColumnInfos]="itemColumnInfos"
-            [testItemUniqueKey]="testItemUniqueKey"
-            (fieldChanged)="itemFieldChanged($event)" 
-            (buttonPushed)="buttonPushed($event)" 
-            (costItemAdded)="costItemAdded($event)" 
-            (costItemRemoved)="costItemRemoved($event)"></item-form-item-row>
+            [testItemUniqueItemCode]="testItemUniqueItemCode"
+            (fieldChanged)="itemFieldChanged(itemRow, $event)" 
+            (costItemAdded)="costItemAdded(itemRow, $event)" 
+            (costItemRemoved)="costItemRemoved(itemRow, $event)"></item-form-item-row>
+<!-- 
+             (buttonPushed)="buttonPushed($event)" 
+   
+ -->
     </div>
     <div style="background-color: white" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'">
         <twn-tabs tabWidth="350px">
@@ -20,10 +27,10 @@
                             <item-form-cost-row 
                                 [itemId]="itemRow.item.id"
                                 [costItem]="costItem" 
-                                [costType]="costItem.costType" 
-                                [costCenter]="costItem.costCenter" 
                                 [jobCostCategoryWbsItems]="itemRow.libraryCollections.jobCostCategoryWbsItems" 
-                                (fieldChanged)="costFieldChanged(costItem, $event)"></item-form-cost-row>
+                                (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)"></item-form-cost-row>
+                                <!-- [costType]="costItem.costType"  -->
+                                <!-- [costCenter]="costItem.costCenter"  -->
                                 <!-- [unitSearchProvider]="unitSearchProvider"                              -->
             
                         </ng-container>

@@ -1,12 +1,12 @@
 import { Component, Input, ViewChild, OnInit, Output, EventEmitter } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
-import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
+import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
-import { ItemRow } from "../item-form-item-row/item-form-item-row.component";
+import { ItemRow } from "./item-row";
 
 @Component({
     selector: "item-row-container2",
@@ -19,72 +19,52 @@ export class ItemRowContainer2Component implements OnInit {
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
 
-
     isExpanded: boolean = false;
 
     @Input() itemRow: ItemRow;
     @Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
-    @Input() testItemUniqueKey: {exists: (value: string) => boolean}; 
-    @Output() buttonPushed = new EventEmitter<string>();
+    @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
 
-    public unitSearchProvider;
-    public item: ItemVM;
+    public unitSearchProvider; // TODO
+    public item: Item;
 
      ngOnInit() {
         this.item = this.itemRow.item;
-
-        const costItems = [];
-        if (this.itemRow.item.costs) {
-            Object.keys(this.itemRow.item.costs).forEach(key => {
-                costItems.push(this.itemRow.item.costs[key]);
-            });
-        }
-        
-        this.itemRow.loadItemRowCostItems(costItems);
-
-        const wbsItems = [];
-        if (this.itemRow.item.wbses) {
-            Object.keys(this.itemRow.item.wbses).forEach(key => {
-                wbsItems.push(this.itemRow.item.wbses[key]);
-            });
-        }
-        this.itemRow.loadItemRowWbsItems(wbsItems);
-
     }
 
-    // enterEditMode() {
-    //     this.editModeChange.emit(this.itemRow);
-    // }
+    onExpandCollapseClick() {
+        this.isExpanded = !this.isExpanded;
+        this.itemRow.isSelected = true;
+    }
 
-    // exitEditMode() {
-    //     this.editModeChange.emit(undefined);
-    // }
+    //TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
+    // For now, we are doing it here
 
-    costFieldChanged(costItem: CostItem, fieldName: string) {
+    costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {
         // TODO save the change to persist
         alert(`pretend we saved-to-persist the change to the '${costItem.costType.name}.${fieldName}' of the item '${this.item.description}'`); 
     }
 
-    costItemAdded(costType: CostType) {
+    costItemAdded(itemRow: ItemRow, costType: CostType) {
         const costItem = new CostItem();
         costItem.costType = costType;
         this.item.costs[costType.code] = costItem;
         
         // TODO save the change to persist
         alert(`pretend we saved-to-persist the addition of the CostType '${costType.name}' of the item '${this.item.description}'`); 
-        this.costItemsChanged();
+        this.applyCostItemsChange();
     }
     
-    costItemRemoved(costType: CostType) {
+    costItemRemoved(itemRow: ItemRow, costType: CostType) {
         delete(this.item.costs[costType.code]);
 
          // TODO save the change to persist
          alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${this.item.description}'`); 
-         this.costItemsChanged();
+         this.applyCostItemsChange();
     }
 
-    private costItemsChanged() {
+    private applyCostItemsChange() {
         const costItems = [];
         Object.keys(this.item.costs).forEach(key => {
             costItems.push(this.item.costs[key]);
@@ -94,14 +74,14 @@ export class ItemRowContainer2Component implements OnInit {
     }
 
 
-    itemFieldChanged(fieldName: string) {
+    itemFieldChanged(item: Item, fieldName: string) {
         // TODO save the change to persist
-        alert(`pretend we saved-to-persist the change to the '${fieldName}' of the item '${this.item.description}'`); 
+        alert(`pretend we saved-to-persist the change to the '${fieldName}' of the item '${item.description}'`); 
     }
 
-    wbsItemAssigned(wbsItem: WbsVM) {
+    wbsItemAssigned(item: Item, wbsItem: WbsItem) {
         // TODO save the change to persist
-        alert(`pretend we saved-to-persist the change to the '${wbsItem.wbsType.name}' of the item '${this.item.description}'`); 
+        alert(`pretend we saved-to-persist the change to the '${wbsItem.wbsType.name}' of the item '${item.description}'`); 
     }
     
  }
