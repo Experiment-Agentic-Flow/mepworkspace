@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 import { WjInputModule } from "wijmo/wijmo.angular2.input"
-import { TestHelper } from "../../test/TestHelper"
+import { TestHelper } from "../../../test/TestHelper"
 import { CustomCheckBoxComponent } from "./CustomCheckBoxComponent"
 
 describe(CustomCheckBoxComponent.name, () => {
