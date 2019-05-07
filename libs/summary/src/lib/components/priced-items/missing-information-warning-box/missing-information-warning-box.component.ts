@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter } from '@angular/core';
+import { Component, OnInit, EventEmitter, Output } from '@angular/core';
 import { SummaryFacade } from '../../../+state/summary.facade';
 import { Observable, combineLatest } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
@@ -27,6 +27,8 @@ export class MissingInformationWarningBoxComponent implements OnInit {
   missingNetPriceCount$: Observable<number>;
   missingLaborCount$: Observable<number>;
   showWarning$: Observable<boolean>;
+
+  @Output()
   showItemsClicked: EventEmitter<void> = new EventEmitter<void>();
 
   ngOnInit() {
