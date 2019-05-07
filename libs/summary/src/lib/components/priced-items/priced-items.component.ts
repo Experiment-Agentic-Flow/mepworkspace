@@ -29,6 +29,7 @@ export class PricedItemsComponent implements OnInit {
   }
 
   public groupState: { [groupRowKey: string]: GroupInfo } = {};
+  public rolledItems$: Observable<any>;
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
   public dataSource$: Observable<DataSource>;
@@ -39,13 +40,22 @@ export class PricedItemsComponent implements OnInit {
 
   constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService) { }
 
+  applyItemRollup(items: any, groupKey: string) {
+
+  }
+
   ngOnInit() {
+    console.log("ngOninit called")
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
       map(items => items.reduce((current, item) => current + calculateTotalLabor(item), 0))
     );
 
     this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
       map(items => items.reduce((current, item) => current + calculateTotalPrice(item), 0))
+    );
+
+    this.rolledItems$ = this.summaryFacade.pricedItems$.pipe(
+      map(items => items)
     );
 
     this.dataSource$ = this.summaryFacade.pricedItems$.pipe(

@@ -69,6 +69,30 @@ describe('Priced items component', () => {
     expect(subject).toBeTruthy();
   });
 
+  fit('should rollup items based on fitting id and size', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', {
+      a: [
+        { id: '1', drawing: 'd-1', fittingId: 1, size: '1', price: 0.5, laborHours: 2, quantity: 200 },
+        { id: '2', drawing: 'd-1', fittingId: 1, size: '1', price: 0.5, laborHours: 2, quantity: 200 },
+        { id: '3', drawing: 'd-1', fittingId: 1, size: '2', price: 1.5, laborHours: 3, quantity: 1 },
+        { id: '4', drawing: 'd-2', fittingId: 2, size: '1', price: 5.0, laborHours: 6, quantity: 1 },
+        { id: '5', drawing: 'd-2', fittingId: 1, size: '1', price: 0.5, laborHours: 2, quantity: 100 },
+      ]
+    }));
+
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    subject.ngOnInit();
+
+    const expected = [
+      { id: '1,2,5', fittingId: 1, size: '1', price: 0.5, laborHours: 2, quantity: 500 },
+      { id: '3', fittingId: 1, size: '2', price: 1.5, laborHours: 3, quantity: 1 },
+      { id: '4', fittingId: 2, size: '1', price: 5.0, laborHours: 6, quantity: 1 },
+    ]
+    expect(subject.rolledItems$).toBeObservable(hot('a', { a: expected }));
+  });
+
   it('should call the facade to update the discount multiplier when the value is changed in the grid', () => {
 
     const summaryFacade = TestBed.get(SummaryFacade);
