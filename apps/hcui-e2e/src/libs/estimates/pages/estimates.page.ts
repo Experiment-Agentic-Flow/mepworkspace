@@ -1,4 +1,4 @@
-import { browser, by, protractor } from 'protractor';
+import { browser, by, protractor, ElementFinder } from 'protractor';
 import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
@@ -17,7 +17,7 @@ export class EstimatesPage {
     selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]'));
        
     getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
-    getEstimateCardElement(estimateName): any { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
+    getEstimateCardElement(estimateName) : ElementFinder { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
     getImageElementDisplayedOnEstimateCard(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('img'))}
@@ -107,7 +107,8 @@ export class EstimatesPage {
 
         const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
         const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
-        browser.wait(until.or(urlIsDrawings, urlIsTakeoff), 5000);
+        browser.wait(until.or(urlIsDrawings, urlIsTakeoff), 50000);
+        browser.sleep(5000)
         
         indexPage.getSelectedEstimateName().then((selectedEstimateName)=>{
             browser.wait(()=>{

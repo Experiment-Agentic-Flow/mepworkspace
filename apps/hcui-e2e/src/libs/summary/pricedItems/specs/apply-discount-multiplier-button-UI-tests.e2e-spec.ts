@@ -1,18 +1,36 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
-import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
-import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { SeedDataUtils } from "../utils/seed-data.util";
+import { takeoffData } from "../../../../../test-data/takeoff-data";
+import { EstimatesPage } from "../../../estimates/pages/estimates.page";
+import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
 
 describe('Priced Items - Apply discount multiplier button Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
-    const secondaryNavigationPage = new SecondaryNavigationPage();
+    const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierButtonTests');
+    const seeder = new SeedDataUtils();
+    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const estimatesPage = new EstimatesPage();
 
-    beforeAll(() => {
+    beforeAll(async () => {
+        await seeder.login(
+            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
+
+        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+
+        await seeder.seedData(
+            estimateName,
+            '0000001',
+            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            takeoffData);
+
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
-        secondaryNavigationPage.clickSummaryLink();
+        estimatesPage.clickOnEstimate(estimateName);
+        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickSummaryLink();
     })
 
     afterAll(() => {
@@ -39,12 +57,12 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
 
     it('Test 5 - ensure that apply discount multiplier button text is correct when all rows are selected', () => {
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 21 item(s)');
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 30 item(s)');
     })
 
     it('Test 6 - ensure that apply discount multiplier button text is correct when a row is unselected', () => {
         pricedItemsPage.unselectRows(3);
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 20 item(s)');
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 29 item(s)');
     })
 
     it('Test 7 - ensure that apply discount multiplier button is not displayed when all rows are unselected', () => {
@@ -56,26 +74,26 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
     it('Test 8 - ensure that apply discount multiplier button text is correct when all rows are selected and items are grouped', () => {
         pricedItemsPage.selectAllRows();
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 21 item(s)");
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 30 item(s)");
     });
 
     it('Test 9 - ensure that apply discount multiplier button text is correct when all rows are selected and items are grouped and some rows are unselected', () => {
-        pricedItemsPage.expandGroup("Chilled water");
+        pricedItemsPage.expandGroup("Chilled Water (Return)");
         pricedItemsPage.unselectRows(0, 1, 2, 3, 4, 5)
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 15 item(s)");
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 24 item(s)");
     })
 
     it('Test 10 - ensure that apply discount multiplier button text is correct when all rows are selected and items are ungrouped', () => {
         pricedItemsPage.selectAllRows();
         pricedItemsPage.ungroupColumnDragAndDrop(PricedItemsGridColumns.System);
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 21 item(s)");
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 30 item(s)");
         pricedItemsPage.unselectAllRows();
     })
 
     it('Test 11 - ensure that apply discount multiplier button text is correct when items are grouped and all rows are selected', () => {
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
         pricedItemsPage.selectAllRows();
-        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 21 item(s)");
+        expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual("Apply discount multiplier to 30 item(s)");
     })
 
     it('Test 12 - ensure that apply discount multiplier is not displayed when none of the rows are selected when groups are grouped', () => {

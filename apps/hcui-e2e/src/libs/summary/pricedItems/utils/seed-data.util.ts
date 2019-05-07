@@ -145,7 +145,7 @@ export class Takeoff {
   picklistId?: string;
   jobItem?: boolean;
   fittingEntryId?: string;
-  type: string;
+  type?: string;
   customItem?: boolean;
   sizeId?: string;
   unitPrice?: number;
@@ -154,12 +154,12 @@ export class Takeoff {
   laborTotal?: number;
   isAddition?: boolean;
   itemName: string;
-  estimateId: string;
+  estimateId?: string;
   manufacturerName?: string;
   discountMultiplier?: number;
   netPrice?: number;
   totalPrice?: number;
   totalLabor?: number;
-  picklistName: string;
+  picklistName?: string;
   drawingName: string;
 }
