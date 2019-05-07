@@ -251,7 +251,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   startRun(data) {
     const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
     if (validateResult) {
-      console.log(data);
       if (this.appendExistingTakeoff && data.data.quantity !== 0) {
         data.data.isAddition = true;
       }
@@ -344,6 +343,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdating(event) {
+
     if (event.oldData && event.newData) {
       const newRecord = this.consolidateChanges(event.oldData, event.newData);
       this.updateRecord(newRecord);
@@ -356,21 +356,20 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     const item = this.getItemById(record.itemId);
     record.itemName = item.itemName;
     this.saveRecord(record);
-
   }
 
   saveRecord(newRecord) {
     if (newRecord.id) {
-      const updateItem = this.activeAuditTrail.find(
-        this.findIndexToUpdate,
-        newRecord.id
-      );
+      const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
+
+      const selectedFitting = this.items.find((item) => item.fittingEntryId === newRecord.fittingEntryId)
+      newRecord.materialName = selectedFitting.materialName;
+      newRecord.itemType = selectedFitting.product;
 
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
        
       this.takeoffTicksheetDataEvent.emit(newRecord);
-
     }
   }
 
@@ -538,13 +537,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     return { name: name, tag: true };
   }
 
-
   onCreateNewSize(e, search) {
     if (search) {
       this.picklistService.addCustomSize(search);
     }
   }
-
 
   searchCancelItem(e) {
     this.searchVisible = false;
@@ -559,5 +556,4 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.picklistService.unloadPricing();
     this.alive = false;
   }
-
 }

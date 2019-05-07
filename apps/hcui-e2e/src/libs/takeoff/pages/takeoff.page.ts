@@ -30,7 +30,7 @@ export class TakeoffPage {
 
     clickSummaryLink() : void {
         this.summaryDropDownLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/summary',2000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/summary',20000);
     }
 }
 

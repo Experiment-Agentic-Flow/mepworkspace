@@ -55,6 +55,28 @@ export class PricedItemsPage {
     backLink = browser.element(by.css('[data-test="back-takeoff"]'));
     nextLink = browser.element(by.css('[data-test="button-next"]'));
 
+    getAllDataRowsWithColumnValue(column: PricedItemsGridColumns, columnText): ElementArrayFinder {        
+        return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).filter((dataRow)=>{
+           return dataRow.getText().then((columnValue)=>{
+                console.log('columnValue = '+columnValue)
+                return columnValue === columnText;
+            })
+        })
+    }
+
+    getAllDataRowNumbersWithColumnValue(column: PricedItemsGridColumns, columnValue): promise.Promise<number[]> {
+        const rowNumbers = [];
+        return this.getAllDataRowsWithColumnValue(column, columnValue).count().then((numberOfDataRows)=>{
+            console.log('numberOfDataRows = '+numberOfDataRows)
+            for(let dataRowIndex = 0; dataRowIndex <= numberOfDataRows-1; dataRowIndex++){
+                this.getAllDataRowsWithColumnValue(column, columnValue).get(dataRowIndex) .getAttribute('data-test-row').then((rowNumber)=>{
+                    rowNumbers.push(rowNumber);
+                })
+            }
+            return rowNumbers;
+        })        
+    }
+
     isNextLinkClickable(): promise.Promise<boolean> { return this.nextLink.click().then(() => true, () => false) }
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> {
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText();
@@ -97,6 +119,7 @@ export class PricedItemsPage {
         return this.getGroupHeaderRow(requiredHeaderRowText)
             .element(by.css('td[class="dx-command-expand dx-datagrid-group-space dx-datagrid-expand dx-selection-disabled"]'));
     }
+
     private getColumnInGroupPanel(column: PricedItemsGridColumns): ElementFinder {
         return this.getAllGroupedByColumnsInHeaderPanel().filter((columnInHeaderPanel) => {
             return columnInHeaderPanel.getText().then((columnName) => {
@@ -157,7 +180,7 @@ export class PricedItemsPage {
         this.getTextDisplayedInDiscountMultiplierInputBox().then((existingText) => {
             for (let i = 0; i < existingText.length; i++) {
                 this.discountMultiplierInputBox.sendKeys(protractor.Key.BACK_SPACE);
-            }            
+            }
         })
     }
 
@@ -285,6 +308,17 @@ export class PricedItemsPage {
         });
     }
 
+    expandAllGroups(...columns): void {
+        columns.forEach((column) => {
+            this.getAllGroupHeadersGroupedByColumn(column).then((allGroupHeaders) => {
+                for (let groupRowIndex = 0; groupRowIndex < allGroupHeaders.length; groupRowIndex++) {
+                    this.expandGroup(allGroupHeaders[groupRowIndex]);
+                }
+            })
+        })
+
+    }
+
     expandGroup(requiredHeaderRowText): void {
         this.isGroupExpanded(requiredHeaderRowText).then((groupExpanded) => {
             if (groupExpanded === false) {
@@ -301,7 +335,7 @@ export class PricedItemsPage {
         return this.getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn).then((noOfGroupRows) => {
             const allGroupHeaders: string[] = [];
             for (let i = 0; i < noOfGroupRows; i++) {
-                this.getAllGroupHeaderRows(groupedByColumn).get(i).getText().then((groupHeader) => {
+                this.getAllGroupHeaderRows(groupedByColumn).get(i).getAttribute('data-test-group-value').then((groupHeader) => {
                     allGroupHeaders.push(groupHeader.trim());
                 })
             }
