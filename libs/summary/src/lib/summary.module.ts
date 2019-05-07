@@ -25,6 +25,7 @@ import { ApplyDiscountComponent } from './components/apply-discount/apply-discou
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
 import { PricedItemsOrderService } from './services/priced-items-order.service';
+import { MissingInformationWarningBoxComponent } from './components/priced-items/missing-information-warning-box/missing-information-warning-box.component';
 
 export const summaryRoutes: Route[] =
   [
@@ -57,7 +58,7 @@ export const summaryRoutes: Route[] =
 
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
+    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent, MissingInformationWarningBoxComponent
   ],
   exports: [
     SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
