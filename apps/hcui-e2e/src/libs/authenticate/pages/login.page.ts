@@ -10,8 +10,6 @@ export class LoginPage {
     userAvatar = browser.element(by.id('userAvatar'));
 
     login(name: string, password: string) {
-        const honeycombIndexPage = new HoneycombIndexPage();
-
         this.username.clear();
         this.username.sendKeys(name);
 

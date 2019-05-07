@@ -1,6 +1,7 @@
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { promise, browser } from "protractor";
 import { formatNumber } from "@angular/common";
+import { takeoffData } from "../../../../../test-data/takeoff-data";
 
 export function recalculateTotalLabor(row): promise.Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
@@ -9,7 +10,7 @@ export function recalculateTotalLabor(row): promise.Promise<string> {
         return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Labor).then((laborValue) => {
             let totalLabor: string;
             totalLabor = (parseFloat(quantityValue) * parseFloat(laborValue)).toFixed(3);
-            
+
             return totalLabor;
         })
     })
@@ -34,8 +35,8 @@ export function recalculateTotalPriceForRow(rowIndex): promise.Promise<number> {
         browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.NetPrice));
         return pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice).then((netPriceValue) => {
 
-                const totalPrice = (parseFloat(quantityValue) * parseFloat(netPriceValue.replace(',', '')));
-                return totalPrice;
+            const totalPrice = (parseFloat(quantityValue) * parseFloat(netPriceValue.replace(',', '')));
+            return totalPrice;
         });
     });
 }
@@ -89,11 +90,18 @@ export function recalculateNetPrice(row): promise.Promise<string> {
         return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplierValue) => {
             const discountMultiplier = parseFloat(discountMultiplierValue);
             let recalculatedNetPrice: string;
-            recalculatedNetPrice = formatNumber(price * discountMultiplier, 'en-US', '1.2-2').replace(',', '');
-            return recalculatedNetPrice;
+            if (price === null || discountMultiplier === null) {
+                return (0.00).toString();
+            } else {
+                recalculatedNetPrice = formatNumber(price * discountMultiplier, 'en-US', '1.2-2').replace(',', '');
+                console.log('recalculatedNetPrice = ' + recalculatedNetPrice);
+                return recalculatedNetPrice;
+            }
         })
     })
 }
+
+
 
 export function isCorrectNetPriceDisplayed(...rowIndexes): promise.Promise<boolean[]> {
 
@@ -104,6 +112,7 @@ export function isCorrectNetPriceDisplayed(...rowIndexes): promise.Promise<boole
         browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.NetPrice));
         netPriceResults.push(pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice).then((actualNetPrice) => {
             return recalculateNetPrice(rowIndex).then((expectedNetPrice) => {
+                console.log('expectedNetPrice = ' + expectedNetPrice + ' actualNetPrice = ' + actualNetPrice)
                 return (expectedNetPrice === actualNetPrice) ? true : false;
             })
         }))
@@ -271,7 +280,7 @@ export function calculateMaterialTotal(): promise.Promise<string> {
             const materialSum = results.reduce((previous, current) => {
                 return previous + current;
             }, 0);
-           
+
             return formatNumber(materialSum, 'en-US', '1.2-2').replace(/,/g, '');
         });
     });
