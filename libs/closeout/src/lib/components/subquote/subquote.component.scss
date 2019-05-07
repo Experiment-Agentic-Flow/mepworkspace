@@ -1,6 +1,19 @@
+.subquote-holder{
+  padding-top: 6px;
+  padding-bottom: 12px;
+  padding-left: 6px;
+  width: 100%;
+  height:100%;
+}
+
 .subcontractor-name {
-  word-break: break-word;
-   max-width: 125px;
+  font-weight: 600;
+  font-size:14px;
+  padding-bottom: 14px;
+}
+
+.use-quote-holder{
+  display: inline-block;
 }
 
 
@@ -9,18 +22,19 @@ input[type=number]::-webkit-outer-spin-button {
   -webkit-appearance: none; 
   margin: 0; 
 }
-div {
-    margin-bottom:1.5rem;
-  }
-  label {
-    display:block;
-  }
-  
-  .icons-tray {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    margin: 5px 0 5px 0;
+
+label {
+  display:block;
+}
+
+.subquote-icons-tray {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin: 5px 5px 0 0;
+  position: absolute;
+  top:0;
+  right:0;
 }
 
   .trimble-pencil {

@@ -205,6 +205,25 @@ $warning-border-color: #F3A56F;
   border-left: 2px solid $warning-border-color;
 }
 
+div.plus-circle{
+  height:16px;
+  width:16px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 2px solid $col_trimble_blue_mid;
+  font-size: 16px;
+  font-weight: bold;
+  display:flex;
+  align-items: center;
+  justify-content: center;
+
+  &:before{
+    content: "+";
+    align-self: center;
+    justify-self: center;
+  }
+}
+
 
 // DevExtreme Grid Styles
 // I'll be moving these shortly after working on another ticket
