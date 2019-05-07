@@ -27,7 +27,8 @@
                     </icon-button>
                 </span>
                 <span id="costtype-add-button" class="mr-5 new-library-text">
-                    <primary-button charIcon="+" text="ADD" [rightIcon]="false"></primary-button>
+                    <primary-button charIcon="+" text="ADD" [rightIcon]="false" (onButton)="addCostCategory()">
+                    </primary-button>
 
                 </span>
             </div>
@@ -48,11 +49,11 @@
             </div>
             <div class="col-auto"></div>
         </div>
-        <div class="row align-items-center w-100 cost-type-rows m-0" *ngFor="let costtype of (costtypes | async)">
-            <hcworkspace-costtype-row class="w-100" id="costcategory" [costtype]="costtype">
+        <div class="row align-items-center w-100 cost-type-rows m-0" *ngFor="let costtype of costTypeData">
+            <hcworkspace-costtype-row class="w-100" id="costcategory" [costtype]="costtype"
+                (onUpdatedRow)="costCategoryUpdated($event)" (onNewRow)="costTypeAdded($event)">
             </hcworkspace-costtype-row>
         </div>
-
     </div>
 
     <ng-container>

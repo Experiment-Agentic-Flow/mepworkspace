@@ -4,6 +4,7 @@ import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../costlibraries/common/TextInputLogic';
+import 'rxjs/add/operator/map'
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -12,12 +13,35 @@ import { TextInputLogic } from '../costlibraries/common/TextInputLogic';
 })
 export class CosttypeTableComponent implements OnInit {
   @Input() textInput: TextInputLogic;
-  costtypes = null;
   getElementText = LocalizationManager.getElementText;
+  costtypes$ = null;
+  costTypeData:CostTypeDto[];
+
   constructor(public costtypefacade: CosttypesFacade) {}
 
   async ngOnInit() {
-    this.costtypes = this.costtypefacade.allCosttypes$;
+    var subscription = this.costtypefacade.allCosttypes$.subscribe(results => {      
+    this.costTypeData = Object.assign([], <CostTypeDto[]>results);
+     });          
+     
     this.costtypefacade.loadAllCostTypes();
+  }
+
+  addCostCategory(){
+      var costType = new CostTypeDto();
+      this.costTypeData.push(costType); 
+    //this.costtypefacade.createCostType(costType);
+  }
+  
+  costCategoryUpdated(_costTypes: CostTypeDto){
+    this.costTypeData.forEach(costData=>{
+      if (costData.id === _costTypes.id) {
+        costData=_costTypes;
+    }
+    }); 
+  }
+
+  costTypeAdded(id: number) {
+    // TODO: Snack Bar.   
   }
 }

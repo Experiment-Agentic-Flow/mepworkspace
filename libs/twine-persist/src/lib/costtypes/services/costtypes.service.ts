@@ -2,15 +2,15 @@ import { Injectable } from '@angular/core';
 import { CostTypeDto } from '../models/costtypes';
 import { Observable, of } from 'rxjs';
 import { CostType } from '../../+state/costtypes/costtypes.reducer';
+import { getCurrentDirectiveDef } from '@angular/core/src/render3/state';
+import { Guid } from 'guid-typescript';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CosttypeService {
-  costtypes=[];
-  CosttypesLoaded() {
-    throw new Error("Method not implemented.");
-  }
+
+  costtypes: Array<CostTypeDto> = [];
 
   constructor() { }
 
@@ -19,51 +19,46 @@ export class CosttypeService {
   }
 
   private getMockCosttypes() {
-    const costtypes: Array<CostTypeDto> = [
-      {
-        id: 'id1',
-        name: 'Labor',
-        type: 'Labor',
-        datemodified: new Date()
-      },
-      {
-        id: 'id2',
-        name: 'Material',
-        type: 'Material',
-        datemodified: new Date()
-      },
-      {
-        id: 'id3',
-        name: 'SubContractor',
-        type: 'SubContractor',
-        datemodified: new Date()
-      },
-      {
-        id: 'id4',
-        name: 'Equipment',
-        type: 'Equipment',
-        datemodified: new Date()
-      },
-      {
-        id: 'id5',
-        name: 'Other',
-        type: 'Other',
-        datemodified: new Date()
-      }
-    ];
-    return costtypes;
+    if (this.costtypes.length <= 0) {
+      let defaultCostTypes: CostTypeDto = 
+        {
+          id: Guid.create().toString(),
+          name: 'Labor',
+          type: 'Labor',
+          datemodified: new Date(),
+          isNewCostCategory: false
+        };
+      this.costtypes.push(defaultCostTypes);
+    }
+    return this.costtypes;
   }
 
- public createCostType(costType:CostTypeDto):Observable<CostTypeDto>{
-  this.costtypes.push(costType);
-   console.log(costType)
-   return of(costType)
- }
+  createCostType(costType: CostTypeDto): Observable<CostTypeDto> {
+    return of(this.createMockCostType(costType));
+  }
 
- public editCostType(costType:CostTypeDto):Observable<CostTypeDto>{
-  this.costtypes.push(costType);
-   console.log(costType)
-   return of(costType)
- }
+  public createMockCostType(costType: CostTypeDto) {
+    var indexOfExistingOne = this.costtypes.findIndex(x=>x.id===costType.id);
+    if(indexOfExistingOne>=0)
+    {
+      this.editCostType(costType.id,costType);
+    }
+    else
+    {
+    this.costtypes.push(costType);
+    }
+    console.log(costType)
+    return costType;
+  }
 
+  public editCostType(id: string, costType: CostTypeDto): Observable<CostTypeDto> {
+      var costTypeData =this.costtypes.findIndex(x=>x.id===id);
+      if(costTypeData >=0)
+      {
+        this.costtypes[costTypeData] = costType;
+      }
+    // this.costtypes.push(costType);
+    console.log(costType)
+    return of(costType)
+  }
 }

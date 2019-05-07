@@ -16,9 +16,12 @@ const getSelectedCosttypes = createSelector(getAllCosttypes, getSelectedId, (cos
   return result ? Object.assign({}, result) : undefined;
 });
 
+const getCreated = createSelector(getCosttypesState, (state: CosttypesState) => state.created); 
+
 export const costtypesQuery = {
   getLoaded,
   getError,
   getAllCosttypes,
-  getSelectedCosttypes
+  getSelectedCosttypes,
+  getCreated
 };
