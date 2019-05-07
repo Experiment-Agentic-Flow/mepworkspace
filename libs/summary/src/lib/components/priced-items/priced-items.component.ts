@@ -207,6 +207,10 @@ export class PricedItemsComponent implements OnInit {
     ]);
   }
 
+  clearFilter() {
+    this.dataGrid.instance.clearFilter();
+  }
+
   private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
 
     const dataItems = groupRowData.items || groupRowData.collapsedItems;

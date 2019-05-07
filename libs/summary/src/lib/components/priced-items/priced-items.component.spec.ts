@@ -854,7 +854,7 @@ describe('Priced items component', () => {
   });
 
   describe('missing information warning', () => {
-    it('should filter the grid to show only rows missing information when the warning link is clicked', () => {
+    it('should filter the grid to show only rows missing information when the show these items link is clicked', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
 
@@ -866,6 +866,16 @@ describe('Priced items component', () => {
         'or',
         ['!', [ 'laborHours', '>', 0]]
       ]);
+    });
+
+    it('should clear the filter when show all items link is clicked', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent)
+      const clearFilterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'clearFilter');
+
+      const warningBox = fixture.debugElement.query(By.css('mep-missing-information-warning-box'));
+      warningBox.nativeElement.dispatchEvent(new Event('showAllItemsClicked'));
+
+      expect(clearFilterSpy).toHaveBeenCalled();
     });
   });
 });
