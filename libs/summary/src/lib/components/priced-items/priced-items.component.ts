@@ -1,4 +1,4 @@
-import { Component, OnInit, LOCALE_ID, Inject } from "@angular/core";
+import { Component, OnInit, LOCALE_ID, Inject, ViewChild } from "@angular/core";
 import { formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
@@ -9,6 +9,7 @@ import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 import { map, tap, distinctUntilChanged, take } from "rxjs/operators";
 import { Observable } from "rxjs";
 import { LocaleService } from "@hcworkspace/share";
+import { DxDataGridComponent } from "devextreme-angular";
 
 declare interface GroupInfo {
   key: string[],
@@ -28,12 +29,13 @@ export class PricedItemsComponent implements OnInit {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
 
+  @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
   public groupState: { [groupRowKey: string]: GroupInfo } = {};
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
   public dataSource$: Observable<DataSource>;
   public expandedGroups: string[][] = [];
-  public currentFilter = { key: 'auto', name: 'Immediately' };
+  public currentFilter: any = { key: 'auto', name: 'Immediately' };
 
   private readonly keyFieldName = 'id';
 
@@ -195,6 +197,14 @@ export class PricedItemsComponent implements OnInit {
       options.value = undefined;
     }
     
+  }
+
+  applyMissingInformationFilter() {
+    this.dataGrid.instance.filter([
+      ['!', [ 'netPrice', '>', 0]],
+      'or',
+      ['!', [ 'laborHours', '>', 0]]
+    ]);
   }
 
   private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
