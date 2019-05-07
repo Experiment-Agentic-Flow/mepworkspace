@@ -26,13 +26,37 @@ export class CosttypeTableComponent implements OnInit {
      
     this.costtypefacade.loadAllCostTypes();
   }
+  public setFocusOnId: string;
+
+  get adding() {
+    return this.costTypeData && this.costTypeData.any(r => r.isNewCostCategory);
+}
 
   addCostCategory(){
+    if (!this.adding) {
       var costType = new CostTypeDto();
       this.costTypeData.push(costType); 
     //this.costtypefacade.createCostType(costType);
+     this.scrollToBottom();
+     this.setFocusOnId = "costcategory-name-" + costType.id;
+    }
   }
+
+  private scrollToBottom() {
+    // Scroll to div's bottom
+    const elem = document.getElementById("div-costtype-table") as HTMLElement;
+    elem.scrollTop = elem.scrollHeight;
+}
   
+ngAfterViewChecked() {
+  if (this.setFocusOnId) {
+      let id = this.setFocusOnId;
+      this.setFocusOnId = "";
+      let element = document.getElementById(id);
+      if (element)
+          element.focus();
+  }
+}
   costCategoryUpdated(_costTypes: CostTypeDto){
     this.costTypeData.forEach(costData=>{
       if (costData.id === _costTypes.id) {
