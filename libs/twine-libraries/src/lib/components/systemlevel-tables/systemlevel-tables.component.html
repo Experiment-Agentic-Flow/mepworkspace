@@ -22,7 +22,7 @@
     <div class="d-flex align-items-center" style="margin-top:-18px;">
       <span id="new-library-text-button" class="mr-5 new-library-text" style="margin-top:14px;">
         <bs-dropdown
-        id="system-new-table"
+          id="system-new-table"
           height="40px"
           icon="wizard:chevrondown"
           [items]="menuItems"
@@ -109,21 +109,23 @@
       </div>
 
       <div *ngIf="!x.status">
-        <div
-          class="row"
-          style="background-color:#F9F9FB;margin-left: 19px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7;display: -webkit-box;
+        <div *ngFor="let y of x.elements">
+          <div
+            class="row"
+            style="background-color:#F9F9FB; cursor:pointer; margin-left: 19px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7;display: -webkit-box;
           "
-          *ngFor="let y of x.elements"
-        >
-          <div class="col-4" style="margin-left:10px; margin-top:14px; cursor:pointer;" [routerLink]="y.route">
-            {{ y.name }}
-          </div>
-          <div class="col-2" style="margin-left: 30px;margin-top: 14px;">Trimble Inc</div>
-          <div class="col-3" style="margin-left: 6px;margin-top: 14px;">Jan 28 2019 11:45 AM</div>
-          <span class="online-indicator" style="margin-top: 17px"></span>
-          <div class="col-2" style="margin-top: 14px;">Online</div>
-          <div class="col-1" style="margin-left: -53px;margin-top: 8px;">
-            <more-menu></more-menu>
+            [routerLink]="y.route"
+          >
+            <div class="col-4" style="margin-left:10px; margin-top:14px; ">
+              {{ y.name }}
+            </div>
+            <div class="col-2" style="margin-left: 30px;margin-top: 14px;">Trimble Inc</div>
+            <div class="col-3" style="margin-left: 6px;margin-top: 14px;">Jan 28 2019 11:45 AM</div>
+            <span class="online-indicator" style="margin-top: 17px"></span>
+            <div class="col-2" style="margin-top: 14px;">Online</div>
+            <div class="col-1" style="margin-left: -53px;margin-top: 8px;">
+              <more-menu></more-menu>
+            </div>
           </div>
         </div>
       </div>
@@ -135,14 +137,14 @@
         class="row"
         style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; opacity: .5; "
       >
-      <span class="centerVertical" style="padding: 10px; float: right">
-        <icon-button
-          id="not-in-scope-grid-icon-button"
-          icon="common:expand"
-          [shouldShowCircle]="false"
-          style="position: relative"
-        ></icon-button>
-      </span>
+        <span class="centerVertical" style="padding: 10px; float: right">
+          <icon-button
+            id="not-in-scope-grid-icon-button"
+            icon="common:expand"
+            [shouldShowCircle]="false"
+            style="position: relative"
+          ></icon-button>
+        </span>
         <div
           id="not-in-scope-{{ x.name }}"
           class="col-4"
