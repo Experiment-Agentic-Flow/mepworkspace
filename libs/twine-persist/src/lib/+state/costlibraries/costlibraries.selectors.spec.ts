@@ -1,11 +1,11 @@
-import { CostLibrary, CostLibrariesState } from './costlibraries.reducer';
+import { CostLibrary, CostLibrariesPartialState } from './costlibraries.reducer';
 import { costLibrariesQuery } from './costlibraries.selectors';
 
 describe('Costlibraries Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getCostlibrariesId = it => it['id'];
 
-  let storeState: CostLibrariesState;
+  let storeState: CostLibrariesPartialState;
 
   beforeEach(() => {
     const createCostlibraries = (id: string, name = ''): CostLibrary => ({
@@ -13,18 +13,19 @@ describe('Costlibraries Selectors', () => {
       name: name || `name-${id}`
     });
     storeState = {
-      costLibraryList: [
-        createCostlibraries('PRODUCT-AAA'),
-        createCostlibraries('PRODUCT-BBB'),
-        createCostlibraries('PRODUCT-CCC')
-      ],
-      error: ERROR_MSG,
-      loaded: true
+      costlibraries: {
+        costLibraryList: [
+          createCostlibraries('PRODUCT-AAA'),
+          createCostlibraries('PRODUCT-BBB'),
+          createCostlibraries('PRODUCT-CCC')
+        ],
+        error: ERROR_MSG,
+        loaded: true
+      }
     };
   });
 
-  //TODO: Implementation in progress - Remove skip (x)describe when it has ready
-  xdescribe('Costlibraries Selectors', () => {
+  describe('Costlibraries Selectors', () => {
     it('getAllCostlibraries() should return the list of Costlibraries', () => {
       const results = costLibrariesQuery.getAllCostlibraries(storeState);
       const selId = getCostlibrariesId(results[1]);
