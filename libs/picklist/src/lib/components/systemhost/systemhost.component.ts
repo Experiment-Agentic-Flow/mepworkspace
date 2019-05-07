@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
+import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
 import { confirm } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -12,21 +12,24 @@ import { Observable } from 'rxjs';
 })
 export class SystemhostComponent implements OnInit {
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
-  @Input() tenantPicklistsForEstimate: Observable<PickListSetupViewModel[]>;
+  @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
+  @Output() removeSystemPicklist: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() removePicklistSelected: EventEmitter<any> = new EventEmitter();
+  @Output() deleteNewSystemForEstimate: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   systemSetupViewModel: SystemSetupViewModel;
-  systemSetupViewModels: SystemSetupViewModel[];
-  systemSelected = false;
 
+ 
+  systemSelected = false;
+  trackPicklistSelects: PickListSetupViewModel[];
   constructor(private route: ActivatedRoute, public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties  
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
 
     this.systemSetupViewModel = {
       id: null,
-      context: null,
+      context: ContextSetting.Estimate,
       estimateId: null,
       name: null,
       color: null,
@@ -35,13 +38,14 @@ export class SystemhostComponent implements OnInit {
       delete: false,
       pickLists: null,
       update: false,
-      jobItem:false,
-      measurementSystem: null
+      jobItem: false,
+      measurementSystem: null,
+      originalSeedSystemId: null
     }
   }
 
   ngOnInit() {
-    this.systemSetupViewModels = this.route.snapshot.data['systemsetuptenant'];
+    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
   }
 
   onCancel() {
@@ -51,7 +55,7 @@ export class SystemhostComponent implements OnInit {
   onSystemSelected(system: SystemSetupViewModel) {
     //assigning to systemSetupViewModel to use in the onFormSubmit method, 
     //note: with custom/user entered systems, system will come from systemselector component onFormSubmit
-    this.systemSetupViewModel = system; 
+    this.systemSetupViewModel = system;
     this.systemSelected = true;
   }
 
@@ -61,20 +65,31 @@ export class SystemhostComponent implements OnInit {
   }
 
   addPicklist() {
-    this.systemSetupViewModel.pickLists.push({ 
-        id: '',
-        context: null,
-        name: null,
-        used: false,
-        imageBase64: null,//doesn't apply to the dummy row we're adding
-        estimateId: null,
-        tid: null,
-        createdDate: null,
-        modifiedDate: null,
-        jobItem: false});
+    if (this.systemSetupViewModel.pickLists === null) {
+      this.systemSetupViewModel.pickLists = new Array<PickListSetupViewModel>();
     }
 
-  removeSystem() {
+    this.systemSetupViewModel.pickLists.push({
+      id: '',
+      context: ContextSetting.Estimate,
+      name: null,
+      used: false,
+      imageBase64: null,//doesn't apply to the dummy row we're adding
+      estimateId: this.systemSetupViewModel.estimateId,//will be null per new system
+      tid: null,
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false
+    });
+
+  }
+
+  onRemovePicklistSelected(e, index) {
+    this.systemSetupViewModel.pickLists.splice(index, 1);
+    this.trackPicklistSelects.splice(index, 1);
+  }
+
+  removeSystemNew() {
     const result = confirm('Are you sure you want to delete this system?', 'Delete System');
     result.then((dialogResult: any) => {
       if (dialogResult) {
@@ -83,19 +98,55 @@ export class SystemhostComponent implements OnInit {
     });
   }
 
-  validateCallBackSystemNotTaken(e) {
-  const result = this.beforeSavingSystem(e.value, this.systemSetupViewModel.id);
-  e.isValid = result;
-  return e.isValid;
-   }
-
-  removePicklist(index) {
-    this.systemSetupViewModel.pickLists.splice(index, 1);
-    //to do...follow this up to the smart container
-    this.removePicklistSelected.emit();
+  onPicklistSelectedChanged(e: PickListSetupViewModel, item: PickListSetupViewModel, index) {
+    const picklistRec = this.trackPicklistSelects[index];
+    if (picklistRec) {
+      this.trackPicklistSelects[index] = e;
+    }
+    else { this.trackPicklistSelects.push(e); }
   }
 
+  validateCallBackSystemNotTaken(e) {
+    const result = this.beforeSavingSystem(e.value, this.systemSetupViewModel.id);
+    e.isValid = result;
+    return e.isValid;
+  }
+
+
   onFormSubmit(e) {
+    if (this.systemSetupViewModel.jobItem) {
+      this.systemSetupViewModel.pickLists.forEach(x =>
+        x.jobItem = true
+      );
+    }
+
+    if (!this.systemSetupViewModel.jobItem) {
+      this.systemSetupViewModel.pickLists = this.trackPicklistSelects;
+    }
+
     this.saveSystem.emit(this.systemSetupViewModel);
+    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+  }
+
+  isValidPicklist = (picklistId: string) => {
+    return this.isPicklistNameValid(picklistId);
+  }
+
+  isPicklistNameValid(picklistId: string): boolean {
+
+    const picklistRecsCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
+    this.trackPicklistSelects.forEach(x => {
+      if (x.id === picklistId) {
+        picklistRecsCollection.push(x);
+      }
+    })
+
+    if (picklistRecsCollection.length > 1) {
+      return false;
+    }
+    else {
+      return true;
+    }
+
   }
 }

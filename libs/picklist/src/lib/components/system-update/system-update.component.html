@@ -18,25 +18,12 @@
     </div>
     <div *ngIf="systemForEstimate.jobItem===false">
       <div style="padding-top: 20px" *ngFor="let item of systemForEstimate.pickLists; let i = index">
-
-        <!-- let's wait and see if the business wants picklist images 
-              <div>
-      <mep-picklistselector [picklistColor]="item.imageBase64" (selectedColor)="onColorChange($event)"
-        [picklistsForEstimate]="picklistsForEstimate">
-      </mep-picklistselector>
-      </div> -->
         <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.tid
-          (removePicklistSelected)="onRemovePicklistSelectedNonJobItem($event,i)" [used]=item.used 
-          [beforeSavingPicklist]="isValidPicklist" (picklistSelectedChanged)="onPicklistSelectedChanged($event, i)">
+          (removePicklistSelected)="onRemovePicklistSelected($event,i)" [used]=item.used 
+          [beforeSavingPicklist]="isValidPicklist" (picklistSelectedChanged)="onPicklistSelectedChanged($event, item, i)">
         </mep-picklistedit>
       </div>
     </div>
-    <!-- <div *ngIf="systemForEstimate.jobItem===true">
-      <mep-picklisteditjobitem [picklistsForEstimate]="systemForEstimate.pickLists"
-        [selectedSystem]="systemForEstimate" (removePicklistSelected)="onRemovePicklistSelected($event)">
-      </mep-picklisteditjobitem>
-    </div> -->
-
     <div style="padding-top: 10px">
       <div *ngIf="systemForEstimate.jobItem===true">
         <dx-button id="btnAddPicklist" text="+ Add Category" (onClick)="addPicklist();$event.stopPropagation;"></dx-button>
@@ -68,10 +55,6 @@
     <div style="clear: both"></div>
     <div style="padding-top: 20px; padding-left: 50px" class="text-left">
       <div *ngFor="let mj of systemForEstimate.pickLists">
-        <!--devnote: placeholder image unitl BD endpoint provides us images-->
-        <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(mj.imageBase64)" class="img-thumbnail"> -->
-        <!-- <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/greendDot.png')" class="img-thumbnail"> -->
-        <!-- <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/navy.svg')" class="img-thumbnail"> -->
         {{mj.name}}
       </div>
     </div>
@@ -83,11 +66,7 @@
     <div style="float: left; padding-left: 20px; font-weight: bold"> {{systemForEstimate.name}} </div>
     <div style="clear: both"></div>
     <div style="padding-top: 20px; padding-left: 50px" class="text-left">
-      <div *ngFor="let mj of systemForEstimate.pickLists">
-        <!--devnote: placeholder image unitl BD endpoint provides us images-->
-        <!-- <img [src]="sanitizer.bypassSecurityTrustUrl(mj.imageBase64)" class="img-thumbnail"> -->
-        <!-- <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/greendDot.png')" class="img-thumbnail"> -->
-        <!-- <img [src]="sanitizer.bypassSecurityTrustUrl('../assets/images/navy.svg')" class="img-thumbnail"> -->
+      <div *ngFor="let mj of systemForEstimate.pickLists"> 
         {{mj.name}}
       </div>
     </div>

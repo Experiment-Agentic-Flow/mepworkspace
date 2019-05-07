@@ -22,11 +22,11 @@
     window.__environment.summaryURI = "";
     window.__environment.socketsURI = "wss://dev-services.trimbleplatform.ninja/sockets/ws";
     window.__environment.loggerURI = "";
-    window.__environment.version = 0;
-    window.__environment.environment = "localhost";
+    window.__environment.version = window.__environment.version;
+    window.__environment.environment = window.__environment.environment;
 
     // local
-    // window.__environment.closeoutURI= "http://localhost:49792/closeouts";
+    //window.__environment.closeoutURI= "http://localhost:49792/closeouts";
     //window.__environment.authenicationURI = "http://localhost:5000/authentications";
     //window.__environment.licenseURI = "http://localhost:5000/licenses";
     //window.__environment.estimateURI = "http://localhost:49791/estimates";
