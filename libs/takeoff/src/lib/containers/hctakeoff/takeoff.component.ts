@@ -590,8 +590,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  navigateCloseout() {
-    this.router.navigate(['closeout']);
+  navigateSummary() {
+    this.router.navigate(['summary']);
   }
 
   ngOnDestroy() {
