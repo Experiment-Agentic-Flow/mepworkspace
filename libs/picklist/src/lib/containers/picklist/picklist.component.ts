@@ -1,9 +1,9 @@
-import { PicklistsFacade } from '@hcworkspace/persist';
+import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
-import { ActivatedRoute } from '@angular/router';
+import * as _ from 'lodash';
 @Component({
   selector: 'mep-picklist',
   templateUrl: './picklist.component.html',
@@ -15,21 +15,29 @@ export class PicklistComponent implements OnInit, OnDestroy {
   @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
-  systemSetupViewModelsForEstimate: SystemSetupViewModel[];
+  systemSetupViewModelsForEstimateCopy: SystemSetupViewModel[];
 
   alive = true;
-  systemSetupViewModelsForEstimate$ = this.picklistFacade.allPicklists$;
-  tenantPicklistsForEstimate = this.picklistFacade.allPicklistsForTenant$;
-
-  constructor(private route: ActivatedRoute, private picklistFacade: PicklistsFacade) { }
+  tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
+  constructor(private picklistFacade: PicklistsFacade) { }
 
   ngOnInit() {
-    this.systemSetupViewModels = this.route.snapshot.data['systemsetuptenant'];//systems provided by our NUD tenant systems for our ngselect ddl
-    this.picklistFacade.allPicklists$.pipe( takeWhile( () => this.alive )).subscribe(data => {
+    //devnote: allPicklists$ are the picklists for the context = Estimate
+    //datatype is SystemSetupViewModel[]
+    this.picklistFacade.allPicklists$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       if (data) {
-        this.systemSetupViewModelsForEstimate = data;
+        //devnote: need lodash clone deep because there is a collection w/in a collection
+        this.systemSetupViewModelsForEstimateCopy = _.cloneDeep(data);
       }
     });
+
+    //devnote: allPicklistsForTenant$ are all picklists from the NUD: context = Tenant_Publish
+    //datatype is PickListSetupViewModel[]
+    this.picklistFacade.allPicklistsForTenant$.pipe(takeWhile(() => this.alive)).subscribe(y => {
+      this.tenantPicklistsForEstimateCopy = [...y];
+    });
+
+
   }
 
   addSystem() {
@@ -44,6 +52,14 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.btnGoBack.disabled = false;
   }
 
+  onDeleteNewSystemForEstimate(system: SystemSetupViewModel) {
+    this.newSystemAddVisible = false;
+    this.btnAddSystem.disabled = false;
+    this.btnGoBack.disabled = false;
+    this.btnBeginTakeoff.disabled = false;
+    this.onSaveSystem(system);
+  }
+
   onSaveNewSystem(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
@@ -52,13 +68,26 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.onSaveSystem(system);
   }
 
+  onRemoveSystemPicklist(system: SystemSetupViewModel) {
+    this.newSystemAddVisible = false;
+    this.btnAddSystem.disabled = false;
+    this.btnGoBack.disabled = false;
+    this.btnBeginTakeoff.disabled = false;
+    this.onSaveSystem(system);
+  }
+
   onSaveSystem(system: SystemSetupViewModel) {
-    const systemFound = this.systemSetupViewModelsForEstimate.findIndex(x => x.id === system.id);
-    if (systemFound === -1) {
-      this.systemSetupViewModelsForEstimate.push(system);
+    const systemFoundIndex = this.systemSetupViewModelsForEstimateCopy.findIndex(x => x.id === system.id);
+    if (systemFoundIndex === -1) {
+      this.systemSetupViewModelsForEstimateCopy.push(system);
     }
-    this.picklistFacade.createSystem(this.systemSetupViewModelsForEstimate);
+    this.picklistFacade.createSystem(this.systemSetupViewModelsForEstimateCopy);
+    this.newSystemAddVisible = false;
+    this.btnAddSystem.disabled = false;
+    this.btnGoBack.disabled = false;
+    this.btnBeginTakeoff.disabled = false;
     this.decsionNextTakeoffBtn();
+    // }
   }
 
   isValid = (systemName: string, id: string) => {
@@ -66,7 +95,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.systemSetupViewModelsForEstimate.find(p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id);
+    const selectedSystem = this.systemSetupViewModelsForEstimateCopy.find(p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }
@@ -75,16 +104,16 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   onDeleteSystemForEstimate(id: string) {
     this.btnGoBack.disabled = false;
-    const deleteSystemIndex = this.systemSetupViewModelsForEstimate.findIndex(x => x.id === id);
-    this.systemSetupViewModelsForEstimate[deleteSystemIndex].delete = true;
-    this.picklistFacade.deleteSystem(this.systemSetupViewModelsForEstimate);
+    const deleteSystemIndex = this.systemSetupViewModelsForEstimateCopy.findIndex(x => x.id === id);
+    this.systemSetupViewModelsForEstimateCopy[deleteSystemIndex].delete = true;
+    this.picklistFacade.deleteSystem(this.systemSetupViewModelsForEstimateCopy);
     this.btnAddSystem.disabled = false;
     this.btnGoBack.disabled = false;
     this.decsionNextTakeoffBtn();
   }
   onUpdating(e: boolean) {
     if (this.newSystemAddVisible) {
-      this.systemSetupViewModelsForEstimate.forEach(x => x.update = false);
+      this.systemSetupViewModelsForEstimateCopy.forEach(x => x.update = false);
     }
     this.btnGoBack.disabled = e;
     this.btnBeginTakeoff.disabled = e;
@@ -92,20 +121,16 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   private decsionNextTakeoffBtn() {
-    this.picklistFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.picklistFacade.allPicklists$))
-      .subscribe(([loaded, allSystemsForEstimate]) => {
-        if (loaded) {
-          //  return allSystemsForEstimate;
-          this.systemSetupViewModelsForEstimate = allSystemsForEstimate;
-
-          if (allSystemsForEstimate.length === 0) {
-            this.btnBeginTakeoff.disabled = true;
-          }
-          else {
-            this.btnBeginTakeoff.disabled = false;
-          }
-        }
-      });
+    if (this.systemSetupViewModelsForEstimateCopy) {
+      if (this.systemSetupViewModelsForEstimateCopy.length === 0) {
+        this.btnBeginTakeoff.disabled = true;
+      }
+      else {
+        this.btnBeginTakeoff.disabled = false;
+      }
+    } else {
+      this.btnBeginTakeoff.disabled = true;
+    }
   }
 
   ngOnDestroy() {
