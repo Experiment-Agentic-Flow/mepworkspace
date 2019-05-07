@@ -75,7 +75,8 @@ exports.config = {
     QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
     Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     Common : './src/**/common/specs/*.e2e-spec.ts',
-   },
+    Test : './src/**/pricedItems/specs/test.e2e-spec.ts',
+  },
   capabilities: {
     'browserName': 'chrome',
     chromeOptions: {
