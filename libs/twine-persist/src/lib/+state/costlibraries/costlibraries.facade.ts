@@ -36,7 +36,7 @@ export class CostLibrariesFacade {
     this.store.dispatch(new DeleteCostLibrary(id))
   }
 
-  updateCostLibrary(library: CostLibrary){
-    this.store.dispatch(new UpdateCostLibrary(library));
+  updateCostLibrary(values: {[key: string]: any}){
+    this.store.dispatch(new UpdateCostLibrary(values));
   }
 }
