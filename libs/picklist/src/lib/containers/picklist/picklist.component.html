@@ -10,11 +10,11 @@
           <dx-button #btnAddSystem text="Add System" (onClick)="addSystem()" id="btnAddSystem"></dx-button>
           
           <div *ngIf="newSystemAddVisible">
-            <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" (saveSystem)="onSaveNewSystem($event)"
-              [beforeSavingSystem]="isValid" [tenantPicklistsForEstimate]="tenantPicklistsForEstimate"></mep-systemhost>
+            <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)"  (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)" (saveSystem)="onSaveNewSystem($event)" (removeSystemPicklist)="onRemoveSystemPicklist($event)"
+              [beforeSavingSystem]="isValid" [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy"></mep-systemhost>
           </div>
-          <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimate$" 
-            [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" (isUpdating)="onUpdating($event)"
+          <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimateCopy" 
+            [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy" (isUpdating)="onUpdating($event)"
             (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
           </mep-systemhostlist>
 
