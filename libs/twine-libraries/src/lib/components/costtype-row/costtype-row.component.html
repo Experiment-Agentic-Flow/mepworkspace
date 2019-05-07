@@ -1,49 +1,45 @@
-<div class="row align-items-center w-100 ml-0" style="background-color: white; height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
-    <div class="col-auto"></div>
-    <div class="col-4" style="width: 294px; ">
-    <text-input [id]="'costcategory-name-' + costtype.id"
+<div [ngClass]="costtype.isNewCostCategory?'row-header-new':'row-header'">
+    <div class="row align-items-center w-100 ml-0"
+        style="background-color: white; height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
+        <div class="col-auto"></div>
+        <div class="col-4" style="width: 294px; ">
+            <text-input [id]="'costcategory-name-' + costtype.id" 
                 [textInput]="name"
-                bind-placeHolder="'Enter costCategory name'"
+                bind-placeHolder="'Enter a cost category name...'"
                 i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
-                [maxLength]="consts.maxLengths.costtypename + 1"
-                [isCssMedium]="true"
+                [maxLength]="consts.maxLengths.costtypename + 1" 
+                [isCssMedium]="true" 
                 [backgroundColor]="getColor"
-                [cssBorderBottom]="borderBottom"
-                [isCssNoBorder]="true"
+                [cssBorderBottom]="borderBottom" 
+                [isCssNoBorder]="true" 
                 [escapeKeyReverts]="true"
-                (onFocusOutEvent)="applyNameChanges()"
-                >
-    </text-input>
-    </div>
-    <div class="col-3" style="width: 360px; ">
-        <div style="height: 48px; cursor: pointer;">
-            <div class="form-group">
-                <label for="sel1"></label>
-                <select class="form-control" id="sel1">
-                  <option *ngFor="let ele of CostCategoryTypes">{{
-                    ele.name}}</option>
-                </select>
-              </div>
-            <!-- <combo-box [isSelected]="true"
+                (onEditingCompletedEvent)="applyNameChanges()">
+            </text-input>
+        </div>
+        <div class="col-3" style="width: 360px; ">
+            <div style="height: 48px; cursor: pointer;">
+                <div class="form-group">
+                    <label for="sel1"></label>
+                    <select class="form-control" id="sel1">
+                        <option *ngFor="let ele of CostCategoryTypes">{{ele.name}}</option>
+                    </select>
+                </div>
+                <!-- <combo-box [isSelected]="true"
                        [includeMagicLabel]="false"
-                       bind-placeHolder="'Select a Cost type'"
+                       bind-placeHolder="'Select a cost type...'"
                        icon="wizard:chevrondown"
                        [itemListWidth]="'230px'"
                        [changeStyle]="true"
                        [disabled]="false">
             </combo-box> -->
+            </div>
+        </div>
+
+        <div class="centerVertical col-3" style=" width: 328px; cursor: pointer;">
+            {{costtype.datemodified | date:'medium'}}
+        </div>
+        <div class="col-auto" style="float: right; cursor: pointer;">
+            <more-menu id="cost-type-more-menu" [items]="moreItems" (onItem)="moreClicked($event)"></more-menu>
         </div>
     </div>
-   
-    <div class="centerVertical col-3" style=" width: 328px; cursor: pointer;">
-        {{costtype.datemodified | date:'medium'}}
-    </div>
-    <div class="col-auto" style="float: right; cursor: pointer;">
-        <more-menu id="cost-type-more-menu" [items]="moreItems" (onItem)="moreClicked($event)"></more-menu>
-    </div>
-
-    
-    </div>
-
-
-  
+</div>

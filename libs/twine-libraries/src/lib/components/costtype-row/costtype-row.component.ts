@@ -9,6 +9,7 @@ import { CosttypesFacade } from '@hcworkspace/twine-persist';
 
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../common/MoreMenuComponent';
+import { Guid } from 'guid-typescript';
 
 export const costTypeConsts = {
   maxLengths: {
@@ -25,8 +26,11 @@ export const costTypeConsts = {
   templateUrl: './costtype-row.component.html',
   styleUrls: ['./costtype-row.component.scss']
 })
-export class CosttypeRowComponent implements OnChanges {
+export class CosttypeRowComponent implements OnInit {
   @Input() costtype: CostTypeDto;
+  @Output() onNewRow = new EventEmitter<any>();
+  @Output() onUpdatedRow = new EventEmitter<any>();
+
   public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
   public CostCategoryTypes = [
@@ -37,19 +41,26 @@ export class CosttypeRowComponent implements OnChanges {
     { name: 'Other' }
   ];
   public name: TextInputLogic;
-  allCostTypes: CostTypeDto[];
+  costTypesDto: CostTypeDto[];
+  @Input() allCostTypes: CostTypeDto[];
 
   constructor(private costTypesFacade: CosttypesFacade) {
+    
     this.name = new TextInputLogic();
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
+    this.costTypesFacade.allCosttypes$.subscribe(results => {
+      this.costTypesDto = <CostTypeDto[]>results;
+       });       
   }
 
-  ngOnChanges() {
-    if (this.costtype) this.name.setInitialValue(this.costtype.name);
-    else console.log('No Value Received');
+  ngOnInit() {    
 
-    let moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    if (this.costtype){      
+      this.name.setInitialValue(this.costtype.name);
+    }
+
+    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
 
@@ -58,11 +69,67 @@ export class CosttypeRowComponent implements OnChanges {
     this.moreItems.push(moreMenuClicked);
   }
 
-  applyNameChanges() {
-    this.costtype.name = this.name.value;
-    this.costtype.datemodified = new Date();
+  // applyNameChanges() {
+  //   this.costCategory.name = this.name.value;
+  //   this.costCategory.datemodified = new Date();
+  //   this.costTypesFacade.editCostType(this.costCategory);
+  // }
 
-    this.costTypesFacade.editCostType(this.costtype);
+  applyNameChanges() {
+    if (this.name.hasError) {
+      return;
+    }
+
+    if (this.name.value == undefined)
+      return;
+
+    if (this.name.value != undefined) {
+      const trim = this.name.value.trim();
+      if (trim.length == 0)
+        return;
+    }
+
+    if (this.isNewRow) {
+      // const costCategoryDto = new CostTypeDto();
+      this.costtype.id =  Guid.create().toString();
+      this.costtype.datemodified = new Date();
+      this.costtype.name = this.name.value;
+      //this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
+       this.costTypesFacade.createCostType(this.costtype);
+      // this.onNewRow.emit(this.costtype);
+    }
+    else {
+      const nameof = <T>(name: keyof T) => name;
+      this.applyChanges(this.name, nameof<CostTypeDto>("name"));
+    }
+  }
+
+  applyChanges(textLogic: TextInputLogic, costFieldName: string) {
+    if (this.isNewRow) {
+      return;
+    }
+
+    if (textLogic.value == undefined) {
+      return;
+    }
+
+    const costField = this.costtype[costFieldName];
+    const trim = textLogic.value.trim();
+    if (costField == undefined && trim == "")
+      return;
+
+    if (costField == trim)
+      return;
+
+    // if the trim is diff from what the user entered, force the trim into the textInput
+    if (trim != textLogic.value)
+      textLogic.setValueDirect(trim);
+
+    const values = new CostTypeDto();
+    values[costFieldName] = trim;
+    this.costtype[costFieldName] = trim;
+    this.costTypesFacade.editCostType(this.costtype.id, values);
+    this.onUpdatedRow.emit(this.costtype);
   }
 
   moreClicked(key: string) {
@@ -118,18 +185,38 @@ export class CosttypeRowComponent implements OnChanges {
         return false;
       }
 
-      // if (this.allCostTypes && this.name.dirty) {
-      //     let nameInUse = this.allCostTypes.any(p => p.name === this.name.value);
-      //     this.name.errorCode = nameInUse ? "FieldDataError_NameAlreadyExists" : "";
-      //     this.name.errorArgs = { assetType: this.nomenclatureAssetTypeDivision };
+    if (this.costTypesDto && this.name.dirty && this.name.value != undefined) {
+      let nameInUse = this.costTypesDto.any(p => p.name === this.name.value);
+      this.name.errorCode = nameInUse ? "FieldDataError_CostTypeAlreadyExists" : "";
+      if (this.name.hasError)
+          return false;
+  }
+}
+    this.name.errorCode = '';
+    return true;
+  
+  }
+  get nomenclatureAssetTypeCostCategory(): string {
+    return "CostCategory";
+  }
 
-      //      if (this.name.hasError)
-      //         return false;
-      //     }
-      // }
+  get isNewRow(): boolean {
+    return this.costtype.isNewCostCategory;
+  }
 
-      this.name.errorCode = '';
-      return true;
+  get getColor() {
+    if (this.isNewRow) {
+      return "rgb(207, 225, 238)";
+    } else {
+      return "";
+    }
+  }
+
+  get borderBottom() {
+    if (this.isNewRow) {
+      return "none";
+    } else {
+      return null;
     }
   }
 }

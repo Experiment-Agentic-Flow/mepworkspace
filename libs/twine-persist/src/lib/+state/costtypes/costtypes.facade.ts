@@ -12,10 +12,11 @@ export class CosttypesFacade {
   loaded$ = this.store.pipe(select(costtypesQuery.getLoaded));
   allCosttypes$ = this.store.pipe(select(costtypesQuery.getAllCosttypes));
   selectedCosttypes$ = this.store.pipe(select(costtypesQuery.getSelectedCosttypes));
+  getCreated$ = this.store.pipe(select(costtypesQuery.getSelectedCosttypes));
 
-  constructor(private store: Store<CosttypesPartialState>) {}
+  constructor(private store: Store<CosttypesPartialState>) { }
 
-  loadAllCostTypes() {
+  loadAllCostTypes() {    
     this.store.dispatch(new LoadCosttypes());
   }
 
@@ -23,7 +24,7 @@ export class CosttypesFacade {
     this.store.dispatch(new CreateCostType(costtype));
   }
 
-  editCostType(costtype: CostTypeDto){
-    this.store.dispatch( new CostTypeEdit(costtype))
+  editCostType(id: string, costtype: CostTypeDto) {
+    this.store.dispatch(new CostTypeEdit({ id, costtype }));
   }
 }

@@ -1,4 +1,5 @@
 import { CosttypesAction, CosttypesActionTypes } from './costtypes.actions';
+import { CostTypeDto } from '../../costtypes/models/costtypes';
 
 export const COSTTYPES_FEATURE_KEY = 'costtypes';
 
@@ -11,13 +12,19 @@ export const COSTTYPES_FEATURE_KEY = 'costtypes';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface CostType {}
+export interface CostType {
+  id: string;
+  name: string;
+  type: string;
+  datemodified: Date;
+}
 
 export interface CosttypesState {
   list: CostType[]; // list of Costtypes; analogous to a sql normalized table
   selectedId?: string | number; // which Costtypes record has been selected
   loaded: boolean; // has the Costtypes list been loaded
   error?: any; // last none error (if any)
+  created?:CostTypeDto;
 }
 
 export interface CosttypesPartialState {
@@ -39,6 +46,35 @@ export function costtypesReducer(state: CosttypesState = initialCostTypeState, a
       };
       break;
     }
+
+    case CosttypesActionTypes.CostTypeEdit: {
+      const targetCostTypeIndex = state.list.findIndex(x => x.id === action.payload.id);
+      const costType = state.list[targetCostTypeIndex];
+      const updatedCostType = {
+        ...costType,
+        ...action.payload
+      };
+
+      const costTypeList = [...state.list];
+      costTypeList[targetCostTypeIndex] = updatedCostType;
+
+      state = {
+        ...state,
+        list: costTypeList,
+        loaded: true
+      };
+      break;
+    }
+
+    case CosttypesActionTypes.CreateCostType: {
+      state = {
+        ...state,
+        list: [...state.list, action.payload],
+        selectedId: action.payload.id
+      };
+      break;
+    }
+
   }
   return state;
 }

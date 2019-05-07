@@ -22,7 +22,7 @@ export class CosttypesEffects {
   loadCosttypes$ = this.dataPersistence.fetch(CosttypesActionTypes.LoadCosttypes, {
     run: (action: LoadCosttypes, state: CosttypesPartialState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.costtypes.getAllCosttypes().pipe(
+      return this.costTypesService.getAllCosttypes().pipe(
         map(data => {
           return new CosttypesLoaded(data);
         })
@@ -38,7 +38,7 @@ export class CosttypesEffects {
   @Effect()
   createCostType$ = this.dataPersistence.pessimisticUpdate(CosttypesActionTypes.CreateCostType, {
     run: (action: CreateCostType) => {
-      return this.costtypes.createCostType(action.payload).pipe(mergeMap(data => [new CostTypeCreated(data)]));
+      return this.costTypesService.createCostType(action.payload).pipe(mergeMap(data => [new CostTypeCreated(data)]));
     },
     onError: (action: CreateCostType, error) => {
       console.error('Error', error);
@@ -49,7 +49,7 @@ export class CosttypesEffects {
   @Effect()
   editCostType$ = this.dataPersistence.pessimisticUpdate(CosttypesActionTypes.CostTypeEdit, {
     run: (action: CostTypeEdit) => {
-      return this.costtypes.editCostType(action.payload).pipe(mergeMap(data => [new CostTypeEdited
+      return this.costTypesService.editCostType(action.payload.id, action.payload.costtype).pipe(mergeMap(data => [new CostTypeEdited
         (data)]));
     },
     onError: (action: CostTypeEdit, error) => {
@@ -60,7 +60,7 @@ export class CosttypesEffects {
 
   constructor(
     private actions$: Actions,
-    private costtypes: CosttypeService,
+    private costTypesService: CosttypeService,
     private dataPersistence: DataPersistence<CosttypesPartialState>
   ) {}
 }
