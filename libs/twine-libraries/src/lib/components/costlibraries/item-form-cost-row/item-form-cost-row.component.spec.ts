@@ -105,6 +105,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
   it("should display required UI items", () => {
     
+    fixture.detectChanges();
       const helper = new TestHelper(fixture.debugElement);
       // Must have elements for data entry logic
       component.dataEntryLogics.forEach(logic => {
@@ -116,20 +117,16 @@ describe(ItemFormCostRowComponent.name, () => {
 
       const id = component.generateElementId("rate");
 
-      const element = helper.getElementById(id);
-      expect(element).toBeTruthy();
-      //console.log("element", element)
+      const input = helper.getById<HTMLInputElement>(id);
+      expect(input).toBeDefined();
 
-      if (element) {
-        const text = element.innerText;
-        // element has ng-reflect-model="12345", but why doesn't it set innerText to that value?
-        // TODO: Find out why text isn't defined or is empty
-        if (text){
-          const rate = parseInt(text, 10);
+      if (input) {
+        const text = input.attributes["ng-reflect-model"].value;
+        //console.log("text", text)
+        expect(text).toBeDefined();
 
-          console.log("Testing Item Form Cost Row - expect(rate).toBe(12345)");
-          expect(rate).toBe(12345);
-        }
+        const rate = parseInt(text, 10);
+        expect(rate).toBe(12345);
       }
 
   });
