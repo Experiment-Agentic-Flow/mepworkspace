@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
-import { CostTypeDto } from '../models/costtypes';
+import { CostTypeDto, CostCategoryTypeFlags } from '../models/costtypes';
 import { Observable, of } from 'rxjs';
-import { CostType } from '../../+state/costtypes/costtypes.reducer';
-import { getCurrentDirectiveDef } from '@angular/core/src/render3/state';
 import { Guid } from 'guid-typescript';
 
 @Injectable({
@@ -25,35 +23,40 @@ export class CosttypeService {
         name: 'Labor',
         type: 'Labor',
         datemodified: new Date(),
-        isNewCostCategory: false
+        isNewCostCategory: false,
+        order: CostCategoryTypeFlags.Labor
       };
       let equipment: CostTypeDto = {
         id: Guid.create().toString(),
         name: 'Equipment',
         type: 'Equipment',
         datemodified: new Date(),
-        isNewCostCategory: false
+        isNewCostCategory: false,
+        order: CostCategoryTypeFlags.Equipment
       };
       let material: CostTypeDto = {
         id: Guid.create().toString(),
         name: 'Material',
         type: 'Material',
         datemodified: new Date(),
-        isNewCostCategory: false
+        isNewCostCategory: false,
+        order: CostCategoryTypeFlags.Material
       };
       let subContractor: CostTypeDto = {
         id: Guid.create().toString(),
         name: 'Subcontractor',
         type: 'Subcontractor',
         datemodified: new Date(),
-        isNewCostCategory: false
+        isNewCostCategory: false,
+        order: CostCategoryTypeFlags.Subcontractor
       };
       let other: CostTypeDto = {
         id: Guid.create().toString(),
         name: 'Other',
         type: 'Other',
         datemodified: new Date(),
-        isNewCostCategory: false
+        isNewCostCategory: false,
+        order: CostCategoryTypeFlags.Other
       };
       this.costtypes.push(labor);
       this.costtypes.push(equipment);
@@ -75,7 +78,6 @@ export class CosttypeService {
     } else {
       this.costtypes.push(costType);
     }
-    console.log(costType);
     return costType;
   }
 
@@ -84,8 +86,6 @@ export class CosttypeService {
     if (costTypeData >= 0) {
       this.costtypes[costTypeData] = costType;
     }
-    // this.costtypes.push(costType);
-    console.log(costType);
     return of(costType);
   }
 }
