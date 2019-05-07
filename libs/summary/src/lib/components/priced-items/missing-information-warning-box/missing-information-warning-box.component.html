@@ -8,5 +8,6 @@
     <ng-template ngPluralCase="=1"><span data-test="labor-singular-warning">{{missingLaborCount$ | async}} of your Priced Items is missing labor.</span></ng-template>
     <ng-template ngPluralCase="other"><span data-test="labor-plural-warning">{{missingLaborCount$ | async}} of your Priced Items are missing labor.</span></ng-template>
   </div>
-  <a data-test="show-items-link" [routerLink]="" (click)="showItemsClicked.emit($event)">Show these items</a>
+  <a *ngIf="isShowingAllItems" data-test="show-items-link" [routerLink]="" (click)="onShowItemsClicked()">Show these items</a>
+  <a *ngIf="!isShowingAllItems" data-test="show-all-items-link" [routerLink]="" (click)="onShowAllItemsClicked()">Show all items</a>
 </div>
