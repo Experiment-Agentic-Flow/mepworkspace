@@ -11,6 +11,7 @@ import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import ArrayStore from 'devextreme/data/array_store';
 import { ShareModule, LocaleService } from "@hcworkspace/share";
+import { By } from "@angular/platform-browser";
 
 
 @Directive({
@@ -849,6 +850,22 @@ describe('Priced items component', () => {
         }
       }
       )).toEqual(false);
+    });
+  });
+
+  fdescribe('missing information warning', () => {
+    it('should filter the grid to show only rows missing information when the warning link is clicked', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent)
+      const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
+
+      const warningBox = fixture.debugElement.query(By.css('mep-missing-information-warning-box'));
+      warningBox.nativeElement.dispatchEvent(new Event('showItemsClicked'));
+
+      expect(filterSpy).toHaveBeenCalledWith([
+        ['!', [ 'netPrice', '>', 0]],
+        'or',
+        ['!', [ 'laborHours', '>', 0]]
+      ]);
     });
   });
 });

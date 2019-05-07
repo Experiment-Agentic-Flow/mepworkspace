@@ -17,6 +17,7 @@ export class DxDataGridTestDoubleComponent {
   instance = {
     cellValue: () => { },
     addRow: () => { },
+    filter: () => { }
   }
 }
 
