@@ -495,7 +495,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.newCustomSizeItem.itemId = null;
   
     this.addCustomSizeVisible = false;
-    this.picklistService.AddCustomSize(this.newCustomSizeItem);
+    this.picklistService.addCustomSize(this.newCustomSizeItem);
   }
 
   onCancelCustomSize(e) {
@@ -541,7 +541,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   onCreateNewSize(e, search) {
     if (search) {
-      this.picklistService.AddCustomSize(search);
+      this.picklistService.addCustomSize(search);
     }
   }
 
