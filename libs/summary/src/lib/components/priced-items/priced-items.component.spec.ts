@@ -853,7 +853,7 @@ describe('Priced items component', () => {
     });
   });
 
-  fdescribe('missing information warning', () => {
+  describe('missing information warning', () => {
     it('should filter the grid to show only rows missing information when the warning link is clicked', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
