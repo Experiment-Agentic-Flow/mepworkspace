@@ -20,10 +20,11 @@
       >
       </text-input>
     </div>
-    <!-- <div class="col-3" style="width: 360px; ">
-            <div style="height: 48px; cursor: pointer;"> -->
-    <div style="height:56px; min-width:180px; margin-left: 100px">
-      <div style="width:180px; height: 56px; max-width:180px; cursor: pointer;">
+    <div class="col-2" style="width: 360px; ">
+      <div
+        style="height: 48px; cursor: pointer; min-width: 180px;
+            max-width: 180px;"
+      >
         <combo-box
           [id]="'costtype-' + costtype.id"
           [userOption]="true"
@@ -41,6 +42,7 @@
         </combo-box>
       </div>
     </div>
+    <div class="col-1"></div>
 
     <div class="centerVertical col-3" style=" width: 328px; cursor: pointer;">
       {{ costtype.datemodified | date: 'medium' }}
