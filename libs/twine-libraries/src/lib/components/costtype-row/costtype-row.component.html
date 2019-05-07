@@ -38,7 +38,7 @@
     <div class="col-1"></div>
 
     <div class="centerVertical col-3" style=" width: 328px; cursor: pointer;">
-      {{ costtype.datemodified | date: 'medium' }}
+      {{ costtype.datemodified | date: 'MMMM d y h:mm a' }}
     </div>
     <div class="col-auto" style="float: right; cursor: pointer;">
       <more-menu id="cost-type-more-menu" [items]="moreItems" (onItem)="moreClicked($event)"></more-menu>
