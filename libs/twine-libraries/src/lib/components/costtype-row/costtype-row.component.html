@@ -1,8 +1,6 @@
 <div [ngClass]="costtype.isNewCostCategory ? 'row-header-new' : 'row-header'">
-  <div
-    class="row align-items-center w-100 ml-0"
-    style="background-color: white; height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;"
-  >
+  <div class="row align-items-center w-100 ml-0"
+       style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
     <div class="col-auto"></div>
     <div class="col-4" style="width: 294px; ">
       <text-input
@@ -16,15 +14,11 @@
         [cssBorderBottom]="borderBottom"
         [isCssNoBorder]="true"
         [escapeKeyReverts]="true"
-        (onEditingCompletedEvent)="applyNameChanges()"
-      >
+        (onEditingCompletedEvent)="applyNameChanges()">
       </text-input>
     </div>
     <div class="col-2" style="width: 360px; ">
-      <div
-        style="height: 48px; cursor: pointer; min-width: 180px;
-            max-width: 180px;"
-      >
+      <div style="height: 48px; cursor: pointer; min-width: 180px; max-width: 180px;">
         <combo-box
           [id]="'costtype-' + costtype.id"
           [userOption]="true"
@@ -37,8 +31,7 @@
           [isIconItemList]="true"
           [itemListWidth]="'230px'"
           [changeStyle]="true"
-          [disabled]="false"
-        >
+          [disabled]="false">
         </combo-box>
       </div>
     </div>
