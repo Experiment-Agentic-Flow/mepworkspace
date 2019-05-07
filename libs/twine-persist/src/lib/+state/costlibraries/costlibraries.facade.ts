@@ -16,7 +16,7 @@ export class CostLibrariesFacade {
   createdId$ = this.store.pipe(select(costLibrariesQuery.getCreatedId));
 
   // Copied from CostLibraryService for facade clients to use
-  realService = true;
+  realService = false;
 
   constructor(private store: Store<CostLibrariesPartialState>) {}
 
