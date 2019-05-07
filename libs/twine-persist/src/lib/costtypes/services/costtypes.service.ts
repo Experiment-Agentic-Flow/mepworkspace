@@ -9,10 +9,9 @@ import { Guid } from 'guid-typescript';
   providedIn: 'root'
 })
 export class CosttypeService {
-
   costtypes: Array<CostTypeDto> = [];
 
-  constructor() { }
+  constructor() {}
 
   getAllCosttypes(): Observable<CostTypeDto[]> {
     return of(this.getMockCosttypes());
@@ -20,15 +19,47 @@ export class CosttypeService {
 
   private getMockCosttypes() {
     if (this.costtypes.length <= 0) {
-      let defaultCostTypes: CostTypeDto = 
-        {
-          id: Guid.create().toString(),
-          name: 'Labor',
-          type: 'Labor',
-          datemodified: new Date(),
-          isNewCostCategory: false
-        };
-      this.costtypes.push(defaultCostTypes);
+      //Default Cost Types
+      let labor: CostTypeDto = {
+        id: Guid.create().toString(),
+        name: 'Labor',
+        type: 'Labor',
+        datemodified: new Date(),
+        isNewCostCategory: false
+      };
+      let equipment: CostTypeDto = {
+        id: Guid.create().toString(),
+        name: 'Equipment',
+        type: 'Equipment',
+        datemodified: new Date(),
+        isNewCostCategory: false
+      };
+      let material: CostTypeDto = {
+        id: Guid.create().toString(),
+        name: 'Material',
+        type: 'Material',
+        datemodified: new Date(),
+        isNewCostCategory: false
+      };
+      let subContractor: CostTypeDto = {
+        id: Guid.create().toString(),
+        name: 'Subcontractor',
+        type: 'Subcontractor',
+        datemodified: new Date(),
+        isNewCostCategory: false
+      };
+      let other: CostTypeDto = {
+        id: Guid.create().toString(),
+        name: 'Other',
+        type: 'Other',
+        datemodified: new Date(),
+        isNewCostCategory: false
+      };
+      this.costtypes.push(labor);
+      this.costtypes.push(equipment);
+      this.costtypes.push(material);
+      this.costtypes.push(subContractor);
+      this.costtypes.push(other);
     }
     return this.costtypes;
   }
@@ -38,27 +69,23 @@ export class CosttypeService {
   }
 
   public createMockCostType(costType: CostTypeDto) {
-    var indexOfExistingOne = this.costtypes.findIndex(x=>x.id===costType.id);
-    if(indexOfExistingOne>=0)
-    {
-      this.editCostType(costType.id,costType);
+    var indexOfExistingOne = this.costtypes.findIndex(x => x.id === costType.id);
+    if (indexOfExistingOne >= 0) {
+      this.editCostType(costType.id, costType);
+    } else {
+      this.costtypes.push(costType);
     }
-    else
-    {
-    this.costtypes.push(costType);
-    }
-    console.log(costType)
+    console.log(costType);
     return costType;
   }
 
   public editCostType(id: string, costType: CostTypeDto): Observable<CostTypeDto> {
-      var costTypeData =this.costtypes.findIndex(x=>x.id===id);
-      if(costTypeData >=0)
-      {
-        this.costtypes[costTypeData] = costType;
-      }
+    var costTypeData = this.costtypes.findIndex(x => x.id === id);
+    if (costTypeData >= 0) {
+      this.costtypes[costTypeData] = costType;
+    }
     // this.costtypes.push(costType);
-    console.log(costType)
-    return of(costType)
+    console.log(costType);
+    return of(costType);
   }
 }
