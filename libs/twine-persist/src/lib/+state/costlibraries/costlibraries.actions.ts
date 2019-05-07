@@ -85,7 +85,7 @@ export class CostLibraryDeleteError implements Action {
 
 export class UpdateCostLibrary implements Action {
   readonly type = CostLibrariesActionTypes.UpdateCostLibrary;
-  constructor(public payload: CostLibrary) {}
+  constructor(public payload: {[key: string]: any}) {}
 }
 
 export class CostLibraryUpdateError implements Action {
