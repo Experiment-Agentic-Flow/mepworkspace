@@ -1,4 +1,4 @@
-import { PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService, ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SvgObjectsComponent } from './svg-objects.component';
@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 describe('SvgObjectsComponent', () => {
   let component: SvgObjectsComponent;
   let fixture: ComponentFixture<SvgObjectsComponent>;
+  let toolsService: ToolsService;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -16,7 +17,8 @@ describe('SvgObjectsComponent', () => {
       imports:[HttpClientTestingModule],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        {provide: PersistConfigService, useValue: {}}
+        {provide: PersistConfigService, useValue: {}},
+
       ]
     })
     .compileComponents();
@@ -25,10 +27,49 @@ describe('SvgObjectsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SvgObjectsComponent);
     component = fixture.componentInstance;
+    spyOn(component.svgObjectsEvent, 'emit');
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit an event on renderObject', ()=>{
+    const mockDrawSVGCommand: CanvasCommand = {
+      type: TOOL_TYPE.simple,
+      command: COMMAND.setDrawingScale,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'setDrawingScale',
+      cssIcon: 'far fa-meh'
+    };
+    toolsService = TestBed.get(ToolsService);
+    spyOn(toolsService, 'buildSimpleCommand').and.returnValue(
+      mockDrawSVGCommand
+    );
+
+    component.renderObject(mockDrawSVGCommand);
+    expect(component.svgObjectsEvent.emit).toHaveBeenCalled();
+
+  })
+
+  it('should emit an event on drawPaths', ()=>{
+    const mockDrawSVGCommand: CanvasCommand = {
+      type: TOOL_TYPE.simple,
+      command: COMMAND.setDrawingScale,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'setDrawingScale',
+      cssIcon: 'far fa-meh'
+    };
+    toolsService = TestBed.get(ToolsService);
+    spyOn(toolsService, 'buildSimpleCommand').and.returnValue(
+      mockDrawSVGCommand
+    );
+
+    component.drawPaths();
+    expect(component.svgObjectsEvent.emit).toHaveBeenCalled();
+
+  })
 });

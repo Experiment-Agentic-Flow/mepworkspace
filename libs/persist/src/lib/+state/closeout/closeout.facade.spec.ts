@@ -40,7 +40,11 @@ describe('CloseoutFacade', () => {
       indirectLaborCostTotal:null,
       indirectLaborHoursTotal: null,
       totalHours: null,
-      laborCostTotal: null
+      laborCostTotal: null,
+      directStarted: false,
+      indirectStarted: false,
+      breakdownStarted: false
+
     });
   });
 

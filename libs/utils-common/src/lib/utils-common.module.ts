@@ -12,8 +12,7 @@ import { UtilsConfigService } from './config/services/utils-config.service';
   declarations: [BusyDirective, VersionComponent],
   exports:[BusyDirective, VersionComponent],
   providers:[
-    ToastService,
-
+    ToastService
     ]
 })
 export class UtilsCommonModule {
