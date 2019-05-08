@@ -5,7 +5,7 @@ import { DashboardPage } from '../pageObjects/dashboardPage'
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { NavigationHelper } from '../utils/navigationHelper.util';
 import { CreateNewProject } from '../pageObjects/createNewProjectPage';
-import { CreateNewEstimate } from '../pageObjects/createNewEstimatePage';
+import { CreateNewEstimatePage } from '../pageObjects/createNewEstimatePage';
 
 const loginPage = new LoginPage();
 const params = browser.params;
@@ -14,7 +14,7 @@ const dashboardPage = new DashboardPage();
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const createNewProject = new CreateNewProject();
-const createNewEstimate = new CreateNewEstimate();
+const createNewEstimate = new CreateNewEstimatePage();
 
 const jsonDashboard = require('../testData/dashboardData.json')
 

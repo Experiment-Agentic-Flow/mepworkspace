@@ -1,5 +1,8 @@
 {
     "titles": {
-        "estTitle": "ESTIMATES"
+        "estTitle": "ESTIMATES",
+        "nameColumnHeader" : "Name",
+        "lastModifiedColumnHeader" : "Last Modified",
+        "modifiedDateColumnHeader" : "Modified Date"
     }
 }

@@ -6,7 +6,7 @@ import { DashboardPage } from '../pageObjects/dashboardPage';
 import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
 import { Libraries } from '../pageObjects/librariesPage';
 import { ProjectInventory } from '../pageObjects/projectInventoryPage';
-import { EstimateLayoutPage } from '../pageObjects/estimateLayoutPage';
+import { EstimateLayoutPage } from '../pageObjects/estimateLayoutPage'
 
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
@@ -79,6 +79,8 @@ export class NavigationHelper {
     //Method to navigate to projects page from dashboard page
     navigateToProjectsPage(): void {
         common.clickOnElement(dashboardPage.projectsLink);
+        browser.sleep(2000)
+        // browserWaitHelper.waitForElement(primaryProjectPage.createButton);
         browserWaitHelper.waitForElement(primaryProjectPage.allProjectsHeader);
         primaryProjectPage.allProjectsHeader.getText().then((text) => {
             expect(text).toBe(jsonPrimaryProjectPage.allProjects.projectsPageHeader)

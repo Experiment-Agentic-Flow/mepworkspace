@@ -19,7 +19,8 @@ exports.config = {
     ],
     framework: 'jasmine',
     specs: [
-        './src/**/DashboardSpec.ts'
+        // './src/**/DashboardSpec.ts'
+        './src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
         // './src/**/CostLibraryCreationWizardSpec.ts'
         // './src/**/LeftNavigationPanelSpec.ts'
