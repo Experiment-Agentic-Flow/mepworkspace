@@ -6,7 +6,6 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { CostTypeDto, CostCategoryTypeFlags } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
-
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { Guid } from 'guid-typescript';
@@ -63,7 +62,8 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (!this.costtype) this.costtype = new CostTypeDto();
+    if (!this.costtype)
+    this.costtype = new CostTypeDto();
     this.name.setInitialValue(this.costtype.name);
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -200,7 +200,7 @@ export class CosttypeRowComponent implements OnInit {
     if (this.isNewRow) {
       return 'rgb(207, 225, 238)';
     } else {
-      return '';
+      return "";
     }
   }
 

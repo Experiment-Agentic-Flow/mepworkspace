@@ -14,9 +14,7 @@ export enum CosttypesActionTypes {
 
 export class LoadCosttypes implements Action {
   readonly type = CosttypesActionTypes.LoadCosttypes;
-  constructor() {
-    console.log('trigerred');
-  }
+  constructor() { }
 }
 
 export class CosttypesLoadError implements Action {
