@@ -3,25 +3,26 @@ import { AdminDashboard } from '../pageObjects/adminDashboardPage'
 import { DashboardPage } from '../pageObjects/dashboardPage'
 import { LoginPage } from '../pageObjects/loginPage'
 import { UsersPage } from '../pageObjects/usersPage'
-import { CompanySettings } from '../pageObjects/CompanySettingsPage'
+// import { CompanySettings } from '../pageObjects/CompanySettingsPage'
 import { protractor } from 'protractor/built/ptor';
 import { RolesPermissions } from '../pageObjects/rolesPermissionsPage';
 import { Common } from '../utils/common.util';
 import { MyGlobals } from '../../../../apps/oldtwine-e2e/globals';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { NavigationHelper } from '../utils/navigationHelper.util';
-
+import { CompanyDivisions } from '../pageObjects/divisionsCompanySettingsPage';
 
 const loginPage = new LoginPage();
 const params = browser.params;
 const dashboardPage = new DashboardPage();
 const adminDashboard = new AdminDashboard();
 const usersPage = new UsersPage();
-const companySettings = new CompanySettings();
+// const companySettings = new CompanySettings();
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const navigationHelper = new NavigationHelper();
 const rolesPermissions = new RolesPermissions();
+const companyDivisions = new CompanyDivisions();
 
 const jsonAdminDashboard = require('../testData/adminDashboardData.json');
 const jsonUsers = require('../testData/usersData.json');
@@ -240,6 +241,9 @@ describe("Verify Users page", () => {
     })
 
     it("Verify that the admin is able to assign the newly added division to a user", () => {
+        navigationHelper.navigateToCompanySettingsPage();
+        companyDivisions.clickOnAddButton();
+        companyDivisions.addNewDivision();
         usersPage.selectNewlyAddedDivision();
     })
 
@@ -264,11 +268,11 @@ describe("Verify Users page", () => {
     it("Verify that the user is able to delete the newly added division", () => {
         navigationHelper.navigateToCompanySettingsPage();
         browser.refresh().then(() => {
-           companySettings.deleteNewlyAddedDivision();
+            companyDivisions.deleteNewlyAddedDivision();
         })
     })
 
-    it("Verify that the deleted role is not displayed in the assigned role drop down list", () => {
+    it("Verify that the deleted division is not displayed in the division drop down list", () => {
         navigationHelper.navigateToUsersPage();
         browser.refresh().then(() => {
             browser.sleep(3000)
