@@ -11,6 +11,8 @@ import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import ArrayStore from 'devextreme/data/array_store';
 import { ShareModule, LocaleService } from "@hcworkspace/share";
+import { RolledUpItemViewModel } from "./rolledup-item.view-model";
+import { TestScheduler } from "rxjs/testing";
 
 
 @Directive({
@@ -67,64 +69,6 @@ describe('Priced items component', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject).toBeTruthy();
-  });
-
-  fit('should rollup items based on fitting id and size', () => {
-
-    const summaryFacade = TestBed.get(SummaryFacade);
-    spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', {
-      a: [
-        { id: '1', drawing: 'd-1', fittingId: 1, size: '1', price: 0.5, laborHours: 2, quantity: 200 },
-        { id: '2', drawing: 'd-1', fittingId: 1, size: '1', price: 0.5, laborHours: 2, quantity: 200 },
-        { id: '3', drawing: 'd-1', fittingId: 1, size: '2', price: 1.5, laborHours: 3, quantity: 1 },
-        { id: '4', drawing: 'd-2', fittingId: 2, size: '1', price: 5.0, laborHours: 6, quantity: 1 },
-        { id: '5', drawing: 'd-2', fittingId: 1, size: '1', price: 0.5, laborHours: 2, quantity: 100 },
-      ]
-    }));
-
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    subject.ngOnInit();
-
-    const expected = [
-      { id: '1,2,5', fittingId: 1, size: '1', price: 0.5, laborHours: 2, quantity: 500 },
-      { id: '3', fittingId: 1, size: '2', price: 1.5, laborHours: 3, quantity: 1 },
-      { id: '4', fittingId: 2, size: '1', price: 5.0, laborHours: 6, quantity: 1 },
-    ]
-    expect(subject.rolledItems$).toBeObservable(hot('a', { a: expected }));
-  });
-
-  it('should call the facade to update the discount multiplier when the value is changed in the grid', () => {
-
-    const summaryFacade = TestBed.get(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
-    const update = { discountMultiplier: 0.75 };
-    subject.dataSourceUpdating('id', update);
-    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 0.75);
-
-  })
-
-  it('should call the facade to update the net price when the value is changed in the grid', () => {
-
-    const summaryFacade = TestBed.get(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
-    subject.dataSourceUpdating('id', { netPrice: 0.75 });
-    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 0.75);
-
-  })
-
-  it('should call the facade to update the labor when the value is changed in the grid', () => {
-
-    const summaryFacade = TestBed.get(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
-    subject.dataSourceUpdating('id', { laborHours: 5.0 });
-    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 5.0);
-
   });
 
   describe('export data', () => {
@@ -768,28 +712,85 @@ describe('Priced items component', () => {
   });
 
   describe('dataSource$', () => {
-    it('should be an observable returning a data source containing the pricedItems.', async () => {
+
+    it('should roll up priced items based on the fitting Id and size by default', async () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      const pricedItems = [<PricedItem>{ id: 'priced item 1' }];
-      const summaryFacadeSpy = spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
+      const pricedItems = [
+        { id: '1', fittingId: 1, size: '1/2' },
+        { id: '2', fittingId: 1, size: '1/2' },
+        { id: '3', fittingId: 1, size: '3/4' }
+      ];
+      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
       subject.ngOnInit();
 
-      expect(summaryFacadeSpy).toHaveBeenCalled();
+      subject.dataSource$.subscribe(data => {
+        expect(data.store()._array.length).toEqual(2);
+        expect(data.store()._array[0].id).toEqual('1,2');
+        expect(data.store()._array[1].id).toEqual('3');
+      });
+      getTestScheduler().flush();
+    });
 
+    it('should configure the store so that the summary facade is called to update the discount multiplier when the grid value is modified', async () => {
+      const summaryFacade = TestBed.get(SummaryFacade);
+      const pricedItems = [{ id: '1', fittingId: 1, size: '1/2' }];
 
-      subject.dataSource$.subscribe(
-        value => {
-          expect((<any>value)._store._array).toEqual([new PricedItemViewModel(pricedItems[0])]);
-          expect(value.key()).toEqual('id');
-        },
-        error => {
-          fail(error);
-        });
+      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
+
+      const updateSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
+      subject.ngOnInit();
+
+      subject.dataSource$.subscribe(data => {
+        data.store()._array[0].discountMultiplier = 1;
+        expect(updateSpy).toHaveBeenCalled();
+      });
+      getTestScheduler().flush();
+    });
+
+    it('should configure the store so that the summary facade is called to update the net price when the grid value is modified', async () => {
+      const summaryFacade = TestBed.get(SummaryFacade);
+      const pricedItems = [{ id: '1', fittingId: 1, size: '1/2' }];
+
+      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
+
+      const updateSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
+      subject.ngOnInit();
+
+      subject.dataSource$.subscribe(data => {
+        data.store()._array[0].netPrice = 1;
+        expect(updateSpy).toHaveBeenCalled();
+      });
 
       getTestScheduler().flush();
-    })
+    });
+
+    it('should configure the store so that the summary facade is called to update the labor hours when the grid value is modified', async () => {
+      const summaryFacade = TestBed.get(SummaryFacade);
+      const pricedItems = [{ id: '1', fittingId: 1, size: '1/2' }];
+
+      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
+
+      const updateSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
+      subject.ngOnInit();
+
+      subject.dataSource$.subscribe(data => {
+        data.store()._array[0].laborHours = 1;
+        expect(updateSpy).toHaveBeenCalled();
+      });
+      
+      getTestScheduler().flush();
+    });
   });
 });
