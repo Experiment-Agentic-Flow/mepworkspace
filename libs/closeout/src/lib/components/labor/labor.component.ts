@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, CloseoutService, LaborRateType } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, LaborSection } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
  
 
@@ -67,6 +67,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.indirectLaborMenuVisible = false;
           this.breakdownLaborMenuVisible = false;
           this.updateFooterNav.emit('mep-crewrate');
+          this.closeoutFacade.sectionStarted(LaborSection.Direct);
           break;
         }
       case 'mep-indirectlabor':
@@ -77,6 +78,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.indirectLaborMenuVisible = false;
           this.breakdownLaborMenuVisible = false;
           this.updateFooterNav.emit('mep-indirectlabor');
+          this.closeoutFacade.sectionStarted(LaborSection.Indirect);
           break;
         }
     }
