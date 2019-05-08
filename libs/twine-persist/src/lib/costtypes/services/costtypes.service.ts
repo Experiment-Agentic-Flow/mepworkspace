@@ -9,7 +9,7 @@ import { Guid } from 'guid-typescript';
 export class CosttypeService {
   costtypes: Array<CostTypeDto> = [];
 
-  constructor() {}
+  constructor() { }
 
   getAllCosttypes(): Observable<CostTypeDto[]> {
     return of(this.getMockCosttypes());
@@ -67,6 +67,7 @@ export class CosttypeService {
     return this.costtypes;
   }
 
+  //Create
   createCostType(costType: CostTypeDto): Observable<CostTypeDto> {
     return of(this.createMockCostType(costType));
   }
@@ -81,11 +82,19 @@ export class CosttypeService {
     return costType;
   }
 
+  //Update
   public editCostType(id: string, costType: CostTypeDto): Observable<CostTypeDto> {
     var costTypeData = this.costtypes.findIndex(x => x.id === id);
     if (costTypeData >= 0) {
       this.costtypes[costTypeData] = costType;
     }
     return of(costType);
+  }
+
+  //Delete
+  deleteCostType(costTypeId: string): Observable<boolean> {
+    let index = this.costtypes.findIndex(d => d.id === costTypeId);
+    this.costtypes.splice(index, 1);
+    return of(true);
   }
 }

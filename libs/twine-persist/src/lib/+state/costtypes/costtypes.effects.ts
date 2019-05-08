@@ -11,9 +11,12 @@ import {
   CreateCostType,
   CostTypeCreated,
   CostTypeEdit,
-  CostTypeEdited
+  CostTypeEdited,
+  CostTypeDelete,
+  CostTypeDeleted,
+  CostTypeDeleteError
 } from './costtypes.actions';
-import { map, mergeMap } from 'rxjs/operators';
+import { map, mapTo, mergeMap } from 'rxjs/operators';
 import { CosttypeService } from '../../costtypes/services/costtypes.service';
 
 @Injectable()
@@ -55,6 +58,17 @@ export class CosttypesEffects {
     onError: (action: CostTypeEdit, error) => {
       console.error('Error', error);
       return new CosttypesLoadError(error);
+    }
+  });
+
+  @Effect()
+  deleteCostType$ = this.dataPersistence.fetch(CosttypesActionTypes.CostTypeDelete, {
+    run: (action: CostTypeDelete) => {
+      return this.costTypesService.deleteCostType(action.id).pipe(mapTo(new CostTypeDeleted(action.id)));
+    },
+    onError: (action: CostTypeDelete, error) => {
+      console.error('Error', error);
+      return new CostTypeDeleteError(error);
     }
   });
 

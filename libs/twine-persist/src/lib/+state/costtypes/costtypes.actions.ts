@@ -9,7 +9,10 @@ export enum CosttypesActionTypes {
   CreateCostType = '[Costtypes] Costtypes Create',
   CostTypeCreated = "[Costtypes] Costtypes Created",
   CostTypeEdited = "[Costtypes] Costtypes Edited",
-  CostTypeEdit = "[Costtypes] Costtypes Edit"
+  CostTypeEdit = "[Costtypes] Costtypes Edit",
+  CostTypeDelete = '[CostType] CostType Delete',
+  CostTypeDeleted = '[CostType] CostType Deleted',
+  CostTypeDeleteError = '[CostType] CostType Delete Error',
 }
 
 export class LoadCosttypes implements Action {
@@ -46,7 +49,23 @@ export class CosttypesLoaded implements Action {
   constructor(public payload: CostTypeDto[]) { }
 }
 
-export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited;
+export class CostTypeDelete implements Action {
+  readonly type = CosttypesActionTypes.CostTypeDelete;
+  constructor(public id: string) {}
+}
+
+export class CostTypeDeleted implements Action {
+  readonly type = CosttypesActionTypes.CostTypeDeleted;
+  constructor(public id: string) {}
+}
+
+export class CostTypeDeleteError implements Action {
+  readonly type = CosttypesActionTypes.CostTypeDeleteError;
+  constructor(public payload: any) {}
+}
+
+
+export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError;
 
 export const fromCosttypesActions = {
   LoadCosttypes,
@@ -55,5 +74,8 @@ export const fromCosttypesActions = {
   CreateCostType,
   CostTypeCreated,
   CostTypeEdit,
-  CostTypeEdited
+  CostTypeEdited,
+  CostTypeDelete,
+  CostTypeDeleted,
+  CostTypeDeleteError
 };

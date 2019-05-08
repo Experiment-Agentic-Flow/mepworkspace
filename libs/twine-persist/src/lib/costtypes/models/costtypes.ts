@@ -4,7 +4,9 @@ export class CostTypeDto {
   type: string;
   datemodified: Date;
   order?: CostCategoryTypeFlags;
-
+  isLocked?: boolean;
+  pendingDelete?: boolean = false;
+  pendingDuplicate?: boolean = false;
   get isNewCostCategory(): boolean {
     return this.id == undefined;
   }
