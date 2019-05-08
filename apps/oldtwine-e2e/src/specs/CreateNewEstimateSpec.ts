@@ -2,7 +2,7 @@ import { browser } from 'protractor';
 import { LoginPage } from '../pageObjects/loginPage'
 import { DashboardPage } from '../pageObjects/dashboardPage'
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
-import { CreateNewEstimate } from '../pageObjects/createNewEstimatePage';
+import { CreateNewEstimatePage } from '../pageObjects/createNewEstimatePage';
 import { NavigationHelper } from '../utils/navigationHelper.util';
 import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
 import { EstimateLayoutPage } from '../pageObjects/estimateLayoutPage';
@@ -15,7 +15,7 @@ const browserWaitHelper = new BrowserWaitHelper();
 const navigationHelper = new NavigationHelper();
 const primaryProjectPage = new PrimaryProjectPage();
 const estimateLayoutPage = new EstimateLayoutPage();
-const createNewEstimate = new CreateNewEstimate();
+const createNewEstimatePage = new CreateNewEstimatePage();
 
 
 const jsonCreateNewEstimateData = require('../testData/createNewEstimateData.json')
@@ -43,29 +43,31 @@ describe('Create new estimate validation', () => {
     it('Verify that the estimate creation wizard is displayed upon selecting estimate from the add drop down', () => {
         estimateLayoutPage.addButton.click();
         estimateLayoutPage.estimateOption.click();
-        browserWaitHelper.waitForTextToBePresentInElement(createNewEstimate.page1Header, jsonCreateNewEstimateData.createNewEstimatePage1.headerTextPage1)
+        browserWaitHelper.waitForTextToBePresentInElement(createNewEstimatePage.page1Header, jsonCreateNewEstimateData.createNewEstimatePage1.headerTextPage1)
     });
 
     it('Verify the presence of estimate creation wizard step indicator', () => {
-        expect(createNewEstimate.stepIndicator.isDisplayed()).toBeTruthy();
+        expect(createNewEstimatePage.stepIndicator.isDisplayed()).toBeTruthy();
     });
 
     it('Verify that the user is able to enter an estimate name into estimate name text box', () => {
-        createNewEstimate.enterDynamicValueIntoEstimateNameTextBox();
+        createNewEstimatePage.enterDynamicValueIntoEstimateNameTextBox();
     })
 
     it('Verify that the user is able to navigate to estimate creation wizard 2 by clicking on the next button', () => {
-        createNewEstimate.nextButton.click();
-        browserWaitHelper.waitForTextToBePresentInElement(createNewEstimate.page2Header, jsonCreateNewEstimateData.createNewEstimatePage2.headerTextPage2)
-        browserWaitHelper.waitForElement(createNewEstimate.page2Header);
+        createNewEstimatePage.nextButton.click();
+        browserWaitHelper.waitForTextToBePresentInElement(createNewEstimatePage.page2Header, jsonCreateNewEstimateData.createNewEstimatePage2.headerTextPage2)
+        browserWaitHelper.waitForElement(createNewEstimatePage.page2Header);
     });
 
     it('Verify the presence of estimate creation wizard step indicator', () => {
-        expect(createNewEstimate.stepIndicator.isDisplayed()).toBeTruthy();
+        expect(createNewEstimatePage.stepIndicator.isDisplayed()).toBeTruthy();
     });
 
     it('Verify that the user is able to create an estimate by clicking on the create button', () => {
-        createNewEstimate.createButton.click();
-    })
+        createNewEstimatePage.createButton.click();
+    });
+
+
 
 });

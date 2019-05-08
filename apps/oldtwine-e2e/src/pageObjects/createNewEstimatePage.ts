@@ -10,15 +10,17 @@ import { NavigationHelper } from '../utils/navigationHelper.util';
 
 
 const common = new Common();
-const estimateName = common.fnRandomChar();
 const primaryProjectPage = new PrimaryProjectPage();
 const browserWaitHelper = new BrowserWaitHelper();
 const estimateLayoutPage = new EstimateLayoutPage();
 const navigationHelper = new NavigationHelper();
+const estimateName1 = common.fnRandomChar();
+const estimateName2 = common.fnRandomChar();
+const estimateName3 = common.fnRandomChar();
 
 const jsonCreateNewEstimateData = require('../testData/createNewEstimateData.json')
 
-export class CreateNewEstimate {
+export class CreateNewEstimatePage {
     escButton = element(by.css("div[class='escape-text']"));
     page1Header = element(by.css("div[class='create-new-estimate center-item']"));
     stepIndicator = element(by.css("div[class='est-step-indicator']"));
@@ -35,12 +37,28 @@ export class CreateNewEstimate {
     createButton = element(by.id("nextButton"));
 
     //Method to add new project name dynamically during creation
+
     async enterDynamicValueIntoEstimateNameTextBox(): Promise<any> {
-        this.estimateNameInput.sendKeys(estimateName);
-        await this.estimateNameInput.getAttribute("title").then((text) => {
-            MyGlobals.newlyAddedEstimatetName = text;
+        this.estimateNameInput.click();
+        this.estimateNameInput.sendKeys(estimateName1);
+        await this.estimateNameInput.getAttribute("title").then((estimateName) => {
+            if (estimateName === MyGlobals.estimatesList[0] && MyGlobals.estimatesList[1] === undefined) {
+                common.clearTextFieldAndInputText(this.estimateNameInput, estimateName2);
+                this.estimateNameInput.getAttribute("title").then((changedName) => {
+                    MyGlobals.estimatesList.push(changedName);
+                })
+            }
+            else if (estimateName === MyGlobals.estimatesList[0] && MyGlobals.estimatesList[1] !== undefined) {
+                common.clearTextFieldAndInputText(this.estimateNameInput, estimateName3);
+                this.estimateNameInput.getAttribute("title").then((changedName) => {
+                    MyGlobals.estimatesList.push(changedName);
+                })
+            }
+            else {
+                MyGlobals.estimatesList.push(estimateName)
+            }
         })
-        return MyGlobals.newlyAddedEstimatetName;
+        return MyGlobals.estimatesList;
     }
 
     //Method to create a new estimate with dynamic estimate name under a new project
@@ -53,7 +71,17 @@ export class CreateNewEstimate {
         this.enterDynamicValueIntoEstimateNameTextBox();
         this.nextButton.click();
         browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage2.headerTextPage2)
+        this.createButton.click();
+    }
 
+    //Createing New Estimate from the Estimates Layout
+    async creatingNewEstimateFromTheEstimatesLayout(): Promise<void> {
+        estimateLayoutPage.addButton.click();
+        estimateLayoutPage.estimateOption.click();
+        browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage1.headerTextPage1)
+        await this.enterDynamicValueIntoEstimateNameTextBox();
+        this.nextButton.click();
+        browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage2.headerTextPage2)
         this.createButton.click();
     }
 }
