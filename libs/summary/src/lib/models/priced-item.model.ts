@@ -19,4 +19,5 @@ export class PricedItem {
   laborHours: number;
   laborHoursManuallyChanged: boolean;
   laborFactor: number;
+  drawingName: string
 }

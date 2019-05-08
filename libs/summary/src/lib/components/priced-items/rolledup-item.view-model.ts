@@ -19,8 +19,8 @@ export class RolledUpItemViewModel {
         return this.pricedItems.map(x => x.id).join();
     }
 
-    get drawing() {
-        return 'drawingName'
+    get drawingName() {
+        return this.pricedItems[0].drawingName;
     }
 
     get system() {
@@ -44,7 +44,7 @@ export class RolledUpItemViewModel {
     }
 
     get manufacturer() {
-        return "manufacturer";
+        return "Manufacturer";
     }
 
     get quantity() {
