@@ -81,6 +81,19 @@ export class PrimaryProjectPage {
         return MyGlobals.deletedProject;
     }
 
+    //Method to create a new project with dynamic project name
+    createNewProjectWithDynamicNameFromPrimaryProjectsPage(): void {
+        this.createButton.click();
+        browserWaitHelper.waitForTextToBePresentInElement(createNewProject.page1Header, "CREATE NEW PROJECT");
+        createNewProject.enterDynamicValueIntoProjectNameTextBox();
+        createNewProject.nextButton.click();
+        browserWaitHelper.waitForElement(createNewProject.page2Header);
+        createNewProject.nextButton.click();
+        browserWaitHelper.waitForElement(createNewProject.page3Header);
+        createNewProject.createButton.click();
+        browserWaitHelper.waitForElement(this.projectInventoryCrumb);
+    }
+
     // //Method to verify that the deleted project is not displayed in the projects page
     // ensureTheAbsenceOfCreatedProject(): void {
     //     this.projectTiles.each((project) => {
