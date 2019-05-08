@@ -5,7 +5,7 @@ describe('Priced Item view model', () => {
 
   const pricedItem: PricedItem = {
     id: '1',
-    fittingId: '',
+    fittingId: 'fittingId',
     system: 'Domestic hot water',
     material: 'Copper (Sweat)',
     materialImage: '',

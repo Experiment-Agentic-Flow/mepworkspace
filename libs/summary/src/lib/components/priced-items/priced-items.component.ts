@@ -45,20 +45,6 @@ export class PricedItemsComponent implements OnInit {
 
   constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService) { }
 
-  private itemRollUp = <k extends keyof PricedItem>(items: PricedItem[], ...keys: k[]) => {
-    const updateDiscountMultiplier = (id, value) => this.summaryFacade.updatePricedItemDiscountMultiplier(id, value);
-    const updateNetPrice = (id, value) => this.summaryFacade.updatePricedItemNetPrice(id, value);
-    const updateLaborHours = (id, value) => this.summaryFacade.updatePricedItemLaborHours(id, value);
-
-    const modelMap: { [key: string]: RolledUpItemViewModel; } = {};
-    items.forEach((item) => {
-      const mapKey = keys.reduce((key, rollUpKey) => key += item[rollUpKey], '');
-      modelMap[mapKey] = modelMap[mapKey] || new RolledUpItemViewModel(updateDiscountMultiplier, updateNetPrice, updateLaborHours);
-      modelMap[mapKey].addItem(item);
-    });
-    return Object.values(modelMap);
-  }
-
   ngOnInit() {
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
       map(items => items.reduce((current, item) => current + calculateTotalLabor(item), 0))
@@ -79,11 +65,11 @@ export class PricedItemsComponent implements OnInit {
     );
 
     this.groupPickerOptions = [
-      { text: 'Drawing', dataField: 'drawingName'},
-      { text: 'System', dataField: 'system'},
-      { text: 'Material', dataField: 'material'},
-      { text: 'Item Type', dataField: 'itemType'},
-      { text: 'Manufacturer', dataField: 'manufacturer'}
+      { name: 'Drawing', dataField: 'drawingName'},
+      { name: 'System', dataField: 'system'},
+      { name: 'Material', dataField: 'material'},
+      { name: 'Item Type', dataField: 'itemType'},
+      { name: 'Manufacturer', dataField: 'manufacturer'}
     ]
   }
 
@@ -213,14 +199,15 @@ export class PricedItemsComponent implements OnInit {
   onToolbarPreparing(e) {
     e.toolbarOptions.items.unshift({
       location: 'before',
-      template: 'groupByPicker'
+      template: 'groupPicker'
     })
   }
 
   groupPickerSelectionChanged(e) {
+
     e.addedItems.forEach((column) => {
       this.selectedGroupPickerKeys.push(column.dataField);
-      this.dataGrid.instance.columnOption(column.dataField, 'groupIndex', Object.values(this.groupRowState).length + 1);
+      this.dataGrid.instance.columnOption(column.dataField, 'groupIndex', Object.values(this.groupRowState).length);
     });
 
     e.removedItems.forEach((column) => {
@@ -241,5 +228,19 @@ export class PricedItemsComponent implements OnInit {
         groupInfo.rowKeys.push(dataItems[i][this.keyFieldName]);
       }
     }
+  }
+
+  private itemRollUp = <k extends keyof PricedItem>(items: PricedItem[], ...keys: k[]) => {
+    const updateDiscountMultiplier = (id, value) => this.summaryFacade.updatePricedItemDiscountMultiplier(id, value);
+    const updateNetPrice = (id, value) => this.summaryFacade.updatePricedItemNetPrice(id, value);
+    const updateLaborHours = (id, value) => this.summaryFacade.updatePricedItemLaborHours(id, value);
+
+    const modelMap: { [key: string]: RolledUpItemViewModel; } = {};
+    items.forEach((item) => {
+      const mapKey = keys.reduce((key, rollUpKey) => key += item[rollUpKey], '');
+      modelMap[mapKey] = modelMap[mapKey] || new RolledUpItemViewModel(updateDiscountMultiplier, updateNetPrice, updateLaborHours);
+      modelMap[mapKey].addItem(item);
+    });
+    return Object.values(modelMap);
   }
 }

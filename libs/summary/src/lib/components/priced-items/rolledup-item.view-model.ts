@@ -1,10 +1,20 @@
-import { PricedItemViewModel } from "../../models/priced-item.view-model";
-import { ItemsFromTakeoffComponent } from "../items-from-takeoff/items-from-takeoff.component";
 import { PricedItem } from "../../models/priced-item.model";
 
 export class RolledUpItemViewModel {
 
-    private pricedItems: PricedItem[] = []
+    material;
+    materialImage;
+    itemDescription;
+    itemType;
+    size;
+    manufacturer;
+    price;
+    laborFactor;
+    _laborHours;
+    _discountMultiplier;
+    
+    private pricedItems: PricedItem[] = [];
+
     constructor(
         private updateDiscountMultiplier: (id: string, multiplier: number) => void,
         private updateNetPrice: (id: string, netPrice: number) => void,
@@ -12,6 +22,20 @@ export class RolledUpItemViewModel {
     }
 
     addItem(item: PricedItem) {
+
+        if (this.pricedItems.length === 0) {
+            this.material = item.material;
+            this.materialImage = item.materialImage;
+            this.itemType = item.itemType;
+            this.itemDescription = item.itemDescription;
+            this.size = item.size;
+            this.manufacturer = item.manufacturer;
+            this.price = item.price;
+            this.laborFactor = item.laborFactor;
+            this._laborHours = item.laborHours;
+            this._discountMultiplier = item.discountMultiplier;
+        }
+
         this.pricedItems.push(item);
     }
 
@@ -20,64 +44,35 @@ export class RolledUpItemViewModel {
     }
 
     get drawingName() {
-        return this.pricedItems[0].drawingName;
+        return this.pricedItems.some(x => x.drawingName !== this.pricedItems[0].drawingName) ? '' : this.pricedItems[0].drawingName;
     }
 
     get system() {
-        return this.pricedItems[0].system;
-    }
-
-    get material() {
-        return this.pricedItems[0].material;
-    }
-
-    get itemType() {
-        return this.pricedItems[0].itemType;
-    }
-
-    get itemDescription() {
-        return this.pricedItems[0].itemDescription;
-    }
-
-    get size() {
-        return this.pricedItems[0].size;
-    }
-
-    get manufacturer() {
-        return "Manufacturer";
+        return this.pricedItems.some(x => x.system !== this.pricedItems[0].system) ? '' : this.pricedItems[0].system;
     }
 
     get quantity() {
         return this.pricedItems.reduce((a, b) => a + b.quantity, 0)
     }
 
-    get price() {
-        return this.pricedItems[0].price;
+    get laborHours() {
+        return this._laborHours;
     }
-
-    get laborFactor() {
-        return this.pricedItems[0].laborFactor;
+    set laborHours(value) {
+        this.pricedItems.forEach((item) => this.updateLaborHours(item.id, value))
     }
 
     get discountMultiplier() {
-        return this.pricedItems[0].discountMultiplier;
+        return this._discountMultiplier;
     }
     set discountMultiplier(value) {
         this.pricedItems.forEach((item) => this.updateDiscountMultiplier(item.id, value))
     }
-
     get netPrice() {
         return this.pricedItems[0].discountMultiplier * this.pricedItems[0].price;
     }
     set netPrice(value) {
         this.pricedItems.forEach((item) => this.updateNetPrice(item.id, value));
-    }
-
-    get laborHours() {
-        return this.pricedItems[0].laborHours;
-    }
-    set laborHours(value) {
-        this.pricedItems.forEach((item) => this.updateLaborHours(item.id, value))
     }
 
     get totalPrice() { return this.quantity * this.netPrice }

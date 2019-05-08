@@ -43,7 +43,7 @@ describe('Priced items component', () => {
       updateSelectedPricedItems(ids) { }
     };
 
-    const localeFacade = <any> {
+    const localeFacade = <any>{
       getCountryCode() { return 'en-US'; }
     }
 
@@ -226,6 +226,13 @@ describe('Priced items component', () => {
       // Assert
       expect(optionsSpy.calls.argsFor(1)).toEqual(["laborFactor", "visible", true]);
     })
+
+    it('should add the group by template to the beggining of the  toolbar', ()=>{
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const args = { toolbarOptions: { items: [{}]} };
+      subject.onToolbarPreparing(args)
+      expect(args.toolbarOptions.items).toEqual([{ location: 'before', template: 'groupPicker'},{}])
+    });
   });
 
   it('formatPriceSummaryTotal, should format the price summary totals to two decimal places when the value is a whole number', () => {
@@ -254,7 +261,7 @@ describe('Priced items component', () => {
     expect(result).toEqual("100.000");
   })
 
-  it('formatEditedCell should return false if cell is not editable',()=>{
+  it('formatEditedCell should return false if cell is not editable', () => {
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject.formatEditedCell({ column: { allowEditing: false } })).toEqual(false);
   });
@@ -267,11 +274,11 @@ describe('Priced items component', () => {
         fieldManuallyChanged: false
       },
       column: {
-          allowEditing: true, dataField: 'field'
-        }
+        allowEditing: true, dataField: 'field'
       }
+    }
     )).toEqual(false);
-    
+
   });
 
   it('formatEditedCell should return true if cell is editable and value has not been changed', () => {
@@ -789,8 +796,72 @@ describe('Priced items component', () => {
         data.store()._array[0].laborHours = 1;
         expect(updateSpy).toHaveBeenCalled();
       });
-      
+
       getTestScheduler().flush();
     });
+  });
+
+  describe('groupPickerSelectionChanged', () => {
+    it('should add the selected colum key to the selectedGroupPickerKeys collection', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { columnOption() { } } }
+
+      const args = {
+        addedItems: [
+          { name: 'System', dataField: 'systemName' },
+          { name: 'Drawing', dataField: 'drawingName' }
+        ],
+        removedItems: []
+      };
+      subject.groupPickerSelectionChanged(args)
+      expect(subject.selectedGroupPickerKeys).toEqual(['systemName', 'drawingName']);
+
+    })
+
+    it('should group the selected columns with an index based on the number of current groupings', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { columnOption() { } } }
+      subject.groupRowState['already-grouped-row'] = <any>{ };
+
+      const groupSpy = spyOn(subject.dataGrid.instance, 'columnOption').and.callThrough();
+      
+      const args = {
+        addedItems: [{ name: 'System', dataField: 'systemName' }],
+        removedItems: []
+      };
+      subject.groupPickerSelectionChanged(args)
+      expect(groupSpy).toHaveBeenCalledWith('systemName', 'groupIndex', 1);
+    })
+
+    it('should remove the selected column key from the selectedGroupPickerKeys collection', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { columnOption() { } } }
+
+      subject.selectedGroupPickerKeys = ['systemName', 'drawingName']
+      const args = {
+        addedItems: [],
+        removedItems: [
+          { name: 'System', dataField: 'systemName' },
+          { name: 'Drawing', dataField: 'drawingName' }]
+      };
+      subject.groupPickerSelectionChanged(args)
+      expect(subject.selectedGroupPickerKeys).toEqual([]);
+    })
+
+    it('should ungroup a column when it has been de-selected', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { columnOption() { } } }
+
+      const groupSpy = spyOn(subject.dataGrid.instance, 'columnOption').and.callThrough();
+      
+      const args = {
+        addedItems: [],
+        removedItems: [{ name: 'System', dataField: 'systemName' }]
+      };
+      subject.groupPickerSelectionChanged(args)
+      expect(groupSpy).toHaveBeenCalledWith('systemName', 'groupIndex', -1);
+
+
+    })
   });
 });
