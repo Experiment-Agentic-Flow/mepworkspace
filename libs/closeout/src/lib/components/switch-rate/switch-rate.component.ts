@@ -1,5 +1,4 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { LaborRateType, RateType } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-switch-rate',
