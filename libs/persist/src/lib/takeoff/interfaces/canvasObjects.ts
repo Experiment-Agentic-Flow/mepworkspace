@@ -93,6 +93,7 @@ export interface AuditTrailRecord {
   drawingName: string;
   materialName: string;
   itemType: string;
+  componentGroup: string;
 
 }
 
