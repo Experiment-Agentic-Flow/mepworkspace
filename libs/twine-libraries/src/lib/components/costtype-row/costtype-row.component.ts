@@ -39,6 +39,8 @@ export class CosttypeRowComponent implements OnInit {
   @Input() costtype: CostTypeDto;
   @Output() onNewRow = new EventEmitter<any>();
   @Output() onUpdatedRow = new EventEmitter<any>();
+  @Output() onMoreMenu = new EventEmitter<string>();
+  @Input() moreMenuItems: DropdownItem[];
 
   public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
@@ -133,17 +135,30 @@ export class CosttypeRowComponent implements OnInit {
     this.onUpdatedRow.emit(this.costtype);
   }
 
-  moreClicked(key: string) {
-    switch (key) {
-      case MoreKeys.Delete:
-        'TODO : Cost type Delete';
-        break;
+  get moreMenuItemsToDisplay(): DropdownItem[] {
+    const available: DropdownItem[] = [];
+    const canDelete = !(this.costtype.pendingDelete || this.costtype.pendingDuplicate);   
+    const canDuplicate = !(this.costtype.isNewCostCategory || this.costtype.pendingDelete || this.costtype.pendingDuplicate);
 
-      case MoreKeys.Duplicate:
-        'TODO: Cost Type Duplicate';
-        break;
-    }
+    if (canDuplicate) {
+      const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
+      available.push(duplicateEntry);
   }
+    if (canDelete) {
+      const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+      available.push(deleteEntry);
+    }
+    return available;
+  }
+
+  moreClicked(key: string) {
+    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete)
+        return;
+
+    if (this.costtype.isLocked && key == MoreKeys.Delete)
+        return;
+    this.onMoreMenu.emit(key);
+}
 
   validateNameKey(): boolean {
     if (this.name.dirty && this.name.value != undefined) {

@@ -75,6 +75,13 @@ export function costtypesReducer(state: CosttypesState = initialCostTypeState, a
       break;
     }
 
+    case CosttypesActionTypes.CostTypeDeleted: {
+      state = {
+        ...state,
+        selectedId: null,
+      };
+      break;
+    }
   }
   return state;
 }

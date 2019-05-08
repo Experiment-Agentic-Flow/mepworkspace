@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { CosttypesPartialState, CostType } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
-import { LoadCosttypes, CreateCostType, CostTypeEdit } from './costtypes.actions';
+import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete } from './costtypes.actions';
 import { CostTypeDto } from '../../costtypes/models/costtypes';
 
 @Injectable()
@@ -26,5 +26,9 @@ export class CosttypesFacade {
 
   editCostType(id: string, costtype: CostTypeDto) {
     this.store.dispatch(new CostTypeEdit({ id, costtype }));
+  }
+
+  deleteCostType(id: string){
+    this.store.dispatch(new CostTypeDelete(id))
   }
 }
