@@ -26,7 +26,8 @@ describe('PicklistComponent', () => {
   let fixture: ComponentFixture<PicklistComponent>;
 
   picklistFacadeStub = <any> {
-    allPicklists$: of([]) 
+    allPicklists$: of([]),
+    allPicklistsForTenant$: of([]),
   };
 
   beforeEach(async(() => {
