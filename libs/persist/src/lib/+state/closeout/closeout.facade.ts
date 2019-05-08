@@ -3,13 +3,14 @@ import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
 
-import { CloseoutPartialState } from './closeout.reducer';
+import { CloseoutPartialState, LaborSection } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
 import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, 
   LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, 
   CreateFinalPricingPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, 
   UpdateGeneralExpensePricingModel, 
-  UpdateSubContractorsPricingModel} from './closeout.actions';
+  UpdateSubContractorsPricingModel,
+  StartLabor} from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
@@ -60,6 +61,10 @@ export class CloseoutFacade {
 
   DirectLaborTotalsShow(showTotals: boolean){
     this.showDirectLaborTotals.next(showTotals);
+  }
+
+  sectionStarted(section: LaborSection) {
+    this.store.dispatch(new StartLabor(section));
   }
 
   //BEGIN LABOR

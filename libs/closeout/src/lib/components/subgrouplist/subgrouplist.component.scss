@@ -1,0 +1,13 @@
+@import "../../../../../../apps/hcui/src/styles/colors";
+
+.sub-contractor-holder{
+    background-color: $col_gray_half;
+    border: 1px solid $col_gray_1;
+    padding:20px;
+}
+
+.subgrouplist-holder{
+    border: 1px solid $col_gray_1;
+    border-top:3px solid $col_trimble_blue;
+    background-color: white;
+}

@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { UtilsConfigService } from '../../config/services/utils-config.service';
 import { VersionComponent } from './version.component';
 
 describe('VersionComponent', () => {
@@ -8,7 +8,10 @@ describe('VersionComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ VersionComponent ]
+      declarations: [ VersionComponent ],
+      providers: [
+        { provide: UtilsConfigService, useValue: {} },
+      ]
     })
     .compileComponents();
   }));
