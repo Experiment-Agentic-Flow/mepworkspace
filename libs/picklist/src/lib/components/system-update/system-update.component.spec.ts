@@ -121,11 +121,11 @@ describe('SystemUpdateComponent', () => {
         jobItem: false
       }],
       update: false, // used in app to indicate if this object is in update mode
-      jobItem: false
+      jobItem: false,
+      originalSeedSystemId: null
     }
 
-
-    const tenantPicklistsForEstimateVar = new Observable<PickListSetupViewModel[]>();
+    const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>() ;
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
     component.beforeSavingSystem = (systemName: string, id: string) => false;
     fixture.detectChanges();
@@ -171,7 +171,7 @@ describe('SystemUpdateComponent', () => {
       jobItem: false
     }
     component.systemForEstimate.pickLists.push(newPicklist);
-    component.onPicklistSelectedChanged(newPicklist, 0);
+    component.onPicklistSelectedChanged(newPicklist,  newPicklist, 0);
     fixture.detectChanges();
     expect(component.systemForEstimate.pickLists[1].name).toEqual('iron');
   });
@@ -186,7 +186,7 @@ describe('SystemUpdateComponent', () => {
 
   it('should remove the material', () => {
     const expected = 0;
-    component.onRemovePicklistSelected(0);
+    component.onRemovePicklistSelected(0,0);
     fixture.detectChanges();
     expect(component.systemForEstimate.pickLists.length).toEqual(expected);
   });

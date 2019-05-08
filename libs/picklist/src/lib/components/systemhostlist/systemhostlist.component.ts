@@ -13,22 +13,19 @@ import { Observable } from 'rxjs';
 export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxListComponent) list: DxListComponent;
-  @Input() systemsForEstimate: Observable<SystemSetupViewModel[]>;
-  @Input() tenantPicklistsForEstimate: Observable<PickListSetupViewModel[]>;
+  @Input() systemsForEstimate: SystemSetupViewModel[];
+  @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemForEstimate: EventEmitter<string> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   selected: SystemSetupViewModel;
   private alive = true;
   context: ContextSetting = ContextSetting.Estimate;
-  estimateSystems: SystemSetupViewModel[];
+  
   constructor(private itemService: ItemService, private route: ActivatedRoute) {
   }
 
   ngOnInit() {
-    this.systemsForEstimate.subscribe(x => {
-      this.estimateSystems = x;
-    });
   }
   onItemSelected(e) {
 
@@ -38,9 +35,9 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     }
     //only update one at a time, finish updating current before
     //being permissed to edit another
-    const alreadyUpdating = this.estimateSystems.findIndex(w => w.update === true);
+    const alreadyUpdating = this.systemsForEstimate.findIndex(w => w.update === true);
     if (alreadyUpdating === -1) {
-      this.estimateSystems.forEach(x => x.update = false);
+      this.systemsForEstimate.forEach(x => x.update = false);
       this.selected = e.itemData;
       this.selected.update = true;
       this.isUpdating.emit(true);
@@ -57,19 +54,19 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   onSaveChanges(system: SystemSetupViewModel, i) {
-    this.estimateSystems[i].update = false;
+    this.systemsForEstimate[i].update = false;
     this.saveSystem.emit(system);
   }
 
   onCancelChanged(id: string, i) {
-    this.itemService.getEstimateSystemSetupForEstimate(this.estimateSystems[i].estimateId).pipe(takeWhile(() => this.alive)).subscribe(data => {
-      const viewData = data.find(rec => rec.id === this.estimateSystems[i].id && rec.context === this.context);
+    this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId).pipe(takeWhile(() => this.alive)).subscribe(data => {
+      const viewData = data.find(rec => rec.id === this.systemsForEstimate[i].id && rec.context === this.context);
 
-      this.estimateSystems[i].name = viewData.name;
-      this.estimateSystems[i].color = viewData.color
-      this.estimateSystems[i].pickLists = viewData.pickLists;
+      this.systemsForEstimate[i].name = viewData.name;
+      this.systemsForEstimate[i].color = viewData.color
+      this.systemsForEstimate[i].pickLists = viewData.pickLists;
     });
-    this.estimateSystems.forEach(x => {
+    this.systemsForEstimate.forEach(x => {
       x.update = false;
     });
     this.isUpdating.emit(false);
@@ -84,7 +81,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.estimateSystems.find(p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id);
+    const selectedSystem = this.systemsForEstimate.find(p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id);
     if (selectedSystem !== undefined) {
       return false;
     }

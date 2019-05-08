@@ -26,7 +26,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
     this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
 
         //making copy so component values are immutable and redux take care of state change
-         this.materialPricingModel = {... x.materialPricing};
+         this.materialPricingModel = {...x.materialPricing};
          this.laborPricingModel = {...x.laborPricing};
          this.rentalEquipmentPricingModel = {...x.rentalEquipmentPricing};
          this.generalExpensePricingModel = {... x.generalExpensePricing};
@@ -34,8 +34,6 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
     });
    
    }
-
-    
 
   onMaterialChanged(e){
     this.closeoutFacade.updateMaterial(e);

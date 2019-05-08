@@ -188,7 +188,8 @@ div.ostTicksheet .dx-toolbar-after .dx-toolbar-button{
   padding: 14px 0;
 }
 
-div.noOstTicksheet .dx-toolbar{
+div.noOstTicksheet .dx-toolbar,
+div.ostTicksheet .dx-toolbar{
   padding-bottom: 14px;
 }
 
@@ -201,9 +202,6 @@ $warning-border-color: #F3A56F;
   margin-bottom: 10px; 
 }
 
-.warning-cell-value {
-  border-left: 2px solid $warning-border-color;
-}
 
 div.plus-circle{
   height:16px;
@@ -233,6 +231,13 @@ div.plus-circle{
 
 .dx-datagrid tr.dx-row.dx-data-row{
   border-color: $col_gray_1;
+}
+
+div.noOstTicksheet .dx-toolbar .dx-toolbar-items-container,
+div.ostTicksheet .dx-toolbar .dx-toolbar-items-container{
+  // Fix the toolbar to hide if there is nothing in it. max-height is 36 as that is the DevExtreme default height
+  height: auto;
+  max-height:36px;
 }
 
 // Headers styling
@@ -293,6 +298,18 @@ tr.dx-header-row td {
   }
 }
 
+// Highlight rows on hover
+.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td {
+  background-color: $col_yellow_pale_darkened;
+
+  & div.dx-template-wrapper{
+    background-color: $col_yellow_pale_darkened;
+  }
+}
+
+
+
+
 // Styling for "group" rows, collapsible rows
 tr.dx-row.dx-group-row {
   height: 40px;
@@ -317,6 +334,7 @@ tr.dx-row.dx-group-row {
   }
 }
 
+// Change color/pointer of editable cells
 .dx-datagrid .dx-datagrid-content tr.dx-data-row td.editable-cell{
   background-color: $white; 
   cursor: pointer;
@@ -324,7 +342,20 @@ tr.dx-row.dx-group-row {
     background-color: $white;
     cursor: pointer;
   }
-  
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.editable-cell{
+  background-color: $col_yellow_pale_2; 
+  cursor: pointer;
+  &  > div{
+    background-color: $col_yellow_pale_2;
+    cursor: pointer;
+  }
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td div.warning-cell-value {
+  border-left: 2px solid $warning-border-color;
+  margin-left: -8px;
 }
 
 // Styling for editor cell colors
