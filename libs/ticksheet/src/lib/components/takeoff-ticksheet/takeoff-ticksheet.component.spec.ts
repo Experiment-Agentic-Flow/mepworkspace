@@ -210,6 +210,18 @@ describe('TakeoffTicksheetComponent', () => {
     component.saveRecord({ id: 'id', fittingEntryId: 2 });
   });
 
+  it('should lookup the fitting item to include the componentGroup as part of the emitted data', (done) => {
+    component.items = [<any>{ fittingEntryId: 1, componentGroup: 'pipes' }, <any>{ fittingEntryId: 2, componentGroup: 'drainage' }]
+    component.activeDrawing = {};
+
+    component.takeoffTicksheetDataEvent.subscribe((data) => {
+      expect(data.componentGroup).toEqual('drainage');
+      done();
+    })
+
+    component.saveRecord({ id: 'id', fittingEntryId: 2 });
+  });
+
   // it('should start a new run', () => {
   //   spyOn(component, 'saveData');
   //   spyOn(component.takeoffTicksheetEvent, 'emit');
