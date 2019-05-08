@@ -38,8 +38,7 @@
     <dxo-group-panel [visible]="true"></dxo-group-panel>
 
     <dxo-summary>
-      <dxi-group-item column="totalPrice" summaryType="sum"
-        [customizeText]="formatPriceSummaryTotal"
+      <dxi-group-item column="totalPrice" summaryType="sum" [customizeText]="formatPriceSummaryTotal"
         displayFormat="{0}" [showInGroupFooter]="false" [alignByColumn]="true">
       </dxi-group-item>
       <dxi-group-item column="totalLabor" summaryType="sum" displayFormat="{0}"
@@ -54,11 +53,11 @@
     <dxi-column type="selection" [showInColumnChooser]="false"></dxi-column>
 
     <dxi-column dataField="system" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [allowEditing]="false" width="150" [showInColumnChooser]="false">
+      [allowEditing]="false" width="150" [showInColumnChooser]="false" [visible]="false">
     </dxi-column>
 
     <dxi-column dataField="material" headerCellTemplate="defaultHeaderCell" cellTemplate="materialCell" groupCellTemplate="groupedHeaderCell"
-      [allowEditing]="false" [width]="150" >
+      [allowEditing]="false" [width]="150" [visible]="false" >
     </dxi-column>
 
     <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"

@@ -6,9 +6,10 @@ import ArrayStore from 'devextreme/data/array_store';
 import { PricedItemViewModel, calculateTotalLabor, calculateTotalPrice } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
 import { UpdatablePropertyNames } from "../../+state/summary.reducer";
-import { map, tap, distinctUntilChanged, take } from "rxjs/operators";
-import { Observable } from "rxjs";
+import { map, tap, distinctUntilChanged, take, switchMap, switchMapTo } from "rxjs/operators";
+import { Observable, BehaviorSubject, combineLatest } from "rxjs";
 import { LocaleService } from "@hcworkspace/share";
+import { RolledUpItemViewModel } from "./rolledup-item.view-model";
 
 declare interface GroupInfo {
   key: string[],
@@ -29,23 +30,32 @@ export class PricedItemsComponent implements OnInit {
   }
 
   public groupState: { [groupRowKey: string]: GroupInfo } = {};
-  public rolledItems$: Observable<any>;
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
   public dataSource$: Observable<DataSource>;
-  public expandedGroups: string[][] = [];
   public currentFilter = { key: 'auto', name: 'Immediately' };
-
   private readonly keyFieldName = 'id';
+  
+  //private groupChangedSource: BehaviorSubject<string> = new BehaviorSubject('');
+  //private group$ = this.groupChangedSource.asObservable();
 
   constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService) { }
 
-  applyItemRollup(items: any, groupKey: string) {
-
+  private itemRollUp = <k extends keyof PricedItem>(items: PricedItem[], ...keys: k[]) => {
+    const updateDiscountMultiplier = (id, value) => this.summaryFacade.updatePricedItemDiscountMultiplier(id, value);
+    const updateNetPrice = (id, value) => this.summaryFacade.updatePricedItemNetPrice(id, value);
+    const updateLaborHours = (id, value) => this.summaryFacade.updatePricedItemLaborHours(id, value);
+    
+    const modelMap: { [key: string]: RolledUpItemViewModel; } = { };
+    items.forEach((item) => {
+      const mapKey = keys.reduce((key, rollUpKey) => key += item[rollUpKey], '');
+      modelMap[mapKey] = modelMap[mapKey] || new RolledUpItemViewModel(updateDiscountMultiplier, updateNetPrice, updateLaborHours);
+      modelMap[mapKey].addItem(item);
+    });
+    return Object.values(modelMap);
   }
 
   ngOnInit() {
-    console.log("ngOninit called")
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
       map(items => items.reduce((current, item) => current + calculateTotalLabor(item), 0))
     );
@@ -54,33 +64,15 @@ export class PricedItemsComponent implements OnInit {
       map(items => items.reduce((current, item) => current + calculateTotalPrice(item), 0))
     );
 
-    this.rolledItems$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items)
-    );
-
     this.dataSource$ = this.summaryFacade.pricedItems$.pipe(
+      map((items) => this.itemRollUp(items, 'fittingId', 'size')),
       map(data => new DataSource({
         store: new ArrayStore({
-          data: data.map(pricedItem => new PricedItemViewModel(pricedItem)),
-          key: this.keyFieldName,
-          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
+          data: data,
+          key: this.keyFieldName
         })
       }))
     );
-  }
-
-  dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
-    if(update.discountMultiplier !== undefined) {
-      this.summaryFacade.updatePricedItemDiscountMultiplier(key, update.discountMultiplier);
-    }
-
-    if(update.netPrice !== undefined) {
-      this.summaryFacade.updatePricedItemNetPrice(key, update.netPrice);
-    }
-
-    if(update.laborHours !== undefined) {
-      this.summaryFacade.updatePricedItemLaborHours(key, update.laborHours);
-    }
   }
 
   onExporting(e) {
@@ -104,7 +96,7 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onContentReady(e) {
-    for (const [_, groupInfo] of Object.entries(this.groupState)) {
+    for (const groupInfo of Object.values(this.groupState)) {
       if (groupInfo.isExpanded) {
         e.component.expandRow(groupInfo.key)
       }
@@ -135,6 +127,9 @@ export class PricedItemsComponent implements OnInit {
     if (e.fullName.indexOf(".groupIndex") > 1 && ((!e.value && e.previousValue === 0) || e.value === -1)) {
       this.groupState = {};
     }
+    else if(e.fullName.indexOf(".groupIndex") > 1 && e.value === 0) {
+      //this.groupChangedSource.next('system');
+    }
   }
 
   isGroupSelected(e) {
@@ -159,9 +154,9 @@ export class PricedItemsComponent implements OnInit {
 
   toggleGroupRowSelection(isChecked, e) {
 
-    if (isChecked === undefined) return;
-
     const groupInfo = this.groupState[e.key.toString()];
+
+    if (!groupInfo || isChecked === undefined) return;
 
     isChecked ? e.component.selectRows(groupInfo.rowKeys, true) : e.component.deselectRows(groupInfo.rowKeys);
   }
@@ -174,24 +169,28 @@ export class PricedItemsComponent implements OnInit {
 
     if (!this.groupState[groupRowKey]) {
       const groupInfo = {
+        //field: e.columns[e.groupIndex].dataField,
         key: e.key,
         isExpanded: e.data.items ? true : false,
         rowKeys: [],
       };
 
-      this.getRowKeysForGroup(groupInfo, e.data);
+      this.setRowKeysForGroup(groupInfo, e.data);
 
       this.groupState[groupRowKey] = groupInfo;
+      //this.groupChangedSource.next(groupInfo.field);
     }
   }
 
   onEditorPreparing(e) {
-
     if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
       e.component.cancelEditData();
     }
     else if(e.editorOptions) {
-      e.editorOptions.onFocusIn = (args) => args.element.querySelector('.dx-texteditor-input').select(); 
+      e.editorOptions.onFocusIn = (args) => { 
+        const input = args.element.querySelector('.dx-texteditor-input')
+        if(input) input.select();
+      }
     }
   }
 
@@ -203,14 +202,14 @@ export class PricedItemsComponent implements OnInit {
     
   }
 
-  private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
+  private setRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
 
     const dataItems = groupRowData.items || groupRowData.collapsedItems;
 
     for (let i = 0; i < dataItems.length; i++) {
       const childItems = dataItems[i].items || dataItems[i].collapsedItems;
       if (childItems) {
-        this.getRowKeysForGroup(groupInfo, dataItems[i]);
+        this.setRowKeysForGroup(groupInfo, dataItems[i]);
       } else {
         groupInfo.rowKeys.push(dataItems[i][this.keyFieldName]);
       }

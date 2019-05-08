@@ -1,5 +1,6 @@
 export class PricedItem {
   id: string;
+  fittingId: string;
   system: string;
   material: string;
   materialImage: string;
