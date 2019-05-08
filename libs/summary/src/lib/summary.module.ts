@@ -14,7 +14,7 @@ import { SummaryConfig } from './config/summary.config';
 import {
   DxDataGridModule, DxCheckBoxModule,
   DxPopupModule, DxButtonModule,
-  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxSelectBoxModule, DxDropDownBoxModule, DxListModule
+  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule
 } from 'devextreme-angular';
 import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
 import { SummaryService } from './services/summary.service';
