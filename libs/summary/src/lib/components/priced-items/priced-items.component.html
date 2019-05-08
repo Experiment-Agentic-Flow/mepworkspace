@@ -188,7 +188,7 @@
     </div>
 
     <div *dxTemplate="let data of 'groupPicker'">
-      <dx-drop-down-box id="groupby-dropdown" placeholder="Select grouping">
+      <dx-drop-down-box id="group-picker" placeholder="Select grouping">
           <dx-list
             [dataSource]="groupPickerOptions"
             keyExpr="dataField"
@@ -198,7 +198,7 @@
             [selectedItemKeys]="selectedGroupPickerKeys"
             (onSelectionChanged)="groupPickerSelectionChanged($event)">
             <div *dxTemplate="let item of 'listItem'">
-                <div>{{item.text}}</div>
+              <div [attr.data-test]="'group-item:' + item.name">{{item.name}}</div>
             </div>
 
           </dx-list>
