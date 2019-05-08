@@ -188,7 +188,8 @@ div.ostTicksheet .dx-toolbar-after .dx-toolbar-button{
   padding: 14px 0;
 }
 
-div.noOstTicksheet .dx-toolbar{
+div.noOstTicksheet .dx-toolbar,
+div.ostTicksheet .dx-toolbar{
   padding-bottom: 14px;
 }
 
@@ -201,9 +202,6 @@ $warning-border-color: #F3A56F;
   margin-bottom: 10px; 
 }
 
-.warning-cell-value {
-  border-left: 2px solid $warning-border-color;
-}
 
 
 // DevExtreme Grid Styles
@@ -216,7 +214,8 @@ $warning-border-color: #F3A56F;
   border-color: $col_gray_1;
 }
 
-.dx-toolbar .dx-toolbar-items-container {
+div.noOstTicksheet .dx-toolbar .dx-toolbar-items-container,
+div.ostTicksheet .dx-toolbar .dx-toolbar-items-container{
   // Fix the toolbar to hide if there is nothing in it. max-height is 36 as that is the DevExtreme default height
   height: auto;
   max-height:36px;
@@ -333,6 +332,11 @@ tr.dx-row.dx-group-row {
     background-color: $col_yellow_pale_2;
     cursor: pointer;
   }
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td div.warning-cell-value {
+  border-left: 2px solid $warning-border-color;
+  margin-left: -8px;
 }
 
 // Styling for editor cell colors

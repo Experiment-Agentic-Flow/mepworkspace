@@ -43,7 +43,6 @@ export class ToastService {
     this.messageOptions.type = 'info';
     this.messageOptions.elementAttr.id = 'toastInfo';
     notify(this.messageOptions);
-   // notify(msg, 'info', 600);
     console.log(msg);
   }
 
@@ -52,7 +51,6 @@ export class ToastService {
     this.messageOptions.type = 'error';
     this.messageOptions.elementAttr.id = 'toastError';
     notify(this.messageOptions);
-   // notify(msg, 'error', 600);
     console.error(msg);
   }
 
@@ -60,7 +58,6 @@ export class ToastService {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'success';
     this.messageOptions.elementAttr.id = 'toastSuccess';
-    //notify(msg, 'success', 600);
     notify(this.messageOptions);
     console.log(msg);
   }
@@ -69,7 +66,6 @@ export class ToastService {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'warning';
     this.messageOptions.elementAttr.id = 'toastWarning';
-   // notify(msg, 'warning', 600);
     notify(this.messageOptions);
     console.warn(msg);
   }
@@ -78,7 +74,6 @@ export class ToastService {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'custom';
     this.messageOptions.elementAttr.id = 'toastCustom';
-  //  notify(msg, 'custom', 600);
     notify(this.messageOptions);
     console.warn(msg);
   }

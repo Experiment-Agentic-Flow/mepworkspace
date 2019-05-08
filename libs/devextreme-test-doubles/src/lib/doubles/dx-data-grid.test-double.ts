@@ -97,6 +97,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() allowGrouping;
   @Input() sortingMethod;
   @Input() sortIndex;
+  @Input() cssClass;
 
 }
 
