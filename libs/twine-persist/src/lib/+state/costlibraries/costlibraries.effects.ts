@@ -1,40 +1,50 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
+import { map, mergeMap, mapTo } from 'rxjs/operators';
 
-import { CostlibrariesPartialState } from './costlibraries.reducer';
+import { CostLibrariesPartialState } from './costlibraries.reducer';
 import {
-  LoadCostlibraries,
-  CostlibrariesLoaded,
-  CostlibrariesLoadError,
-  CostlibrariesActionTypes,
+  LoadCostLibraries,
+  CostLibrariesLoaded,
+  CostLibrariesLoadError,
+  CostLibrariesActionTypes,
   CreateCostLibrary,
   CostLibraryCreated,
-  CostLibraryCreateError
+  CostLibraryCreateError,
+  GetLibraryForSpreadsheet,
+  GotLibraryForSpreadsheet,
+  GetLibraryForSpreadsheetError,
+  DeleteCostLibrary,
+  CostLibraryDeleted,
+  CostLibraryDeleteError,
+  UpdateCostLibrary,
+  CostLibraryUpdated,
+  CostLibraryUpdateError
 } from './costlibraries.actions';
-import { CostlibraryService } from '../../costlibraries/services/costlibrary.service';
-import { map, mergeMap } from 'rxjs/operators';
+import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
+
+import { CostLibraryDto } from '../../costlibraries/models/costlibrary';
 
 @Injectable()
-export class CostlibrariesEffects {
+export class CostLibrariesEffects {
   @Effect()
-  loadCostlibraries$ = this.dataPersistence.fetch(CostlibrariesActionTypes.LoadCostlibraries, {
-    run: (action: LoadCostlibraries, state: CostlibrariesPartialState) => {
+  loadCostlibraries$ = this.dataPersistence.fetch(CostLibrariesActionTypes.LoadCostlibraries, {
+    run: (action: LoadCostLibraries, state: CostLibrariesPartialState) => {
       return this.costLibrariesService.getCostLibraries().pipe(
         map(data => {
-          return new CostlibrariesLoaded(data);
+          return new CostLibrariesLoaded(data);
         })
       );
     },
-
-    onError: (action: LoadCostlibraries, error) => {
+    onError: (action: LoadCostLibraries, error) => {
       console.error('Error', error);
-      return new CostlibrariesLoadError(error);
+      return new CostLibrariesLoadError(error);
     }
   });
 
   @Effect()
-  createCostlibraries$ = this.dataPersistence.pessimisticUpdate(CostlibrariesActionTypes.CreateCostLibrary, {
+  createCostlibraries$ = this.dataPersistence.pessimisticUpdate(CostLibrariesActionTypes.CreateCostLibrary, {
     run: (action: CreateCostLibrary) => {
       return this.costLibrariesService
         .createCostLibrary(action.payload)
@@ -46,9 +56,51 @@ export class CostlibrariesEffects {
     }
   });
 
+  @Effect()
+  getLibraryForSpreadsheet$ = this.dataPersistence.fetch(CostLibrariesActionTypes.GetLibraryForSpreadsheet, {
+    run: (action: GetLibraryForSpreadsheet, state: CostLibrariesPartialState) => {
+      return this.costLibrariesService.getLibraryForSpreadsheet(action.payload).pipe(
+        map(data => { 
+          return new GotLibraryForSpreadsheet(data);
+        })
+      );
+    },
+    onError: (action: GetLibraryForSpreadsheet, error) => {
+      console.error('Error', error);
+      return new GetLibraryForSpreadsheetError(error);
+    }
+  });
+
+  @Effect()
+  deleteCostLibrary$ = this.dataPersistence.fetch(
+    CostLibrariesActionTypes.DeleteCostLibrary,
+    {
+      run: (action: DeleteCostLibrary) => {
+        return this.costLibrariesService.deleteCostLibrary(action.id).pipe(
+          mapTo(new CostLibraryDeleted(action.id))
+      )},
+      onError: (action: DeleteCostLibrary, error) => {
+        return new CostLibraryDeleteError(error);
+      }
+    }
+  );
+
+  @Effect()
+  updateCostLibrary$ = this.dataPersistence.pessimisticUpdate(CostLibrariesActionTypes.UpdateCostLibrary, {
+    run: (action: UpdateCostLibrary) => {
+      return this.costLibrariesService.updateCostLibrary(action.payload).pipe( 
+        mapTo(new CostLibraryUpdated())
+      );
+    },
+    onError: (action: UpdateCostLibrary, error) => {
+      console.error('Error', error);
+      return new CostLibraryUpdateError(error);
+    }
+  });
+
   constructor(
     private actions$: Actions,
-    private costLibrariesService: CostlibraryService,
-    private dataPersistence: DataPersistence<CostlibrariesPartialState>
+    private costLibrariesService: CostLibraryService,
+    private dataPersistence: DataPersistence<CostLibrariesPartialState>
   ) {}
 }
