@@ -256,6 +256,7 @@ describe('TakeoffComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffComponent);
     component = fixture.componentInstance;
+    component.calculatedScale = 'scaleMock';
     fixture.detectChanges();
   });
 

@@ -120,6 +120,10 @@ export class PricedItemsComponent implements OnInit {
     return false;
   }
 
+  isWarningNecessary(cellInfo) {
+    return (cellInfo.column.dataField == 'netPrice' || cellInfo.column.dataField == 'laborHours') && !cellInfo.value;
+  }
+
   onOptionChanged(e) {
 
     // Clear group state on both ungroup all and ungroup of a specific column as it will be re-built.

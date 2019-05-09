@@ -6,7 +6,7 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { Directive, Input, Pipe, PipeTransform } from "@angular/core";
+import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import ArrayStore from 'devextreme/data/array_store';
@@ -27,6 +27,9 @@ class RouterLinkTestDoubleDirective {
 class LocaleFormatterPipeStub implements PipeTransform {
   transform(value: string, ...args: any[]) { }
 }
+
+@Component({ selector: 'mep-missing-information-warning-box', template: '' })
+class WarningBoxTestDoubleComponent {}
 
 describe('Priced items component', () => {
 
@@ -50,6 +53,7 @@ describe('Priced items component', () => {
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
+        WarningBoxTestDoubleComponent,
         ApplyDiscountComponent,
         RouterLinkTestDoubleDirective,
         LocaleFormatterPipeStub
@@ -863,5 +867,84 @@ describe('Priced items component', () => {
 
 
     })
+  });
+
+  describe('isWarningNecessary', () => {
+    it('should return true if datafield is netPrice and cell value is undefined', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: undefined,
+        column: {
+          dataField: 'netPrice'
+        }
+      }
+      )).toEqual(true);
+    });
+
+    it('should return true if datafield is netPrice and cell value is 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 0,
+        column: {
+          dataField: 'netPrice'
+        }
+      }
+      )).toEqual(true);
+    });
+
+    it('should return true if datafield is laborHours and cell value is undefined', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: undefined,
+        column: {
+          dataField: 'laborHours'
+        }
+      }
+      )).toEqual(true);
+    });
+
+    it('should return true if datafield is laborHours and cell value is 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 0,
+        column: {
+          dataField: 'laborHours'
+        }
+      }
+      )).toEqual(true);
+    });
+
+    it('should return false if datafield is laborHours and cell value is more than 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 1,
+        column: {
+          dataField: 'laborHours'
+        }
+      }
+      )).toEqual(false);
+    });
+
+    it('should return false if datafield is netPrice and cell value is more than 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 1,
+        column: {
+          dataField: 'netPrice'
+        }
+      }
+      )).toEqual(false);
+    });
+
+    it('should return false if datafield is not netPrice or laborHours and cell value is 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 0,
+        column: {
+          dataField: 'other'
+        }
+      }
+      )).toEqual(false);
+    });
   });
 });

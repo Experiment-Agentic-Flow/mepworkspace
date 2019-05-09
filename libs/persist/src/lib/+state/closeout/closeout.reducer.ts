@@ -28,6 +28,13 @@ export interface CloseoutState {
   error?: any; // last error (if any)
 }
 
+export enum LaborSection {
+  Direct,
+  Breakdown,
+  Indirect
+}
+
+
 export interface CloseoutPartialState {
   readonly [CLOSEOUT_FEATURE_KEY]: CloseoutState;
 }
@@ -46,11 +53,34 @@ export const initialCloseoutState: CloseoutState = {
   equipmentLoaded: false,
   generalExpenseLoaded: false,
   subLoaded: false,
-  finalPricingLoaded: false
+  finalPricingLoaded: false,
 };
 
 export function closeoutReducer(state: CloseoutState = initialCloseoutState, action: CloseoutAction): CloseoutState {
   switch (action.type) {
+    case CloseoutActionTypes.StartLabor: {
+      const tmpLabor = {...state.labor };
+      
+      switch(action.payload) {
+        case LaborSection.Direct: {
+          tmpLabor.directStarted = true;
+          break;
+        }
+        case LaborSection.Breakdown: {
+          tmpLabor.breakdownStarted = true;
+          break;
+        }
+        case LaborSection.Indirect: {
+          tmpLabor.indirectStarted = true;
+          break;
+        }
+      };
+      state = {
+        ...state,
+        labor: tmpLabor
+      };
+      break;
+    }
     case CloseoutActionTypes.LaborLoaded: {
       state = {
         ...state,

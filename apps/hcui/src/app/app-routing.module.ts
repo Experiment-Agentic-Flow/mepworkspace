@@ -43,7 +43,7 @@ const appRoutes: Routes = [
     {
         path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService],
         resolve: {
-            systemsetuptenant: SystemsetupResolveService,
+            //systemsetuptenant: SystemsetupResolveService,
             systemsetupestimate: SystemsetupestimateResolveService,
             systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
         },
