@@ -1,0 +1,47 @@
+import { CostLibraryItemsAction, CostLibraryItemsActionTypes } from './cost-library-items.actions';
+
+export const COSTLIBRARYITEMS_FEATURE_KEY = 'costLibraryItems';
+
+/**
+ * Interface for the 'CostLibraryItems' data used in
+ *  - CostLibraryItemsState, and
+ *  - costLibraryItemsReducer
+ *
+ *  Note: replace if already defined in another module
+ */
+
+/* tslint:disable:no-empty-interface */
+export interface Entity {}
+
+export interface CostLibraryItemsState {
+  list: Entity[]; // list of CostLibraryItems; analogous to a sql normalized table
+  selectedId?: string | number; // which CostLibraryItems record has been selected
+  loaded: boolean; // has the CostLibraryItems list been loaded
+  error?: any; // last none error (if any)
+}
+
+export interface CostLibraryItemsPartialState {
+  readonly [COSTLIBRARYITEMS_FEATURE_KEY]: CostLibraryItemsState;
+}
+
+export const initialState: CostLibraryItemsState = {
+  list: [],
+  loaded: false
+}
+
+export function costLibraryItemsReducer(
+  state: CostLibraryItemsState = initialState,
+  action: CostLibraryItemsAction
+): CostLibraryItemsState {
+  switch (action.type) {
+    case CostLibraryItemsActionTypes.CostLibraryItemsLoaded: {
+      state = {
+        ...state,
+        list: action.payload,
+        loaded: true
+      };
+      break;
+    }
+  }
+  return state;
+}

@@ -15,6 +15,13 @@ import {
 } from './+state/costlibraries/costlibraries.reducer';
 import { CostLibrariesEffects } from './+state/costlibraries/costlibraries.effects';
 import { CostLibrariesFacade } from './+state/costlibraries/costlibraries.facade';
+import {
+  COSTLIBRARYITEMS_FEATURE_KEY,
+  initialState as costLibraryItemsInitialState,
+  costLibraryItemsReducer
+} from './+state/cost-library-items/cost-library-items.reducer';
+import { CostLibraryItemsEffects } from './+state/cost-library-items/cost-library-items.effects';
+import { CostLibraryItemsFacade } from './+state/cost-library-items/cost-library-items.facade';
 
 @NgModule({
   imports: [
@@ -24,8 +31,12 @@ import { CostLibrariesFacade } from './+state/costlibraries/costlibraries.facade
     StoreModule.forFeature(COSTLIBRARIES_FEATURE_KEY, costLibrariesReducer, {
       initialState: costlibrariesInitialState
     }),
-    EffectsModule.forFeature([CostLibrariesEffects])
+    EffectsModule.forFeature([CostLibrariesEffects]),
+    StoreModule.forFeature(COSTLIBRARYITEMS_FEATURE_KEY, costLibraryItemsReducer, {
+      initialState: costLibraryItemsInitialState
+    }),
+    EffectsModule.forFeature([CostLibraryItemsEffects])
   ],
-  providers: [CostLibrariesFacade]
+  providers: [CostLibrariesFacade, CostLibraryItemsFacade]
 })
 export class TwinePersistModule {}
