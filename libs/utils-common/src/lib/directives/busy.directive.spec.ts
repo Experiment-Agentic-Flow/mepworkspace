@@ -118,7 +118,7 @@ describe('BusyDirective', () => {
     });
   });
 
-  xdescribe('size functionality', () => {
+  describe('size functionality', () => {
     it('should set the background size property to 24 x 24 when small', () => {
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-busy-spinner']"));
 

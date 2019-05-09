@@ -4,6 +4,7 @@ import { EquipmentPayloadModel } from './models/equipment';
 import { GeneralExpensePayloadModel } from './models/generalExpense';
 import { ContractPayloadModel, SubContractorGroup, SubContractor} from './models/subContractors';
 import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from './models/finalPricing';
+import { LaborSection } from './closeout.reducer';
 
 export enum CloseoutActionTypes {
   LoadLabor = '[Closeout] Load Labor',
@@ -43,10 +44,14 @@ export enum CloseoutActionTypes {
   UpdateRentalEquipmentPricingModel = '[Closeout] Update Final Pricing Rental Equipment',
   UpdateGeneralExpensePricingModel = '[Closeout] Update Final Pricing General Expense',
   UpdateSubContractorsPricingModel = '[Closeout] Update Final Pricing Subcontractors',
-
   CloseoutDataInitialized = '[Closeout] CloseoutDataInitialized',
-  CloseoutDataInitializedError = "[Closeout] CloseoutDataInitializedError" 
-  
+  CloseoutDataInitializedError = "[Closeout] CloseoutDataInitializedError",
+  StartLabor = "[Closeout] StartLabor"
+}
+
+export class StartLabor implements Action {
+  readonly type = CloseoutActionTypes.StartLabor; 
+  constructor(public payload: LaborSection) {}
 }
 
 //BEGIN LABOR
@@ -252,6 +257,7 @@ export class CloseoutDataInitializedError implements Action {
 
 
 export type CloseoutAction =
+  StartLabor |
   LoadLabor |
   LaborLoaded |
   LaborLoadError |
@@ -304,6 +310,7 @@ export type CloseoutAction =
 
 
 export const fromCloseoutActions = {
+  StartLabor,
   LoadLabor,
   LaborLoaded,
   LaborLoadError,
