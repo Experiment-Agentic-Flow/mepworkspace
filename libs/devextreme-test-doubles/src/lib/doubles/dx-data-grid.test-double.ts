@@ -98,6 +98,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() sortingMethod;
   @Input() sortIndex;
   @Input() cssClass;
+  @Input() calculateSortValue;
 
 }
 

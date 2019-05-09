@@ -107,6 +107,7 @@ export class PricedItemsComponent implements OnInit {
         e.component.expandRow(groupInfo.key)
       }
     }
+    e.component.columnOption("itemType", "sortIndex", 99);
   }
 
   onSelectionChanged(e) {
@@ -225,13 +226,17 @@ export class PricedItemsComponent implements OnInit {
 
   sortPricedItemsByItemType = (value1 : ItemTypeOrder, value2: ItemTypeOrder) => {
 
-    const value1Index = this.pricedItemTypeOrder.findIndex(value=>value.componentGroup===value1.componentGroup && value.itemType === value1.itemType);
+    console.dir(value1);
+    console.dir(value2);
+    const value1Index = this.pricedItemTypeOrder.findIndex(value => value.componentGroup === value1.componentGroup && value.itemType === value1.itemType);
     const value2Index = this.pricedItemTypeOrder.findIndex(value => value.componentGroup === value2.componentGroup && value.itemType === value2.itemType);
     
+    console.log(`index 1: ${value1Index}, index 2:  ${value2Index}`);
     let result;
 
-    if (value1Index === value2Index) result = 0;
-    result = value1Index < value2Index ? -1 : 1;
-    return result;
+    if (value1Index === value2Index) return 0;
+    if (value1Index === -1) return 1; 
+    if (value2Index === -1) return -1;
+    return value1Index < value2Index ? -1 : 1;
   }
 }

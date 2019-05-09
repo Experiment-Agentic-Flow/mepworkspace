@@ -50,7 +50,7 @@ describe('Priced items component', () => {
     }
 
     const pricedItemsOrderServiceFacade = <any>{
-      getItemTypeOrder() { return [] }
+      getItemTypeOrder() { return []; }
     }
 
     TestBed.configureTestingModule({
@@ -333,58 +333,105 @@ describe('Priced items component', () => {
   describe('sortPricedItemsByItemType', () => {
     
     const itemTypeData = [
-      { group: 'group1', itemType: 'type 1' },
-      { group: 'group1', itemType: 'type 2' },
-      { group: 'group2', itemType: 'type 1' },
-      { group: 'group2', itemType: 'type 2' },
-      { group: 'group3', itemType: 'type' }
+      { componentGroup: 'group1', itemType: 'item1' },
+      { componentGroup: 'group1', itemType: 'item2' },
+      { componentGroup: 'group2', itemType: 'item1' },
+      { componentGroup: 'group2', itemType: 'item2' },
     ];
       
-    it('should compare values and return 0 if both values are the same', () => {
+    it('should compare items and return 0 if both items are the same', () => {
       
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
       const subject = TestBed.get(PricedItemsComponent);
-      spyOn(this.pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
-
-      const item1 = { group: 'group1', itemType: 'item1' };
-      const item2 = { group: 'group1', itemType: 'item1' };
+      subject.ngOnInit();
+      
+      const item1 = { componentGroup: 'group1', itemType: 'item1' };
+      const item2 = { componentGroup: 'group1', itemType: 'item1' };
 
       expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(0);
     });
 
-    it('should compare values and return -1 if value 1 should come before value 2', () => {
-      
-      const subject = TestBed.get(PricedItemsComponent);
-      spyOn(this.pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+    it('should compare items and return -1 if item 1 should come before item 2 if both values are in the same group', () => {
 
-      expect(subject.sortPricedItemsByItemType('Item 1', 'Item 2')).toEqual(-1);
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { componentGroup: 'group1', itemType: 'item1' };
+      const item2 = { componentGroup: 'group1', itemType: 'item2' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
+    });
+    
+    it('should compare items and return 1 if item 1 should come after item 2 if both values are in the same group', () => {
+
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { componentGroup: 'group1', itemType: 'item2' };
+      const item2 = { componentGroup: 'group1', itemType: 'item1' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
     });
 
-    it('should compare values and return -1 if value 1 is not in the defined list returned by the service', () => {
-      
-      const subject = TestBed.get(PricedItemsComponent);
-      spyOn(this.pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue([
-        'Item 1',
-        'Item 2'
-      ]);
+    it('should compare items and return -1 if item 1 comes from a group before item 2', () => {
 
-      expect(subject.sortPricedItemsByItemType('Not present', 'Item 1')).toEqual(-1);
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { componentGroup: 'group1', itemType: 'item1' };
+      const item2 = { componentGroup: 'group2', itemType: 'item1' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
     });
 
-    it('should compare values and return +1 if value 1 should come after value 2', () => {
-      
-      const subject = TestBed.get(PricedItemsComponent);
-      spyOn(this.pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+    it('should compare items and return 1 if item 1 comes from a group after item 2', () => {
 
-      expect(subject.sortPricedItemsByItemType('Item 1', 'Item 2')).toEqual(1);
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { componentGroup: 'group2', itemType: 'item1' };
+      const item2 = { componentGroup: 'group1', itemType: 'item1' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
     });
 
-    it('should compare values and return +1 if value 2 is not in the defined list returned by the service', () => {
-      
-      const subject = TestBed.get(PricedItemsComponent);
-      spyOn(this.pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+    it('should compare items and return +1 if item 1 is not defined in the list returned by the service', () => {
 
-      expect(subject.sortPricedItemsByItemType('Item 2', 'Not Present')).toEqual(1);
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { componentGroup: 'groupx', itemType: 'itemx' };
+      const item2 = { componentGroup: 'group1', itemType: 'item1' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
     });
+
+    it('should compare items and return -1 if item 2 is not in the defined list returned by the service', () => {
+
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { componentGroup: 'group1', itemType: 'item1' };
+      const item2 = { componentGroup: 'groupx', itemType: 'itemx' };
+      
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
+    });
+
+    
+    
   });
 
   describe('getItemTypeSortValue', () => {
@@ -392,8 +439,24 @@ describe('Priced items component', () => {
     it('should create an item which includes the component group and item type for sort comparison', () => {
 
       const subject = TestBed.get(PricedItemsComponent);
-      expect(subject.getItemTypeSortValue({ itemType: 'Item Type', componentGroup: 'Component Group' })).toBe({ itemType: 'Item Type', componentGroup: 'Component Group' });
+      expect(subject.getItemTypeSortValue({ componentGroup: 'Component Group', itemType: 'Item Type', })).toEqual({ componentGroup: 'Component Group', itemType: 'Item Type', });
     });
+  });
+
+  it ('onContentReady, should always set the item type column to sort last',()=>{
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
+    const eventData = {
+      component: {
+        expandRow() { },
+        columnOption(column, option, value) { }
+      }
+    };
+
+    const sortIndexSpy = spyOn(eventData.component, 'columnOption');
+    subject.onContentReady(eventData);
+
+    expect(sortIndexSpy).toHaveBeenCalledWith('itemType', 'sortIndex', 99);
   });
 
   it('onContentReady, should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
@@ -409,6 +472,7 @@ describe('Priced items component', () => {
     const eventData = {
       component: {
         expandRow() { },
+        columnOption(column, option, value) { }
       }
     };
 
