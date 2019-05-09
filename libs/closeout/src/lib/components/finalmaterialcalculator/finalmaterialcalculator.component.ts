@@ -5,7 +5,7 @@ import { takeWhile } from 'rxjs/operators';
 @Component({
   selector: 'mep-finalmaterialcalculator',
   templateUrl: './finalmaterialcalculator.component.html',
-  styleUrls: ['./finalmaterialcalculator.component.scss']
+  styleUrls: ['./finalmaterialcalculator.component.scss', '../finalmaster/finalmaster.component.scss']
 })
 export class FinalmaterialcalculatorComponent implements OnInit {
   @Input() materialPricingModel: MaterialPricingModel;

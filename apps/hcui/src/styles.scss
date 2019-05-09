@@ -3,6 +3,8 @@
 @import './styles/devextreme-overrides';
 @import '../../../libs/ui-common/src/lib/styles/font.scss';
 
+$table-border-style: 1px solid $col_gray_1;
+
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
 }
@@ -89,6 +91,34 @@ input{
   cursor: pointer;
 }
 
+.grey-border,
+.gray-border{
+  border: $table-border-style;
+}
+
+.grey-border-sides,
+.gray-border-sides{
+  border-right: $table-border-style;
+  border-left: $table-border-style;
+}
+
+.grey-border-right,
+.gray-border-right{
+  border-right: $table-border-style;
+}
+
+.grey-border-bottom,
+.gray-border-bottom{
+  border-bottom: $table-border-style;
+}
+
+.no-top-border{
+  border-top:none;
+}
+
+.no-padding {
+  padding: 0px;
+}
 
 .grey-background {
   background-color: $gray_half;
@@ -202,6 +232,14 @@ $warning-border-color: #F3A56F;
   margin-bottom: 10px; 
 }
 
+.clickable-text{
+  color: $col_trimble_blue_light;
+  cursor: pointer;
+
+  &:hover{
+    text-decoration: underline;
+  }
+}
 
 
 // DevExtreme Grid Styles
