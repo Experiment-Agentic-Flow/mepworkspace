@@ -6,8 +6,13 @@
       <div class="col subGroup-name">
         <div *ngIf="!isEditing" (click)="beginEdit.emit(subGroup)">
           <strong>
-            <h4> {{subGroup.name}}</h4>
+            <h4> 
+              {{subGroup.name}}
+              <div class="trimble-button trimble-pencil" id="iconEditSubGroup" [ngClass]="{'trimble-button-disabled': isEditing }"
+                (click)="beginEdit.emit(subGroup)"></div>
+            </h4>
           </strong>
+           
         </div>
     <div *ngIf="isEditing">
           <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid" data-save="false" required
@@ -19,10 +24,6 @@
   </div>
 
   <div class="col-auto icons-tray">
-
-    <i class="trimble-button trimble-pencil" id="iconEditSubGroup" [ngClass]="{'trimble-button-disabled': isEditing }"
-      (click)="beginEdit.emit(subGroup)">
-    </i>
 
     <i class="trimble-button trimble-trash" id="iconDeleteSubGroup" (click)="deleteSubGroup.emit(subGroup.id)">
     </i>

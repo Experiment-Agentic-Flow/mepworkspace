@@ -21,13 +21,13 @@
       <!-- <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}"> -->
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
         <dx-resizable id="tickSheetResizable">
-          <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true"
+          <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true" [showBorders] = true
             [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
             (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"
             (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false" 
             (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
             (onRowClick)="rowClicked($event)" (onToolbarPreparing)="onToolbarPreparing($event)">
-            <dxo-search-panel [visible]=true [width]="150" placeholder="Search...">
+            <dxo-search-panel [visible]=!isEditing [width]="150" placeholder="Search..." >
             </dxo-search-panel>
             <dxo-paging [enabled]="true"></dxo-paging>
             <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false"
@@ -48,7 +48,7 @@
             <dxi-column dataField="jobItem" [visible]=false></dxi-column>
 
             <dxi-column dataField="picklistId" caption="Picklist" [setCellValue]="setMaterialValue"
-              cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate">
+              cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'">
               <dxi-validation-rule type="required"></dxi-validation-rule>
               <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
 
@@ -95,7 +95,7 @@
             </dxi-column>
             
             <dxi-column dataField="itemId" caption="Item Description" [setCellValue]="setItemValue"
-              cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate">
+              cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'">
               <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
               <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
                 <!-- READ ONLY -->
@@ -121,7 +121,7 @@
               </div>
             </dxi-column>
             <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
-              editCellTemplate="barEditTemplate">
+              editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'">
               <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
               <div style="padding-left: 8px" *dxTemplate="let pkp of 'barTemplate'">
                 <label>{{pkp.data.sizeId}}</label>
@@ -152,7 +152,7 @@
 
             </dxi-column>
             <dxi-column dataField="quantity" caption="Quantity" cellTemplate="quantityTemplate"
-              editCellTemplate="quantityEditTemplate">
+              editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'">
 
               <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
               <div *dxTemplate="let data of 'quantityTemplate'">
@@ -187,12 +187,12 @@
             </dxi-column>
 
             <dxi-column dataField="unitPrice" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
-              headerCellTemplate="unitPriceHeader">
+              headerCellTemplate="unitPriceHeader" [cssClass]="'editable-cell'">
               <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
             </dxi-column>
 
             <dxi-column dataField="unitLabor" [visible]=!enableOST cellTemplate="defaultCell"
-              headerCellTemplate="unitLaborHeader" editCellTemplate="unitLaborEditTemplate">
+              headerCellTemplate="unitLaborHeader" editCellTemplate="unitLaborEditTemplate" [cssClass]="'editable-cell'">
               <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
             </dxi-column>
 
@@ -202,7 +202,7 @@
             </dxi-column>
 
             <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="defaultCell"
-              headerCellTemplate="laborTotalHeader">
+              headerCellTemplate="laborTotalHeader" [cssClass]="'editable-cell'">
               <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
             </dxi-column>
 
@@ -262,7 +262,7 @@
               <div *ngIf="!isEditing">
                 <div class="py-3">
                   <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
-                    <h4>Ticksheet <i *ngIf="enableOST" class="fas fa-external-link-alt"></i></h4>
+                    <h4><i *ngIf="enableOST" class="fas fa-external-link-alt" title="Open in new window"></i></h4>
                   </a>
                 </div>
               </div>

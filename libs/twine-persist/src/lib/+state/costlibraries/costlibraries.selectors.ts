@@ -1,24 +1,22 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { COSTLIBRARIES_FEATURE_KEY, CostlibrariesState } from './costlibraries.reducer';
+import { COSTLIBRARIES_FEATURE_KEY, CostLibrariesState } from './costlibraries.reducer';
 
 // Lookup the 'Costlibraries' feature state managed by NgRx
-const getCostlibrariesState = createFeatureSelector<CostlibrariesState>(COSTLIBRARIES_FEATURE_KEY);
+const getCostlibrariesState = createFeatureSelector<CostLibrariesState>(COSTLIBRARIES_FEATURE_KEY);
 
-const getLoaded = createSelector(getCostlibrariesState, (state: CostlibrariesState) => state.loaded);
-const getError = createSelector(getCostlibrariesState, (state: CostlibrariesState) => state.error);
+const getLoaded = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.loaded);
+const getError = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.error);
+const getCreatedId = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.createdId);
 
-const getAllCostlibraries = createSelector(getCostlibrariesState, getLoaded, (state: CostlibrariesState, isLoaded) => {
+const getAllCostlibraries = createSelector(getCostlibrariesState, getLoaded, (state: CostLibrariesState, isLoaded) => {
   return isLoaded ? state.costLibraryList : [];
 });
-const getSelectedId = createSelector(getCostlibrariesState, (state: CostlibrariesState) => state.selectedId);
-const getSelectedCostlibraries = createSelector(getAllCostlibraries, getSelectedId, (costlibraries, id) => {
-  const result = costlibraries.find(it => it['id'] === id);
-  return result ? Object.assign({}, result) : undefined;
-});
+const getSelectedSpreadsheet = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.spreadsheet);
 
-export const costlibrariesQuery = {
+export const costLibrariesQuery = {
   getLoaded,
   getError,
   getAllCostlibraries,
-  getSelectedCostlibraries
+  getSelectedSpreadsheet,
+  getCreatedId
 };

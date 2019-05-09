@@ -1,4 +1,5 @@
 <div style="padding-top: 12px;">
+  <mep-missing-information-warning-box></mep-missing-information-warning-box>
 
   <dx-data-grid id="priced-items-grid"
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
@@ -93,19 +94,19 @@
     </dxi-column>
 
     <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }" >
+      [width]="80" [allowEditing]="true" [cssClass]="'editable-cell'" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }" >
         <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false" message="Discount multiplier must be a number greater than or equal to 0"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
+      [width]="80" [allowEditing]="true" [cssClass]="'editable-cell'" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
         <dxi-validation-rule type="range" min="0.00" max="99999.00" message="Net price must be between 0.00 and 99999.00" ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell"
-      [width]="70" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
+      [width]="70" [allowEditing]="true" [cssClass]="'editable-cell'" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
         <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
         <dxi-validation-rule type="numeric" reevaluate="true" message="Labor must be a number"></dxi-validation-rule>
         <dxi-validation-rule type="required" reevaluate="true" message="Labor is a required value"></dxi-validation-rule>
@@ -147,14 +148,14 @@
     <div *dxTemplate="let cell of 'precisionTwoCell'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      [ngClass]="{'edited-cell-value': formatEditedCell(cell)}">
+      [ngClass]="{'edited-cell-value': formatEditedCell(cell), 'warning-cell-value': isWarningNecessary(cell)}">
       {{cell.text | number: '1.2-2'}}
     </div>
 
     <div *dxTemplate="let cell of 'precisionThreeCell'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      [ngClass]="{'edited-cell-value': formatEditedCell(cell)}">
+      [ngClass]="{'edited-cell-value': formatEditedCell(cell), 'warning-cell-value': isWarningNecessary(cell)}">
       {{cell.text | number: '1.3-3'}}
     </div>
 
