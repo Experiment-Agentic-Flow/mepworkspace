@@ -19,7 +19,20 @@ describe('MissingInformationWarningBoxComponent', () => {
   }));
 
   describe('template', () => {
-    it('should show the warning box if more than one item with a missing net price', () => {
+    it('should show the warning box if there are any items with a zero net price', () => {
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.pricedItems$ = of(<any>[
+        { netPrice: 10, laborHours: 1 }, { netPrice:0, laborHours: 2 }, { netPrice: 10, laborHours: 3 }
+      ]);
+
+      const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+      fixture.detectChanges();
+
+      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
+      expect(warningBox).not.toBeNull();
+    });
+
+    it('should show the warning box if there are any items with a missing net price', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { laborHours: 2 }, { netPrice: 10, laborHours: 3 }
@@ -32,7 +45,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       expect(warningBox).not.toBeNull();
     });
 
-    it('should show the warning box if more than one item with a null net price', () => {
+    it('should show the warning box if there are any items with a null net price', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: null, laborHours: 2 }, { netPrice: 10, laborHours: 3 }
@@ -45,7 +58,20 @@ describe('MissingInformationWarningBoxComponent', () => {
       expect(warningBox).not.toBeNull();
     });
 
-    it('should show the warning box if more than one item with missing labor', () => {
+    it('should show the warning box if there are any items with zero labor', () => {
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.pricedItems$ = of(<any>[
+        { netPrice: 10, laborHours: 1 }, { netPrice: 20, laborHours:0 }, { netPrice: 10, laborHours: 2 }
+      ]);
+
+      const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+      fixture.detectChanges();
+
+      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
+      expect(warningBox).not.toBeNull();
+    });
+
+    it('should show the warning box if there are any items with missing labor', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: 20 }, { netPrice: 10, laborHours: 2 }
@@ -58,7 +84,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       expect(warningBox).not.toBeNull();
     });
 
-    it('should show the warning box if more than one item with null labor', () => {
+    it('should show the warning box if there are any items with null labor', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: 20, laborHours: null }, { netPrice: 10, laborHours: 2 }
