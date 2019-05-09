@@ -10,7 +10,7 @@ describe('Priced Item view model', () => {
     materialImage: '',
     itemDescription: 'Reducer',
     itemType: 'Fitting',
-    componentGroup: 'Fitting',
+    subProductName: 'default',
     manufacturer: 'Elkhart',
     size: '1/4"',
     quantity: 10,

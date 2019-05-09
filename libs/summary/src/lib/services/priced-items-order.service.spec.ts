@@ -7,7 +7,7 @@ describe('Priced items ordering service', () => {
     const subject = new PricedItemsOrderService();
     const items = subject.getItemTypeOrder();
     expect(items.length).toBeGreaterThan(0);
-    expect(Object.keys(items[0])).toEqual(['componentGroup', 'itemType']);
+    expect(Object.keys(items[0])).toEqual(['subProductName', 'itemType']);
     
   });
     

@@ -333,10 +333,10 @@ describe('Priced items component', () => {
   describe('sortPricedItemsByItemType', () => {
     
     const itemTypeData = [
-      { componentGroup: 'group1', itemType: 'item1' },
-      { componentGroup: 'group1', itemType: 'item2' },
-      { componentGroup: 'group2', itemType: 'item1' },
-      { componentGroup: 'group2', itemType: 'item2' },
+      { subProductName: 'subProductName1', itemType: 'item1' },
+      { subProductName: 'subProductName1', itemType: 'item2' },
+      { subProductName: 'subProductName2', itemType: 'item1' },
+      { subProductName: 'subProductName2', itemType: 'item2' },
     ];
       
     it('should compare items and return 0 if both items are the same', () => {
@@ -346,60 +346,60 @@ describe('Priced items component', () => {
       const subject = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
       
-      const item1 = { componentGroup: 'group1', itemType: 'item1' };
-      const item2 = { componentGroup: 'group1', itemType: 'item1' };
+      const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
+      const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
 
       expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(0);
     });
 
-    it('should compare items and return -1 if item 1 should come before item 2 if both values are in the same group', () => {
+    it('should compare items and return -1 if item 1 should come before item 2 if both values have the same sub product name', () => {
 
       const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
       spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
       const subject = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
 
-      const item1 = { componentGroup: 'group1', itemType: 'item1' };
-      const item2 = { componentGroup: 'group1', itemType: 'item2' };
+      const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
+      const item2 = { subProductName: 'subProductName1', itemType: 'item2' };
 
       expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
     });
     
-    it('should compare items and return 1 if item 1 should come after item 2 if both values are in the same group', () => {
+    it('should compare items and return 1 if item 1 should come after item 2 if both values have the same sub product name', () => {
 
       const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
       spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
       const subject = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
 
-      const item1 = { componentGroup: 'group1', itemType: 'item2' };
-      const item2 = { componentGroup: 'group1', itemType: 'item1' };
+      const item1 = { subProductName: 'subProductName1', itemType: 'item2' };
+      const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
 
       expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
     });
 
-    it('should compare items and return -1 if item 1 comes from a group before item 2', () => {
+    it('should compare items and return -1 if item 1 has a sub product name before item 2', () => {
 
       const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
       spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
       const subject = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
 
-      const item1 = { componentGroup: 'group1', itemType: 'item1' };
-      const item2 = { componentGroup: 'group2', itemType: 'item1' };
+      const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
+      const item2 = { subProductName: 'subProductName2', itemType: 'item1' };
 
       expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
     });
 
-    it('should compare items and return 1 if item 1 comes from a group after item 2', () => {
+    it('should compare items and return 1 if item 1 has a sub product name after item 2', () => {
 
       const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
       spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
       const subject = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
 
-      const item1 = { componentGroup: 'group2', itemType: 'item1' };
-      const item2 = { componentGroup: 'group1', itemType: 'item1' };
+      const item1 = { subProductName: 'subProductName2', itemType: 'item1' };
+      const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
 
       expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
     });
@@ -411,8 +411,8 @@ describe('Priced items component', () => {
       const subject = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
 
-      const item1 = { componentGroup: 'groupx', itemType: 'itemx' };
-      const item2 = { componentGroup: 'group1', itemType: 'item1' };
+      const item1 = { subProductName: 'subProductNamex', itemType: 'itemx' };
+      const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
 
       expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
     });
@@ -424,8 +424,8 @@ describe('Priced items component', () => {
       const subject = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
 
-      const item1 = { componentGroup: 'group1', itemType: 'item1' };
-      const item2 = { componentGroup: 'groupx', itemType: 'itemx' };
+      const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
+      const item2 = { subProductName: 'subProductNamex', itemType: 'itemx' };
       
       expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
     });
@@ -436,10 +436,10 @@ describe('Priced items component', () => {
 
   describe('getItemTypeSortValue', () => {
 
-    it('should create an item which includes the component group and item type for sort comparison', () => {
+    it('should create an item which includes the sub product name and item type for sort comparison', () => {
 
       const subject = TestBed.get(PricedItemsComponent);
-      expect(subject.getItemTypeSortValue({ componentGroup: 'Component Group', itemType: 'Item Type', })).toEqual({ componentGroup: 'Component Group', itemType: 'Item Type', });
+      expect(subject.getItemTypeSortValue({ subProductName: 'Sub Product Name', itemType: 'Item Type', })).toEqual({ subProductName: 'Sub Product Name', itemType: 'Item Type', });
     });
   });
 
