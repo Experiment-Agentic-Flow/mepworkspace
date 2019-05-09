@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-blendedrate',
@@ -25,8 +26,8 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
-    this.laborAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.laborModel = x;
+    this.laborAsync.pipe(takeWhile(() => this.alive)).subscribe(data => {
+      this.laborModel = _.cloneDeep(data);
     });
 
     this.rateTypeListener();
