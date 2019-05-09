@@ -46,7 +46,7 @@
               <strong>$2,750.00</strong>
             </div>
             <div class="col-2">
-              <button class="btn btn-default" id="btnBreakdownReview">
+              <button class="btn btn-default" id="btnBreakdownReview" (click)="setVisibility('mep-breakmaster')">
                 Review
               </button>
             </div>
@@ -86,7 +86,6 @@
   </div>
 </div>
 <div *ngIf="crewRateVisible" class="row">
-
   <div class="col-12">
     <mep-blendedrate [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
       (saveLabor)="onSaveLabor($event)"></mep-blendedrate>
@@ -98,6 +97,12 @@
 <div *ngIf="indirectLaborVisible" class="row">
   <div class="col-12">
     <mep-indirectlabor [currencyCode]="currencyCode" (saveLabor)="onSaveLabor($event)"></mep-indirectlabor>
+  </div>
+</div>
+
+<div *ngIf="breakMasterVisible" class="row">
+  <div class="col-12">
+    <mep-breakmaster [currencyCode]="currencyCode" (saveBreak)="onSaveBreak($event)"></mep-breakmaster>
   </div>
 </div>
 

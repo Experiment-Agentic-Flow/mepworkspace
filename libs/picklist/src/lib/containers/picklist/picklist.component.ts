@@ -2,7 +2,7 @@ import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 @Component({
   selector: 'mep-picklist',

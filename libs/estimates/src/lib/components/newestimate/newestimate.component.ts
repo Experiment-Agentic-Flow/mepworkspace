@@ -15,7 +15,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   alive = true;
   @ViewChild(DxFormComponent) estimateForm: DxFormComponent;
   authState: Observable<AuthState>;
-  uoms: string[];
+
   estimateIdIsUnique: false;
   estimateViewModelClone: EstimateViewModel;
 
@@ -23,7 +23,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   maxDate = new Date();
 
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
-
+  uoms: string[]  = [...Object.values(MeasurementSystem)];
   estimates$ = this.estimateFacade.allEstimates$;
 
   @Input() estimateViewModel: EstimateViewModel;
@@ -36,20 +36,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.initUomOptions();
-
     this.maxDate = this.addDays(this.maxDate, 365);
     this.estimateViewModelClone = { ...this.estimateViewModel };
-  }
-
-  initUomOptions() {
-    const units = Array<string>();
-    for (const key in MeasurementSystem) {
-      if (MeasurementSystem.hasOwnProperty(key)) {
-        units.push(MeasurementSystem[key].toString());
-      }
-    }
-    this.uoms = units;
   }
 
   addDays(date, daysToAdd) {

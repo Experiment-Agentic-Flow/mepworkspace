@@ -1,10 +1,9 @@
-import { RateTypeModel } from './../../models/ratetype.model';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import CustomStore from 'devextreme/data/custom_store';
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, ViewChild } from '@angular/core';
 import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel } from '@hcworkspace/persist';
-import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';import { Observable } from 'rxjs';
+import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 import { map, takeWhile } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
 
@@ -22,7 +21,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   updatedEquipmentPayload: EquipmentPayloadModel;
   equipmentAsync = this.closeoutFacade.equipment$;
 
-  rateTypesData: any;
+  rateTypesData: string[]  = [...Object.values(RateType)];
   newEquipment: EquipmentViewModel = {
     id: null,
     equipment: '[Add Rental Equipment]',
@@ -50,7 +49,6 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     //devnote: reference: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/CRUDOperations/Angular/Light/
     //https://js.devexpress.com/Documentation/ApiReference/Data_Layer/ArrayStore/Configuration/
 
-     
   this.dataSource$ = this.closeoutFacade.equipment$.pipe(
       map(data => new DataSource({
         store: new ArrayStore({
@@ -64,8 +62,6 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
       this.updatedEquipmentPayload = x;
     });
-
-    this.initRateTypeOptions();
   }
 
   deleteRow(data) {
@@ -133,34 +129,6 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     this.added = true;
   }
 
-  initRateTypeOptions() {
-    const ratetypes = Array<string>();
-    for (const key in RateType) {
-      if (RateType.hasOwnProperty(key)) {
-        ratetypes.push(RateType[key].toString());
-      }
-    }
-    const rateTypeList = new Array<RateTypeModel>();
-
-    ratetypes.forEach(x => {
-      const rateTypeModel = new RateTypeModel();
-      rateTypeModel.Text = x;
-      rateTypeModel.Value = x;
-      rateTypeList.push(rateTypeModel)
-    });
-
-    this.rateTypesData = {
-      paginate: true,
-      store: new CustomStore({
-        key: "Value",
-        loadMode: "raw",
-        load: () => rateTypeList
-      })
-    };
-  }
-
- 
-
   onCellPrepared(e) {
 
     // e.column.dataField preferred over e.columnIndex
@@ -168,8 +136,6 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
       e.cellElement.bgColor = '#f7f8fa';
     }
   }
- 
-
 
 //devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
 //https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html

@@ -7,7 +7,7 @@ import { LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipm
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError, 
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, 
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, 
-  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel } from './closeout.actions';
+  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError, CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel } from './closeout.actions';
 import { CloseoutService } from './services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated } from '../estimates/estimates/estimates.actions';
@@ -335,6 +335,81 @@ export class CloseoutEffects {
     }
   });
 //END FINAL PRICING
+
+//BEGIN BREAKDOWN FACTORING
+
+@Effect()
+loadBreakdownFactoring$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBreakdown, {
+  run: (action: LoadBreakdown, state: any) => {
+    //return this.closeoutService.getBreakdown(state.estimates.selectedId).pipe(
+      return this.closeoutService.getBreakdown('123').pipe(
+      map(data => {
+        return new BreakdownLoaded(data);
+      })
+    )
+  },
+  onError: (action: LoadBreakdown, error) => {
+    console.error('Error', error);
+    return new FinalPricingLoadError(error);
+  }
+});
+
+@Effect()
+  updateGlobalFactorBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateGlobalFactorsModel, {
+    run: (action: UpdateGlobalFactorsModel, state: CloseoutPartialState) => {
+      const payload = {...state[CLOSEOUT_FEATURE_KEY].breakdown};
+      payload.globalFactors = action.payload;
+      
+      return this.closeoutService.saveBreakdown(payload).pipe(
+        map(data => {
+          return new CreateBreakdownPayloadModelSaved(data);
+        })
+      )
+    },
+    onError: (action: UpdateGlobalFactorsModel, error) => {
+      console.error('Error', error);
+      return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
+
+@Effect()
+  updateSystemBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateSystemsBreakdownsModel, {
+    run: (action: UpdateSystemsBreakdownsModel, state: CloseoutPartialState) => {
+      const payload = {...state[CLOSEOUT_FEATURE_KEY].breakdown};
+      payload.systemBreakdowns = action.payload;
+      
+      return this.closeoutService.saveBreakdown(payload).pipe(
+        map(data => {
+          return new CreateBreakdownPayloadModelSaved(data);
+        })
+      )
+    },
+    onError: (action: UpdateSystemsBreakdownsModel, error) => {
+      console.error('Error', error);
+      return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
+
+
+  @Effect()
+  updateDrawingBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateDrawingsBreakdownsModel, {
+    run: (action: UpdateDrawingsBreakdownsModel, state: CloseoutPartialState) => {
+      const payload = {...state[CLOSEOUT_FEATURE_KEY].breakdown};
+      payload.drawingBreakdowns = action.payload;
+      
+      return this.closeoutService.saveBreakdown(payload).pipe(
+        map(data => {
+          return new CreateBreakdownPayloadModelSaved(data);
+        })
+      )
+    },
+    onError: (action: UpdateDrawingsBreakdownsModel, error) => {
+      console.error('Error', error);
+      return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
+
+//END BREAKDOWN FACTORING
 
 
   @Effect()
