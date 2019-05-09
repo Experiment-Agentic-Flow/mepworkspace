@@ -27,16 +27,4 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     if (!this.costLibraryFacade.realService)
       localStorage.removeItem(CostLibraryCreationComponentConsts.key);
   }
-
-  deleteLibrary(name: string, id: string) {
-    /*const result = confirm(
-      'Are you sure you want to delete the cost library' + name + '?'
-    );
-    result.then((dialogResult: any) => {
-      if (dialogResult) {
-        this.costLibraryFacade.deleteEstimate(id);
-      }
-    });*/
-    this.costLibraryFacade.deleteCostLibrary(id);
-  }
 }
