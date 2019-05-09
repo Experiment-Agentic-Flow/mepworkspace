@@ -130,7 +130,7 @@ export class PricedItemsComponent implements OnInit {
   }
 
   isWarningNecessary(cellInfo) {
-    return (cellInfo.column.dataField == 'netPrice' || cellInfo.column.dataField == 'laborHours') && !cellInfo.value;
+    return (cellInfo.column.dataField === 'netPrice' || cellInfo.column.dataField === 'laborHours') && !cellInfo.value;
   }
 
   onOptionChanged(e) {
@@ -221,22 +221,17 @@ export class PricedItemsComponent implements OnInit {
   }
 
   getItemTypeSortValue = (rowData): ItemTypeOrder => {
-    return { componentGroup: rowData.componentGroup, itemType: rowData.itemType }
+    return { subProductName: rowData.subProductName, itemType: rowData.itemType }
   };
 
-  sortPricedItemsByItemType = (value1 : ItemTypeOrder, value2: ItemTypeOrder) => {
+  sortPricedItemsByItemType = (item1 : ItemTypeOrder, item2: ItemTypeOrder) => {
 
-    console.dir(value1);
-    console.dir(value2);
-    const value1Index = this.pricedItemTypeOrder.findIndex(value => value.componentGroup === value1.componentGroup && value.itemType === value1.itemType);
-    const value2Index = this.pricedItemTypeOrder.findIndex(value => value.componentGroup === value2.componentGroup && value.itemType === value2.itemType);
-    
-    console.log(`index 1: ${value1Index}, index 2:  ${value2Index}`);
-    let result;
+    const item1Index = this.pricedItemTypeOrder.findIndex(item => item.subProductName === item1.subProductName && item.itemType === item1.itemType);
+    const item2Index = this.pricedItemTypeOrder.findIndex(item => item.subProductName === item2.subProductName && item.itemType === item2.itemType);
 
-    if (value1Index === value2Index) return 0;
-    if (value1Index === -1) return 1; 
-    if (value2Index === -1) return -1;
-    return value1Index < value2Index ? -1 : 1;
+    if (item1Index === item2Index) return 0;
+    if (item1Index === -1) return 1; 
+    if (item2Index === -1) return -1;
+    return item1Index < item2Index ? -1 : 1;
   }
 }
