@@ -65,7 +65,7 @@ export class CosttypeRowComponent implements OnInit {
 
   ngOnInit() {
     if (!this.costtype)
-    this.costtype = new CostTypeDto();
+      this.costtype = new CostTypeDto();
     this.name.setInitialValue(this.costtype.name);
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -84,7 +84,7 @@ export class CosttypeRowComponent implements OnInit {
       this.costtype.datemodified = new Date();
       this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
     }
-  
+
     if (this.name.hasError) {
       return;
     }
@@ -137,28 +137,30 @@ export class CosttypeRowComponent implements OnInit {
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
-    const canDelete = !(this.costtype.pendingDelete || this.costtype.pendingDuplicate);   
+    const canDelete = !(this.costtype.pendingDelete || this.costtype.pendingDuplicate);
     const canDuplicate = !(this.costtype.isNewCostCategory || this.costtype.pendingDelete || this.costtype.pendingDuplicate);
 
     if (canDuplicate) {
       const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
       available.push(duplicateEntry);
-  }
-    if (canDelete) {
-      const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-      available.push(deleteEntry);
+    }
+    if (this.costTypesDto.length > 1) {
+      if (canDelete) {
+        const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+        available.push(deleteEntry);
+      }
     }
     return available;
   }
 
   moreClicked(key: string) {
     if (this.costtype.isNewCostCategory && key != MoreKeys.Delete)
-        return;
+      return;
 
     if (this.costtype.isLocked && key == MoreKeys.Delete)
-        return;
+      return;
     this.onMoreMenu.emit(key);
-}
+  }
 
   validateNameKey(): boolean {
     if (this.name.dirty && this.name.value != undefined) {
