@@ -1,0 +1,17 @@
+#rcorners2 {
+    border-radius: 25px;
+    border: 2px dashed #1f7bb5;
+    padding: 20px;
+    width: 100%;
+    height: 85px;
+  }
+  
+  #btnAddBreakdown {
+    background-color: transparent;
+    border: none;
+    color: #1f7bb5;
+  }
+  
+  #btnAddBreakdown:hover {
+    background-color: gainsboro;
+  }

@@ -102,8 +102,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onToolbarPreparing(e) {
-
-    
     e.toolbarOptions.items.unshift({
       location: 'before',
       template: 'ticksheetHeaderAddButton'

@@ -1,0 +1,24 @@
+<div style='font-family: Arial, Helvetica, sans-serif; font-size: 12px'>
+  <div *ngIf="showSystem; else showDrawing">
+    <div>
+      Removing your system breakdown will clear out any factoring changes you have made with that breakdown.
+    </div>
+  </div>
+
+  <ng-template #showDrawing>
+    <div>
+      Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.
+    </div>
+  </ng-template>
+  <div style='text-align: left; padding-top: 20px'>
+    <span>
+        <button (click)="onCancel($event)" class="btn midwidth " id="btnCancel">
+            Cancel
+          </button>    
+          <button (click)="onSwitch($event)" class="btn midwidth btn-primary" id="btnSwitch">
+              {{buttonText}}
+            </button>    
+    </span>
+
+  </div>
+</div>

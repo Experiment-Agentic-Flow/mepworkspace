@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LaborRatesComponent } from './labor-rates.component';
+import { BreaksystemComponent } from './breaksystem.component';
 
-describe('LaborRatesComponent', () => {
-  let component: LaborRatesComponent;
-  let fixture: ComponentFixture<LaborRatesComponent>;
+describe('BreaksystemComponent', () => {
+  let component: BreaksystemComponent;
+  let fixture: ComponentFixture<BreaksystemComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LaborRatesComponent ]
+      declarations: [ BreaksystemComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(LaborRatesComponent);
+    fixture = TestBed.createComponent(BreaksystemComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
