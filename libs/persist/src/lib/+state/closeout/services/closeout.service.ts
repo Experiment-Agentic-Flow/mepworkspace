@@ -9,6 +9,7 @@ import { GeneralExpensePayloadModel } from '../models/generalExpense';
 import { ContractPayloadModel } from '../models/subContractors';
 import { FinalPricingPayloadModel } from '../models/finalPricing';
 import { LaborPayloadModel } from '../models/labor';
+import { BreakdownPayloadModel } from '../models/breakdown';
 
 @Injectable({
   providedIn: 'root'
@@ -99,6 +100,20 @@ export class CloseoutService {
         ));
     }
   //END FINALPRICING
+
+  //BEGIN BREAKDOWN
+  getBreakdown(estimateId): Observable<BreakdownPayloadModel> {
+    return this.httpClient.get<BreakdownPayloadModel>(this.config.closeoutURI + '/breakdown/' + estimateId).pipe(
+      catchError(this.handleError('get breakdown factoring', null)
+      ));
+  }
+
+  saveBreakdown(labor: BreakdownPayloadModel): Observable<BreakdownPayloadModel> {
+    return this.httpClient.post<BreakdownPayloadModel>(this.config.closeoutURI + '/breakdown', labor).pipe(
+      catchError(this.handleError('save breakdown factoring', null)
+      ));
+    }
+  //END BREAKDOWN
 
   // getSubContractors(estimateId): Observable<SubContractors[]> {
   //   // return this.httpClient

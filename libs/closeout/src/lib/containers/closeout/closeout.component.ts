@@ -25,11 +25,11 @@ export class CloseoutComponent implements OnInit {
   nextButtonText = 'Rental Equipment';
   subAsync = this.closeoutFacade.subGroups$;
   callingComponetRef: string;
-  ignoreLaborLanding: boolean;
+  navToLaborLanding: boolean;
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
-    this.ignoreLaborLanding = true;//if we're coming from another lib/outside closeout menu, we want
+    this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
     //to navigate to rental equipment on RentalEquipment click
     //vs..when we're in a button click of the page, we want to
     //stay on the labor page via LaborLandingShow(true)
@@ -58,6 +58,7 @@ export class CloseoutComponent implements OnInit {
     switch (callingComponent) {
       case 'mep-crewrate':
         {
+          this.navToLaborLanding = true;
           this.nextButtonText = 'Labor';
           this.selectedPanel = 'labor'
           this.showLabor = true;
@@ -69,6 +70,7 @@ export class CloseoutComponent implements OnInit {
         }
       case 'mep-indirectlabor':
         {
+          this.navToLaborLanding = true;
           this.nextButtonText = 'Labor';
           this.selectedPanel = 'labor'
           this.showLabor = true;
@@ -78,7 +80,18 @@ export class CloseoutComponent implements OnInit {
           this.showFinal = false;
           break;
         }
-
+      case 'mep-breakmaster':
+        {
+          this.navToLaborLanding = true;
+          this.nextButtonText = 'Labor';
+          this.selectedPanel = 'labor'
+          this.showLabor = true;
+          this.showEquipment = false;
+          this.showGE = false;
+          this.showSubContractors = false;
+          this.showFinal = false;
+          break;
+        }
     }
   }
 
@@ -240,16 +253,16 @@ export class CloseoutComponent implements OnInit {
       case 'labor':
       default:
         this.closeoutFacade.DirectLaborTotalsShow(true);
-       
+
         this.selectedPanel = 'equipment';
-        if (!this.ignoreLaborLanding)//infers we're showing/hiding page content via button clicks vs original navigation to page
+        if (this.navToLaborLanding)//infers we're showing/hiding page content via button clicks vs original navigation to page
         {
           this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
           this.nextButtonText = 'Rental Equipment';
           this.showLabor = true;
           this.showEquipment = false;
         }
-        else //infers original navigation to this page
+        else //infers original navigation to this page where this.navToLaborLanding = false
         {
           this.nextButtonText = 'General Expenses';
           this.showLabor = false;
@@ -260,7 +273,7 @@ export class CloseoutComponent implements OnInit {
         this.showFinal = false;
         break;
     }
-    this.ignoreLaborLanding = false;
+    // this.navToLaborLanding = true;
   }
 
 }
