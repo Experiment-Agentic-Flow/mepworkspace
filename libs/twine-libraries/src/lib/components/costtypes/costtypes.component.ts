@@ -82,17 +82,17 @@ export class CosttypeTableComponent implements OnInit {
   }
 
   moreClicked(key: string, costType: CostTypeDto) {
-    if (key == 'delete') {
-      this.deleteCostCategory(costType);    
+      if (key == 'delete') {
+        this.deleteCostCategory(costType);
+      }
     }
-  }
 
-  private divisionDeleted(costType: CostTypeDto) {
+  private costTypeDeleted(costType: CostTypeDto) {
     // Can't undo delete since its users are moved
     console.log("success deleting costtype: " + costType.name);
     costType.pendingDelete = false;
     this.costTypeData.remove(costType);
-    this.scrollToBottom();    
+    this.scrollToBottom();
   }
 
   private deleteCostCategory(costCategory: CostTypeDto) {
@@ -102,18 +102,19 @@ export class CosttypeTableComponent implements OnInit {
     }
     if (costCategory.isNewCostCategory) {
       costCategory.pendingDelete = true;
-      this.divisionDeleted(costCategory);
+      this.costTypeDeleted(costCategory);
       return;
     }
     const id = Object.throwIfUndefined(costCategory.id);
     costCategory.pendingDelete = true;
     for (var i = 0; i < this.costTypeData.length; i++) {
       if (id === this.costTypeData[i].id) {
+        costCategory.pendingDelete = false;
         costCategory = this.costTypeData[i];
         console.log(costCategory);
         this.costtypefacade.deleteCostType(costCategory.id);
-        this.divisionDeleted(costCategory);
-         // error => {}
+        this.costTypeDeleted(costCategory);
+        // error => {}
       }
     }
 
