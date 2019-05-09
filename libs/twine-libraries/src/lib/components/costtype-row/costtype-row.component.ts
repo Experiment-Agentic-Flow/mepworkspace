@@ -204,9 +204,10 @@ export class CosttypeRowComponent implements OnInit {
       }
 
       if (this.costTypesDto && this.name.dirty && this.name.value != undefined) {
-        let nameInUse = this.costTypesDto.any(p => p.name === this.name.value);
+        let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
         this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
-        if (this.name.hasError) return false;
+        if (this.name.hasError)
+          return false;
       }
     }
     this.name.errorCode = '';
