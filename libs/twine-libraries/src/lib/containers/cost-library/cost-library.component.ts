@@ -88,15 +88,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     console.log("Added an item");
   }
 
-  updateCostLibrary(){
-    // Pass values to construct JSON patch (which will exclude id)
-    let values: {[key: string]: any} = {};
-    values["id"] = this.library.id;
-    values["name"] = this.library.name;
-    // TODO: Other props if any, or use better way if found
-    this.costLibraryFacade.updateCostLibrary(values);
-  }
-
   private createMockLibrary () : LibraryDataVM
   {
     //TODO: get real library data
