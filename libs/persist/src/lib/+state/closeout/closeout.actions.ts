@@ -4,6 +4,7 @@ import { EquipmentPayloadModel } from './models/equipment';
 import { GeneralExpensePayloadModel } from './models/generalExpense';
 import { ContractPayloadModel, SubContractorGroup, SubContractor} from './models/subContractors';
 import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from './models/finalPricing';
+import { BreakdownPayloadModel, Breakdown, GlobalFactors } from './models/breakdown';
 
 export enum CloseoutActionTypes {
   LoadLabor = '[Closeout] Load Labor',
@@ -43,6 +44,16 @@ export enum CloseoutActionTypes {
   UpdateRentalEquipmentPricingModel = '[Closeout] Update Final Pricing Rental Equipment',
   UpdateGeneralExpensePricingModel = '[Closeout] Update Final Pricing General Expense',
   UpdateSubContractorsPricingModel = '[Closeout] Update Final Pricing Subcontractors',
+
+  LoadBreakdown = '[Closeout] Load Breakdown',
+  BreakdownLoaded = '[Closeout] Breakdown Loaded',
+  BreakdownLoadError = '[Closeout] Breakdown Load Error',
+  CreateBreakdownPayloadModel = '[Closeout] Save Breakdown',
+  CreateBreakdownPayloadModelSaved = '[Closeout] Breakdown Saved',
+  CreateBreakdownPayloadModelSaveError = '[Closeout] Breakdown Save Error',
+  UpdateGlobalFactorsModel = '[Closeout] Update Globla Factors Breakdown',
+  UpdateSystemsBreakdownsModel = '[Closeout] Update Systems Breakdown',
+  UpdateDrawingsBreakdownsModel = '[Closeout] Update Drawings Breakdown',
 
   CloseoutDataInitialized = '[Closeout] CloseoutDataInitialized',
   CloseoutDataInitializedError = "[Closeout] CloseoutDataInitializedError" 
@@ -241,6 +252,52 @@ export class UpdateSubContractorsPricingModel implements Action {
 }
 //END FINAL PRICING
 
+//BEGIN BREAKDOWN
+export class LoadBreakdown implements Action {
+  readonly type = CloseoutActionTypes.LoadBreakdown;
+}
+
+export class BreakdownLoaded implements Action {
+  readonly type = CloseoutActionTypes.BreakdownLoaded;
+  constructor(public payload: BreakdownPayloadModel) { }
+}
+
+export class BreakdownLoadError implements Action {
+  readonly type = CloseoutActionTypes.BreakdownLoadError;
+  constructor(public payload: any) { }
+}
+
+export class CreateBreakdownPayloadModel implements Action {
+  readonly type = CloseoutActionTypes.CreateBreakdownPayloadModel;
+  constructor(public payload: BreakdownPayloadModel) { }
+}
+
+export class CreateBreakdownPayloadModelSaveError implements Action {
+  readonly type = CloseoutActionTypes.CreateEquipmentPayloadModelSaveError;
+  constructor(public payload: any) { }
+}
+
+export class CreateBreakdownPayloadModelSaved implements Action {
+  readonly type = CloseoutActionTypes.CreateBreakdownPayloadModelSaved;
+  constructor(public payload: BreakdownPayloadModel) { }
+}
+
+export class UpdateGlobalFactorsModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateGlobalFactorsModel;
+  constructor(public payload: GlobalFactors[]) {}
+}
+export class UpdateSystemsBreakdownsModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateSystemsBreakdownsModel;
+  constructor(public payload: Breakdown[]) {}
+}
+
+export class UpdateDrawingsBreakdownsModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateDrawingsBreakdownsModel;
+  constructor(public payload: Breakdown[]) {}
+}
+
+//END BREAKDOWN
+
 export class CloseoutDataInitialized implements Action {
   readonly type = CloseoutActionTypes.CloseoutDataInitialized;
 }
@@ -299,6 +356,18 @@ export type CloseoutAction =
   UpdateGeneralExpensePricingModel |
   UpdateSubContractorsPricingModel |
 
+
+  LoadBreakdown |
+  BreakdownLoaded |
+  BreakdownLoadError |
+
+  CreateBreakdownPayloadModel |
+  CreateBreakdownPayloadModelSaved |
+  CreateBreakdownPayloadModelSaveError |
+  UpdateGlobalFactorsModel |
+  UpdateSystemsBreakdownsModel |
+  UpdateDrawingsBreakdownsModel |
+
   CloseoutDataInitialized |
   CloseoutDataInitializedError;
 
@@ -350,6 +419,17 @@ export const fromCloseoutActions = {
   UpdateRentalEquipmentPricingModel,
   UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel,
+
+  LoadBreakdown,
+  BreakdownLoaded,
+  BreakdownLoadError,
+
+  CreateBreakdownPayloadModel,
+  CreateBreakdownPayloadModelSaved,
+  CreateBreakdownPayloadModelSaveError,
+  UpdateGlobalFactorsModel,
+  UpdateSystemsBreakdownsModel,
+  UpdateDrawingsBreakdownsModel,
 
   CloseoutDataInitialized,
   CloseoutDataInitializedError
