@@ -1,0 +1,29 @@
+.calc-title{
+    padding-top: 20px;
+    text-align: right;
+    font-weight: bold;
+}
+
+@media (max-width: 1200px) {
+    .calc-title{
+        text-align: left;
+    }
+
+    .calc-total{
+        text-align: center;
+    }
+}
+
+
+.calc-row{
+    margin:0;
+}
+
+.calc-subtotal{
+    height: 100%;
+    text-align: right;
+    padding-top: 10px;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}

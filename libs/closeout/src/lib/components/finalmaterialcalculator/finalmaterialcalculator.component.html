@@ -2,53 +2,50 @@
   finalmaterialcalculator works!
 </p> -->
  
-  <div class="row">
-      <div class="col-2">
-          <div style="text-align: right">
-            <div style="padding-top: 10px;font-weight: bold">Material</div>
-          </div>
-        </div>
-    <div class="col-2">
-      <div style="text-align: right">
-        <div style="padding-top: 10px"><h5>Sub-Total</h5></div>
-        <p> {{ materialPricingModel.subtotal | currency }} </p>
-      </div>
+<div class="row calc-row grey-border-bottom">
+  <div class="col-xl-2 col-12 grey-border-right">
+    <div class="calc-title">Material</div>
+  </div>
+  <div class="col-xl-2 col-2">
+    <div class="calc-subtotal">
+      <div><h5>Sub-Total</h5></div>
+      <p> {{ materialPricingModel.subtotal | currency }} </p>
     </div>
-    <div class="col-8">
-      <div class="row">
-        <div class="col-3">
-          <div>
-            <h5>Tax</h5>
-          </div>
-          <dx-number-box id="tax" [(value)]="materialPricingModel.tax" format="#0.##%" (change)="onDataChange($event)"
-            [step]="0" (onFocusIn)="onFocusInAction($event)">
-          </dx-number-box>
+  </div>
+  <div class="col-xl-8 col-10">
+    <div class="row" style="padding: 10px 0;">
+      <div class="col-3 col-xl-3">
+        <div>
+          <h5>Tax</h5>
         </div>
-        <div class="col-3">
-          <div>
-            <h5>Overhead</h5>
-          </div>
-          <dx-number-box id="overhead" [(value)]="materialPricingModel.overhead" format="#0.##%"
-            (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)">
-          </dx-number-box>
+        <dx-number-box id="tax" [(value)]="materialPricingModel.tax" format="#0.##%" (change)="onDataChange($event)"
+          [step]="0" (onFocusIn)="onFocusInAction($event)">
+        </dx-number-box>
+      </div>
+      <div class="col-3 col-xl-3">
+        <div>
+          <h5>Overhead</h5>
         </div>
-        <div class="col-3">
-          <div>
-            <h5>Markup</h5>
-          </div>
-          <dx-number-box id="markup" [(value)]="materialPricingModel.markup" format="#0.##%"
-            (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)">
-          </dx-number-box>
+        <dx-number-box id="overhead" [(value)]="materialPricingModel.overhead" format="#0.##%"
+          (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)">
+        </dx-number-box>
+      </div>
+      <div class="col-3 col-xl-3">
+        <div>
+          <h5>Markup</h5>
         </div>
-        <div class="col-3">
-          <div style="padding-top: 10px;">
-            <h5>Total</h5>
-          </div>
-          <p style="font-weight: bold"> {{ materialPricingModel.total | currency }} </p>
-
+        <dx-number-box id="markup" [(value)]="materialPricingModel.markup" format="#0.##%"
+          (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)">
+        </dx-number-box>
+      </div>
+      <div class="col-3 col-xl-3">
+        <div style="padding-top: 10px;">
+          <h5>Total</h5>
         </div>
+        <p style="font-weight: bold"> {{ materialPricingModel.total | currency }} </p>
       </div>
     </div>
   </div>
+</div>
  
 <mep-finalmaterialdetail></mep-finalmaterialdetail>
