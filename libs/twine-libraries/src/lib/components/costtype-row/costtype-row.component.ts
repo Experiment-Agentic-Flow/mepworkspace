@@ -79,12 +79,12 @@ export class CosttypeRowComponent implements OnInit {
 
   applyNameChanges() {
 
-    if(!this.isNewRow){
-      this.costtype.name = this.name.value;
-      this.costtype.datemodified = new Date();
-      this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
-    }
-
+    // if(!this.isNewRow){
+    //   this.costtype.name = this.name.value;
+    //   this.costtype.datemodified = new Date();
+    //   this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
+    // }
+  
     if (this.name.hasError) {
       return;
     }
