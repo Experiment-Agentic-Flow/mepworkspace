@@ -53,6 +53,8 @@ describe('Priced items component', () => {
       getItemTypeOrder() { return []; }
     }
 
+    
+
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
@@ -404,7 +406,7 @@ describe('Priced items component', () => {
       expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
     });
 
-    it('should compare items and return +1 if item 1 is not defined in the list returned by the service', () => {
+    it('should compare items and return -1 if item 1 is not defined in the list returned by the service', () => {
 
       const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
       spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
@@ -414,10 +416,10 @@ describe('Priced items component', () => {
       const item1 = { subProductName: 'subProductNamex', itemType: 'itemx' };
       const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
 
-      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
     });
 
-    it('should compare items and return -1 if item 2 is not in the defined list returned by the service', () => {
+    it('should compare items and return +1 if item 2 is not in the defined list returned by the service', () => {
 
       const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
       spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
@@ -427,7 +429,7 @@ describe('Priced items component', () => {
       const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
       const item2 = { subProductName: 'subProductNamex', itemType: 'itemx' };
       
-      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
     });
 
     
@@ -443,51 +445,61 @@ describe('Priced items component', () => {
     });
   });
 
-  it ('onContentReady, should always set the item type column to sort last',()=>{
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+  describe('onContentReady', () => {
 
-    const eventData = {
-      component: {
-        expandRow() { },
-        columnOption(column, option, value) { }
+    fit('should add the item type column as the last sort if not present', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      const sortSpy=spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue({
+        sort: () => [],
+        load: () => { }
+      });
+
+      const eventData = {
+        component: {
+          expandRow() { },
+        }
+      };
+
+      subject.onContentReady(eventData);
+      subject.dataSourceSort$.subscribe((sort) => {
+        expect(sort.length).toBe(1);
+        expect(sort[sort.length - 1]).toBe('itemType');
+      });
+
+      expect(sortSpy).toHaveBeenCalledTimes(1);
+
+    });
+
+    it('should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.groupState = {
+        'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true },
+        'grouped-row-1,grouped-row-2': <any>{ key: ['grouped-row-1', 'grouped-row-2'], isExpanded: true },
+        'grouped-row-3': <any>{ key: ['grouped-row-3'], isExpanded: false }
       }
-    };
 
-    const sortIndexSpy = spyOn(eventData.component, 'columnOption');
-    subject.onContentReady(eventData);
+      const eventData = {
+        component: {
+          expandRow() { }
+        }
+      };
 
-    expect(sortIndexSpy).toHaveBeenCalledWith('itemType', 'sortIndex', 99);
-  });
+      const expandSpy = spyOn(eventData.component, 'expandRow');
 
-  it('onContentReady, should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
+      // Act
+      subject.onContentReady(eventData);
 
-    // Arrange
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    subject.groupState = {
-      'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true },
-      'grouped-row-1,grouped-row-2': <any>{ key: ['grouped-row-1', 'grouped-row-2'], isExpanded: true },
-      'grouped-row-3': <any>{ key: ['grouped-row-3'], isExpanded: false }
-    }
+      // Assert
+      expect(expandSpy).toHaveBeenCalledTimes(2);
+      expect(expandSpy.calls.allArgs()).toEqual([
+        [['grouped-row-1']],
+        [['grouped-row-1', 'grouped-row-2']]
+      ]);
 
-    const eventData = {
-      component: {
-        expandRow() { },
-        columnOption(column, option, value) { }
-      }
-    };
-
-    const expandSpy = spyOn(eventData.component, 'expandRow');
-
-    // Act
-    subject.onContentReady(eventData);
-
-    // Assert
-    expect(expandSpy).toHaveBeenCalledTimes(2);
-    expect(expandSpy.calls.allArgs()).toEqual([
-      [['grouped-row-1']],
-      [['grouped-row-1', 'grouped-row-2']]
-    ]);
-
+    });
   });
 
   describe('onOptionChanged', () => {

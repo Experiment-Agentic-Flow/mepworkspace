@@ -1,7 +1,7 @@
 <div style="padding-top: 12px;">
   <mep-missing-information-warning-box></mep-missing-information-warning-box>
 
-  <dx-data-grid id="priced-items-grid"
+  <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
