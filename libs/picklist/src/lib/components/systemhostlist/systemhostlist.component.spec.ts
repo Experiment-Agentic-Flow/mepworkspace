@@ -38,16 +38,16 @@ describe('SystemhostlistComponent', () => {
 
     fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
-    //component.configuredMaterials = new Array<ConfigureMaterialView>();
+ 
 
-    const systemSetupViewModelVar = new Observable<SystemSetupViewModel[]>();
-    const tenantPicklistsForEstimateVar = new Observable<PickListSetupViewModel[]>();
+    const systemSetupViewModelVar = new Array<SystemSetupViewModel>();
+    const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>();
     component.systemsForEstimate = systemSetupViewModelVar;
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
 
 
 
-    component.estimateSystems = [{
+    component.systemsForEstimate = [{
       id: '123',
       context: ContextSetting.Estimate,
       estimateId: null,
@@ -59,10 +59,11 @@ describe('SystemhostlistComponent', () => {
       delete: false,
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
-      jobItem: false
+      jobItem: false,
+      originalSeedSystemId: null
     }];
 
-    component.selected = component.estimateSystems[0];
+    component.selected = component.systemsForEstimate[0];
 
 
     fixture.detectChanges();
@@ -85,9 +86,9 @@ describe('SystemhostlistComponent', () => {
         called = true;
 
       });
-      component.estimateSystems[indexVal].update = false;
+      component.systemsForEstimate[indexVal].update = false;
       component.onCancelChanged(idVal, indexVal);
-      expect(component.estimateSystems[indexVal].update).toBe(false);
+      expect(component.systemsForEstimate[indexVal].update).toBe(false);
       expect(called).toBe(true);
 
     });
@@ -107,7 +108,8 @@ describe('SystemhostlistComponent', () => {
         delete: false,
         pickLists: null,
         update: false, // used in app to indicate if this object is in update mode
-        jobItem: false
+        jobItem: false,
+        originalSeedSystemId: null
       }
       let called = false;
 
@@ -117,9 +119,9 @@ describe('SystemhostlistComponent', () => {
         called = true;
 
       });
-      component.estimateSystems[indexVal].update = false;
+      component.systemsForEstimate[indexVal].update = false;
       component.onSaveChanges(system, indexVal);
-      expect(component.estimateSystems[indexVal].update).toBe(false);
+      expect(component.systemsForEstimate[indexVal].update).toBe(false);
       expect(called).toBe(true);
     });
 
@@ -146,8 +148,8 @@ describe('SystemhostlistComponent', () => {
 
       fixture.detectChanges();
 
-      component.estimateSystems.forEach(x => x.update = false)
-      expect(component.estimateSystems[0].update).toEqual(false);
+      component.systemsForEstimate.forEach(x => x.update = false)
+      expect(component.systemsForEstimate[0].update).toEqual(false);
 
       expect(component.selected.name).toEqual("test");
       expect(component.selected.update).toEqual(true);
@@ -165,7 +167,7 @@ describe('SystemhostlistComponent', () => {
       });
 
       component.onDeleteSystem(idVal, indexVal);
-      expect(component.estimateSystems[indexVal] === null);
+      expect(component.systemsForEstimate[indexVal] === null);
       expect(called).toBe(true);
     });
   });

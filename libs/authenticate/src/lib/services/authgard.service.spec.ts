@@ -8,6 +8,8 @@ import { of } from 'rxjs';
 describe('AuthgardService', () => {
 
   let storeStub: Store<{ auth: AuthState }>;
+  let guard: AuthguardService;
+  // let stub: Store<{ auth: AuthState }>;
 
   const authState : AuthState = <any>{
     token: null,
@@ -32,4 +34,16 @@ describe('AuthgardService', () => {
   it('should be created', inject([AuthguardService], (service: AuthguardService) => {
     expect(service).toBeTruthy();
   }));
+
+
+  xit('should return true', () => {
+    guard = TestBed.get(AuthguardService);
+
+
+    // stub = TestBed.get(Store);
+    // spyOn(stub, 'select').and.returnValue({ token: '', accessToken: '', authenticated: true, selectedCustomer: '' });
+
+    expect(guard.canActivate(null, null)).toBe( of(true)) ;    
+
+  })
 });

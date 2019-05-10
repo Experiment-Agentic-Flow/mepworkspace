@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { TwineCommonModule } from "./common/twine-common.module";
 
 import { LibrariesComponent } from './containers/libraries.component';
-import { CostlibrariesComponent } from './components/costlibraries/costlibraries.component';
+import { CostLibrariesComponent } from './components/costlibraries/costlibraries.component';
 import { CreateComponent } from './components/costlibraries/create/create.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { Route } from '@angular/router';
@@ -21,7 +21,11 @@ import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorM
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
-import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
+import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
+import { DragDropModule } from "@angular/cdk/drag-drop";
+import { ScrollDispatchModule } from "@angular/cdk/scrolling";
+import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
+import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -30,10 +34,19 @@ export const librariesRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, TwineCommonModule],
+  imports: [
+    CommonModule, 
+    RouterModule, 
+    FormsModule, 
+    MatIconModule, 
+    TwineCommonModule,
+    ScrollingModule,
+    ScrollDispatchModule,
+    DragDropModule,
+  ],
   declarations: [
     LibrariesComponent,
-    CostlibrariesComponent,
+    CostLibrariesComponent,
     CreateComponent,
     ChipComponent,
     ChipWbsBoxComponent,
@@ -44,7 +57,8 @@ export const librariesRoutes: Route[] = [
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
-    ViewcostlibrariesComponent,
+    WbsRowComponent,
+    ViewCostLibrariesComponent,
   ],
   providers: [CreateComponent]
 })
