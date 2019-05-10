@@ -1,8 +1,10 @@
 <div class="add-subcontractor-group">
     <div>
       <header style="padding-bottom: 8px;">
-        <div class="text-center" id="rcorners2" (click)="addSubContractorGroupClick();$event.stopPropagation;">
-          <i class="ticons ticons-add_circle"></i>Add Sub-contractor group
+        <div class="text-center" id="rcorners2">
+          <dx-button id="btnAddSubContractorGroup" (onClick)="addSubContractorGroupClick();$event.stopPropagation;">
+            <div class="plus-circle"></div>Add Sub-contractor group
+          </dx-button>
         </div>
       </header>
     </div>
