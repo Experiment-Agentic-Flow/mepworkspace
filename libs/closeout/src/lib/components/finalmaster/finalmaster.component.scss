@@ -1,3 +1,7 @@
+// The components that are used in finalmaster need to include this sheet in their .ts file styles
+// I put these here in order to have one source of truth for those styles
+// For larger sections (Material, Labor)
+
 .section-padding{
     padding-top:10px;
     padding-bottom: 10px;
@@ -47,6 +51,7 @@
     background-color:#F9F9FB;
     border-right: 1px solid #e2e2e7;
     border-left: 1px solid #e2e2e7;
+    height: 65px;
 }
 
 .line-item-title{
@@ -56,4 +61,72 @@
     font-size: 12px;
     font-weight: 700;
     height: 100%;
+}
+
+.line-item-total{
+    height: 100%;
+    display:flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+}
+
+.line-item-total > div {
+    padding: 0;
+    margin: 0;
+    font-size: 10px;
+}
+
+.line-item-total p{
+    padding: 0;
+    margin: 0;
+    font-size: 12px;
+}
+
+// For smaller sections (for now, Rental Equipment, General Expenses, Sub-contractors)
+
+.final-pricing-title{
+    height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-weight: bold;
+    padding-left: 20px;
+    
+}
+
+.final-pricing-title span{
+    font-size: 12px;
+}
+
+.final-pricing-total,
+.final-pricing-subtotal,
+.final-pricing-adjustment{
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+    font-size: 10px;
+}
+
+.final-pricing-total p{
+    padding: 0;
+    margin: 0;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.final-pricing-subtotal p{
+    padding: 0;
+    margin: 0;
+    font-size: 14px;
+}
+
+.final-pricing-adjustment > div{
+    padding-bottom: 5px;
+}
+
+.final-pricing-adjustment .dx-numberbox.dx-texteditor{
+    max-width: 100px;
 }
