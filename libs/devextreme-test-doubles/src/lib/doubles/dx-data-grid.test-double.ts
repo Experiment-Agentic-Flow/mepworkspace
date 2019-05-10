@@ -95,6 +95,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() editorOptions;
   @Input() allowSearch;
   @Input() allowGrouping;
+  @Input() cssClass;
 
 }
 
