@@ -6,7 +6,10 @@ import { SeedDataUtils } from "../utils/seed-data.util";
 import { takeoffData } from "../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
-import { calculateNetPriceForAllRows, getDiscountMultiplierForAllRows, calculateNetPriceForRows, calculateTotalPriceForRowsDiscountChanged, calculateTotalPriceForAllRows } from "../utils/calculations-using-data-helper.util";
+import { browser } from "protractor";
+import { calculateNetPriceForRows, calculateNetPriceForAllRows } from "../utils/net-price-calculations-using-data-helper.util";
+import { calculateTotalPriceForRowsDiscountChanged, calculateTotalPriceForAllRows } from "../utils/total-price-calculations-using-data-helper.util";
+import { getDiscountMultiplierForAllRows } from "../utils/discount-calculations-using-data-helper.util";
 
 describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -14,7 +17,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
 
-    const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierPopUpTests');
+    const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierCalculationTests');
     const fileName = 'E1.1 - Trimble WCO.pdf';
 
     beforeAll(async () => {
@@ -53,13 +56,13 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
 
     it('Test 2 - ensure that net price is correct after new discount mutiplier is applied', () => {
         pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.NetPrice, 0, 1, 16, 17).then((cellValues) => {
-            expect(cellValues).toEqual(calculateNetPriceForRows(9.000, 0, 1, 16, 17));
+            expect(cellValues).toEqual(calculateNetPriceForRows(0, 1, 16, 17));
         })
     })
 
     it('Test 3 - ensure that total price is correct after new discount mutiplier is applied', () => {
         pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.TotalPrice, 0, 1, 16, 17).then((cellValues) => {
-            expect(cellValues).toEqual(calculateTotalPriceForRowsDiscountChanged(9.000, 0, 1, 16, 17))
+            expect(cellValues).toEqual(calculateTotalPriceForRowsDiscountChanged(0, 1, 16, 17))
         })
     })
 

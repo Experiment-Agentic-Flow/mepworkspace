@@ -49,7 +49,7 @@ describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
     it('Test 2 - ensure that title of pop up dialogue is correct', () => {
         pricedItemsPage.applyDiscountMultiplierButton.click();
 
-        expect(pricedItemsPage.isTitleOfDiscountMultiplierPopUpCorrect()).toBeTruthy();
+        expect(pricedItemsPage.changeDiscountMultiplierPopUp.getText()).toEqual('Change discount multiplier');
         pricedItemsPage.cancelChangesToDiscountMultiplier();
     })
 

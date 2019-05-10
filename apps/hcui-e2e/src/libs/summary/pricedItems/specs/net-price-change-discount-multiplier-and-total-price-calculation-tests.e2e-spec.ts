@@ -2,13 +2,13 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { isCorrectTotalPriceDisplayed, isCorrectDiscountMultiplierDisplayed } from "../utils/calculations-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { takeoffData } from "../../../../../test-data/takeoff-data";
 import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
 import { SeedDataUtils } from "../utils/seed-data.util";
 import { EstimatesPage } from "../../../estimates/pages/estimates.page";
-import { calculateDiscountMultiplierForRows, calculateTotalPriceForRowsNetPriceChanged } from "../utils/calculations-using-data-helper.util";
+import { calculateDiscountMultiplierForRows } from "../utils/discount-calculations-using-data-helper.util";
+import { calculateTotalPriceForRowsNetPriceChanged } from "../utils/total-price-calculations-using-data-helper.util";
 
 describe('Priced Items - Changing Net Price Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -20,16 +20,16 @@ describe('Priced Items - Changing Net Price Tests', () => {
     const estimateName = generateUniqueName('pricedItemsChangingNetPriceTests');
 
     beforeAll(async() => {
-        // await seeder.login(
-        //     process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
+        await seeder.login(
+            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
 
-        // await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
 
-        // await seeder.seedData(
-        //     estimateName,
-        //     '0000001',
-        //     'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
-        //     takeoffData);
+        await seeder.seedData(
+            estimateName,
+            '0000001',
+            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            takeoffData);
 
         loginIfUserIsNotAlreadyLoggedIn();
         estimatesPage.clickOnEstimate(estimateName);
@@ -38,7 +38,7 @@ describe('Priced Items - Changing Net Price Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
     it('Test 1 - ensure that discount multiplier is calculated correctly when net price is changed', () => {
@@ -51,7 +51,7 @@ describe('Priced Items - Changing Net Price Tests', () => {
 
     it('Test 2 - ensure that total price is correct after net price is changed', () => {
         pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice).then((totalPrice) => {
-            expect(totalPrice).toEqual(calculateTotalPriceForRowsNetPriceChanged(99.99, 0)[0])
+            expect(totalPrice).toEqual(calculateTotalPriceForRowsNetPriceChanged(0)[0])
         })
     })
 
@@ -73,7 +73,7 @@ describe('Priced Items - Changing Net Price Tests', () => {
 
     it('Test 5 - ensure that total Price is 0 when net price is 0', () => {
         pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice).then((totalPrice) => {
-            expect(totalPrice).toEqual(calculateTotalPriceForRowsNetPriceChanged(0.00, 0)[0]);
+            expect(totalPrice).toEqual(calculateTotalPriceForRowsNetPriceChanged(0)[0]);
         })
     })
 
@@ -81,7 +81,7 @@ describe('Priced Items - Changing Net Price Tests', () => {
         pricedItemsPage.enterNewValueInGridCell(5, PricedItemsGridColumns.NetPrice, '99.99');
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(5, PricedItemsGridColumns.TotalPrice).then((totalPrice) => {
-            expect(totalPrice).toEqual(calculateTotalPriceForRowsNetPriceChanged(99.99, 5)[0]);
+            expect(totalPrice).toEqual(calculateTotalPriceForRowsNetPriceChanged(5)[0]);
         })
     })
 

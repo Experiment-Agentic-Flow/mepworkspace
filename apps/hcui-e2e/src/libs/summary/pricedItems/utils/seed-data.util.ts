@@ -131,6 +131,8 @@ export class Estimate {
 }
 
 export class Takeoff {
+  changedLabor? : number;
+  unit?: string;
   takeoffId?: string;
   id: string;
   quantity: number;
@@ -162,4 +164,6 @@ export class Takeoff {
   totalLabor?: number;
   picklistName?: string;
   drawingName: string;
+  changedNetPrice? : number;
+  changedDiscountMultiplier?: number
 }
