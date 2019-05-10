@@ -7,42 +7,42 @@
     <div class="calc-title">Labor</div>
   </div>
   <div class="col-xl-2 col-2">
-      <div class="calc-subtotal">
-        <div><h5>Sub-Total</h5></div>
+      <div class="final-pricing-subtotal">
+        <div>Sub-Total</div>
       <p> {{ laborPricingModel.subtotal | currency }} </p>
     </div>
   </div>
   <div class="col-xl-8 col-10">
     <div class="row" style="padding: 10px 0;">
       <div class="col-3 col-xl-3">
-        <div>
-          <h5>Tax</h5>
+        <div class="final-pricing-adjustment">
+          <div>Tax</div>
+          <dx-number-box id="tax" [(value)]="laborPricingModel.tax" format="#0.##%" (change)="onDataChange($event)"
+            [step]="0" (onFocusIn)="onFocusInAction($event)">
+          </dx-number-box>
         </div>
-        <dx-number-box id="tax" [(value)]="laborPricingModel.tax" format="#0.##%" (change)="onDataChange($event)"
-          [step]="0" (onFocusIn)="onFocusInAction($event)">
-        </dx-number-box>
       </div>
       <div class="col-3 col-xl-3">
-        <div>
-          <h5>Overhead</h5>
+        <div class="final-pricing-adjustment">
+          <div>Overhead</div>
+          <dx-number-box id="overhead" [(value)]="laborPricingModel.overhead" format="#0.##%"
+            (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)">
+          </dx-number-box>
         </div>
-        <dx-number-box id="overhead" [(value)]="laborPricingModel.overhead" format="#0.##%"
-          (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)">
-        </dx-number-box>
       </div>
       <div class="col-3 col-xl-3">
-        <div>
-          <h5>Markup</h5>
+        <div class="final-pricing-adjustment">
+          <div>Markup</div>
+          <dx-number-box id="markup" [(value)]="laborPricingModel.markup" format="#0.##%"
+            (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)">
+          </dx-number-box>
         </div>
-        <dx-number-box id="markup" [(value)]="laborPricingModel.markup" format="#0.##%"
-          (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)">
-        </dx-number-box>
       </div>
       <div class="col-3 col-xl-3">
-        <div style="padding-top: 10px;">
-          <h5>Total</h5>
+        <div class="final-pricing-total">
+          <div>Total</div>
+          <p> {{ laborPricingModel.total | currency }} </p>
         </div>
-        <p style="font-weight: bold"> {{ laborPricingModel.total | currency }} </p>
       </div>
     </div>
   </div>
