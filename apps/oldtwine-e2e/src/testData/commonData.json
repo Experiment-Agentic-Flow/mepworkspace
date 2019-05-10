@@ -1,5 +1,5 @@
 {
-    "textBoxInput":{
+    "textBoxInput": {
         "inputAlphanumeric": "11111111aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "input101Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "input150Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -14,21 +14,19 @@
         "singleCharWithTwoTrailingSpaces": "E  ",
         "subStringsWithSpaceInBetween": "Cost Library"
     },
-
-    "borderBottom":{
+    "borderBottom": {
         "blueBorderBottom": "3px solid rgb(0, 154, 217)",
-        "redBorderBottom" : "3px solid rgb(231, 43, 45)"
+        "redBorderBottom": "3px solid rgb(231, 43, 45)"
     },
-
     "errorString": {
         "maxLength100char": "This field must be no more than 100 characters long",
         "minLength3Char": "This field must be at least 3 characters long",
         "blankInput": "This field is required"
     },
-
     "buttonText": {
         "esc": "Esc",
         "next": "NEXT",
-        "create": "CREATE"
+        "create": "CREATE",
+        "previous": "PREVIOUS"
     }
 }
