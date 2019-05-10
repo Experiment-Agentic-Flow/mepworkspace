@@ -100,6 +100,7 @@ export class EstimatesPage {
     }
 
     clickOnEstimate(estimateName): any {
+        browser.refresh();
         const indexPage = new HoneycombIndexPage();
         const until = protractor.ExpectedConditions;
 
