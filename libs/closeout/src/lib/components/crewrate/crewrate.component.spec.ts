@@ -27,6 +27,10 @@ describe('CrewrateComponent', () => {
 
     totalHours: 0,
     laborCostTotal: 0,
+    directStarted: false,
+    indirectStarted: false,
+    breakdownStarted: false
+
   }
 
   closeoutFacadeStub = <any> {

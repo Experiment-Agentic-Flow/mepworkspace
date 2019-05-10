@@ -4,7 +4,7 @@
         <div *ngIf="!systemSelected">
             <div class="row">
                 <div class="col-6">
-                    <mep-systemselector (systemSelected)="onSystemSelected($event)" [tenantSystems]="tenantSystems"></mep-systemselector>
+                    <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
                 </div>
             </div>
         </div>
@@ -26,10 +26,11 @@
             </div>
             <div *ngFor="let item of systemSetupViewModel.pickLists; let i = index">
                 <div style="padding-left: 60px">
-                        <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.tid
-                        (removePicklistSelected)="onRemovePicklistSelected(i)" [used]=item.used [beforeSavingPicklist]="isValid">
+                        <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.tid  
+                        (removePicklistSelected)="onRemovePicklistSelected($event,i)"[used]=item.used [beforeSavingPicklist]="isValidPicklist"  
+                        (picklistSelectedChanged)="onPicklistSelectedChanged($event, item, i)">
                       </mep-picklistedit>
-                   
+
                 </div>
             </div>
         </div>
@@ -41,14 +42,13 @@
                 </div>
                 <div *ngIf="systemSelected" style="padding-top: 10px">
                     <dx-button id="btnRemoveSystemNew" icon="assets/images/delete_icon.png" text="Remove this system"
-                        (onClick)="removeSystem()"></dx-button>
-
+                        (onClick)="removeSystemNew()"></dx-button>
                 </div>
                 <div style="text-align: right; padding-right: 10px; padding-top: 10px">
                     <span style="padding-right: 10px">
-                        <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
+                        <dx-button text="Cancel" id="btnCancelSystem" (onClick)="onCancel()"></dx-button>
                     </span>
-                    <dx-button type="default" class=".btnSave" text="Save" [useSubmitBehavior]="true"></dx-button>
+                    <dx-button type="default" id="btnSaveSystem" class=".btnSave" text="Save" [useSubmitBehavior]="true"></dx-button>
                 </div>
             </div>
         </div>

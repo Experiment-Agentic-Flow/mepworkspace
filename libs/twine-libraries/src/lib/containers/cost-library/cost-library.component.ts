@@ -2,13 +2,14 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
+
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -16,218 +17,57 @@ import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
   styleUrls: ['./cost-library.component.scss']
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
-  costLibraryId: number;
+  costLibraryId: string;
   private sub: any;
+  private sub1: any;
   public library: LibraryDataVM;
-  public systemCostTypes: CostTypeVM[];
 
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
 
-  constructor(private route: ActivatedRoute) {
-
-    //TODO: get real library data
-    this.library = new LibraryDataVM();
-    this.library.items = [];
-    this.library.name = "Sample Cost Library";
-
-    //cost types
-    this.systemCostTypes = [];
-
-    let costType = new CostTypeVM();
-    costType.id = "1";
-    costType.order = 1;
-    costType.code = "Labor";
-    costType.name = "Labour";
-    this.systemCostTypes.push(costType);
-
-    costType = new CostTypeVM();
-    costType.id = "2";
-    costType.order = 2;
-    costType.code = "Material";
-    costType.name = "Material";
-    this.systemCostTypes.push(costType);
-
-    costType = new CostTypeVM();
-    costType.id = "3";
-    costType.order = 3;
-    costType.code = "Equipment";
-    costType.name = "Equipment";
-    this.systemCostTypes.push(costType);
-
-    costType = new CostTypeVM();
-    costType.id = "4";
-    costType.order = 4;
-    costType.code = "Subcontractor";
-    costType.name = "Subcontractor";
-    this.systemCostTypes.push(costType);
-
-    costType = new CostTypeVM();
-    costType.id = "5";
-    costType.order = 5;
-    costType.code = "Other";
-    costType.name = "Other";
-    this.systemCostTypes.push(costType);
-
-    //wbs types
-    this.library.wbsTypes = [];
-
-    let wbsType = new WbsTypeVM();
-    wbsType.code = "Minor";
-    wbsType.name = "Minor Section";
-    wbsType.order = 1;
-    wbsType.wbses = [];
-    this.library.wbsTypes.push(wbsType);
-
-    wbsType = new WbsTypeVM();
-    wbsType.code = "Location";
-    wbsType.name = "Location";
-    wbsType.order = 2;
-    wbsType.wbses = [];
-    this.library.wbsTypes.push(wbsType);
-
-    wbsType = new WbsTypeVM();
-    wbsType.code = "JobCostCat";
-    wbsType.name = "Job Cost Category";
-    wbsType.order = 3;
-    wbsType.wbses = [];
-    wbsType.isJobCostCategory = true;
-    this.library.wbsTypes.push(wbsType);
-
-    this.library.costCenters = [];
-
-    let costCenter = new CostCenterVM();
-    costCenter.id = "1";
-    costCenter.order = 1;
-    costCenter.name = "East";
-    this.library.costCenters.push(costCenter);
-
-    costCenter = new CostCenterVM();
-    costCenter.id = "2";
-    costCenter.order = 3;
-    costCenter.name = "Central";
-    this.library.costCenters.push(costCenter);
-
-    //first item
-    let item = new ItemVM();
-    this.library.items.push(item);
-    item.id = "1";
-    item.code = "0010";
-    item.description = "4 inch concrete slab";
-    item.takeoffUnit = "sqft";
-    item.formulaId = "1";
-    item.costs = {};
-    item.wbses = {};
-    item.costCenters = {};
-
-    //first item costs
-    let cost = new CostVM();
-    cost.costType = this.systemCostTypes[0];
-    cost.conversion = 0.1;
-    cost.rate = 20;
-    cost.unit = "hour";
-    cost.unitCost = 2;
-    
-    cost.costCenter = this.library.costCenters[0];
-    item.costs[cost.costType.code] = cost;
-  
-    cost = new CostVM();
-    cost.costType = this.systemCostTypes[1];
-    cost.conversion = 0.012345679012345678;
-    cost.rate = 80;
-    cost.unit = "cuyd";
-    cost.unitCost = 2;
-    cost.costCenter = this.library.costCenters[0];
-    item.costs[cost.costType.code] = cost;
-
-    wbsType = this.library.wbsTypes[0];  
-
-    //first item wbses
-    let wbs = new WbsVM();
-    wbs.wbsType = wbsType;
-    wbs.code = "021010";
-    wbs.name = "Concrete Slab";
-    item.wbses[wbsType.code] = wbs;
-    wbsType.wbses.push(wbs);
-
-    wbsType = this.library.wbsTypes[1];
-
-    wbs = new WbsVM();
-    wbs.wbsType = wbsType;
-    wbs.name = "Driveway";
-    item.wbses[wbsType.code] = wbs;
-    wbsType.wbses.push(wbs);
-
-    wbsType = this.library.wbsTypes[2];
-
-    wbs = new WbsVM();
-    wbs.wbsType = wbsType;
-    wbs.id = "";
-    wbs.code = "";
-    wbs.name = "";
-    wbsType.wbses.push(wbs);
-
-    wbs = new WbsVM();
-    wbs.wbsType = wbsType;
-    wbs.id = "JCC1";
-    wbs.code = "JCC 1";
-    wbs.name = "JCC 1";
-    wbsType.wbses.push(wbs);
-
-    wbs = new WbsVM();
-    wbs.wbsType = wbsType;
-    wbs.id = "JCC2";
-    wbs.code = "JCC 2";
-    wbs.name = "JCC 2";
-    wbsType.wbses.push(wbs);
-
-    //second item
-    item = new ItemVM();
-    this.library.items.push(item);
-    item.id = "2";
-    item.code = "0020";
-    item.description = "Concrete slab finishing";
-    item.takeoffUnit = "sqft";
-    item.formulaId = "1";
-    item.costs = {};
-    item.wbses = {};
-    item.costCenters = {};
- 
-    //second item costs
-    cost = new CostVM();
-    cost.costType = this.systemCostTypes[0];
-    cost.conversion = 0.1;
-    cost.rate = 20;
-    cost.unit = "hour";
-    cost.unitCost = 0.9876543209876543;
-    item.costs[cost.costType.code] = cost;
-
-    //second item wbses
-    wbs = new WbsVM();
-    wbs.wbsType = this.library.wbsTypes[0];
-    wbs.code = "021010";
-    wbs.name = "Concrete Slab";
-    item.wbses[wbs.wbsType.code] = wbs;
-
-    wbs = new WbsVM();
-    wbs.wbsType = this.library.wbsTypes[1];
-    wbs.name = "Driveway";
-    item.wbses[wbs.wbsType.code] = wbs;
-    }
+  // Or use CL svc client instead of facade
+  constructor(private route: ActivatedRoute, private costLibraryFacade: CostLibrariesFacade) {
+    this.library = this.createMockLibrary();
+  }
 
   ngOnInit() {
-    this.sub = this.route.params.subscribe(params => {
-      this.costLibraryId = +params['costLibraryId']; // (+) converts string 'id' to a number
+    // Call it in case before VCL does
+    if (this.costLibraryFacade.realService){
+      // TODO: How do I check if libs aren't loaded?
+      this.costLibraryFacade.loadAll();
 
-      // TODO: Load CL using twine-persist
-      this.library.id = this.costLibraryId.toString();
-      this.setBreadcrumbs(this.library.name);
+      this.sub1 = this.costLibraryFacade.selectedSpreadsheet$.subscribe(data => {
+        if (data){
+          console.log("Got SP", data);
+          this.library.name = data.name;
+          this.library.id = data.id;
+          // TODO: Others
+
+          this.setBreadcrumbs(this.library.name);
+        }
+      });
+    }
+    
+    this.sub = this.route.params.subscribe(params => {
+      this.costLibraryId = params['costLibraryId'];
+
+      if (this.costLibraryId != "12345" && this.costLibraryFacade.realService) {
+        // Load CL using twine-persist
+        this.costLibraryFacade.getLibraryForSpreadsheet(this.costLibraryId);
+      }
+      else {
+        this.library.id = this.costLibraryId;
+        this.library.name = "Sample Cost Library";
+        this.setBreadcrumbs(this.library.name);
+      }
     });
   }
 
   ngOnDestroy() {
     this.sub.unsubscribe();
+    if (this.sub1)
+      this.sub1.unsubscribe();
   }
 
   private setBreadcrumbs(libName: string) {
@@ -241,9 +81,234 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private addItem()
   {
     let item = new ItemVM();
-    item.libraryId = this.library.id;
-    item.description = "new item";  // TODO: I18N
-    item.takeoffUnit = "each";
+    item.id = "" + (this.library.items.length + 1);
+    item.description = `Test Item ${Math.random()}`;
+    item.takeoffUnit = "sqft";
     this.library.items.push(item);
+    console.log("Added an item");
+  }
+
+  private createMockLibrary () : LibraryDataVM
+  {
+    //TODO: get real library data
+    var library = new LibraryDataVM;
+    library.items = [];
+    library.wbsTypes = [];
+    library.systemWbsTypes = [];
+    library.systemWbses = [];
+    library.systemCostTypes = [];
+    library.name = "Sample Cost Library";
+
+    //cost types
+    var costType = new CostTypeVM();
+    costType.code = "Labor";
+    costType.name = "Labour";
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.code = "Material";
+    costType.name = "Material";
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.code = "Equip";
+    costType.name = "Equipment";
+    library.systemCostTypes.push(costType);
+
+    //wbs types
+    var csiWbsType = new WbsTypeVM();
+    csiWbsType.id = "1";
+    csiWbsType.order = 1;
+    csiWbsType.code = "CSI";
+    csiWbsType.name = "CSI";
+    library.wbsTypes.push(csiWbsType);
+    library.systemWbsTypes.push(csiWbsType);
+
+    var divWbsType = new WbsTypeVM();
+    divWbsType.id = "2";
+    divWbsType.order = 2;
+    divWbsType.code = "Division";
+    divWbsType.name = "Division";
+    divWbsType.parent = csiWbsType;
+    library.systemWbsTypes.push(divWbsType);
+
+    var majorWbsType = new WbsTypeVM();
+    majorWbsType.id = "3";
+    majorWbsType.order = 3;
+    majorWbsType.code = "Major";
+    majorWbsType.name = "Major Section";
+    majorWbsType.parent = divWbsType;
+    library.systemWbsTypes.push(majorWbsType);
+
+    var minorWbsType = new WbsTypeVM();
+    minorWbsType.id = "4";
+    minorWbsType.order = 4;
+    minorWbsType.code = "Minor";
+    minorWbsType.name = "Minor Section";
+    minorWbsType.parent = majorWbsType;
+    library.systemWbsTypes.push(minorWbsType);
+
+    var locWbsType = new WbsTypeVM();
+    locWbsType.id = "5";
+    locWbsType.order = 5;
+    locWbsType.code = "Location";
+    locWbsType.name = "Location";
+    library.systemWbsTypes.push(locWbsType);
+
+    var jobCostWbsType = new WbsTypeVM();
+    jobCostWbsType.id = "6";
+    jobCostWbsType.order = 7;
+    jobCostWbsType.code = "JobCost";
+    jobCostWbsType.name = "Job Cost Phase";
+    library.wbsTypes.push(jobCostWbsType);
+    library.systemWbsTypes.push(jobCostWbsType);
+
+    var acctWbsType = new WbsTypeVM();
+    acctWbsType.id = "7";
+    acctWbsType.order = 6;
+    acctWbsType.code = "Acct";
+    acctWbsType.name = "Accounting";
+    library.wbsTypes.push(acctWbsType);
+    library.systemWbsTypes.push(acctWbsType);
+
+    var wbs8WbsType = new WbsTypeVM();
+    wbs8WbsType.id = "8";
+    wbs8WbsType.order = 8;
+    wbs8WbsType.code = "Wbs8";
+    wbs8WbsType.name = "Wbs 8";
+    library.wbsTypes.push(wbs8WbsType);
+    library.systemWbsTypes.push(wbs8WbsType);
+
+    var wbs9WbsType = new WbsTypeVM();
+    wbs9WbsType.id = "9";
+    wbs9WbsType.order = 9;
+    wbs9WbsType.code = "Wbs9";
+    wbs9WbsType.name = "Wbs 9";
+    library.wbsTypes.push(wbs9WbsType);
+    library.systemWbsTypes.push(wbs9WbsType);
+
+    library.wbsTypes.sort((wt1: WbsTypeVM, wt2: WbsTypeVM) => wt1.order - wt2.order);
+
+    //system wbses (wbs items)
+    var div = new WbsVM();
+    div.wbsType = library.systemWbsTypes[1];
+    div.code = "03";
+    div.name = "Concrete";
+    library.systemWbses.push(div);
+
+    var maj = new WbsVM();
+    maj.wbsType = library.systemWbsTypes[2];
+    maj.code = "0301";
+    maj.name = "Concrete Cast In Place";
+    maj.parent = div;
+    library.systemWbses.push(maj);
+
+    var min1 = new WbsVM();
+    min1.wbsType = library.systemWbsTypes[3];
+    min1.code = "030101";
+    min1.name = "Concrete Material";
+    min1.parent = maj;
+    library.systemWbses.push(min1);
+
+    var min2 = new WbsVM();
+    min2.wbsType = library.systemWbsTypes[3];
+    min2.code = "030102";
+    min2.name = "Concrete Finishing";
+    min2.parent = maj;
+    library.systemWbses.push(min2);
+
+    var jc = new WbsVM();
+    jc.wbsType = library.systemWbsTypes[5];
+    jc.code = "03.100";
+    jc.name = "Concrete Flatwork";
+    library.systemWbses.push(jc);
+
+    var acct1 = new WbsVM();
+    acct1.wbsType = library.systemWbsTypes[6];
+    acct1.code = "111222";
+    acct1.name = "Self Perform Concrete Work";
+    library.systemWbses.push(acct1);
+
+    var acct2 = new WbsVM();
+    acct2.wbsType = library.systemWbsTypes[6];
+    acct2.code = "111333";
+    acct2.name = "Self Perform Coordinated Concrete Work";
+    library.systemWbses.push(acct2);
+
+    var wbs8 = new WbsVM();
+    wbs8.wbsType = library.systemWbsTypes[7];
+    wbs8.code = "10";
+    wbs8.name = "Subcontracted work";
+    library.systemWbses.push(wbs8);
+
+    var wbs9 = new WbsVM();
+    wbs9.wbsType = library.systemWbsTypes[8];
+    wbs9.code = "AA";
+    wbs9.name = "Insured";
+    library.systemWbses.push(wbs9);
+
+    //first item
+    var item = new ItemVM();
+    library.items.push(item);
+    item.id = "1";
+    item.code = "0010";
+    item.description = "4 inch concrete slab";
+    item.takeoffUnit = "sqft";
+    item.costs = {};
+    item.wbses = {};
+
+    //first item costs
+    var cost = new CostVM();
+    cost.costType = library.systemCostTypes[0];
+    cost.conversion = 0.1;
+    cost.rate = 20;
+    cost.unit = "hour";
+    cost.unitCost = 2;
+    item.costs[cost.costType.code] = cost;
+
+    cost = new CostVM();
+    cost.costType = library.systemCostTypes[1];
+    cost.conversion = 0.012345679012345678;
+    cost.rate = 80;
+    cost.unit = "cuyd";
+    cost.unitCost = 2;
+    item.costs[cost.costType.code] = cost;
+
+    //first item wbses
+    item.wbses[minorWbsType.code] = min1;
+    item.wbses[jobCostWbsType.code] = jc;
+    item.wbses[acctWbsType.code] = acct1;
+    item.wbses[wbs8WbsType.code] = wbs8;
+    item.wbses[wbs9WbsType.code] = wbs9;
+
+    for (let ix = 0; ix < 50000; ix++) {
+      //second item
+      item = new ItemVM();
+      library.items.push(item);
+      item.id = "" + (ix + 2);
+      item.code = "00" + ((ix + 2) * 10);
+      item.description = "Concrete slab finishing " + (ix + 1);
+      item.takeoffUnit = "sqft";
+      item.costs = {};
+      item.wbses = {};
+      
+      //second item costs
+      cost = new CostVM();
+      cost.costType = library.systemCostTypes[0];
+      cost.conversion = 0.1;
+      cost.rate = 20;
+      cost.unit = "hour";
+      cost.unitCost = 0.9876543209876543;
+      item.costs[cost.costType.code] = cost;
+
+      //second item wbses
+      item.wbses[minorWbsType.code] = min2;
+      item.wbses[jobCostWbsType.code] = jc;
+      item.wbses[acctWbsType.code] = acct1;
+      item.wbses[wbs8WbsType.code] = wbs8;
+      item.wbses[wbs9WbsType.code] = wbs9;
+    }
+
+    return library;
   }
 }

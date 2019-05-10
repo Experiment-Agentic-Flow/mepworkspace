@@ -1,24 +1,42 @@
 import { Injectable } from '@angular/core';
-
 import { select, Store } from '@ngrx/store';
 
-import { CostlibrariesPartialState, CostLibrary } from './costlibraries.reducer';
-import { costlibrariesQuery } from './costlibraries.selectors';
-import { LoadCostlibraries, CreateCostLibrary } from './costlibraries.actions';
+import { CostLibrariesPartialState, CostLibrary } from './costlibraries.reducer';
+import { CostLibraryCreateDto } from '@hcworkspace/twine-persist';
+import { costLibrariesQuery } from './costlibraries.selectors';
+import { LoadCostLibraries, CreateCostLibrary, GetLibraryForSpreadsheet, DeleteCostLibrary, UpdateCostLibrary } from './costlibraries.actions';
 
+// Facade to hide details of actions, effects, reducer and selectors
 @Injectable()
-export class CostlibrariesFacade {
-  loaded$ = this.store.pipe(select(costlibrariesQuery.getLoaded));
-  allCostlibraries$ = this.store.pipe(select(costlibrariesQuery.getAllCostlibraries));
-  selectedCostlibraries$ = this.store.pipe(select(costlibrariesQuery.getSelectedCostlibraries));
+export class CostLibrariesFacade {
+  // Observerables
+  loaded$ = this.store.pipe(select(costLibrariesQuery.getLoaded));
+  allCostlibraries$ = this.store.pipe(select(costLibrariesQuery.getAllCostlibraries));
+  selectedSpreadsheet$ = this.store.pipe(select(costLibrariesQuery.getSelectedSpreadsheet));
+  createdId$ = this.store.pipe(select(costLibrariesQuery.getCreatedId));
 
-  constructor(private store: Store<CostlibrariesPartialState>) {}
+  // Copied from CostLibraryService for facade clients to use
+  realService = false;
+
+  constructor(private store: Store<CostLibrariesPartialState>) {}
 
   loadAll() {
-    this.store.dispatch(new LoadCostlibraries());
+    this.store.dispatch(new LoadCostLibraries());
   }
 
-  createCostLibrary(costLibrary: CostLibrary) {
+  createCostLibrary(costLibrary: CostLibraryCreateDto) {
     this.store.dispatch(new CreateCostLibrary(costLibrary));
+  }
+
+  getLibraryForSpreadsheet(id: string) {
+    this.store.dispatch(new GetLibraryForSpreadsheet(id));
+  }
+
+  deleteCostLibrary(id: string){
+    this.store.dispatch(new DeleteCostLibrary(id))
+  }
+
+  updateCostLibrary(values: {[key: string]: any}){
+    this.store.dispatch(new UpdateCostLibrary(values));
   }
 }

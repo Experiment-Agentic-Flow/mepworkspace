@@ -2,10 +2,11 @@ import { RateTypeModel } from './../../models/ratetype.model';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import CustomStore from 'devextreme/data/custom_store';
-import { Component, OnInit, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, ViewChild } from '@angular/core';
 import { CloseoutFacade, UpdatablePropertyNamesEquipment, NewEquipmentViewModel } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, EquipmentViewModel, RateType } from '@hcworkspace/persist';import { Observable } from 'rxjs';
 import { map, takeWhile } from "rxjs/operators";
+import { DxDataGridComponent } from 'devextreme-angular';
 
 
 @Component({
@@ -38,7 +39,11 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   };
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
+  @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent;
   alive=true;
+  added = false;
+  gridRowLength: number; 
+
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
@@ -125,6 +130,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   addEquipment() {
     this.updatedEquipmentPayload.equipmentList.push(this.newEquipment);
     this.saveEquipment.emit(this.updatedEquipmentPayload);
+    this.added = true;
   }
 
   initRateTypeOptions() {
@@ -180,6 +186,23 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   onKeyPress(e) {
     if (e.event.keyCode === 46) {
       e.event.preventDefault();
+    }
+  }
+
+  onContentReady(e) {
+    const gridRowLengthCurrent = this.gridRowLength - 1;
+    this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
+    if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
+
+      //console.log("gridRowLength "+this.gridRowLength)
+      if (this.added) {
+        this.added = false;
+        setTimeout(() => {
+          const cell = this.dataGrid.instance.getCellElement(this.gridRowLength, 'equipment');
+          this.dataGrid.instance.focus(cell);
+          this.dataGrid.instance.editCell(this.gridRowLength, 'equipment');
+        }, 700);
+      }
     }
   }
 

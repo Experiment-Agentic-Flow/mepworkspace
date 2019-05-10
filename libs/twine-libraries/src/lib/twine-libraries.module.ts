@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { TwineCommonModule } from "./common/twine-common.module";
 
 import { LibrariesComponent } from './containers/libraries.component';
-import { CostlibrariesComponent } from './components/costlibraries/costlibraries.component';
+import { CostLibrariesComponent } from './components/costlibraries/costlibraries.component';
 import { CreateComponent } from './components/costlibraries/create/create.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { Route } from '@angular/router';
@@ -18,10 +18,6 @@ import { CostLibraryComponent } from './containers/cost-library/cost-library.com
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
-import { ItemsContainer2Component } from './components/costlibraries/items-container/items-container2.component';
-import { ItemRowContainer2Component } from './components/costlibraries/item-row-container/item-row-container2.component';
-import { ItemFormItemRowComponent } from './components/costlibraries/item-form-item-row/item-form-item-row.component';
-import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -30,17 +26,27 @@ export const librariesRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, TwineCommonModule],
+  imports: [
+    CommonModule, 
+    RouterModule, 
+    FormsModule, 
+    MatIconModule, 
+    TwineCommonModule,
+    ScrollingModule,
+    ScrollDispatchModule,
+    DragDropModule,
+  ],
   declarations: [
     LibrariesComponent,
-    CostlibrariesComponent,
+    CostLibrariesComponent,
     CreateComponent,
     ChipComponent,
     ChipWbsBoxComponent,
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
-    ViewcostlibrariesComponent,
+    WbsRowComponent,
+    ViewCostLibrariesComponent,
     ItemsContainer2Component,    
     ItemRowContainer2Component,    
     ItemFormItemRowComponent,    

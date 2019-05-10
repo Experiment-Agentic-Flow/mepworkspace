@@ -95,6 +95,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() editorOptions;
   @Input() allowSearch;
   @Input() allowGrouping;
+  @Input() cssClass;
 
 }
 
@@ -114,7 +115,8 @@ export class DxoColumnChooserTestDoubleComponent {
 export class DxoExportTestDoubleComponent {
  @Input() enabled;
  @Input() fileName;
- @Input()allowExportSelectedData
+ @Input() allowExportSelectedData;
+ @Input() customizeExcelCell;
 }
 
 @Component({ selector: 'dxo-grouping', template: '' })
