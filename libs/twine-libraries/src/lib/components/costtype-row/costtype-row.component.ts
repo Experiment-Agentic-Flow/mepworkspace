@@ -64,6 +64,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   ngOnInit() {
+    
     if (!this.costtype)
       this.costtype = new CostTypeDto();
     this.name.setInitialValue(this.costtype.name);
@@ -143,6 +144,10 @@ export class CosttypeRowComponent implements OnInit {
     if (canDuplicate) {
       const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
       available.push(duplicateEntry);
+  }
+    if (canDelete) {
+      const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+      available.push(deleteEntry);
     }
     if (this.costTypesDto.length > 1) {
       if (canDelete) {
