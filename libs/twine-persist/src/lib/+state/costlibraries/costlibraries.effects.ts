@@ -29,7 +29,7 @@ import { CostLibraryDto } from '../../costlibraries/models/costlibrary';
 @Injectable()
 export class CostLibrariesEffects {
   @Effect()
-  loadCostlibraries$ = this.dataPersistence.fetch(CostLibrariesActionTypes.LoadCostlibraries, {
+  loadCostlibraries$ = this.dataPersistence.fetch(CostLibrariesActionTypes.LoadCostLibraries, {
     run: (action: LoadCostLibraries, state: CostLibrariesPartialState) => {
       return this.costLibrariesService.getCostLibraries().pipe(
         map(data => {
@@ -60,7 +60,7 @@ export class CostLibrariesEffects {
   getLibraryForSpreadsheet$ = this.dataPersistence.fetch(CostLibrariesActionTypes.GetLibraryForSpreadsheet, {
     run: (action: GetLibraryForSpreadsheet, state: CostLibrariesPartialState) => {
       return this.costLibrariesService.getLibraryForSpreadsheet(action.payload).pipe(
-        map(data => { 
+        map(data => {
           return new GotLibraryForSpreadsheet(data);
         })
       );
@@ -88,7 +88,7 @@ export class CostLibrariesEffects {
   @Effect()
   updateCostLibrary$ = this.dataPersistence.pessimisticUpdate(CostLibrariesActionTypes.UpdateCostLibrary, {
     run: (action: UpdateCostLibrary) => {
-      return this.costLibrariesService.updateCostLibrary(action.payload).pipe( 
+      return this.costLibrariesService.updateCostLibrary(action.payload).pipe(
         mapTo(new CostLibraryUpdated())
       );
     },
