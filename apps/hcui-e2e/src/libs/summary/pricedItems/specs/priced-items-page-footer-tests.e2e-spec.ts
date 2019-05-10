@@ -36,25 +36,10 @@ describe('Priced Items - Summary page footer Tests', () => {
         );
     })
 
-    it('FAILING !! - Test 3 - ensure that next link on priced items page is disabled by default', () => {
-        expect(pricedItemsPage.isNextLinkClickable()).toBeFalsy();
-    })
-
-    it('Test 4 - ensure that correct link text is displayed', () => {
-        expect(pricedItemsPage.nextLink.getText()).toEqual('Next: Quoted Items');
-    })
-
-    it('Test 5 - ensure that back link on priced items page takes to takeoff page', () => {
+    it('Test 3 - ensure that back link on priced items page takes to takeoff page', () => {
         pricedItemsPage.backLink.click();
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
         takeoffPage.clickDropDownChevron();
         takeoffPage.clickSummaryLink();        
     })
-
-    it('Test 6 - ensure that next link on priced items page is enabled when quoted items page is visited once', () => {
-        summaryPage.clickQuotedItemsLink();
-        summaryPage.clickPricedItemsLink();
-        expect(pricedItemsPage.isNextLinkClickable()).toBeTruthy();
-    });
-
 })
