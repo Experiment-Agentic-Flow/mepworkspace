@@ -51,7 +51,7 @@ export class PricedItemsPage {
     changeMultiplierButton = browser.element(by.css('button[data-test="change-multiplier"]'));
     discountMultiplierValidationSummary = this.discountMultiplierGroup.element(by.css('div[class="dx-item dx-validationsummary-item"]'));
     deselectAll = browser.element(by.id('main-content')).element(by.linkText('deselect all'));
-    footerMessage = browser.element(by.id('main-content')).element(by.className("font-weight-bold"));
+    footerMessage = browser.element(by.css('footer[class="d-flex"]')).element(by.className("font-weight-bold"));
     backLink = browser.element(by.css('[data-test="back-takeoff"]'));
     nextLink = browser.element(by.css('[data-test="button-next"]'));
 
