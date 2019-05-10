@@ -25,9 +25,9 @@
                         <ng-container *ngFor="let costItem of itemRow.costItems">
                             <!-- assuming that "costItem" is a viewmodel with cost type and cost center refs  --> 
                             <item-form-cost-row 
-                                [itemId]="itemRow.item.id"
+                                [item]="itemRow.item"
                                 [costItem]="costItem" 
-                                [jobCostCategoryWbsItems]="itemRow.libraryCollections.jobCostCategoryWbsItems" 
+                                [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
                                 (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)"></item-form-cost-row>
                                 <!-- [costType]="costItem.costType"  -->
                                 <!-- [costCenter]="costItem.costCenter"  -->

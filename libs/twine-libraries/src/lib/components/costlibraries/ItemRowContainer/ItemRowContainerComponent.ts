@@ -1,9 +1,15 @@
-import { Component, Input, ViewChild } from "@angular/core"
+import { Component, Input, ViewChild, OnInit, Output, EventEmitter } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
 import { DxiConstantLineModule } from "devextreme-angular/ui/nested/constant-line-dxi";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
+import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
+import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
+import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+//import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
+import { ItemRow } from "../item-row-container/item-row";
 
 @Component({
     selector: "item-row-container",
@@ -12,17 +18,33 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
         "./ItemRowContainerComponent.css"
     ]
 })
-export class ItemRowContainerComponent {
+export class ItemRowContainerComponent implements OnInit {
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
 
     @Input() isExpanded: boolean = false;
 
     @Input() library: LibraryDataVM;
-    @Input() item: ItemVM;
-    @Input() itemColumns: ItemColumn[];
+    //@Input() item: ItemVM;
+    //@Input() itemColumns: ItemColumn[];
     @Input() selected: Selected;
 
+    @Input() itemRow: ItemRow;
+    @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
+    @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
+
+    public unitSearchProvider; // TODO
+    public item: Item;
+    public systemCostTypes: CostType[] = [];
+    
+     ngOnInit() {
+        if (this.itemRow)
+            this.item = this.itemRow.item;
+
+        this.systemCostTypes = this.library.systemCostTypes;
+    }
+
+ 
     wbsColumns: WbsColumn[] = [
         /*{field: "wbsType.name", name: "WBS", width: "200px"},*/
         {field: "code", name: "Code", width: "100px"},
@@ -52,14 +74,14 @@ export class ItemRowContainerComponent {
         //this.isSelected = true;
         //this.selected.item = this.isExpanded ? this.item : null;
 
-        if (! this.selected.item) {
+        if (! this.selected.itemRow) {
             let div = document.getElementById("items-list");
             let scrollTop = div.scrollTop;
             //this.selected.scrollY = scrollTop;
-            this.selected.item = this.item;
+            this.selected.itemRow = this.itemRow;
         }
         else {
-            this.selected.item = null;
+            this.selected.itemRow = null;
         }
     }
 
@@ -79,6 +101,52 @@ export class ItemRowContainerComponent {
                 this.item[field] = after;
             }
         }
+    }
+
+   // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
+    // For now, we are doing it here
+
+    costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {
+        // TODO save the change to persist
+        alert(`pretend we saved-to-persist the change to the '${costItem.costType.name}.${fieldName}' of the item '${this.item.description}'`); 
+    }
+
+    costItemAdded(itemRow: ItemRow, costType: CostType) {
+        const costItem = new CostItem();
+        costItem.costType = costType;
+        this.item.costs[costType.code] = costItem;
+        
+        // TODO save the change to persist
+        alert(`pretend we saved-to-persist the addition of the CostType '${costType.name}' of the item '${this.item.description}'`); 
+        this.applyCostItemsChange();
+    }
+    
+    costItemRemoved(itemRow: ItemRow, costType: CostType) {
+        delete(this.item.costs[costType.code]);
+
+         // TODO save the change to persist
+         alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${this.item.description}'`); 
+         this.applyCostItemsChange();
+    }
+
+    private applyCostItemsChange() {
+        const costItems = [];
+        Object.keys(this.item.costs).forEach(key => {
+            costItems.push(this.item.costs[key]);
+        });
+        
+        this.itemRow.loadItemRowCostItems(costItems);
+    }
+
+
+    itemFieldChanged(item: Item, fieldName: string) {
+        // TODO save the change to persist
+        alert(`pretend we saved-to-persist the change to the '${fieldName}' of the item '${item.description}'`); 
+    }
+
+    wbsItemAssigned(item: Item, wbsItem: WbsItem) {
+        // TODO save the change to persist
+        alert(`pretend we saved-to-persist the change to the '${wbsItem.wbsType.name}' of the item '${item.description}'`); 
     }
 }
 

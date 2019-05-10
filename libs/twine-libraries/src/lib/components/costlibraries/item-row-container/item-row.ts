@@ -8,14 +8,13 @@ import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 export class ItemRow {
     public item: Item;
     public costItems: CostItem[];
-    public costCenters: CostCenter[];
+    public costTypes: CostType[];
     public wbsItems: WbsItem[];
+    public wbsTypes: WbsType[];
     
-    // this is just an idea, rather than passing a lot of @Inputs into the form component
-    public libraryCollections: {
-        jobCostCategoryWbsItems: WbsItem[];
-        formulas: {id: string, name: string}[];
-    }
+    public jobCostCategoryWbsItems: WbsItem[];
+    public formulas: {id: string, name: string}[];
+    public costCenters: CostCenter[];
 
     private _showTheseCostCenters: CostCenter[];
     private _showTheseWbsTypes: WbsType[] = [];
@@ -23,27 +22,38 @@ export class ItemRow {
     public showDetails: boolean;
     public isSelected = false;
 
-    constructor(item: Item) {
+    constructor(item: Item, costTypes: CostType[], wbsTypes: WbsType[], costCenters: CostCenter[], jobCostCategoryWbsItems: WbsItem[], formulas: {id: string, name: string}[]) {
         this.item = item;
         this.costItems = [];
-        this.costCenters = [];
         this.wbsItems = [];
-        // TODO: consider
-        this.libraryCollections = {jobCostCategoryWbsItems: [], formulas: []};
+        this.costTypes = costTypes;
+        this.wbsTypes = wbsTypes;
+
+        // TODO: rather then pass these separately as @Inputs, easier to just pu them here
+        this.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
+        this.formulas = formulas;
+        this.costCenters = costCenters;
+
+        // TODO: when the cost centers chip feature is working, this will need changes
+        if (this.costCenters && this.costCenters.length) {
+            this.costCenters.forEach( cc => {
+                this.cloneCostsToCostCenter(item.costs, cc);
+            });
+        }
 
         this.loadItemRowCostItems();
         this.loadItemRowWbsItems();
-        }
+    }
 
     // pass in an array of costCenters to limit what the item row displays
-    public showTheseCostCenters(costCenters: CostCenter[]) {
+    public showTheseCostCenters(costCenters: CostCenter[] | undefined) {
         this._showTheseCostCenters = costCenters;
 
         this.loadItemRowCostItems();
     }
 
     // pass in an array of wbsTypes (or undefined) to limit what the item row displays
-    public showTheseWbsTypes(wbsTypes: WbsType[]) {
+    public showTheseWbsTypes(wbsTypes: WbsType[] | undefined) {
         this._showTheseWbsTypes = wbsTypes;
 
         this.loadItemRowWbsItems();
@@ -52,9 +62,20 @@ export class ItemRow {
     loadItemRowCostItems(costItems?: CostItem[]) {
         if (costItems == undefined) {
             costItems = [];
-            Object.keys(this.item.costs).forEach(key => 
-                costItems.push(this.item.costs[key])
-            );
+            if (this.item.costCenterCosts && Object.keys(this.item.costCenterCosts).length) {
+
+                Object.keys(this.item.costCenterCosts).forEach(costCenterName => {
+                    const costs = this.item.costCenterCosts[costCenterName];
+                    Object.keys(costs).forEach(costTypeCode => {
+                        costItems.push(costs[costTypeCode]);
+                    });
+                });
+            } else {
+
+                Object.keys(this.item.costs).forEach(costTypeCode => 
+                    costItems.push(this.item.costs[costTypeCode])
+                );
+            }
         }
 
         this.costItems.clear();
@@ -135,5 +156,25 @@ export class ItemRow {
             return wi1Order - wi2Order;
         });
 
+    }
+
+    // TODO: remove or move eventually, this supports temporary code now, although
+    // something like it will be needed down the road elesewhere
+    cloneCostsToCostCenter(costs:  { [costTypeCode: string] : CostItem; }, costCenter: CostCenter) {
+        const cloned = {};
+
+        Object.keys(costs).forEach(costTypeCode => {
+
+            const costItem = costs[costTypeCode];
+            const copy = new CostItem();
+            Object.assign(copy, costItem); 
+            copy.costCenter = costCenter;
+            cloned[costTypeCode] = copy;
+        });
+
+        if ( ! this.item.costCenterCosts)
+            this.item.costCenterCosts = {};
+        
+        this.item.costCenterCosts[costCenter.name] = cloned;
     }
 }

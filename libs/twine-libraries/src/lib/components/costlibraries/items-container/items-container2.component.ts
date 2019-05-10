@@ -1,8 +1,12 @@
 import { Component, Input, ViewChild, OnInit } from "@angular/core"
+import { Guid } from 'guid-typescript';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
+import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
+import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow } from "../item-row-container/item-row";
 
@@ -29,26 +33,27 @@ export class ItemsContainer2Component implements OnInit {
 
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+    public jobCostCategoryWbsItems: WbsItem[] = [];
+    public formulas: {id: string, name: string}[] = [];
 
     ngOnInit() {
-        const formulas: {id: string, name: string}[] = [];
         const jobCostCategoryWbsType = this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory);
-        let jobCostCategoryWbsItems: WbsItem[] = [];
         
         if (jobCostCategoryWbsType)
-            jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
+            this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
 
         // TODO: remove this mock data
-        formulas.push({id: "1", name: "Slab Area"});
-        formulas.push({id: "2", name: "Slab Volume"});
+        this.formulas.push({id: "1", name: "Slab Area"});
+        this.formulas.push({id: "2", name: "Slab Volume"});
+        this.buildItemRows();
+    }
 
 
+    buildItemRows() {
+        this.itemRows.clear();
         this.library.items.forEach( item => {
-            const itemRow = new ItemRow(item);
+            const itemRow = new ItemRow(item, this.systemCostTypes, this.library.wbsTypes, this.library.costCenters, this.jobCostCategoryWbsItems, this.formulas);
             
-            itemRow.libraryCollections.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
-            itemRow.libraryCollections.formulas = formulas;
-
             this.itemRows.push(itemRow);
         });
     }
@@ -70,32 +75,23 @@ export class ItemsContainer2Component implements OnInit {
     }
 
 
-    /* 
-    TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
-    costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {
-        // TODO save the change to persist
-        alert(`pretend we saved-to-persist the change to the '${costItem.costType.name}.${fieldName}' of the item '${itemRow.item.description}'`); 
+    public addItemRow(item: Item) {
+        const itemRow = new ItemRow(item, this.systemCostTypes, this.library.wbsTypes, this.library.costCenters, this.jobCostCategoryWbsItems, this.formulas);
+        
+        this.itemRows.push(itemRow);
     }
 
-    costItemAdded(itemRow: ItemRow, costType: CostType) {
-        const costItem = new CostItem();
-        costItem.costType = costType;
-        itemRow.item.costs[costType.code] = costItem;
-        
-        // TODO save the change to persist
-        alert(`pretend we saved-to-persist the addition of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
-        itemRow.loadItemRowCostItems();
+    public filterCostCenters(costCenters?: CostCenter[]) {
+        this.itemRows.forEach( itemRow => {
+            itemRow.showTheseCostCenters(costCenters);
+        });
     }
     
-    costItemRemoved(itemRow: ItemRow, costType: CostType) {
-        delete(itemRow.item.costs[costType.code]);
-
-         // TODO save the change to persist
-         alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
-         itemRow.loadItemRowCostItems();
-        }
-
-    */    
+    public filterWbsTypes(wbsTypes?: WbsType[]) {
+        this.itemRows.forEach( itemRow => {
+            itemRow.showTheseWbsTypes(wbsTypes);
+        });
+    }
 }
 
 
