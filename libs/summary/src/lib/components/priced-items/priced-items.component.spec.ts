@@ -1,5 +1,5 @@
 import { SummaryFacade } from "../../+state/summary.facade";
-import { of } from "rxjs";
+import { of, BehaviorSubject } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
@@ -450,10 +450,14 @@ describe('Priced items component', () => {
     fit('should add the item type column as the last sort if not present', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
-      const sortSpy=spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue({
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceMock = {
         sort: () => [],
         load: () => { }
-      });
+      };
+
+      const sortSpy = spyOn(dataSourceMock, 'sort').and.callThrough();
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceMock);
 
       const eventData = {
         component: {
