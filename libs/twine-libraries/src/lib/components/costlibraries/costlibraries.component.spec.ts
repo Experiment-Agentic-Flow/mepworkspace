@@ -4,32 +4,26 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from '../../common/twine-common.module';
 import { MatIconModule, MatIcon } from '@angular/material';
 import { MockMatIconComponent } from '../../../test/TestHelper';
-import { Store } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 
 import { CostlibrariesComponent } from './costlibraries.component';
 import { ItemRowContainerComponent } from './ItemRowContainer/ItemRowContainerComponent';
 import { CreateComponent } from './create/create.component';
 import { TestHelper } from '../../../test/TestHelper';
 import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
-import { CostlibrariesFacade } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
+import { costLibrariesFacadeStub } from '../../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
 
 describe(CostlibrariesComponent.name, () => {
   let component: CostlibrariesComponent;
   let fixture: ComponentFixture<CostlibrariesComponent>;
 
   beforeEach(async(() => {
-    const costlibrariesFacadeStub = <any>{
-      get getAllCostLibraries() {
-        return of([]);
-      },
-      loadAllCostLibraries() {}
-    };
-
     TestBed.configureTestingModule({
       declarations: [CostlibrariesComponent, ItemRowContainerComponent, ViewcostlibrariesComponent],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule],
-      providers: [{ provide: Store }, { provide: CostlibrariesFacade, useFactory: () => costlibrariesFacadeStub }]
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, StoreModule.forRoot({})],
+      providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     })
       .overrideModule(MatIconModule, {
         remove: {

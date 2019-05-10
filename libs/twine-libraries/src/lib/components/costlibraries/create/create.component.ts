@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
-import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostlibrariesFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../common/TextInputLogic';
 import { TextInputComponent } from '../common/TextInputComponent';
 
@@ -13,7 +13,8 @@ export const CostLibraryCreationComponentConsts = {
   },
   minLengths: {
     LibraryName: 3
-  }
+  },
+  key: 'costlibrary'
 };
 
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
@@ -55,7 +56,7 @@ export class CreateComponent implements OnInit {
   constructor(
     private router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
-    private costLibraryFacade: CostlibrariesFacade
+    private costLibraryFacade: CostLibrariesFacade
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
@@ -213,8 +214,34 @@ onTabKeyEscape(event: KeyboardEvent) {
   }
 
   createCostLibrary() {
-    let cl: CostLibraryDto = { id: '1', name: this.name.value };
-    this.costLibraryFacade.createCostLibrary(cl);
-    this.router.navigate([`/libraries/costs/${cl.id}`]);
+    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value };
+    if (this.costLibraryFacade.realService)
+    {
+      cl.id = null;
+
+      // Gee, it's an Observable
+      // TODO: Get it right
+      //cl.systemWbsIds = this.systemWbses;
+
+      if (this.costCenters.length > 0)
+      {
+        cl.costCenterNames = new Array<string>();
+        this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
+      }
+
+      // Subscribe it first
+      this.costLibraryFacade.createdId$.subscribe(createdId => {
+        // Validation required
+        if (createdId)
+          this.router.navigate([`/libraries/costs/${createdId}`]);
+      });
+
+      // Then call it
+      this.costLibraryFacade.createCostLibrary(cl);
+
+    } else {
+      localStorage.setItem(this.key, cl.name);
+      this.router.navigate([`/libraries/costs/${cl.id}`]);
+    }
   }
 }

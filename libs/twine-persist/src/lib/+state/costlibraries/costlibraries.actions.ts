@@ -1,81 +1,125 @@
 import { Action } from '@ngrx/store';
 import { CostLibrary } from './costlibraries.reducer';
 
-export enum CostlibrariesActionTypes {
+export enum CostLibrariesActionTypes {
   LoadCostlibraries = '[Costlibraries] Load Costlibraries',
   CostlibrariesLoaded = '[Costlibraries] Costlibraries Loaded',
   CostlibrariesLoadError = '[Costlibraries] Costlibraries Load Error',
 
-  CreateCostLibrary = '[Costlibraries] Create CostLibrary',
-  CostLibraryCreated = '[Costlibraries] CostLibrary Created',
-  CostLibraryCreateError = '[Costlibraries] CostLibrary Create Error',
+  CreateCostLibrary = '[CostLibraries] Create CostLibrary',
+  CostLibraryCreated = '[CostLibraries] CostLibrary Created',
+  CostLibraryCreateError = '[CostLibraries] CostLibrary Create Error',
 
-  CostLibraryDelete = '[Costlibraries] CostLibrary Delete',
-  CostLibraryDeleted = '[Costlibraries] CostLibrary Deleted',
-  CostLibraryDeleteError = '[Costlibraries] CostLibrary Delete Error',
+  GetLibraryForSpreadsheet = '[CostLibraries] Get Library For Spreadsheet',
+  GotLibraryForSpreadsheet = '[CostLibraries] Got Library For Spreadsheet',
+  GetLibraryForSpreadsheetError = '[CostLibraries] Library For Spreadsheet Error',
+
+  DeleteCostLibrary = '[CostLibraries] Delete CostLibrary',
+  CostLibraryDeleted = '[CostLibraries] CostLibrary Deleted',
+  CostLibraryDeleteError = '[CostLibraries] CostLibrary Delete Error',
+
+  UpdateCostLibrary = '[CostLibraries] Update CostLibrary',
+  CostLibraryUpdated = '[CostLibraries] CostLibrary Updated',
+  CostLibraryUpdateError = '[CostLibraries] CostLibrary Update Error'
+
 }
 
-export class LoadCostlibraries implements Action {
-  readonly type = CostlibrariesActionTypes.LoadCostlibraries;
+export class LoadCostLibraries implements Action {
+  readonly type = CostLibrariesActionTypes.LoadCostlibraries;
 }
 
-export class CostlibrariesLoadError implements Action {
-  readonly type = CostlibrariesActionTypes.CostlibrariesLoadError;
+export class CostLibrariesLoadError implements Action {
+  readonly type = CostLibrariesActionTypes.CostlibrariesLoadError;
   constructor(public payload: any) {}
 }
 
-export class CostlibrariesLoaded implements Action {
-  readonly type = CostlibrariesActionTypes.CostlibrariesLoaded;
+export class CostLibrariesLoaded implements Action {
+  readonly type = CostLibrariesActionTypes.CostlibrariesLoaded;
   constructor(public payload: CostLibrary[]) {}
 }
 
 export class CreateCostLibrary implements Action {
-  readonly type = CostlibrariesActionTypes.CreateCostLibrary;
+  readonly type = CostLibrariesActionTypes.CreateCostLibrary;
   constructor(public payload: CostLibrary) {}
 }
 
 export class CostLibraryCreateError implements Action {
-  readonly type = CostlibrariesActionTypes.CostLibraryCreateError;
+  readonly type = CostLibrariesActionTypes.CostLibraryCreateError;
   constructor(public payload: any) {}
 }
 
 export class CostLibraryCreated implements Action {
-  readonly type = CostlibrariesActionTypes.CostLibraryCreated;
+  readonly type = CostLibrariesActionTypes.CostLibraryCreated;
   constructor(public payload: CostLibrary) {}
 }
 
-export class CostLibraryDelete implements Action {
-  readonly type = CostlibrariesActionTypes.CostLibraryDelete;
+export class GetLibraryForSpreadsheet implements Action {
+  readonly type = CostLibrariesActionTypes.GetLibraryForSpreadsheet;
+  constructor(public payload: string) {}
+}
+
+export class GotLibraryForSpreadsheet implements Action {
+  readonly type = CostLibrariesActionTypes.GotLibraryForSpreadsheet;
+  constructor(public payload: LibraryForSpreadsheet) {}
+}
+
+export class GetLibraryForSpreadsheetError implements Action {
+  readonly type = CostLibrariesActionTypes.GetLibraryForSpreadsheetError;
+  constructor(public payload: any) {}
+}
+
+export class DeleteCostLibrary implements Action {
+  readonly type = CostLibrariesActionTypes.DeleteCostLibrary;
   constructor(public id: string) {}
 }
 
 export class CostLibraryDeleted implements Action {
-  readonly type = CostlibrariesActionTypes.CostLibraryDeleted;
+  readonly type = CostLibrariesActionTypes.CostLibraryDeleted;
   constructor(public id: string) {}
 }
 
 export class CostLibraryDeleteError implements Action {
-  readonly type = CostlibrariesActionTypes.CostLibraryDeleteError;
+  readonly type = CostLibrariesActionTypes.CostLibraryDeleteError;
   constructor(public payload: any) {}
 }
 
+export class UpdateCostLibrary implements Action {
+  readonly type = CostLibrariesActionTypes.UpdateCostLibrary;
+  constructor(public payload: {[key: string]: any}) {}
+}
+
+export class CostLibraryUpdateError implements Action {
+  readonly type = CostLibrariesActionTypes.CostLibraryDeleteError;
+  constructor(public payload: any) {}
+}
+
+export class CostLibraryUpdated implements Action {
+  readonly type = CostLibrariesActionTypes.CostLibraryUpdated;
+}
+
 export type CostlibrariesAction =
-  | LoadCostlibraries
-  | CostlibrariesLoaded
-  | CostlibrariesLoadError
+  | LoadCostLibraries
+  | CostLibrariesLoaded
+  | CostLibrariesLoadError
   | CreateCostLibrary
   | CostLibraryCreateError
   | CostLibraryCreated
-  | CostLibraryDelete
-  | CostLibraryDeleted;
+  | CostLibraryCreateError
+  | GetLibraryForSpreadsheet
+  | GotLibraryForSpreadsheet
+  | GetLibraryForSpreadsheetError
+  | DeleteCostLibrary
+  | CostLibraryDeleted
+  | CostLibraryDeleteError
+  | UpdateCostLibrary
+  | CostLibraryUpdated
+  | CostLibraryUpdateError;
 
 export const fromCostlibrariesActions = {
-  LoadCostlibraries,
-  CostlibrariesLoaded,
-  CostlibrariesLoadError,
+  LoadCostLibraries,
+  CostLibrariesLoaded,
+  CostLibrariesLoadError,
   CreateCostLibrary,
   CostLibraryCreateError,
   CostLibraryCreated,
-  CostLibraryDelete,
-  CostLibraryDeleted
 };
