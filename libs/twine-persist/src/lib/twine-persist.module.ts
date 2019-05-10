@@ -11,10 +11,10 @@ import { SystemwbsesEffects } from './+state/systemwbses/systemwbses.effects';
 import {
   COSTLIBRARIES_FEATURE_KEY,
   initialState as costlibrariesInitialState,
-  costlibrariesReducer
+  costLibrariesReducer
 } from './+state/costlibraries/costlibraries.reducer';
-import { CostlibrariesEffects } from './+state/costlibraries/costlibraries.effects';
-import { CostlibrariesFacade } from './+state/costlibraries/costlibraries.facade';
+import { CostLibrariesEffects } from './+state/costlibraries/costlibraries.effects';
+import { CostLibrariesFacade } from './+state/costlibraries/costlibraries.facade';
 import {
   COSTTYPES_FEATURE_KEY,
   initialCostTypeState as costtypesInitialState,
@@ -28,13 +28,13 @@ import { CosttypesFacade } from './+state/costtypes/costtypes.facade';
     CommonModule,
     StoreModule.forFeature(SYSTEMWBSES_FEATURE_KEY, systemwbsesReducer, { initialState: systemwbsesInitialState }),
     EffectsModule.forFeature([SystemwbsesEffects]),
-    StoreModule.forFeature(COSTLIBRARIES_FEATURE_KEY, costlibrariesReducer, {
+    StoreModule.forFeature(COSTLIBRARIES_FEATURE_KEY, costLibrariesReducer, {
       initialState: costlibrariesInitialState
     }),
-    EffectsModule.forFeature([CostlibrariesEffects]),
+    EffectsModule.forFeature([CostLibrariesEffects]),
     StoreModule.forFeature(COSTTYPES_FEATURE_KEY, costtypesReducer, { initialState: costtypesInitialState }),
     EffectsModule.forFeature([CosttypesEffects])
   ],
-  providers: [CostlibrariesFacade, CosttypesFacade]
+  providers: [CostLibrariesFacade, CosttypesFacade]
 })
 export class TwinePersistModule {}

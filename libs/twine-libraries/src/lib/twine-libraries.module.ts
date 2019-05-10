@@ -26,6 +26,10 @@ import { CosttypeTableComponent } from './components/costtypes/costtypes.compone
 import { ViewcostlibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
 import { ComboBoxComponent } from '../lib/common/ComboBoxComponent';
+import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
+import { DragDropModule } from "@angular/cdk/drag-drop";
+import { ScrollDispatchModule } from "@angular/cdk/scrolling";
+import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -53,7 +57,8 @@ export const librariesRoutes: Route[] = [
     SystemlevelTablesComponent,
     CosttypeTableComponent,
     CosttypeRowComponent,
-    ComboBoxComponent
+    ComboBoxComponent,
+    WbsRowComponent
   ],
   providers: [CreateComponent]
 })

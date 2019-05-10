@@ -3,29 +3,30 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { Store } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 
 import { ViewcostlibrariesComponent } from './viewcostlibraries.component';
 import { MoreMenuComponent } from '../../../common/MoreMenuComponent';
-import { CostlibrariesFacade } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
+
+
+// Share w/ others
+export const costLibrariesFacadeStub = <any>{
+  get allCostlibraries$() { return of([]); },
+  loadAll() { },
+}
 
 describe('ViewcostlibrariesComponent', () => {
   let component: ViewcostlibrariesComponent;
   let fixture: ComponentFixture<ViewcostlibrariesComponent>;
 
   beforeEach(async(() => {
-    const costlibrariesFacadeStub = <any>{
-      get getAllCostLibraries() {return of([]);},
-      loadAllCostLibraries() {},
-      get allCostlibraries$() { return of([]); }
-    };
-
     TestBed.configureTestingModule({
       declarations: [ViewcostlibrariesComponent, MoreMenuComponent],
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule],
-      providers: [{ provide: Store }, { provide: CostlibrariesFacade, useFactory: () => costlibrariesFacadeStub }]
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
+      providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     }).compileComponents();
   }));
 
@@ -47,7 +48,7 @@ describe('ViewcostlibrariesComponent', () => {
 
   describe('onInit', () => {
     it('should assign systemwbses observables.', () => {
-      const costlibrariesFacadeStub = TestBed.get(CostlibrariesFacade);
+      const costlibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
       spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of([]));
 
       const testFixture = TestBed.createComponent(ViewcostlibrariesComponent);

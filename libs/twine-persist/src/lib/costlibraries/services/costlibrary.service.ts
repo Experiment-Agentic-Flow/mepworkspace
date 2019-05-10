@@ -1,41 +1,44 @@
 import { Injectable } from '@angular/core';
-import { CostLibraryDto } from '../models/costlibrary';
-import { Observable, of, observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
+import { CrudService } from '../../CrudService';
 
 @Injectable({
   providedIn: 'root'
 })
-export class CostlibraryService {
-  costLibrariesArray: Array<CostLibraryDto> = [];
+export class CostLibraryService extends CrudService {
 
-  // Read
-  getAllCostLibraries(): Observable<CostLibraryDto[]> {
-    return of(this.getMockCostLibraries());
+  constructor(http: HttpClient) {
+    // Use persist or not
+    // For dev, server side (mongo and CL svc) must be installed and running before using persist
+    // If not using persist, pass "api/costlibraries" to super; otherwise, pass "http://localhost:49792"
+    // TODO: Add costLibraryURI to configuration service/PersistConfig
+    super("api/costlibraries", "libraries", http);
   }
 
-  private getMockCostLibraries() {
-    if (this.costLibrariesArray.length <= 0) {
-      let sampleItems: CostLibraryDto = { id: '0', name: 'Sample Cost Library' };
-
-      this.costLibrariesArray.push(sampleItems);
-    }
-    return this.costLibrariesArray;
+  // Library specific ops
+  createCostLibrary(costLibrary: CostLibraryCreateDto): Observable<CostLibraryCreateDto> {
+    return this.postRequest<CostLibraryCreateDto>("create", costLibrary)
+      .pipe(tap(data => console.log('createCostLibrary: ' + JSON.stringify(data))));
   }
 
-  // Create
-  createCostLibrary(costLibrary: CostLibraryDto): Observable<CostLibraryDto> {
-    return of(this.createMockCostLibrary(costLibrary));
+  // TODO: Return Spreadsheet
+  getLibraryForSpreadsheet(id: string): Observable<any> {
+    return this.getRequest<any>(`${id}/spreadsheet`);
   }
 
-  private createMockCostLibrary(costLibrary: CostLibraryDto) {
-    this.costLibrariesArray.push(costLibrary);
-    return costLibrary;
+  // May not need these if using super's
+  getCostLibraries(): Observable<CostLibraryDto[]> {
+    return this.get<CostLibraryDto[]>();
   }
 
-  //Delete
-  deleteCostLibrary(costLibraryId: string): Observable<boolean> {
-    let index = this.costLibrariesArray.findIndex(d => d.id === costLibraryId);
-    this.costLibrariesArray.splice(index, 1);
-    return of(true);
+  deleteCostLibrary(id: string): Observable<boolean> {
+    return this.delete(id);
+  }
+
+  updateCostLibrary(values: {[key: string]: any}): Observable<CostLibraryDto> {
+    return this.update<CostLibraryDto>(values);
   }
 }

@@ -8,8 +8,8 @@ import { BrowserModule } from '@angular/platform-browser';
 import { CostlibrariesComponent } from '../components/costlibraries/costlibraries.component';
 import { TwineCommonModule } from '../common/twine-common.module';
 import { CreateComponent } from '../components/costlibraries/create/create.component';
-import { Store } from '@ngrx/store';
-import { CostlibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { Store, StoreModule } from '@ngrx/store';
+import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { SystemlevelTablesComponent } from '../components/systemlevel-tables/systemlevel-tables.component';
 import { ViewcostlibrariesComponent } from '../components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 
@@ -20,8 +20,8 @@ describe(LibrariesComponent.name, () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [LibrariesComponent, CostlibrariesComponent,ViewcostlibrariesComponent, SystemlevelTablesComponent],
-      imports: [RouterTestingModule, BrowserModule, FormsModule, HttpClientModule, TwineCommonModule],
-      providers: [CreateComponent, { provide: Store }, { provide: CostlibrariesFacade }, { provide: SystemwbsesFacade }]
+      imports: [RouterTestingModule, BrowserModule, FormsModule, HttpClientModule, TwineCommonModule, StoreModule.forRoot({})],
+      providers: [CreateComponent, { provide: Store }, { provide: CostLibrariesFacade }, { provide: SystemwbsesFacade }]
     }).compileComponents();
   }));
 
@@ -31,7 +31,7 @@ describe(LibrariesComponent.name, () => {
     fixture.detectChanges();
   });
 
-  xit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 });

@@ -1,5 +1,5 @@
-import { CostLibrary, CostlibrariesState } from './costlibraries.reducer';
-import { costlibrariesQuery } from './costlibraries.selectors';
+import { CostLibrary, CostLibrariesState } from './costlibraries.reducer';
+import { costLibrariesQuery } from './costlibraries.selectors';
 
 describe('Costlibraries Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -29,7 +29,7 @@ describe('Costlibraries Selectors', () => {
   //TODO: Implementation in progress - Remove skip (x)describe when it has ready
   xdescribe('Costlibraries Selectors', () => {
     it('getAllCostlibraries() should return the list of Costlibraries', () => {
-      const results = costlibrariesQuery.getAllCostlibraries(storeState);
+      const results = costLibrariesQuery.getAllCostlibraries(storeState);
       const selId = getCostlibrariesId(results[1]);
 
       expect(results.length).toBe(3);
@@ -37,20 +37,20 @@ describe('Costlibraries Selectors', () => {
     });
 
     it('getSelectedCostlibraries() should return the selected Entity', () => {
-      const result = costlibrariesQuery.getSelectedCostlibraries(storeState);
+      const result = costLibrariesQuery.getSelectedCostlibraries(storeState);
       const selId = getCostlibrariesId(result);
 
       expect(selId).toBe('PRODUCT-BBB');
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
-      const result = costlibrariesQuery.getLoaded(storeState);
+      const result = costLibrariesQuery.getLoaded(storeState);
 
       expect(result).toBe(true);
     });
 
     it("getError() should return the current 'error' storeState", () => {
-      const result = costlibrariesQuery.getError(storeState);
+      const result = costLibrariesQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });

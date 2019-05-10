@@ -11,27 +11,27 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
-import { CostlibrariesEffects } from './costlibraries.effects';
-import { LoadCostlibraries, CostlibrariesLoaded } from './costlibraries.actions';
+import { CostLibrariesEffects } from './costlibraries.effects';
+import { LoadCostLibraries, CostLibrariesLoaded } from './costlibraries.actions';
 
-describe(CostlibrariesEffects.name, () => {
+describe(CostLibrariesEffects.name, () => {
   let actions: Observable<any>;
-  let effects: CostlibrariesEffects;
+  let effects: CostLibrariesEffects;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
-      providers: [CostlibrariesEffects, DataPersistence, provideMockActions(() => actions)]
+      providers: [CostLibrariesEffects, DataPersistence, provideMockActions(() => actions)]
     });
 
-    effects = TestBed.get(CostlibrariesEffects);
+    effects = TestBed.get(CostLibrariesEffects);
   });
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready and write necessary tests.
   xdescribe('loadCostlibraries$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadCostlibraries() });
-      expect(effects.loadCostlibraries$).toBeObservable(hot('-a-|', { a: new CostlibrariesLoaded([]) }));
+      actions = hot('-a-|', { a: new LoadCostLibraries() });
+      expect(effects.loadCostlibraries$).toBeObservable(hot('-a-|', { a: new CostLibrariesLoaded([]) }));
     });
   });
 });

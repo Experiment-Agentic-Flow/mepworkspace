@@ -16,7 +16,7 @@ import { InputLabelComponent } from '../common/InputLabelComponent';
 import { ErrorMessagesComponent } from '../common/ErrorMessagesComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
-import { CostlibrariesFacade } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { TestHelper } from "../../../../test/TestHelper";
 
@@ -39,7 +39,7 @@ describe(CreateComponent.name, () => {
       declarations: [CreateComponent, NewCostLibraryComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
                      TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ],
       providers: [{provide: Store},
-                  {provide: CostlibrariesFacade},
+                  {provide: CostLibrariesFacade},
                   {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
                  ]
     })

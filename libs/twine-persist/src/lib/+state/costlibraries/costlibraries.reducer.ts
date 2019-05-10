@@ -1,4 +1,4 @@
-import { CostlibrariesAction, CostlibrariesActionTypes } from './costlibraries.actions';
+import { CostlibrariesAction, CostLibrariesActionTypes } from './costlibraries.actions';
 
 export const COSTLIBRARIES_FEATURE_KEY = 'costlibraries';
 
@@ -26,28 +26,28 @@ export class CostLibraryViewModel implements CostLibrary {
   name: string;
 }
 
-export interface CostlibrariesState {
+export interface CostLibrariesState {
   costLibraryList: CostLibrary[]; // list of Costlibraries; analogous to a sql normalized table
   selectedId?: string | number; // which Costlibraries record has been selected
   loaded: boolean; // has the Costlibraries list been loaded
   error?: any; // last none error (if any)
 }
 
-export interface CostlibrariesPartialState {
-  readonly [COSTLIBRARIES_FEATURE_KEY]: CostlibrariesState;
+export interface CostLibrariesPartialState {
+  readonly [COSTLIBRARIES_FEATURE_KEY]: CostLibrariesState;
 }
 
-export const initialState: CostlibrariesState = {
+export const initialState: CostLibrariesState = {
   costLibraryList: [],
   loaded: false
 };
 
-export function costlibrariesReducer(
-  state: CostlibrariesState = initialState,
+export function costLibrariesReducer(
+  state: CostLibrariesState = initialState,
   action: CostlibrariesAction
-): CostlibrariesState {
+): CostLibrariesState {
   switch (action.type) {
-    case CostlibrariesActionTypes.CostlibrariesLoaded: {
+    case CostLibrariesActionTypes.CostlibrariesLoaded: {
       state = {
         ...state,
         costLibraryList: action.payload,
@@ -55,7 +55,7 @@ export function costlibrariesReducer(
       };
       break;
     }
-    case CostlibrariesActionTypes.CostLibraryCreated: {
+    case CostLibrariesActionTypes.CostLibraryCreated: {
       state = {
         ...state,
         costLibraryList: [...state.costLibraryList, action.payload],
@@ -63,7 +63,7 @@ export function costlibrariesReducer(
       };
       break;
     }
-    case CostlibrariesActionTypes.CostLibraryDeleted: {
+    case CostLibrariesActionTypes.CostLibraryDeleted: {
       // TODO: Uncomment this when real delete api service get works
       // const index = state.costLibraryList.findIndex(costLibrary => costLibrary.id === action.id);
       // const oldCostLibraries = [...state.costLibraryList];
