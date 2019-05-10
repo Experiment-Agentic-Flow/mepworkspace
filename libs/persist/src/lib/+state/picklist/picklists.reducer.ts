@@ -36,6 +36,7 @@ export interface SystemSetupViewModel {
   update: boolean; // used in app to indicate if this object is in update mode
   jobItem: boolean;
   measurementSystem: MeasurementSystem;
+  originalSeedSystemId: string;
 }
 
 export interface PickListSetupViewModel {
@@ -107,25 +108,11 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
-    case PicklistsActionTypes.CreateSystem: {
-      state = {
-        ...state,
-        loaded: false
-      };
-      break;
-    }
     case PicklistsActionTypes.CreateSystemCreated: {
       state = {
         ...state,
         list: action.payload,
         loaded: true
-      };
-      break;
-    }
-    case PicklistsActionTypes.DeleteSystem: {
-      state = {
-        ...state,
-        loaded: false
       };
       break;
     }

@@ -37,7 +37,8 @@ xdescribe('PicklistsFacade', () => {
       delete: false,
       pickLists: [],
       update: false, // used in app to indicate if this object is in update mode
-      jobItem: false  
+      jobItem: false,
+      originalSeedSystemId: null
     });
   });
 

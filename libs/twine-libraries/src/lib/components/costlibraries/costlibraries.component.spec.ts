@@ -4,27 +4,25 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from "../../common/twine-common.module";
 import { MatIconModule, MatIcon } from "@angular/material"
 import { MockMatIconComponent } from "../../../test/TestHelper"
-import { Store } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 
-import { CostlibrariesComponent } from './costlibraries.component';
-import { ItemRowContainerComponent } from './ItemRowContainer/ItemRowContainerComponent';
-import { ViewcostlibrariesComponent } from '../../viewcostlibraries/viewcostlibraries.component';
-import { CreateComponent } from './create/create.component';
+import { CostLibrariesComponent } from './costlibraries.component';
+import { ViewCostLibrariesComponent } from '../../viewcostlibraries/viewcostlibraries.component';
+import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { TestHelper } from '../../../test/TestHelper';
+import { costLibrariesFacadeStub } from '../../viewcostlibraries/viewcostlibraries.component.spec';
 
-describe(CostlibrariesComponent.name, () => {
-  let component: CostlibrariesComponent;
-  let fixture: ComponentFixture<CostlibrariesComponent>;
+describe(CostLibrariesComponent.name, () => {
+  let component: CostLibrariesComponent;
+  let fixture: ComponentFixture<CostLibrariesComponent>;
 
   beforeEach(async(() => {
 
-    const createComponentStub = <any>{}
-
     TestBed.configureTestingModule({
-      declarations: [ CostlibrariesComponent, ItemRowContainerComponent, ViewcostlibrariesComponent ],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule],
+      declarations: [ CostLibrariesComponent, ViewCostLibrariesComponent ],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, StoreModule.forRoot({})],
       providers: [{provide: Store},
-        {provide: CreateComponent, useFactory: () => createComponentStub}]
+        {provide: CostLibrariesFacade,  useFactory: () => costLibrariesFacadeStub}]
     })
     .overrideModule(MatIconModule, {
       remove: {
@@ -40,7 +38,7 @@ describe(CostlibrariesComponent.name, () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CostlibrariesComponent);
+    fixture = TestBed.createComponent(CostLibrariesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
