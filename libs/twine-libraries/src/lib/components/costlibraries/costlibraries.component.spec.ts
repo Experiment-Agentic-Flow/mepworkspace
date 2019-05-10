@@ -15,9 +15,9 @@ import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { costLibrariesFacadeStub } from '../../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
 
-describe(CostlibrariesComponent.name, () => {
-  let component: CostlibrariesComponent;
-  let fixture: ComponentFixture<CostlibrariesComponent>;
+describe(CostLibrariesComponent.name, () => {
+  let component: CostLibrariesComponent;
+  let fixture: ComponentFixture<CostLibrariesComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -39,7 +39,7 @@ describe(CostlibrariesComponent.name, () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CostlibrariesComponent);
+    fixture = TestBed.createComponent(CostLibrariesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

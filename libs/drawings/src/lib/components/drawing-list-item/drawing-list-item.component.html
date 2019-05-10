@@ -1,5 +1,5 @@
 <div [attr.id]="'drawing_' + index" class="row">
-  
+
   <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
     <img data-test="drawing-thumbnail" class="w-100 img-fluid" src="{{drawing.thumbnailPath}}" />
   </div>
@@ -7,7 +7,7 @@
   <div class="col-3 image-container drawing-converting-indicator" *ngIf="drawing.isConverting">
     <img data-test="drawing-converting-indicator" src="assets/images/loading-spinner-24.gif" />
   </div>
-  
+
   <div class="col drawing-values">
     <div class="row">
       <div class="col-2 font-weight-bold">Name:</div>
@@ -37,12 +37,14 @@
   <div class="col-auto icons-tray">
 
     <i class="trimble-button trimble-pencil"
+      id="iconEditDrawing"
       [ngClass]="{'trimble-button-disabled': isEditing }"
       data-test="drawing-begin-edit-button"
       (click)="beginEdit.emit(drawing)">
     </i>
 
     <i class="fas fa-trash fa-lg fa-fw trimble-button"
+      id="iconDeleteDrawing"
       (click)="deleteDrawing.emit(drawing.id)"
       data-test="drawing-delete-button">
     </i>

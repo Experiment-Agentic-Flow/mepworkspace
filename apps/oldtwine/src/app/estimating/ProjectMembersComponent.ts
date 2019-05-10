@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from "@angular/core"
+import { Component, OnInit, Input, Inject } from "@angular/core"
 import { Location } from "@angular/common";
 import { ActivatedRoute } from "@angular/router"
 import { UserServiceClient } from "../../common/serviceClients/UserServiceClient"
@@ -9,6 +9,7 @@ import { UserSystems } from "../../common/utilities/UserSystems"
 import { SearchPersonLogic } from "./SearchPersonLogic"
 import { InvitePersonsLogic, PersonToInvite } from "./InvitePersonsLogic"
 import { forkJoin } from "rxjs"
+import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineConfig";
 
 @Component({
     selector: "project-members",
@@ -29,7 +30,7 @@ export class ProjectMembersComponent implements OnInit {
     groupMembers: any[];
 
     private readonly searchPersonLogic = new SearchPersonLogic();
-    private readonly invitePersonsLogic = new InvitePersonsLogic(this.userSystems);
+    private readonly invitePersonsLogic = new InvitePersonsLogic(this.userSystems, this._legacyTwineConfig);
 
     constructor(
         private readonly location: Location,
@@ -37,7 +38,8 @@ export class ProjectMembersComponent implements OnInit {
         private readonly userSystems: UserSystems,
         private readonly client: ProjectServiceClient,
         private readonly userClient: UserServiceClient,
-        private readonly roleClient: RoleServiceClient) {
+        private readonly roleClient: RoleServiceClient,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig) {
 
         this.groupMembers = new Array<any>();
 

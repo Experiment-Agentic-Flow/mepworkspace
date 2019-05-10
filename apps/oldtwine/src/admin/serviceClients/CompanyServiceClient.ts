@@ -1,22 +1,25 @@
-import { Injectable } from "@angular/core";
+import { Injectable, Inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Location } from "@angular/common";
 import { Observable } from "rxjs";
 import { CompanyDto } from "../../common/dto/Company";
 import { AdminAreaAndSetNames } from "../serviceClients/AdminAreaAndSetNames";
 import { SetAndAreaServiceClient } from "../../common/serviceClients/ApiHttpClientBase";
+import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineConfig";
 
 @Injectable({ providedIn: "root" })
 export class CompanyServiceClient extends SetAndAreaServiceClient {
 
     constructor(
         client: HttpClient,
-        location: Location) {
+        location: Location,
+        @Inject(LegacyTwineConfigService) private readonly legacyTwineConfig: LegacyTwineConfig) {
         super(
             AdminAreaAndSetNames.companySetName,
             AdminAreaAndSetNames.commonAreaName,
             client,
-            location);
+            location,
+            legacyTwineConfig);
     }
 
     get(): Observable<CompanyDto> {

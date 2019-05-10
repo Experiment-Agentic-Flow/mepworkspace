@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { TwineCommonModule } from "./common/twine-common.module";
 
 import { LibrariesComponent } from './containers/libraries.component';
-import { CostlibrariesComponent } from './components/costlibraries/costlibraries.component';
+import { CostLibrariesComponent } from './components/costlibraries/costlibraries.component';
 import { CreateComponent } from './components/costlibraries/create/create.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { Route } from '@angular/router';
@@ -39,10 +39,19 @@ export const librariesRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, TwineCommonModule],
+  imports: [
+    CommonModule, 
+    RouterModule, 
+    FormsModule, 
+    MatIconModule, 
+    TwineCommonModule,
+    ScrollingModule,
+    ScrollDispatchModule,
+    DragDropModule,
+  ],
   declarations: [
     LibrariesComponent,
-    CostlibrariesComponent,
+    CostLibrariesComponent,
     CreateComponent,
     ChipComponent,
     ChipWbsBoxComponent,

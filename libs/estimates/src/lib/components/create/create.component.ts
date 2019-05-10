@@ -17,8 +17,6 @@ export class CreateComponent implements OnInit {
 
   ngOnInit() {
     this.user  = this.route.snapshot.data['user'];
-    
-    console.log("user = " + this.user);
   }
 
   onEstimateCreated() {
@@ -32,9 +30,5 @@ export class CreateComponent implements OnInit {
   createEstimate() {
     this.estimateViewModel = new EstimateViewModel(this.user);
     this.popupVisible = true;
-  }
-
-  testButton(){
-    console.log("Testing")
   }
 }

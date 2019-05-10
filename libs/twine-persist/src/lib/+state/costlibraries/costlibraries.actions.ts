@@ -1,10 +1,11 @@
 import { Action } from '@ngrx/store';
-import { CostLibrary } from './costlibraries.reducer';
+import { CostLibrary, LibraryForSpreadsheet } from './costlibraries.reducer';
+import { CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 
 export enum CostLibrariesActionTypes {
-  LoadCostlibraries = '[Costlibraries] Load Costlibraries',
-  CostlibrariesLoaded = '[Costlibraries] Costlibraries Loaded',
-  CostlibrariesLoadError = '[Costlibraries] Costlibraries Load Error',
+  LoadCostLibraries = '[Costlibraries] Load Costlibraries',
+  CostLibrariesLoaded = '[Costlibraries] Costlibraries Loaded',
+  CostLibrariesLoadError = '[Costlibraries] Costlibraries Load Error',
 
   CreateCostLibrary = '[CostLibraries] Create CostLibrary',
   CostLibraryCreated = '[CostLibraries] CostLibrary Created',
@@ -25,16 +26,16 @@ export enum CostLibrariesActionTypes {
 }
 
 export class LoadCostLibraries implements Action {
-  readonly type = CostLibrariesActionTypes.LoadCostlibraries;
+  readonly type = CostLibrariesActionTypes.LoadCostLibraries;
 }
 
 export class CostLibrariesLoadError implements Action {
-  readonly type = CostLibrariesActionTypes.CostlibrariesLoadError;
+  readonly type = CostLibrariesActionTypes.CostLibrariesLoadError;
   constructor(public payload: any) {}
 }
 
 export class CostLibrariesLoaded implements Action {
-  readonly type = CostLibrariesActionTypes.CostlibrariesLoaded;
+  readonly type = CostLibrariesActionTypes.CostLibrariesLoaded;
   constructor(public payload: CostLibrary[]) {}
 }
 
@@ -97,11 +98,12 @@ export class CostLibraryUpdated implements Action {
   readonly type = CostLibrariesActionTypes.CostLibraryUpdated;
 }
 
-export type CostlibrariesAction =
+export type CostLibrariesAction =
   | LoadCostLibraries
   | CostLibrariesLoaded
   | CostLibrariesLoadError
   | CreateCostLibrary
+  | CostLibraryCreated
   | CostLibraryCreateError
   | CostLibraryCreated
   | CostLibraryCreateError

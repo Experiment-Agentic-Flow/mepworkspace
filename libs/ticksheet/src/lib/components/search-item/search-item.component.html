@@ -1,5 +1,5 @@
 <dx-form #searchForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
-validationGroup="searchItemData"> 
+validationGroup="searchItemData">
 
   <dxi-item dataField="searchTerm">
     <dxo-label text="Search Trimble for item named"></dxo-label>
@@ -9,7 +9,7 @@ validationGroup="searchItemData">
   </dxi-item> -->
 </dx-form>
 <div style="text-align: center; padding: 8px">
-  <dx-button text="Search Trimble" (onClick)="onSearch()"  validationGroup="searchItemData"></dx-button>
+  <dx-button text="Search Trimble" id="btnSearchItemDB" (onClick)="onSearch()"  validationGroup="searchItemData"></dx-button>
 </div>
 <div style="text-align: center">
   <p>Results</p>
@@ -52,5 +52,5 @@ validationGroup="searchItemData">
   <span style="padding-right: 10px">
     <dx-button #btnComplete text="Cancel" (onClick)="onCancel()"></dx-button>
   </span>
-   
+
 </div>

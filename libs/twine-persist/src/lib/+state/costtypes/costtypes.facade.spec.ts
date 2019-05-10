@@ -25,12 +25,14 @@ xdescribe('CosttypesFacade', () => {
   let createCosttypes;
 
   beforeEach(() => {
-    createCosttypes = (id: string, name = ''): CostType => ({
+    createCosttypes = (id: string, name = '', type: string, datemodified: Date): CostType => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      type,
+      datemodified
     });
   });
-  
+
   //TODO: Implementation in progress - Remove skip (x)describe when it has ready
   xdescribe('used in NgModule', () => {
     beforeEach(() => {
