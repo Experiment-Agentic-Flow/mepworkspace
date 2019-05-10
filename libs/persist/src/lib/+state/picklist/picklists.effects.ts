@@ -15,8 +15,7 @@ import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionType
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
 import { LogsFacade } from '@hcworkspace/logger';
-
-
+ 
 @Injectable()
 export class PicklistsEffects {
   @Effect()
@@ -51,7 +50,6 @@ export class PicklistsEffects {
   createConfigure$ = this.dataPersistence.pessimisticUpdate(PicklistsActionTypes.CreateSystem,
     {
       run: (action: CreateSystem, state: any) => {
-
         const systemSetupPayloadRec: SystemSetupPayload = {
           estimateId: state.estimates.selectedId,
           context: ContextSetting.Estimate,

@@ -6,7 +6,7 @@
         id="editImage" title="Edit Picklist"> &nbsp;&nbsp;&nbsp;&nbsp;</span>
     <span class="btn" (click)="deletePicklist()"><img src="assets/images/delete_icon.png" id="editImage"
         title="Delete Picklist">&nbsp;&nbsp;&nbsp;&nbsp;</span>
-      <dx-button #btnNewPart text="Item" (onClick)="searchVisible=true" id="btnNewPicklist" hint="Add Picklist" 
+      <dx-button #btnNewPart text="Item" (onClick)="searchVisible=true" id="btnNewPicklist" hint="Add Picklist"
         class="btn btn-primary  midwidth"  width="125" type="default" icon="fa fa-plus" [disabled]=system.jobItem></dx-button>
   </div>
 </div>
@@ -23,7 +23,7 @@
             (mouseleave)="hideButtons()">
             <img [src]="sanitizer.bypassSecurityTrustUrl(data?.fittingMetaData.imageBase64)">
             <div *ngIf="showButtonsId===data?.fittingMetaData.fittingEntryId" class="hoverButtons">
-              <dx-button icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteItem(data);"
+              <dx-button id="btnDeletePart" icon="fa fa-trash" hint="Delete" (click)="$event.stopPropagation(); deleteItem(data);"
                 hint="Delete Part from Picklist">
               </dx-button>
             </div>
@@ -47,7 +47,7 @@
     [dragEnabled]="true" [(visible)]="searchVisible" [resizeEnabled]="true" [shading]="false">
     <div *dxTemplate="let data of 'content'">
       <mep-search-item [manufacturers]="manufacturers" [system]="system" (addNewBDItem)="onAddNewBDItem($event)"
-        [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists" 
+        [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists"
         (BDPartUniqueEmit)="onBDPartUniqueEmit($event)" (cancelNewItem)="onCancelNewItem($event)"></mep-search-item>
     </div>
   </dx-popup>

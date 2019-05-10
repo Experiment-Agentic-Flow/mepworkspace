@@ -1,4 +1,4 @@
-import {  ContextSetting } from '@hcworkspace/persist';
+import { ContextSetting, PersistConfigService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemselectorComponent } from './systemselector.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -7,7 +7,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RestSystemService } from '@hcworkspace/persist';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
  class MockRestServiceStub {
   constructor() {   }
  }
@@ -20,13 +22,15 @@ describe('SystemselectorComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule, ReactiveFormsModule, RouterTestingModule, DevextremeTestDoublesModule],
+      imports: [HttpClientTestingModule, FormsModule, ReactiveFormsModule, RouterTestingModule, DevextremeTestDoublesModule],
       declarations: [
         SystemselectorComponent,
         MockComponent(NgSelectComponent)
       ],
       providers: [
-        { provide: RestSystemService, useValue: mockRestService }
+        { provide: RestSystemService, useValue: mockRestService },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: PersistConfigService, useValue: {} }
       ]
     }).compileComponents();
   }));
@@ -34,7 +38,7 @@ describe('SystemselectorComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemselectorComponent);
     component = fixture.componentInstance;
-    component.tenantSystems = [{
+    component.systems = [{
       id: '123',
       context: ContextSetting.Estimate,
       estimateId: null,
@@ -46,7 +50,8 @@ describe('SystemselectorComponent', () => {
       delete: false,
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
-      jobItem: false
+      jobItem: false,
+      originalSeedSystemId: null
     }]
     fixture.detectChanges();
   });

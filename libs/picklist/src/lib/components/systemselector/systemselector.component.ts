@@ -1,5 +1,5 @@
-import { Component, OnInit, Output, EventEmitter, ViewChild, Input } from '@angular/core';
-import { SystemSetupViewModel, MeasurementSystem } from '@hcworkspace/persist';
+import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
+import { SystemSetupViewModel, MeasurementSystem, ItemService, ContextSetting} from '@hcworkspace/persist';
 import { System } from '@hcworkspace/persist';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
@@ -14,8 +14,8 @@ export class SystemselectorComponent implements OnInit {
 
   @ViewChild(NgSelectComponent) selectBox: NgSelectComponent;
   @ViewChild(DxFormComponent) form: DxFormComponent;
-  @Input() tenantSystems: SystemSetupViewModel[];
   @Output() systemSelected: EventEmitter<System> = new EventEmitter();
+ 
   systems: SystemSetupViewModel[];
   newSystemName: string;
   popupVisible = false;
@@ -29,11 +29,16 @@ export class SystemselectorComponent implements OnInit {
     useSubmitBehavior: true
   }
 
-  constructor(private route: ActivatedRoute) { }
+  constructor(private route: ActivatedRoute, private itemsService: ItemService) { }
 
   ngOnInit() {
     this.initUomOptions();
-    this.systems = this.route.snapshot.data['systemsetuptenant'];
+   
+   //cold service so don't need to destroy
+   //these are the NUD created systems context = 4/Tenant_Publish
+  this.itemsService.getEstimateSystemSetup().subscribe(x=>{
+    this.systems = [...x];
+  });
     this.selectBox.open();
   }
 
@@ -61,12 +66,13 @@ export class SystemselectorComponent implements OnInit {
 
   //this is when user enters a custom system by typing it in and circumvents the popup
   onCreateNewSystem(e) {
+
     // if user provided system name, we're done here else throw up a new system form and get the system name
     if (this.newSystemName) {
-
+      const uomNewSystem = this.systems[0].measurementSystem;
       const newEstimateSystemFromTenant: SystemSetupViewModel = {
-        id: null,
-        context: null,
+        id: '',
+        context: ContextSetting.Estimate,
         estimateId: '',
         name: this.newSystemName,
         color: "#ff0000", //just a default color of red
@@ -76,7 +82,8 @@ export class SystemselectorComponent implements OnInit {
         pickLists: null,
         update: false, // used in app to indicate if this object is in update mode
         jobItem: false,
-        measurementSystem: null
+        measurementSystem: uomNewSystem,
+        originalSeedSystemId: null
       }
 
       this.systemSelected.emit(newEstimateSystemFromTenant);
@@ -96,8 +103,8 @@ export class SystemselectorComponent implements OnInit {
   //for custom/end user created system using the popup from ngselect
   onFormSubmit() {
     const newCustomEstimateSystem: SystemSetupViewModel = {
-      id: null,
-      context: null,
+      id: '',
+      context: ContextSetting.Estimate,
       estimateId: '',
       name: this.newSystem.name,
       color: "#ff0000", //just a default color of red
@@ -107,7 +114,8 @@ export class SystemselectorComponent implements OnInit {
       delete: false,
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
-      jobItem: false
+      jobItem: false,
+      originalSeedSystemId: null
     };
     this.form.instance.resetValues();
     this.popupVisible = false;

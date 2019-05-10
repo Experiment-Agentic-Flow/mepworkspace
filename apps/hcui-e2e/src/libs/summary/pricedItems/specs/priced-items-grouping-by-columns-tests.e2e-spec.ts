@@ -66,7 +66,7 @@ describe('Priced Items - Grouping extension Tests', () => {
 
     it('Test 7 - ensure that correct number of rows are displayed for "Domestic hot water" system group', ()=>{
         pricedItemsPage.expandGroup('Domestic hot water');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(9);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(10);
         pricedItemsPage.collapseGroup('Domestic hot water');
     })
 
@@ -80,7 +80,7 @@ describe('Priced Items - Grouping extension Tests', () => {
 
     it('Test 10 - ensure that correct column values are correct for "Domestic hot water" System group', ()=>{
         expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Domestic hot water')).toEqual(
-            ['','Domestic hot water','164.20','116.000']
+            ['','Domestic hot water','249.20','133.000']
         )
     })
 
@@ -102,7 +102,7 @@ describe('Priced Items - Grouping extension Tests', () => {
     it('Test 13 - ensure that total price summary value is correct for "Domestic hot water" System group', ()=>{
         pricedItemsPage.expandGroup('Domestic hot water');
         expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow('Domestic hot water')).toEqual(true);
-        expect(calculateTotalPriceSummary()).toEqual('164.20');
+        expect(calculateTotalPriceSummary()).toEqual('249.20');
         pricedItemsPage.collapseGroup('Domestic hot water');
     })
 

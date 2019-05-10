@@ -23,9 +23,6 @@ const getCrewRateList = createSelector(
   (state: CloseoutState, isLoaded) => {
   return isLoaded ? state.labor.crewItemList : [];
 });
-
-
-
 //end labor
 
 //begin equipment
@@ -69,7 +66,7 @@ const getGeneralExpenseList = createSelector(
 //end general expense
 
 //begin subcontracctors
-const getLoadedSub= createSelector(
+const getLoadedSub = createSelector(
   getCloseoutState,
   (state: CloseoutState) => state.subLoaded);
 
@@ -89,9 +86,9 @@ const getSubGroup = createSelector(
   return isLoaded ? state.sub.groups : [];
     }}
 });
-
+//end subcontracctors
  
-
+//begin finalpricing
 const getLoadedFinalPricing = createSelector(
   getCloseoutState,
   (state: CloseoutState) => state.finalPricingLoaded);
@@ -100,8 +97,44 @@ const getFinalPricing = createSelector(
   getCloseoutState,
   getLoadedFinalPricing,
   (state: CloseoutState, isLoaded) => {
-  return isLoaded ? state.finalPricing : [];
+  return isLoaded ? state.finalPricing : null;
 });
+
+const getMaterialPricing = createSelector(
+  getCloseoutState,
+  getLoadedFinalPricing,
+  (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.finalPricing.materialPricing:  null;
+});
+
+const getLaborPricing = createSelector(
+  getCloseoutState,
+  getLoadedFinalPricing,
+  (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.finalPricing.laborPricing:  null;
+});
+
+const getRentalEquipmentPricing = createSelector(
+  getCloseoutState,
+  getLoadedFinalPricing,
+  (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.finalPricing.rentalEquipmentPricing:  null;
+});
+
+const getGeneralExpensePricing = createSelector(
+  getCloseoutState,
+  getLoadedFinalPricing,
+  (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.finalPricing.generalExpensePricing:  null;
+});
+
+const getSubcontractorPricing = createSelector(
+  getCloseoutState,
+  getLoadedFinalPricing,
+  (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.finalPricing.subContractorsPricing:  null;
+});
+//end finalpricing
 
 export const closeoutQuery = {
   getLoadedLabor,
@@ -118,5 +151,10 @@ export const closeoutQuery = {
   getSubGroup,
   getLoadedFinalPricing,
   getFinalPricing,
+  getMaterialPricing,
+  getLaborPricing,
+  getRentalEquipmentPricing,
+  getGeneralExpensePricing,
+  getSubcontractorPricing,
   getError,
 };

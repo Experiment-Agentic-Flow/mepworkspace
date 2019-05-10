@@ -33,6 +33,7 @@ export class ColorselectorComponent implements OnInit {
   }
 
   ngOnInit() {
+     
   }
 
   showPalette() {

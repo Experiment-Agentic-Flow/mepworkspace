@@ -3,6 +3,8 @@ export class CostTypeVM {
     code: string;
     name: string;
     order: number;
+    quantityAdjustmentMethod: number;
+    costAdjustmentMethod: number;
     displayNameCode: string;
     displayNameConversion: string;
     displayNameConversionAdjusted: string;
@@ -21,6 +23,4 @@ export class CostTypeVM {
     displayNameTotalAdjusted: string;
     displayNameGrossUnitcost: string;
     displayNameGrossTotal: string;
-
-    iconName: string;
 }

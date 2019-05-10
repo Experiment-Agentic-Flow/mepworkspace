@@ -120,6 +120,10 @@ export class PricedItemsComponent implements OnInit {
     return false;
   }
 
+  isWarningNecessary(cellInfo) {
+    return (cellInfo.column.dataField == 'netPrice' || cellInfo.column.dataField == 'laborHours') && !cellInfo.value;
+  }
+
   onOptionChanged(e) {
     // Clear group state on both ungroup all and ungroup of specific column.
     if (e.fullName.indexOf(".groupIndex") > 1 && ((!e.value && e.previousValue === 0) || e.value === -1)) {
@@ -177,7 +181,20 @@ export class PricedItemsComponent implements OnInit {
 
   onEditorPreparing(e) {
 
-    e.editorOptions.onFocusIn = (args) => args.element.querySelector('.dx-texteditor-input').select();
+    if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
+      e.component.cancelEditData();
+    }
+    else if(e.editorOptions) {
+      e.editorOptions.onFocusIn = (args) => args.element.querySelector('.dx-texteditor-input').select(); 
+    }
+  }
+
+  customizeExcelCell(options) {
+    
+    if (options.gridCell.rowType === 'data' && options.gridCell.column.dataField === 'discountMultiplier' && options.gridCell.data.price === 0) {
+      options.value = undefined;
+    }
+    
   }
 
   private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
@@ -193,5 +210,4 @@ export class PricedItemsComponent implements OnInit {
       }
     }
   }
-
 }

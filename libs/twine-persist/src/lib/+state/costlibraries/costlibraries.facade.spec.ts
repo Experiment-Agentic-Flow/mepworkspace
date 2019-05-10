@@ -1,26 +1,24 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/nx/testing';
+import { HttpClientModule } from "@angular/common/http"
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-
+import { readFirst } from '@nrwl/nx/testing';
 import { NxModule } from '@nrwl/nx';
 
-import { CostlibrariesEffects } from './costlibraries.effects';
-import { CostlibrariesFacade } from './costlibraries.facade';
-
-import { costlibrariesQuery } from './costlibraries.selectors';
-import { LoadCostlibraries, CostlibrariesLoaded } from './costlibraries.actions';
-import { CostlibrariesState, CostLibrary, initialState, costlibrariesReducer } from './costlibraries.reducer';
-import { HttpClientModule } from "@angular/common/http"
+import { CostLibrariesEffects } from './costlibraries.effects';
+import { CostLibrariesFacade } from './costlibraries.facade';
+import { CostLibrariesLoaded } from './costlibraries.actions';
+import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
+import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
 
 interface TestSchema {
-  costlibraries: CostlibrariesState;
+  costlibraries: CostLibrariesState;
 }
 
-describe(CostlibrariesFacade.name, () => {
-  let facade: CostlibrariesFacade;
+describe(CostLibrariesFacade.name, () => {
+  let facade: CostLibrariesFacade;
   let store: Store<TestSchema>;
   let createCostlibraries;
 
@@ -31,15 +29,14 @@ describe(CostlibrariesFacade.name, () => {
     });
   });
 
-  //TODO: Implementation in progress - Remove skip (x)describe when it has ready
-  xdescribe('used in NgModule', () => {
+  describe('used in NgModule', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('costlibraries', costlibrariesReducer, { initialState }),
-          EffectsModule.forFeature([CostlibrariesEffects])
+          StoreModule.forFeature('costlibraries', costLibrariesReducer, { initialState }),
+          EffectsModule.forFeature([CostLibrariesEffects])
         ],
-        providers: [CostlibrariesFacade]
+        providers: [CostLibrariesFacade, Store, CostLibraryService]
       })
       class CustomFeatureModule {}
 
@@ -50,27 +47,24 @@ describe(CostlibrariesFacade.name, () => {
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
-      facade = TestBed.get(CostlibrariesFacade);
+      facade = TestBed.get(CostLibrariesFacade);
     });
 
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    it('loadAll() should return empty list with loaded == true', async done => {
+    it('loadAll() should return empty list', async done => {
       try {
         let list = await readFirst(facade.allCostlibraries$);
-        let isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
 
         facade.loadAll();
-
+        // Or use this not to have HttpErrorResponse
+        //store.dispatch(new CostLibrariesLoaded([]));
         list = await readFirst(facade.allCostlibraries$);
-        isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
-        expect(isLoaded).toBe(true);
 
         done();
       } catch (err) {
@@ -89,7 +83,34 @@ describe(CostlibrariesFacade.name, () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(new CostlibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')]));
+        store.dispatch(new CostLibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')]));
+
+        list = await readFirst(facade.allCostlibraries$);
+        isLoaded = await readFirst(facade.loaded$);
+
+        expect(list.length).toBe(2);
+        expect(isLoaded).toBe(true);
+
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    /**
+     * Use `CostLibrariesLoaded` to manually submit list for state management
+     */
+    it('allEstimates$ should return the loaded list; and loaded flag == true', async done => {
+      try {
+        let list = await readFirst(facade.allCostlibraries$);
+        let isLoaded = await readFirst(facade.loaded$);
+
+        expect(list.length).toBe(0);
+        expect(isLoaded).toBe(false);
+
+        store.dispatch(
+          new CostLibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')])
+        );
 
         list = await readFirst(facade.allCostlibraries$);
         isLoaded = await readFirst(facade.loaded$);

@@ -6,7 +6,7 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { Directive, Input, Pipe, PipeTransform } from "@angular/core";
+import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import ArrayStore from 'devextreme/data/array_store';
@@ -25,6 +25,9 @@ class RouterLinkTestDoubleDirective {
 class LocaleFormatterPipeStub implements PipeTransform {
   transform(value: string, ...args: any[]) { }
 }
+
+@Component({ selector: 'mep-missing-information-warning-box', template: '' })
+class WarningBoxTestDoubleComponent {}
 
 describe('Priced items component', () => {
 
@@ -48,6 +51,7 @@ describe('Priced items component', () => {
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
+        WarningBoxTestDoubleComponent,
         ApplyDiscountComponent,
         RouterLinkTestDoubleDirective,
         LocaleFormatterPipeStub
@@ -158,6 +162,47 @@ describe('Priced items component', () => {
       // Assert
       expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
     })
+
+    it('should ONLY blank values for the discount multiplier field', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const exportArgs = {
+        gridCell: {
+          rowType: 'data',
+          column: { dataField: 'otherField' },
+          data: { price: 0 }
+        },
+        value: 10
+      }
+
+      subject.customizeExcelCell(exportArgs);
+      expect(exportArgs.value).toBe(10);
+
+    });
+
+    it('should ONLY blank values for the discount multiplier field when the item price is 0', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const exportArgs = {
+        gridCell: {
+          rowType: 'data',
+          column: { dataField: 'discountMultiplier' },
+          data: { price: 0 }
+        },
+        value: 10
+      }
+
+      exportArgs.gridCell.data.price = 1
+      subject.customizeExcelCell(exportArgs);
+      expect(exportArgs.value).toBe(10);
+
+      exportArgs.gridCell.data.price = 0
+      subject.customizeExcelCell(exportArgs);
+      expect(exportArgs.value).toBeUndefined();
+
+    });
   });
 
   describe('grid functions', () => {
@@ -612,6 +657,44 @@ describe('Priced items component', () => {
     });
   });
 
+  describe('onEditorPreparing', () => {
+
+    it('should ONLY disable editing of the discount multiplier cell when the row being edited is discount multiplier and the item price is 0', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const component = { cancelEditData() { } };
+      const cancelSpy = spyOn(component, 'cancelEditData');
+
+      // Act
+      let onEditorPreparingArgs = { dataField: 'otherField', component: component, row: {}, editorOptions: {} };
+      subject.onEditorPreparing(onEditorPreparingArgs);
+      expect(cancelSpy).not.toHaveBeenCalled();
+
+      onEditorPreparingArgs = { dataField: 'discountMultiplier', component: component, row: { data: { price: 0 } }, editorOptions: {} };
+      subject.onEditorPreparing(onEditorPreparingArgs);
+      expect(cancelSpy).toHaveBeenCalled();
+    });
+
+    it('should highlight the entire value for editing value', () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const texteditorInput = { select: () => { } };
+      const selectInputTextSpy = spyOn(texteditorInput, 'select');
+
+      const onEditorPreparing = { editorOptions: { onFocusIn: (args) => { } } }
+      const editorFocusArgs = { element: { querySelector: () => texteditorInput } }
+
+      // Act
+      subject.onEditorPreparing(onEditorPreparing);
+      onEditorPreparing.editorOptions.onFocusIn(editorFocusArgs);
+
+      // Assert
+      expect(selectInputTextSpy).toHaveBeenCalled();
+    });
+  })
+
   it('onSelectionChanged should call the facade to update the selected items ', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -690,24 +773,82 @@ describe('Priced items component', () => {
     })
   });
 
-  describe('onEditorPreparing', () => {
-
-    it('should highlight the entire value for editing value', () => {
-
-      // Arrange
+  describe('isWarningNecessary', () => {
+    it('should return true if datafield is netPrice and cell value is undefined', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const texteditorInput = { select: () => { } };
-      const selectInputTextSpy = spyOn(texteditorInput, 'select');
+      expect(subject.isWarningNecessary({
+        value: undefined,
+        column: {
+          dataField: 'netPrice'
+        }
+      }
+      )).toEqual(true);
+    });
 
-      const onEditorPreparing = { editorOptions: { onFocusIn: (args) => { } } }
-      const editorFocusArgs = { element: { querySelector: () => texteditorInput } }
+    it('should return true if datafield is netPrice and cell value is 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 0,
+        column: {
+          dataField: 'netPrice'
+        }
+      }
+      )).toEqual(true);
+    });
 
-      // Act
-      subject.onEditorPreparing(onEditorPreparing);
-      onEditorPreparing.editorOptions.onFocusIn(editorFocusArgs);
+    it('should return true if datafield is laborHours and cell value is undefined', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: undefined,
+        column: {
+          dataField: 'laborHours'
+        }
+      }
+      )).toEqual(true);
+    });
 
-      // Assert
-      expect(selectInputTextSpy).toHaveBeenCalled();
+    it('should return true if datafield is laborHours and cell value is 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 0,
+        column: {
+          dataField: 'laborHours'
+        }
+      }
+      )).toEqual(true);
+    });
+
+    it('should return false if datafield is laborHours and cell value is more than 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 1,
+        column: {
+          dataField: 'laborHours'
+        }
+      }
+      )).toEqual(false);
+    });
+
+    it('should return false if datafield is netPrice and cell value is more than 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 1,
+        column: {
+          dataField: 'netPrice'
+        }
+      }
+      )).toEqual(false);
+    });
+
+    it('should return false if datafield is not netPrice or laborHours and cell value is 0', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      expect(subject.isWarningNecessary({
+        value: 0,
+        column: {
+          dataField: 'other'
+        }
+      }
+      )).toEqual(false);
     });
   });
 });

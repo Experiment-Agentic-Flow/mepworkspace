@@ -34,9 +34,11 @@
 .trimble-pencil {
     background-image: url("/assets/images/pencil_icon.svg");
     background-repeat: no-repeat;
-    width: 1.33em;
-    height: 1.33em;
-    margin-left: 0.3em;
+    background-size:cover;
+    width: 1em;
+    height: 1em;
+    display:inline-block;
+    margin:0px;
 }
 
 .trimble-trash {
