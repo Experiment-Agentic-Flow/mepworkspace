@@ -28,6 +28,7 @@ export class DataEntryLogic {
     checkBoxComboBoxHasOkCancel = false;
     includeMagicLabel: boolean;
     alwaysShowLabel: boolean;
+    noBorder: boolean;
 
     constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
         const dataEntryMode = dataEntryInfo.dataEntryMode;
@@ -52,7 +53,8 @@ export class DataEntryLogic {
         // defaults
         this.includeMagicLabel = true;
         this.alwaysShowLabel = true;
-
+        this.noBorder = false;
+        
         //if (dataEntryMode === DataEntryMode.AutoComplete) {
         //    this.autoCompleteProvider = new SearchProvider();
         //}
