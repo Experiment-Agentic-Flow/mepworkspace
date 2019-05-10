@@ -1,14 +1,40 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CosttypeRowComponent } from './costtype-row.component';
+import { TextInputComponent } from '../costlibraries/common/TextInputComponent';
+import { ComboBoxComponent } from '../../common/ComboBoxComponent';
+import { MoreMenuComponent, MoreKeys } from '../../common/MoreMenuComponent';
+import { InputLabelComponent } from '../costlibraries/common/InputLabelComponent';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MatIconModule } from '@angular/material';
+import { TextInputErrorComponent } from '../costlibraries/common/TextInputErrorComponent';
+import { FormsModule } from '@angular/forms';
+import { ErrorMessagesComponent } from '../costlibraries/common/ErrorMessagesComponent';
+import { CosttypesFacade } from '@hcworkspace/twine-persist';
+import { of } from 'rxjs';
+import { Store, StoreModule } from '@ngrx/store';
+import { CosttypeTableComponent } from '../costtypes/costtypes.component';
+import { ComboTitleComponent } from '../../common/combotitle/combo-title.component';
+import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
+import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonComponent';
+import { TestHelper } from '../../../test/TestHelper';
+import { DropdownItem } from '../../common/BaseDropdown';
+import { LocalizationManager } from '../../common/localization/LocalizationManager';
 
-xdescribe('CosttypeRowComponent', () => {
+describe('CosttypeRowComponent', () => {
   let component: CosttypeRowComponent;
   let fixture: ComponentFixture<CosttypeRowComponent>;
 
   beforeEach(async(() => {
+    const costtypeFacadeStub = <any>{ 
+      get allCosttypes$() { return of([]); },
+      loadAllCostTypes() {}
+     };
     TestBed.configureTestingModule({
-      declarations: [ CosttypeRowComponent ]
+      declarations: [ CosttypeRowComponent,TextInputComponent, ComboBoxComponent,MoreMenuComponent,InputLabelComponent,TextInputErrorComponent,ErrorMessagesComponent,CosttypeTableComponent,ComboTitleComponent,IconButtonComponent,PrimaryButtonComponent ],
+      imports: [RouterTestingModule,MatIconModule,FormsModule, StoreModule.forRoot({})],
+      providers: [{ provide: Store }, 
+                  { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
     })
     .compileComponents();
   }));
@@ -16,10 +42,43 @@ xdescribe('CosttypeRowComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CosttypeRowComponent);
     component = fixture.componentInstance;
+    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    moreMenuItems.key = MoreKeys.Delete;
+    component.moreMenuItems = [];
+    component.moreMenuItems.push(moreMenuItems);
     fixture.detectChanges();
   });
 
+  
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+  it("should not create cost category w/o name", () => {
+    component.name.value = "";
+    component.validateNameBlur();
+    expect(component.name.errorCode).toBeTruthy();
+  });
+
+  it("should not create cost category with less than 3 char length", () => {
+    component.name.value = "AB";
+    component.validateNameBlur();
+    expect(component.name.errorCode).toBeTruthy();
+  });
+
+  it("can't create cost category w/o alphanumeric", () => {
+    component.name.value = "]";
+    component.validateNameKey();
+    fixture.detectChanges();
+    expect(component.name.errorCode).toBeTruthy();
+  });
+  it("can't have duplicate", () => {
+    component.name.value = "A";
+    component.validateNameBlur();
+    fixture.detectChanges();
+    expect(component.name.errorCode).toBeTruthy();
+  });
+  it('should have required UI items', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds([ "cost-type-more-menu"]);
   });
 });
