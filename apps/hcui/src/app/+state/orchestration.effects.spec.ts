@@ -3,9 +3,9 @@ import { TestBed, inject } from "@angular/core/testing";
 import { OrchestrationEffects } from "./orchestration.effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, empty, of } from "rxjs";
-import { LoadDrawings } from "@hcworkspace/drawings";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade } from "@hcworkspace/persist";
+import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade, CustomerClaimAdded, LicenseLoadError } from "@hcworkspace/persist";
+import { EntitlementLoadError } from "@hcworkspace/license";
 
 describe('Orchestration effects', () => {
 
@@ -76,4 +76,40 @@ describe('Orchestration effects', () => {
     });
     getTestScheduler().flush();    
   }); 
+
+  it('should redirect to estimates on claim added', () => {
+
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const customerClaimAdded: CustomerClaimAdded = new CustomerClaimAdded('cid');
+    actions$ = hot('a', { a: customerClaimAdded });
+
+    expect(subject.navigateToEstimates$).toBeObservable(actions$);    
+    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+
+  });
+
+  it('should redirect to license error on entitlement error', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const entitlementLoadError: EntitlementLoadError = new EntitlementLoadError('id');
+    actions$ = hot('a', { a: entitlementLoadError });
+
+    expect(subject.entitlementLicenseError$).toBeObservable(actions$);    
+    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+  });
+
+  it('should redirect to license error on license load error', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const licenseLoadError: LicenseLoadError = new LicenseLoadError('id');
+    actions$ = hot('a', { a: licenseLoadError });
+
+    expect(subject.licenseLoadError$).toBeObservable(actions$);    
+    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+  });
+
 });

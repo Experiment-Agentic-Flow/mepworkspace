@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistPartComponent as PicklistPartComponent } from './picklist-part.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { Input, Component } from '@angular/core';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 @Component({ selector: 'mep-manage-picklist', template: '' })
 class MepManagePicklistsDoubleComponent {
@@ -27,7 +27,7 @@ describe('PicklistPartsComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule
+        DevextremeTestDoublesModule
       ],
       declarations: [ PicklistPartComponent, MepManagePicklistsDoubleComponent, MepManagePartsDoubleComponent ]
     })
@@ -43,4 +43,20 @@ describe('PicklistPartsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should show managed parts on picklist emit', () => {
+    spyOn( component.selectedPicklistEmit, 'emit');
+    component.onSelectedPicklistEmit(null);
+    fixture.detectChanges();
+    expect(component.selectedPicklistEmit.emit).toHaveBeenCalled();
+  });
+
+  it('should emit on back button clicked', () => {
+    spyOn( component.backButtonClicked, 'emit');
+    component.onBackButtonClicked(null);
+    fixture.detectChanges();
+    expect(component.backButtonClicked.emit).toHaveBeenCalled();
+  });
+
 });
+

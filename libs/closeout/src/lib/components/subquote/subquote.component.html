@@ -1,47 +1,45 @@
-<div style="padding-top: 6px;padding-bottom: 12px;padding-left: 6px;width: 400px;height:150px">
-  <div class="col">
-    <div class="row">
-      <div *ngIf="!isEditing" (click)="beginEdit.emit(subContractor)" style="padding-top: 0px;padding-left: 6px;padding-bottom: 12px;">
-        <strong>
-          <h5 style="width: 150px;word-wrap: break-word;white-space: normal;">  {{subContractor.name}}</h5>
-        </strong>
-      <h5><label for="lumpSum-name">Lump Sum ({{currencyCode}})</label></h5>
-       {{subContractor.lumpSum | currency}} 
-          <!-- &nbsp;&nbsp;{{useQuoteText}} -->
-          <!-- <input type="text"  [(ngModel)]="subContractor.lumpSum" name="lumpSum-name" readonly="true" id="lumpSum-nameReadOnly"> -->
-        
-      </div>
-
-      <div *ngIf="isEditing" style="padding-top: 0px;padding-left: 6px">
+<div class="subquote-holder">
+  <div class="subquote-name-controls">
+    <div *ngIf="!isEditing" class="subcontractor-name">{{subContractor.name}}</div>
+    <div *ngIf="isEditing" class="subcontractor-name">
         <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid" data-save="false" required
           pattern=".*\S+.*" mepAutoFocus [(ngModel)]="subContractor.name" #nameEdit="ngModel">
         <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">Name is required.</div>
+    </div>
 
-        <p><label for="lumpSum-name">Lump Sum ({{currencyCode}}) </label>
-          <input type="number" [class.error]="!lumpSumEdit.pristine && lumpSumEdit.invalid" data-save="false" required
-            [(ngModel)]="subContractor.lumpSum" #lumpSumEdit="ngModel" step="0"></p>
-        <div [hidden]="lumpSumEdit.pristine || lumpSumEdit.valid" class="text-danger">Lump Sum is required.</div>
+    <div class="subquote-icons-tray">
 
-        <!-- <dx-number-box id="lumpSum-name" [(value)]="subContractor.lumpSum" format="#0.##"
-        [step]="0"  onclick="this.select()">
-      </dx-number-box>    -->
-      </div>
-
-      <div class="col-auto icons-tray row">
-
-        <i class="trimble-button trimble-pencil" [ngClass]="{'trimble-button-disabled': isEditing }"
+        <i class="trimble-button trimble-pencil" id="iconEditSubContractor" [ngClass]="{'trimble-button-disabled': isEditing }"
           (click)="beginEdit.emit(subContractor)">
         </i>
-        <i class="trimble-button trimble-trash" (click)="deleteSubContractor.emit(subContractor)">
-        </i> 
+        <i class="trimble-button trimble-trash" id="iconDeleteSubContractor" (click)="deleteSubContractor.emit(subContractor)">
+        </i>
       </div>
-    </div>
+
   </div>
-  <div class="col">
-    <div class="row">
-      
-          <div> <span class="btn btn-link" (click)="useQuoteForSubContractor(subContractor)">
-            {{subContractor.using===true ? "Using" : "Use Quote"}}</span></div>
-    </div>
+
+
+  <div class="subquote-lumpsum-using">
+    <!-- <div><label for="lumpSum-name">Lump Sum ({{currencyCode}})</label></div> -->
+    <label for="lumpSum-name" class="lumpSum-label">Lump Sum ({{currencyCode}}) </label>
+      <input type="number" [class.error]="!lumpSumEdit.pristine && lumpSumEdit.invalid" data-save="false" required
+        [(ngModel)]="subContractor.lumpSum" #lumpSumEdit="ngModel" step="0" class="devex-style" >
+    <div [hidden]="lumpSumEdit.pristine || lumpSumEdit.valid" class="text-danger">Lump Sum is required.</div>
+
+    <!-- {{subContractor.lumpSum | currency}} -->
+      <!-- &nbsp;&nbsp;{{useQuoteText}} -->
+      <!-- <input type="text"  [(ngModel)]="subContractor.lumpSum" name="lumpSum-name" readonly="true" id="lumpSum-nameReadOnly"> -->
+
+
+
+  <div class="use-quote-holder"> 
+    <span id="spanUseSubContractorQuote" (click)="useQuoteForSubContractor(subContractor)" [ngClass]="{'current-using' : subContractor.using===true}">
+      {{subContractor.using===true ? "Using" : "Use Quote"}}
+    </span>
   </div>
+</div>
+
+
+  
+   
 </div>

@@ -49,4 +49,12 @@ describe('EquipmenttabComponent', () => {
     expect(closeoutFacadeSpy).toHaveBeenCalled();
     expect(subject.updatedEquipmentPayload.id.startsWith('equipment 1'));
   });
+
+  it('should call deleteRow when deleteRow is clicked', ()=>{
+    const subject:EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
+    spyOn(subject,'dataSourceDeleting').and.callFake(() => { });
+    const data = {row: {rowIndex: 1}};
+    subject.deleteRow(data);
+    expect(subject.dataSourceDeleting).toHaveBeenCalled();
+  });
 });

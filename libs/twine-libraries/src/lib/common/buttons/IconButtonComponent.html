@@ -2,6 +2,7 @@
      (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked()" (keyup)="onKeyUp($event)">
     <div *ngIf="showCircle" class="hover-circle" [style.background-color]="circleColor" [style.opacity]="circleOpacity"></div>
     <div class="icon-div" [style.color]="showColor" id="{{id}}Svg">
-        <mat-icon [svgIcon]="showIcon" inline="true"></mat-icon>
+        <mat-icon *ngIf="!fontIcon" [svgIcon]="showIcon" inline="true"></mat-icon>
+        <div *ngIf="fontIcon" [ngClass]="'icon ' + showIcon" style="font-size: 22px; margin-left: 2px;"></div>
     </div>
 </div>

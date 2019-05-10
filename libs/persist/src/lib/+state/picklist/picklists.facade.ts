@@ -1,16 +1,18 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { PicklistsPartialState, SystemSetupViewModel } from './picklists.reducer';
-import { LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected, 
-        CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem } from './picklists.actions';
+import {
+  LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected,
+  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem
+} from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
-import {  } from './picklists.actions';
+import { } from './picklists.actions';
 import { CreateJobItemModel } from '@hcworkspace/persist';
 import { CustomSizeData } from '../../item/models/picklist.model';
 
 @Injectable()
 export class PicklistsFacade {
- 
+
   loaded$ = this.store.pipe(select(picklistsQuery.getLoaded));
   allPicklists$ = this.store.pipe(select(picklistsQuery.getAllPicklists));
   selectedPicklists$ = this.store.pipe(select(picklistsQuery.getSelectedPicklists));
@@ -19,20 +21,20 @@ export class PicklistsFacade {
   allPicklistsForTenant$ = this.store.pipe(select(picklistsQuery.getAllPicklistsForTenant));
 
   loadedFlatSystems$ = this.store.pipe(select(picklistsQuery.getloadedFlatSystems));
-  allFlatSystems$ = this.store.pipe( select (picklistsQuery.getAllFlatSystems));
-  takeoffPicklistId$ = this.store.pipe( select (picklistsQuery.getTakeoffPicklistId));
+  allFlatSystems$ = this.store.pipe(select(picklistsQuery.getAllFlatSystems));
+  takeoffPicklistId$ = this.store.pipe(select(picklistsQuery.getTakeoffPicklistId));
 
   loadedPicklistParts$ = this.store.pipe(select(picklistsQuery.getloadedPicklistParts));
-  allPicklistParts$ = this.store.pipe( select(picklistsQuery.getAllPicklistParts));
+  allPicklistParts$ = this.store.pipe(select(picklistsQuery.getAllPicklistParts));
 
-  allItemSizes$ = this.store.pipe(select(picklistsQuery.getAllItemSizes))  ;
+  allItemSizes$ = this.store.pipe(select(picklistsQuery.getAllItemSizes));
   takeoffItemPricing$ = this.store.pipe(select(picklistsQuery.getTakeoffItemPricing));
 
-  jobItemPicklists$ = this.store.pipe( select (picklistsQuery.getJobItemPicklists));
-  nonJobItemPicklists$ = this.store.pipe( select (picklistsQuery.getNonJobItemPicklists));
-  allJobItemPicklists$ = this.store.pipe( select (picklistsQuery.getAllJobItemPicklists));
+  jobItemPicklists$ = this.store.pipe(select(picklistsQuery.getJobItemPicklists));
+  nonJobItemPicklists$ = this.store.pipe(select(picklistsQuery.getNonJobItemPicklists));
+  allJobItemPicklists$ = this.store.pipe(select(picklistsQuery.getAllJobItemPicklists));
 
-  constructor(private store: Store<PicklistsPartialState>) {}
+  constructor(private store: Store<PicklistsPartialState>) { }
 
   loadAll() {
     this.store.dispatch(new LoadPicklists());
@@ -51,14 +53,14 @@ export class PicklistsFacade {
   }
 
   loadPickListParts() {
-    this.store.dispatch( new LoadPickListParts());
+    this.store.dispatch(new LoadPickListParts());
   }
 
-  loadPicklistsForTenant(){
-    this.store.dispatch( new LoadPicklistsForTenant());
+  loadPicklistsForTenant() {
+    this.store.dispatch(new LoadPicklistsForTenant());
   }
 
-  selectTakeoffPicklist(picklistId : string) {
+  selectTakeoffPicklist(picklistId: string) {
     this.store.dispatch(new TakeoffPicklistSelected(picklistId));
   }
 
@@ -68,8 +70,8 @@ export class PicklistsFacade {
   createNewJobItem(item: CreateJobItemModel) {
     this.store.dispatch(new CreateNewJobItem(item));
   }
-  
-  createNewBDItem(fittingEntryId: string){
+
+  createNewBDItem(fittingEntryId: string) {
     this.store.dispatch(new CreateNewBDItem(fittingEntryId));
   }
 
@@ -80,12 +82,12 @@ export class PicklistsFacade {
   unloadPricing() {
     this.store.dispatch(new UnloadPricing());
   }
-    
+
   selectItemSize(size: string, key: number) {
     this.store.dispatch(new ItemSizeSelected(size, key));
   }
 
-  AddCustomSize(size: CustomSizeData) {
+  addCustomSize(size: CustomSizeData) {
     this.store.dispatch(new ItemCustomSize(size));
   }
 

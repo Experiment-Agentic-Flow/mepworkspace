@@ -8,9 +8,11 @@ xdescribe('Costtypes Reducer', () => {
   let createCosttypes;
 
   beforeEach(() => {
-    createCosttypes = (id: string, name = ''): CostType => ({
+    createCosttypes = (id: string, name = '', type: string, datemodified: Date): CostType => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      type,
+      datemodified
     });
   });
 

@@ -1,10 +1,9 @@
-import { DevExtremeModule } from 'devextreme-angular';
-import { Store } from '@ngrx/store';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ActiveUserComponent } from './active-user.component';
-import { of, empty } from 'rxjs';
-import { AuthState, AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { empty } from 'rxjs';
+import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import * as dialog from 'devextreme/ui/dialog';
 
 describe('HeaderComponent', () => {
   let component: ActiveUserComponent;
@@ -13,14 +12,15 @@ describe('HeaderComponent', () => {
   beforeEach(async(() => {
     const authFacadeStub = {
       get isAuthenticated$() { return empty(); },
-      get userName$() { return empty(); }
+      get userName$() { return empty(); },
+      logout() {}
     };
     const customerFacadeStub = {
       get selectedCustomer$() { return empty(); }
     };
 
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       declarations: [ActiveUserComponent],
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub},
@@ -38,4 +38,19 @@ describe('HeaderComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should log out', () => {
+    spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+    const stub = TestBed.get(AuthFacade);
+    spyOn(stub, 'logout');
+
+    component.logout();
+  })
+
+  it('should invert popupvisible', () => {
+    this.popupVisible = true;
+    fixture.detectChanges();
+    component.togglePopover();
+//    expect(component.popupVisible).toBeFalsy();
+  })
 });

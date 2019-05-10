@@ -10,13 +10,15 @@ xdescribe('Costtypes Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createCosttypes = (id: string, name = ''): CostType => ({
+    const createCosttypes = (id: string, name = '', type: string, datemodified: Date): CostType => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      type,
+      datemodified
     });
     storeState = {
       costtypes: {
-        list: [createCosttypes('PRODUCT-AAA'), createCosttypes('PRODUCT-BBB'), createCosttypes('PRODUCT-CCC')],
+        list: [createCosttypes('PRODUCT-AAA','PRODUCT-AAA1','PRODUCT-AAA2', new Date()), createCosttypes('PRODUCT-BBB','PRODUCT-BBB1','PRODUCT-BBB2', new Date()), createCosttypes('PRODUCT-CCC','PRODUCT-CCC1','PRODUCT-CCC2', new Date())],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true

@@ -3,7 +3,8 @@ import { LaborPayloadModel } from './models/labor';
 import { EquipmentPayloadModel } from './models/equipment';
 import { GeneralExpensePayloadModel } from './models/generalExpense';
 import { ContractPayloadModel, SubContractorGroup, SubContractor} from './models/subContractors';
-import { FinalPricing } from './models/finalPricing';
+import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from './models/finalPricing';
+import { LaborSection } from './closeout.reducer';
 
 export enum CloseoutActionTypes {
   LoadLabor = '[Closeout] Load Labor',
@@ -31,16 +32,26 @@ export enum CloseoutActionTypes {
   CreateSubPayloadModelSaved = '[Closeout] Sub Saved',
   CreateSubPayloadModelSaveError = '[Closeout] Sub Save Error',
   UpdateQuoteSubPayloadModel = '[Closeout] Update Quote',
-   
-  // LoadSubContractors = '[Closeout] Load Sub-Contractors',
-  // SubContractorsLoaded = '[Closeout] Sub-Contractors Loaded',
-  // SubContractorsLoadError = '[Closeout] Sub-Contractors Load Error',
+  UpdateSubPayloadModel = "[Closeout] Update Sub",
   LoadFinalPricing = '[Closeout] Load Final Pricing',
   FinalPricingLoaded = '[Closeout] Final Pricing Loaded',
   FinalPricingLoadError = '[Closeout] Final Pricing Load Error',
+  CreateFinalPricingPayloadModel = '[Closeout] Save Final Pricing',
+  CreateFinalPricingPayloadModelSaveError = '[Closeout] Final Pricing Save Error',
+  CreateFinalPricingPayloadModelSaved = '[Closeout] Final Pricing Saved',
+  UpdateMaterialPricingModel = '[Closeout] Update Final Pricing Material',
+  UpdateLaborPricingModel = '[Closeout] Update Final Pricing Labor',
+  UpdateRentalEquipmentPricingModel = '[Closeout] Update Final Pricing Rental Equipment',
+  UpdateGeneralExpensePricingModel = '[Closeout] Update Final Pricing General Expense',
+  UpdateSubContractorsPricingModel = '[Closeout] Update Final Pricing Subcontractors',
   CloseoutDataInitialized = '[Closeout] CloseoutDataInitialized',
   CloseoutDataInitializedError = "[Closeout] CloseoutDataInitializedError",
-  UpdateSubPayloadModel = "[Closeout] Update Sub"
+  StartLabor = "[Closeout] StartLabor"
+}
+
+export class StartLabor implements Action {
+  readonly type = CloseoutActionTypes.StartLabor; 
+  constructor(public payload: LaborSection) {}
 }
 
 //BEGIN LABOR
@@ -120,7 +131,6 @@ export class GeneralExpenseLoadError implements Action {
   constructor(public payload: any) { }
 }
 
-
 export class CreateGeneralExpensePayloadModel implements Action {
   readonly type = CloseoutActionTypes.CreateGeneralExpensePayloadModel;
   constructor(public payload: GeneralExpensePayloadModel) { }
@@ -135,7 +145,6 @@ export class CreateGeneralExpensePayloadModelSaved implements Action {
   readonly type = CloseoutActionTypes.CreateGeneralExpensePayloadModelSaved;
   constructor(public payload: GeneralExpensePayloadModel) { }
 }
-
 //END GENERAL EXPENSE
 
 //BEGIN SUBCONTRACTORS
@@ -180,35 +189,62 @@ export class CreateSubPayloadModelSaved implements Action {
 //END SUBCONTRACTORS
 
 
-// export class LoadSubContractors implements Action {
-//   readonly type = CloseoutActionTypes.LoadSubContractors;
-//   constructor(public payload: string) { }
-// }
-
-// export class SubContractorsLoaded implements Action {
-//   readonly type = CloseoutActionTypes.SubContractorsLoaded;
-//   constructor(public payload: SubContractors[]) { }
-// }
-
-// export class SubContractorsLoadError implements Action {
-//   readonly type = CloseoutActionTypes.SubContractorsLoadError;
-//   constructor(public payload: any) { }
-// }
-
+ 
+//BEGIN FINAL PRICING
 export class LoadFinalPricing implements Action {
   readonly type = CloseoutActionTypes.LoadFinalPricing;
-  constructor(public payload: string) { }
 }
 
 export class FinalPricingLoaded implements Action {
   readonly type = CloseoutActionTypes.FinalPricingLoaded;
-  constructor(public payload: FinalPricing) { }
+  constructor(public payload: FinalPricingPayloadModel) { }
 }
 
 export class FinalPricingLoadError implements Action {
   readonly type = CloseoutActionTypes.FinalPricingLoadError;
   constructor(public payload: any) { }
 }
+
+export class CreateFinalPricingPayloadModel implements Action {
+  readonly type = CloseoutActionTypes.CreateFinalPricingPayloadModel;
+  constructor(public payload: FinalPricingPayloadModel) { }
+}
+
+export class CreateFinalPricingPayloadModelSaveError implements Action {
+  readonly type = CloseoutActionTypes.CreateFinalPricingPayloadModelSaveError;
+  constructor(public payload: any) { }
+}
+
+export class CreateFinalPricingPayloadModelSaved implements Action {
+  readonly type = CloseoutActionTypes.CreateFinalPricingPayloadModelSaved;
+  constructor(public payload: FinalPricingPayloadModel) { }
+}
+
+export class UpdateMaterialPricingModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateMaterialPricingModel;
+  constructor(public payload: MaterialPricingModel) {}
+}
+
+export class UpdateLaborPricingModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateLaborPricingModel;
+  constructor(public payload: LaborPricingModel) {}
+}
+
+export class UpdateRentalEquipmentPricingModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateRentalEquipmentPricingModel;
+  constructor(public payload: RentalEquipmentPricingModel) {}
+}
+
+export class UpdateGeneralExpensePricingModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateGeneralExpensePricingModel;
+  constructor(public payload: GeneralExpensePricingModel) {}
+}
+
+export class UpdateSubContractorsPricingModel implements Action {
+  readonly type = CloseoutActionTypes.UpdateSubContractorsPricingModel;
+  constructor(public payload: SubContractorsPricingModel) {}
+}
+//END FINAL PRICING
 
 export class CloseoutDataInitialized implements Action {
   readonly type = CloseoutActionTypes.CloseoutDataInitialized;
@@ -221,6 +257,7 @@ export class CloseoutDataInitializedError implements Action {
 
 
 export type CloseoutAction =
+  StartLabor |
   LoadLabor |
   LaborLoaded |
   LaborLoadError |
@@ -257,19 +294,23 @@ export type CloseoutAction =
   UpdateSubPayloadModel |
   UpdateQuoteSubPayloadModel  |
 
-  // LoadSubContractors |
-  // SubContractorsLoaded |
-  // SubContractorsLoadError |
-
   LoadFinalPricing |
   FinalPricingLoaded |
   FinalPricingLoadError |
-  
+  CreateFinalPricingPayloadModel |
+  CreateFinalPricingPayloadModelSaveError |
+  CreateFinalPricingPayloadModelSaved |
+  UpdateMaterialPricingModel |
+  UpdateRentalEquipmentPricingModel |
+  UpdateGeneralExpensePricingModel |
+  UpdateSubContractorsPricingModel |
+
   CloseoutDataInitialized |
   CloseoutDataInitializedError;
 
 
 export const fromCloseoutActions = {
+  StartLabor,
   LoadLabor,
   LaborLoaded,
   LaborLoadError,
@@ -303,13 +344,19 @@ export const fromCloseoutActions = {
   CreateSubPayloadModelSaveError,
   UpdateSubPayloadModel,
   UpdateQuoteSubPayloadModel,
-  // LoadSubContractors,
-  // SubContractorsLoaded,
-  // SubContractorsLoadError,
+ 
 
   LoadFinalPricing,
   FinalPricingLoaded,
   FinalPricingLoadError, 
+  CreateFinalPricingPayloadModel,
+  CreateFinalPricingPayloadModelSaveError,
+  CreateFinalPricingPayloadModelSaved,
+  UpdateMaterialPricingModel,
+  UpdateLaborPricingModel,
+  UpdateRentalEquipmentPricingModel,
+  UpdateGeneralExpensePricingModel,
+  UpdateSubContractorsPricingModel,
 
   CloseoutDataInitialized,
   CloseoutDataInitializedError

@@ -1,4 +1,4 @@
-import { CostlibrariesAction, CostLibrariesActionTypes } from './costlibraries.actions';
+import { CostLibrariesAction, CostLibrariesActionTypes } from './costlibraries.actions';
 
 export const COSTLIBRARIES_FEATURE_KEY = 'costlibraries';
 
@@ -16,6 +16,13 @@ export interface CostLibrary {
   name: string;
 }
 
+/* tslint:disable:no-empty-interface */
+export interface LibraryForSpreadsheet extends CostLibrary {
+  // TODO: Correct type
+  costCenters: any[];
+  // TODO: Other props
+}
+
 // this model is used to bind the data to the edit and create cost library
 export class CostLibraryViewModel implements CostLibrary {
   constructor() {
@@ -27,10 +34,14 @@ export class CostLibraryViewModel implements CostLibrary {
 }
 
 export interface CostLibrariesState {
+  // The list is updated everytime libraries are loaded
   costLibraryList: CostLibrary[]; // list of Costlibraries; analogous to a sql normalized table
-  selectedId?: string | number; // which Costlibraries record has been selected
   loaded: boolean; // has the Costlibraries list been loaded
   error?: any; // last none error (if any)
+  // Spreadsheet of clicked library; must be updated along w/ the library
+  spreadsheet?: LibraryForSpreadsheet;
+  // Which library is just created? It's different than selectedId
+  createdId?: string | number; 
 }
 
 export interface CostLibrariesPartialState {
@@ -44,10 +55,10 @@ export const initialState: CostLibrariesState = {
 
 export function costLibrariesReducer(
   state: CostLibrariesState = initialState,
-  action: CostlibrariesAction
+  action: CostLibrariesAction
 ): CostLibrariesState {
   switch (action.type) {
-    case CostLibrariesActionTypes.CostlibrariesLoaded: {
+    case CostLibrariesActionTypes.CostLibrariesLoaded: {
       state = {
         ...state,
         costLibraryList: action.payload,
@@ -59,20 +70,53 @@ export function costLibrariesReducer(
       state = {
         ...state,
         costLibraryList: [...state.costLibraryList, action.payload],
-        selectedId: action.payload.id
+        createdId: action.payload.id
       };
+      //console.log("CL created:", action.payload.id);
+      break;
+    }
+    case CostLibrariesActionTypes.GotLibraryForSpreadsheet: {
+      state = {
+        ...state,
+        spreadsheet: action.payload
+      };
+      //console.log("SP recv", action);
       break;
     }
     case CostLibrariesActionTypes.CostLibraryDeleted: {
-      // TODO: Uncomment this when real delete api service get works
-      // const index = state.costLibraryList.findIndex(costLibrary => costLibrary.id === action.id);
-      // const oldCostLibraries = [...state.costLibraryList];
-      // oldCostLibraries.splice(index, 1);
-
+      const index = state.costLibraryList.findIndex(cl => cl.id === action.id);
+      const oldLibs = [...state.costLibraryList];
+      oldLibs.splice(index, 1);
+      
       state = {
         ...state,
-        selectedId: null,
-        // costLibraryList: oldCostLibraries,
+        costLibraryList: oldLibs,
+      };
+      break;
+    }
+    case CostLibrariesActionTypes.UpdateCostLibrary: {
+      // Update the library
+      let index = state.costLibraryList.findIndex(x => x.id === action.payload.id);
+      const library = state.costLibraryList[index];
+      const updatedLibrary = {
+        ...library,
+        ...action.payload
+      };
+
+      const costLibraryList = [...state.costLibraryList];
+      costLibraryList[index] = updatedLibrary;
+
+      // Update its spreadsheet
+      const updatedSpreadsheet = {
+        ...state.spreadsheet,
+        ...action.payload
+      };
+
+      // Put them back together
+      state = {
+        ...state,
+        costLibraryList: costLibraryList,
+        spreadsheet: updatedSpreadsheet
       };
       break;
     }

@@ -21,6 +21,9 @@
     window.__environment.honeycombProductSKU = "HON-LCC-PROD-D";
     window.__environment.drawingConvertURI = "https://dev-services.trimbleplatform.ninja/conversions";
     window.__environment.summaryURI = "";
+    window.__environment.socketsURI = "wss://dev-services.trimbleplatform.ninja/sockets/ws";
     window.__environment.loggerURI = "";
+    window.__environment.version = window.__environment.version;
+    window.__environment.environment = window.__environment.environment;
 
 }(this));

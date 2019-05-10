@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
-import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade, CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../common/TextInputLogic';
-import { TextInputComponent } from '../common/TextInputComponent';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
@@ -37,7 +37,7 @@ export class CreateComponent implements OnInit {
   systemWbses = null;
   costCenters: CostCenter[] = [];
   costLibrary: CostLibraryDto;
-  public key = 'costlibrary'
+  public key = CostLibraryCreationComponentConsts.key;
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -214,6 +214,8 @@ onTabKeyEscape(event: KeyboardEvent) {
   }
 
   createCostLibrary() {
+    // Just creating object using localStorage to create Cost Library
+    // Remove it when facade done (Real api service)
     let cl: CostLibraryCreateDto = { id: '1', name: this.name.value };
     if (this.costLibraryFacade.realService)
     {
@@ -235,7 +237,7 @@ onTabKeyEscape(event: KeyboardEvent) {
         if (createdId)
           this.router.navigate([`/libraries/costs/${createdId}`]);
       });
-
+      
       // Then call it
       this.costLibraryFacade.createCostLibrary(cl);
 

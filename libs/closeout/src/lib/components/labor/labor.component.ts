@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, CloseoutService, LaborRateType } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, LaborSection } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
  
 
@@ -45,32 +45,40 @@ export class LaborComponent implements OnInit, OnDestroy {
   
   checkShowIndirectLaborTotals(){
     this.closeoutFacade.onShowDirectLaborTotals.pipe(takeWhile(() => this.alive)).subscribe(showDirectLabTots => {
-      this.showDirectLaborTotal = showDirectLabTots;
+      //this.showDirectLaborTotal = showDirectLabTots;
+      if (showDirectLabTots){
+        this.crewRateVisible = false;
+        this.indirectLaborVisible = false;
+        this.directLaborMenuVisible = true;
+        this.indirectLaborMenuVisible = true;
+        this.breakdownLaborMenuVisible = true;
+      }
     });
   }
 
   setVisibility(component) {
+    this.closeoutFacade.DirectLaborTotalsShow(false);
     switch (component) {
       case 'mep-crewrate':
         {
-        
           this.crewRateVisible = true;
           this.indirectLaborVisible = false;
           this.directLaborMenuVisible = false;
           this.indirectLaborMenuVisible = false;
           this.breakdownLaborMenuVisible = false;
           this.updateFooterNav.emit('mep-crewrate');
+          this.closeoutFacade.sectionStarted(LaborSection.Direct);
           break;
         }
       case 'mep-indirectlabor':
         {
-         
           this.indirectLaborVisible = true;
           this.crewRateVisible = false;
           this.directLaborMenuVisible = false;
           this.indirectLaborMenuVisible = false;
           this.breakdownLaborMenuVisible = false;
           this.updateFooterNav.emit('mep-indirectlabor');
+          this.closeoutFacade.sectionStarted(LaborSection.Indirect);
           break;
         }
     }
