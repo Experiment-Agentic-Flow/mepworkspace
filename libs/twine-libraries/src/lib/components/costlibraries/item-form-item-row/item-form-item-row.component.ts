@@ -67,7 +67,7 @@ export class ItemFormItemRowComponent implements OnInit {
     }
 
     ngOnInit() {
-        this.formulas = this.itemRow.libraryCollections.formulas;
+        this.formulas = this.itemRow.formulas;
         this.columnInfos = this.getColumnInfosForItem();
         this.item = this.itemRow.item;
         if (this.item) {
@@ -136,7 +136,7 @@ export class ItemFormItemRowComponent implements OnInit {
                     // there will be a header row that has the labels for these fields
                     logic.includeMagicLabel = false;
                     logic.alwaysShowLabel = false;
-                    
+                    logic.noBorder = true;                   
                     this.dataEntryLogics.push(logic);
                 }
             });

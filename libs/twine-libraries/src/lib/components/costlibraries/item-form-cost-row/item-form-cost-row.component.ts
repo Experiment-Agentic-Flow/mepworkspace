@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
+import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
@@ -26,7 +27,7 @@ export class ItemFormCostRowComponent implements OnInit {
     static prodUnits = [{id: "qty/time", name: "qty/time"}, {id: "time/qty", name: "time/qty"}, ];
     
     //@Input() item: Item;
-    @Input() itemId: string; // this is used for HTML element ids
+    @Input() item: Item; 
     @Input() costItem: CostItem;
     // assume these two below  wired up on the costItem 
     //@Input() costType: CostType;
@@ -132,7 +133,7 @@ export class ItemFormCostRowComponent implements OnInit {
 
     // this is handy also for unit testing
     public generateElementId(fieldName: string): string {
-        return "item-" + this.itemId + "-" +  this.costType.code + "-" + fieldName;
+        return "item-" + this.item.id + "-" +  this.costType.code + "-" + fieldName;
     }
 
     private getFieldValue(item: object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {

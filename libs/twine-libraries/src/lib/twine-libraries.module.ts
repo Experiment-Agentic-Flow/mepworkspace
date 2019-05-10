@@ -13,11 +13,16 @@ import { MatIconModule } from '@angular/material';
 import { ChipComponent } from './components/costlibraries/chip/ChipComponent';
 import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
 import { FormsModule } from '@angular/forms';
+import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
+import { DragDropModule } from "@angular/cdk/drag-drop";
 import './components/extensions/ExtensionsModule';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
-import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
+import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
+import { ItemFormItemRowComponent } from './components/costlibraries/item-form-item-row/item-form-item-row.component';
+import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
+import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -33,7 +38,6 @@ export const librariesRoutes: Route[] = [
     MatIconModule, 
     TwineCommonModule,
     ScrollingModule,
-    ScrollDispatchModule,
     DragDropModule,
   ],
   declarations: [
@@ -47,8 +51,6 @@ export const librariesRoutes: Route[] = [
     ItemRowContainerComponent,
     WbsRowComponent,
     ViewCostLibrariesComponent,
-    ItemsContainer2Component,    
-    ItemRowContainer2Component,    
     ItemFormItemRowComponent,    
     ItemFormCostRowComponent 
   ],
