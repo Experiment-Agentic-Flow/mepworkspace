@@ -200,7 +200,7 @@ export class Common {
 
     //Method to clear text using keyboard action
     clearTextUsingBackspace(charCount): void {
-        for(let i=charCount; i>=0; i--) {
+        for (let i = charCount; i >= 0; i--) {
             browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
         }
     }
@@ -270,5 +270,39 @@ export class Common {
             MyGlobals.retrievedCount = count;
         })
         return MyGlobals.retrievedCount;
+    }
+
+    //Method to retrieve current system time
+    retrieveCurrentSystemDate(): any {
+        const today = new Date(),
+            currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
+        MyGlobals.retrievedSystemTime = moment(currentSystemTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
+        return MyGlobals.retrievedSystemTime;
+    }
+
+    //Method to subtract a minute from system time
+    retrieveCurrentSysDateAndSubtractOneMinuteFromIt(): any {
+        const today = new Date(),
+            currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
+            const subtractedTime = moment(currentSystemTime, "M D YYYY hh:mm").subtract(1, 'minutes');
+        MyGlobals.subtractedSysTime = moment(subtractedTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
+        return MyGlobals.subtractedSysTime;
+    }
+
+    //Method to add a minute to the system time
+    retrieveCurrentSysDateAndAddAMinuteToIt(): any {
+        const today = new Date(),
+            currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
+            const addedTime = moment(currentSystemTime, "M D YYYY hh:mm").add(1, 'minutes');
+        MyGlobals.addedSysTime = moment(addedTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
+        return MyGlobals.addedSysTime;
+    }
+
+    //Method to verify the modified date recorded in the layout
+    verifyRecordedModifiedDate(modifiedDateList): any {
+        modifiedDateList.first().getText().then((recordedDate) => {
+            const result = moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(MyGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(MyGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
+            expect(result).toBeTruthy();
+        })
     }
 }

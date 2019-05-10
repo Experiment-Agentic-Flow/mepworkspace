@@ -15,10 +15,12 @@ exports.config = {
         baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
-        { 'browserName': 'chrome' }
+        { 'browserName': 'chrome' },
+        // { 'browserName': 'firefox' }
     ],
     framework: 'jasmine',
     specs: [
+        // './src/**/DashboardSpec.ts',
         // './src/**/DashboardSpec.ts'
         './src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
@@ -29,7 +31,7 @@ exports.config = {
         // './src/**/costLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
-        './src/**/UsersSpec.ts'
+        // './src/**/UsersSpec.ts'
     ],
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000

@@ -6,11 +6,12 @@ import { ProjectInventory } from '../pageObjects/projectInventoryPage';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { EstimateLayoutPage } from '../pageObjects/estimateLayoutPage';
 import { NavigationHelper } from '../utils/navigationHelper.util';
-
-
+import moment = require('moment');
+import { DashboardPage } from './dashboardPage';
 
 const common = new Common();
 const primaryProjectPage = new PrimaryProjectPage();
+const dashboardPage = new DashboardPage();
 const browserWaitHelper = new BrowserWaitHelper();
 const estimateLayoutPage = new EstimateLayoutPage();
 const navigationHelper = new NavigationHelper();
@@ -36,8 +37,7 @@ export class CreateNewEstimatePage {
     previousButton = element(by.id("previousButton"));
     createButton = element(by.id("nextButton"));
 
-    //Method to add new project name dynamically during creation
-
+    //Method to enter project name dynamically during creation
     async enterDynamicValueIntoEstimateNameTextBox(): Promise<any> {
         this.estimateNameInput.click();
         this.estimateNameInput.sendKeys(estimateName1);
@@ -62,26 +62,26 @@ export class CreateNewEstimatePage {
     }
 
     //Method to create a new estimate with dynamic estimate name under a new project
-    createNewEstimateUnderNewProject(): void {
+    createNewEstimateUnderNewProject(): any {
         primaryProjectPage.createNewProjectWithDynamicNameFromPrimaryProjectsPage();
         navigationHelper.navigateToEstimatesPageFromProjectInventory();
+        this.createNewEstimateFromTheEstimatesLayout();
+        browserWaitHelper.waitForElement(dashboardPage.projectsLink);
+    }
+
+    //Creating New Estimate from the Estimates Layout
+    createNewEstimateFromTheEstimatesLayout(): any {
         estimateLayoutPage.addButton.click();
         estimateLayoutPage.estimateOption.click();
         browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage1.headerTextPage1)
         this.enterDynamicValueIntoEstimateNameTextBox();
         this.nextButton.click();
-        browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage2.headerTextPage2)
-        this.createButton.click();
-    }
-
-    //Createing New Estimate from the Estimates Layout
-    async creatingNewEstimateFromTheEstimatesLayout(): Promise<void> {
-        estimateLayoutPage.addButton.click();
-        estimateLayoutPage.estimateOption.click();
-        browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage1.headerTextPage1)
-        await this.enterDynamicValueIntoEstimateNameTextBox();
-        this.nextButton.click();
-        browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage2.headerTextPage2)
-        this.createButton.click();
+        browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage2.headerTextPage2);
+        this.createButton.click().then(() => {
+            common.retrieveCurrentSystemDate();
+            common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+            common.retrieveCurrentSysDateAndAddAMinuteToIt();
+        })
+        
     }
 }
