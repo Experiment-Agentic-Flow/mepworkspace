@@ -6,7 +6,7 @@ import { MatIconModule, MatIcon } from '@angular/material';
 import { MockMatIconComponent } from '../../../test/TestHelper';
 import { Store, StoreModule } from '@ngrx/store';
 
-import { CostlibrariesComponent } from './costlibraries.component';
+import { CostLibrariesComponent } from './costlibraries.component';
 import { ItemRowContainerComponent } from './ItemRowContainer/ItemRowContainerComponent';
 import { CreateComponent } from './create/create.component';
 import { TestHelper } from '../../../test/TestHelper';
@@ -14,6 +14,7 @@ import { ViewcostlibrariesComponent } from './viewcostlibraries/viewcostlibrarie
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { costLibrariesFacadeStub } from '../../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
+import { WbsRowComponent } from './wbs-row/wbs-row';
 
 describe(CostLibrariesComponent.name, () => {
   let component: CostLibrariesComponent;
@@ -21,7 +22,7 @@ describe(CostLibrariesComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [CostlibrariesComponent, ItemRowContainerComponent, ViewcostlibrariesComponent],
+      declarations: [CostLibrariesComponent, ItemRowContainerComponent, ViewcostlibrariesComponent, WbsRowComponent],
       imports: [RouterTestingModule, MatIconModule, TwineCommonModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     })
