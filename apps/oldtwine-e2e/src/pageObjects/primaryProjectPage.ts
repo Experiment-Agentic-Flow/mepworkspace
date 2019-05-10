@@ -21,7 +21,7 @@ export class PrimaryProjectPage {
     defaultTileOwnerName = element(by.css("div[class='subtitle']"));
     filterIcon = element(by.css("app-root > div > div:nth-child(2) > div:nth-child(2) > projects > div > div:nth-child(2) > div > div > icon-button[icon='common:filtericon']"));
     viewIcon = element(by.css("app-root > div > div:nth-child(2) > div:nth-child(2) > projects > div > div:nth-child(2) > div > div > icon-button[icon='common:tile']"));
-    createButton = element(by.xpath("//projects/div/div[2]/div/div/primary-button/button"));
+    createButton = element(by.css("primary-button[charicon='+'] button[id='Button']"));
     projectCreationWizard1Header = element(by.css("div[id='title1']"));
     projectNameTextField = element(by.css("#name"));
     projectTiles = element.all(by.css("div[class='title useEllipses']"))

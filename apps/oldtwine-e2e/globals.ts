@@ -14,10 +14,10 @@ export class MyGlobals {
     static newlyAddedCostCenter = ""
     static newCLName = ""
     static newlyAddedEstimatetName = "";
-    static Est1 = "";
-    static Est2 = "";
-    static Est3 = "";
     static estimatesList = new Array();
+    static retrievedSystemTime = "";
+    static subtractedSysTime = "";
+    static addedSysTime = "";
     static projectTileCount;
     static ccCountAfterDeletion: number;
     static retrievedCount: number;

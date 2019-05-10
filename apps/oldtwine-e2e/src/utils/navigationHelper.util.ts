@@ -79,8 +79,7 @@ export class NavigationHelper {
     //Method to navigate to projects page from dashboard page
     navigateToProjectsPage(): void {
         common.clickOnElement(dashboardPage.projectsLink);
-        browser.sleep(2000)
-        // browserWaitHelper.waitForElement(primaryProjectPage.createButton);
+        browserWaitHelper.waitForElementToBeClickable(primaryProjectPage.createButton);
         browserWaitHelper.waitForElement(primaryProjectPage.allProjectsHeader);
         primaryProjectPage.allProjectsHeader.getText().then((text) => {
             expect(text).toBe(jsonPrimaryProjectPage.allProjects.projectsPageHeader)

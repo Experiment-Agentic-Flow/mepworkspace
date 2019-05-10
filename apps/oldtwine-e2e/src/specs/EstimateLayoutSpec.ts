@@ -8,9 +8,11 @@ import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
 import { EstimateLayoutPage } from '../pageObjects/estimateLayoutPage';
 import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
 import { ProjectInventory } from "../pageObjects/projectInventoryPage";
+import { Common } from '../utils/common.util';
 
 const params = browser.params;
 const loginPage = new LoginPage();
+const common = new Common();
 const dashboardPage = new DashboardPage();
 const browserWaitHelper = new BrowserWaitHelper();
 const navigationHelper = new NavigationHelper();
@@ -56,7 +58,11 @@ describe('Estimate-Layout validation', () => {
         browserWaitHelper.waitForTextToBePresentInElement(estimateLayoutPage.newEstimatename.first(), MyGlobals.estimatesList);
     })
 
-    it('Verify that the Project Inventory Link functionality', () => {
+    it('Verify that the modified date of the newly created estimate is updated', () => {
+        common.verifyRecordedModifiedDate(estimateLayoutPage.modifiedDateList);
+    })
+
+    it('Verify that the user is able to navigate to back to project inventory page by clicking on the project inventory link', () => {
         estimateLayoutPage.projectInventoryLink.click();
         browser.refresh();
         browserWaitHelper.waitForTextToBePresentInElement(projectInventoryPage.headerProjectName, MyGlobals.newlyAddedProjectName);
@@ -68,7 +74,7 @@ describe('Estimate-Layout validation', () => {
     });
 
     it('Creating new estimate from the estimates layout', () => {
-        createNewEstimatePage.creatingNewEstimateFromTheEstimatesLayout();
+        createNewEstimatePage.createNewEstimateFromTheEstimatesLayout();
     });
 
     it('Navigate back to the estimates layout after creating one estimate', () => {
@@ -83,7 +89,7 @@ describe('Estimate-Layout validation', () => {
     })
 
     it('Create another estimate from estimate layout', () => {
-        createNewEstimatePage.creatingNewEstimateFromTheEstimatesLayout();
+        createNewEstimatePage.createNewEstimateFromTheEstimatesLayout();
     })
 
     it('Navigate back to the estimates layout after creating one estimate', () => {
