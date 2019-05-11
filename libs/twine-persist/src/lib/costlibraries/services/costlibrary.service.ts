@@ -15,7 +15,7 @@ export class CostLibraryService extends CrudService {
     // For dev, server side (mongo and CL svc) must be installed and running before using persist
     // If not using persist, pass "api/costlibraries" to super; otherwise, pass "http://localhost:49792"
     // TODO: Add costLibraryURI to configuration service/PersistConfig
-    super("api/costlibraries", "libraries", http);
+    super("http://localhost:49792", "libraries", http);
   }
 
   // Library specific ops

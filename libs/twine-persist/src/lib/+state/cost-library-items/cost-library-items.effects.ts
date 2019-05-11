@@ -7,8 +7,13 @@ import {
   LoadCostLibraryItems,
   CostLibraryItemsLoaded,
   CostLibraryItemsLoadError,
+  CreateCostLibraryItem,
+  CostLibraryItemCreated,
+  CostLibraryItemCreateError,
   CostLibraryItemsActionTypes
 } from './cost-library-items.actions';
+import { CostLibraryItemService } from '../../costlibraries/services/costlibraryitem.service';
+import { mergeMap } from 'rxjs/operators';
 
 @Injectable()
 export class CostLibraryItemsEffects {
@@ -25,5 +30,22 @@ export class CostLibraryItemsEffects {
     }
   });
 
-  constructor(private actions$: Actions, private dataPersistence: DataPersistence<CostLibraryItemsPartialState>) {}
+  @Effect()
+  createCostlibrarieItem$ = this.dataPersistence.pessimisticUpdate(CostLibraryItemsActionTypes.CreateCostLibraryItem, {
+    run: (action: CreateCostLibraryItem) => {
+      return this.costLibraryItemsService
+        .createCostLibraryItem(action.payload)
+        .pipe(mergeMap(data => [new CostLibraryItemCreated(data)]));
+    },
+    onError: (action: CreateCostLibraryItem, error) => {
+      console.error('Error', error);
+      return new CostLibraryItemCreateError(error);
+    }
+  });
+
+  constructor(
+    private actions$: Actions, 
+    private costLibraryItemsService: CostLibraryItemService,
+    private dataPersistence: DataPersistence<CostLibraryItemsPartialState>)
+    {}
 }
