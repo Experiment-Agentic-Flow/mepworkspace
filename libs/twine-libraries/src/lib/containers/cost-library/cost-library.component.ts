@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
-import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade, CostLibraryItemsFacade } from '@hcworkspace/twine-persist';
 
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
@@ -10,6 +10,7 @@ import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -20,6 +21,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costLibraryId: string;
   private sub: any;
   private sub1: any;
+  private itemsub: any;
   public library: LibraryDataVM;
 
   // Tuple of [text, value]
@@ -27,7 +29,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   readonly breadcrumbItems: [string, string][] = [];
 
   // Or use CL svc client instead of facade
-  constructor(private route: ActivatedRoute, private costLibraryFacade: CostLibrariesFacade) {
+  constructor(
+    private route: ActivatedRoute, 
+    private costLibraryFacade: CostLibrariesFacade,
+    private costLibraryItemsFacade: CostLibraryItemsFacade) {
     this.library = this.createMockLibrary();
   }
 
@@ -80,13 +85,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // TODO: Call items component's
   private addItem()
   {
+    /*
     let item = new ItemVM();
     item.id = "" + (this.library.items.length + 1);
     item.description = `Test Item ${Math.random()}`;
     item.takeoffUnit = "sqft";
     this.library.items.push(item);
     console.log("Added an item");
-  }
+    */
+    let item = new ItemDto();
+    item.description = `Test Item ${Math.random()}`;
+    item.takeoffUnit = "each";
+    //this.library.items.push(item);
+
+    this.costLibraryItemsFacade.createCostLibraryItem(item);
+}
 
   private createMockLibrary () : LibraryDataVM
   {

@@ -11,26 +11,27 @@ export const COSTLIBRARYITEMS_FEATURE_KEY = 'costLibraryItems';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity {}
+export interface ItemEntity {}
 
 export interface CostLibraryItemsState {
-  list: Entity[]; // list of CostLibraryItems; analogous to a sql normalized table
+  list: ItemEntity[]; // list of CostLibraryItems; analogous to a sql normalized table
   selectedId?: string | number; // which CostLibraryItems record has been selected
   loaded: boolean; // has the CostLibraryItems list been loaded
   error?: any; // last none error (if any)
+  createdId?: string | number;
 }
 
 export interface CostLibraryItemsPartialState {
   readonly [COSTLIBRARYITEMS_FEATURE_KEY]: CostLibraryItemsState;
 }
 
-export const initialState: CostLibraryItemsState = {
+export const itemsInitialState: CostLibraryItemsState = {
   list: [],
   loaded: false
 }
 
 export function costLibraryItemsReducer(
-  state: CostLibraryItemsState = initialState,
+  state: CostLibraryItemsState = itemsInitialState,
   action: CostLibraryItemsAction
 ): CostLibraryItemsState {
   switch (action.type) {

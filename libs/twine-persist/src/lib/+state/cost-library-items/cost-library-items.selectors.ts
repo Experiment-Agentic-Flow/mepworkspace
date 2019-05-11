@@ -6,6 +6,7 @@ const getCostLibraryItemsState = createFeatureSelector<CostLibraryItemsState>(CO
 
 const getLoaded = createSelector(getCostLibraryItemsState, (state: CostLibraryItemsState) => state.loaded);
 const getError = createSelector(getCostLibraryItemsState, (state: CostLibraryItemsState) => state.error);
+const getCreatedId = createSelector(getCostLibraryItemsState, (state: CostLibraryItemsState) => state.createdId);
 
 const getAllCostLibraryItems = createSelector(
   getCostLibraryItemsState,
@@ -24,5 +25,7 @@ export const costLibraryItemsQuery = {
   getLoaded,
   getError,
   getAllCostLibraryItems,
-  getSelectedCostLibraryItems
+  getSelectedCostLibraryItems,
+  getSelectedId,
+  getCreatedId,
 };

@@ -1,4 +1,4 @@
-import { Entity, CostLibraryItemsState } from './cost-library-items.reducer';
+import { ItemEntity, CostLibraryItemsState } from './cost-library-items.reducer';
 import { costLibraryItemsQuery } from './cost-library-items.selectors';
 
 describe('CostLibraryItems Selectors', () => {
@@ -8,7 +8,7 @@ describe('CostLibraryItems Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createCostLibraryItems = (id: string, name = ''): Entity => ({
+    const createCostLibraryItems = (id: string, name = ''): ItemEntity => ({
       id,
       name: name || `name-${id}`
     });
