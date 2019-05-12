@@ -3,7 +3,6 @@ import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@h
 import { confirm } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-systemhost',
