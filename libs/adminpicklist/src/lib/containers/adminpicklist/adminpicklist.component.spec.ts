@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AdminpicklistComponent } from './adminpicklist.component';
-
+import * as dialog from 'devextreme/ui/dialog';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService, SystemViewModel, ContextSetting, MeasurementSystem, ItemService, PickListViewModel, SeedSystemPayload, FittingDetail } from '@hcworkspace/persist';
 import { of } from 'rxjs';
@@ -276,6 +276,50 @@ it('should verify system name 2', () => {
   expect(res).toBeFalsy();
 
 });
+
+it('should ask for confirmation prior to delete', () => {
+  const foo : SystemViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    color: 'red',
+    measurementSystem: MeasurementSystem.UsScale,
+    createdDate: null,
+    modifiedDate: null,
+    delete: false,
+    jobItem: false,
+    originalSeedSystemId: ''
+  };
+
+  const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
+  component.onDeleteSystemSelected(foo);
+  expect(confirmSpy).toHaveBeenCalled();
+});
+
+it('should call on save when delete confirmed', () => {
+  const foo : SystemViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    color: 'red',
+    measurementSystem: MeasurementSystem.UsScale,
+    createdDate: null,
+    modifiedDate: null,
+    delete: false,
+    jobItem: false,
+    originalSeedSystemId: ''
+  };
+
+  component.systems = [foo];
+
+  const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+  const saveSpy = spyOn(component, 'onSaveSystems').and.callFake( () => {}  );
+  component.onDeleteSystemSelected(foo);
+  expect(confirmSpy).toHaveBeenCalled();
+  // expect(saveSpy).toHaveBeenCalled();
+})
 
 it('should save system with picklist', () => {
   const foo: PickListViewModel = {
