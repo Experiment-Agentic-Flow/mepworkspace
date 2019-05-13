@@ -9,9 +9,9 @@ import { CrudService } from '../../CrudService';
   providedIn: 'root'
 })
 export class CostLibraryService extends CrudService {
-  
+
   constructor(http: HttpClient) {
-    // Use persist or not    
+    // Use persist or not
     // For dev, server side (mongo and CL svc) must be installed and running before using persist
     // If not using persist, pass "api/costlibraries" to super; otherwise, pass "http://localhost:49792"
     // TODO: Add costLibraryURI to configuration service/PersistConfig
