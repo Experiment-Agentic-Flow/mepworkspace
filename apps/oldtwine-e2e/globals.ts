@@ -13,15 +13,20 @@ export class MyGlobals {
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
+    static newlyAddedEstimatetName = "";
+    static estimatesList = new Array();
+    static retrievedSystemTime = "";
+    static subtractedSysTime = "";
+    static addedSysTime = "";
     static projectTileCount;
     static ccCountAfterDeletion: number;
     static retrievedCount: number;
     static ccCountBeforeDeletion: number;
+    static clTileCountBeforeCreation: number;
+    static clTileCountAfterCreation: number;
     defaultorder = new Array();
     sortedasc = new Array();
     sorteddsc = new Array();
     retrievedOrderAscending = new Array();
     retrievedOrderDescending = new Array();
-    static costLibraryTileBeforeCreation: number;
-    static costLibraryTileAfterCreation: number;
 }
