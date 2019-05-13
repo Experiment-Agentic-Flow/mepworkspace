@@ -26,17 +26,30 @@ describe('CosttypeRowComponent', () => {
   let fixture: ComponentFixture<CosttypeRowComponent>;
 
   beforeEach(async(() => {
-    const costtypeFacadeStub = <any>{ 
-      get allCosttypes$() { return of([]); },
-      loadAllCostTypes() {}
-     };
+    const costtypeFacadeStub = <any>{
+      get allCosttypes$() {
+        return of([]);
+      },
+      loadAllCostTypes() {},
+      createCostType(name: string) {}
+    };
     TestBed.configureTestingModule({
-      declarations: [ CosttypeRowComponent,TextInputComponent, ComboBoxComponent,MoreMenuComponent,InputLabelComponent,TextInputErrorComponent,ErrorMessagesComponent,CosttypeTableComponent,ComboTitleComponent,IconButtonComponent,PrimaryButtonComponent ],
-      imports: [RouterTestingModule,MatIconModule,FormsModule, StoreModule.forRoot({})],
-      providers: [{ provide: Store }, 
-                  { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
-    })
-    .compileComponents();
+      declarations: [
+        CosttypeRowComponent,
+        TextInputComponent,
+        ComboBoxComponent,
+        MoreMenuComponent,
+        InputLabelComponent,
+        TextInputErrorComponent,
+        ErrorMessagesComponent,
+        CosttypeTableComponent,
+        ComboTitleComponent,
+        IconButtonComponent,
+        PrimaryButtonComponent
+      ],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
+      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -49,36 +62,51 @@ describe('CosttypeRowComponent', () => {
     fixture.detectChanges();
   });
 
-  
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  it("should not create cost category w/o name", () => {
-    component.name.value = "";
+
+  it('should not create cost category w/o name', () => {
+    component.name.value = '';
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
+    expect(component.name.errorCode).toBe('FieldDataError_FieldIsRequired');
   });
 
-  it("should not create cost category with less than 3 char length", () => {
-    component.name.value = "AB";
+  it('should not create cost category with less than 3 char length', () => {
+    component.name.value = 'AB';
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
+    expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
   });
 
   it("can't create cost category w/o alphanumeric", () => {
-    component.name.value = "]";
+    component.name.value = ']%^&*$';
     component.validateNameKey();
     fixture.detectChanges();
     expect(component.name.errorCode).toBeTruthy();
+    expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeSpecial');
   });
-  it("can't have duplicate", () => {
-    component.name.value = "A";
-    component.validateNameBlur();
-    fixture.detectChanges();
-    expect(component.name.errorCode).toBeTruthy();
-  });
+
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([ "cost-type-more-menu"]);
+    helper.mustHaveIds(['cost-type-more-menu']);
+  });
+
+  it('should not create cost category name with more than 30 characters', () => {
+    // Entered 31 characters
+    component.name.value = 'abcdefghijklmnopqrstuvwxyz12345';
+    component.validateNameKey();
+    fixture.detectChanges();
+    expect(component.name.errorCode).toBeTruthy();
+    expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
+  });
+
+  it('should create cost type with valid name', () => {
+    component.name.value = 'ABCD';
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+    const newCostTypeSpy = spyOn(costTypesFacadeStub, 'createCostType').and.callThrough();
+    component.applyNameChanges();
+    expect(newCostTypeSpy).toHaveBeenCalled();
   });
 });
