@@ -4,7 +4,7 @@ import { RentalEquipmentPricingModel } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-finalrentalequipment',
   templateUrl: './finalrentalequipment.component.html',
-  styleUrls: ['./finalrentalequipment.component.scss']
+  styleUrls: ['./finalrentalequipment.component.scss', '../finalmaster/finalmaster.component.scss']
 })
 export class FinalrentalequipmentComponent implements OnInit {
   @Input() rentalEquipmentPricingModel: RentalEquipmentPricingModel;
