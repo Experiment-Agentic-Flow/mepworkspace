@@ -8,14 +8,6 @@ export class WarningsPage {
     laborWarning = this.warningBox.element(by.css('span[data-test="labor-warning"]'));
     showItemsLink = this.warningBox.element(by.css('a[data-test="show-items-link"]'));
 
-    isWarningBoxDisplayed(): promise.Promise<boolean> {
-        return this.warningBox.isDisplayed().then(() => {
-            return true;
-        }, () => {
-            return false;
-        })
-    }
-
     isNetPriceWarningDisplayed(): promise.Promise<boolean> {
         browser.executeScript('window.scrollTo(0,0);');
         return this.netPriceWarning.isDisplayed().then(() => {
@@ -47,7 +39,7 @@ export class WarningsPage {
         }          
     }
 
-    async getRowNumbersWithMissingNetPrice(): promise.Promise<number[]> {
+    private async getRowNumbersWithMissingNetPrice(): promise.Promise<number[]> {
         const pricedItemsPage = new PricedItemsPage();
         const rowsWithMissingNetPrice = [];
 
@@ -62,7 +54,7 @@ export class WarningsPage {
         return rowsWithMissingNetPrice;
     }
 
-    async getRowNumbersWithMissingLabor(): promise.Promise<number[]> {
+    private async getRowNumbersWithMissingLabor(): promise.Promise<number[]> {
         const pricedItemsPage = new PricedItemsPage();
         const rowsWithMissingLabor = [];
 
