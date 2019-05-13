@@ -15,6 +15,7 @@ import 'rxjs/add/operator/map'
 })
 export class CosttypeTableComponent implements OnInit {
   @Input() textInput: TextInputLogic;
+
   getElementText = LocalizationManager.getElementText;
   costtypes$ = null;
   costTypeData: CostTypeDto[];
@@ -32,7 +33,7 @@ export class CosttypeTableComponent implements OnInit {
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
-    
+
     let moreMenuClicked = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
     moreMenuClicked.key = MoreKeys.Duplicate;
     this.moreMenuItems.push(moreMenuClicked);
@@ -80,10 +81,13 @@ ngAfterViewChecked() {
     // TODO: Snack Bar.   
   }
   moreClicked(key: string, costType: CostTypeDto) {
-      if (key == 'delete') {
-        this.deleteCostCategory(costType);
-      }
-    }
+    if (key == 'delete') {
+      this.deleteCostCategory(costType);
+    } 
+    if(key == 'duplicate'){
+      this.duplicateCostCategory(costType);
+    }    
+  }
 
   private costTypeDeleted(costType: CostTypeDto) {
     // Can't undo delete since its users are moved
@@ -91,6 +95,27 @@ ngAfterViewChecked() {
     costType.pendingDelete = false;
     this.costTypeData.remove(costType);
     this.scrollToBottom();
+  }
+
+  duplicateCostCategory(costTypeDto: CostTypeDto) {
+    // Do nothing for new role (before name entered)
+    if (costTypeDto.isNewCostCategory)
+      return;
+
+    // prevent duplicating while a duplicate already in progress
+    if (costTypeDto.pendingDuplicate || costTypeDto.pendingDelete) {
+      console.log("skipped duplicating costtype: " + costTypeDto.name);
+      return;
+    }
+    console.log("begin duplicating costtype: " + costTypeDto.name);
+    let data = this.costTypeData.any(i => i.id === costTypeDto.id);
+    console.log("success duplicating: " + costTypeDto.name);
+    if(data){
+    costTypeDto.pendingDuplicate = false;
+    this.costtypefacade.duplicateCostType(costTypeDto);
+    // this.costTypeData.push(costTypeDto);
+    this.scrollToBottom();
+    }
   }
 
   private deleteCostCategory(costCategory: CostTypeDto) {
@@ -105,6 +130,7 @@ ngAfterViewChecked() {
     }
     const id = Object.throwIfUndefined(costCategory.id);
     costCategory.pendingDelete = true;
+
     for (var i = 0; i < this.costTypeData.length; i++) {
       if (id === this.costTypeData[i].id) {
         costCategory.pendingDelete = false;

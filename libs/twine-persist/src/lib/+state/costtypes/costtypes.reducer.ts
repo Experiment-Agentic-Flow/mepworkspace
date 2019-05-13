@@ -17,6 +17,7 @@ export interface CostType {
   name: string;
   type: string;
   datemodified: Date;
+  isNewCostCategory: boolean;
 }
 
 export interface CosttypesState {
@@ -24,7 +25,7 @@ export interface CosttypesState {
   selectedId?: string | number; // which Costtypes record has been selected
   loaded: boolean; // has the Costtypes list been loaded
   error?: any; // last none error (if any)
-  created?:CostTypeDto;
+  created?: CostTypeDto;
 }
 
 export interface CosttypesPartialState {
@@ -79,6 +80,14 @@ export function costtypesReducer(state: CosttypesState = initialCostTypeState, a
       state = {
         ...state,
         selectedId: null,
+      };
+      break;
+    }
+    case CosttypesActionTypes.DuplicateCostType: {
+      state = {
+        ...state,
+        list: [...state.list, action.payload],
+        selectedId: action.payload.id
       };
       break;
     }

@@ -97,4 +97,22 @@ export class CosttypeService {
     this.costtypes.splice(index, 1);
     return of(true);
   }
+
+  //Duplicate
+  duplicateCostType(costType: CostTypeDto): Observable<CostTypeDto> {
+    return of(this.dupliccateMockCostType(costType));
+  }
+
+  public dupliccateMockCostType(costType: CostTypeDto) {
+
+    var indexOfExistingOne = this.costtypes.findIndex(x => x.id === costType.id);
+    if (indexOfExistingOne) {
+      let index = this.costtypes.findIndex(x => x.id === costType.id);
+      costType.id = Guid.create().toString();
+      this.costtypes[index].id = costType.id;
+      costType.datemodified = new Date();
+      this.costtypes.push(costType);
+    }
+    return costType;
+  }
 }
