@@ -1,8 +1,8 @@
-import {element, by, browser} from 'protractor'
+import { element, by, browser } from 'protractor'
 
 export class LoginPage {
     headerSignin = element(by.className("header-lbl1 txt-center"));
-    userNameTextInput =  element(by.css("input[id='user']"));
+    userNameTextInput = element(by.css("input[id='user']"));
     passwordTextInput = element(by.css("input[id='password']"));
     signInButton = element(by.css("button[id='signin']"));
 

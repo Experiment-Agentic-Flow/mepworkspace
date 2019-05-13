@@ -3,9 +3,9 @@ import { CostLibrary, LibraryForSpreadsheet } from './costlibraries.reducer';
 import { CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 
 export enum CostLibrariesActionTypes {
-  LoadCostlibraries = '[CostLibraries] Load CostLibraries',
-  CostLibrariesLoaded = '[CostLibraries] CostLibraries Loaded',
-  CostLibrariesLoadError = '[CostLibraries] CostLibraries Load Error',
+  LoadCostLibraries = '[Costlibraries] Load Costlibraries',
+  CostLibrariesLoaded = '[Costlibraries] Costlibraries Loaded',
+  CostLibrariesLoadError = '[Costlibraries] Costlibraries Load Error',
 
   CreateCostLibrary = '[CostLibraries] Create CostLibrary',
   CostLibraryCreated = '[CostLibraries] CostLibrary Created',
@@ -22,10 +22,11 @@ export enum CostLibrariesActionTypes {
   UpdateCostLibrary = '[CostLibraries] Update CostLibrary',
   CostLibraryUpdated = '[CostLibraries] CostLibrary Updated',
   CostLibraryUpdateError = '[CostLibraries] CostLibrary Update Error'
+
 }
 
 export class LoadCostLibraries implements Action {
-  readonly type = CostLibrariesActionTypes.LoadCostlibraries;
+  readonly type = CostLibrariesActionTypes.LoadCostLibraries;
 }
 
 export class CostLibrariesLoadError implements Action {
@@ -40,7 +41,7 @@ export class CostLibrariesLoaded implements Action {
 
 export class CreateCostLibrary implements Action {
   readonly type = CostLibrariesActionTypes.CreateCostLibrary;
-  constructor(public payload: CostLibraryCreateDto) {}
+  constructor(public payload: CostLibrary) {}
 }
 
 export class CostLibraryCreateError implements Action {
@@ -104,6 +105,8 @@ export type CostLibrariesAction =
   | CreateCostLibrary
   | CostLibraryCreated
   | CostLibraryCreateError
+  | CostLibraryCreated
+  | CostLibraryCreateError
   | GetLibraryForSpreadsheet
   | GotLibraryForSpreadsheet
   | GetLibraryForSpreadsheetError
@@ -114,11 +117,11 @@ export type CostLibrariesAction =
   | CostLibraryUpdated
   | CostLibraryUpdateError;
 
-export const fromCostLibrariesActions = {
+export const fromCostlibrariesActions = {
   LoadCostLibraries,
   CostLibrariesLoaded,
   CostLibrariesLoadError,
   CreateCostLibrary,
   CostLibraryCreateError,
-  CostLibraryCreated
+  CostLibraryCreated,
 };
