@@ -48,7 +48,6 @@ export class CosttypeTableComponent implements OnInit {
     if (!this.adding) {
       var costType = new CostTypeDto();
       this.costTypeData.push(costType); 
-    //this.costtypefacade.createCostType(costType);
      this.scrollToBottom();
      this.setFocusOnId = "costcategory-name-" + costType.id;
     }
@@ -113,7 +112,6 @@ ngAfterViewChecked() {
         console.log(costCategory);
         this.costtypefacade.deleteCostType(costCategory.id);
         this.costTypeDeleted(costCategory);
-        // error => {}
       }
     }
 
