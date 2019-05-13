@@ -1,0 +1,27 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { COSTTYPES_FEATURE_KEY, CosttypesState } from './costtypes.reducer';
+
+// Lookup the 'Costtypes' feature state managed by NgRx
+const getCosttypesState = createFeatureSelector<CosttypesState>(COSTTYPES_FEATURE_KEY);
+
+const getLoaded = createSelector(getCosttypesState, (state: CosttypesState) => state.loaded);
+const getError = createSelector(getCosttypesState, (state: CosttypesState) => state.error);
+
+const getAllCosttypes = createSelector(getCosttypesState, getLoaded, (state: CosttypesState, isLoaded) => {
+  return isLoaded ? state.list : [];
+});
+const getSelectedId = createSelector(getCosttypesState, (state: CosttypesState) => state.selectedId);
+const getSelectedCosttypes = createSelector(getAllCosttypes, getSelectedId, (costtypes, id) => {
+  const result = costtypes.find(it => it['id'] === id);
+  return result ? Object.assign({}, result) : undefined;
+});
+
+const getCreated = createSelector(getCosttypesState, (state: CosttypesState) => state.created); 
+
+export const costtypesQuery = {
+  getLoaded,
+  getError,
+  getAllCosttypes,
+  getSelectedCosttypes,
+  getCreated
+};
