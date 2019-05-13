@@ -57,6 +57,7 @@ export class PricedItemsPage {
 
     isNextLinkClickable(): promise.Promise<boolean> { return this.nextLink.click().then(() => true, () => false) }
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> {
+        browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(row, column));
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText();
     }
     getGridCell(rowIndex: number, column: PricedItemsGridColumns): ElementFinder {
@@ -84,7 +85,7 @@ export class PricedItemsPage {
     private getColumnHeaderCell(column: PricedItemsGridColumns): ElementFinder { return this.pricedItemsHeadersTable.all(by.css('[data-test-header="' + column + '"]')).first() };
     private getAllGroupHeaderRows(column: PricedItemsGridColumns): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]')) }
     private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
-    private getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
+    getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
 
     private getAllCellElementsForColumn(column: PricedItemsGridColumns): ElementArrayFinder {
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]'))
@@ -263,18 +264,6 @@ export class PricedItemsPage {
 
     getNumberOfAllDataRows(): promise.Promise<number> {
         return this.allDataRows.count();
-    }
-
-    getNumberOfAllDisplayedDataRows(): promise.Promise<number> {
-        return this.getNumberOfAllDataRows().then((numberOfAllRows) => {
-            let numberOfDisplayedDataRows = 0;
-            for (let i = 0; i < numberOfAllRows; i++) {
-                this.allDataRows.get(i).isDisplayed().then(() => {
-                    numberOfDisplayedDataRows = numberOfDisplayedDataRows + 1;
-                })
-            }
-            return numberOfDisplayedDataRows;
-        })
     }
 
     collapseGroup(requiredHeaderRowText): void {
