@@ -77,7 +77,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
-  selectedSystemId: string;
   // selectedSystemName: string;
   // selectedPicklistId: string;
   // selectedPicklistName: string;
@@ -427,22 +426,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     (<any>this).defaultSetCellValue(rowData, value);
   }
 
-  //to pass correct systemid to this.getPicklistById
-  onPicklistClicked(e){
-    this.selectedSystemId = e.systemId;
-    // this.selectedSystemName = e.systemName;
-    // this.selectedPicklistId = e.picklistId;
-    // this.selectedPicklistName = e.picklistName;
-    // if(e.color){
-    // this.selectedSystemColor = e.color;
-    // }
-    // if(e.systemColor){
-    //   this.selectedSystemColor = e.systemColor;
-    // }
-  }
-
   systemChanged(event, item, setValueMethod ) {
-    const material = this.getPicklistById(event.value, this.selectedSystemId);
+    const material = this.getPicklistById(event.value);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemColor', material.color);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemName', material.systemName);
@@ -481,8 +466,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       this.addCustomSizeVisible = true;
     }
     else {
-      setValueMethod(event.value);
-      this.picklistService.selectItemSize(event.value, ekp.row.rowIndex);
+      let value;
+      if (event.value) {
+        value = event.value;
+      }
+      else {
+        value = event;
+      }
+      setValueMethod(value);
+      this.picklistService.selectItemSize(value, ekp.row.rowIndex);
     }
   }
 
@@ -502,9 +494,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.addCustomSizeVisible = false;
   }
 
-  private getPicklistById(id, systemId) {
+  private getPicklistById(id) {
+    const splitted = id.split("|", 2); 
+    const pid = splitted[0];
+    const systemId = splitted[1];
     for (const picklist of this.systems) {
-      if (picklist.picklistId === id  && picklist.systemId === systemId) {
+      if (picklist.picklistId === pid  && picklist.systemId === systemId) {
         return picklist;
       }
     }
