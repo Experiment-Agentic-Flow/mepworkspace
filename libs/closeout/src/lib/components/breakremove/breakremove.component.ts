@@ -1,4 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { CloseoutFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-breakremove',
@@ -10,7 +11,7 @@ export class BreakremoveComponent implements OnInit {
   @Output() cancelSwitch: EventEmitter<any> = new EventEmitter();
   @Output() switchBreakdownType: EventEmitter<boolean> = new EventEmitter();
   buttonText = 'Remove Breakdown'
-  constructor() { }
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
     //this.buttonText = this.showSystem ? 'Remove System Breakdown' : 'Remove Drawing Breakdown';
@@ -19,7 +20,8 @@ export class BreakremoveComponent implements OnInit {
     this.cancelSwitch.emit();
   }
 
-  onSwitch(e) {
+  onRemoveBreakdown(e) {
+    this.closeoutFacade.BreakdownDefineDDLShow(false);
     this.switchBreakdownType.emit(this.showSystem);
   }
 }

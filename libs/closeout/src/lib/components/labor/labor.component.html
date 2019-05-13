@@ -46,9 +46,9 @@
               <h5>Total Cost</h5>
               <strong>$2,750.00</strong>
             </div>
-            <div class="col-2">
+            <!-- <div class="col-2">
               <button class="btn btn-default" id="btnBreakdownReview">
-                <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown" " (click)="setVisibility('mep-breakmaster')">Review</span>
+                <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown" (click)="setVisibility('mep-breakmaster')">Review</span>
                 <ng-template #startBreakdown>Start</ng-template>
               <button class="btn btn-default" id="btnBreakdownReview" (click)="setVisibility('mep-breakmaster')">
               </button>
@@ -57,7 +57,18 @@
         </div>
       </div>
     </div>
+  </div> -->
+  <div class="col-2">
+    <button class="btn btn-default" (click)="setVisibility('mep-breakmaster')" id="breakBtn">
+      <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown" >Review</span>
+      <ng-template #startBreakdown>Start</ng-template>
+    </button>
   </div>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div *ngIf="indirectLaborMenuVisible">
   <div class="row my-2">

@@ -109,7 +109,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.breakMasterVisible = true;
 
           this.updateFooterNav.emit('mep-breakmaster');
-
+          this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
           break;
         }
     }

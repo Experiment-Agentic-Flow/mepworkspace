@@ -15,3 +15,12 @@
   #btnAddBreakdown:hover {
     background-color: gainsboro;
   }
+
+  .disabled {
+    pointer-events: none; //  use this if you want to block all pointer events on element
+    //display: none; // use this if you want to hide element
+  }
+
+ .delete-pointer {
+    cursor: pointer;
+  }

@@ -15,6 +15,25 @@ import { EstimatesActionTypes, EstimateCreated } from '../estimates/estimates/es
 @Injectable()
 export class CloseoutEffects {
   //BEGIN LABOR
+
+
+  //creates labor, expense and equipment templated/default data for enduser guide in form of sample data they can use
+  @Effect()
+  initializeCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateCreated, {
+    run: (action: EstimateCreated, state: any) => {
+      return this.closeoutService.initCloseData(state.estimates.selectedId).pipe(
+        map ( data => {
+          return new CloseoutDataInitialized();
+        })
+      )
+    },
+    onError: (action: EstimateCreated, error) => {
+      console.error('Error', error);
+      return new CloseoutDataInitializedError(error);
+    }
+  });
+
+  //this handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()
   loadLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadLabor, {
     run: (action: LoadLabor, state: any) => {
@@ -412,20 +431,7 @@ loadBreakdownFactoring$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBre
 //END BREAKDOWN FACTORING
 
 
-  @Effect()
-  initializeCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateCreated, {
-    run: (action: EstimateCreated, state: any) => {
-      return this.closeoutService.initCloseData(state.estimates.selectedId).pipe(
-        map ( data => {
-          return new CloseoutDataInitialized();
-        })
-      )
-    },
-    onError: (action: EstimateCreated, error) => {
-      console.error('Error', error);
-      return new CloseoutDataInitializedError(error);
-    }
-  });
+
 
   constructor(
     private actions$: Actions,

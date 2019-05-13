@@ -14,6 +14,10 @@ export class BreakmasterComponent implements OnInit {
   showDrawingBreakdown: boolean;
   popupVisible = false;
   modalTitle: string;
+
+
+  showBreakdownDdl: boolean;
+
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
@@ -37,7 +41,7 @@ export class BreakmasterComponent implements OnInit {
       this.showSystemBreakdown = true;
       this.showDrawingBreakdown = false;
     }
-    else //e.value must = 'Drawing'
+    else //e must = 'Drawing'
     {
       this.modalTitle = 'Remove Drawing Breakdown?';
       this.showSystemBreakdown = false;

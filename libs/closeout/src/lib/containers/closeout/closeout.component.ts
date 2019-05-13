@@ -2,8 +2,7 @@ import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, C
 import { Component, OnInit, Inject, LOCALE_ID } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
-
-
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-closeout',
@@ -21,14 +20,15 @@ export class CloseoutComponent implements OnInit {
   showGE = false;
   showSubContractors = false;
   showFinal = false;
-  selectedPanel = 'labor';
+  selectedPanel: string;
   nextButtonText = 'Rental Equipment';
   subAsync = this.closeoutFacade.subGroups$;
   callingComponetRef: string;
   navToLaborLanding: boolean;
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private router: Router) { }
 
   ngOnInit() {
+    this.selectedPanel = 'labor';
     this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
     //to navigate to rental equipment on RentalEquipment click
     //vs..when we're in a button click of the page, we want to
@@ -93,6 +93,7 @@ export class CloseoutComponent implements OnInit {
           break;
         }
     }
+    this.callingComponetRef = null;
   }
 
   showPanel(panel) {
@@ -192,11 +193,6 @@ export class CloseoutComponent implements OnInit {
 
       case 'labor':
       default:
-        //special handling if current this.nextButtonText='labor'
-        //const spythisnextButtonText = this.nextButtonText;
-        if (this.callingComponetRef) {
-          this.closeoutFacade.DirectLaborTotalsShow(true);
-        }
         this.nextButtonText = 'Rental Equipment';
         this.selectedPanel = 'labor';
         this.showLabor = true;
@@ -204,6 +200,14 @@ export class CloseoutComponent implements OnInit {
         this.showGE = false;
         this.showSubContractors = false;
         this.showFinal = false;
+        //special handling if current this.nextButtonText='labor'
+        //const spythisnextButtonText = this.nextButtonText;
+        if (this.callingComponetRef) {
+          this.closeoutFacade.DirectLaborTotalsShow(true);
+        } else {
+          //navigate to summary
+          this.router.navigate(['summary']);
+        }
         break;
     }
   }
@@ -254,7 +258,7 @@ export class CloseoutComponent implements OnInit {
       default:
         this.closeoutFacade.DirectLaborTotalsShow(true);
 
-        this.selectedPanel = 'equipment';
+        this.selectedPanel = 'labor';
         if (this.navToLaborLanding)//infers we're showing/hiding page content via button clicks vs original navigation to page
         {
           this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
@@ -263,7 +267,7 @@ export class CloseoutComponent implements OnInit {
           this.showEquipment = false;
         }
         else //infers original navigation to this page where this.navToLaborLanding = false
-        {
+        {  
           this.nextButtonText = 'General Expenses';
           this.showLabor = false;
           this.showEquipment = true;
@@ -272,8 +276,7 @@ export class CloseoutComponent implements OnInit {
         this.showSubContractors = false;
         this.showFinal = false;
         break;
-    }
-    // this.navToLaborLanding = true;
+    } 
   }
 
 }

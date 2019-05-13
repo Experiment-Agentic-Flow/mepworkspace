@@ -68,12 +68,19 @@ export class CloseoutFacade {
   private showDirectLaborTotals:  BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowDirectLaborTotals = this.showDirectLaborTotals.asObservable();
 
+  private showDefineBreakdownDDL:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onshowDefineBreakdownDDL = this.showDefineBreakdownDDL.asObservable();
+
   LaborLandingShow(isLaborLanding: boolean){
     this.showLaborLanding.next(isLaborLanding);
   }
 
   DirectLaborTotalsShow(showTotals: boolean){
     this.showDirectLaborTotals.next(showTotals);
+  }
+
+  BreakdownDefineDDLShow(showDDL: boolean){
+   this.showDefineBreakdownDDL.next(showDDL);
   }
 
   sectionStarted(section: LaborSection) {
