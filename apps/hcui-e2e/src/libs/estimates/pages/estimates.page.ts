@@ -99,24 +99,20 @@ export class EstimatesPage {
         })        
     }
 
-    clickOnEstimate(estimateName): any {
-        browser.refresh();
+    async clickOnEstimate(estimateName) {
+        await browser.refresh();
         const indexPage = new HoneycombIndexPage();
         const until = protractor.ExpectedConditions;
 
-        this.getEstimateCardElement(estimateName).click();
+        await this.getEstimateCardElement(estimateName).click();
 
         const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
         const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
-        browser.wait(until.or(urlIsDrawings, urlIsTakeoff), 50000);
-        browser.sleep(5000)
+        await browser.wait(until.or(urlIsDrawings, urlIsTakeoff), 50000);
+        await browser.sleep(5000);
         
-        indexPage.getSelectedEstimateName().then((selectedEstimateName)=>{
-            browser.wait(()=>{
-                if(selectedEstimateName === estimateName) return true;
-                else return false;
-            },5000)
-        })
+        const selectedEstimateName = await indexPage.getSelectedEstimateName();
+        await browser.wait(() => selectedEstimateName === estimateName, 5000);
     }
 
     clickCreateYourFirstEstimateButton(): any {
