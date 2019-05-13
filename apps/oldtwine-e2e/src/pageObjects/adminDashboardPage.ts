@@ -23,7 +23,7 @@ export class AdminDashboard {
             expect(colour).toBe(expectedIconColour);
         });
     }
-    
+
     //Method to verify the UX of left menu items
     verifyUXOfLeftMenuItems(menuItem, menuIcon, expectedHeaderText, expectedIconColour): void {
         expect(menuItem.getText()).toBe(expectedHeaderText);
@@ -45,7 +45,7 @@ export class AdminDashboard {
         this.verifySelectedMenuItemBorderColour(this.dashboardIconAdminPanelMenu, jsonAdminDashboard.panelIcons.panelBorderColour);
         //Company Section
         expect(this.companyHeader.getText()).toBe(jsonAdminDashboard.leftPanelMenus.panelHeader2);
-        this.verifyUXOfLeftMenuItems(this.companySettingsLink,  this.companySettingsIconAdminPanelMenu, jsonAdminDashboard.leftPanelMenus.panelCompanysettings, jsonAdminDashboard.panelIcons.defaultColorIcon);
+        this.verifyUXOfLeftMenuItems(this.companySettingsLink, this.companySettingsIconAdminPanelMenu, jsonAdminDashboard.leftPanelMenus.panelCompanysettings, jsonAdminDashboard.panelIcons.defaultColorIcon);
         this.verifyUXOfLeftMenuItems(this.rolesLink, this.rolesIconAdminPanelMenu, jsonAdminDashboard.leftPanelMenus.panelRoles, jsonAdminDashboard.panelIcons.defaultColorIcon);
         this.verifyUXOfLeftMenuItems(this.usersLink, this.usersIconAdminPanelMenu, jsonAdminDashboard.leftPanelMenus.panelUsers, jsonAdminDashboard.panelIcons.defaultColorIcon);
         this.verifyUXOfLeftMenuItems(this.estimatesLink, this.estimatesIconAdminPanelMenu, jsonAdminDashboard.leftPanelMenus.panelEstimate, jsonAdminDashboard.panelIcons.defaultColorIcon);
