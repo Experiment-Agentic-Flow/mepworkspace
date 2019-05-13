@@ -19,7 +19,9 @@ export class MyGlobals {
     static subtractedSysTime = "";
     static addedSysTime = "";
     static projectTileCount;
+    static folderNameListProjectInventory = new Array();
     static ccCountAfterDeletion: number;
+    static moreIconCountCostTypeTable;
     static retrievedCount: number;
     static ccCountBeforeDeletion: number;
     static clTileCountBeforeCreation: number;
