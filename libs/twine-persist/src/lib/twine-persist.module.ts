@@ -38,16 +38,14 @@ import { CosttypesFacade } from './+state/costtypes/costtypes.facade';
     StoreModule.forFeature(COSTLIBRARIES_FEATURE_KEY, costLibrariesReducer, {
       initialState: costlibrariesInitialState
     }),
-    EffectsModule.forFeature([CostLibrariesEffects]),
+    EffectsModule.forFeature([CostLibraryItemsEffects]),
     StoreModule.forFeature(COSTLIBRARYITEMS_FEATURE_KEY, costLibraryItemsReducer, {
       initialState: costLibraryItemsInitialState
     }),
-    EffectsModule.forFeature([CostLibraryItemsEffects])
     EffectsModule.forFeature([CostLibrariesEffects]),
     StoreModule.forFeature(COSTTYPES_FEATURE_KEY, costtypesReducer, { initialState: costtypesInitialState }),
     EffectsModule.forFeature([CosttypesEffects])
   ],
-  providers: [CostLibrariesFacade, CosttypesFacade]
-  providers: [CostLibrariesFacade, CostLibraryItemsFacade]
+  providers: [CostLibrariesFacade, CosttypesFacade, CostLibraryItemsFacade]
 })
 export class TwinePersistModule {}
