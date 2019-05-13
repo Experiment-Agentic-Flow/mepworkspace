@@ -17,8 +17,10 @@ exports.config = {
   //'./src/**/material-total-and-apply-discount-multiplier-test.e2e-spec.ts',
   //'./src/**/material-total-tests.e2e-spec.ts'
   // './src/**/list-price-0-tests.e2e-spec.ts',
-  // //'./src/**/priced-items-grid-tests.e2e-spec.ts',
-  './src/**/net-price-change-discount-multiplier-and-total-price-calculation-tests.e2e-spec.ts',
+  //'./src/**/priced-items-grid-tests.e2e-spec.ts',
+  //'./src/**/net-price-change-discount-multiplier-and-total-price-calculation-tests.e2e-spec.ts',
+  './src/**/missing-net-price-warnig-tests.e2e-spec.ts',
+  './src/**/missing-labor-warnig-tests.e2e-spec.ts'
   // //'./src/**/priced-items-discount-multiplier-column-tests.e2e-spec.ts',
   // //'./src/**/priced-items-net-price-column-tests.e2e-spec.ts',
    ],

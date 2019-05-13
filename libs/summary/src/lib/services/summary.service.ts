@@ -28,7 +28,7 @@ export class SummaryService {
           discountMultiplier: 0.8,
           discountMultiplierManuallyChanged: false,
           netPrice: null,
-          laborHours: null,
+          laborHours: 2.000,
           netPriceManuallyChanged: false,
           laborHoursManuallyChanged: true,
           laborFactor: 1.0
@@ -48,9 +48,9 @@ export class SummaryService {
           priceUnit: 'ft',
           discountMultiplier: 0.5,
           discountMultiplierManuallyChanged: false,
-          netPrice: 1.0,
+          netPrice: 0.00,
           netPriceManuallyChanged: false,
-          laborHours: .5,
+          laborHours: 0.00,
           laborHoursManuallyChanged: false,
           laborFactor: 1.0
         },
@@ -175,7 +175,7 @@ export class SummaryService {
           priceUnit: "ft",
           discountMultiplier: 0.5,
           discountMultiplierManuallyChanged: false,
-          netPrice: 1.0,
+          netPrice: null,
           netPriceManuallyChanged: false,
           laborHours: .5,
           laborHoursManuallyChanged: false,
@@ -198,7 +198,7 @@ export class SummaryService {
           discountMultiplierManuallyChanged: false,
           netPrice: 0.5,
           netPriceManuallyChanged: false,
-          laborHours: 1,
+          laborHours: null,
           laborHoursManuallyChanged: false,
           laborFactor: 1
         },
