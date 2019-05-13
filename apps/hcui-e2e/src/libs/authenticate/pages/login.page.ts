@@ -9,14 +9,14 @@ export class LoginPage {
     loginForm = browser.element(by.id('loginForm'));
     userAvatar = browser.element(by.id('userAvatar'));
 
-    login(name: string, password: string) {
-        this.username.clear();
-        this.username.sendKeys(name);
+    async login(name: string, password: string) {
+        await this.username.clear();
+        await this.username.sendKeys(name);
 
-        this.password.clear();
-        this.password.sendKeys(password);
+        await this.password.clear();
+        await this.password.sendKeys(password);
 
-        this.signInButton.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/estimates',10000);
+        await this.signInButton.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/estimates',10000);
     }
 }

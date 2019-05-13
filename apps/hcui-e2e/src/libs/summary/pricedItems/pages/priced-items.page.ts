@@ -191,8 +191,8 @@ export class PricedItemsPage {
         this.discountMultiplierInputBox.sendKeys(discountValue);
     }
 
-    cancelChangesToDiscountMultiplier(): void {
-        this.cancelButton.click();
+    async cancelChangesToDiscountMultiplier() {
+        await this.cancelButton.click();
     }
 
     clickChangeDiscountMultiplierButton(): void {
@@ -391,18 +391,21 @@ export class PricedItemsPage {
         })
     }
 
-    selectRows(...rowIndexes): void {
-        rowIndexes.forEach((rowIndex) => {
-            this.getAllSelectRowCheckboxes().then((allCheckboxes) => {
-                browser.executeScript('arguments[0].scrollIntoView()', allCheckboxes[rowIndex]);
-                allCheckboxes[rowIndex].click();
-            })
-        })
+    async selectRows(...rowIndexes) {
+        for(let i = 0; i < rowIndexes.length; i++) {
+            const allCheckboxes = await this.getAllSelectRowCheckboxes(); 
+            await browser.executeScript('arguments[0].scrollIntoView()', allCheckboxes[rowIndexes[i]]);
+            await allCheckboxes[rowIndexes[i]].click();
+        }
 
-        this.getNumberOfAllGroupHeaderRows().then((noOfGroupHeaderRows) => {
-            if (noOfGroupHeaderRows > 0) browser.executeScript('arguments[0].scrollIntoView()', this.getFirstGroupHeaderRow());
-            else browser.executeScript('arguments[0].scrollIntoView()', this.headerPanel);
-        })
+        const noOfGroupHeaderRows = await this.getNumberOfAllGroupHeaderRows();
+
+        if (noOfGroupHeaderRows > 0) {
+            await browser.executeScript('arguments[0].scrollIntoView()', this.getFirstGroupHeaderRow());
+        }
+        else {
+            await browser.executeScript('arguments[0].scrollIntoView()', this.headerPanel);
+        }
     }
 
     unselectRows(...rowIndexes): void {
