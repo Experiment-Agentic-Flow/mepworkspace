@@ -1,0 +1,34 @@
+import { Injectable } from '@angular/core';
+
+import { select, Store } from '@ngrx/store';
+
+import { CosttypesPartialState, CostType } from './costtypes.reducer';
+import { costtypesQuery } from './costtypes.selectors';
+import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete } from './costtypes.actions';
+import { CostTypeDto } from '../../costtypes/models/costtypes';
+
+@Injectable()
+export class CosttypesFacade {
+  loaded$ = this.store.pipe(select(costtypesQuery.getLoaded));
+  allCosttypes$ = this.store.pipe(select(costtypesQuery.getAllCosttypes));
+  selectedCosttypes$ = this.store.pipe(select(costtypesQuery.getSelectedCosttypes));
+  getCreated$ = this.store.pipe(select(costtypesQuery.getSelectedCosttypes));
+
+  constructor(private store: Store<CosttypesPartialState>) { }
+
+  loadAllCostTypes() {    
+    this.store.dispatch(new LoadCosttypes());
+  }
+
+  createCostType(costtype: CostTypeDto) {
+    this.store.dispatch(new CreateCostType(costtype));
+  }
+
+  editCostType(id: string, costtype: CostTypeDto) {
+    this.store.dispatch(new CostTypeEdit({ id, costtype }));
+  }
+
+  deleteCostType(id: string){
+    this.store.dispatch(new CostTypeDelete(id))
+  }
+}
