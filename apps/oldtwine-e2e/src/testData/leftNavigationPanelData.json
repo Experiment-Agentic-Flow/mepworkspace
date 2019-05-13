@@ -21,9 +21,9 @@
     },
     "secondLevelNavigationMenu": {
         "allProjectsHeader": "ALL PROJECTS",
-        "defaultProjectName": "My Project",  
-        "panelProjects": "Projects",  
-        "secondaryNavDefProject": "My Project",  
+        "defaultProjectName": "My Project",
+        "panelProjects": "Projects",
+        "secondaryNavDefProject": "My Project",
         "moreProjects": "Show More",
         "lessProjects": "Show Less..."
     },

@@ -3,37 +3,34 @@
 </p> -->
 
 <div class="row">
-    <div class="col-3">
-        <div style="text-align: left">
-          <div style="padding-top: 10px;padding-left: 10px;padding-right: 10px;font-weight: bold;white-space: nowrap;"> Sub-contractors<br>
-                  <span class="btn btn-link" (click)="onViewSubcontractor()">
-                  (View)</span>  </div>
-        </div>
+  <div class="col-4 grey-border-right">
+    <div>
+      <div class="final-pricing-title"> Sub-contractors<br>
+          <span class="clickable-text view-button" (click)="onViewSubcontractor()">(View)</span>
       </div>
+    </div>
+  </div>
 
-  <div class="col-9">
-    <div class="row">
-        <div class="col-3">
-            <div style="padding-left: 10px;text-align: right">
-              <div style="padding-top: 10px"><h5>Sub-Total</h5></div>
-              <p> {{ subContractorsPricingModel.subtotal | currency }} </p>
-            </div>
-          </div>
-      <div class="col-3">
-        <div style="padding-left: 10px;text-align: right">
-          <h5>Adjustment</h5>
-        </div>
-        <dx-number-box id="adjustment" [(value)]="subContractorsPricingModel.adjustment" format="#0.##%" (change)="onDataChange($event)"
-          [step]="0" (onFocusIn)="onFocusInAction($event)">
-        </dx-number-box>
-      </div>
-      <div class="col-1"></div>
-      <div class="col-2">
-        <div style="padding-top: 10px;padding-left: 10px;text-align: right">
-          <h5>Total</h5>
-          <p style="font-weight: bold"> {{ subContractorsPricingModel.total | currency }} </p>
-        </div>
-      </div>
+  <div class="col-2">
+    <div class="final-pricing-subtotal">
+      <div>Sub-Total</div>
+      <p> {{ subContractorsPricingModel.subtotal | currency }} </p>
+    </div>
+  </div>
+
+  <div class="col-3 grey-border-right">
+    <div class="final-pricing-adjustment">
+      <div>Adjustment</div>
+      <dx-number-box id="adjustment" [(value)]="subContractorsPricingModel.adjustment" format="#0.##%" (change)="onDataChange($event)"
+        [step]="0" (onFocusIn)="onFocusInAction($event)">
+      </dx-number-box>
+    </div>
+  </div>
+  
+  <div class="col-3">
+    <div class="final-pricing-total">
+      <div>Total</div>
+      <p style="font-weight: bold"> {{ subContractorsPricingModel.total | currency }} </p>
     </div>
   </div>
 </div>
