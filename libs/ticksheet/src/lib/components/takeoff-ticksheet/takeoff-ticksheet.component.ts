@@ -93,7 +93,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit() {
-  
+
     //devnote: these are our flattened systems for the ticksheet
     this.onLoadSystemPicklists();
     this.loadPicklistParts();
@@ -103,7 +103,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   onToolbarPreparing(e) {
 
-    
+
     e.toolbarOptions.items.unshift({
       location: 'before',
       template: 'ticksheetHeaderAddButton'
@@ -233,7 +233,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     //         event.data.picklistName = x.picklistName;
     //       }
     //     });
-      
+
     //   this.picklistService.selectTakeoffPicklist(event.data.picklistId);
     // }
     // else {
@@ -368,7 +368,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
-       
+
       this.takeoffTicksheetDataEvent.emit(newRecord);
 
     }
@@ -484,6 +484,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       setValueMethod(event.value);
       this.picklistService.selectItemSize(event.value, ekp.row.rowIndex);
     }
+    this.startRun(ekp);
   }
 
   onCreateCustomSize(customSize: CustomSizeData) {
@@ -493,7 +494,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.newCustomSizeItem.unitPrice = customSize.unitPrice === undefined ? 0: customSize.unitPrice
     this.newCustomSizeItem.size = customSize.size,
     this.newCustomSizeItem.itemId = null;
-  
+
     this.addCustomSizeVisible = false;
     this.picklistService.addCustomSize(this.newCustomSizeItem);
   }
