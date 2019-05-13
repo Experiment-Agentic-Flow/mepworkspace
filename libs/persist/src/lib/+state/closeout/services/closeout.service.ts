@@ -17,6 +17,7 @@ import { BreakdownPayloadModel } from '../models/breakdown';
 export class CloseoutService {
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) { }
 
+  //creates labor, expense and equipment templated/default data for enduser guide in form of sample data they can use
   initCloseData(estimateId: string): Observable<boolean> {
     return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, { responseType: 'text' as 'json' }).pipe(
       catchError(this.handleError('init closeout data', null)
@@ -24,13 +25,14 @@ export class CloseoutService {
 
   }
 
-  getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
-    return this.httpClient
-      .get(this.config.closeoutURI + '/' + estimateId)
-      .pipe(catchError(this.handleError('getAllCloseoutItemsByEstimateId', [])));
-  }
+  // getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
+  //   return this.httpClient
+  //     .get(this.config.closeoutURI + '/' + estimateId)
+  //     .pipe(catchError(this.handleError('getAllCloseoutItemsByEstimateId', [])));
+  // }
 
   //BEGIN LABOR
+  //this handles the button text of Start or Review on the libs>closeout>labor>labor.component
   getLabor(estimateId): Observable<LaborPayloadModel> {
     return this.httpClient.get<LaborPayloadModel>(this.config.closeoutURI + '/labor/' + estimateId).pipe(
       catchError(this.handleError('get closeout labor', null)

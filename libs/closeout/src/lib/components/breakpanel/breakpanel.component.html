@@ -3,10 +3,11 @@
 </p> -->
 <h4>Defining Breakdowns</h4>
 <div style="padding-top: 12px;padding-left: 12px;padding-bottom: 12px;">
+  <div *ngIf="!showDefine; else showChooseBreakdown">
   <div>
     <header style="padding-bottom: 8px;">
       <div class="text-center" id="rcorners2" style="width: 80%">
-        <dx-button id="btnAddBreakdown" text="+ Add a breakdown" (onClick)="addBreakdown()">
+        <dx-button id="btnAddBreakdown" text="+ Add a breakdown" (onClick)="addBreakdownClicked()">
         </dx-button>
       </div>
     </header>
@@ -15,20 +16,18 @@
 <strong>Set a factor to the total labor. Or add a breakdown to adjust factors on a detailed level.</strong>
 <br><br>
 <p>You can always remove your breakdown.</p>
+</div>
+<ng-template #showChooseBreakdown>
 <div class="row">
 <form id="formBreakdown">
   <dx-form #panelform id="panelform" [showColonAfterLabel]="false" labelLocation="top"
     [showValidationSummary]="true">
     <dxi-item id="breakdownTypeSelectBox" dataField="breakdownType" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Breakdown'}"
       [editorOptions]="{ items: breakdownType, placeholder: 'Choose Breakdown', onValueChanged: onValueChanged  }"></dxi-item>
- 
-  <!-- <dxi-button id="btnRemovePicklist" icon="assets/images/delete_icon.png" (onClick)="removePicklist($event)" 
-  [disabled]="used" [disabled]="used"></dxi-button> -->
-
-  
 </dx-form>
 </form>
-<span style="padding-left:10px;padding-top: 20px;color:#b2b2b7;" class="btn" 
+<div style="padding-left:10px;padding-top: 20px;color:#b2b2b7;" class="btn delete-pointer" [class.disabled]="!enableTrashIcon" 
 title="Remove Breakdown" (click)="$event.stopPropagation(); removeBreakdown()">
-<img src="assets/images/delete_icon.png" id="deleteBreakdownImage" >
-</span></div>
+<img src="assets/images/delete_icon.png" id="deleteBreakdownImage">
+</div></div>
+</ng-template>

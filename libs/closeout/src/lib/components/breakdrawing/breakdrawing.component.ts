@@ -43,8 +43,7 @@ export class BreakdrawingComponent implements OnInit {
   }
 
   onEditorPreparing(e) {
-    if(e.dataField !== "factor" && e.parentType === "dataRow"){
-             
+    if(e.dataField === "factor" && e.parentType === "dataRow"){     
       e.editorOptions.onFocusIn = function(args){            
         args.element.querySelector('.dx-texteditor-input').select();
       }          

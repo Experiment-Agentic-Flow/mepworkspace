@@ -186,12 +186,12 @@
             </dxi-column>
 
             <dxi-column dataField="unitPrice" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
-              headerCellTemplate="unitPriceHeader" [cssClass]="'editable-cell'">
+              headerCellTemplate="unitPriceHeader">
               <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
             </dxi-column>
 
-            <dxi-column dataField="unitLabor" [visible]=!enableOST cellTemplate="defaultCell"
-              headerCellTemplate="unitLaborHeader" editCellTemplate="unitLaborEditTemplate" [cssClass]="'editable-cell'">
+            <dxi-column dataField="unitLabor" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
+              headerCellTemplate="unitLaborHeader">
               <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
             </dxi-column>
 
@@ -200,8 +200,8 @@
               <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
             </dxi-column>
 
-            <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="defaultCell"
-              headerCellTemplate="laborTotalHeader" [cssClass]="'editable-cell'">
+            <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
+              headerCellTemplate="laborTotalHeader">
               <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
             </dxi-column>
 
