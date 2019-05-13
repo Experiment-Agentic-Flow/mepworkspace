@@ -1,3 +1,4 @@
+import * as dialog from 'devextreme/ui/dialog';
 import {  ContextSetting, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { SystemselectorComponent } from './../systemselector/systemselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
@@ -9,6 +10,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+
 class MockRestServiceStub {
 
 
@@ -104,10 +106,11 @@ describe('SystemhostComponent', () => {
       modifiedDate: null,
       jobItem: false
     }
-
+    const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
     const expected = 0;
     component.removeSystemNew();
     fixture.detectChanges();
+    expect(confirmSpy).toHaveBeenCalled();
   });
 
   it('should emit on save', () => {
@@ -117,6 +120,24 @@ describe('SystemhostComponent', () => {
     });
     component.onFormSubmit(null);
     expect(called).toBe(true);
+  });
+
+  it('should validate name', () => {
+    const res = component.isPicklistNameValid('booya');
+    fixture.detectChanges();
+    expect(res).toBe(true);
+  });
+
+  it('should add first picklist', () => {
+    component.addPicklist();
+    expect(component.systemSetupViewModel.pickLists.length).toBe(1);
+  });
+
+  it('should validate not taken', () => {
+    const func =  (name: string, picklistId: string) : boolean => true; 
+    component.beforeSavingSystem = func;
+    const res = component.validateCallBackSystemNotTaken( {'value': 'kaboom'});
+    expect(res).toBe(true);
   });
 
 });

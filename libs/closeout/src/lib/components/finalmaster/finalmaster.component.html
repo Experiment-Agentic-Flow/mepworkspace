@@ -1,47 +1,40 @@
 <!-- https://www.bootply.com/SiStiFFITU -->
-<div class="container">
-  <div class="row" style="padding-bottom: 10px">
-    <div class="col-md-5 col-sm-5 col-xs-12" style="padding-top: 10px;border: 1px solid #e2e2e7">
-      <div>
-        <mep-finalmaterial [materialPricingModel]="materialPricingModel" (materialChanged)="onMaterialChanged($event)">
-        </mep-finalmaterial>
-      </div>
+<div class="row">
+  <div class="col-xl-6 col-lg-12">
+    <div class="grey-border calc-section-holder">
+      <mep-finalmaterial [materialPricingModel]="materialPricingModel" (materialChanged)="onMaterialChanged($event)">
+      </mep-finalmaterial>
     </div>
-    <div class="col-md-7 col-sm-7 col-xs-12">
-      <div>
-        <div style="padding-bottom: 10px;">
-          <div style="padding-top: 10px;padding-bottom: 10px;border: 1px solid #e2e2e7">
-
-            <mep-finalrentalequipment [rentalEquipmentPricingModel]="rentalEquipmentPricingModel"
-              (rentalEquipmentChanged)="onRentalEquipmentChanged($event)">
-            </mep-finalrentalequipment>
-          </div>
-        </div>
-        <div style="padding-bottom: 10px;">
-          <div style="padding-top: 10px;padding-bottom: 10px;border: 1px solid #e2e2e7">
-            <mep-finalgeneralexpense [generalExpensePricingModel]="generalExpensePricingModel"
-              (generalExpenseChanged)="onGeneralExpenseChanged($event)">
-            </mep-finalgeneralexpense>
-          </div>
-        </div>
-        <div style="padding-bottom: 10px;">
-          <div style="padding-top: 10px;padding-bottom: 10px;border: 1px solid #e2e2e7">
-            <mep-finalsubcontractor [subContractorsPricingModel]="subContractorsPricingModel"
-              (subContractorsChanged)="onSubContractorsChanged($event)"></mep-finalsubcontractor>
-          </div>
-        </div>
-      </div>
+    <div class="grey-border calc-section-holder">
+      <mep-finallabor [laborPricingModel]="laborPricingModel" (laborChanged)="onLaborChanged($event)">
+      </mep-finallabor>
     </div>
   </div>
 
 
-  <div class="row">
-    <div class="col-md-5 col-sm-5 col-xs-12" style="padding-top: 10px;border: 1px solid #e2e2e7">
-      <div>
-        <mep-finallabor [laborPricingModel]=" laborPricingModel" (laborChanged)="onLaborChanged($event)">
-        </mep-finallabor>
+  <div class="col-xl-6 col-lg-12">
+    <div>
+      <div class="small-section-holder">
+        <div class="grey-border">
+
+          <mep-finalrentalequipment [rentalEquipmentPricingModel]="rentalEquipmentPricingModel"
+            (rentalEquipmentChanged)="onRentalEquipmentChanged($event)">
+          </mep-finalrentalequipment>
+        </div>
+      </div>
+      <div class="small-section-holder">
+        <div class="grey-border">
+          <mep-finalgeneralexpense [generalExpensePricingModel]="generalExpensePricingModel"
+            (generalExpenseChanged)="onGeneralExpenseChanged($event)">
+          </mep-finalgeneralexpense>
+        </div>
+      </div>
+      <div class="small-section-holder">
+        <div class="grey-border">
+          <mep-finalsubcontractor [subContractorsPricingModel]="subContractorsPricingModel"
+            (subContractorsChanged)="onSubContractorsChanged($event)"></mep-finalsubcontractor>
+        </div>
       </div>
     </div>
-     
   </div>
 </div>

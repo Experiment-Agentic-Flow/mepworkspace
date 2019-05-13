@@ -15,7 +15,7 @@ export class Common {
     public Init(): any {
         myGlobals = new MyGlobals();
     }
-    
+
     // Method to click an element
     clickOnElement(ele): any {
         ele.click();
@@ -36,7 +36,7 @@ export class Common {
                 }
             })
             return myGlobals.defaultorder
-        }) 
+        })
     }
 
     // Method to sort the list in ascending order
@@ -198,63 +198,70 @@ export class Common {
         ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     }
 
+    //Method to clear text using keyboard action
+    clearTextUsingBackspace(charCount): void {
+        for (let i = charCount; i >= 0; i--) {
+            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+        }
+    }
+
     //Method to verify the text field's border bottom colour in default state
     borderbottomblue(ele): any {
         expect(ele.getCssValue("border-bottom")).toContain(jsonBorderBottom.blueBorderBottom);
     }
 
     //Method to verify the text field's border bottom colour in error state
-    borderbottomred(ele): any{
+    borderbottomred(ele): any {
         expect(ele.getCssValue("border-bottom")).toContain(jsonBorderBottom.redBorderBottom);
     }
 
     //Method to make sure that the text field allows supported special characters     //textFieldShouldAcceptSupportedCharacters
-    supportedCharacters(ele,input,borderbottomblue): any{
+    supportedCharacters(ele, input, borderbottomblue): any {
         ele.sendKeys(input);
         expect(ele.getAttribute("title")).toBe(input);
         expect(borderbottomblue.getCssValue("border-bottom")).toContain("3px solid rgb(0, 154, 217)");
-        ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);        
+        ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     }
 
     //Method to make sure that the text field doesn't allows unsupported special characters     //textFieldShouldNotAcceptUnsupportedCharacters
-    textFieldShouldNotAcceptUnsupportedCharacters(ele,input,borderbottomred): any{
+    textFieldShouldNotAcceptUnsupportedCharacters(ele, input, borderbottomred): any {
         ele.sendKeys(input);
         expect(ele.getAttribute("title")).toBe(input);
         expect(borderbottomred.getCssValue("border-bottom")).toContain("3px solid rgb(231, 43, 45)");
     }
 
     //Method to retrieve error string
-    retrieveErrorString(ele,expecterrormessage): any{
+    retrieveErrorString(ele, expecterrormessage): any {
         expect(ele.getText()).toBe(expecterrormessage);
     }
 
     //Method to upload a file
-    fileUpLoad(location , ele): any {
+    fileUpLoad(location, ele): any {
         const path = require('path');
         const fileToUpload = location;
         const absolutePath = path.resolve(__dirname, fileToUpload);
         ele.sendKeys(absolutePath);
     }
 
-        // Method to clear the field and sends input
-        clearTextFieldAndInputText(ele, textInput): any {
-            ele.clear();
-            ele.sendKeys(textInput);
-        }
+    // Method to clear the field and sends input
+    clearTextFieldAndInputText(ele, textInput): any {
+        ele.clear();
+        ele.sendKeys(textInput);
+    }
 
     //Method to compare drop down items with the expected list
-    compareDropDownItemsWithExpectedList(dropdownmenu,dropdownoptions,dropdownitems,expdditems): any {
-        const dditems = new Array();
-        dropdownmenu.click();
-        dropdownoptions.isPresent();
-        dropdownitems.each((item) => {
+    compareDropDownMenuItemsWithExpectedListItems(dropDownButton, dropDownMenu, listItems, expDropDownItems): any {
+        const ddItems = new Array();
+        dropDownButton.click();
+        dropDownMenu.isPresent();
+        listItems.each((item) => {
             item.getText().then((text) => {
-                dditems.push(text)
+                ddItems.push(text)
             })
         }).then(function () {
-            expect(dditems).toEqual(expdditems)
+            expect(ddItems).toEqual(expDropDownItems)
         });
-        dropdownmenu.click();
+        dropDownButton.click();
     }
 
     //Method to retrieve count
@@ -263,5 +270,39 @@ export class Common {
             MyGlobals.retrievedCount = count;
         })
         return MyGlobals.retrievedCount;
+    }
+
+    //Method to retrieve current system time
+    retrieveCurrentSystemDate(): any {
+        const today = new Date(),
+            currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
+        MyGlobals.retrievedSystemTime = moment(currentSystemTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
+        return MyGlobals.retrievedSystemTime;
+    }
+
+    //Method to subtract a minute from system time
+    retrieveCurrentSysDateAndSubtractOneMinuteFromIt(): any {
+        const today = new Date(),
+            currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
+            const subtractedTime = moment(currentSystemTime, "M D YYYY hh:mm").subtract(1, 'minutes');
+        MyGlobals.subtractedSysTime = moment(subtractedTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
+        return MyGlobals.subtractedSysTime;
+    }
+
+    //Method to add a minute to the system time
+    retrieveCurrentSysDateAndAddAMinuteToIt(): any {
+        const today = new Date(),
+            currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
+            const addedTime = moment(currentSystemTime, "M D YYYY hh:mm").add(1, 'minutes');
+        MyGlobals.addedSysTime = moment(addedTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
+        return MyGlobals.addedSysTime;
+    }
+
+    //Method to verify the modified date recorded in the layout
+    verifyRecordedModifiedDate(modifiedDateList): any {
+        modifiedDateList.first().getText().then((recordedDate) => {
+            const result = moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(MyGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(MyGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
+            expect(result).toBeTruthy();
+        })
     }
 }
