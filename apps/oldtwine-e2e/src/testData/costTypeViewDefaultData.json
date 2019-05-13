@@ -1,0 +1,45 @@
+{
+    "HTMLAttributeValues": 
+    {
+    "ngReflectRouterLink": "/libraries"       
+    },
+
+    "expectedText":
+    {
+        "costTypeTableText": " Cost Type Table ",
+        "deleteText": "Delete",
+        "duplicateText": "Duplicate",
+        "otherText": "Other",
+        "costCategoryText": "Cost Category",
+        "costType": "Cost Type",
+        "dateModified": "Date Modified"
+    },
+
+    "dropDownListItems":
+    {
+        "moreButtonDropDownListItems": [
+            "Duplicate",
+            "Delete"
+        ],
+        "costTypeDropDownListItems": [
+            "Labor",
+            "Equipment",
+            "Material",
+            "Subcontractor",
+            "Other"
+        ]
+    },
+
+    "color":
+    {
+        "costTypeBreadCrumbColor": "rgba(0, 123, 255, 1)",
+        "costTypeDropDownListItemsColor": "rgba(226, 226, 231, 1)"
+    },
+
+    "errorString": {
+        "maxLength30char": "This field must be no more than 30 characters long",
+        "minLength3Char": "This field must be at least 3 characters long",
+        "blankInput": "This field is required"
+    }
+
+}
