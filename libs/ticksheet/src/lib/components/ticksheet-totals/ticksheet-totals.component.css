@@ -1,0 +1,24 @@
+.ticksheet-totals{
+    display:flex;
+}
+
+.ticksheet-totals .total-holder{
+    padding: 0px 32px;
+}
+
+.ticksheet-totals .total-title{
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.ticksheet-totals .total-value{
+    white-space: nowrap;
+    font-size: 24px;
+    line-height: 24px;
+}
+
+.ticksheet-totals .total-value .value-units{
+    font-size: 10px;
+    color: #9D9DA6;
+}
