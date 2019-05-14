@@ -30,10 +30,10 @@ describe('Priced Items - Summary page footer Tests', () => {
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
             takeoffData);
 
-        loginIfUserIsNotAlreadyLoggedIn();
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
-        takeoffPage.clickSummaryLink();
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickSummaryLink();
     })
 
     afterAll(() => {
@@ -42,6 +42,7 @@ describe('Priced Items - Summary page footer Tests', () => {
 
     it('Test 1 - ensure that correct message is displayed in footer', () => {
         pricedItemsPage.selectRows(0, 1, 2, 3);
+        browser.sleep(5000);
         pricedItemsPage.footerMessage.getText().then((footerText)=>{
             expect(footerText).toEqual('4 item(s) selected');
         })
@@ -58,7 +59,13 @@ describe('Priced Items - Summary page footer Tests', () => {
     it('Test 3 - ensure that back link on priced items page takes to takeoff page', () => {
         pricedItemsPage.backLink.click();
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
+        browser.sleep(5000);
         takeoffPage.clickDropDownChevron();
         takeoffPage.clickSummaryLink();
+    })
+
+    it('Test 4 - ensure that next link on priced items page takes to closeout page', () => {
+        pricedItemsPage.closeoutLink.click();
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/closeout');
     })
 })
