@@ -20,7 +20,7 @@ export class CostLibraryItemService extends CrudService {
 
   // Library Item specific ops
   createCostLibraryItem(costLibraryItem: ItemDto): Observable<ItemDto> {
-    return this.postRequest<ItemDto>("create", costLibraryItem)
+    return this.postRequest<ItemDto>("", costLibraryItem)
       .pipe(tap(data => console.log('createCostLibraryItem: ' + JSON.stringify(data))));
   }
 

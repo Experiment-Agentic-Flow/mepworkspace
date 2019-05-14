@@ -12,7 +12,8 @@ import { CostLibraryItemsFacade } from './cost-library-items.facade';
 
 import { costLibraryItemsQuery } from './cost-library-items.selectors';
 import { LoadCostLibraryItems, CostLibraryItemsLoaded } from './cost-library-items.actions';
-import { CostLibraryItemsState, Entity, initialState, costLibraryItemsReducer } from './cost-library-items.reducer';
+import { CostLibraryItemsState, initialState , costLibraryItemsReducer } from './cost-library-items.reducer';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 interface TestSchema {
   costLibraryItems: CostLibraryItemsState;
@@ -24,9 +25,19 @@ describe('CostLibraryItemsFacade', () => {
   let createCostLibraryItems;
 
   beforeEach(() => {
-    createCostLibraryItems = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
+    createCostLibraryItems = (id: string, name = ''): ItemDto => ({
+      id: "fake_itemid",
+      libraryId: "fake-libraryid",
+      description: "fake-description",
+      code: "fake-code",
+      takeoffUnit: "fake-unit",
+      partNumber: "fake-part",
+      priceCode: "fake-price-code",
+      note: "fake-note",
+      isAssemblyHeader: false,
+      formulaId: "fake-formulaid",
+      costs: {},
+      workBreakdownIds: {}
     });
   });
 
