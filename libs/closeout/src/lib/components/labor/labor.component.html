@@ -18,7 +18,8 @@
             </div>
             <div class="col-2">
               <button class="btn btn-default" (click)="setVisibility('mep-crewrate')" id="crewRateBtn">
-                Review
+                <span *ngIf="(laborAsync | async)?.directStarted; else startDirect" >Review</span>
+                <ng-template #startDirect>Start</ng-template>
               </button>
             </div>
           </div>
@@ -47,7 +48,8 @@
             </div>
             <div class="col-2">
               <button class="btn btn-default" id="btnBreakdownReview">
-                Review
+                <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown" >Review</span>
+                <ng-template #startBreakdown>Start</ng-template>
               </button>
             </div>
           </div>
@@ -76,7 +78,8 @@
             </div>
             <div class="col-2">
               <button class="btn btn-default" id="btnIndirectLaborStart" (click)="setVisibility('mep-indirectlabor')">
-                Start
+                <span *ngIf="(laborAsync | async)?.indirectStarted; else startIndirect" > Review</span>
+                <ng-template #startIndirect>Start</ng-template>
               </button>
             </div>
           </div>

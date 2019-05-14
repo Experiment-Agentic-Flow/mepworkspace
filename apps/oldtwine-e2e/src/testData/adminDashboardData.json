@@ -8,14 +8,12 @@
         "panelHeader1": "ADMIN ACCOUNT",
         "panelHeader2": "COMPANY"
     },
-
     "pageHeaders": {
         "dashboardHeader": "ADMIN DASHBOARD",
         "companyHeader": "COMPANY SETTINGS",
         "roleHeader": "ROLES & PERMISSIONS",
         "userHeader": "USERS"
     },
-
     "panelIcons": {
         "panelBorderColour": "0px none rgb(0, 95, 158)",
         "defaultColorIcon": "rgba(69, 69, 85, 1)",

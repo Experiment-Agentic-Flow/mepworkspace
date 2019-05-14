@@ -1,16 +1,29 @@
+@import "../../../../../../apps/hcui/src/styles/colors";
+
 #rcorners2 {
-    border-radius: 25px;
-    border: 2px dashed #1f7bb5;
-    padding: 20px;
-    height: 150px;
-  }
-  
-  #btnAddSubContractor {
-    background-color: transparent;
-    border: none;
-    color: #1f7bb5;
-  }
-  
-  #btnAddSubContractor:hover {
-    background-color: gainsboro;
-  }
+  border-radius: 10px;
+  border: 2px dashed $col_gray_1;
+  padding: 10px;
+  height: 150px;
+  display:flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#btnAddSubContractor {
+  background-color: transparent;
+  border: none;
+  color: #1f7bb5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  word-wrap: break-word;
+}
+
+#btnAddSubContractor:hover {
+  background-color: gainsboro;
+}
+
+.subaddquote-holder{
+  //min-width: 100px;
+}
