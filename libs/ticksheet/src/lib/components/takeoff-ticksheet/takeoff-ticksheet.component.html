@@ -3,9 +3,9 @@
     <!-- Edit Mode active-->
     <div class="row align-items-start" *ngIf="isEditing">
       <div class="col-2 text-left py-2">
-        <button class="btn fab-dark-grey btn-circle btn-lg shadow" id="btnSaveData"
-          (click)="$event.stopPropagation; saveData()">
-          <i class="fas fa-check"></i>
+        <button class="btn btn-lg shadow" id="btnSaveData"
+          (click)="$event.stopPropagation; endRun()">
+          End Takeoff
         </button>
       </div>
       <div class="col-5 px-0 py-3 text-center" style="border-right: 1px solid #e2e2e7" (click)="setDrawMode(true)">
@@ -24,7 +24,7 @@
           <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true" [showBorders] = true
             [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
             (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"
-            (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false" 
+            (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false"
             (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
             (onRowClick)="rowClicked($event)" (onToolbarPreparing)="onToolbarPreparing($event)">
             <dxo-search-panel [visible]=!isEditing [width]="150" placeholder="Search..." >
@@ -64,7 +64,7 @@
                   [dataSource]="groupedSystems" [value]="sys.data.picklistId" valueExpr="picklistId" [grouped]="true"
                   displayExpr="name" [readOnly]="sys.data.quantity >0" groupTemplate="group" itemTemplate="item"
                   fieldTemplate="field" (onContentReady)="onSysSelContentReady($event, sys)"
-                  (onValueChanged)="systemChanged($event, sys, sys.setValue)"> 
+                  (onValueChanged)="systemChanged($event, sys, sys.setValue)">
 >
                   <!--sys.setValue sets the materialId column value!!-->
 
@@ -248,9 +248,9 @@
             <div *dxTemplate="let data of 'ticksheetHeaderAddButton'">
               <div *ngIf="!isEditing">
                 <div [ngClass]="{'py-2' : enableOST}">
-                  <button class="btn btn-warning btn-circle btn-lg shadow" id="btnAddItem"
+                  <button class="btn btn-warning btn-lg shadow" id="btnAddItem"
                     (click)="$event.stopPropagation; addItem($event)">
-                    <i class="fas fa-plus"></i>
+                    Start Takeoff
                   </button>
                 </div>
               </div>
