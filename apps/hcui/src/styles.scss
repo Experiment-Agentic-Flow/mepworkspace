@@ -2,8 +2,13 @@
 @import './styles/bootstrap-overrides';
 @import './styles/devextreme-overrides';
 @import '../../../libs/ui-common/src/lib/styles/font.scss';
+@import './assets/icons/trimble-icons.css';
 
 $table-border-style: 1px solid $col_gray_1;
+
+.nav.row.fixed-top{
+  z-index: 1060;
+}
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
