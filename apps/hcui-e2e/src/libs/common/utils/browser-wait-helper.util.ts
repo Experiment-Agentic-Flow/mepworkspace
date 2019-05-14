@@ -6,9 +6,9 @@ export function browserWaitUntilStalenessOf(elementName, timeout): any {
     browser.wait(until.stalenessOf(elementName), timeout);    
 }
 
-export function browserWaitUntilVisibilityOf(elementName, timeout): any {
+export async function browserWaitUntilVisibilityOf(elementName, timeout) {
     const until = protractor.ExpectedConditions;
-    browser.wait(until.visibilityOf(elementName), timeout);
+    await browser.wait(until.visibilityOf(elementName), timeout);
 }
 
 export function browserWaitUntilInvisibilityOf(elementName, timeout): any {
@@ -16,9 +16,9 @@ export function browserWaitUntilInvisibilityOf(elementName, timeout): any {
     browser.wait(until.invisibilityOf(elementName), timeout);
 }
 
-export function browserWaitUntilUrlIs(url, timeout): any{
+export async function browserWaitUntilUrlIs(url, timeout) {
     const until = protractor.ExpectedConditions;
-    browser.wait(until.urlIs(url), timeout)
+    await browser.wait(until.urlIs(url), timeout)
 }
 
 export function browserWaitUntilElementIsClickable(elementName, timeout): any {

@@ -38,6 +38,7 @@ import { DomSanitizer } from "@angular/platform-browser";
 import { CommonSvgIconCollection } from "../assets/images/CommonSvgIconCollection";
 import { NavigationSvgIconCollection } from "../assets/images/NavigationSvgIconCollection";
 import { WizardSvgIconCollection } from "../assets/images/WizardSvgIconCollection";
+import { summaryConfig } from './module-configs/summaryConfig';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -60,7 +61,7 @@ const env = browserWindow['__environment'] || {}
     TicksheetModule,
     AccountModule,
     AdminpicklistModule,
-    SummaryModule,
+    SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,
     MatIconModule,
