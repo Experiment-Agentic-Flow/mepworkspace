@@ -18,7 +18,7 @@
             (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
           </mep-systemhostlist>
 
-          <div class="row">
+          <!-- <div class="row">
             <div class="col-md-6">
               <dx-button #btnGoBack  icon="back" text="Back" routerLink="/drawings" class="btn float-left" id="btnGoBackToDrawings"></dx-button>
             </div>
@@ -26,9 +26,16 @@
               <dx-button #btnBeginTakeoff text="Next: Begin Takeoff" routerLink="/takeoff" type="default" class="btn float-right"
                 id="btnBeginTakeoff"></dx-button>
             </div>
-          </div>
+          </div> -->
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<div class="footer">
+    <div class="next-button">
+        <dx-button #btnBeginTakeoff text="Next: Begin Takeoff" routerLink="/takeoff" type="default" class="btn float-right"
+        id="btnBeginTakeoff"></dx-button>
+    </div>
+  </div>

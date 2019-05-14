@@ -20,7 +20,7 @@ import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 @Component({
   selector: 'mep-takeoff',
   templateUrl: './takeoff.component.html',
-  styleUrls: ['./takeoff.component.css']
+  styleUrls: ['./takeoff.component.scss']
 })
 export class TakeoffComponent implements OnInit, OnDestroy {
   alive = true;
