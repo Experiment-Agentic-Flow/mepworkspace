@@ -169,7 +169,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   @HostListener('document:click', ['$event'])
   onCLick() {
-    if (!this.isGridClicked) {
+    if (!this.isGridClicked && this.isEditing && !this.activeCommand) {
       this.cancelEdit();
     } else {
       this.isGridClicked = false;
@@ -261,12 +261,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       const command = this.toolsService.buildAddTakeoffCommand(data.data);
       data.data.takeoffId = data.data.takeoffId ? data.data.takeoffId : command.commandArgs.takeoffId;
 
-      this.saveData();
-
       if (!this.activeCommand) {
         this.activeCommand = command;
         this.tickSheetDataGrid.instance.repaint();
       }
+
+       this.saveData();
       this.takeoffTicksheetEvent.emit({
         command: command
       });
@@ -323,10 +323,20 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     }
   }
 
+  endRun() {
+    const command= this.toolsService.buildSimpleCommand(COMMAND.endRun, false, {displayName: 'endRun', cssIcon:"meh", executeImmediately: true});
+
+    this.tickSheetDataGrid.instance.saveEditData();
+    this.isEditing = false;
+    this.takeoffTicksheetEvent.emit({
+      command: command
+    });
+  }
 
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
-    this.isEditing = false;
+    if(this.activeCommand ===null)
+      this.isEditing = false;
   }
 
   deleteRow(row, data) {
@@ -484,7 +494,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       setValueMethod(event.value);
       this.picklistService.selectItemSize(event.value, ekp.row.rowIndex);
     }
+    if(ekp.data.quantity > 0){
+
+        const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, ekp.data.takeoffId, { displayName: "Delete Takeoff", cssIcon: 'far fa-meh', executeImmediately: true });
+        this.takeoffTicksheetEvent.emit({ command: command, message: null });
+        ekp.data.quantity = 0;
+        setTimeout(() => {
+          this.startRun(ekp);
+      }, 1000);
+    }
+    else{
     this.startRun(ekp);
+  }
   }
 
   onCreateCustomSize(customSize: CustomSizeData) {
