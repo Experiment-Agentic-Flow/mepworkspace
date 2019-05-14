@@ -4,7 +4,7 @@ import { MaterialPricingModel } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-finalmaterial',
   templateUrl: './finalmaterial.component.html',
-  styleUrls: ['./finalmaterial.component.scss']
+  styleUrls: ['./finalmaterial.component.scss', '../finalmaster/finalmaster.component.scss']
 })
 export class FinalmaterialComponent implements OnInit {
   @Input() materialPricingModel: MaterialPricingModel;
