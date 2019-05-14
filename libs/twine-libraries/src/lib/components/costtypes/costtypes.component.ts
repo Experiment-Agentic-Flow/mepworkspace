@@ -7,6 +7,7 @@ import { TextInputLogic } from '../costlibraries/common/TextInputLogic';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map'
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -20,13 +21,13 @@ export class CosttypeTableComponent implements OnInit {
   costtypes$ = null;
   costTypeData: CostTypeDto[];
   moreMenuItems: DropdownItem[] = [];
-
+  
   constructor(public costtypefacade: CosttypesFacade) {}
 
   async ngOnInit() {
-    var subscription = this.costtypefacade.allCosttypes$.subscribe(results => {      
+    this.costtypefacade.allCosttypes$.subscribe(results => { 
     this.costTypeData = Object.assign([], <CostTypeDto[]>results);
-     });          
+     });     
      
     this.costtypes$ = this.costtypefacade.allCosttypes$;
     this.costtypefacade.loadAllCostTypes();
@@ -84,14 +85,13 @@ ngAfterViewChecked() {
     if (key == 'delete') {
       this.deleteCostCategory(costType);
     } 
-    if(key == 'duplicate'){
+    if(key == 'duplicate'){      
       this.duplicateCostCategory(costType);
     }    
   }
 
   private costTypeDeleted(costType: CostTypeDto) {
     // Can't undo delete since its users are moved
-    console.log("success deleting costtype: " + costType.name);
     costType.pendingDelete = false;
     this.costTypeData.remove(costType);
     this.scrollToBottom();
@@ -112,8 +112,9 @@ ngAfterViewChecked() {
     console.log("success duplicating: " + costTypeDto.name);
     if(data){
     costTypeDto.pendingDuplicate = false;
-    this.costtypefacade.duplicateCostType(costTypeDto);
-    // this.costTypeData.push(costTypeDto);
+    let newData = Object.assign({},costTypeDto);
+    newData.id = Guid.create().toString();
+    this.costtypefacade.duplicateCostType(newData);
     this.scrollToBottom();
     }
   }
