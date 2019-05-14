@@ -196,5 +196,3 @@ export class DrawingListComponent implements OnInit {
     return this.currentlyEditingDrawing && this.currentlyEditingDrawing.name.trim() !== ''
   }
 }
-
-
