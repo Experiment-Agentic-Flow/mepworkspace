@@ -64,7 +64,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   ngOnInit() {
-    
+
     if (!this.costtype)
       this.costtype = new CostTypeDto();
     this.name.setInitialValue(this.costtype.name);
@@ -85,7 +85,7 @@ export class CosttypeRowComponent implements OnInit {
     //   this.costtype.datemodified = new Date();
     //   this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
     // }
-  
+
     if (this.name.hasError) {
       return;
     }
@@ -144,10 +144,6 @@ export class CosttypeRowComponent implements OnInit {
     if (canDuplicate) {
       const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
       available.push(duplicateEntry);
-  }
-    if (canDelete) {
-      const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-      available.push(deleteEntry);
     }
     if (this.costTypesDto.length > 1) {
       if (canDelete) {
@@ -208,9 +204,12 @@ export class CosttypeRowComponent implements OnInit {
         return false;
       }
 
-      if (this.costTypesDto && this.name.dirty && this.name.value != undefined) {
+      if (this.name.dirty && this.name.value != undefined) {
+        let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id )
+        if(!idInUse){
         let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
         this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
+        }
         if (this.name.hasError)
           return false;
       }
