@@ -13,6 +13,7 @@
 </dx-popup>
 
 <dx-list 
+  *ngIf="drawingModels.length > 0"
   id="drawing-list"
   [dataSource]="drawingsDataSource"
   [focusStateEnabled]="false"
@@ -20,6 +21,7 @@
   [hoverStateEnabled]="false"
   [allowItemReordering]="allowReordering$ | async"
   (onItemReordered)="itemReordered($event)"
+  [noDataText]="test"
   [searchEnabled]="true"
   searchExpr="name">
 

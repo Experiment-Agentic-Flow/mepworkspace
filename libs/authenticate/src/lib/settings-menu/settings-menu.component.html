@@ -1,0 +1,26 @@
+<div *ngIf="isAuthenticated$ | async" class="nav-settings">
+
+  <div id="userSettings" class="settings-icon-holder" (click)="openPopover()">
+    <i class="ticons ticons-settings"></i>
+  </div>
+
+  <div class="settings-popover" [hidden]="!popupVisible">
+    <div class="settings-user-info">
+      <div class="company-name">
+          {{(selectedCustomer$ | async)?.name  }}
+      </div>
+      <div class="user-name">
+          {{(userName$ | async)}}
+      </div>
+    </div>
+    
+    <div class="settings-menu">
+      <a [routerLink]="['/adminpicklist']" routerLinkActive="active">Picklist Management</a>
+      <a>Terms of Service</a>
+    </div>
+
+    <div class="settings-logout" (click)="logout()">
+        <i class="ticons ticons-power"></i> Logout
+    </div>
+  </div>
+</div>
