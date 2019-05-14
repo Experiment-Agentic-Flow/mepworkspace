@@ -9,7 +9,8 @@ export function recalculateTotalLabor(row): promise.Promise<string> {
         return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Labor).then((laborValue) => {
             let totalLabor: string;
             totalLabor = (parseFloat(quantityValue) * parseFloat(laborValue)).toFixed(3);
-            
+            console.log('row = '+row)
+            console.log(`qty * labor = totalLabor = ${parseFloat(quantityValue)} ${parseFloat(laborValue)} ${totalLabor}`)
             return totalLabor;
         })
     })
@@ -33,28 +34,10 @@ export function recalculateTotalPriceForRow(rowIndex): promise.Promise<number> {
 
         browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.NetPrice));
         return pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice).then((netPriceValue) => {
-
-                const totalPrice = (parseFloat(quantityValue) * parseFloat(netPriceValue.replace(',', '')));
-                return totalPrice;
+            const totalPrice = (parseFloat(quantityValue) * parseFloat(netPriceValue.replace(',', '')));
+            return totalPrice;
         });
     });
-}
-
-export function isCorrectTotalPriceDisplayed(...rowIndexes): promise.Promise<boolean[]> {
-    const pricedItemsPage = new PricedItemsPage();
-    const totalPriceResults: promise.Promise<boolean>[] = [];
-
-    rowIndexes.forEach((rowIndex) => {
-        browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.TotalPrice));
-        totalPriceResults.push(pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.TotalPrice).then((actualTotalPrice) => {
-            return recalculateTotalPriceForRow(rowIndex).then((calculatedTotalPrice) => {
-                return (calculatedTotalPrice === parseFloat(actualTotalPrice)) ? true : false;
-            })
-        }))
-    })
-
-    browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(0, PricedItemsGridColumns.TotalPrice));
-    return Promise.all(totalPriceResults);
 }
 
 export function recalculateDiscountMultiplier(row): promise.Promise<string> {
@@ -89,8 +72,12 @@ export function recalculateNetPrice(row): promise.Promise<string> {
         return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplierValue) => {
             const discountMultiplier = parseFloat(discountMultiplierValue);
             let recalculatedNetPrice: string;
-            recalculatedNetPrice = formatNumber(price * discountMultiplier, 'en-US', '1.2-2').replace(',', '');
-            return recalculatedNetPrice;
+            if (price === null || discountMultiplier === null) {
+                return (0.00).toString();
+            } else {
+                recalculatedNetPrice = formatNumber(price * discountMultiplier, 'en-US', '1.2-2').replace(',', '');
+                return recalculatedNetPrice;
+            }
         })
     })
 }
@@ -127,23 +114,6 @@ export function isCorrectNetPriceDisplayedOnAllRows(noOfAllRows: number): promis
     }
     browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(0, PricedItemsGridColumns.NetPrice));
     return Promise.all(netPriceResults);
-}
-
-export function isCorrectTotalPriceDisplayedOnAllRows(noOfAllRows: number): promise.Promise<boolean[]> {
-
-    const pricedItemsPage = new PricedItemsPage();
-    const totalPriceResults: promise.Promise<boolean>[] = [];
-
-    for (let rowIndex = 0; rowIndex < noOfAllRows; rowIndex++) {
-        browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.TotalPrice));
-        totalPriceResults.push(pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.TotalPrice).then((actualTotalPrice) => {
-            return recalculateTotalPriceForRow(rowIndex).then((calculatedTotalPrice) => {
-                return (formatNumber(calculatedTotalPrice, 'en-US', '1.2-2').replace(',', '') === actualTotalPrice) ? true : false;
-            })
-        }))
-    }
-    browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(0, PricedItemsGridColumns.TotalPrice));
-    return Promise.all(totalPriceResults);
 }
 
 export function calculateTotalLaborSummary(): promise.Promise<number> {
@@ -241,6 +211,7 @@ export function calculateLaborTotal(): promise.Promise<string> {
             browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.TotalLabor));
             laborTotalArray.push(recalculateTotalLabor(rowIndex).then((totalLaborForRow) => {
                 laborTotal = laborTotal + parseFloat(totalLaborForRow);
+                console.log(totalLaborForRow)
                 return laborTotal.toFixed(3);
             }));
         }
@@ -271,8 +242,7 @@ export function calculateMaterialTotal(): promise.Promise<string> {
             const materialSum = results.reduce((previous, current) => {
                 return previous + current;
             }, 0);
-           
-            return formatNumber(materialSum, 'en-US', '1.2-2').replace(/,/g, '');
+            return formatNumber(materialSum, 'en-US', '1.2-2');
         });
     });
 }

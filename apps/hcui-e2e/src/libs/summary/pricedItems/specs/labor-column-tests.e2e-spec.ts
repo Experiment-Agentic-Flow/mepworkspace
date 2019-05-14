@@ -3,16 +3,37 @@ import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigat
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { SeedDataUtils } from "../utils/seed-data.util";
+import { takeoffData } from "../../../../../test-data/takeoff-data";
+import { EstimatesPage } from "../../../estimates/pages/estimates.page";
+import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
+import { formatNumber } from "@angular/common";
 
 describe('Priced Items - Labor column Tests', () => {
-    const pricedItemsPage = new PricedItemsPage();
-    const secondaryNavigationPage = new SecondaryNavigationPage();
     const estimateName = generateUniqueName('PricedItemsLaborColumnTests');
+    const pricedItemsPage = new PricedItemsPage();
+    const takeoffPage = new TakeoffPage();
+    const seeder = new SeedDataUtils();
+    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const estimatesPage = new EstimatesPage();
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
-        secondaryNavigationPage.clickSummaryLink();
+    beforeAll(async() => {
+        await seeder.login(
+            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
+
+        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+
+        await seeder.seedData(
+            estimateName,
+            '0000001',
+            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            takeoffData);
+
+loginIfUserIsNotAlreadyLoggedIn();
+        estimatesPage.clickOnEstimate(estimateName);
+        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickSummaryLink();
+
     })
 
     afterAll(() => {
@@ -26,16 +47,16 @@ describe('Priced Items - Labor column Tests', () => {
     })
 
     it('Test 2 - ensure that "Total Labor (hrs)" is calculated correctly when Labor is changed', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.250')
-        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalLabor).then((totalLabor) => {
-            expect(totalLabor).toEqual('2.500');
+        pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.Labor, '24.000')
+        pricedItemsPage.getRequiredCellValue(3, PricedItemsGridColumns.TotalLabor).then((totalLabor) => {
+            expect(totalLabor).toEqual('18,936.000');
         })
     })
 
     it('Test 3 - ensure that "Labor (hrs)" can be 0', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000')
-        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalLabor).then((totalLabor) => {
-            expect(totalLabor).toEqual('0.000');
+        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '0.000')
+        pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.TotalLabor).then((totalLabor) => {
+            expect(totalLabor).toEqual(formatNumber(takeoffData[1].changedLabor,'en-US','1.3-3'));
         })
     })
 
