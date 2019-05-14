@@ -24,7 +24,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
-    @Inject(LOCALE_ID) public locale: string) {}
+    @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
@@ -32,8 +32,8 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.activeCommand = this.takeoffFacade.activeCommand$;
 
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
-       selectedDrawing => {
-         if(selectedDrawing){
+      selectedDrawing => {
+        if (selectedDrawing) {
           this.activeDrawing = selectedDrawing;
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
@@ -42,36 +42,32 @@ export class TicksheetComponent implements OnInit, OnDestroy {
           this.takeoffFacade.unloadTakeoff();
         }
       }
-     );
+    );
 
-     this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
-     .subscribe(([isLoaded, allTakeoffData]) => {
-       if (isLoaded) {
-         this.activeAuditTrail = null;
-         this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
+    this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
+      .subscribe(([isLoaded, allTakeoffData]) => {
+        if (isLoaded) {
+          this.activeAuditTrail = null;
+          this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
 
-       }
-     });
+        }
+      });
 
-     this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(()=> this.alive ))
-     .subscribe((allTakeoff) =>{
-       if(allTakeoff && allTakeoff.length >0){
-       // this.activeAnnotations = null;
-        this.activeAuditTrail = null;
-       // this.activeAnnotations = this.combineTakeoff(allTakeoff);
-        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
-       }
-        //console.log(allTakeoff);
-     });
-
+    this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive))
+      .subscribe((allTakeoff) => {
+        if (allTakeoff && allTakeoff.length > 0) {
+          this.activeAuditTrail = null;
+          this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+        }
+      });
   }
 
 
-  combineAuditTrail(allTakeoffData: TakeoffViewModel[]){
+  combineAuditTrail(allTakeoffData: TakeoffViewModel[]) {
     let combinedAuditTrail: AuditTrailRecord[] = [];
     combinedAuditTrail = [];
-    for(const obj of allTakeoffData){
-      if(obj.secondaryPayload && obj.secondaryPayload.id){
+    for (const obj of allTakeoffData) {
+      if (obj.secondaryPayload && obj.secondaryPayload.id) {
         combinedAuditTrail.push(obj.secondaryPayload);
       }
     }
@@ -88,26 +84,26 @@ export class TicksheetComponent implements OnInit, OnDestroy {
       secondaryPayload: event
     };
 
+    objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
+    this.takeoffFacade.saveTakeoff(objectToSave, null);
+  }
 
-  this.takeoffFacade.saveTakeoff(objectToSave, null);
-}
+  onDrawingSelected(event: any) {
+    this.takeoffFacade.unloadTakeoff();
+    this.activeAuditTrail = null;
+    this.takeoffFacade.loadAll(event.id);
+    this.activeDrawing = event;
+  }
 
-onDrawingSelected(event: any) {
-  this.takeoffFacade.unloadTakeoff();
-  this.activeAuditTrail = null;
-  this.takeoffFacade.loadAll(event.id);
-  this.activeDrawing = event;
-}
+  onTicksheetEvent(event: any) {
+    this.takeoffFacade.addCanvasCommand(event.command);
+  }
 
-onTicksheetEvent(event: any) {
-  this.takeoffFacade.addCanvasCommand(event.command);
-}
-
-ngOnDestroy() {
-  this.drawingSub.unsubscribe();
-  this.takeoffSub.unsubscribe();
-  this.takeoffSubTest.unsubscribe();
-  this.alive = false;
-}
+  ngOnDestroy() {
+    this.drawingSub.unsubscribe();
+    this.takeoffSub.unsubscribe();
+    this.takeoffSubTest.unsubscribe();
+    this.alive = false;
+  }
 
 }
