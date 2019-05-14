@@ -51,12 +51,12 @@ export class PricedItemsPage {
     changeMultiplierButton = browser.element(by.css('button[data-test="change-multiplier"]'));
     discountMultiplierValidationSummary = this.discountMultiplierGroup.element(by.css('div[class="dx-item dx-validationsummary-item"]'));
     deselectAll = browser.element(by.id('main-content')).element(by.linkText('deselect all'));
-    footerMessage = browser.element(by.id('main-content')).element(by.className("font-weight-bold"));
+    footerMessage = browser.element(by.css('footer[class="d-flex"]')).element(by.className("font-weight-bold"));
     backLink = browser.element(by.css('[data-test="back-takeoff"]'));
-    nextLink = browser.element(by.css('[data-test="button-next"]'));
+    closeoutLink = browser.element(by.id('anchorCloseout'));
 
-    isNextLinkClickable(): promise.Promise<boolean> { return this.nextLink.click().then(() => true, () => false) }
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> {
+        browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(row, column));
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText();
     }
     getGridCell(rowIndex: number, column: PricedItemsGridColumns): ElementFinder {
@@ -97,6 +97,7 @@ export class PricedItemsPage {
         return this.getGroupHeaderRow(requiredHeaderRowText)
             .element(by.css('td[class="dx-command-expand dx-datagrid-group-space dx-datagrid-expand dx-selection-disabled"]'));
     }
+
     private getColumnInGroupPanel(column: PricedItemsGridColumns): ElementFinder {
         return this.getAllGroupedByColumnsInHeaderPanel().filter((columnInHeaderPanel) => {
             return columnInHeaderPanel.getText().then((columnName) => {
@@ -157,7 +158,7 @@ export class PricedItemsPage {
         this.getTextDisplayedInDiscountMultiplierInputBox().then((existingText) => {
             for (let i = 0; i < existingText.length; i++) {
                 this.discountMultiplierInputBox.sendKeys(protractor.Key.BACK_SPACE);
-            }            
+            }
         })
     }
 
@@ -189,8 +190,8 @@ export class PricedItemsPage {
         this.discountMultiplierInputBox.sendKeys(discountValue);
     }
 
-    cancelChangesToDiscountMultiplier(): void {
-        this.cancelButton.click();
+    async cancelChangesToDiscountMultiplier() {
+        await this.cancelButton.click();
     }
 
     clickChangeDiscountMultiplierButton(): void {
@@ -236,6 +237,7 @@ export class PricedItemsPage {
     }
 
     ungroupColumnDragAndDrop(column: PricedItemsGridColumns): void {
+        browser.executeScript('window.scrollTo(0,0);')
         browser.actions().dragAndDrop(this.getColumnInGroupPanel(column), this.pricedItemsHeadersTable).perform()
     }
 
@@ -261,6 +263,7 @@ export class PricedItemsPage {
         })
     }
 
+
     getNumberOfAllDataRows(): promise.Promise<number> {
         return this.allDataRows.count();
     }
@@ -285,6 +288,17 @@ export class PricedItemsPage {
         });
     }
 
+    expandAllGroups(...columns): void {
+        columns.forEach((column) => {
+            this.getAllGroupHeadersGroupedByColumn(column).then((allGroupHeaders) => {
+                for (let groupRowIndex = 0; groupRowIndex < allGroupHeaders.length; groupRowIndex++) {
+                    this.expandGroup(allGroupHeaders[groupRowIndex]);
+                }
+            })
+        })
+
+    }
+
     expandGroup(requiredHeaderRowText): void {
         this.isGroupExpanded(requiredHeaderRowText).then((groupExpanded) => {
             if (groupExpanded === false) {
@@ -301,7 +315,7 @@ export class PricedItemsPage {
         return this.getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn).then((noOfGroupRows) => {
             const allGroupHeaders: string[] = [];
             for (let i = 0; i < noOfGroupRows; i++) {
-                this.getAllGroupHeaderRows(groupedByColumn).get(i).getText().then((groupHeader) => {
+                this.getAllGroupHeaderRows(groupedByColumn).get(i).getAttribute('data-test-group-value').then((groupHeader) => {
                     allGroupHeaders.push(groupHeader.trim());
                 })
             }
@@ -376,18 +390,21 @@ export class PricedItemsPage {
         })
     }
 
-    selectRows(...rowIndexes): void {
-        rowIndexes.forEach((rowIndex) => {
-            this.getAllSelectRowCheckboxes().then((allCheckboxes) => {
-                browser.executeScript('arguments[0].scrollIntoView()', allCheckboxes[rowIndex]);
-                allCheckboxes[rowIndex].click();
-            })
-        })
+    async selectRows(...rowIndexes) {
+        for(let i = 0; i < rowIndexes.length; i++) {
+            const allCheckboxes = await this.getAllSelectRowCheckboxes(); 
+            await browser.executeScript('arguments[0].scrollIntoView()', allCheckboxes[rowIndexes[i]]);
+            await allCheckboxes[rowIndexes[i]].click();
+        }
 
-        this.getNumberOfAllGroupHeaderRows().then((noOfGroupHeaderRows) => {
-            if (noOfGroupHeaderRows > 0) browser.executeScript('arguments[0].scrollIntoView()', this.getFirstGroupHeaderRow());
-            else browser.executeScript('arguments[0].scrollIntoView()', this.headerPanel);
-        })
+        const noOfGroupHeaderRows = await this.getNumberOfAllGroupHeaderRows();
+
+        if (noOfGroupHeaderRows > 0) {
+            await browser.executeScript('arguments[0].scrollIntoView()', this.getFirstGroupHeaderRow());
+        }
+        else {
+            await browser.executeScript('arguments[0].scrollIntoView()', this.headerPanel);
+        }
     }
 
     unselectRows(...rowIndexes): void {
@@ -441,7 +458,6 @@ export class PricedItemsPage {
                             const columnValuePair = {};
                             browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, PricedItemsGridColumns[key]));
                             return this.getRequiredCellValue(rowIndex, PricedItemsGridColumns[key]).then((cellValue) => {
-                                //columnValuePair[key] = cellValue;
                                 return cellValue;
                             });
                         }
