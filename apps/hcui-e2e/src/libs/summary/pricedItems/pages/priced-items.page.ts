@@ -53,9 +53,8 @@ export class PricedItemsPage {
     deselectAll = browser.element(by.id('main-content')).element(by.linkText('deselect all'));
     footerMessage = browser.element(by.css('footer[class="d-flex"]')).element(by.className("font-weight-bold"));
     backLink = browser.element(by.css('[data-test="back-takeoff"]'));
-    nextLink = browser.element(by.css('[data-test="button-next"]'));
+    closeoutLink = browser.element(by.id('anchorCloseout'));
 
-    isNextLinkClickable(): promise.Promise<boolean> { return this.nextLink.click().then(() => true, () => false) }
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> {
         browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(row, column));
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText();
