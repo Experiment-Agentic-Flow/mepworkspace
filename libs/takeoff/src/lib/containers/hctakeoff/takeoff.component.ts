@@ -308,6 +308,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       primaryPayload: null,
       secondaryPayload: event
     };
+    objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
 
     this.takeoffFacade.saveTakeoff(objectToSave, null);
   }

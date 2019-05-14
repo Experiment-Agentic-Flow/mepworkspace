@@ -7,6 +7,7 @@ import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError } from
 import { SummaryService } from '../services/summary.service';
 import { map, tap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
+import { SummaryConfig } from '../config/summary.config';
 
 @Injectable()
 export class SummaryEffects {
@@ -15,13 +16,14 @@ export class SummaryEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<SummaryPartialState>,
     private summaryService: SummaryService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private summaryConfig: SummaryConfig
   ) { }
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
     run: (action: LoadSummary, state: SummaryPartialState) => {
         return this.summaryService
-          .getSummary('1').pipe(
+          .getSummary(this.summaryConfig.getSelectedEstimateId(state)).pipe(
             map(data => new SummaryLoaded(data)));
     },
 
