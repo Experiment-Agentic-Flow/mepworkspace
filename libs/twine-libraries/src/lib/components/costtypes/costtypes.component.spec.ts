@@ -27,15 +27,28 @@ describe('CosttypeTableComponent', () => {
 
   beforeEach(async(() => {
     const costtypeFacadeStub = <any>{
-    get allCosttypes$() { return of([]); },
-    loadAllCostTypes() {}
+      get allCosttypes$() {
+        return of([]);
+      },
+      loadAllCostTypes() {}
     };
     TestBed.configureTestingModule({
-      declarations: [ CosttypeTableComponent,IconButtonComponent, ComboBoxComponent, PrimaryButtonComponent,ComboTitleComponent, CosttypeRowComponent,TextInputComponent,MoreMenuComponent, InputLabelComponent,TextInputErrorComponent,ErrorMessagesComponent,CosttypeRowComponent ],
-      imports: [ RouterTestingModule, MatIconModule, FormsModule, HttpClientModule,StoreModule.forRoot({})],
+      declarations: [
+        CosttypeTableComponent,
+        IconButtonComponent,
+        ComboBoxComponent,
+        PrimaryButtonComponent,
+        ComboTitleComponent,
+        CosttypeRowComponent,
+        TextInputComponent,
+        MoreMenuComponent,
+        InputLabelComponent,
+        TextInputErrorComponent,
+        ErrorMessagesComponent
+      ],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
-    })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -48,10 +61,27 @@ describe('CosttypeTableComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display required UI items',() =>{
+  it('should display required UI items', () => {
+    // Parent div ids presence
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['libraries-title','cost-type-tables-title-bar','cost-type-setting-iconSvg']);
-    let elementPrimaryButton = helper.getElementById('costtype-add-button');
-  });
+    helper.mustHaveIds([
+      'libraries-title',
+      'div-costtype-table',
+      'cost-type-tables-title-bar',
+      'cost-type-setting-icon',
+      'costtype-add-button'
+    ]);
+    // Headers text contents
+    // Cost Category
+    const costCategoryEle = helper.getElementById('Cost-Category-label');
+    expect(costCategoryEle.textContent).toContain('Cost Category');
 
+    //Cost Type
+    const costTypeEle = helper.getElementById('Cost-Type-label');
+    expect(costTypeEle.textContent).toContain('Cost Type');
+
+    // Date Modified
+    const dateModifiedEle = helper.getElementById('Date-Modified-label');
+    expect(dateModifiedEle.textContent).toContain('Date Modified');
+  });
 });
