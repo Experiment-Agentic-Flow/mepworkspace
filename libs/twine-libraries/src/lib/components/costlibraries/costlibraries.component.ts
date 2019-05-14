@@ -24,8 +24,6 @@ export class CostLibrariesComponent implements OnInit {
     this.menuItems.push(item);
   }
 
- 
-
   btnClick() {
     return this.router.navigate([`/libraries/costs/create`]);
   }

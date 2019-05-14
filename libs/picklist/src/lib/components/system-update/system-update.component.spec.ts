@@ -1,4 +1,4 @@
-import { Observable } from 'rxjs/internal/Observable';
+import * as dialog from 'devextreme/ui/dialog';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
 import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
@@ -189,6 +189,52 @@ describe('SystemUpdateComponent', () => {
     component.onRemovePicklistSelected(0,0);
     fixture.detectChanges();
     expect(component.systemForEstimate.pickLists.length).toEqual(expected);
+  });
+
+  it('should emit on submit', () => {
+    const spy = spyOn(component.saveChanges, 'emit');
+    component.onFormSubmit({});
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit on submit job item', () => {
+    component.systemForEstimate.jobItem = true;
+    const spy = spyOn(component.saveChanges, 'emit');
+    component.onFormSubmit({});
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('shoud emit on cancel', () => {
+    const spy = spyOn(component.cancelUpdate, 'emit');
+    component.onCancel({ event: { stopPropagation() { }}});
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit on remove system', () => {
+    const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+    const spy = spyOn(component.deleteSystem, 'emit');
+    component.removeSystemForEstimate();
+    fixture.detectChanges();
+    expect(confirmSpy).toHaveBeenCalled();
+
+  });
+
+  it('should validate not taken', () => {
+    const func =  (name: string, picklistId: string) : boolean => true; 
+    component.beforeSavingSystem = func;
+    const res = component.validateCallBackSystemNotTaken( {'value': 'a'});
+    fixture.detectChanges();
+    expect(res).toBe(true);
+  });
+
+  it('should validate picklist name', () => {
+    const res = component.isPicklistNameValid('booya');
+    fixture.detectChanges();
+    expect(res).toBe(true);
+
   });
 
 
