@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { SystemUpdateComponent } from '../system-update/system-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
@@ -170,5 +170,26 @@ describe('SystemhostlistComponent', () => {
       expect(component.systemsForEstimate[indexVal] === null);
       expect(called).toBe(true);
     });
+
+    it('should return data on render', () => {
+      const obj = {'itemData': 'abc',
+                    'itemElement': {
+                      'style': {
+                      },
+                      'parentElement': {
+                        'style': {}
+                      }
+                    }
+                    };
+      const res = component.onItemRendered(obj);
+      expect(res).toBe('abc');
+    });
+
+    it('should detect name used', () => {
+      const res = component.isSystemNameValid('test', 'pkp');
+      expect(res).toBe(false);
+    })
+
+
   });
 });

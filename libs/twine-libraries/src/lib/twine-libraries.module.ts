@@ -21,16 +21,21 @@ import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorM
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
+import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
+import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
+import { ViewcostlibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
+import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
+import { ComboBoxComponent } from '../lib/common/ComboBoxComponent';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { ScrollDispatchModule } from "@angular/cdk/scrolling";
 import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
-import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]}
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]},
+  { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]}
 ];
 
 @NgModule({
@@ -57,8 +62,12 @@ export const librariesRoutes: Route[] = [
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
-    WbsRowComponent,
-    ViewCostLibrariesComponent,
+    ViewcostlibrariesComponent,
+    SystemlevelTablesComponent,
+    CosttypeTableComponent,
+    CosttypeRowComponent,
+    ComboBoxComponent,
+    WbsRowComponent
   ],
   providers: [CreateComponent]
 })
