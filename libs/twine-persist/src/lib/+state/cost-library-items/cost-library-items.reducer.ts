@@ -1,4 +1,5 @@
 import { CostLibraryItemsAction, CostLibraryItemsActionTypes } from './cost-library-items.actions';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 export const COSTLIBRARYITEMS_FEATURE_KEY = 'costLibraryItems';
 
@@ -11,10 +12,10 @@ export const COSTLIBRARYITEMS_FEATURE_KEY = 'costLibraryItems';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface ItemEntity {}
+//export interface ItemEntity {}
 
 export interface CostLibraryItemsState {
-  list: ItemEntity[]; // list of CostLibraryItems; analogous to a sql normalized table
+  list: ItemDto[]; // list of CostLibraryItems; analogous to a sql normalized table
   selectedId?: string | number; // which CostLibraryItems record has been selected
   loaded: boolean; // has the CostLibraryItems list been loaded
   error?: any; // last none error (if any)
@@ -25,13 +26,13 @@ export interface CostLibraryItemsPartialState {
   readonly [COSTLIBRARYITEMS_FEATURE_KEY]: CostLibraryItemsState;
 }
 
-export const itemsInitialState: CostLibraryItemsState = {
+export const initialState: CostLibraryItemsState = {
   list: [],
   loaded: false
 }
 
 export function costLibraryItemsReducer(
-  state: CostLibraryItemsState = itemsInitialState,
+  state: CostLibraryItemsState = initialState,
   action: CostLibraryItemsAction
 ): CostLibraryItemsState {
   switch (action.type) {
@@ -41,6 +42,16 @@ export function costLibraryItemsReducer(
         list: action.payload,
         loaded: true
       };
+      break;
+    }
+    case CostLibraryItemsActionTypes.CostLibraryItemCreated: {
+      state = {
+        ...state,
+        list: [...state.list, action.payload],
+        createdId: action.payload.id,
+      };
+      this.library.items.push(action.payload);
+      //console.log("item created:", action.payload.id);
       break;
     }
   }

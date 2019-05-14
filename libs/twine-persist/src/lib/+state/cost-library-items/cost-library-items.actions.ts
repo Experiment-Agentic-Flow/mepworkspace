@@ -1,5 +1,4 @@
 import { Action } from '@ngrx/store';
-import { ItemEntity } from './cost-library-items.reducer';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 export enum CostLibraryItemsActionTypes {
@@ -31,7 +30,7 @@ export class CostLibraryItemsLoadError implements Action {
 
 export class CostLibraryItemsLoaded implements Action {
   readonly type = CostLibraryItemsActionTypes.CostLibraryItemsLoaded;
-  constructor(public payload: ItemEntity[]) {}
+  constructor(public payload: ItemDto[]) {}
 }
 
 export class CreateCostLibraryItem implements Action {

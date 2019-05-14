@@ -17,7 +17,7 @@ import { CostLibrariesEffects } from './+state/costlibraries/costlibraries.effec
 import { CostLibrariesFacade } from './+state/costlibraries/costlibraries.facade';
 import {
   COSTLIBRARYITEMS_FEATURE_KEY,
-  itemsInitialState as costLibraryItemsInitialState,
+  initialState as costLibraryItemsInitialState,
   costLibraryItemsReducer
 } from './+state/cost-library-items/cost-library-items.reducer';
 import { CostLibraryItemsEffects } from './+state/cost-library-items/cost-library-items.effects';

@@ -85,21 +85,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // TODO: Call items component's
   private addItem()
   {
-    /*
-    let item = new ItemVM();
-    item.id = "" + (this.library.items.length + 1);
-    item.description = `Test Item ${Math.random()}`;
-    item.takeoffUnit = "sqft";
-    this.library.items.push(item);
-    console.log("Added an item");
-    */
     let item = new ItemDto();
     item.description = `Test Item ${Math.random()}`;
     item.takeoffUnit = "each";
-    //this.library.items.push(item);
+    item.libraryId = this.library.id;
 
     this.costLibraryItemsFacade.createCostLibraryItem(item);
-}
+    console.log("created a new item " + item.id);
+  }
 
   private createMockLibrary () : LibraryDataVM
   {
