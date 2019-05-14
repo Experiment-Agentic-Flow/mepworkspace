@@ -2,16 +2,18 @@ import { browser } from 'protractor';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
 import { LoginPage } from '../pages/login.page';
 
-export function loginIfUserIsNotAlreadyLoggedIn() : any {
+export async function loginIfUserIsNotAlreadyLoggedIn() {
     const honeycombIndexPage = new HoneycombIndexPage();
 
-    honeycombIndexPage.userAvatar.isDisplayed().then(() => {}, 
-    () => {
-        browser.driver.manage().window().maximize();
-        browser.driver.get(browser.baseUrl);
+    try {
+        await honeycombIndexPage.userAvatar.isDisplayed();
+    }
+    catch {
+        await browser.driver.manage().window().maximize();
+        await browser.driver.get(browser.baseUrl);
         const loginPage = new LoginPage();
-        loginPage.login(browser.params.login.username, browser.params.login.password);
-    })
+        await loginPage.login(browser.params.login.username, browser.params.login.password);
+    }
 }
 
 
