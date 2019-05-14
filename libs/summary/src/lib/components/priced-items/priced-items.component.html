@@ -216,26 +216,6 @@
 
     </div>
 
-    <a class="btn btn-primary btn-lg btn-block" id="anchorQuotedItems" data-test="button-next" [routerLink]="['../quoted-items']">Next: Quoted Items</a>
-
-    <!-- <div class="d-flex ml-auto control-panel px-3">
-      <div class="p-1 align-self-center">
-        <h5 class="text-left mb-0">LABOR</h5>
-        <span class="value" data-test="total-labor">{{ totalLaborHours$ | async | number:'1.3-3' }}</span> hrs
-      </div>
-
-      <div class="separator align-self-center mx-2"></div>
-
-      <div class="p-1 align-self-center">
-        <h5 class="text-left mb-0">MATERIAL</h5>
-        <span class="value" data-test="total-material">{{ '{0:$}' | localeAwareFormatter:(totalMaterialCost$ | async) }}</span>
-      </div>
-
-      <a class="btn btn-primary btn-lg btn-block" id="anchorQuotedItems" data-test="button-next" [routerLink]="['../quoted-items']">Next: Quoted Items</a>
-    </div> -->
-
-    <div class="m-2 align-self-center">
-      <a class="btn btn-primary" id="anchorCloseout" data-test="button-next" [routerLink]="['../closeout']">Next: Closeout</a>
-    </div>
+    <a class="btn btn-primary btn-lg btn-block" id="anchorQuotedItems" data-test="button-next" [routerLink]="['../closeout']">Next: Closeout</a>
   </div>
 </div>
