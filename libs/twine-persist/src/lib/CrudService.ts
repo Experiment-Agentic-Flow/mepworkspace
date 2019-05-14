@@ -16,7 +16,7 @@ export class CrudService
     }
     else{
         // TODO: customer/abc
-        this.apiUri = `${serviceUri}/customer/abc/${area}`;
+        this.apiUri = `${serviceUri}/costlibraries/${area}`;
     }    
     //console.log(`CrudService: apiUri=${this.apiUri}`);
   }

@@ -9,15 +9,15 @@ export enum CostLibraryItemsActionTypes {
 
   CreateCostLibraryItem = '[CostLibraryItems] Create CostLibraryItem',
   CostLibraryItemCreated = '[CostLibraryItems] CostLibraryItem Created',
-  CostLibraryItemCreateError = '[CostLibraries] CostLibraryItem Create Error',
+  CostLibraryItemCreateError = '[CostLibraryItems] CostLibraryItem Create Error',
 
   DeleteCostLibraryItem = '[CostLibraryItems] Delete CostLibraryItem',
   CostLibraryItemDeleted = '[CostLibraryItems] CostLibraryItem Deleted',
-  CostLibraryItemDeleteError = '[CostLibraries] CostLibraryItem Delete Error',
+  CostLibraryItemDeleteError = '[CostLibraryItems] CostLibraryItem Delete Error',
 
   UpdateCostLibraryItem = '[CostLibraryItems] Update CostLibraryItem',
   CostLibraryItemUpdated = '[CostLibraryItems] CostLibraryItem Updated',
-  CostLibraryItemUpdateError = '[CostLibraries] CostLibraryItem Update Error',
+  CostLibraryItemUpdateError = '[CostLibraryItems] CostLibraryItem Update Error',
 }
 
 export class LoadCostLibraryItems implements Action {

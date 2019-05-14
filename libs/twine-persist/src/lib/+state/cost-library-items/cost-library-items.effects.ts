@@ -31,7 +31,7 @@ export class CostLibraryItemsEffects {
   });
 
   @Effect()
-  createCostlibrarieItem$ = this.dataPersistence.pessimisticUpdate(CostLibraryItemsActionTypes.CreateCostLibraryItem, {
+  createCostlibraryItem$ = this.dataPersistence.pessimisticUpdate(CostLibraryItemsActionTypes.CreateCostLibraryItem, {
     run: (action: CreateCostLibraryItem) => {
       return this.costLibraryItemsService
         .createCostLibraryItem(action.payload)
