@@ -31,6 +31,7 @@ export class CreateComponent implements OnInit {
   consts = CostLibraryCreationComponentConsts;
   public createCostLibraryURL: string;
   enableOrDisableButtons: boolean = false;
+  enableOrDisableRadioButton: boolean = false;
   wizardWbsChipConfig = new Type2ChipConfig();
   wizardCostCenterChipConfig = new Type1ChipConfig(false);
   systemWbses = null;
@@ -59,7 +60,7 @@ export class CreateComponent implements OnInit {
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
-    this.name.setInitialValue('Cost Library[1]');
+    this.name.setInitialValue('Cost Library [1]');
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
   }
@@ -110,11 +111,11 @@ export class CreateComponent implements OnInit {
   }
 
   setSwitchRadioOn() {
-    if (this.enableOrDisableButtons) this.enableOrDisableButtons = !this.enableOrDisableButtons;
+    if (this.enableOrDisableRadioButton) this.enableOrDisableRadioButton = !this.enableOrDisableRadioButton;
   }
 
   setSwitchRadioOff() {
-    if (this.enableOrDisableButtons === false) this.enableOrDisableButtons = !this.enableOrDisableButtons;
+    if (this.enableOrDisableRadioButton === false) this.enableOrDisableRadioButton = !this.enableOrDisableRadioButton;
   }
 
   onTabRadioSwitchOn(event: KeyboardEvent) {
@@ -158,8 +159,14 @@ onTabKeyEscape(event: KeyboardEvent) {
     this.costCenters.remove(item);
   }
 
-  validateNameKey(): boolean {
+  removeEditCostCenter(chipItem: ChipItem) {
+    // tslint:disable-next-line: triple-equals
+    let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id);
+    if(chipItem.isSelected = true)
+    return this.costCenters.remove(item);
+  }
 
+  validateNameKey(): boolean {
     if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
@@ -187,12 +194,22 @@ onTabKeyEscape(event: KeyboardEvent) {
     return true;
   }
 
+  get nextDisabled() {
+    switch (this.step) {
+        case 1:
+            return this.enableOrDisableButtons === true && this.costCenters.length < 1;
+        default:
+            return this.step2Disabled;
+    }
+  }
+
   get createButtonDisabled() {
-    if (this.step === 2) return this.buttonDisabled;
+    if (this.step === 2)
+        return this.step2Disabled;
     return false;
   }
 
-  private get buttonDisabled() {
+  get step2Disabled() {
     return this.name.hasError;
   }
 
