@@ -60,7 +60,7 @@ export class CostLibrariesEffects {
   getLibraryForSpreadsheet$ = this.dataPersistence.fetch(CostLibrariesActionTypes.GetLibraryForSpreadsheet, {
     run: (action: GetLibraryForSpreadsheet, state: CostLibrariesPartialState) => {
       return this.costLibrariesService.getLibraryForSpreadsheet(action.payload).pipe(
-        map(data => { 
+        map(data => {
           return new GotLibraryForSpreadsheet(data);
         })
       );
@@ -90,7 +90,7 @@ export class CostLibrariesEffects {
     run: (action: UpdateCostLibrary) => {
       // TODO: Revisit
       let dto = {name: action.payload.name} as CostLibraryDto;
-      return this.costLibrariesService.updateCostLibrary(action.payload.id, dto).pipe( 
+      return this.costLibrariesService.updateCostLibrary(action.payload).pipe(
         mapTo(new CostLibraryUpdated())
       );
     },
