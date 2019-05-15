@@ -11,7 +11,7 @@ export class DupestimateComponent implements OnInit {
   @ViewChild(DxFormComponent) duplicateForm: DxFormComponent;
 
   @Input() model: DuplicateEstimateViewModel;
-  @Output() duplcateComplete: EventEmitter<any> = new EventEmitter();
+  @Output() duplcateComplete: EventEmitter<DuplicateEstimateViewModel> = new EventEmitter();
 
   constructor() { }
 
@@ -21,15 +21,17 @@ export class DupestimateComponent implements OnInit {
   onFormSubmit(e) {
     e.preventDefault();
     if (this.duplicateForm.instance.validate().isValid){
-      this.model.duplicate = true;
+      const copy = {...this.model};
+      copy.duplicate = true;
       this.duplicateForm.instance.resetValues();
-      this.duplcateComplete.emit();
+      this.duplcateComplete.emit(copy);
     }
   }
 
   onCancel() {
-    this.model.duplicate = false;
+    const copy = {...this.model};
+    copy.duplicate = false;
     this.duplicateForm.instance.resetValues();
-    this.duplcateComplete.emit();
+    this.duplcateComplete.emit(copy);
   }
 }
