@@ -50,7 +50,6 @@ export function costLibraryItemsReducer(
         list: [...state.list, action.payload],
         createdId: action.payload.id,
       };
-      this.library.items.push(action.payload);
       //console.log("item created:", action.payload.id);
       break;
     }
