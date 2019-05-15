@@ -26,7 +26,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private sub: any;
   private sub1: any;
   public library: LibraryDataVM;
-
+  public virtualScroll = false;
+  
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
@@ -113,8 +114,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     let costType = new CostTypeVM();
     costType.id = "1";
     costType.order = 1;
-    costType.code = "Labor";
-    costType.name = "Labour";
+    costType.code = "FieldLabor";
+    costType.name = "Field Labour";
     costType.displayNameConversion = "Productivity"
     costType.displayNameUnit = "Productivity Unit"
     costType.displayNameCode = "Mix"
@@ -126,9 +127,22 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costType = new CostTypeVM();
     costType.id = "2";
     costType.order = 2;
+    costType.code = "Office Labor";
+    costType.name = "Office Labour";
+    costType.displayNameConversion = "Productivity"
+    costType.displayNameUnit = "Productivity Unit"
+    costType.displayNameCode = "Mix"
+    costType.displayNameRate = "Rate"
+    costType.displayNameUnitCost = "Unit Cost"
+  
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.id = "3";
+    costType.order = 3;
     costType.code = "Material";
     costType.name = "Material";
-    costType.displayNameConversion = "Productivity";
+    costType.displayNameConversion = "Conversion";
     costType.displayNameUnit = "Unit";
     costType.displayNameCode = "Price Link";
     costType.displayNameRate = "Price";
@@ -138,8 +152,22 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
-    costType.id = "3";
-    costType.order = 3;
+    costType.id = "4";
+    costType.order = 4;
+    costType.code = "TempMaterial";
+    costType.name = "Temp Material";
+    costType.displayNameConversion = "Conversion";
+    costType.displayNameUnit = "Unit";
+    costType.displayNameCode = "Price Link";
+    costType.displayNameRate = "Price";
+    costType.displayNameUnitCost = "Unit Cost";
+    costType.displayNameQuantityAdjustment = "Waste";
+
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.id = "5";
+    costType.order = 5;
     costType.code = "Equipment";
     costType.name = "Equipment";
     costType.displayNameConversion = "Productivity";
@@ -150,8 +178,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
-    costType.id = "4";
-    costType.order = 4;
+    costType.id = "6";
+    costType.order = 6;
     costType.code = "Subcontractor";
     costType.name = "Subcontractor";
     costType.displayNameConversion = "Productivity";
@@ -160,8 +188,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
-    costType.id = "5";
-    costType.order = 5;
+    costType.id = "7";
+    costType.order = 7;
     costType.code = "Other";
     costType.name = "Other";
     costType.displayNameUnitCost = "Unit Cost"
@@ -329,6 +357,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.code = "0010";
     item.description = "4 inch concrete slab";
     item.takeoffUnit = "sqft";
+    item.formulaId = "1";
     item.costs = {};
     item.wbses = {};
     item.costCenterCosts = {};
@@ -343,11 +372,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.costs[cost.costType.code] = cost;
 
     cost = new CostVM();
-    cost.costType = library.systemCostTypes[1];
+    cost.costType = library.systemCostTypes[2];
     cost.conversion = 0.012345679012345678;
     cost.rate = 80;
     cost.unit = "cuyd";
-    cost.unitCost = 2;
+    cost.unitCost = 4;
     item.costs[cost.costType.code] = cost;
 
     //first item wbses
@@ -357,13 +386,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs8WbsType.code] = wbs8;
     item.wbses[wbs9WbsType.code] = wbs9;
 
-    for (let ix = 0; ix < 50000; ix++) {
+    let count = 5;
+
+    for (let ix = 0; ix < count; ix++) {
       //second item
       item = new ItemVM();
       library.items.push(item);
       item.id = "" + (ix + 2);
       item.code = "00" + ((ix + 2) * 10);
-      item.description = "Concrete slab finishing " + (ix + 1);
+      item.description = "Concrete slab finishing with id=" + (ix + 2);
       item.takeoffUnit = "sqft";
       item.costs = {};
       item.wbses = {};
@@ -384,10 +415,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       item.wbses[acctWbsType.code] = acct1;
       item.wbses[wbs8WbsType.code] = wbs8;
       item.wbses[wbs9WbsType.code] = wbs9;
-
-      // just one extra item for the moment
-      break;
-    }
+      }
 
     return library;
   }
