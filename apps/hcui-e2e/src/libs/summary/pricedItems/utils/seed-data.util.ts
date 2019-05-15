@@ -94,17 +94,14 @@ export class SeedDataUtils {
 
   async uploadTakeoff(drawingId: string, data: Takeoff[]) {
     console.log(`Uploading ${data.length} takeoff items...`);
-    const items = []
     for (let i = 0; i < data.length; i++) {
-      items.push(this.put(this.takeoffUrl, {
+      await this.put(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
         secondaryPayload: JSON.stringify(data[i])
-      }));
+      });
     }
-
-    await Promise.all(items);
   }
 
   post<T>(url: string, body: any = '', options: CoreOptions = {}): Promise<T> {
