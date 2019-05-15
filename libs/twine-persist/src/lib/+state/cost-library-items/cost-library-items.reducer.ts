@@ -26,13 +26,13 @@ export interface CostLibraryItemsPartialState {
   readonly [COSTLIBRARYITEMS_FEATURE_KEY]: CostLibraryItemsState;
 }
 
-export const initialState: CostLibraryItemsState = {
+export const initialCostLibraryItemsState: CostLibraryItemsState = {
   list: [],
   loaded: false
 }
 
 export function costLibraryItemsReducer(
-  state: CostLibraryItemsState = initialState,
+  state: CostLibraryItemsState = initialCostLibraryItemsState,
   action: CostLibraryItemsAction
 ): CostLibraryItemsState {
   switch (action.type) {
