@@ -199,7 +199,7 @@
             [selectedItemKeys]="selectedGroupPickerKeys"
             (onSelectionChanged)="groupPickerSelectionChanged($event)">
             <div *dxTemplate="let item of 'listItem'">
-              <div [attr.data-test]="'group-item:' + item.dataField">{{item | json}}</div>
+              <div [attr.data-test]="'group-item:' + item.dataField">{{item.name}}</div>
             </div>
 
           </dx-list>
