@@ -66,6 +66,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() isIconItemList = false;
     @Input() isSelected = false;
     @Input() itemListWidth: string;
+    //@Input() isCssNoBorder = false;
     @Output() onFocusVisible = new EventEmitter<any>();
 
     private divCombo: HTMLElement;
