@@ -1,21 +1,20 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
 import { CrudService } from '../../CrudService';
+import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
+import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CostLibraryService extends CrudService {
 
-  constructor(http: HttpClient) {
-    // Use persist or not
-    // For dev, server side (mongo and CL svc) must be installed and running before using persist
-    // If not using persist, pass "api/costlibraries" to super; otherwise, pass "http://localhost:49792"
-    // TODO: Add costLibraryURI to configuration service/PersistConfig
-    super("http://localhost:49792", "libraries", http);
+  constructor(http: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
+    // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
+    super(env.costLibraryURI, "libraries", http);
   }
 
   // Library specific ops
