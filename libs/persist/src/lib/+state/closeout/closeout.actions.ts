@@ -58,13 +58,26 @@ export enum CloseoutActionTypes {
 
   CloseoutDataInitialized = '[Closeout] CloseoutDataInitialized',
   CloseoutDataInitializedError = "[Closeout] CloseoutDataInitializedError",
-  StartLabor = "[Closeout] StartLabor"
+  StartLabor = "[Closeout] StartLabor",
+  LaborStarted = "[Closeout]  LaborStarted",
+  LaborStartedError = "[Closeout] LaborStartedError"
 }
 
 export class StartLabor implements Action {
   readonly type = CloseoutActionTypes.StartLabor; 
   constructor(public payload: LaborSection) {}
 }
+
+export class LaborStarted implements Action {
+  readonly type = CloseoutActionTypes.LaborStarted; 
+  constructor(public payload: LaborSection) {}
+}
+
+export class LaborStartedError implements Action {
+  readonly type = CloseoutActionTypes.LaborStartedError; 
+  constructor(public payload: LaborSection) {}
+}
+
 
 //BEGIN LABOR
 export class LoadLabor implements Action {
@@ -316,6 +329,7 @@ export class CloseoutDataInitializedError implements Action {
 
 export type CloseoutAction =
   StartLabor |
+  LaborStarted |
   LoadLabor |
   LaborLoaded |
   LaborLoadError |
@@ -381,6 +395,7 @@ export type CloseoutAction =
 
 export const fromCloseoutActions = {
   StartLabor,
+  LaborStarted,
   LoadLabor,
   LaborLoaded,
   LaborLoadError,

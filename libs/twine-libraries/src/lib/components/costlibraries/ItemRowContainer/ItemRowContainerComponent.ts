@@ -2,7 +2,6 @@ import { Component, Input, ViewChild } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
-import { DxiConstantLineModule } from "devextreme-angular/ui/nested/constant-line-dxi";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 
 @Component({
@@ -22,13 +21,6 @@ export class ItemRowContainerComponent {
     @Input() item: ItemVM;
     @Input() itemColumns: ItemColumn[];
     @Input() selected: Selected;
-
-    wbsColumns: WbsColumn[] = [
-        /*{field: "wbsType.name", name: "WBS", width: "200px"},*/
-        {field: "code", name: "Code", width: "100px"},
-        {field: "name", name: "Name", width: "300px"},
-        /*{field: "unit", name: "Unit", width: "100px"},*/
-    ];
 
     get id() {
         return this.item ? `irc${this.item.id}` : "none";
@@ -80,10 +72,4 @@ export class ItemRowContainerComponent {
             }
         }
     }
-}
-
-export class WbsColumn {
-    field: string;
-    name: string;
-    width: string;
 }

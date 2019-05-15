@@ -27,7 +27,7 @@ describe(CostLibrariesEffects.name, () => {
   
       TestBed.configureTestingModule({
         imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
-        providers: [CostLibrariesEffects, DataPersistence, provideMockActions(() => actions), { provide: CostLibraryService, useFactory: () => serviceStub },]
+        providers: [CostLibrariesEffects, DataPersistence, provideMockActions(() => actions), { provide: CostLibraryService, useFactory: () => serviceStub }]
       });
   
       effects = TestBed.get(CostLibrariesEffects);

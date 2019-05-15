@@ -80,19 +80,6 @@ describe('TicksheetComponent', () => {
     loadAllScales() {},
     editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
   }
-  // ConfigureStub = <any> {
-  //   loadedFlat$: of([]),
-  //   allConfigureFlat$: of([]),
-  //   allConfigureMaterialFlat$: of([]),
-  //   allConfigureMaterialParts$: of([]),
-  //   selectedSystemMaterial$: of({}),
-  //   loadedConfigureMaterialParts$: of([]),
-  //   takeoffItemPricing$: of([]),
-  //   unloadPricing() {},
-  //   loadAllFlat() {},
-  //   createNewItem(item) {},
-  //   selectConfigureMaterial(id) {}
-  // }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -111,7 +98,6 @@ describe('TicksheetComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesStub},
         { provide: DomSanitizer, useClass: SanitizerStub},
         { provide: ToolsService, useClass: ToolsStub },
-       // { provide: ConfigureMaterialFacade, useValue: ConfigureStub},
         {provide: DrawingsConfig, useValue: {}}
       ]
     })
@@ -126,5 +112,15 @@ describe('TicksheetComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should include the current drawing name as part of the secondary payload when saving the takeoff', () => {
+
+    const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const saveSpy = spyOn(facade, 'saveTakeoff');
+    component.activeDrawing = { id: 'id', name: 'drawing-a' };
+    
+    component.onTicksheetDataEvent({});
+    expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
   });
 });

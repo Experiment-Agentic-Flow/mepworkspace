@@ -15,12 +15,12 @@ import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
-import { DevextremeTestDoublesModule, DxSelectBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
 import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
-import { DxSelectBoxModule } from 'devextreme-angular';
 import { Store } from '@ngrx/store';
+import { cold } from 'jasmine-marbles';
 
 @Component({ selector: 'mep-new-item', template: '' })
 class MepNewItemTestDoubleComponent {
@@ -39,8 +39,6 @@ class NgSelectTestDoubleComponent {
   @Input() addTag;
 
 }
-
-
 class TickSheetStub {
   getMockItems() {
     return null;
@@ -53,17 +51,15 @@ class TickSheetStub {
   }
 }
 
-class SanitizerStub {}
+class SanitizerStub { }
 
 class ToolsStub {
-  buildSimpleCommand() {}
+  buildSimpleCommand() { }
   buildAddTakeoffCommand() {
     return { commandArgs: { takeoffId: 'takeoffId' } };
   }
-  newGuid() {}
+  newGuid() { }
 }
-
-class ConfigureMaterialStub {}
 
 describe('TakeoffTicksheetComponent', () => {
   let component: TakeoffTicksheetComponent;
@@ -98,34 +94,19 @@ describe('TakeoffTicksheetComponent', () => {
       estimateId: '2'
     }
   ];
-  let picklistFacadeStub = <any> {
+
+  const picklistFacadeStub = <any>{
     allPicklistParts$: of([]),
     allPicklists$: of([]),
     takeoffPicklistId$: of({}),
-    unloadPricing() {},
-    loadPickListParts() {},
+    unloadPricing() { },
+    loadPickListParts() { },
+    selectTakeoffPicklist() { },
     resetSelectedPicklist() {},
-    selectTakeoffPicklist() {},
     loadedFlatSystems$: of([]),
     allFlatSystems$: of([]),
     takeoffItemPricing$: of([])
   };
-
-  // ConfigureStub = <any>{
-  //   loadedFlat$: of([]),
-  //   allConfigureFlat$: of([]),
-  //   allConfigureMaterialFlat$: of([]),
-  //   allConfigureMaterialParts$: of([]),
-  //   selectedSystemMaterial$: of({}),
-  //   loadedConfigureMaterialParts$: of([]),
-  //   takeoffItemPricing$: of([{ unitPrice: 1, unitLabor: 1, quantity: 1, priceTotal: 1, laborTotal: 1 }]),
-  //   unloadPricing() {},
-  //   loadAllFlat() {},
-  //   createNewItem(item) {},
-  //   selectConfigureMaterial(id) {},
-  //   loadConfigureMaterialParts() {},
-  //   resetSelectedMaterial() {}
-  // };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -143,7 +124,7 @@ describe('TakeoffTicksheetComponent', () => {
         NgSelectTestDoubleComponent
       ],
       providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
         { provide: TicksheetService, useClass: TickSheetStub },
@@ -151,7 +132,6 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
-        // { provide: ConfigureMaterialFacade, useValue: ConfigureStub },
         { provide: DrawingsConfig, useValue: {} }
       ]
     }).compileComponents();
@@ -161,7 +141,7 @@ describe('TakeoffTicksheetComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     component = fixture.componentInstance;
-    component.activeAuditTrail = mockAuditTrail;
+    component.activeAuditTrail = <any>mockAuditTrail;
     inputEl = fixture.debugElement.query(By.css('.card-body')).nativeElement;
     fixture.detectChanges();
   });
@@ -191,7 +171,6 @@ describe('TakeoffTicksheetComponent', () => {
     spyOn(component, 'cancelEdit');
     component.isGridClicked = false;
     document.dispatchEvent(new MouseEvent('click'));
-    // expect(component.isGridClicked).toBe(false);
     expect(component.cancelEdit).toHaveBeenCalled();
   });
 
@@ -205,6 +184,30 @@ describe('TakeoffTicksheetComponent', () => {
     const event = new Event('click', { bubbles: true });
     component.addItem(event);
     expect(component.addItemEvent).toBeTruthy();
+  });
+
+  it('should lookup the fitting item to include the material name as part of the emitted data', (done) => {
+    component.items = [<any>{ fittingEntryId: 1, materialName: 'Copper' }, <any>{ fittingEntryId: 2, materialName: 'Steel' }]
+    component.activeDrawing = {};
+
+    component.takeoffTicksheetDataEvent.subscribe((data) => {
+      expect(data.materialName).toEqual('Copper');
+      done();
+    })
+
+    component.saveRecord({ id: 'id', fittingEntryId: 1 });
+  });
+
+  it('should lookup the fitting item to include the item type as part of the emitted data', (done) => {
+    component.items = [<any>{ fittingEntryId: 1, product: 'pipe' }, <any>{ fittingEntryId: 2, product: 'elbow' }]
+    component.activeDrawing = {};
+
+    component.takeoffTicksheetDataEvent.subscribe((data) => {
+      expect(data.itemType).toEqual('elbow');
+      done();
+    })
+
+    component.saveRecord({ id: 'id', fittingEntryId: 2 });
   });
 
   // it('should start a new run', () => {

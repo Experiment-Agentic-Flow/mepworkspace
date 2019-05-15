@@ -2,19 +2,38 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/log
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { isCorrectTotalPriceDisplayed, isCorrectNetPriceDisplayed } from "../utils/calculations-helper.util";
-
-const dateFormat = require('dateformat');
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { EstimatesPage } from "../../../estimates/pages/estimates.page";
+import { SeedDataUtils } from "../utils/seed-data.util";
+import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
+import { takeoffData } from "../../../../../test-data/takeoff-data";
 
 describe('Priced Items - Edited cell value color Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
-    const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = 'pricedItemsChangingDiscountMultiplierTests' + '-' + dateFormat(Date(), "ddmmyyyy").toString();
+    const takeoffPage = new TakeoffPage();
+    const seeder = new SeedDataUtils();
+    const estimatesPage = new EstimatesPage();
+    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const estimateName = generateUniqueName('pricedItemsEditecCellColourTests');
 
-    beforeAll(() => {
+
+    beforeAll(async() => {
+        await seeder.login(
+            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
+
+        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+
+        await seeder.seedData(
+            estimateName,
+            '0000001',
+            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            takeoffData);
+        
+
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
-        secondaryNavigationPage.clickSummaryLink();
+        estimatesPage.clickOnEstimate(estimateName);
+        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickSummaryLink();
     })
 
     afterAll(() => {
