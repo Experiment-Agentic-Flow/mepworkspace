@@ -21,14 +21,14 @@ export class CosttypeTableComponent implements OnInit {
   costtypes$ = null;
   costTypeData: CostTypeDto[];
   moreMenuItems: DropdownItem[] = [];
-  
+
   constructor(public costtypefacade: CosttypesFacade) {}
 
   async ngOnInit() {
-    this.costtypefacade.allCosttypes$.subscribe(results => { 
+    this.costtypefacade.allCosttypes$.subscribe(results => {
     this.costTypeData = Object.assign([], <CostTypeDto[]>results);
-     });     
-     
+     });
+
     this.costtypes$ = this.costtypefacade.allCosttypes$;
     this.costtypefacade.loadAllCostTypes();
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -49,7 +49,7 @@ export class CosttypeTableComponent implements OnInit {
   addCostCategory() {
     if (!this.adding) {
       var costType = new CostTypeDto();
-      this.costTypeData.push(costType); 
+      this.costTypeData.push(costType);
      this.scrollToBottom();
      this.setFocusOnId = "costcategory-name-" + costType.id;
     }
@@ -60,7 +60,7 @@ export class CosttypeTableComponent implements OnInit {
     const elem = document.getElementById("div-costtype-table") as HTMLElement;
     elem.scrollTop = elem.scrollHeight;
 }
-  
+
 ngAfterViewChecked() {
   if (this.setFocusOnId) {
       let id = this.setFocusOnId;
@@ -75,19 +75,19 @@ ngAfterViewChecked() {
       if (costData.id === _costTypes.id) {
         costData = _costTypes;
     }
-    }); 
+    });
   }
 
   costTypeAdded(id: number) {
-    // TODO: Snack Bar.   
+    // TODO: Snack Bar.
   }
   moreClicked(key: string, costType: CostTypeDto) {
     if (key == 'delete') {
       this.deleteCostCategory(costType);
-    } 
-    if(key == 'duplicate'){      
+    }
+    if(key == 'duplicate'){
       this.duplicateCostCategory(costType);
-    }    
+    }
   }
 
   private costTypeDeleted(costType: CostTypeDto) {
@@ -119,7 +119,7 @@ ngAfterViewChecked() {
     }
   }
 
-  private deleteCostCategory(costCategory: CostTypeDto) {
+  public deleteCostCategory(costCategory: CostTypeDto) {
     if (costCategory.pendingDelete) {
       console.log("skipped deleting costtype: " + costCategory.name);
       return;
