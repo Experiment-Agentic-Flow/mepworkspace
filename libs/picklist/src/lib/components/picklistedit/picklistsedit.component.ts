@@ -14,7 +14,6 @@ export class PicklisteditComponent implements OnInit {
   @Output() removePicklistSelected: EventEmitter<string> = new EventEmitter();
   @Output() picklistSelectedChanged: EventEmitter<PickListSetupViewModel> = new EventEmitter();
 
-  alive = true;
   constructor() { this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this); }
 
   ngOnInit() {
