@@ -1,4 +1,4 @@
-<span [id]="id" *ngIf="wbses.length == 1">
+<span [id]="'flat' + id" *ngIf="wbses.length == 1">
     <ng-container *ngFor="let wbs of wbses">
         <span class="flat-wbs">
             <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
@@ -6,7 +6,7 @@
         </span>
     </ng-container>
 </span>
-<span [id]="id" class="wbs-row" *ngIf="wbses.length > 1">
+<span [id]="'hier' + id" class="wbs-row" *ngIf="wbses.length > 1">
     <div class="hierarchy-name">{{wbses.length > 1 ? wbsType.name : ""}}</div>
     <div>
         <ng-container *ngFor="let wbs of wbses; let i = index">
