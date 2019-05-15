@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material';
 import { TextInputErrorComponent } from '../costlibraries/common/TextInputErrorComponent';
 import { FormsModule } from '@angular/forms';
 import { ErrorMessagesComponent } from '../costlibraries/common/ErrorMessagesComponent';
-import { CosttypesFacade } from '@hcworkspace/twine-persist';
+import { CosttypesFacade, CostTypeDto } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
 import { CosttypeTableComponent } from '../costtypes/costtypes.component';
@@ -31,7 +31,8 @@ describe('CosttypeRowComponent', () => {
         return of([]);
       },
       loadAllCostTypes() {},
-      createCostType(name: string) {}
+      createCostType: () => {},
+      editCostType: () => {}
     };
     TestBed.configureTestingModule({
       declarations: [
@@ -108,5 +109,28 @@ describe('CosttypeRowComponent', () => {
     const newCostTypeSpy = spyOn(costTypesFacadeStub, 'createCostType').and.callThrough();
     component.applyNameChanges();
     expect(newCostTypeSpy).toHaveBeenCalled();
+  });
+
+  it('can edit created cost type', () => {
+    component.name.value = 'ABCD';
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+    const newCostTypeSpy = spyOn(costTypesFacadeStub, 'createCostType').and.callThrough();
+    component.applyNameChanges();
+    expect(newCostTypeSpy).toHaveBeenCalled();
+
+    component.name.value = 'Updated ABCD';
+    const editCostTypeSpy = spyOn(costTypesFacadeStub, 'editCostType').and.callThrough();
+    component.applyNameChanges();
+    expect(editCostTypeSpy).toHaveBeenCalled();
+  });
+
+  it('should display default cost types in dropdown', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    const costTypesEle = helper.getElementById('cost-types');
+    expect(costTypesEle.textContent).toContain(component.costTypes[0].name);
+    expect(costTypesEle.textContent).toContain(component.costTypes[1].name);
+    expect(costTypesEle.textContent).toContain(component.costTypes[2].name);
+    expect(costTypesEle.textContent).toContain(component.costTypes[3].name);
+    expect(costTypesEle.textContent).toContain(component.costTypes[4].name);
   });
 });

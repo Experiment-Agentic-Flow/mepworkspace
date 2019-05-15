@@ -18,7 +18,7 @@ import { TextInputErrorComponent } from '../costlibraries/common/TextInputErrorC
 import { ErrorMessagesComponent } from '../costlibraries/common/ErrorMessagesComponent';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CosttypesFacade } from '@hcworkspace/twine-persist';
+import { CosttypesFacade, CostTypeDto } from '@hcworkspace/twine-persist';
 import { ComboBoxComponent } from '../../common/ComboBoxComponent';
 
 describe('CosttypeTableComponent', () => {
@@ -30,7 +30,8 @@ describe('CosttypeTableComponent', () => {
       get allCosttypes$() {
         return of([]);
       },
-      loadAllCostTypes() {}
+      loadAllCostTypes() {},
+      deleteCostType(costType: CostTypeDto){}
     };
     TestBed.configureTestingModule({
       declarations: [
@@ -83,5 +84,27 @@ describe('CosttypeTableComponent', () => {
     // Date Modified
     const dateModifiedEle = helper.getElementById('Date-Modified-label');
     expect(dateModifiedEle.textContent).toContain('Date Modified');
+  });
+
+  describe('onInit', () => {
+    it('should assign cost types observables.', () => {
+      const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+      spyOnProperty(costTypesFacadeStub, 'allCosttypes$').and.returnValue(of([]));
+
+      const testFixture = TestBed.createComponent(CosttypeTableComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(subject.costtypes$).toBeTruthy();
+    });
+  });
+
+  it('should call deleteCostType with the object in the facade that a cost type should be deleted', () =>{
+    const costtype = new CostTypeDto();
+    costtype.name = 'ABCD';
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+
+    spyOn(costTypesFacadeStub, 'deleteCostType').and.callFake((costType: CostTypeDto) => expect(costType === costtype));
+    component.deleteCostCategory(costtype);
   });
 });
