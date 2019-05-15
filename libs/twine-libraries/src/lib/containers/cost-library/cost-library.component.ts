@@ -37,6 +37,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private costLibraryItemsFacade: CostLibraryItemsFacade,
     private costLibraryService: CostLibraryService) {
     //this.library = this.createMockLibrary();
+    this.library = new LibraryDataVM();
   }
 
   ngOnInit() {
@@ -75,10 +76,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     this.sub = this.route.params.subscribe(params => {
       let costLibraryId = params['costLibraryId'];
+      console.log("costLibraryId="+costLibraryId);
 
       this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
         let dto = data as LibraryDataDto;
-        this.library = this.mapLibraryDtoToVM(dto);
+        // TODO: Comment out or moreve these logs
+        console.log("dto", dto)
+        this.mapLibraryDtoToVM(dto);
+        console.log("library", this.library)
       });
     });
   }
@@ -90,8 +95,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.sub1.unsubscribe();
   }
 
-  mapLibraryDtoToVM(dto: LibraryDataDto) : LibraryDataVM {
-    let vm = new LibraryDataVM();
+  mapLibraryDtoToVM(dto: LibraryDataDto) {
+    // TODO: Reset liba
+    let vm = this.library;
 
     vm.id = dto.id;
     vm.name = dto.name;
@@ -109,8 +115,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
       this.library.items.push(itemvm);
     });
-
-    return vm;
   }
 
   private setBreadcrumbs(libName: string) {
