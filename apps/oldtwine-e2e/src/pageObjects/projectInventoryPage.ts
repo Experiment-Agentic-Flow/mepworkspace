@@ -36,7 +36,7 @@ export class ProjectInventory {
     projectInventoryLinkEstimates = element(by.xpath("//span[text()='PROJECT INVENTORY']"));
     associatedDocumentsDefaultFolder = element(by.xpath("//table/tbody/tr[2]/td[2]/a/span"));
     drawingsSpecsDefaultFolder = element(by.xpath("//table/tbody/tr[3]/td[2]/a/span"));
-    estimatesDefaultFolder = element(by.xpath("//table/tbody/tr[4]/td[2]/a/span"));
+    estimatesDefaultFolder = element(by.css("span[title='Estimates']"));
     modelsDefaultFolder = element(by.xpath("//table/tbody/tr[5]/td[2]/a/span"));
     existingNameErrorMsg = element(by.xpath("//div[text()='A file/folder with same name already exists.']"));
     lastModifiedUserName = element(by.css("tr:nth-child(3) > td:nth-child(4) > span"));
