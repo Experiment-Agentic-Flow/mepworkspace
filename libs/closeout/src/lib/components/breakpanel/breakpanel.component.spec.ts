@@ -1,14 +1,23 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { BreakpanelComponent } from './breakpanel.component';
-
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { of } from 'rxjs';
 describe('BreakpanelComponent', () => {
   let component: BreakpanelComponent;
   let fixture: ComponentFixture<BreakpanelComponent>;
-
+  const closeoutFacade = <any>{
+    get onshowDefineBreakdownDDL() {
+      return of();
+    } 
+  };
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ BreakpanelComponent ]
+      declarations: [ BreakpanelComponent ],
+        imports: [DevextremeTestDoublesModule],
+        providers: [
+          { provide: CloseoutFacade, useFactory: () => closeoutFacade }
+        ]
     })
     .compileComponents();
   }));

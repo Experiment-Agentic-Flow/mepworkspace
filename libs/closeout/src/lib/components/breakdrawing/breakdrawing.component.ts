@@ -32,14 +32,14 @@ export class BreakdrawingComponent implements OnInit {
     );
  
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
-      this.updatedBreakdownPayload = _.cloneDeep(data);;
+      this.updatedBreakdownPayload = _.cloneDeep(data);
     });
   }
   
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {
-    const breakdownListIndex = this.updatedBreakdownPayload.systemBreakdowns.findIndex(x => x.id === key);
-    this.updatedBreakdownPayload.systemBreakdowns[breakdownListIndex].factor = update.factor;
-    this.drawingBreakdownsChanged.emit(this.updatedBreakdownPayload.systemBreakdowns);
+    const breakdownListIndex = this.updatedBreakdownPayload.drawingBreakdowns.findIndex(x => x.id === key);
+    this.updatedBreakdownPayload.drawingBreakdowns[breakdownListIndex].factor = update.factor;
+    this.drawingBreakdownsChanged.emit(this.updatedBreakdownPayload.drawingBreakdowns);
   }
 
   onEditorPreparing(e) {

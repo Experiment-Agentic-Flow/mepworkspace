@@ -32,7 +32,7 @@ export class BreaksystemComponent implements OnInit {
     );
  
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
-      this.updatedBreakdownPayload = _.cloneDeep(data);;
+      this.updatedBreakdownPayload = _.cloneDeep(data);
     });
   }
   
