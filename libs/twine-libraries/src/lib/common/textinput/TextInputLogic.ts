@@ -72,7 +72,7 @@ export class TextInputLogic extends BaseInputLogic {
         this.validateKey();
 
         this.parseNumberValues(val);
-    }
+     }
 
     // if you are supporting escape-key revert, you will want to
     // use this to initialize the value
