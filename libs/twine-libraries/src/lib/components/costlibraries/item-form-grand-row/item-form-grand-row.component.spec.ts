@@ -1,0 +1,124 @@
+import { EventEmitter } from "@angular/core";
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+
+// Router needs it
+import { RouterTestingModule } from '@angular/router/testing';
+import { TwineCommonModule } from "../../../common/twine-common.module";
+import { FormsModule } from "@angular/forms";
+import { MatIconModule, MatIcon } from "@angular/material"
+import { DataEntryComponent } from "../../../common/DataEntryComponent";
+import { InputLabelComponent } from "../../../common/inputlabel/InputLabelComponent";
+import { TextInputComponent } from "../../../common/textinput/TextInputComponent";
+import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent";
+import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent";
+import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
+import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
+import { CustomCheckBoxComponent } from "../../../common/checkbox/CustomCheckBoxComponent";
+import { MockMatIconComponent } from "../../../../test/TestHelper";
+import { Store } from '@ngrx/store';
+
+import { ItemFormGrandRowComponent } from './item-form-grand-row.component';
+import { TestHelper } from '../../../../test/TestHelper';
+
+import { GrandCostItem } from "../item-row-container/item-row";
+import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
+import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
+import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+
+describe(ItemFormGrandRowComponent.name, () => {
+  let component: ItemFormGrandRowComponent;
+  let fixture: ComponentFixture<ItemFormGrandRowComponent>;
+
+  beforeEach(async(() => {
+
+    const createComponentStub = <any>{}
+
+    TestBed.configureTestingModule({
+      declarations: [ 
+        ItemFormGrandRowComponent, 
+        InputLabelComponent, 
+        TextInputComponent, 
+        TextInputErrorComponent, 
+        ErrorMessagesComponent,
+        ComboBoxComponent, 
+        CheckBoxComboBoxComponent,
+        CustomCheckBoxComponent,
+        DataEntryComponent
+      ],
+      imports: [RouterTestingModule, MatIconModule, FormsModule ],
+      providers: [{provide: Store},
+        {provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub}]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ItemFormGrandRowComponent);
+    component = fixture.componentInstance;
+
+    // https://angular.io/guide/testing#component-with-inputs-and-outputs
+    
+    // set up inputs and outputs
+    const fieldChanged = new EventEmitter<string>();
+    const grandCostItem = new GrandCostItem();
+    const costCenter = new CostCenter();
+    const item = new Item();
+    item.id = "1";
+
+    costCenter.id = "1";
+    costCenter.name = "Central";
+   
+    grandCostItem.costCenter = costCenter;
+
+    grandCostItem.unitCost = 12345;
+
+    // assign inputs and outputs
+    component.item = item;
+    component.grandCostItem = grandCostItem;
+    component.fieldChanged = fieldChanged;
+
+    console.log("Testing Item Form Grand Row");
+
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    console.log("Testing Item Form Cost Row - expect(component).toBeTruthy");
+
+    expect(component).toBeTruthy();
+    // May check exact length
+    expect(component.dataEntryLogics.length).toBeGreaterThan(0);
+  });
+
+  it("should display required UI items", () => {
+    
+    fixture.detectChanges();
+      const helper = new TestHelper(fixture.debugElement);
+      // Must have elements for data entry logic
+      component.dataEntryLogics.forEach(logic => {
+        let lid = logic.id;
+        //console.log(`lid=${lid}, type=${logic.dataEntryInfo.dataEntryMode}`)
+        let elem = helper.getById(lid);
+        expect(elem).toBeDefined();
+      });
+
+      const id = component.generateElementId("unitCost");
+
+      const input = helper.getById<HTMLInputElement>(id);
+      expect(input).toBeDefined();
+
+      if (input) {
+        const text = input.attributes["ng-reflect-model"].value;
+        //console.log("text", text)
+        expect(text).toBeDefined();
+
+        const rate = parseInt(text, 10);
+        expect(rate).toBe(12345);
+      }
+
+  });
+
+});

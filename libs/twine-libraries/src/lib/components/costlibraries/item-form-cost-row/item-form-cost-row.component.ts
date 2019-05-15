@@ -23,8 +23,6 @@ import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
     ]
 })
 export class ItemFormCostRowComponent implements OnInit {
-    // TODO: this is temp, if we support this we will find a place for this
-    static prodUnits = [{id: "qty/time", name: "qty/time"}, {id: "time/qty", name: "time/qty"}, ];
     
     //@Input() item: Item;
     @Input() item: Item; 
@@ -49,7 +47,7 @@ export class ItemFormCostRowComponent implements OnInit {
     private nameof = <T>(name: keyof T) => name;
 
     constructor() {
-        this.prodUnits = ItemFormCostRowComponent.prodUnits;
+        this.prodUnits = ProductivityUnits.list;
         this.label = "";
         this.iconName = "";
         this.columnInfos = [];
@@ -133,17 +131,21 @@ export class ItemFormCostRowComponent implements OnInit {
 
     // this is handy also for unit testing
     public generateElementId(fieldName: string): string {
-        return "item-" + this.item.id + "-" +  this.costType.code + "-" + fieldName;
+        return `item-${this.item.id}-${this.costType.code}-${fieldName}` + this.costCenter ? "-" + this.costCenter.name : "";
     }
 
-    private getFieldValue(item: object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {
+    public getFieldValue(item: Object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {
         // TODO: FieldUtils.getValueFromPropertyPath(item, fieldName);
-        return item[fieldName];
+        if (item.hasOwnProperty(fieldName))
+            return item[fieldName];
+        
+        return undefined;
     }
 
-    private setFieldValue(item: object, fieldName: string /*, dataType: DataType*/, value: number | string | boolean | Date) {
+    private setFieldValue(item: Object, fieldName: string /*, dataType: DataType*/, value: number | string | boolean | Date) {
         // TODO: FieldUtils.setValueFromPropertyPath(item, fieldName, newValue);
-        item[fieldName] = value;
+        if (item.hasOwnProperty(fieldName))
+            item[fieldName] = value;
     }
 
     // TODO: move this elsewhere
@@ -331,5 +333,9 @@ enum CostClass {
     Other = 4
 }
 
+export class ProductivityUnits {
+    // TODO: this is temp hack, if we support this we will find a place for this
+    static list = [{id: "qty/time", name: "qty/time"}, {id: "time/qty", name: "time/qty"}, ];
+}
 
 

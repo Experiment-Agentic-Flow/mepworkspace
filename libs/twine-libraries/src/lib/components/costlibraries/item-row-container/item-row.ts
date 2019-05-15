@@ -5,12 +5,21 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 
+export class GrandCostItem {
+    public displayNameUnitCost: string;
+    public displayNameTotal: string;
+    public unitCost: number;
+    public total: number;
+    public costCenter: CostCenter;
+    }
+
 export class ItemRow {
     public item: Item;
     public costItems: CostItem[];
     public costTypes: CostType[];
     public wbsItems: WbsItem[];
     public wbsTypes: WbsType[];
+    public grandCostItems: GrandCostItem[];
     
     public jobCostCategoryWbsItems: WbsItem[];
     public formulas: {id: string, name: string}[];
@@ -21,10 +30,11 @@ export class ItemRow {
    
     public showDetails: boolean;
     public isSelected = false;
-
+    
     constructor(item: Item, costTypes: CostType[], wbsTypes: WbsType[], costCenters: CostCenter[], jobCostCategoryWbsItems: WbsItem[], formulas: {id: string, name: string}[]) {
         this.item = item;
         this.costItems = [];
+        this.grandCostItems = [];
         this.wbsItems = [];
         this.costTypes = costTypes;
         this.wbsTypes = wbsTypes;
@@ -41,15 +51,56 @@ export class ItemRow {
             });
         }
 
+        if (this.costCenters && this.costCenters.length) {
+            this.costCenters.forEach(cc => {
+                this.grandCostItems.push(this.createGrandCostItem(cc));
+            });
+        } else {
+            this.grandCostItems.push(this.createGrandCostItem());
+        }
+
         this.loadItemRowCostItems();
+        this.loadItemRowGrandCostItems();
         this.loadItemRowWbsItems();
     }
+
+    get id() : string {
+        let id = "";
+        if (this.item && this.item.id)
+            id = this.item.id;
+
+        //console.log("asked for id of item:" + id);
+        return id; 
+    }
+
+    public createGrandCostItem(costCenter?: CostCenter): GrandCostItem {
+        const gci = new GrandCostItem();
+        gci.unitCost = 0;
+        gci.total = 0;
+        gci.costCenter = costCenter;
+        gci.displayNameUnitCost = "Unit Cost"; // TODO: localize
+        //gci.displayNameTotal = "Total"; // TODO: localize
+        let costs = this.item.costs;
+        if (costCenter)
+            costs = this.item.costCenterCosts[costCenter.name];
+            
+        if (costs) {
+            Object.keys(costs).forEach(key => {
+                gci.unitCost += costs[key].unitCost;
+                //gci.total += costs[key].unitCost; // TODO: remove this demo code
+            });
+        }
+
+        return gci;
+    }
+
 
     // pass in an array of costCenters to limit what the item row displays
     public showTheseCostCenters(costCenters: CostCenter[] | undefined) {
         this._showTheseCostCenters = costCenters;
 
         this.loadItemRowCostItems();
+        this.loadItemRowGrandCostItems();
     }
 
     // pass in an array of wbsTypes (or undefined) to limit what the item row displays
@@ -122,6 +173,45 @@ export class ItemRow {
 
     }
 
+    loadItemRowGrandCostItems(grandCostItems?: GrandCostItem[]) {
+        if (grandCostItems == undefined) {
+            grandCostItems = [];
+            if (this.costCenters && this.costCenters.length) {
+                this.costCenters.forEach(cc => {
+                    grandCostItems.push(this.createGrandCostItem(cc));
+                });
+            } else {
+                grandCostItems.push(this.createGrandCostItem());
+            }
+        }
+
+        this.grandCostItems.clear();
+        grandCostItems.forEach(gci => {
+            let show = true;
+            if (gci.costCenter && this._showTheseCostCenters)
+                show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === gci.costCenter.id) != undefined;
+
+            if (show)
+                this.grandCostItems.push(gci);
+        });
+
+        // we want to sort the grandCostItems by costCenter order
+        this.grandCostItems.sort((gci1, gci2) => {
+            let gci1Order = 0;
+            let gci2Order = 0;
+
+            if (gci1.costCenter && gci1.costCenter.order)
+                gci1Order = gci1.costCenter.order;
+
+            if (gci2.costCenter && gci2.costCenter.order) {
+                gci2Order = gci2.costCenter.order;
+            }
+
+            return gci1Order - gci2Order;
+        });
+
+    }
+
     loadItemRowWbsItems(wbsItems?: WbsItem[]) {
         if (wbsItems == undefined) {
             wbsItems = [];
@@ -178,3 +268,4 @@ export class ItemRow {
         this.item.costCenterCosts[costCenter.name] = cloned;
     }
 }
+

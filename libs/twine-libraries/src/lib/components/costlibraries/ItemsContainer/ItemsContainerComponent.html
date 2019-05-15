@@ -30,17 +30,38 @@
                 <item-row-container [library]="library" [item]="item" [itemColumns]="itemColumns" [selected]="selected" [isExpanded]="false"></item-row-container>
             </ng-container>
         </cdk-virtual-scroll-viewport> -->
-
-        <ng-container *ngFor="let itemRow of itemRows"> -->
-            <item-row-container 
-            [library]="library"
-            [selected]="selected"
-            [isExpanded]="false"                    
-            [itemRow]="itemRow" 
-            [itemColumnInfos]="itemColumnInfos" 
-            [testItemUniqueItemCode]="testItemUniqueItemCode"></item-row-container>
+        <ng-container *ngIf="virtualScroll">
+            
+            <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47>
+                <ng-container *cdkVirtualFor="let itemRow of itemRows">
+                    <item-row-container 
+                        [library]="library"
+                        [selected]="selected"
+                        [isExpanded]="false"                    
+                        [itemRow]="itemRow" 
+                        [itemColumnInfos]="itemColumnInfos" 
+                        [testItemUniqueItemCode]="testItemUniqueItemCode"></item-row-container>
+                </ng-container>
+            </cdk-virtual-scroll-viewport>
         </ng-container>
+
+        <ng-container *ngIf=" ! virtualScroll">
+
+            <ng-container *ngFor="let itemRow of itemRows">
+                <item-row-container 
+                [library]="library"
+                [selected]="selected"
+                [isExpanded]="false"                    
+                [itemRow]="itemRow" 
+                [itemColumnInfos]="itemColumnInfos" 
+                [testItemUniqueItemCode]="testItemUniqueItemCode"></item-row-container>
+            </ng-container> 
+
+        </ng-container>
+        
     </div>
+
+    
 </div>
 
 
