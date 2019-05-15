@@ -13,7 +13,7 @@ import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 
 import { DataType } from 'wijmo/wijmo'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
-import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
+import { DataEntryLogic, DataEntryInfo, DataEntryMode, TextInputRules } from "../../../common/DataEntryLogic";
 //import { ViewUtils } from "app/estimating/spreadsheet/view/ViewUtils"
 //import { ItemRow } from "app/libraries/cost/CostLibraryComponent"
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
@@ -67,6 +67,7 @@ export class ItemFormItemRowComponent implements OnInit {
     }
 
     ngOnInit() {
+        console.log("ngOnInit on itemRow: " + this.itemRow.item ? this.itemRow.item.id : "undefined");
         this.formulas = this.itemRow.formulas;
         this.columnInfos = this.getColumnInfosForItem();
         this.item = this.itemRow.item;
@@ -74,7 +75,7 @@ export class ItemFormItemRowComponent implements OnInit {
             const entries: DataEntryInfo[] = [];
  
             this.columnInfos.forEach(column => {
-                const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format);
+                const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.textInputRules);
                 entries.push(entry);
             });
 
@@ -104,7 +105,7 @@ export class ItemFormItemRowComponent implements OnInit {
             };
 
             entries.forEach(entry => {
-                const elementId = this.generateElementId(entry.fieldName);
+                const elementId = ItemFormItemRowComponent.generateElementId(this.itemRow, entry.fieldName);
                 let logic: DataEntryLogic;
 
                 if (entry.fieldName === "costTypes") {
@@ -144,25 +145,29 @@ export class ItemFormItemRowComponent implements OnInit {
     }
 
     // this is handy also for unit testing
-    public generateElementId(fieldName: string): string {
-        return "item-" + this.item.id + "-" + fieldName;
+    static generateElementId(itemRow: ItemRow, fieldName: string): string {
+        return "item-" + itemRow.id + "-" + fieldName;
     }
 
-    private getFieldValue(item: object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {
+    private getFieldValue(item: Object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {
         // TODO: FieldUtils.getValueFromPropertyPath(item, fieldName);
-        return item[fieldName];
+        if (item.hasOwnProperty(fieldName))
+            return item[fieldName];
+
+        return undefined;
     }
 
-    private setFieldValue(item: object, fieldName: string /*, dataType: DataType*/, value: number | string | boolean | Date) {
+    private setFieldValue(item: Object, fieldName: string /*, dataType: DataType*/, value: number | string | boolean | Date) {
         // TODO: FieldUtils.setValueFromPropertyPath(item, fieldName, newValue);
-        item[fieldName] = value;
+        if (item.hasOwnProperty(fieldName))
+            item[fieldName] = value;
     }
 
     private getColumnInfosForItem(): any[] {//ColumnInfo[] {
         // TODO: get these from somewhere else
         const columnInfosDefaults = [
             { "fieldDisplayName": "Code", "fieldName": "code", "dataType": DataType.String, "format": "", "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Description", "fieldName": "description", "dataType": DataType.String, "align": "left", "width": 500, "dataEntryMode": DataEntryMode.TextInput },
+            { "fieldDisplayName": "Description", "fieldName": "description", "dataType": DataType.String, "align": "left", "width": 500, "dataEntryMode": DataEntryMode.TextInput, "textInputRules": new TextInputRules(0, 35) }, 
             { "fieldDisplayName": "Unit", "fieldName": "takeoffUnit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "Formula", "fieldName": "formulaId", "dataType": DataType.Number, "format": "", "align": "left", "width": 250, "dataEntryMode": DataEntryMode.ComboBox },
             /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
@@ -203,12 +208,19 @@ export class ItemFormItemRowComponent implements OnInit {
     }
 
     validateItemCodeOnBlur(): boolean {
+        if ( ! this.textInputLogicItemCode.hasChanges)
+            return;
+        
+        const maxLength = 30; // TODO: get this elsewhere
         const itemKey = this.textInputLogicItemCode.value;
         let errorCode = "";
         let errorArgs = {};
         
-        // check if key field is in use by another
-        if (this.testItemUniqueItemCode != undefined) {
+        if (itemKey.length  > maxLength) {
+            errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+            errorArgs = { maxLength: maxLength }; 
+        } else  if (this.testItemUniqueItemCode != undefined) {
+        	// check if key field is in use by another
             const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
             if (! isUnique) {
                 const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemCodeFieldName);

@@ -9,7 +9,7 @@ import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype"
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
-import { ItemRow } from "../item-row-container/item-row";
+import { ItemRow, GrandCostItem } from "../item-row-container/item-row";
 
 @Component({
     selector: "item-row-container",
@@ -36,12 +36,18 @@ export class ItemRowContainerComponent implements OnInit {
     public unitSearchProvider; // TODO
     public item: Item;
     public systemCostTypes: CostType[] = [];
-    
+
      ngOnInit() {
-        if (this.itemRow)
+        let id = "";
+        if (this.itemRow) {
             this.item = this.itemRow.item;
+            if (this.item)
+                id = this.itemRow.item.id
+        }
 
         this.systemCostTypes = this.library.systemCostTypes;
+
+        console.log("ngOnInit ItemRowContainerComponent: item.id=" + id);
     }
 
  
@@ -97,7 +103,7 @@ export class ItemRowContainerComponent implements OnInit {
                 //console.log(after);
                 after = after.replace(/&lt;/g, "<");
                 after = after.replace(/&gt;/g, ">");
-                console.log(after);
+                //console.log(after);
                 this.item[field] = after;
             }
         }
@@ -109,6 +115,12 @@ export class ItemRowContainerComponent implements OnInit {
     costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {
         // TODO save the change to persist
         alert(`pretend we saved-to-persist the change to the '${costItem.costType.name}.${fieldName}' of the item '${this.item.description}'`); 
+    }
+
+    grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, fieldName: string) {
+        // TODO save the change to persist
+        const costCenterPrefix = grandCostItem.costCenter ? grandCostItem.costCenter.name + "." : "";
+        alert(`pretend we saved-to-persist the change to the '${costCenterPrefix}${fieldName}' of the item '${this.item.description}'`); 
     }
 
     costItemAdded(itemRow: ItemRow, costType: CostType) {

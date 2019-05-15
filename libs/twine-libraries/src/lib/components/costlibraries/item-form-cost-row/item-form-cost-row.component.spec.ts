@@ -21,6 +21,7 @@ import { Store } from '@ngrx/store';
 import { ItemFormCostRowComponent } from './item-form-cost-row.component';
 import { TestHelper } from '../../../../test/TestHelper';
 
+import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
@@ -63,7 +64,11 @@ describe(ItemFormCostRowComponent.name, () => {
     const fieldChanged = new EventEmitter<string>();
     const costItem = new CostItem();
     const jobCostCategoryWbsItems: WbsItem[] = [];
-    const itemId = "1";
+    const item = new Item();
+    item.id = "1";
+    item.costs = {};
+    item.costCenterCosts = {};
+    item.wbses = {};
 
 
     // wireup the costitem
@@ -85,7 +90,7 @@ describe(ItemFormCostRowComponent.name, () => {
     costItem.rate = 12345;
 
     // assign inputs and outputs
-    component.itemId = itemId;
+    component.item = item;
     component.costItem = costItem;
     component.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
     component.fieldChanged = fieldChanged;

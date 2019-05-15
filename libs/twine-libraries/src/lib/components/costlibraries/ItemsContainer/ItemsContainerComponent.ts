@@ -1,14 +1,16 @@
-import { Component, Input, ViewChild, OnInit } from "@angular/core"
+import { Component, Input, ViewChild, OnInit, AfterViewChecked } from "@angular/core"
 import { Guid } from 'guid-typescript';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
-import { ItemVM  } from "apps/twineui/src/app/viewModel/item";
+import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow } from "../item-row-container/item-row";
+import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
+import { CdkVirtualForOf } from "@angular/cdk/scrolling";
 
 @Component({
     selector: "items-container",
@@ -18,10 +20,10 @@ import { ItemRow } from "../item-row-container/item-row";
     ]
 })
 
-export class ItemsContainerComponent implements OnInit {
+export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     
     @Input() library: LibraryDataVM;
-
+    @Input() virtualScroll = false;
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     public jobCostCategoryWbsItems: WbsItem[] = [];
@@ -34,6 +36,7 @@ export class ItemsContainerComponent implements OnInit {
       {fieldName: "costTypes", fieldDisplayName: "Cost Types", width: 250},
     ];
   
+    private setFocusOnId: string; // when this value is truthy, calls to ngAfterViewChecked() will (try to) move the focus to the element with this id
 
   selected : Selected = new Selected();
 
@@ -46,6 +49,7 @@ export class ItemsContainerComponent implements OnInit {
     {field: "note", name: "Note", width: "300px"},
   ];
 
+  private nameof = <T>(name: keyof T) => name;
 
   ngOnInit() {
     const jobCostCategoryWbsType = this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory);
@@ -57,7 +61,17 @@ export class ItemsContainerComponent implements OnInit {
     this.formulas.push({id: "1", name: "Slab Area"});
     this.formulas.push({id: "2", name: "Slab Volume"});
     this.buildItemRows();
-}
+  }
+
+  ngAfterViewChecked() {
+    if (this.setFocusOnId) {
+        let id = this.setFocusOnId;
+        this.setFocusOnId = "";
+        let element = document.getElementById(id);
+        if (element)
+            element.focus();
+    }
+  }
 
 get itemsHeight(): string {
     let div = document.getElementById("items-list");
@@ -109,10 +123,19 @@ get itemsHeight(): string {
         });
     }
 
-    public addItemRow(item: ItemVM) {
+    public addItemRow(item: Item) {
         const itemRow = new ItemRow(item, this.library.systemCostTypes, this.library.wbsTypes, this.library.costCenters, this.jobCostCategoryWbsItems, this.formulas);
         
-        this.itemRows.push(itemRow);
+        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
+        //this.itemRows.push(itemRow);
+
+        // ...so for the moment we are just replacing the whole list.  not ideal.
+        const copiedList = this.itemRows.concat([itemRow])
+        this.itemRows = copiedList;
+        
+        // set the focus to the desired input elelment on this item
+        const fieldNameToSetFocusOn = this.nameof<Item>("description");
+        this.setFocusOnId = ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn);
     }
 
     public filterCostCenters(costCenters?: CostCenter[]) {

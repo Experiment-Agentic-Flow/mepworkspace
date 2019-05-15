@@ -13,13 +13,15 @@ import { MatIconModule } from '@angular/material';
 import { ChipComponent } from './components/costlibraries/chip/ChipComponent';
 import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
 import { FormsModule } from '@angular/forms';
-import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
+import { ScrollDispatchModule } from "@angular/cdk/scrolling";
+//import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import './components/extensions/ExtensionsModule';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
+import { ItemFormGrandRowComponent } from './components/costlibraries/item-form-grand-row/item-form-grand-row.component';
 import { ItemFormItemRowComponent } from './components/costlibraries/item-form-item-row/item-form-item-row.component';
 import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
@@ -37,7 +39,8 @@ export const librariesRoutes: Route[] = [
     FormsModule, 
     MatIconModule, 
     TwineCommonModule,
-    ScrollingModule,
+    //ScrollingModule,
+    ScrollDispatchModule,
     DragDropModule,
   ],
   declarations: [
@@ -52,6 +55,7 @@ export const librariesRoutes: Route[] = [
     WbsRowComponent,
     ViewCostLibrariesComponent,
     ItemFormItemRowComponent,    
+    ItemFormGrandRowComponent,    
     ItemFormCostRowComponent 
   ],
   providers: [CreateComponent]
