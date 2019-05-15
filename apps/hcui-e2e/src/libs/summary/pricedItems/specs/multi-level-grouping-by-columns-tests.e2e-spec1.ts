@@ -27,19 +27,19 @@ describe('Priced Items - Multi-level grouping extension Tests', () => {
     })
 
     it('Test 2 - ensure that correct number of group header rows for Material group are displayed after grouping', () => {
-        pricedItemsPage.expandGroup('Chilled water');
-        pricedItemsPage.expandGroup('Cold water');
-        pricedItemsPage.expandGroup('Domestic hot water');
+        pricedItemsPage.expandGroup('Chilled Water (Return)');
+        pricedItemsPage.expandGroup('Heating Hot Water (Return)');
+        pricedItemsPage.expandGroup('Potable Water, Cold');
 
-        expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.Material)).toEqual(4);
+        expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.Material)).toEqual(11);
 
-        pricedItemsPage.collapseGroup('Chilled water');
-        pricedItemsPage.collapseGroup('Cold water');
-        pricedItemsPage.collapseGroup('Domestic hot water');
+        pricedItemsPage.collapseGroup('Chilled Water (Return)');
+        pricedItemsPage.collapseGroup('Heating Hot Water (Return)');
+        pricedItemsPage.collapseGroup('Potable Water, Cold');
     })
 
     it('Test 3 - ensure that correct number of rows are displayed under each group - Group 1', () => {
-        pricedItemsPage.expandGroup('Chilled water');
+        pricedItemsPage.expandGroup('Chilled Water (Return)');
         pricedItemsPage.expandGroup('Chilled water,Cast Iron (Weld)');
         expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(6);
         pricedItemsPage.collapseGroup('Chilled water');
