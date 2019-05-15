@@ -2,12 +2,12 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
-import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY } from './closeout.reducer';
+import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import { LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, 
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError, 
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError, 
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, 
-  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel } from './closeout.actions';
+  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, StartLabor, LaborStarted, LaborStartedError } from './closeout.actions';
 import { CloseoutService } from './services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated } from '../estimates/estimates/estimates.actions';
@@ -47,6 +47,37 @@ export class CloseoutEffects {
       return new CreateEquipmentPayloadModelSaveError(error);
     }
   });
+
+  @Effect() startReview$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.StartLabor, {
+    run: (action: StartLabor, state: any) => {
+      const payload = {...state[CLOSEOUT_FEATURE_KEY].labor};
+      payload.estimateId = state.estimates.selectedId;
+      switch(action.payload) {
+        case LaborSection.Direct: {
+          payload.directStarted = true;
+          break;
+        }
+        case LaborSection.Breakdown: {
+          payload.breakdownStarted = true;
+          break;
+        }
+        case LaborSection.Indirect: {
+          payload.indirectStarted = true;
+          break;
+        }
+      }
+      return this.closeoutService.saveLabor(payload).pipe(
+        map( () => {
+          return new LaborStarted(action.payload);
+        })
+      )
+    },
+    onError: (action: StartLabor, error) => {
+      console.error('Error', error);
+      return new LaborStartedError(error);
+    }
+  });
+
   //END LABOR
 
   //BEGIN EQUIPMENT

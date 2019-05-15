@@ -1,17 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, HostListener } from '@angular/core';
 import { confirm } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 
 @Component({
-  selector: 'mep-active-user',
-  templateUrl: './active-user.component.html',
-  styleUrls: ['./active-user.component.scss']
+  selector: 'mep-settings-menu',
+  templateUrl: './settings-menu.component.html',
+  styleUrls: ['./settings-menu.component.scss']
 })
-export class ActiveUserComponent {
+export class SettingsMenuComponent {
   popupVisible: boolean;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
+  clickedInside = false;
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade
@@ -27,14 +28,25 @@ export class ActiveUserComponent {
     });
   }
 
-  togglePopover() {
-    this.popupVisible = !this.popupVisible;
+  openPopover() {
+    this.popupVisible = true;
   }
 
-  popupOpen(e) {
-    e.component.content().on("dxhoverend", () => {
-      this.togglePopover();
-    })
+  closePopover() {
+    this.popupVisible = false;
   }
+
+  @HostListener("click")
+    clickInside(){
+      this.clickedInside = true;
+    }
+
+  @HostListener("document:click", ["$event"])
+    clickout(event){
+      if(!this.clickedInside){
+        this.closePopover();
+      }
+      this.clickedInside = false;
+    }
 }
 
