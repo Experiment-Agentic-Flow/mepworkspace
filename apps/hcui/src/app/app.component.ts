@@ -51,8 +51,7 @@ export class AppComponent implements OnInit {
       { text: 'Systems', link: '/picklist', dataTest : 'systems-link'},
       { text: 'Takeoff', link: '/takeoff' , dataTest : 'takeoff-link' },
       { text: 'Summary', link: '/summary', dataTest :  'summary-link'   },
-      { text: 'Closeout', link: '/closeout' , dataTest : 'closeout-link' },
-      { text: 'UI Components', link: '/uicommon', dataTest : 'systems-link'}
+      { text: 'Closeout', link: '/closeout' , dataTest : 'closeout-link' }
     ];
   }
 
