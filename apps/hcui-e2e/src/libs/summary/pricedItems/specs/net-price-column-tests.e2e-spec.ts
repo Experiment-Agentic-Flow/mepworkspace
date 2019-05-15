@@ -3,16 +3,36 @@ import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigat
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { SeedDataUtils } from "../utils/seed-data.util";
+import { takeoffData } from "../../../../../test-data/takeoff-data";
+import { EstimatesPage } from "../../../estimates/pages/estimates.page";
+import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
+import { formatNumber } from "@angular/common";
 
 describe('Priced Items - Net Price Column Tests', () => {
-    const pricedItemsPage = new PricedItemsPage();
-    const secondaryNavigationPage = new SecondaryNavigationPage();
     const estimateName = generateUniqueName('PricedItemsNetPriceColumnTests');
+    const seeder = new SeedDataUtils();
+    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const estimatesPage = new EstimatesPage();
+    const pricedItemsPage = new PricedItemsPage();
+    const takeoffPage = new TakeoffPage();
 
-    beforeAll(() => {
+    beforeAll(async() => {
+        await seeder.login(
+            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
+
+        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+
+        await seeder.seedData(
+            estimateName,
+            '0000001',
+            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            takeoffData);
+
         loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
-        secondaryNavigationPage.clickSummaryLink();
+        estimatesPage.clickOnEstimate(estimateName);
+        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickSummaryLink();
     })
 
     afterAll(() => {
@@ -49,7 +69,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual('1.00');
+            expect(netPrice).toEqual(formatNumber(takeoffData[1].netPrice,'en-US','1.2-2'));
         })
     })
 
@@ -57,7 +77,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '5,432');
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual('5,432.00');
+            expect(netPrice).toEqual(formatNumber(takeoffData[1].changedNetPrice,'en-US','1.2-2'));
         })
     })
 
@@ -85,7 +105,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual('5,432.00');
+            expect(netPrice).toEqual(formatNumber(takeoffData[1].changedNetPrice,'en-US','1.2-2'));
         })
     })
 

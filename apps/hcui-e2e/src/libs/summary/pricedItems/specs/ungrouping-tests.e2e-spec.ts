@@ -3,6 +3,7 @@ import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigat
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
 import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { browser } from "protractor";
 
 describe('Priced Items - Ungrouping Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -12,6 +13,7 @@ describe('Priced Items - Ungrouping Tests', () => {
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
+        browser.sleep(5000)
         secondaryNavigationPage.clickSummaryLink();
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);

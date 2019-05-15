@@ -66,7 +66,7 @@ export const initialCloseoutState: CloseoutState = {
 
 export function closeoutReducer(state: CloseoutState = initialCloseoutState, action: CloseoutAction): CloseoutState {
   switch (action.type) {
-    case CloseoutActionTypes.StartLabor: {
+    case CloseoutActionTypes.LaborStarted: {
       const tmpLabor = {...state.labor };
       
       switch(action.payload) {

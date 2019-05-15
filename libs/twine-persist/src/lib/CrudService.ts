@@ -15,8 +15,8 @@ export class CrudService
         this.apiUri = serviceUri;
     }
     else{
-        // TODO: customer/abc
-        this.apiUri = `${serviceUri}/customer/abc/${area}`;
+        // TODO: Move costlibraries to micro services in case they have different URI
+        this.apiUri = `${serviceUri}/${area}`;
     }    
     //console.log(`CrudService: apiUri=${this.apiUri}`);
   }
