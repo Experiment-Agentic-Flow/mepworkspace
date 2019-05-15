@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, OnInit, ViewChild, OnChanges, SimpleChanges, SimpleChange, ChangeDetectorRef} from "@angular/core"
 import { Key } from "wijmo/wijmo"
-import { TextInputLogic } from "./TextInputLogic"
+import { TextInputLogic, TextInputLogicMode } from "./TextInputLogic"
 
 @Component({
     selector: "text-input",
@@ -50,7 +50,7 @@ export class TextInputComponent implements OnInit {
     // Outputs
     @Output() onFocusEvent = new EventEmitter();
     @Output() onFocusOutEvent = new EventEmitter();
-    @Output() onEditingCompletedEvent = new EventEmitter();
+    @Output() onEditingCompletedEvent = new EventEmitter<boolean>();
     @Output() rightIconClick = new EventEmitter<any>();
 
     constructor(private changeDetectionRef: ChangeDetectorRef) {
@@ -74,7 +74,7 @@ export class TextInputComponent implements OnInit {
 
     editCompleted(event) {
         if (this.onEditingCompletedEvent)
-            this.onEditingCompletedEvent.emit();
+            this.onEditingCompletedEvent.emit(this.textInput.hasChanges);
     }
 
     setReadOnlyOnFocusIEFix(newFocusState: boolean) {
@@ -86,13 +86,12 @@ export class TextInputComponent implements OnInit {
 
     onFocus(event) {
         this.setReadOnlyOnFocusIEFix(true);
-        //console.log(`ti(${this.id}).onFocus`);
         this.textInput.focused = true;
-         this.onFocusEvent.emit();
+        if (this.onFocusEvent)
+            this.onFocusEvent.emit();
     }
 
     onFocusOut(event) {
-        //console.log(`ti(${this.id}).onFocusOut.  State of tabDown is ${this.textInput.tabDown}`);
         //if (!this.textInput.tabDown)
         {
             this.inputBlur();
@@ -217,6 +216,7 @@ export class TextInputComponent implements OnInit {
             }
         } catch (ex) {
             // TODO: what to do?
+            console.log("Exeption in getNextInputControl");
         }
 
         return nextInput;
