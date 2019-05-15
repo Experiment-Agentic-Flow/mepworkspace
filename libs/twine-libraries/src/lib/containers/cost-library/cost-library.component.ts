@@ -82,7 +82,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([libName, ""]);
   }
 
-  // TODO: Call items component's
   private addItem()
   {
     let item = new ItemDto();
