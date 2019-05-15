@@ -21,7 +21,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   updatedEquipmentPayload: EquipmentPayloadModel;
   equipmentAsync = this.closeoutFacade.equipment$;
 
-  rateTypesData: string[]  = [...Object.values(RateType)];
+  rateTypesData: string[] = [...Object.values(RateType)];
   newEquipment: EquipmentViewModel = {
     id: null,
     equipment: '[Add Rental Equipment]',
@@ -39,9 +39,9 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
   @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent;
-  alive=true;
+  alive = true;
   added = false;
-  gridRowLength: number; 
+  gridRowLength: number;
 
   constructor(private closeoutFacade: CloseoutFacade) { }
 
@@ -49,7 +49,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     //devnote: reference: https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/CRUDOperations/Angular/Light/
     //https://js.devexpress.com/Documentation/ApiReference/Data_Layer/ArrayStore/Configuration/
 
-  this.dataSource$ = this.closeoutFacade.equipment$.pipe(
+    this.dataSource$ = this.closeoutFacade.equipment$.pipe(
       map(data => new DataSource({
         store: new ArrayStore({
           data: data.equipmentList.map(equipmentItem => new NewEquipmentViewModel(equipmentItem)),
@@ -58,9 +58,9 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
         })
       }))
     );
- 
-    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
-      this.updatedEquipmentPayload = x;
+
+    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.updatedEquipmentPayload =  {...x};
     });
   }
 
@@ -73,50 +73,67 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     this.updatedEquipmentPayload.equipmentList[index].delete = true;
     this.saveEquipment.emit(this.updatedEquipmentPayload);
   }
-  
+
   dataSourceUpdating(key: string, update: Partial<Pick<EquipmentViewModel, UpdatablePropertyNamesEquipment>>) {
     const equipmentListIndex = this.updatedEquipmentPayload.equipmentList.findIndex(x => x.id === key);
 
     switch (Object.keys(update)[0]) {
       case 'equipment':
         {
-          this.updatedEquipmentPayload.equipmentList[equipmentListIndex].equipment = update.equipment;
+          if (update.equipment !== undefined) {
+            this.updatedEquipmentPayload.equipmentList[equipmentListIndex].equipment = update.equipment;
+          }
           break;
+
         }
       case 'quantity':
         {
-          this.updatedEquipmentPayload.equipmentList[equipmentListIndex].quantity = update.quantity;
+          if (update.quantity !== undefined) {
+            this.updatedEquipmentPayload.equipmentList[equipmentListIndex].quantity = update.quantity;
+          }
           break;
         }
       case 'rentalLength':
         {
-          this.updatedEquipmentPayload.equipmentList[equipmentListIndex].rentalLength = update.rentalLength;
+          if (update.rentalLength !== undefined) {
+            this.updatedEquipmentPayload.equipmentList[equipmentListIndex].rentalLength = update.rentalLength;
+          }
           break;
         }
       case 'rateType':
         {
-          this.updatedEquipmentPayload.equipmentList[equipmentListIndex].rateType = update.rateType;
+          if (update.rateType !== undefined) {
+            this.updatedEquipmentPayload.equipmentList[equipmentListIndex].rateType = update.rateType;
+          }
           break;
         }
       case 'rentalRate':
         {
-          this.updatedEquipmentPayload.equipmentList[equipmentListIndex].rentalRate = update.rentalRate;
+          if (update.rentalRate !== undefined) {
+            this.updatedEquipmentPayload.equipmentList[equipmentListIndex].rentalRate = update.rentalRate;
+          }
           break;
         }
       case 'tax':
         {
-          this.updatedEquipmentPayload.equipmentList[equipmentListIndex].tax = update.tax;
+          if (update.tax !== undefined) {
+            this.updatedEquipmentPayload.equipmentList[equipmentListIndex].tax = update.tax;
+          }
           break;
         }
       case 'overhead':
         {
-          this.updatedEquipmentPayload.equipmentList[equipmentListIndex].overhead = update.overhead;
 
+          if (update.overhead !== undefined) {
+            this.updatedEquipmentPayload.equipmentList[equipmentListIndex].overhead = update.overhead;
+          }
           break;
         }
       case 'markup':
         {
-          this.updatedEquipmentPayload.equipmentList[equipmentListIndex].markup = update.markup;
+          if (update.markup !== undefined) {
+            this.updatedEquipmentPayload.equipmentList[equipmentListIndex].markup = update.markup;
+          }
           break;
         }
     }
@@ -137,16 +154,16 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     }
   }
 
-//devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
-//https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html
-//** */https://www.devexpress.com/Support/Center/Question/Details/T494474/dxdatagrid-how-to-select-all-text-when-a-cell-is-focused
+  //devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
+  //https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html
+  //** */https://www.devexpress.com/Support/Center/Question/Details/T494474/dxdatagrid-how-to-select-all-text-when-a-cell-is-focused
   onEditorPreparing(e) {
-    if(e.dataField !== "rateType" && e.parentType === "dataRow"){
-             
-      e.editorOptions.onFocusIn = function(args){            
+    if (e.dataField !== "rateType" && e.parentType === "dataRow") {
+
+      e.editorOptions.onFocusIn = function (args) {
         args.element.querySelector('.dx-texteditor-input').select();
-      }          
-   }
+      }
+    }
   }
 
   onKeyPress(e) {

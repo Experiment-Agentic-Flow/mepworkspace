@@ -96,8 +96,8 @@ export class CloseoutService {
         ));
     }
   
-    saveFinalPricing(labor: FinalPricingPayloadModel): Observable<FinalPricingPayloadModel> {
-      return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing', labor).pipe(
+    saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel): Observable<FinalPricingPayloadModel> {
+      return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing', finalPricingPayloadModel).pipe(
         catchError(this.handleError('save closeout final pricing', null)
         ));
     }

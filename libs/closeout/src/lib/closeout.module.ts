@@ -16,7 +16,7 @@ import { EquipmenttabComponent} from './components/equipmenttab/equipmenttab.com
 import { CrewrateComponent } from './components/crewrate/crewrate.component';
 import { IndirectlaborComponent } from './components/indirectlabor/indirectlabor.component';
 import { BlendedrateComponent } from './components/blendedrate/blendedrate.component'
-import { TwoDigitDecimaNumberDirective } from './directives/two-digit-decimal-number.directive';
+//import { TwoDigitDecimaNumberDirective } from './directives/two-digit-decimal-number.directive';
 import { SwitchRateComponent } from './components/switch-rate/switch-rate.component';
 import { SubgroupComponent } from './components/subgroup/subgroup.component';
 import { SubquotelistComponent } from './components/subquotelist/subquotelist.component';
@@ -74,7 +74,7 @@ export const closeoutRoutes: Route[] = [
     CrewrateComponent,
     IndirectlaborComponent,
     BlendedrateComponent,
-    TwoDigitDecimaNumberDirective,
+   // TwoDigitDecimaNumberDirective,
     SwitchRateComponent,
     SubgrouplistComponent,
     SubgroupComponent,

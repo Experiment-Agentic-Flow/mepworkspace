@@ -360,8 +360,8 @@ export class CloseoutEffects {
 @Effect()
 loadBreakdownFactoring$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBreakdown, {
   run: (action: LoadBreakdown, state: any) => {
-    //return this.closeoutService.getBreakdown(state.estimates.selectedId).pipe(
-      return this.closeoutService.getBreakdown('123').pipe(
+    return this.closeoutService.getBreakdown(state.estimates.selectedId).pipe(
+     // return this.closeoutService.getBreakdown('123').pipe(
       map(data => {
         return new BreakdownLoaded(data);
       })
