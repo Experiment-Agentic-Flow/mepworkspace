@@ -5,12 +5,14 @@ import { LocalizationManager } from "../../common/localization/LocalizationManag
 import { CostLibrariesFacade, CostLibraryItemsFacade } from '@hcworkspace/twine-persist';
 
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -32,13 +34,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute, 
     private costLibraryFacade: CostLibrariesFacade,
-    private costLibraryItemsFacade: CostLibraryItemsFacade) {
-    this.library = this.createMockLibrary();
+    private costLibraryItemsFacade: CostLibraryItemsFacade,
+    private costLibraryService: CostLibraryService) {
+    //this.library = this.createMockLibrary();
   }
 
   ngOnInit() {
     // Call it in case before VCL does
-    if (this.costLibraryFacade.realService){
+    /*if (this.costLibraryFacade.realService){
       // TODO: How do I check if libs aren't loaded?
       this.costLibraryFacade.loadAll();
 
@@ -52,27 +55,62 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.setBreadcrumbs(this.library.name);
         }
       });
-    }
+    }*/
     
-    this.sub = this.route.params.subscribe(params => {
-      this.costLibraryId = params['costLibraryId'];
+    /*this.sub = this.route.params.subscribe(params => {
+      let costLibraryId = params['costLibraryId'];
 
-      if (this.costLibraryId != "12345" && this.costLibraryFacade.realService) {
+      if (costLibraryId != "12345" && this.costLibraryFacade.realService) {
         // Load CL using twine-persist
-        this.costLibraryFacade.getLibraryForSpreadsheet(this.costLibraryId);
+        this.costLibraryFacade.getLibraryForSpreadsheet(costLibraryId);
       }
       else {
-        this.library.id = this.costLibraryId;
+        this.library.id = costLibraryId;
         this.library.name = "Sample Cost Library";
         this.setBreadcrumbs(this.library.name);
       }
+    });*/
+
+    let costLibraryId = this.route.params['costLibraryId'];
+
+    this.sub = this.route.params.subscribe(params => {
+      let costLibraryId = params['costLibraryId'];
+
+      this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
+        let dto = data as LibraryDataDto;
+        this.library = this.mapLibraryDtoToVM(dto);
+      });
     });
   }
 
   ngOnDestroy() {
-    this.sub.unsubscribe();
+    if (this.sub)
+      this.sub.unsubscribe();
     if (this.sub1)
       this.sub1.unsubscribe();
+  }
+
+  mapLibraryDtoToVM(dto: LibraryDataDto) : LibraryDataVM {
+    let vm = new LibraryDataVM();
+
+    vm.id = dto.id;
+    vm.name = dto.name;
+    vm.notes = dto.notes;
+
+    this.library.items = [];
+    dto.items.forEach(itemdto => {
+      let itemvm = new ItemVM();
+      itemvm.code = itemdto.code;
+      itemvm.description = itemdto.description;
+      itemvm.formulaId = itemdto.formulaId;
+      itemvm.id = itemdto.id;
+      itemvm.isAssemblyHeader = itemdto.isAssemblyHeader;
+      itemvm.libraryId = itemdto.libraryId;
+
+      this.library.items.push(itemvm);
+    });
+
+    return vm;
   }
 
   private setBreadcrumbs(libName: string) {

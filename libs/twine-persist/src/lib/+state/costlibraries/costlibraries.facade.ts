@@ -18,7 +18,7 @@ export class CostLibrariesFacade {
 
   // Use real (API) service or not
   // BlackPanther team: Remove it and its usage after integration into your branch
-  realService = false;
+  realService = true;
 
   constructor(private store: Store<CostLibrariesPartialState>) {}
 
