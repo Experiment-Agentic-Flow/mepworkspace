@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -23,6 +23,9 @@ import {
 import { CosttypesEffects } from './+state/costtypes/costtypes.effects';
 import { CosttypesFacade } from './+state/costtypes/costtypes.facade';
 
+import { TwinePersistConfig } from './config/models/PersistConfig';
+import { TwinePersistConfigService } from './config/services/persist-config.service';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -37,4 +40,16 @@ import { CosttypesFacade } from './+state/costtypes/costtypes.facade';
   ],
   providers: [CostLibrariesFacade, CosttypesFacade]
 })
-export class TwinePersistModule {}
+export class TwinePersistModule {
+  public static forRoot(config: TwinePersistConfig): ModuleWithProviders {
+    return {
+      ngModule: TwinePersistModule,
+      providers: [
+        {
+          provide: TwinePersistConfigService,
+          useValue: config
+        }
+      ]
+    }
+  }
+}

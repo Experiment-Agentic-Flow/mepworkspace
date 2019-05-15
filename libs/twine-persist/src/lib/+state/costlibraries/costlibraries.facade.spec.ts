@@ -12,6 +12,7 @@ import { CostLibrariesFacade } from './costlibraries.facade';
 import { CostLibrariesLoaded } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
+import { TwinePersistConfigService } from '../../config/services/persist-config.service';
 
 interface TestSchema {
   costlibraries: CostLibrariesState;
@@ -36,7 +37,7 @@ describe(CostLibrariesFacade.name, () => {
           StoreModule.forFeature('costlibraries', costLibrariesReducer, { initialState }),
           EffectsModule.forFeature([CostLibrariesEffects])
         ],
-        providers: [CostLibrariesFacade, Store, CostLibraryService]
+        providers: [CostLibrariesFacade, Store, CostLibraryService, { provide: TwinePersistConfigService, useValue: {costLibraryURI:"api/costlibraries"}}]
       })
       class CustomFeatureModule {}
 
