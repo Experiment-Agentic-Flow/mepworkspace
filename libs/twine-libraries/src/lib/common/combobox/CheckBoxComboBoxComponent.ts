@@ -32,15 +32,22 @@ export class CheckBoxComboBoxComponent extends ComboBoxComponent {
 
     public loadSelectedText() {
         let commaTextList = "";
+        let countSelected = 0;
         if (this.source && Array.isArray(this.source) && this.source.forEach) {
             this.source.forEach(item => {
-                if (this.checkedItemIds.any(id => id === item.id))
+                if (this.checkedItemIds.any(id => id === item.id)) {
                     commaTextList += ", " + item.name;
+                    countSelected++;
+                }
             });
 
             this.selectedText = commaTextList.substring(2);
-            }
+        } 
+
+        if (countSelected === 0)
+            this.selectedText = this.placeHolder ? this.placeHolder : "(none selected)"; // TODO - rethink this
     }
+
 
     public checkBoxClicked(item: { id: string }) {
         if (this.checkedItemIds) {
