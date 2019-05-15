@@ -20,7 +20,7 @@
     <div style="background-color: white" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'">
         <twn-tabs tabWidth="350px">
             <twn-tab id="{{id}}-tab1" tabTitle="Cost Types" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes">
-                <div *ngIf="itemRow.costItems; else noCost">
+                <div *ngIf="itemRow.costItems.length; else noCost">
                     <div class="tab-div">
                         <ng-container *ngFor="let costItem of itemRow.costItems">
                             <!-- assuming that "costItem" is a viewmodel with cost type and cost center refs  --> 
@@ -34,6 +34,12 @@
                                 <!-- [unitSearchProvider]="unitSearchProvider"                              -->
             
                         </ng-container>
+                         <ng-container *ngFor="let grandCostItem of itemRow.grandCostItems">
+                            <item-form-grand-row 
+                                [item]="itemRow.item"
+                                [grandCostItem]="grandCostItem" 
+                                 (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)"></item-form-grand-row>
+                         </ng-container>
                     </div>
                 </div>
                 <ng-template #noCost>

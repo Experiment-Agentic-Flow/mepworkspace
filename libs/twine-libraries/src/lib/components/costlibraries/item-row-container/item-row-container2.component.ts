@@ -30,7 +30,19 @@ export class ItemRowContainer2Component implements OnInit {
     public item: Item;
 
      ngOnInit() {
-        this.item = this.itemRow.item;
+        if (this.itemRow)
+            this.item = this.itemRow.item;
+
+        this.systemCostTypes = this.library.systemCostTypes;
+
+        let id = "";
+        if (this.item)
+            id = this.item.id;
+        else
+            id = "0";
+
+        console.log("ngOnInit ItemRowContainerComponent: item.id=" + id);
+    }
     }
 
     onExpandCollapseClick() {
@@ -77,6 +89,12 @@ export class ItemRowContainer2Component implements OnInit {
     itemFieldChanged(item: Item, fieldName: string) {
         // TODO save the change to persist
         alert(`pretend we saved-to-persist the change to the '${fieldName}' of the item '${item.description}'`); 
+    }
+
+    grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, fieldName: string) {
+        // TODO save the change to persist
+        const costCenterPrefix = grandCostItem.costCenter ? grandCostItem.costCenter.name + "." : "";
+        alert(`pretend we saved-to-persist the change to the '${costCenterPrefix}${fieldName}' of the item '${this.item.description}'`); 
     }
 
     wbsItemAssigned(item: Item, wbsItem: WbsItem) {
