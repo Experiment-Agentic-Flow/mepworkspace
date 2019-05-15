@@ -77,7 +77,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
-  selectedSystemId: string;
   // selectedSystemName: string;
   // selectedPicklistId: string;
   // selectedPicklistName: string;
@@ -251,7 +250,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   startRun(data) {
     const validateResult = this.tickSheetDataGrid.instance.getController("validating").validate(true);
     if (validateResult) {
-      console.log(data);
       if (this.appendExistingTakeoff && data.data.quantity !== 0) {
         data.data.isAddition = true;
       }
@@ -354,6 +352,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdating(event) {
+
     if (event.oldData && event.newData) {
       const newRecord = this.consolidateChanges(event.oldData, event.newData);
       this.updateRecord(newRecord);
@@ -366,21 +365,20 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     const item = this.getItemById(record.itemId);
     record.itemName = item.itemName;
     this.saveRecord(record);
-
   }
 
   saveRecord(newRecord) {
     if (newRecord.id) {
-      const updateItem = this.activeAuditTrail.find(
-        this.findIndexToUpdate,
-        newRecord.id
-      );
+      const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
+
+      const selectedFitting = this.items.find((item) => item.fittingEntryId === newRecord.fittingEntryId)
+      newRecord.materialName = selectedFitting.materialName;
+      newRecord.itemType = selectedFitting.product;
 
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
 
       this.takeoffTicksheetDataEvent.emit(newRecord);
-
     }
   }
 
@@ -437,22 +435,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     (<any>this).defaultSetCellValue(rowData, value);
   }
 
-  //to pass correct systemid to this.getPicklistById
-  onPicklistClicked(e){
-    this.selectedSystemId = e.systemId;
-    // this.selectedSystemName = e.systemName;
-    // this.selectedPicklistId = e.picklistId;
-    // this.selectedPicklistName = e.picklistName;
-    // if(e.color){
-    // this.selectedSystemColor = e.color;
-    // }
-    // if(e.systemColor){
-    //   this.selectedSystemColor = e.systemColor;
-    // }
-  }
-
   systemChanged(event, item, setValueMethod ) {
-    const material = this.getPicklistById(event.value, this.selectedSystemId);
+    const material = this.getPicklistById(event.value);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemColor', material.color);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemId', material.systemId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'systemName', material.systemName);
@@ -491,8 +475,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
       this.addCustomSizeVisible = true;
     }
     else {
-      setValueMethod(event.value);
-      this.picklistService.selectItemSize(event.value, ekp.row.rowIndex);
+      let value;
+      if (event.value) {
+        value = event.value;
+      }
+      else {
+        value = event;
+      }
+      setValueMethod(value);
+      this.picklistService.selectItemSize(value, ekp.row.rowIndex);
     }
     if(ekp.data.quantity > 0){
 
@@ -524,9 +515,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.addCustomSizeVisible = false;
   }
 
-  private getPicklistById(id, systemId) {
+  private getPicklistById(id) {
+    const splitted = id.split("|", 2); 
+    const pid = splitted[0];
+    const systemId = splitted[1];
     for (const picklist of this.systems) {
-      if (picklist.picklistId === id  && picklist.systemId === systemId) {
+      if (picklist.picklistId === pid  && picklist.systemId === systemId) {
         return picklist;
       }
     }
@@ -560,13 +554,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     return { name: name, tag: true };
   }
 
-
   onCreateNewSize(e, search) {
     if (search) {
       this.picklistService.addCustomSize(search);
     }
   }
-
 
   searchCancelItem(e) {
     this.searchVisible = false;
@@ -581,5 +573,4 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.picklistService.unloadPricing();
     this.alive = false;
   }
-
 }
