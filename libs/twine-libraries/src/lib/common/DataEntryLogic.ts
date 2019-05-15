@@ -1,4 +1,5 @@
-import { TextInputLogic, TextInputLogicMode } from "./textinput/TextInputLogic";
+import { TextInputLogicMode } from "./textinput/TextInputLogic";
+import { TextInputLogic } from "./controls";
 import { DataType } from 'wijmo/wijmo';
 
 //TODO: add autocomplete stuff back
@@ -29,6 +30,7 @@ export class DataEntryLogic {
     includeMagicLabel: boolean;
     alwaysShowLabel: boolean;
     noBorder: boolean;
+    showPlaceholders: boolean;
 
     constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
         const dataEntryMode = dataEntryInfo.dataEntryMode;
@@ -47,14 +49,20 @@ export class DataEntryLogic {
             this.textInputLogic.setInitialValue(valueStringOrNumber);
             this.textInputEscapeKeyReverts = true;
             this.textInputRestoreFocusOnError = false;
-
+            
+            // these are basic that you can get  for just sending in a textInputRules, if you need something more complicated implement it on the textInputLogic after you create this constructor completes
+            if (this.dataEntryInfo.textInputRules) {
+                this.textInputLogic.validatorKey = () => this.validateTextInputOnKey();
+                this.textInputLogic.validatorBlur = () => this.validateTextInputOnBlur();
+            }
         }
         
         // defaults
         this.includeMagicLabel = true;
         this.alwaysShowLabel = true;
         this.noBorder = false;
-        
+        this.showPlaceholders = true;
+
         //if (dataEntryMode === DataEntryMode.AutoComplete) {
         //    this.autoCompleteProvider = new SearchProvider();
         //}
@@ -67,6 +75,76 @@ export class DataEntryLogic {
             this.comboBoxSource = [];
         }
     }
+
+    validateTextInputOnKey(): boolean {
+        const value = this.textInputLogic.value;
+        let errorCode = "";
+        let errorArgs = {};
+
+        // this is just a hack for the moment
+        switch (this.dataEntryInfo.textInputRules.characterTest) {
+            case TextInputRulesCharacterTest.isAlphaNumericSpecials: {
+                if ( !value.isAlphaNumericSpecials())
+                    errorCode = "FieldDataError_FieldMustBeSpecial";
+            
+                break;
+                }
+            case TextInputRulesCharacterTest.isAlphaNumericSpecials1: {
+                if ( !value.isAlphaNumericSpecials1())
+                    errorCode = "FieldDataError_FieldMustBeSpecial1";
+            
+                break;
+                }
+            case TextInputRulesCharacterTest.isAlphaNumericSpecials2: {
+                if ( !value.isAlphaNumericSpecials2())
+                    errorCode = "FieldDataError_FieldMustBeSpecial2";
+            
+                break;
+                }
+             case TextInputRulesCharacterTest.isAlphaNumericSpecials3: {
+                 if ( !value.isAlphaNumericSpecials3())
+                     errorCode = "FieldDataError_FieldMustBeSpecial3";
+            
+                 break;
+                 }
+            }
+     
+        if  ( ! errorCode) {
+            const maxLength = this.dataEntryInfo.textInputRules.maxLength;
+            
+            if (maxLength != undefined && value.length  > maxLength) {
+                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+                errorArgs = { maxLength: maxLength }; 
+            }
+    
+        }
+
+
+        this.textInputLogic.errorCode = errorCode;
+        this.textInputLogic.errorArgs = errorArgs;
+        return errorCode == "";
+    }
+
+    validateTextInputOnBlur(): boolean {
+        const minLength = this.dataEntryInfo.textInputRules.minLength;
+        const maxLength = this.dataEntryInfo.textInputRules.maxLength;
+        
+        const value = this.textInputLogic.value;
+        let errorCode = "";
+        let errorArgs = {};
+
+        if (maxLength != undefined && value.length  > maxLength) {
+            errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+            errorArgs = { maxLength: maxLength }; 
+        } else if (minLength != undefined && value.length  < minLength) {
+            errorCode = "FieldDataError_FieldMustBeMoreChars"; 
+            errorArgs = { minLength: minLength }; 
+        }
+        this.textInputLogic.errorCode = errorCode;
+        this.textInputLogic.errorArgs = errorArgs;
+        return errorCode == "";
+    }
+
 
     /* TODO: restore autocomplete
     onSuggestionSelected(selected: SuggestionSelection) {
@@ -95,12 +173,15 @@ export class DataEntryLogic {
         }
     }
 
-    onTextChanged(id: string) {
-        if (this.dataEntryInfo.dataType === DataType.Number)
-            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.floatingPointValue);
-        else
-            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.value);
+    onEditCompleted(id: string, changed: boolean) {
+        if (changed) {
+            if (this.dataEntryInfo.dataType === DataType.Number)
+                this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.floatingPointValue);
+            else
+                this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.value);
+        }
     }
+
 
     onCheckboxComboChanged(selected: { id: number}) {
         // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on 
@@ -121,7 +202,7 @@ export class DataEntryLogic {
     }
 
     get maxLength(): number {
-        return this.dataEntryInfo.maxLength;
+        return this.dataEntryInfo.textInputRules ? this.dataEntryInfo.textInputRules.maxLength : undefined;
     }
 
     get widthInPx(): string {
@@ -149,8 +230,8 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     hidden: boolean;
     visible: boolean;
     locked: boolean; // has the user locked out editing, even though the data type allows it
-    maxLength: number;
     dataEntryMode: DataEntryMode;
+    textInputRules: TextInputRules;
 
     constructor(
         dataEntryMode: DataEntryMode,
@@ -160,6 +241,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
         width: any = 60,
         align: string = "left",
         format?: string,
+        textInputRules?: TextInputRules,
         isReadOnly: boolean = false) {
         //this.index = index;
         this.dataEntryMode = dataEntryMode;
@@ -174,6 +256,21 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
         this.nonEditable = false;
         this.locked = false;
         this.visible = true;
-        this.maxLength = 1024; // TODO: just an idea, maybe find better solution  
+        this.textInputRules = textInputRules;
     }
 }
+
+export enum TextInputRulesCharacterTest {
+    None = 0,
+    isAlphaNumericSpecials = 1,
+    isAlphaNumericSpecials1 = 2,
+    isAlphaNumericSpecials2 = 3,
+    isAlphaNumericSpecials3 = 4,
+}
+
+export class TextInputRules {
+    constructor(public minLength: number | undefined, public maxLength: number | undefined, public characterTest: TextInputRulesCharacterTest = TextInputRulesCharacterTest.None) {
+    }
+}
+
+
