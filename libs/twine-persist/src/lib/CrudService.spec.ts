@@ -1,5 +1,6 @@
-import { HttpClient } from "@angular/common/http"
-import { TestBed, getTestBed  } from '@angular/core/testing';
+
+import { TestBed, async, inject } from '@angular/core/testing';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 import { Injectable } from '@angular/core';
@@ -17,38 +18,33 @@ class EntityService extends CrudService{
     }
 }
 
-// Base on:https://medium.com/netscape/testing-with-the-angular-httpclient-api-648203820712
-// TODO: Make it work
-xdescribe(CrudService.name, () => {
-    let injector: TestBed;
-    let service: EntityService;
-    let httpMock: HttpTestingController;
-
+describe(CrudService.name, () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
-          imports: [HttpClientTestingModule],
+          imports: [HttpClientModule, HttpClientTestingModule],
           providers: [EntityService]
         });
-        injector = getTestBed();
-        service = injector.get(EntityService);
-        httpMock = injector.get(HttpTestingController);
       });
 
     // Test controller intercepts HTTP calls, hence you need to mock their responses, and no need to run API on your box.
-    afterEach(() => {
-        httpMock.verify();
-      });
+    afterEach(inject([HttpTestingController], (backend: HttpTestingController) => {
+        backend.verify();
+      }));
 
-    it("should get entities using EntityService", () => {
-        const entities: Entity[] = [{id:"1", name:"Name"}];
+    it('should get entities using EntityService', async(inject([EntityService, HttpTestingController],
+        (service: EntityService, backend: HttpTestingController) => {
+            const entities: Entity[] = [{id:"1", name:"Name"}];
 
-        service.get<Entity[]>().subscribe(data => {
-            expect(data.length).toBe(1);
-            //expect(data).toEqual(entities);
-            });
-        
-        const req = httpMock.expectOne("http://localhost:49792/customer/abc/entifies");
-        expect(req.request.method).toBe("GET");
-        req.flush(entities);
-    });
+            service.get<Entity[]>().subscribe(
+                data => {
+                    expect(data.length).toBe(1);
+                    expect(data).toEqual(entities);
+                }
+            );
+
+            // Don't forget the ending /
+            const req = backend.expectOne("http://localhost:49792/costlibraries/entities/");
+            expect(req.request.method).toBe("GET");
+            req.flush(entities);
+        })));
 });

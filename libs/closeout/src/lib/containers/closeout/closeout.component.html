@@ -48,32 +48,42 @@
       </div>
 
       <div *ngIf="showSubContractors" class="row">
-        <div class="col py-2"></div>
-        <div class="col-6 py-2">
+          <div class="col-md-2 col-sm-1 py-2"></div>
+        <div class="col-md-8 col-sm-10 py-2">
           <mep-subgrouplist [subContractorGroups]="subAsync | async" [currencyCode]="currencyCode"></mep-subgrouplist>
         </div>
-        <div class="col py-2"></div>
+        <div class="col-md-2 col-sm-1 py-2"></div>
       </div>
 
       <div *ngIf="showFinal" class="row">
-        <div class="col py-2"></div>
-        <div class="col-6 py-2">
+        <div class="col-1 py-2"></div>
+        <div class="col-10 py-2">
           <mep-finalmaster></mep-finalmaster>
         </div>
-        <div class="col py-2"></div>
+        <div class="col-1 py-2"></div>
       </div>
 
     </div>
   </div>
 
-  <div class="row" id="closeoutSummaryPanel">
+
+
+
+
+
+
+
+
+
+
+
+  <!-- <div class="row" id="closeoutSummaryPanel">
     <div class="col-sm-3"></div>
     <div class="col-sm-2">
       <button (click)="showPreviousPanel()" class="btn midwidth" id="btnPrevious">
         <h4>
           < Back </h4> </button>
     </div>
-    <!-- <div *ngIf="selectedPanel===final">  -->
     <div class="col-md-1 text-right">
       <div *ngIf="selectedPanel==='final'">
             <h5> Total Markup</h5>
@@ -99,6 +109,47 @@
       </button>
     </div>
     <div class="col-sm-4"></div>
-  </div>
+  </div> -->
 
+</div>
+
+
+<div class="footer">
+
+  <div class="pricing-button">
+    <div class="footer-totals">
+      <div class="total-holder">
+        <div class="total-title">
+          Total Markup
+        </div>
+        <div class="total-value">
+            $ pending
+        </div>
+      </div>
+
+
+      <div class="total-holder">
+        <div class="total-title">
+          Total Labor Hours
+        </div>
+        <div class="total-value">
+          12 <span class="value-units">hrs</span>
+        </div>
+      </div>
+    
+      <div class="total-holder">
+        <div class="total-title">
+          Project Total
+        </div>
+        <div class="total-value">
+            $ pending
+        </div>
+      </div>
+
+    </div>
+
+    <button (click)="showNextPanel()" class="btn btn-primary btn-lg btn-block" id="btnNext">
+      {{nextButtonText}}
+    </button>
+  </div>
 </div>
