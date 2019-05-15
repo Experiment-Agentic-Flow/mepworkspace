@@ -33,9 +33,9 @@ exports.config = {
   // './src/**/grouping-by-columns-tests.e2e-spec.ts',
   
 
-  //'./src/**/test.spec.ts'
+  './src/**/test.spec.ts'
   //failing scripts
-  './src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
+  //'./src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
   // './src/**/material-total-and-discount-multiplier-change-tests.e2e-spec.ts'
   //'./src/**/labor-total-tests.e2e-spec.ts',
   //'./src/**/material-total-and-net-price-change-tests.e2e-spec.ts'
