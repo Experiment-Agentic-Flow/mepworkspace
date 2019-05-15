@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
 import { CrudService } from '../../CrudService';
-import { TwinePersistConfigService } from './../../config/services/persist-config.service';
+import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 
 @Injectable({

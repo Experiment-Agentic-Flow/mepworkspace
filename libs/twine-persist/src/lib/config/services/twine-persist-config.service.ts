@@ -1,4 +1,4 @@
-import { TwinePersistConfig } from "../models/PersistConfig";
+import { TwinePersistConfig } from "../models/TwinePersistConfig";
 import { InjectionToken } from "@angular/core";
 
 /**

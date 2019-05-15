@@ -23,8 +23,8 @@ import {
 import { CosttypesEffects } from './+state/costtypes/costtypes.effects';
 import { CosttypesFacade } from './+state/costtypes/costtypes.facade';
 
-import { TwinePersistConfig } from './config/models/PersistConfig';
-import { TwinePersistConfigService } from './config/services/persist-config.service';
+import { TwinePersistConfig } from './config/models/TwinePersistConfig';
+import { TwinePersistConfigService } from './config/services/twine-persist-config.service';
 
 @NgModule({
   imports: [
