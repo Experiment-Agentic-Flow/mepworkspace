@@ -25,6 +25,7 @@ describe('DrawingListComponent', () => {
     @Input() focusStateEnabled: boolean;
     @Input() activeStateEnabled: boolean;
     @Input() hoverStateEnabled: boolean;
+    @Input() noDataText: string;
   }
   @Component({
     // tslint:disable-next-line:component-selector
