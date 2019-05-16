@@ -93,7 +93,7 @@ ngAfterViewChecked() {
   private costTypeDeleted(costType: CostTypeDto) {
     // Can't undo delete since its users are moved
     costType.pendingDelete = false;
-    this.costTypeData.remove(costType);
+    this.costtypefacade.deleteCostType(costType.id);
     this.scrollToBottom();
   }
 
@@ -114,6 +114,7 @@ ngAfterViewChecked() {
     costTypeDto.pendingDuplicate = false;
     let newData = Object.assign({},costTypeDto);
     newData.id = Guid.create().toString();
+    newData.name = "CopyOf " + newData.name
     this.costtypefacade.duplicateCostType(newData);
     this.scrollToBottom();
     }
@@ -137,7 +138,6 @@ ngAfterViewChecked() {
         costCategory.pendingDelete = false;
         costCategory = this.costTypeData[i];
         console.log(costCategory);
-        this.costtypefacade.deleteCostType(costCategory.id);
         this.costTypeDeleted(costCategory);
       }
     }

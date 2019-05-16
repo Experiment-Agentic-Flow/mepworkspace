@@ -77,8 +77,15 @@ export function costtypesReducer(state: CosttypesState = initialCostTypeState, a
     }
 
     case CosttypesActionTypes.CostTypeDeleted: {
+      var index = state.list.findIndex(ct => ct.id === action.id);
+      var oldCostTypeState = [...state.list];
+      if (index >= 0) {
+        oldCostTypeState.splice(index, 1);
+      }
+
       state = {
         ...state,
+        list: oldCostTypeState,
         selectedId: null,
       };
       break;
