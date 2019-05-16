@@ -264,6 +264,19 @@ export class Common {
         dropDownButton.click();
     }
 
+    compareDropDownMenuItemsWithExpectedListItems1(dropDownButton, dropDownMenu, listItems, expDropDownItems): any {
+        const ddItems = new Array();
+        dropDownButton.click();
+        dropDownMenu.isPresent();
+        listItems.getText().then((text) => {
+                ddItems.push(text)
+            
+        }).then(function () {
+            expect(ddItems).toEqual(expDropDownItems)
+        });
+        dropDownButton.click();
+    }
+
     //Method to retrieve count
     async retrieveCount(ele): Promise<number> {
         await ele.count().then((count) => {
@@ -277,6 +290,8 @@ export class Common {
         const today = new Date(),
             currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
         MyGlobals.retrievedSystemTime = moment(currentSystemTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
+        this.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+        this.retrieveCurrentSysDateAndAddAMinuteToIt();
         return MyGlobals.retrievedSystemTime;
     }
 
@@ -300,7 +315,7 @@ export class Common {
 
     //Method to verify the modified date recorded in the layout
     verifyRecordedModifiedDate(modifiedDateList): any {
-        modifiedDateList.first().getText().then((recordedDate) => {
+        modifiedDateList.getText().then((recordedDate) => {
             const result = moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(MyGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(MyGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
             expect(result).toBeTruthy();
         })

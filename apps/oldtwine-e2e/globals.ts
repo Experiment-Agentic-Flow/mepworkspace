@@ -24,8 +24,11 @@ export class MyGlobals {
     static moreIconCountCostTypeTable;
     static retrievedCount: number;
     static ccCountBeforeDeletion: number;
+    static costCategoryRowCountBeforeAdding: number;
+    static costCategoryRowCountAfterAdding: number;
     static clTileCountBeforeCreation: number;
     static clTileCountAfterCreation: number;
+    static ccName = ""
     defaultorder = new Array();
     sortedasc = new Array();
     sorteddsc = new Array();
