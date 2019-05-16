@@ -40,11 +40,14 @@ import { NavigationSvgIconCollection } from "../assets/images/NavigationSvgIconC
 import { WizardSvgIconCollection } from "../assets/images/WizardSvgIconCollection";
 import { summaryConfig } from './module-configs/summaryConfig';
 
+// TODO: Location and sharing w/ others
+import { TwineLocComponent } from './TwineLocComponent';
+
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent],
+  declarations: [AppComponent, ParentnavComponent, TwineLocComponent],
   providers: [
 
   ],
