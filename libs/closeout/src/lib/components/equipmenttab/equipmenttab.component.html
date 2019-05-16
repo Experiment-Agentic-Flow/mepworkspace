@@ -15,16 +15,12 @@
     (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
     (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)">
 
-
     <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
     </dxo-filter-row>
-
     <dxo-scrolling mode="virtual"></dxo-scrolling>
-
     <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
     <!-- Column Definitions-->
-
 
     <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
       [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
@@ -48,7 +44,7 @@
     </dxi-column>
 
     <dxi-column dataField="rateType" caption="Rate Type" dataType="text" [width]="85" [cssClass]="'editable-cell'">
-      <dxo-lookup [dataSource]="rateTypesData" valueExpr="Value" displayExpr="Text"></dxo-lookup>
+      <dxo-lookup [dataSource]="rateTypesData"></dxo-lookup>
       <!-- <dxi-validation-rule type="required" message="Rate Type is a required value"></dxi-validation-rule> -->
     </dxi-column>
 
