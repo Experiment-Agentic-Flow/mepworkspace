@@ -5,7 +5,6 @@ import { CostLibrariesPartialState, CostLibrary } from './costlibraries.reducer'
 import { CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 import { costLibrariesQuery } from './costlibraries.selectors';
 import { LoadCostLibraries, CreateCostLibrary, GetLibraryForSpreadsheet, DeleteCostLibrary, UpdateCostLibrary } from './costlibraries.actions';
-import { CostLibraryItemsFacade } from '../cost-library-items/cost-library-items.facade';
 
 // Facade to hide details of actions, effects, reducer and selectors
 @Injectable()
