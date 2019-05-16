@@ -35,7 +35,8 @@ export class PricedItemsComponent implements OnInit {
   public totalMaterialCost$: Observable<number>;
   public dataSource$: Observable<DataSource>;
   public expandedGroups: string[][] = [];
-  public currentFilter: any = { key: 'auto', name: 'Immediately' };
+  public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
+  public currentFilter = null;
 
   private readonly keyFieldName = 'id';
 
@@ -56,7 +57,8 @@ export class PricedItemsComponent implements OnInit {
           data: data.map(pricedItem => new PricedItemViewModel(pricedItem)),
           key: this.keyFieldName,
           onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-        })
+        }),
+        filter: this.currentFilter
       }))
     );
   }
@@ -200,14 +202,16 @@ export class PricedItemsComponent implements OnInit {
   }
 
   applyMissingInformationFilter() {
-    this.dataGrid.instance.filter([
+    this.currentFilter = [
       ['!', [ 'netPrice', '>', 0]],
       'or',
       ['!', [ 'laborHours', '>', 0]]
-    ]);
+    ];
+    this.dataGrid.instance.filter(this.currentFilter);
   }
 
   clearFilter() {
+    this.currentFilter = null;
     this.dataGrid.instance.clearFilter();
   }
 
