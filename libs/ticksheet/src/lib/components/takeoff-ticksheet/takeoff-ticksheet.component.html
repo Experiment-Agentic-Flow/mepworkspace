@@ -46,8 +46,10 @@
             <dxi-column dataField="type" [visible]=false></dxi-column>
             <dxi-column dataField="customItem" [visible]=false></dxi-column>
             <dxi-column dataField="jobItem" [visible]=false></dxi-column>
+            <dxi-column dataField="picklistId" [visible]=false></dxi-column>
 
-            <dxi-column dataField="picklistId" caption="Picklist" [setCellValue]="setMaterialValue"
+            <!-- flatId is the concatenation of system id and picklist; the unique identifer into the select box-->
+            <dxi-column dataField="flatId" caption="Picklist" [setCellValue]="setMaterialValue"
               cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'">
               <dxi-validation-rule type="required"></dxi-validation-rule>
               <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
@@ -61,7 +63,7 @@
               <div *dxTemplate="let sys of 'systemsEditTemplate'">
 
                 <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250"
-                  [dataSource]="groupedSystems" [value]="sys.data.id" valueExpr="id" [grouped]="true"
+                  [dataSource]="groupedSystems" [value]="sys.data.flatId" valueExpr="id" [grouped]="true"
                   displayExpr="name" [readOnly]="sys.data.quantity >0" groupTemplate="group" itemTemplate="item"
                   fieldTemplate="field" (onContentReady)="onSysSelContentReady($event, sys)"
                   (onValueChanged)="systemChanged($event, sys, sys.setValue)">
@@ -186,12 +188,12 @@
             </dxi-column>
 
             <dxi-column dataField="unitPrice" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
-              headerCellTemplate="unitPriceHeader" [cssClass]="'editable-cell'">
+              headerCellTemplate="unitPriceHeader">
               <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
             </dxi-column>
 
-            <dxi-column dataField="unitLabor" [visible]=!enableOST cellTemplate="defaultCell"
-              headerCellTemplate="unitLaborHeader" editCellTemplate="unitLaborEditTemplate" [cssClass]="'editable-cell'">
+            <dxi-column dataField="unitLabor" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
+              headerCellTemplate="unitLaborHeader">
               <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
             </dxi-column>
 
@@ -200,8 +202,8 @@
               <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
             </dxi-column>
 
-            <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="defaultCell"
-              headerCellTemplate="laborTotalHeader" [cssClass]="'editable-cell'">
+            <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
+              headerCellTemplate="laborTotalHeader">
               <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
             </dxi-column>
 
