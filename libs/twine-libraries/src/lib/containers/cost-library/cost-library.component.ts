@@ -72,8 +72,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     });*/
 
-    let costLibraryId = this.route.params['costLibraryId'];
-
     this.sub = this.route.params.subscribe(params => {
       let costLibraryId = params['costLibraryId'];
       console.log("costLibraryId="+costLibraryId);
@@ -81,9 +79,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
         let dto = data as LibraryDataDto;
         // TODO: Comment out or moreve these logs
-        console.log("dto", dto)
+        console.log("dto", dto);
+        this.costLibraryId = dto.id;
         this.mapLibraryDtoToVM(dto);
-        console.log("library", this.library)
+        console.log("library", this.library);
       });
     });
   }
