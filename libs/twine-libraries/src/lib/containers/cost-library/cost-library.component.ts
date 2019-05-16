@@ -13,6 +13,8 @@ import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { forEach } from '@angular/router/src/utils/collection';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -35,7 +37,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute, 
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryItemsFacade: CostLibraryItemsFacade,
-    private costLibraryService: CostLibraryService) {
+    private costLibraryService: CostLibraryService,
+    private costLibraryItemService: CostLibraryItemService) {
     //this.library = this.createMockLibrary();
     this.library = new LibraryDataVM();
   }
@@ -74,15 +77,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     this.sub = this.route.params.subscribe(params => {
       let costLibraryId = params['costLibraryId'];
-      console.log("costLibraryId="+costLibraryId);
+      //console.log("costLibraryId=" + costLibraryId);
 
       this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
         let dto = data as LibraryDataDto;
         // TODO: Comment out or moreve these logs
-        console.log("dto", dto);
+        //console.log("dto", dto);
         this.costLibraryId = dto.id;
         this.mapLibraryDtoToVM(dto);
-        console.log("library", this.library);
+        //console.log("library", this.library);
       });
     });
   }
@@ -95,32 +98,72 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   mapLibraryDtoToVM(dto: LibraryDataDto) {
-    // TODO: Reset liba
+    // TODO: Reset library
     let vm = this.library;
 
     vm.id = dto.id;
     vm.name = dto.name;
     vm.notes = dto.notes;
 
+    //TODO: get or map these
+    //vm.costCenters = 
+    //vm.systemCostTypes = 
+    //vm.systemWbsTypes = 
+    //vm.systemWbses = 
+    //vm.wbsTypes = 
+
     this.library.items = [];
     dto.items.forEach(itemdto => {
       let itemvm = new ItemVM();
-      itemvm.code = itemdto.code;
-      itemvm.description = itemdto.description;
-      itemvm.formulaId = itemdto.formulaId;
-      itemvm.id = itemdto.id;
-      itemvm.isAssemblyHeader = itemdto.isAssemblyHeader;
-      itemvm.libraryId = itemdto.libraryId;
-
+      this.mapItemDtoToVM(itemdto, itemvm);
       this.library.items.push(itemvm);
     });
   }
+
+  mapItemDtoToVM(dto: ItemDto, vm: ItemVM) {
+    vm.code = dto.code;
+    vm.description = dto.description;
+    vm.formulaId = dto.formulaId;
+    vm.id = dto.id;
+    vm.isAssemblyHeader = dto.isAssemblyHeader;
+    vm.libraryId = dto.libraryId;
+    vm.note = dto.note;
+    vm.partNumber = dto.partNumber;
+    vm.priceCode = dto.priceCode;
+    vm.takeoffUnit = dto.takeoffUnit;
+
+    //TODO: map these also
+    //vm.costs
+    //vm.wbses
+}
 
   private setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);
+  }
+
+  //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
+  duplicateLibrary(old: LibraryDataVM): LibraryDataVM {
+    let lib = new LibraryDataVM();
+
+    //duplicate the library
+    for (const key in old) {
+      if (old.hasOwnProperty(key)) {
+        lib[key] = old[key];
+      }
+    }
+
+    //duplicate the items list
+    lib.items = [];
+    for (const key in old.items) {
+      if (old.items.hasOwnProperty(key)) {
+        lib.items[key] = old.items[key];
+      }
+    }
+  
+    return lib;
   }
 
   private addItem()
@@ -130,9 +173,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.takeoffUnit = "each";
     item.libraryId = this.library.id;
 
-    this.costLibraryItemsFacade.createCostLibraryItem(item);
-    console.log("created a new item " + item.id);
-  }
+    //this.costLibraryItemsFacade.createCostLibraryItem(item);
+    //console.log("created a new item " + item.id);
+
+    this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
+      let dto = data as ItemDto;
+      let vm = new ItemVM();
+      this.mapItemDtoToVM(dto, vm);
+      this.library.items.push(vm);
+      this.library = this.duplicateLibrary(this.library);
+    });
+}
 
   private createMockLibrary () : LibraryDataVM
   {
