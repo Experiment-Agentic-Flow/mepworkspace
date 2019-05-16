@@ -1,5 +1,5 @@
 import { SummaryFacade } from "../../+state/summary.facade";
-import { of } from "rxjs";
+import { of, Subject } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
@@ -35,10 +35,8 @@ describe('Priced items component', () => {
   beforeEach(async(() => {
 
     const summaryFacade = <any>{
-      get selectedPricedItemIds$() { return of(); },
-      get pricedItems$() {
-        return of();
-      },
+      selectedPricedItemIds$: of(),
+      pricedItems$: of(),
       updatePricedItemDiscountMultiplier(id, value) { },
       updatePricedItemNetPrice(id, value) { },
       updatePricedItemLaborHours(id, value) { },
@@ -490,47 +488,43 @@ describe('Priced items component', () => {
   })
 
   describe('isGroupSelected', () => {
-    it('should return true when all rows in the group have been selected', (done) => {
+    it('should return true when all rows in the group have been selected', () => {
       // Arrange
       const summaryFacade = TestBed.get(SummaryFacade);
-      spyOnProperty(summaryFacade, 'selectedPricedItemIds$').and.returnValue(of(['1', '2']));
+      summaryFacade.selectedPricedItemIds$ = of(['1', '2']);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
-      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe((result) => {
-        expect(result).toBeTruthy();
-        done();
-      });
+      const emits = [];
+      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe(v => emits.push(v));
+      expect(emits).toEqual([true]);
     });
 
-    it('should return false when no rows in the group have been selected', (done) => {
+    it('should return false when no rows in the group have been selected', () => {
       // Arrange
       const summaryFacade = TestBed.get(SummaryFacade);
-      spyOnProperty(summaryFacade, 'selectedPricedItemIds$').and.returnValue(of([]));
+      summaryFacade.selectedPricedItemIds$ = of([]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
-      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe((result) => {
-        expect(result).toBeFalsy();
-        done();
-      });
+      const emits = [];
+      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe(v => emits.push(v));
+      expect(emits).toEqual([false]);
     });
 
-    it('should return undefined when only some of the rows in the group have been selected', (done) => {
+    it('should return undefined when only some of the rows in the group have been selected', () => {
       // Arrange
       const summaryFacade = TestBed.get(SummaryFacade);
-      spyOnProperty(summaryFacade, 'selectedPricedItemIds$').and.returnValue(of(['1']));
+      summaryFacade.selectedPricedItemIds$ = of(['1']);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
-      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
-
+      const emits = [];
+      subject.isGroupSelected({ key: ['Chilled water'] }).subscribe(v => emits.push(v));
+      expect(emits).toEqual([undefined]);
     });
   })
 
@@ -714,64 +708,71 @@ describe('Priced items component', () => {
   describe('totalLaborHours$', () => {
     it('should be an observable of the total labour hours for all priced items.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', {
-        a: [
+      summaryFacade.pricedItems$ = of([
           { laborHours: 1, laborFactor: 1, quantity: 1 },
           { laborHours: 4, laborFactor: 2, quantity: 3 },
           { laborHours: 6, laborFactor: 0.5, quantity: 1 },
           { laborHours: 13, laborFactor: 1, quantity: 5 },
         ]
-      }));
+      );
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
 
-      expect(subject.totalLaborHours$).toBeObservable(hot('a', { a: 93 }));
+      const emits = [];
+      subject.totalLaborHours$.subscribe(v => emits.push(v));
+
+      expect(emits).toEqual([93]);
     });
   });
 
   describe('totalMaterialCost$', () => {
     it('should be an observable of the total cost for all priced items.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', {
-        a: [
-          { netPrice: 234, quantity: 5 },
-          { netPrice: 23, quantity: 12 },
-          { netPrice: 789, quantity: 1 }
-        ]
-      }));
+      summaryFacade.pricedItems$ = of([
+        { netPrice: 234, quantity: 5 },
+        { netPrice: 23, quantity: 12 },
+        { netPrice: 789, quantity: 1 }
+      ]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
 
-      expect(subject.totalMaterialCost$).toBeObservable(hot('a', { a: 2235 }));
+      const emits = [];
+      subject.totalMaterialCost$.subscribe(v => emits.push(v));
+
+      expect(emits).toEqual([2235]);
     });
   });
 
   describe('dataSource$', () => {
     it('should be an observable returning a data source containing the pricedItems.', async () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      const pricedItems = [<PricedItem>{ id: 'priced item 1' }];
-      const summaryFacadeSpy = spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
+      summaryFacade.pricedItems$ = of([<PricedItem>{ id: 'priced item 1' }]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
       subject.ngOnInit();
 
-      expect(summaryFacadeSpy).toHaveBeenCalled();
+      const emits = [];
+      subject.dataSource$.subscribe(v => emits.push(v));
 
+      expect(emits.map(d => d._store._array)).toEqual([[new PricedItemViewModel(<any>{ id: 'priced item 1' })]]);
+      expect(emits.map(d => d.key())).toEqual(['id']);
+    });
 
-      subject.dataSource$.subscribe(
-        value => {
-          expect((<any>value)._store._array).toEqual([new PricedItemViewModel(pricedItems[0])]);
-          expect(value.key()).toEqual('id');
-        },
-        error => {
-          fail(error);
-        });
+    it('should be an observable returning a data source with the current filter.', async () => {
+      const summaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.pricedItems$ = of([<PricedItem>{ id: 'priced item 1' }]);
 
-      getTestScheduler().flush();
-    })
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.currentFilter = ['a', '=', 'b'];
+      subject.ngOnInit();
+
+      const emits = [];
+      subject.dataSource$.subscribe(v => emits.push(v));
+
+      expect(emits.map(datasource => datasource.filter())).toEqual([['a', '=', 'b']]);
+    });
   });
 
   describe('isWarningNecessary', () => {
@@ -866,6 +867,11 @@ describe('Priced items component', () => {
         'or',
         ['!', [ 'laborHours', '>', 0]]
       ]);
+      expect(fixture.componentInstance.currentFilter).toEqual([
+        ['!', [ 'netPrice', '>', 0]],
+        'or',
+        ['!', [ 'laborHours', '>', 0]]
+      ]);
     });
 
     it('should clear the filter when show all items link is clicked', () => {
@@ -876,6 +882,7 @@ describe('Priced items component', () => {
       warningBox.nativeElement.dispatchEvent(new Event('showAllItemsClicked'));
 
       expect(clearFilterSpy).toHaveBeenCalled();
+      expect(fixture.componentInstance.currentFilter).toBeNull();
     });
   });
 });
