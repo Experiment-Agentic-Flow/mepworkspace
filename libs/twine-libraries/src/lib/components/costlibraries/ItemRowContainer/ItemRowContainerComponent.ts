@@ -34,8 +34,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     public systemCostTypes: CostType[] = [];
     private nameof = <T>(name: keyof T) => name;
 
+    constructor() {
+        this.systemCostTypes  = [];
+    }
+
     ngOnChanges(changes: SimpleChanges) {
-        if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
+        //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
             this.initFromInputs();
     }
     
@@ -43,8 +47,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         let id = "?";
         if (this.itemRow) {
             id = this.itemRow.id
-
-        this.systemCostTypes = this.library.systemCostTypes;
 
         //console.log("ItemRowContainerComponent ngOnInit: item.id=" + id);
         }
@@ -54,7 +56,9 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         this.item = undefined;
         if (this.itemRow)
             this.item = this.itemRow.item;
-    }
+
+        this.systemCostTypes = this.library.systemCostTypes;
+        }
 
     wbsColumns: WbsColumn[] = [
         /*{field: "wbsType.name", name: "WBS", width: "200px"},*/
@@ -119,51 +123,57 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
 
     costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {
         // TODO save the change to persist
-        alert(`pretend we saved-to-persist the change to the '${costItem.costType.name}.${fieldName}' of the item '${this.item.description}'`); 
+        alert(`pretend we saved-to-persist the change to the '${costItem.costType.name}.${fieldName}' of the item '${itemRow.item.description}'`); 
     }
 
     grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, fieldName: string) {
         // TODO save the change to persist
         const costCenterPrefix = grandCostItem.costCenter ? grandCostItem.costCenter.name + "." : "";
-        alert(`pretend we saved-to-persist the change to the '${costCenterPrefix}${fieldName}' of the item '${this.item.description}'`); 
+        alert(`pretend we saved-to-persist the change to the '${costCenterPrefix}${fieldName}' of the item '${itemRow.item.description}'`); 
     }
 
     costItemAdded(itemRow: ItemRow, costType: CostType) {
         const costItem = new CostItem();
         costItem.costType = costType;
-        this.item.costs[costType.code] = costItem;
+        itemRow.item.costs[costType.code] = costItem;
         
         // TODO save the change to persist
-        alert(`pretend we saved-to-persist the addition of the CostType '${costType.name}' of the item '${this.item.description}'`); 
-        this.applyCostItemsChange();
+        alert(`pretend we saved-to-persist the addition of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
+        this.applyCostItemsChange(itemRow);
     }
     
     costItemRemoved(itemRow: ItemRow, costType: CostType) {
-        delete(this.item.costs[costType.code]);
+        delete(itemRow.item.costs[costType.code]);
 
          // TODO save the change to persist
-         alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${this.item.description}'`); 
-         this.applyCostItemsChange();
+         alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
+         this.applyCostItemsChange(itemRow);
     }
 
-    private applyCostItemsChange() {
-        const costItems = [];
-        Object.keys(this.item.costs).forEach(key => {
-            costItems.push(this.item.costs[key]);
-        });
+    private applyCostItemsChange(itemRow: ItemRow) {
+        //const costItems = [];
+        //Object.keys(itemRow.item.costs).forEach(key => {
+        //    costItems.push(itemRow.item.costs[key]);
+        //});
+
+        if (itemRow.costCenters && itemRow.costCenters.length) {
+            itemRow.costCenters.forEach( cc => {
+                itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
+            });
+        }
         
-        this.itemRow.loadItemRowCostItems(costItems);
+        this.itemRow.loadItemRowCostItems();//costItems);
     }
 
 
-    itemFieldChanged(item: Item, fieldName: string) {
+    itemFieldChanged(itemRow: ItemRow, fieldName: string) {
         // TODO save the change to persist
-        alert(`pretend we saved-to-persist the change to the '${fieldName}' of the item '${item.description}'`); 
+        alert(`pretend we saved-to-persist the change to the '${fieldName}' of the item '${itemRow.item.description}'`); 
     }
 
-    wbsItemAssigned(item: Item, wbsItem: WbsItem) {
+    wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
         // TODO save the change to persist
-        alert(`pretend we saved-to-persist the change to the '${wbsItem.wbsType.name}' of the item '${item.description}'`); 
+        alert(`pretend we saved-to-persist the change to the '${wbsItem.wbsType.name}' of the item '${itemRow.item.description}'`); 
     }
 }
 

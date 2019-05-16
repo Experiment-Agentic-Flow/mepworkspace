@@ -26,7 +26,7 @@
         [style.display]="isExpanded ? 'block' : 'none'">
         <twn-tabs tabWidth="350px">
             <twn-tab id="{{id}}-tab1" tabTitle="Cost Types" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white">
-                <div *ngIf="itemRow.costItems; else noCost">                 
+                <div *ngIf="itemRow.costItems.length; else noCost">                 
                     <div class="tab-div">
                         <ng-container *ngFor="let costItem of itemRow.costItems">
                             <item-form-cost-row 
