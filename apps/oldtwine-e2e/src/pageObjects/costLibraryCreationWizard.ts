@@ -7,6 +7,8 @@ const common = new Common();
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCommon = require('../testData/commonData.json')
 
+const newCLName = common.fnRandomChar();
+
 export class CostLibraryCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
     wizard2Header = element(by.id("wizard2-title"));
@@ -308,5 +310,13 @@ export class CostLibraryCreationWizard {
                 expect(create.isEnabled()).toBeTruthy();
             }
         })
+    }
+
+    //Method to enter dynamic value into cost library name field
+    enterDynamicValueIntoCLNameField(): any {
+        this.clNameInputText.clear()
+        this.clNameInputText.sendKeys(newCLName);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        this.retrieveDynamicInputEnteredIntoCLName();
     }
 }

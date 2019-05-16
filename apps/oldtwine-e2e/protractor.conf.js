@@ -44,8 +44,8 @@ exports.config = {
         let globals = require('protractor');
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
-        // browser.get("http://localhost:4200/");
-        browser.get("https://staging.stimating.com/twine/");
+        browser.get("http://localhost:4200/");
+        // browser.get("https://staging.stimating.com/twine/");
         browser.manage().window().maximize();
         browser.manage().timeouts().implicitlyWait(20000);
         jasmine.getEnv().addReporter(new SpecReporter({
