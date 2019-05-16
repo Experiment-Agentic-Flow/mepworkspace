@@ -7,20 +7,20 @@
                     [preventPressedToggle] = "true"
                     [pressed]="selected.itemRow == itemRow"
                     [shouldShowCircle]="false"></icon-button>
-    
+<!-- 
         <ng-container *ngFor="let column of itemColumnInfos">
             <span class="item-cell" [id]="'item-' + itemRow.id + '-' + column.fieldName" (blur)="saveChange(column.fieldDisplayName)" contenteditable="true" [style.width]="column.width + 'px'" [innerHtml]="itemRow.item ? itemRow.item[column.fieldName] : 'xxxx' "></span>
         </ng-container>
-<!--         
+   -->
         <item-form-item-row 
-            [itemRow]="itemRow" 
-            [itemColumnInfos]="itemColumnInfos" 
-            [systemCostTypes]="systemCostTypes"
-            [testItemUniqueItemCode]="testItemUniqueItemCode" 
-            (fieldChanged)="itemFieldChanged(itemRow, $event)" 
-            (costItemAdded)="costItemAdded(itemRow, $event)" 
-            (costItemRemoved)="costItemRemoved(itemRow, $event)"></item-form-item-row>
--->
+                [itemRow]="itemRow" 
+                [itemColumnInfos]="itemColumnInfos" 
+                [systemCostTypes]="systemCostTypes"
+                [testItemUniqueItemCode]="testItemUniqueItemCode" 
+                (fieldChanged)="itemFieldChanged(itemRow, $event)" 
+                (costItemAdded)="costItemAdded(itemRow, $event)" 
+                (costItemRemoved)="costItemRemoved(itemRow, $event)"></item-form-item-row>
+         
     </div> 
     <div *ngIf="isExpanded" style="margin: 16px" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
         [style.display]="isExpanded ? 'block' : 'none'">

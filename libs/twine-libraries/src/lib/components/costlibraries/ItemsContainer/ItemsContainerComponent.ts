@@ -23,7 +23,6 @@ import { CdkVirtualForOf } from "@angular/cdk/scrolling";
 export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     
     @Input() library: LibraryDataVM;
-    @Input() virtualScroll = false;
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     public jobCostCategoryWbsItems: WbsItem[] = [];
@@ -130,7 +129,7 @@ get itemsHeight(): string {
         //this.itemRows.push(itemRow);
 
         // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat([itemRow])
+        const copiedList = this.itemRows.concat([itemRow]);
         this.itemRows = copiedList;
         
         // set the focus to the desired input elelment on this item
@@ -179,7 +178,7 @@ export class TestCollectionField<T> {
     }
 
 
-    public matching(value: string | number): T[] {
+    public allThatMatch(value: string | number): T[] {
         const elements: T[] = [];
         for (const element of this.collection) {
             if (this.match(element, value))

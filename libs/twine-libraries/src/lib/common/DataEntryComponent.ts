@@ -22,7 +22,8 @@ import { TextInputComponent } from "./textinput/TextInputComponent";
 export class DataEntryComponent implements OnInit {
     @Input() id: string;
     @Input() logic: DataEntryLogic;
-    @Output() onFocusEvent = new EventEmitter();
+    @Output() onFocusEvent = new EventEmitter();    
+    @Output() onFocusOutEvent = new EventEmitter();
 
     ngOnInit(): void {
         //console.log("DataEntryComponent ngOnInit " + this.id + " " + this.logic.dataEntryInfo.fieldDisplayName)
