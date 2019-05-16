@@ -1,8 +1,9 @@
 import { SystemViewModel, Hardware, ItemService, ContextSetting } from '@hcworkspace/persist';
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { PickListViewModel, PickListViewModelClass} from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
+import { takeWhile } from 'rxjs/operators';
 
 
 class PicklistData implements PickListViewModel {
@@ -24,7 +25,7 @@ class PicklistData implements PickListViewModel {
   templateUrl: './manage-picklist.component.html',
   styleUrls: ['./manage-picklist.component.scss']
 })
-export class ManagePicklistComponent implements OnInit {
+export class ManagePicklistComponent implements OnInit, OnDestroy {
   @Input() system: SystemViewModel;
   @Input() allpicklists: PickListViewModel[];
   @Output() picklistNameUniqueEmit: EventEmitter<{ picklistName: string, id: string, systemId: string }> = new EventEmitter();
@@ -40,7 +41,7 @@ export class ManagePicklistComponent implements OnInit {
   picklistsForSystem: PickListViewModel[];
   picklistItem = { id: null, name: null };
   newPicklist: PickListViewModelClass;
- 
+  alive = true;
   buttonOptionsCreateNewPicklist: any = {
     text: 'Save',
     type: 'default',
@@ -78,7 +79,7 @@ export class ManagePicklistComponent implements OnInit {
 
   //make sure we get the parts as they are added to picklists
   initSystemUpdate() {
-    this.picklistService.onPicklistToUpdate.subscribe(picklist => {
+    this.picklistService.onPicklistToUpdate.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
         this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);//this.system.pickLists;
@@ -88,7 +89,7 @@ export class ManagePicklistComponent implements OnInit {
 
   //beh subject that wakes up when picklist is deleted
   initPicklistDeleted() {
-    this.picklistService.onPicklistToDelete.subscribe(picklist => {
+    this.picklistService.onPicklistToDelete.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         const index = this.picklistsForSystem.findIndex(x => x.id === picklist.id);
         if (index !== -1) {
@@ -144,7 +145,7 @@ export class ManagePicklistComponent implements OnInit {
     let result: boolean;
     this.pickListUniqueModel = { picklistName: e.value, id: this.newPicklist.id, systemId: this.system.id };
     this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
-    this.picklistService.onPicklistNameUnique.subscribe(picklist => {
+    this.picklistService.onPicklistNameUnique.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       result = picklist;
       e.isValid = result;
     });
@@ -176,5 +177,7 @@ export class ManagePicklistComponent implements OnInit {
 
   }
 
-
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }

@@ -18,8 +18,8 @@ export enum LaborUnits
   TrimbleLabor = "Trimble Labor",
   PHCCLabor = "PHCC Labor",
   MCAALabor = "MCAA Labor",
-
 }
+
 export interface Estimate {
   id: string; //uniqueid
   name: string;

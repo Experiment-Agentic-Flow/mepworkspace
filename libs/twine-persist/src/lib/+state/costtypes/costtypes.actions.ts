@@ -13,8 +13,13 @@ export enum CosttypesActionTypes {
   CostTypeDelete = '[CostType] CostType Delete',
   CostTypeDeleted = '[CostType] CostType Deleted',
   CostTypeDeleteError = '[CostType] CostType Delete Error',
+  DuplicateCostType = '[CostType] CostType Duplicate',
+  CostTypeDuplicated = '[CostType] CostType Duplicated',
+  CostTypeDuplicateError = '[CostType] CostType Duplicate Error',
+
 }
 
+//Load all costtypes
 export class LoadCosttypes implements Action {
   readonly type = CosttypesActionTypes.LoadCosttypes;
   constructor() { }
@@ -24,6 +29,13 @@ export class CosttypesLoadError implements Action {
   readonly type = CosttypesActionTypes.CosttypesLoadError;
   constructor(public payload: any) { }
 }
+
+export class CosttypesLoaded implements Action {
+  readonly type = CosttypesActionTypes.CosttypesLoaded;
+  constructor(public payload: CostTypeDto[]) { }
+}
+
+//Create costtype
 export class CreateCostType implements Action {
   readonly type = CosttypesActionTypes.CreateCostType;
   constructor(public payload: CostTypeDto) { }
@@ -33,7 +45,7 @@ export class CostTypeCreated implements Action {
   readonly type = CosttypesActionTypes.CostTypeCreated;
   constructor(public payload: CostTypeDto) { }
 }
-
+//Edit costtype
 export class CostTypeEdit implements Action {
   readonly type = CosttypesActionTypes.CostTypeEdit;
   constructor(public payload: { id: string, costtype: CostTypeDto }) { }
@@ -44,11 +56,7 @@ export class CostTypeEdited implements Action {
   constructor(public payload: any) { }
 }
 
-export class CosttypesLoaded implements Action {
-  readonly type = CosttypesActionTypes.CosttypesLoaded;
-  constructor(public payload: CostTypeDto[]) { }
-}
-
+//Delete costtype
 export class CostTypeDelete implements Action {
   readonly type = CosttypesActionTypes.CostTypeDelete;
   constructor(public id: string) {}
@@ -63,9 +71,23 @@ export class CostTypeDeleteError implements Action {
   readonly type = CosttypesActionTypes.CostTypeDeleteError;
   constructor(public payload: any) {}
 }
+//Duplicate costtype
+export class DuplicateCostType implements Action {
+  readonly type = CosttypesActionTypes.DuplicateCostType;
+  constructor(public payload: CostType) { }
+}
 
+export class CostTypeDuplicated implements Action {
+  readonly type = CosttypesActionTypes.CostTypeDuplicated;
+}
 
-export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError;
+export class CostTypeDuplicateError implements Action {
+  readonly type = CosttypesActionTypes.CostTypeDuplicateError;
+  constructor(public payload: any) {}
+}
+
+export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited 
+                              | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError;
 
 export const fromCosttypesActions = {
   LoadCosttypes,
@@ -77,5 +99,8 @@ export const fromCosttypesActions = {
   CostTypeEdited,
   CostTypeDelete,
   CostTypeDeleted,
-  CostTypeDeleteError
+  CostTypeDeleteError,
+  DuplicateCostType,
+  CostTypeDuplicated,
+  CostTypeDuplicateError
 };
