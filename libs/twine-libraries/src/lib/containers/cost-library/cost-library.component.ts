@@ -2,7 +2,6 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
-import { CostLibrariesFacade, CostLibraryItemsFacade } from '@hcworkspace/twine-persist';
 
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
@@ -14,7 +13,6 @@ import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { forEach } from '@angular/router/src/utils/collection';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -22,11 +20,8 @@ import { forEach } from '@angular/router/src/utils/collection';
   styleUrls: ['./cost-library.component.scss']
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
-  costLibraryId: string;
   private sub: any;
-  private sub1: any;
-  private itemsub: any;
-  public library: LibraryDataVM;
+  library: LibraryDataVM;
 
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
@@ -35,8 +30,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // Or use CL svc client instead of facade
   constructor(
     private route: ActivatedRoute, 
-    private costLibraryFacade: CostLibrariesFacade,
-    private costLibraryItemsFacade: CostLibraryItemsFacade,
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService) {
     //this.library = this.createMockLibrary();
@@ -44,48 +37,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // Call it in case before VCL does
-    /*if (this.costLibraryFacade.realService){
-      // TODO: How do I check if libs aren't loaded?
-      this.costLibraryFacade.loadAll();
-
-      this.sub1 = this.costLibraryFacade.selectedSpreadsheet$.subscribe(data => {
-        if (data){
-          console.log("Got SP", data);
-          this.library.name = data.name;
-          this.library.id = data.id;
-          // TODO: Others
-
-          this.setBreadcrumbs(this.library.name);
-        }
-      });
-    }*/
-    
-    /*this.sub = this.route.params.subscribe(params => {
-      let costLibraryId = params['costLibraryId'];
-
-      if (costLibraryId != "12345" && this.costLibraryFacade.realService) {
-        // Load CL using twine-persist
-        this.costLibraryFacade.getLibraryForSpreadsheet(costLibraryId);
-      }
-      else {
-        this.library.id = costLibraryId;
-        this.library.name = "Sample Cost Library";
-        this.setBreadcrumbs(this.library.name);
-      }
-    });*/
-
     this.sub = this.route.params.subscribe(params => {
       let costLibraryId = params['costLibraryId'];
-      //console.log("costLibraryId=" + costLibraryId);
 
       this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
         let dto = data as LibraryDataDto;
-        // TODO: Comment out or moreve these logs
-        //console.log("dto", dto);
-        this.costLibraryId = dto.id;
+        //console.log("SP recv", dto);
         this.mapLibraryDtoToVM(dto);
-        //console.log("library", this.library);
+        this.setBreadcrumbs(this.library.name);
       });
     });
   }
@@ -93,8 +52,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.sub)
       this.sub.unsubscribe();
-    if (this.sub1)
-      this.sub1.unsubscribe();
   }
 
   mapLibraryDtoToVM(dto: LibraryDataDto) {
