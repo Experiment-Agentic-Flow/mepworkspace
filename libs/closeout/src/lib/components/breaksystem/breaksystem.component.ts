@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile } from "rxjs/operators";
@@ -10,7 +10,7 @@ import { CloseoutFacade, BreakdownPayloadModel, NewSystemBreakdownViewModel, Bre
   templateUrl: './breaksystem.component.html',
   styleUrls: ['./breaksystem.component.scss']
 })
-export class BreaksystemComponent implements OnInit {
+export class BreaksystemComponent implements OnInit, OnDestroy {
   @Output() systemBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();
   alive=true;
   public dataSource$: Observable<DataSource>;
@@ -49,4 +49,9 @@ export class BreaksystemComponent implements OnInit {
       }          
    }
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
 }
