@@ -21,7 +21,9 @@ exports.config = {
     // './src/**/discount-multiplier-column-tests.e2e-spec.ts',
     // './src/**/edited-cell-value-color-tests.e2e-spec.ts',
     // './src/**/export-tests.e2e-spec.ts',
-     //'./src/**/grid-tests.e2e-spec.ts',
+    // './src/**/grid-tests.e2e-spec.ts',
+     './src/**/group-by-drawing.e2e-spec.ts',
+     './src/**/roll-up-same-items-tests.e2e-spec.ts'
     // './src/**/grouping-by-columns-tests.e2e-spec.ts',
     // './src/**/labor-column-tests.e2e-spec.ts',
      //'./src/**/material-total-and-net-price-change-tests.e2e-spec.ts',     
@@ -33,7 +35,7 @@ exports.config = {
   // './src/**/grouping-by-columns-tests.e2e-spec.ts',
   
 
-  './src/**/test.spec.ts'
+  //'./src/**/test.spec.ts'
   //failing scripts
   //'./src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
   // './src/**/material-total-and-discount-multiplier-change-tests.e2e-spec.ts'
