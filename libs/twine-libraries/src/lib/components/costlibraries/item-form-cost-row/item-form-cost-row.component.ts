@@ -139,7 +139,11 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
    
     // this is handy also for unit testing
     public generateElementId(fieldName: string): string {
-        return `item-${this.item.id}-${this.costType.code}-${fieldName}` + this.costCenter ? "-" + this.costCenter.name : "";
+        let appendCostCenterName = "";
+        if (this.costCenter)
+            appendCostCenterName = "-" + this.costCenter.name;
+
+        return `item-${this.item.id}-${this.costType.code}-${fieldName}` + appendCostCenterName;
     }
 
     public getFieldValue(item: Object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {

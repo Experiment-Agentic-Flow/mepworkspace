@@ -45,7 +45,7 @@ export class CheckBoxComboBoxComponent extends ComboBoxComponent {
         } 
 
         if (countSelected === 0)
-            this.selectedText = this.placeHolder ? this.placeHolder : "(none selected)"; // TODO - rethink this
+            this.selectedText = "";//this.placeHolder ? this.placeHolder : "(none selected)"; // TODO - rethink this
     }
 
 
