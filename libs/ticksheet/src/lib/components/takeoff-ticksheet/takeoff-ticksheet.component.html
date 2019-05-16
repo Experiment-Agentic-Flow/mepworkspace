@@ -2,18 +2,18 @@
   <div class="container h-100" style="max-width: 100%;">
     <!-- Edit Mode active-->
     <div class="row align-items-start" *ngIf="isEditing">
-      <div class="col-2 text-left py-2">
+      <div class="col-12 text-left py-2">
         <button class="btn btn-lg shadow" id="btnSaveData"
           (click)="$event.stopPropagation; endRun()">
           End Takeoff
         </button>
       </div>
-      <div class="col-5 px-0 py-3 text-center" style="border-right: 1px solid #e2e2e7" (click)="setDrawMode(true)">
+      <!-- <div class="col-5 px-0 py-3 text-center" style="border-right: 1px solid #e2e2e7" (click)="setDrawMode(true)">
         <label class="cursor-pointer" [ngClass]="{'font-weight-bold': drawMode}">Drawing mode</label>
       </div>
       <div class="col-5 px-0 py-3 text-center cursor-pointer" (click)="setDrawMode(false)">
         <label class="cursor-pointer" [ngClass]="{'font-weight-bold': !drawMode}">Manual entry</label>
-      </div>
+      </div> -->
     </div>
 
 
@@ -53,7 +53,7 @@
               <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
 
                 <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp;&nbsp; <div
-                  style="display:inline-block" 
+                  style="display:inline-block"
                   title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">{{sys.data.picklistName}}</div>
 
               </div>
@@ -92,7 +92,7 @@
                 </dx-select-box>
               </div>
             </dxi-column>
-            
+
             <dxi-column dataField="itemId" caption="Item Description" [setCellValue]="setItemValue"
               cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'">
               <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
