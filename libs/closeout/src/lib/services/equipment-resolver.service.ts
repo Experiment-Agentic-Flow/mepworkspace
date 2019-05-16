@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Resolve} from '@angular/router';
 import { take, switchMapTo, filter, switchMap } from 'rxjs/operators';
 import { Actions, ofType } from "@ngrx/effects";
-import { of, throwError, merge } from "rxjs";
+import { throwError, merge } from "rxjs";
 
 @Injectable({
   providedIn: 'root'
