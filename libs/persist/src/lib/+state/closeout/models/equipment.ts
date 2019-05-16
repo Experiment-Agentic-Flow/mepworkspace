@@ -39,7 +39,7 @@ export class NewEquipmentViewModel implements EquipmentViewModel {
   rateType: RateType;
   rentalRate: number;
   initialTotal: number;
-  tax: number;                    // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+  tax: number;                     
   overhead: number;
   markup: number;
   adjustedTotal: number;
