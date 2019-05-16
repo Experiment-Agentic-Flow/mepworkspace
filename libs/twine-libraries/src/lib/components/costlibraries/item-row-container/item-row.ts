@@ -73,6 +73,14 @@ export class ItemRow {
         return id; 
     }
 
+    onFocus() {
+        this.isSelected = true;
+    }
+
+    onFocusOut() {
+        this.isSelected = false;
+    }
+
     public createGrandCostItem(costCenter?: CostCenter): GrandCostItem {
         const gci = new GrandCostItem();
         gci.unitCost = 0;

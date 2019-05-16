@@ -26,7 +26,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private sub: any;
   private sub1: any;
   public library: LibraryDataVM;
-  public virtualScroll = false;
   
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
@@ -387,6 +386,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs9WbsType.code] = wbs9;
 
     let count = 5;
+    let breakpointhere = 2;
 
     for (let ix = 0; ix < count; ix++) {
       //second item

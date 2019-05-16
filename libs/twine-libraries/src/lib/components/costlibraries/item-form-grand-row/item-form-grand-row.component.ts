@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { throwError, Observable } from "rxjs";
@@ -14,14 +14,14 @@ import { GrandCostItem} from "../item-row-container/item-row";
         "./item-form-grand-row.component.css"
     ]
 })
-export class ItemFormGrandRowComponent implements OnInit {
-    @Input() item: Item; 
+export class ItemFormGrandRowComponent implements OnInit, OnChanges {
+    @Input() item: Item;  // not sure if we will need this
     @Input() grandCostItem: GrandCostItem;
     @Output() fieldChanged = new EventEmitter<string>();
  
     public costCenter: CostCenter;
     
-    public dataEntryLogics: DataEntryLogic[] = [];
+    public dataEntryLogics: DataEntryLogic[];
     public label: string;
     public width = 100;
     private nameof = <T>(name: keyof T) => name;
@@ -31,14 +31,26 @@ export class ItemFormGrandRowComponent implements OnInit {
         this.width = 150;
     }
 
-    ngOnInit() {
-        this.costCenter = this.grandCostItem.costCenter;
+    ngOnChanges(changes: SimpleChanges) {
+        if (Object.keys(changes).any(key => key == this.nameof<ItemFormGrandRowComponent>("item") || key == this.nameof<ItemFormGrandRowComponent>("grandCostItem")))
+            this.initFromInputs();
+    }
 
-        this.label = "Grand";
-        if (this.costCenter)
-            this.label += " (" + this.costCenter.name + ")";
+    ngOnInit() {
+        //console.log("ItemFormGrandRowComponent ngOnInit");
+    }
+
+    initFromInputs() {
 
         if (this.grandCostItem) {
+            this.costCenter = this.grandCostItem.costCenter;
+
+            this.label = "Grand";
+            if (this.costCenter)
+                this.label += " (" + this.costCenter.name + ")";
+    
+            this.dataEntryLogics = [];
+            
             const entries: DataEntryInfo[] = [];
  
             if (this.grandCostItem.displayNameUnitCost) {
@@ -58,18 +70,6 @@ export class ItemFormGrandRowComponent implements OnInit {
                 entries.push(entryGrand);
             }
 
-            // create the callback function for handling changes
-            const valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
-                let oldValue = this.getFieldValue(this.grandCostItem, fieldName);
-                if (oldValue == undefined)
-                    oldValue = this.defaultValueFromDataType(dataType);
-
-                if (oldValue !== newValue) {
-                    this.setFieldValue(this.grandCostItem, fieldName, newValue);
-                    this.fieldChanged.emit(fieldName);
-                }
-            }
-
             // create the DataEntryLogic from each of the entries that describe a control
             entries.forEach(entry => {
                 const elementId = this.generateElementId(entry.fieldName);
@@ -80,10 +80,22 @@ export class ItemFormGrandRowComponent implements OnInit {
                     value = this.defaultValueFromDataType(entry.dataType);
                 }
                     
-                const logic = new DataEntryLogic(elementId, value, entry, valueChanged);
+                const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
 
                 this.dataEntryLogics.push(logic);
             });
+        }
+    }
+
+    // the callback function for handling changes
+    private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
+        let oldValue = this.getFieldValue(this.grandCostItem, fieldName);
+        if (oldValue == undefined)
+            oldValue = this.defaultValueFromDataType(dataType);
+
+        if (oldValue !== newValue) {
+            this.setFieldValue(this.grandCostItem, fieldName, newValue);
+            this.fieldChanged.emit(fieldName);
         }
     }
 

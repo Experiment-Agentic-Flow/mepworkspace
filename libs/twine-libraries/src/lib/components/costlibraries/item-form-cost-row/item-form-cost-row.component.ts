@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
@@ -22,14 +22,9 @@ import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
         "./item-form-cost-row.component.css"
     ]
 })
-export class ItemFormCostRowComponent implements OnInit {
-    
-    //@Input() item: Item;
+export class ItemFormCostRowComponent implements OnInit, OnChanges {
     @Input() item: Item; 
     @Input() costItem: CostItem;
-    // assume these two below  wired up on the costItem 
-    //@Input() costType: CostType;
-    //@Input() costCenter: CostCenter;
     @Input() jobCostCategoryWbsItems: WbsItem[];
     //@Input() unitSearchProvider: SearchProvider; // for material types
     @Output() fieldChanged = new EventEmitter<string>();
@@ -42,8 +37,10 @@ export class ItemFormCostRowComponent implements OnInit {
     public dataEntryLogics: DataEntryLogic[] = [];
     public label: string;
     public iconName: string;
-    public hasProductivity: boolean;
+    public hasHours: boolean;
     public prodUnits:  {id: string, name: string}[]; 
+    private _item: Item;
+    private _costItem: CostItem;
     private nameof = <T>(name: keyof T) => name;
 
     constructor() {
@@ -53,18 +50,27 @@ export class ItemFormCostRowComponent implements OnInit {
         this.columnInfos = [];
     }
 
-    ngOnInit() {
-        this.costType = this.costItem.costType;
-        this.costCenter = this.costItem.costCenter;
+    ngOnChanges(changes: SimpleChanges) {
+        if (Object.keys(changes).any(key => key == this.nameof<ItemFormCostRowComponent>("item") || key == this.nameof<ItemFormCostRowComponent>("costItem")))
+            this.initFromInputs();
+    }
 
-        this.columnInfos = this.getColumnInfosForCostType(this.costType);
+    ngOnInit() {
+    }
+
+    initFromInputs() {
         this.includeJcc = this.jobCostCategoryWbsItems && this.jobCostCategoryWbsItems.length > 0;
 
         if (this.costItem) {
+            this.costType = this.costItem.costType;
+            this.costCenter = this.costItem.costCenter;
+
+            this.columnInfos = this.getColumnInfosForCostType(this.costType);
+
             const costTypeName = this.costType.name;
             const costTypeCode = this.costType.code;
 
-            this.hasProductivity = this.costTypeHasProductivity(this.costType);
+            this.hasHours = this.costTypeHasHours(this.costType);
 
             this.label = costTypeName;
             if (this.costCenter)
@@ -79,25 +85,6 @@ export class ItemFormCostRowComponent implements OnInit {
                 entries.push(entry);
             });
 
-            // create the callback function for handling changes
-            const valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
-
-                // is unit is a produnit, then newValue is id of combobox entries
-                if (fieldName === this.nameof<CostItem>("unit") && this.hasProductivity) {
-                    const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
-                    if (match)
-                        newValue = match.name;
-                }
-
-                let oldValue = this.getFieldValue(this.costItem, fieldName);
-                if (oldValue == undefined)
-                    oldValue = this.defaultValueFromDataType(dataType);
-
-                if (oldValue !== newValue) {
-                    this.setFieldValue(this.costItem, fieldName, newValue);
-                    this.fieldChanged.emit(fieldName);
-                }
-            }
 
             // create the DataEntryLogic from each of the entries that describe a control
             entries.forEach(entry => {
@@ -112,12 +99,12 @@ export class ItemFormCostRowComponent implements OnInit {
                         value = this.defaultValueFromDataType(entry.dataType);
                     }
                     
-                    const logic = new DataEntryLogic(elementId, value, entry, valueChanged);
+                    const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
 
                     if (isJcc)
                         this.setupJobCostCategory(logic);
                     else if (entry.fieldName === this.nameof<CostItem>("unit")) {
-                        if (this.hasProductivity) 
+                        if (this.hasHours) 
                             this.setupProdUnits(logic);
                         else
                             this.setupUnits(logic);
@@ -129,6 +116,27 @@ export class ItemFormCostRowComponent implements OnInit {
         }
     }
 
+     // the callback function for handling changes
+     private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
+
+        // is unit is a produnit, then newValue is id of combobox entries
+        if (fieldName === this.nameof<CostItem>("unit") && this.hasHours) {
+            const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
+            if (match)
+                newValue = match.name;
+        }
+
+        let oldValue = this.getFieldValue(this.costItem, fieldName);
+        if (oldValue == undefined)
+            oldValue = this.defaultValueFromDataType(dataType);
+
+        if (oldValue !== newValue) {
+            this.setFieldValue(this.costItem, fieldName, newValue);
+            this.fieldChanged.emit(fieldName);
+        }
+    }
+
+   
     // this is handy also for unit testing
     public generateElementId(fieldName: string): string {
         return `item-${this.item.id}-${this.costType.code}-${fieldName}` + this.costCenter ? "-" + this.costCenter.name : "";
@@ -163,7 +171,7 @@ export class ItemFormCostRowComponent implements OnInit {
         return result;
     }
 
-    private costTypeHasProductivity(costType: CostType) {
+    private costTypeHasHours(costType: CostType) {
         return this.isLaborCostType(costType)  || this.isEquipmentCostType(costType) || this.isSubcontractorCostType(costType); 
     }
 
@@ -195,8 +203,9 @@ export class ItemFormCostRowComponent implements OnInit {
 
     // this is an idea for how to build the field list based on what is defined in the CostType "DisplayNameXXX fields.
     getColumnInfosForCostType2(costType: CostType): any[] {//ColumnInfo[] {
- 
-        const genericColInfos = [
+
+        // order appropriate for material        
+        const genericColInfos1 = [
             { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
             { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
@@ -206,8 +215,22 @@ export class ItemFormCostRowComponent implements OnInit {
             { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         ];
 
+        // order appropriate for the rest        
+        const genericColInfos2 = [
+            { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
+            { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+            { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
+            { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+            { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+            { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        ];
+
+
         //let columnInfos: ColumnInfo[] = [];
         const columnInfos = [];
+        let genericColInfos = genericColInfos2;
+        if (this.isMaterialCostType(costType))
+            genericColInfos = genericColInfos1;
 
         for (const genericColInfo of genericColInfos) {
             const columnInfo = { fieldDisplayName: ""};
@@ -234,7 +257,7 @@ export class ItemFormCostRowComponent implements OnInit {
         const labeqColInfo = [
             { "fieldDisplayName": "Productivity", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "Productivity Unit", "fieldName": "unit", "dataType": DataType.String, "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "Mix", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
+            { "fieldDisplayName": "Crew", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
             { "fieldDisplayName": "Rate", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "format": "", "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
             { "fieldDisplayName": "Unit Cost", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -301,36 +324,27 @@ export class ItemFormCostRowComponent implements OnInit {
         return undefined;
     }
 
-    // this is temp stuff
+    // this is temp hack stuff
     isLaborCostType(costType: CostType): boolean {
         //return costType.class == CostClass.Labor; 
-        return costType.code === "Labor"; 
+        return costType.code.indexOf("Labor") >= 0 ; 
     }
 
     isEquipmentCostType(costType: CostType): boolean {
-        return costType.code === "Equipment"; 
+        return costType.code.indexOf("Equip") >= 0; 
     }
 
     isMaterialCostType(costType: CostType): boolean {
-        return costType.code === "Material"; 
+        return costType.code.indexOf("Material") >= 0; 
     }
 
     isSubcontractorCostType(costType: CostType): boolean {
-        return costType.code === "Subcontractor"; 
+        return costType.code.indexOf("Subcon") >= 0; 
     }
 
     isOtherCostType(costType: CostType): boolean {
-        return costType.code === "Other"; 
+        return ! (this.isLaborCostType(costType) || this.isEquipmentCostType(costType) || this.isMaterialCostType(costType) || this.isSubcontractorCostType(costType)); 
     }
-}
-
-// TODO: still think the day will come where keeping track of this will make sense
-enum CostClass {
-    Labor = 0,
-    Material = 1,
-    Equipment = 2,
-    Subcontractor = 3,
-    Other = 4
 }
 
 export class ProductivityUnits {

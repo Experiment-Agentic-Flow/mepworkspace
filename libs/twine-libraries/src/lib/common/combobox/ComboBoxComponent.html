@@ -2,9 +2,9 @@
 <!--<label for="{{id}}" *ngIf="includeMagicLabel" class="magic-label" id="{{id}}Label">{{showMagicLabel ? label : "&nbsp;"}}</label>-->
 <!-- Relative position is REQUIRED to position and scroll the dropdown -->
 <div id="divCombo" style="height: 100%; background-color: transparent; position: relative" tabindex="0" (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (focusout)="onFocusOut($event)">
-    <div id="{{id}}" contenteditable="false" class="flexColumnContainer" [ngClass]="(changeStyle)?'align-items':'align-item'" style="display: flex; outline-width: 0px; align-items: center;"
-    <!-- <div id="{{id}}" contenteditable="false" class="flexColumnContainer" [ngClass]="[(changeStyle)?'align-items':'align-item', (isCssNoBorder) ? 'noBorder' : ''] " style="display: flex; outline-width: 0px; align-items: center;" -->
-         (click)="onClick()" title="{{title}}">
+    <div id="{{id}}" contenteditable="false" class="flexColumnContainer" [ngClass]="(changeStyle)?'align-items':'align-item'" style="display: flex; outline-width: 0px; align-items: center;" (click)="onClick()" title="{{title}}">
+    <!-- <div id="{{id}}" contenteditable="false" class="flexColumnContainer" [ngClass]="[(changeStyle)?'align-items':'align-item', (isCssNoBorder) ? 'noBorder' : ''] " style="display: flex; outline-width: 0px; align-items: center;" (click)="onClick()" title="{{title}}"> -->
+         
         <div [ngClass]="(textStyle)?'combo-icon-medium':'svg-size'" class="flexColumnStatic" *ngIf="iconLeft">
             <mat-icon [ngClass]="(textStyle)?'svg-icon-medium':''" [svgIcon]="iconLeft" inline="true"></mat-icon>
         </div>

@@ -2,7 +2,7 @@
     <!-- TODO: Style class -->
     <div class="centerVertical" style="background-color: white; min-height: 64px;" [style.border-left]="itemRow.isSelected? '5px solid #009AD9' : '5px solid transparent'">
         <data-entry *ngFor="let dataEntryLogic of dataEntryLogics" [id]="dataEntryLogic.id" [logic]="dataEntryLogic" includeMagicLabel="false"
-                    (onFocusEvent)="itemRow.isSelected=true"></data-entry>
+            (onFocusEvent)="itemRow.onFocus()" (onFocusOutEvent)="itemRow.onFocusOut()"></data-entry>
          <more-menu></more-menu>
     </div>
 </div>

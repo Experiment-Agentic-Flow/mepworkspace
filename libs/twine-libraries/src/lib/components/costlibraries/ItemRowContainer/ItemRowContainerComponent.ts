@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, OnInit, Output, EventEmitter } from "@angular/core"
+import { Component, Input, ViewChild, OnInit, Output, EventEmitter, OnChanges, SimpleChanges } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
 import { DxiConstantLineModule } from "devextreme-angular/ui/nested/constant-line-dxi";
@@ -18,39 +18,44 @@ import { ItemRow, GrandCostItem } from "../item-row-container/item-row";
         "./ItemRowContainerComponent.css"
     ]
 })
-export class ItemRowContainerComponent implements OnInit {
+export class ItemRowContainerComponent implements OnInit, OnChanges{
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
-
     @Input() isExpanded: boolean = false;
-
     @Input() library: LibraryDataVM;
-    //@Input() item: ItemVM;
-    //@Input() itemColumns: ItemColumn[];
     @Input() selected: Selected;
-
     @Input() itemRow: ItemRow;
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
     @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
 
+    private _itemRow: ItemRow;
     public unitSearchProvider; // TODO
     public item: Item;
     public systemCostTypes: CostType[] = [];
+    private nameof = <T>(name: keyof T) => name;
 
-     ngOnInit() {
-        let id = "";
+    ngOnChanges(changes: SimpleChanges) {
+        if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
+            this.initFromInputs();
+    }
+    
+    ngOnInit() {
+        let id = "?";
         if (this.itemRow) {
-            this.item = this.itemRow.item;
-            if (this.item)
-                id = this.itemRow.item.id
-        }
+            id = this.itemRow.id
 
         this.systemCostTypes = this.library.systemCostTypes;
 
-        console.log("ngOnInit ItemRowContainerComponent: item.id=" + id);
+        //console.log("ItemRowContainerComponent ngOnInit: item.id=" + id);
+        }
     }
 
- 
+    initFromInputs() {
+        this.item = undefined;
+        if (this.itemRow)
+            this.item = this.itemRow.item;
+    }
+
     wbsColumns: WbsColumn[] = [
         /*{field: "wbsType.name", name: "WBS", width: "200px"},*/
         {field: "code", name: "Code", width: "100px"},
@@ -100,16 +105,16 @@ export class ItemRowContainerComponent implements OnInit {
                 //todo: save the change
                 if (!cell.innerText)
                     after = " ";
-                //console.log(after);
+                console.log(after);
                 after = after.replace(/&lt;/g, "<");
                 after = after.replace(/&gt;/g, ">");
-                //console.log(after);
+                console.log(after);
                 this.item[field] = after;
             }
         }
     }
 
-   // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
+    // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
     // For now, we are doing it here
 
     costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {

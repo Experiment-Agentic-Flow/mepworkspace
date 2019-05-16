@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core"
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core"
 import { TextInputLogic, TextInputLogicMode } from "../../../common/textinput/TextInputLogic"
 //import { AutoCompleteComponent } from "common/components/AutoCompleteComponent"
 //import { ComboBoxComponent } from "common/components/ComboBoxComponent"
@@ -27,7 +27,9 @@ import { DataEntryLogic, DataEntryInfo, DataEntryMode, TextInputRules } from "..
         "./item-form-item-row.component.css"
     ]
 })
-export class ItemFormItemRowComponent implements OnInit {
+export class ItemFormItemRowComponent implements OnInit, OnChanges {
+    //@Input() set itemRow(value: ItemRow) { this.setItemRow(value); }
+    //get itemRow() { return this.getItemRow(); }
     @Input() itemRow: ItemRow;
     @Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
@@ -39,12 +41,13 @@ export class ItemFormItemRowComponent implements OnInit {
     public item: Item;
     public formulas: {id: string, name: string}[];
     public columnInfos: any[];//ColumnInfo[];
-    public includeJcc = true;
+    //public includeJcc = true;
     public dataEntryLogics: DataEntryLogic[] = [];
     public label: string;
     public iconName: string;
     public textInputLogicItemCode: TextInputLogic;
     private itemCodeFieldName: string;
+    private _itemRow: ItemRow;
     private nameof = <T>(name: keyof T) => name;
      
     get showDetails(): boolean {
@@ -59,50 +62,56 @@ export class ItemFormItemRowComponent implements OnInit {
         this.itemRow.isSelected = true;
     }
 
+    // setItemRow(itemRow: ItemRow) {
+    //     this._itemRow = itemRow;
+
+    //     let id = "null";
+    //     if (this._itemRow)
+    //         id = this._itemRow.id;
+
+    //     console.log("ItemFormItemRowComponent setItemRow: item.id=" + id);
+    // }
+
+    // getItemRow(): ItemRow {
+    //     return this._itemRow;
+    // }
+   
     constructor() {
         this.label = "";
         this.iconName = "";
         this.itemCodeFieldName = this.nameof<Item>("code") as string;
         this.columnInfos = [];
+        this.formulas = [];
+    }
+
+    ngOnChanges(changes: SimpleChanges) {
+        if (Object.keys(changes).any(key => key == this.nameof<ItemFormItemRowComponent>("itemColumnInfos")))
+            this.columnInfos = this.getColumnInfosForItem();
+
+        if (Object.keys(changes).any(key => key == this.nameof<ItemFormItemRowComponent>("itemRow")))
+            this.initFromInputs();
     }
 
     ngOnInit() {
-        console.log("ngOnInit on itemRow: " + this.itemRow.item ? this.itemRow.item.id : "undefined");
-        this.formulas = this.itemRow.formulas;
-        this.columnInfos = this.getColumnInfosForItem();
-        this.item = this.itemRow.item;
+        //console.log("ItemFormItemRowComponent ngOnInit");
+    }
+
+    initFromInputs() {
+        this.item = undefined;
+        if (this.itemRow) {
+            this.item = this.itemRow.item;
+            this.formulas = this.itemRow.formulas;
+        }
+
         if (this.item) {
             const entries: DataEntryInfo[] = [];
  
+            this.dataEntryLogics.clear();
+
             this.columnInfos.forEach(column => {
                 const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.textInputRules);
                 entries.push(entry);
             });
-
-            // create the callback function for handling changes
-            const valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
-                // handle the checkbox combo as the array of ids that it is
-                if (fieldName === "costTypes") {
-                    let selectedIds: string[]; // = newValue;
-                    if (Array.isArray(newValue))
-                        selectedIds = newValue;
-
-                    if (selectedIds != undefined)
-                        this.addOrRemoveCostTypes(selectedIds);
-                } else {
-                    // regular fields
-                    let oldValue = this.getFieldValue(this.item, fieldName);
-                    
-                    if (oldValue == undefined) {
-                        oldValue = this.defaultValueFromDataType(dataType);
-                    }
-
-                    if (oldValue != newValue) {
-                        this.setFieldValue(this.item, fieldName, newValue);
-                        this.fieldChanged.emit(fieldName);
-                    }
-                }
-            };
 
             entries.forEach(entry => {
                 const elementId = ItemFormItemRowComponent.generateElementId(this.itemRow, entry.fieldName);
@@ -112,7 +121,7 @@ export class ItemFormItemRowComponent implements OnInit {
                     const costTypes = this.systemCostTypes;
                     const checkableItems = costTypes ? costTypes.map(ct => ({ id: ct.id, name: ct.name })) : [];
 
-                    logic = new DataEntryLogic(elementId, undefined, entry, valueChanged);
+                    logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
                     logic.comboBoxSource = checkableItems;
                     logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(); 
                  } else {
@@ -123,7 +132,7 @@ export class ItemFormItemRowComponent implements OnInit {
                         value = this.defaultValueFromDataType(entry.dataType);
                     }
 
-                    logic = new DataEntryLogic(elementId, value, entry, valueChanged);
+                    logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
 
                     if (entry.fieldName === this.itemCodeFieldName) {
                         this.textInputLogicItemCode = logic.textInputLogic;
@@ -144,7 +153,33 @@ export class ItemFormItemRowComponent implements OnInit {
         }
     }
 
+    // the callback function for handling changes
+    private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
+        // handle the checkbox combo as the array of ids that it is
+        if (fieldName === "costTypes") {
+            let selectedIds: string[]; // = newValue;
+            if (Array.isArray(newValue))
+                selectedIds = newValue;
+
+            if (selectedIds != undefined)
+                this.addOrRemoveCostTypes(selectedIds);
+        } else {
+            // regular fields
+            let oldValue = this.getFieldValue(this.item, fieldName);
+            
+            if (oldValue == undefined) {
+                oldValue = this.defaultValueFromDataType(dataType);
+            }
+
+            if (oldValue != newValue) {
+                this.setFieldValue(this.item, fieldName, newValue);
+                this.fieldChanged.emit(fieldName);
+            }
+        }
+    };
+
     // this is handy also for unit testing
+    // Made this static so the container of the list of items can set focus to the right textInput when it needs to
     static generateElementId(itemRow: ItemRow, fieldName: string): string {
         return "item-" + itemRow.id + "-" + fieldName;
     }
