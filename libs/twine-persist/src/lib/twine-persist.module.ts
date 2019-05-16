@@ -16,6 +16,13 @@ import {
 import { CostLibrariesEffects } from './+state/costlibraries/costlibraries.effects';
 import { CostLibrariesFacade } from './+state/costlibraries/costlibraries.facade';
 import {
+  COSTLIBRARYITEMS_FEATURE_KEY,
+  initialCostLibraryItemsState as costLibraryItemsInitialState,
+  costLibraryItemsReducer
+} from './+state/cost-library-items/cost-library-items.reducer';
+import { CostLibraryItemsEffects } from './+state/cost-library-items/cost-library-items.effects';
+import { CostLibraryItemsFacade } from './+state/cost-library-items/cost-library-items.facade';
+import {
   COSTTYPES_FEATURE_KEY,
   initialCostTypeState as costtypesInitialState,
   costtypesReducer
@@ -34,11 +41,15 @@ import { TwinePersistConfigService } from './config/services/twine-persist-confi
     StoreModule.forFeature(COSTLIBRARIES_FEATURE_KEY, costLibrariesReducer, {
       initialState: costlibrariesInitialState
     }),
+    EffectsModule.forFeature([CostLibraryItemsEffects]),
+    StoreModule.forFeature(COSTLIBRARYITEMS_FEATURE_KEY, costLibraryItemsReducer, {
+      initialState: costLibraryItemsInitialState
+    }),
     EffectsModule.forFeature([CostLibrariesEffects]),
     StoreModule.forFeature(COSTTYPES_FEATURE_KEY, costtypesReducer, { initialState: costtypesInitialState }),
     EffectsModule.forFeature([CosttypesEffects])
   ],
-  providers: [CostLibrariesFacade, CosttypesFacade]
+  providers: [CostLibrariesFacade, CosttypesFacade, CostLibraryItemsFacade]
 })
 export class TwinePersistModule {
   public static forRoot(config: TwinePersistConfig): ModuleWithProviders {
