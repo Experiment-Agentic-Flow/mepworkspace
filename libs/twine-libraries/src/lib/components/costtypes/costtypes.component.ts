@@ -114,7 +114,7 @@ ngAfterViewChecked() {
     costTypeDto.pendingDuplicate = false;
     let newData = Object.assign({},costTypeDto);
     newData.id = Guid.create().toString();
-    newData.name = "CopyOf " + newData.name
+    newData.name = "Copy of " + newData.name
     this.costtypefacade.duplicateCostType(newData);
     this.scrollToBottom();
     }
