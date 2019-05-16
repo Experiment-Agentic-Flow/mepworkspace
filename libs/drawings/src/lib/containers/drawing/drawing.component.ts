@@ -11,6 +11,7 @@ import { ClearToken, AuthState } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-drawing',
   templateUrl: './drawing.component.html',
+  styleUrls: ['./drawing.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrawingComponent implements OnInit {
