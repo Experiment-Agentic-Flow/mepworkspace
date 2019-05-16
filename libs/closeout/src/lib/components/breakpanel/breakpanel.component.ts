@@ -1,9 +1,10 @@
 import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
-import { BreakdownType, CloseoutFacade } from '@hcworkspace/persist';
+import { BreakdownType, CloseoutFacade, BreakdownPayloadModel } from '@hcworkspace/persist';
 import {
-  DxFormComponent
+  DxFormComponent 
 } from 'devextreme-angular';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators'
+import * as _ from 'lodash';
 @Component({
   selector: 'mep-breakpanel',
   templateUrl: './breakpanel.component.html',
@@ -18,24 +19,39 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   alive = true;
   showDefine: boolean;
   enableTrashIcon: boolean;
+  breakdownPayloadModelCopy: BreakdownPayloadModel;
+  selectedBreakdownVal: string;
   constructor(private closeoutFacade: CloseoutFacade) {
     this.onValueChanged = this.onValueChanged.bind(this);
 
   }
 
   ngOnInit() {
+   
     this.initShowDefineBreakdownDDL();
+    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
+    if ( data.selectedBreakdown === BreakdownType.System.toString() ||  data.selectedBreakdown.toString() === '0'){
+      this.selectedBreakdownVal = "System";
+      this.enableTrashIcon = true;
+    }
+    else if ( data.selectedBreakdown === BreakdownType.Drawing.toString() ||  data.selectedBreakdown.toString() === '1'){
+      this.selectedBreakdownVal = "Drawing";
+      this.enableTrashIcon = true;
+    }
+    });
   }
 
   initShowDefineBreakdownDDL() {
     //behavior subject to tell us what to show in the html
     this.closeoutFacade.onshowDefineBreakdownDDL.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.showDefine = data;
+       
     });
   }
   onValueChanged(e) {
     this.enableTrashIcon = true;
     this.breakdownTypeSelected = e.value;
+    this.selectedBreakdownVal = e.value;
     this.showBreakdownType.emit(e.value);
   }
 
@@ -45,6 +61,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   }
 
   addBreakdownClicked() {
+    this.selectedBreakdownVal = null;
     this.closeoutFacade.BreakdownDefineDDLShow(true);
   }
 

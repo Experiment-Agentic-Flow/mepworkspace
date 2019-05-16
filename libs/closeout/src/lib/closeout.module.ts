@@ -7,7 +7,7 @@ import { AuthguardService } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
 import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule, CLOSEOUT_FEATURE_KEY } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
-import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxPopupModule, DxListModule, DxTextBoxModule, DxFormModule } from 'devextreme-angular';
+import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxPopupModule, DxListModule, DxTextBoxModule, DxFormModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule,ReactiveFormsModule } from '@angular/forms';
@@ -56,6 +56,7 @@ export const closeoutRoutes: Route[] = [
     DxPopupModule,
     DxListModule,
     DxTextBoxModule,
+    DxSelectBoxModule,
     DxFormModule,
     PersistModule,
     StoreModule.forFeature(CLOSEOUT_FEATURE_KEY, closeoutReducer, { initialState: initialCloseoutState }),

@@ -8,8 +8,8 @@
   </div>
   <div class="col-9">
     <mep-breakglobal (globalFactorsChanged)="onGlobalFactorsChanged($event)" (globalFactorsChanged)="onGlobalFactorsChanged($event)"></mep-breakglobal>
-    <div *ngIf="showSystemBreakdown"><mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem></div>
-    <div *ngIf="showDrawingBreakdown"><mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing></div>
+    <div *ngIf="showSystem"><mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem></div>
+    <div *ngIf="showDrawing"><mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing></div>
   </div>
 </div>
 <hr style="width:100%" />

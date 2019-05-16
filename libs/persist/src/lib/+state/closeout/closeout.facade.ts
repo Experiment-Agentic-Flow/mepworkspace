@@ -174,9 +174,9 @@ export class CloseoutFacade {
     this.store.dispatch(new LoadBreakdown());
   }
 
-  // saveBreakdown(breakdownPayloadModel: BreakdownPayloadModel) {
-  //   this.store.dispatch(new CreateBreakdownPayloadModel(breakdownPayloadModel));
-  // }
+  saveBreakdown(breakdownPayloadModel: BreakdownPayloadModel) {
+    this.store.dispatch(new CreateBreakdownPayloadModel(breakdownPayloadModel));
+  }
 
   updateGlobalFactors(data: GlobalFactors[]) {
     this.store.dispatch(new UpdateGlobalFactorsModel(data));

@@ -10,7 +10,7 @@ import { LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipm
   CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved, 
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, 
   UpdateLaborPricingModel,UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError, 
-  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError } from './closeout.actions';
+  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel } from './closeout.actions';
 import { CloseoutService } from './services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated } from '../estimates/estimates/estimates.actions';
@@ -406,6 +406,24 @@ loadBreakdownFactoring$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBre
     return new FinalPricingLoadError(error);
   }
 });
+
+
+@Effect()
+  updateBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateBreakdownPayloadModel, {
+    run: (action: CreateBreakdownPayloadModel, state: CloseoutPartialState) => {
+      const payload = {...state[CLOSEOUT_FEATURE_KEY].breakdown};
+      payload.selectedBreakdown = action.payload.selectedBreakdown;
+      return this.closeoutService.saveBreakdown(payload).pipe(
+        map(data => {
+          return new CreateBreakdownPayloadModelSaved(data);
+        })
+      )
+    },
+    onError: (action: CreateBreakdownPayloadModel, error) => {
+      console.error('Error', error);
+      return new CreateBreakdownPayloadModelSaveError(error);
+    }
+  });
 
 @Effect()
   updateGlobalFactorBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateGlobalFactorsModel, {

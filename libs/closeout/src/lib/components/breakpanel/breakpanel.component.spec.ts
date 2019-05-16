@@ -7,9 +7,11 @@ describe('BreakpanelComponent', () => {
   let component: BreakpanelComponent;
   let fixture: ComponentFixture<BreakpanelComponent>;
   const closeoutFacade = <any>{
+    breakdown$: of(),
     get onshowDefineBreakdownDDL() {
       return of();
     } 
+    
   };
   beforeEach(async(() => {
     TestBed.configureTestingModule({
