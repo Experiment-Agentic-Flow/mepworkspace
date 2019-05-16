@@ -13,6 +13,7 @@ import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -54,6 +55,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.sub.unsubscribe();
   }
 
+  // Demo only
+  costCenterNames = "";
+
   mapLibraryDtoToVM(dto: LibraryDataDto) {
     // TODO: Reset library
     let vm = this.library;
@@ -62,8 +66,22 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.name = dto.name;
     vm.notes = dto.notes;
 
+    if (dto.costCenters.length > 0){
+      this.library.costCenters = [];
+      dto.costCenters.forEach(cc => {
+        let ccvm = new CostCenterVM();
+        ccvm.id = cc.id;
+        ccvm.name = cc.name;
+        ccvm.libraryId = cc.libraryId;
+        this.library.costCenters.push(ccvm);
+        this.costCenterNames += cc.name + ', ';
+      });
+    } else {
+      this.library.costCenters = undefined;
+      this.costCenterNames = "";
+    }
+    
     //TODO: get or map these
-    //vm.costCenters = 
     //vm.systemCostTypes = 
     //vm.systemWbsTypes = 
     //vm.systemWbses = 
