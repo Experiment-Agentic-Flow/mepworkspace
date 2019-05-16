@@ -15,6 +15,7 @@ export enum PricedItemsGridColumns {
     Labor = "laborHours",
     TotalPrice = "totalPrice",
     TotalLabor = "totalLabor",
+    Drawing = "drawingName"
 };
 
 export class PricedItemsPage {
@@ -44,7 +45,7 @@ export class PricedItemsPage {
     laborTotal = browser.element(by.css('[data-test="total-labor"]'));
     materialTotal = browser.element(by.css('[data-test="total-material"]'));
     applyDiscountMultiplierButton = browser.element(by.id('apply-discount-multiplier'));
-    changeDiscountMultiplierPopUp = browser.element(by.className("dx-overlay-content dx-popup-normal dx-resizable"));
+    changeDiscountMultiplierPopUpTitle = browser.element(by.className('dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title'));
     discountMultiplierGroup = browser.element(by.id('discountValue'));
     discountMultiplierInputBox = this.discountMultiplierGroup.element(by.css('input[class="dx-texteditor-input"]'));
     cancelButton = browser.element(by.css('button[data-test="cancel-apply-discount"]'))
@@ -83,12 +84,14 @@ export class PricedItemsPage {
 
     private getAllGroupedByColumnsInHeaderPanel(): ElementArrayFinder { return this.groupPanel.all(by.css('div[class="dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action"]')) }
     private getColumnHeaderCell(column: PricedItemsGridColumns): ElementFinder { return this.pricedItemsHeadersTable.all(by.css('[data-test-header="' + column + '"]')).first() };
-    private getAllGroupHeaderRows(column: PricedItemsGridColumns): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]')) }
+    private getAllGroupHeaderRows(column: PricedItemsGridColumns): ElementArrayFinder { 
+        return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]')) 
+    }
     private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
     private getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
 
     private getAllCellElementsForColumn(column: PricedItemsGridColumns): ElementArrayFinder {
-        return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]'))
+        return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]'));
     }
 
     private getAllColumnsInGroupHeaderRow(requiredHeaderRowText): ElementArrayFinder {
@@ -128,12 +131,6 @@ export class PricedItemsPage {
         })
     }
 
-    isCorrectValidationErrorMessageDisplayed(errorMessage: string): promise.Promise<boolean> {
-        return this.changeDiscountMultiplierPopUp.getText().then((popUpTitle) => {
-            return popUpTitle.includes(errorMessage) ? true : false
-        })
-    }
-
     getAllCellValuesForColumn(column: PricedItemsGridColumns): promise.Promise<string[]> {
 
         return this.getAllCellElementsForColumn(column).then((cells: ElementFinder[]) => {
@@ -155,16 +152,11 @@ export class PricedItemsPage {
         });
     }
 
-    clearDiscountMultiplierInputBoxUsingBackspace(): void {
-        this.getTextDisplayedInDiscountMultiplierInputBox().then((existingText) => {
-            for (let i = 0; i < existingText.length; i++) {
-                this.discountMultiplierInputBox.sendKeys(protractor.Key.BACK_SPACE);
-            }
-        })
-    }
-
-    clickOutsideOfDiscountMultiplierInputBox(): void {
-        this.changeDiscountMultiplierPopUp.click();
+    async clearDiscountMultiplierInputBoxUsingBackspace() {
+        const existingText = await this.getTextDisplayedInDiscountMultiplierInputBox();
+        for (let i = 0; i < existingText.length; i++) {
+            await this.discountMultiplierInputBox.sendKeys(protractor.Key.BACK_SPACE);
+        }
     }
 
     getValidationErrorMessage(): promise.Promise<string> {
@@ -180,23 +172,17 @@ export class PricedItemsPage {
         this.pricedItemsSearchBox.sendKeys(text);
     }
 
-    isTitleOfDiscountMultiplierPopUpCorrect(): promise.Promise<boolean> {
-        return this.changeDiscountMultiplierPopUp.getText().then((popUpTitle) => {
-            return popUpTitle.includes("Change discount multiplier") ? true : false
-        })
-    }
-
-    enterNewDiscountMultiplier(discountValue): void {
-        this.clearDiscountMultiplierInputBoxUsingBackspace();
-        this.discountMultiplierInputBox.sendKeys(discountValue);
+    async enterNewDiscountMultiplier(discountValue) {
+        await this.clearDiscountMultiplierInputBoxUsingBackspace();
+        await this.discountMultiplierInputBox.sendKeys(discountValue);
     }
 
     async cancelChangesToDiscountMultiplier() {
         await this.cancelButton.click();
     }
 
-    clickChangeDiscountMultiplierButton(): void {
-        this.changeMultiplierButton.click();
+    async clickChangeDiscountMultiplierButton() {
+        await this.changeMultiplierButton.click();
     }
 
     isApplyDiscountMultiplierButtonDisplayed(): promise.Promise<boolean> {
@@ -308,20 +294,19 @@ export class PricedItemsPage {
         });
     }
 
-    getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn: PricedItemsGridColumns): promise.Promise<number> {
-        return this.getAllGroupHeaderRows(groupedByColumn).count();
+    async getNumberOfGroupHeaderRowsGroupedByColumn(column: PricedItemsGridColumns): promise.Promise<number> {
+        const noOfGroupHeaderRows = await this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]')).count();
+        return noOfGroupHeaderRows;
     }
 
-    getAllGroupHeadersGroupedByColumn(groupedByColumn: PricedItemsGridColumns): promise.Promise<string[]> {
-        return this.getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn).then((noOfGroupRows) => {
-            const allGroupHeaders: string[] = [];
-            for (let i = 0; i < noOfGroupRows; i++) {
-                this.getAllGroupHeaderRows(groupedByColumn).get(i).getAttribute('data-test-group-value').then((groupHeader) => {
-                    allGroupHeaders.push(groupHeader.trim());
-                })
-            }
-            return allGroupHeaders;
-        })
+    async getAllGroupHeadersGroupedByColumn(groupedByColumn: PricedItemsGridColumns): promise.Promise<string[]> {
+        const noOfGroupRows = await this.getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn);
+        const allGroupHeaders: string[] = [];
+        for (let i = 0; i < noOfGroupRows; i++) {
+            const groupHeader = await this.getAllGroupHeaderRows(groupedByColumn).get(i).getAttribute('data-test-group-value');
+            allGroupHeaders.push(groupHeader.trim());
+        }
+        return allGroupHeaders;
     }
 
     getTextInHeaderPanel(): promise.Promise<string> {
@@ -332,8 +317,8 @@ export class PricedItemsPage {
         browser.actions().dragAndDrop(this.getColumnHeaderCell(column), this.headerPanel).perform();
     }
 
-    selectAllRows(): void {
-        this.selectAllCheckbox.click();
+    async selectAllRows() {
+        await this.selectAllCheckbox.click();
     }
 
     unselectAllRows(): void {
@@ -392,8 +377,8 @@ export class PricedItemsPage {
     }
 
     async selectRows(...rowIndexes) {
-        for(let i = 0; i < rowIndexes.length; i++) {
-            const allCheckboxes = await this.getAllSelectRowCheckboxes(); 
+        for (let i = 0; i < rowIndexes.length; i++) {
+            const allCheckboxes = await this.getAllSelectRowCheckboxes();
             await browser.executeScript('arguments[0].scrollIntoView()', allCheckboxes[rowIndexes[i]]);
             await allCheckboxes[rowIndexes[i]].click();
         }
