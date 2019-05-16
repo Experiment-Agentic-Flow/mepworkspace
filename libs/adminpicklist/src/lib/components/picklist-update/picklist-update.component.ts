@@ -16,8 +16,6 @@ export class PicklistUpdateComponent implements OnInit {
   constructor(public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
-    //for debugging
-    //const systeminput = this.system;
     if (this.allpicklists) {
       this.systempicklists = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
     }

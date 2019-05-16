@@ -107,7 +107,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade,
     private router: Router
   ) {}
 

@@ -68,7 +68,7 @@ const env = browserWindow['__environment'] || {}
     PersistModule.forRoot(persistConfig),
     LicenseModule,
     TwineLibrariesModule,
-    TwinePersistModule,
+    TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),

@@ -9,7 +9,6 @@ export interface GeneralExpensePayloadModel {
 
 export interface GeneralExpenseViewModel {
   id: string;
-  estimateId: string;
   generalExpense: string;
   quantity: number;
   cost: number;
@@ -25,7 +24,6 @@ export interface GeneralExpenseViewModel {
 export class NewGeneralExpenseViewModel implements GeneralExpenseViewModel {
 
   id: string;
-  estimateId: string;
   generalExpense: string;
   quantity: number;
   cost: number;
@@ -40,4 +38,9 @@ export class NewGeneralExpenseViewModel implements GeneralExpenseViewModel {
     Object.assign(this, generalExense);
 
   }
+
+  
 }
+
+ 
+ 

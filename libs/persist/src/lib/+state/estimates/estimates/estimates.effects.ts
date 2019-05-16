@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { map, switchMap, mergeMap, mapTo, tap } from 'rxjs/operators'
+import { map, switchMap, mergeMap, mapTo } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
@@ -24,7 +24,10 @@ import {
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
-  EstimateFirstDrawingLoaded} from './estimates.actions';
+  EstimateFirstDrawingLoaded,
+  DuplicateEstimate,
+  DuplicateEstimateError,
+  EstimateDuplicated} from './estimates.actions';
 import { from, of, merge } from 'rxjs';
  
 @Injectable()
@@ -107,19 +110,24 @@ export class EstimatesEffects {
     }
   );
 
-  // @Effect()
-  // saveEstimates$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.SaveEstimates, {
-  //   run: (action: SaveEstimates) => {
-  //     // Your custom REST 'load' logic goes here. For now just return an empty list..
-  //     return this.restestimateService.saveEstimates(action.payload).pipe( 
-  //     map(() => {
-  //         return new EstimatesSaved();
-  //       }
-  //     ));
-  //   },
-  //   onError: (action: SaveEstimates, error) => {
-  //     console.error('Error', error);
-  //     return new SaveEstimatesError(error);
-  //   }
-  // });
+
+  @Effect()
+  duplicateEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.DuplicateEstimate, {
+    run: (action: DuplicateEstimate, state: any) => {
+
+      return this.restestimateService.duplicateEstimate(action.payload).pipe(
+        mergeMap(data =>
+          [
+            new EstimateDuplicated(action.payload),
+            new LoadEstimates(),
+          ]
+        )
+      )
+    },
+    onError: (action: DuplicateEstimate, error) => {
+      console.error('Error', error);
+      return new DuplicateEstimateError(error);
+    }
+  });
+
 }
