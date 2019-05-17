@@ -79,6 +79,10 @@ export class CosttypeRowComponent implements OnInit {
     this.moreItems.push(moreMenuClicked);
   }
 
+  get toolTipCostCategoryName() {
+    return this.name.hasValue ? this.name.value : '';
+  }
+
   applyNameChanges() {
 
     if (this.name.hasError) {
@@ -121,11 +125,18 @@ export class CosttypeRowComponent implements OnInit {
     // if the trim is diff from what the user entered, force the trim into the textInput
     if (trim != textLogic.value) textLogic.setValueDirect(trim);
 
-    const values = new CostTypeDto();
+    let values = new CostTypeDto();
     values[costFieldName] = trim;
     this.costtype[costFieldName] = trim;
-    this.costTypesFacade.editCostType(this.costtype.id, values);
-    this.onUpdatedRow.emit(this.costtype);
+
+    if (this.costtype.name === this.name.value) {
+      console.log('No changes');
+    } else {
+      this.costtype.name = this.name.value;
+      this.costtype.datemodified = new Date();
+      this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
+      this.onUpdatedRow.emit(this.costtype);
+    }
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
@@ -157,15 +168,15 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
-    if (this.name.dirty && this.name.value != undefined) {
-      if (this.name.value.length > this.consts.maxLengths.costtypename) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypename };
-        return false;
-      }
+    if(this.name.dirty && this.name.value != undefined) {
+      if (this.name.value.length >  this.consts.maxLengths.costtypename) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypename };
+      return false;
     }
+  }  
 
-    if (this.name.value == undefined || this.name.value.trim() == '') {
+    if (this.name.value === undefined || this.name.value.trim() === '') {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
@@ -181,7 +192,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   validateNameBlur(): boolean {
-    if (this.name.value == undefined || this.name.value.trim().length == 0) {
+    if (this.name.value === undefined || this.name.value.trim().length === 0) {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
