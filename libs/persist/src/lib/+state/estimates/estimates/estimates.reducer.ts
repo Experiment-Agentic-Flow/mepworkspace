@@ -139,6 +139,15 @@ export function estimatesReducer(
       break;
     }
 
+    case EstimatesActionTypes.EstimateDuplicated: {
+      state = {
+        ...state,
+        estimateList: [...state.estimateList, action.duplicateEstimate],
+        selectedId: action.duplicateEstimate.id
+      };
+      break;
+    }
+
     // case EstimatesActionTypes.SaveEstimates: {
     //   state = {
     //     ...state,

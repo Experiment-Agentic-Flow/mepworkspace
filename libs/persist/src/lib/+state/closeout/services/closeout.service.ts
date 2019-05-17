@@ -19,11 +19,13 @@ export class CloseoutService {
 
   //creates labor, expense and equipment templated/default data for enduser guide in form of sample data they can use
   initCloseData(estimateId: string): Observable<boolean> {
-    return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, { responseType: 'text' as 'json' }).pipe(
-      catchError(this.handleError('init closeout data', null)
-      ));
-
+    return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, { responseType: 'text' as 'json' }).pipe();
   }
+
+  duplicateCloseoutData(originalId: string, targetId: string) {
+    return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/copycloseout/' + originalId + '/' + targetId, { responseType: 'text' as 'json' }).pipe();
+  }
+
 
   // getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
   //   return this.httpClient
