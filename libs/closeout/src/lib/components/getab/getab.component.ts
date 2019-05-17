@@ -22,7 +22,6 @@ export class GetabComponent implements OnInit, OnDestroy {
   dataSourceLength = 0;
   newGeneralExpense: GeneralExpenseViewModel = {
     id: null,
-    estimateId: null,
     generalExpense: '[Add General Expense]',
     quantity: 0,
     cost: 0,
@@ -54,7 +53,7 @@ export class GetabComponent implements OnInit, OnDestroy {
     );
 
     this.closeoutFacade.generalExpense$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.updatedGeneralExpensePayload = x;
+      this.updatedGeneralExpensePayload = {...x};
     });
   }
   deleteRow(data) {

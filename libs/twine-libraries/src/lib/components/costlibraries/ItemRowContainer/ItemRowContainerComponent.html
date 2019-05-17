@@ -23,6 +23,11 @@
          
     </div> 
     <div *ngIf="isExpanded" style="margin: 16px" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
+        <div style="display: table-cell; float: right; padding-top: 4px">
+            <more-menu id="item-more-menu-{{id}}" [items]="menuItems" (onItem)="moreClicked($event)"></more-menu>
+        </div>
+    </div>
+    <div style="margin: 16px" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
         [style.display]="isExpanded ? 'block' : 'none'">
         <twn-tabs tabWidth="350px">
             <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white">
@@ -65,7 +70,7 @@
                 <div class="tab-div">
                     <div style="padding-bottom: 8px; margin-left: 16px">
                         <ng-container *ngFor="let wbsType of wbsTypes">
-                            <wbs-row [library]="library" [wbsType]="wbsType" [item]="item" [wbsColumns]="wbsColumns"></wbs-row>
+                            <wbs-row [library]="library" [wbsType]="wbsType" [item]="item"></wbs-row>
                         </ng-container>
                     </div>
                 </div>

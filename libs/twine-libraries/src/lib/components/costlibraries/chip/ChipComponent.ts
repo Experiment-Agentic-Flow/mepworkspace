@@ -109,7 +109,7 @@ export class ChipItem {
     deselect() {
         this.isSelected = false;
         if (this.config.canFilter)
-            this.showLeftIcon = false;
+            this.showLeftIcon = false;        
     }
 }
 
@@ -118,8 +118,9 @@ export class Type1ChipItem extends ChipItem {
 
     constructor(id: string, text: string, config: BaseChipConfig) {
         super(id, text, config);
-        this.textInput.validatorKey = () => this.validateNameKey();
-        this.textInput.validatorBlur = () => this.validateNameBlur();
+        //In future it may be required
+        // this.textInput.validatorKey = () => this.validateNameKey();
+        // this.textInput.validatorBlur = () => this.validateNameBlur();
         this.textInput.value = this.text;
     }
 
@@ -231,11 +232,11 @@ export class ChipSelectionLogic {
         selection.selected = [];
         selection.deselected = [];
 
-        items.forEach(i => {
-            if (i.isSelected)
-                selection.selected.push(i.id);
+        items.forEach(i => { 
+            if (i.isSelected) 
+                selection.selected.push(i.id); 
             else
-                selection.deselected.push(i.id);
+                 selection.deselected.push(i.id);
         });
 
         return selection;
@@ -261,6 +262,7 @@ export class ChipComponent {
     // [chip id, event]
     @Output() onClick = new EventEmitter<[string, MouseEvent]>();
     // [chip id, menu id]
+    @Output() onRemoveWhileEditing = new EventEmitter<string>();
     @Output() onMenuItem = new EventEmitter<[string, string]>();
     
     isEditing = false;
@@ -277,18 +279,19 @@ export class ChipComponent {
 
     get bgColor() {
         if (this.item.config.canFilter) {
-            // Prefer focus to select
-            if (this._hasFocus)
+            //Prefer focus to select
+            if (this._hasFocus && !this.item.select)
                 return this.colors.chipFocus;
             if (this.item.isSelected)
                 return this.colors.chipHover;
+            if (this.item.deselect)
+                return this.colors.chipBackground;
         }
-
         return this.colors.chipBackground;
     }
 
     get textColor() {
-        return this.item.config.canFilter && (this.item.isSelected || this._hasFocus)? "white": this.colors.text;
+        return this.item.config.canFilter && (this.item.isSelected || this._hasFocus && !this.item.select)? "white": this.colors.text;
     }
 
     get rightBtnColor() {
@@ -371,15 +374,15 @@ export class ChipComponent {
             this.item.text = t1.textInput.value;        
         if(t1.textInput.value.length <=0 || t1.textInput.value.trim() == "")
         {
-            t1.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
-             return false;
+            this.onRemoveWhileEditing.next(this.item.id);
+            this.isEditing = false;
         } 
         else if(t1.textInput.value.length > 0){
             // Don't fire for Enter since focus out will do it
             this.onSave.next(this.item.id);
             this.isEditing = false;
             setTimeout(() => this.getWidth(), 250);
-        }    
+        }        
     }
 
     menuItemClicked(mi: [string, string]) {

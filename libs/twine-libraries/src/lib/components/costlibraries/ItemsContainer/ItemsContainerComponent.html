@@ -30,6 +30,10 @@
         <!-- 
             <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47>
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
+    <div id="items-list" class="item-list" [style.height]="selected.item ? '0px' : 'auto'">
+        <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47>
+            <ng-container *cdkVirtualFor="let item of library.items">
+                <!-- TODO: Hovering background similar to Admin's roles -->
                 <item-row-container [library]="library" [item]="item" [itemColumns]="itemColumns" [selected]="selected" [isExpanded]="false"></item-row-container>
             </ng-container>
         </cdk-virtual-scroll-viewport> 
@@ -44,6 +48,8 @@
                     [itemColumnInfos]="itemColumnInfos" 
                     [testItemUniqueItemCode]="testItemUniqueItemCode"></item-row-container>
             </ng-container>
+            <!-- Padding for More -->
+            <div style="height: 60px">&nbsp;</div>
         </cdk-virtual-scroll-viewport>
         
     </div>
