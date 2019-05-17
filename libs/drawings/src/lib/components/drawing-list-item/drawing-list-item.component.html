@@ -2,6 +2,8 @@
 
   <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
     <img data-test="drawing-thumbnail" class="w-100 img-fluid" src="{{drawing.thumbnailPath}}" />
+
+    <i class="ticons ticons-expand_content thumbnail-expand"></i>
   </div>
 
   <div class="col-3 image-container drawing-converting-indicator" *ngIf="drawing.isConverting">

@@ -83,6 +83,19 @@
     }
 }
 
+i.thumbnail-expand{
+    position: absolute;
+    transform: rotate(45deg);
+    font-size: 40px;
+    opacity: 0;
+    transition: opacity .3s linear;
+}
+
+.drawing-preview-thumbnail:hover i.thumbnail-expand{
+    opacity: 1;
+    transition: opacity .3s linear;
+}
+
 .drawing-preview-thumbnail {
     cursor: pointer;
     max-height: 100px;
