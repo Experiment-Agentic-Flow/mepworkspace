@@ -46,12 +46,12 @@ export class ItemRowContainerComponent {
 
     ngOnInit(){
         // TODO: Hide/disable item w/ pending action
-        let menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
-        menuItem.key = MoreKeys.Delete;
+        let menuItem = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
+        menuItem.key = MoreKeys.Duplicate;
         this.menuItems.push(menuItem);
         
-        menuItem = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
-        menuItem.key = MoreKeys.Duplicate;
+        menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+        menuItem.key = MoreKeys.Delete;
         this.menuItems.push(menuItem);
     }
 
