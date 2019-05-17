@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, NewLaborCrewItemModel, LaborRateType, CloseoutService } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/persist';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile } from 'rxjs/operators';

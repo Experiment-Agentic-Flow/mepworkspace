@@ -23,5 +23,6 @@
     window.__environment.loggerURI = "";
 
     window.__environment.legacyTwineURI = "https://staging.stimating.com/twine-dev";
+    window.__environment.costLibraryURI = "https://dev-services.trimbleplatform.ninja/costlibraries";
 
 }(this));

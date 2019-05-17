@@ -50,10 +50,10 @@ describe('ViewcostlibrariesComponent', () => {
     ]);
   });
 
-  // TODO: Revisit later - Confusion on enabling realService as true to use real api service in costLibraryFacadeStub.
-  xdescribe('onInit', () => {
+  describe('onInit', () => {
     it('should assign systemwbses observables.', () => {
       const costlibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
+      costlibrariesFacadeStub.realService = true;
       spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of([]));
 
       const testFixture = TestBed.createComponent(ViewcostlibrariesComponent);

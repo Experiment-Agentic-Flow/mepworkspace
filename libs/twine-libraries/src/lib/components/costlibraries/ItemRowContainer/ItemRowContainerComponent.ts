@@ -2,8 +2,10 @@ import { Component, Input, ViewChild } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
-import { DxiConstantLineModule } from "devextreme-angular/ui/nested/constant-line-dxi";
+import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { LocalizationManager } from '../../../common/localization/LocalizationManager';
+import { MoreKeys } from '../../../common/MoreMenuComponent';
 
 @Component({
     selector: "item-row-container",
@@ -23,12 +25,7 @@ export class ItemRowContainerComponent {
     @Input() itemColumns: ItemColumn[];
     @Input() selected: Selected;
 
-    wbsColumns: WbsColumn[] = [
-        /*{field: "wbsType.name", name: "WBS", width: "200px"},*/
-        {field: "code", name: "Code", width: "100px"},
-        {field: "name", name: "Name", width: "300px"},
-        /*{field: "unit", name: "Unit", width: "100px"},*/
-    ];
+    menuItems: DropdownItem[] = [];
 
     get id() {
         return this.item ? `irc${this.item.id}` : "none";
@@ -46,6 +43,17 @@ export class ItemRowContainerComponent {
 
     // TODO: Need ItemRow as view model of ItemDto or move isSelected (and others) to ItemDto
     //isSelected = false;
+
+    ngOnInit(){
+        // TODO: Hide/disable item w/ pending action
+        let menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+        menuItem.key = MoreKeys.Delete;
+        this.menuItems.push(menuItem);
+        
+        menuItem = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
+        menuItem.key = MoreKeys.Duplicate;
+        this.menuItems.push(menuItem);
+    }
 
     onExpandCollapseClick() {
         //this.isExpanded = !this.isExpanded;
@@ -80,10 +88,8 @@ export class ItemRowContainerComponent {
             }
         }
     }
-}
 
-export class WbsColumn {
-    field: string;
-    name: string;
-    width: string;
+    moreClicked(key: string) {
+        console.log(`moreClicked: ${key}, ${this.id}`);
+    }
 }

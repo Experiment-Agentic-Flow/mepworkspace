@@ -14,7 +14,10 @@ import {
   CostTypeEdited,
   CostTypeDelete,
   CostTypeDeleted,
-  CostTypeDeleteError
+  CostTypeDeleteError,
+  CostTypeDuplicated,
+  DuplicateCostType,
+  CostTypeDuplicateError
 } from './costtypes.actions';
 import { map, mapTo, mergeMap } from 'rxjs/operators';
 import { CosttypeService } from '../../costtypes/services/costtypes.service';
@@ -69,6 +72,17 @@ export class CosttypesEffects {
     onError: (action: CostTypeDelete, error) => {
       console.error('Error', error);
       return new CostTypeDeleteError(error);
+    }
+  });
+
+  @Effect()
+  duplicateCostType$ = this.dataPersistence.fetch(CosttypesActionTypes.DuplicateCostType, {
+    run: (action: DuplicateCostType) => {
+      return this.costTypesService.duplicateCostType(action.payload).pipe(mapTo(new CostTypeDuplicated()));
+    },
+    onError: (action: DuplicateCostType, error) => {
+      console.error('Error', error);
+      return new CostTypeDuplicateError(error);
     }
   });
 
