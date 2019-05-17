@@ -11,9 +11,7 @@ export class PricedItemViewModel extends PricedItem {
     Object.assign(this, pricedItem);
     this.totalPrice = calculateTotalPrice(pricedItem);
     this.totalLabor = calculateTotalLabor(pricedItem);
-    if (pricedItem.itemType === 'Cross' || pricedItem.itemType==='Bushing') {
-      this.subProductName = 'x';
-    }
+   
   }
 }
   
