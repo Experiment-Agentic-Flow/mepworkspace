@@ -25,11 +25,21 @@ import { ItemFormGrandRowComponent } from './components/costlibraries/item-form-
 import { ItemFormItemRowComponent } from './components/costlibraries/item-form-item-row/item-form-item-row.component';
 import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
+import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
+import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
+import { ViewcostlibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
+import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
+import { ComboBoxComponent } from '../lib/common/ComboBoxComponent';
+import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
+import { DragDropModule } from "@angular/cdk/drag-drop";
+import { ScrollDispatchModule } from "@angular/cdk/scrolling";
+import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]}
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]},
+  { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]}
 ];
 
 @NgModule({
@@ -57,6 +67,12 @@ export const librariesRoutes: Route[] = [
     ItemFormItemRowComponent,    
     ItemFormGrandRowComponent,    
     ItemFormCostRowComponent 
+    ViewcostlibrariesComponent,
+    SystemlevelTablesComponent,
+    CosttypeTableComponent,
+    CosttypeRowComponent,
+    ComboBoxComponent,
+    WbsRowComponent
   ],
   providers: [CreateComponent]
 })

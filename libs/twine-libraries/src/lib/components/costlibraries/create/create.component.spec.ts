@@ -6,7 +6,7 @@ import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.compon
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from "rxjs/testing";
 import { MatIconModule } from '@angular/material';
-import { ChipComponent } from '../chip/ChipComponent';
+import { ChipComponent, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { PrimaryButtonComponent } from '../../../common/buttons/PrimaryButtonComponent';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
@@ -38,7 +38,7 @@ describe(CreateComponent.name, () => {
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule,StoreModule.forRoot({})],
       declarations: [CreateComponent, NewCostLibraryComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
                      TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ],
-      providers: [{provide: Store}, 
+      providers: [{provide: Store},
                   {provide: CostLibrariesFacade},
                   {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
                  ]
@@ -136,10 +136,19 @@ describe(CreateComponent.name, () => {
     component.next();
     fixture.detectChanges();
     component.setSwitchRadioOn();
-    expect(component.enableOrDisableButtons).toBeFalsy();
+    expect(component.enableOrDisableRadioButton).toBeFalsy();
 
     component.setSwitchRadioOff();
-    expect(component.enableOrDisableButtons).toBeTruthy();
-  })
+    expect(component.enableOrDisableRadioButton).toBeTruthy();
+  });
+  it("should disabled next button", () => {
+    component.nextDisabled;
+    fixture.detectChanges();
+    expect(component.enableOrDisableButtons).toBeFalsy();
+
+    component.createButtonDisabled;
+    fixture.detectChanges();
+    expect(component.name.hasError).toBeFalsy();
+  });
 
 });

@@ -4,7 +4,7 @@ import { CloseoutFacade } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-finalmaterialdetail',
   templateUrl: './finalmaterialdetail.component.html',
-  styleUrls: ['./finalmaterialdetail.component.scss']
+  styleUrls: ['./finalmaterialdetail.component.scss', '../finalmaster/finalmaster.component.scss']
 })
 export class FinalmaterialdetailComponent implements OnInit {
 materialPricing = this.closeoutFacade.materialPricing$

@@ -85,7 +85,7 @@ export class LeftNavigationPanel {
           browser.sleep(5000);
           primaryProjectPage.createNewProjectWithDynamicNameFromPrimaryProjectsPage();
           primaryProjectPage.ensureNewlyCreatedProjectIsDisplayedInProjectsPage();
-        }this.projectCollapseIcon.click();
+        } this.projectCollapseIcon.click();
         expect(this.showMoreLessButton.isDisplayed()).toBeTruthy();
       }
       else {

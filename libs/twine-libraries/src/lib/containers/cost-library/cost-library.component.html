@@ -23,9 +23,9 @@
               <icon-button icon="common:filtericon" class="library-icon" id="filter"></icon-button>
               -->
               <!-- font buttons -->
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="icon-settings" class="library-icon" id="settings" i18n-title="Settings@@Settings" title="Settings"></icon-button>
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="icon-border-all" class="library-icon" id="gridon" i18n-title="Grid View@@Grid_View" title="Grid View"></icon-button>
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="icon-filter-default" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"></icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon" id="settings" i18n-title="Settings@@Settings" title="Settings"></icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" id="gridon" i18n-title="View Grid@@View_Grid" title="View Grid"></icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"></icon-button>
 
               <!-- Action buttons -->
               <!-- TODO: (onButton)="itemsComponent.addItem()" -->
@@ -43,13 +43,15 @@
                   [searchLogic]="wbsTypeSearchLogic" [searchProvider]="wbsTypeSearchProvider"
                   (onChipMenu)="wbsTypeChipMenuClicked($event)" (onAdd)="onAddWbsType($event, panel1)"
                   (onSelect)="onSelectWbsType($event)"></chip-panel> -->
+                  TODO: WBS chips
               </div>
-              <div class="col-6 p-0 pl-3">
+              <div class="col-6 p-0 pl-3" *ngIf="library.costCenters">
                 <!-- <chip-panel #panel2 id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
                   [itemsSource]="costCentersToDisplayAsChips" [itemsSearch]="costCentersToDisplayAsChips"
                   [searchLogic]="costCenterSearchLogic" [searchProvider]="costCenterSearchProvider"
                   (onAdd)="onAddCenter($event, panel2)" (onSelect)="onSelectCostCenter($event)"></chip-panel> -->
+                  {{costCenterNames}}
               </div>
             </div>
           </div>

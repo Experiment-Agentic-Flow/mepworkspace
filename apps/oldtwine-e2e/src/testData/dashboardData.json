@@ -1,5 +1,8 @@
 {
     "dashboardheaders": {
         "english": "DASHBOARD"
+    },
+    "quickAccessDropdown":{
+        "expdditems": ["Project", "Estimate", "Report", "Cost Model"]
     }
 }

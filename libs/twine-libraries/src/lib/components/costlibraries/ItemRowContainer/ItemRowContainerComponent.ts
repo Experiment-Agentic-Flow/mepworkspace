@@ -1,7 +1,7 @@
 import { Component, Input, ViewChild, OnInit, Output, EventEmitter, OnChanges, SimpleChanges } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
-import { DxiConstantLineModule } from "devextreme-angular/ui/nested/constant-line-dxi";
+import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
@@ -10,6 +10,8 @@ import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
 import { ItemRow, GrandCostItem } from "../item-row-container/item-row";
+import { LocalizationManager } from '../../../common/localization/LocalizationManager';
+import { MoreKeys } from '../../../common/MoreMenuComponent';
 
 @Component({
     selector: "item-row-container",
@@ -28,6 +30,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
     @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
 
+    menuItems: DropdownItem[] = [];
     private _itemRow: ItemRow;
     public unitSearchProvider; // TODO
     public item: Item;
@@ -84,6 +87,17 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     // TODO: Need ItemRow as view model of ItemDto or move isSelected (and others) to ItemDto
     //isSelected = false;
 
+    ngOnInit(){
+        // TODO: Hide/disable item w/ pending action
+        let menuItem = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
+        menuItem.key = MoreKeys.Duplicate;
+        this.menuItems.push(menuItem);
+        
+        menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+        menuItem.key = MoreKeys.Delete;
+        this.menuItems.push(menuItem);
+    }
+
     onExpandCollapseClick() {
         //this.isExpanded = !this.isExpanded;
         //this.isSelected = true;
@@ -116,6 +130,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
                 this.item[field] = after;
             }
         }
+    }
+
+    moreClicked(key: string) {
+        console.log(`moreClicked: ${key}, ${this.id}`);
     }
 
     // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
@@ -175,10 +193,4 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         // TODO save the change to persist
         alert(`pretend we saved-to-persist the change to the '${wbsItem.wbsType.name}' of the item '${itemRow.item.description}'`); 
     }
-}
-
-export class WbsColumn {
-    field: string;
-    name: string;
-    width: string;
 }
