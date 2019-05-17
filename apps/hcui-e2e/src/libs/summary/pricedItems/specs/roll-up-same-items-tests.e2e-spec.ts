@@ -1,8 +1,5 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
-import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
-import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { browser } from "protractor";
+import { PricedItemsPage } from "../pages/priced-items.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../utils/seed-data.util";
 import { takeoffData } from "../../../../../test-data/takeoff-data";
@@ -44,10 +41,23 @@ describe('Priced Items - Roll up same items tests', () => {
         expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(verifyNumberOfDisplayedRows());
     })
 
+<<<<<<< Updated upstream
     it('Test 2 - ensure that data rows are correct', async () => {
         pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(14);
         const cellValuesForRowUsingData = await verifyDataForRolledUpDataRow('Elbow', 'PC607 90 Elbow PxP', '1');
         expect(cellValuesForRow).toEqual(cellValuesForRowUsingData);
+=======
+    fit('Test 2 - ensure that data rows are correct',async () => {
+        const noOfRows = await pricedItemsPage.getNumberOfAllDataRows();
+        console.log(noOfRows);
+        for(let rowIndex = 0; rowIndex <= noOfRows-1; rowIndex++){
+            const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(rowIndex);
+            console.log(cellValuesForRow);
+            const cellValuesForRowUsingData = await verifyDataForRolledUpDataRow(rowIndex);
+            console.log(cellValuesForRowUsingData);
+            expect(cellValuesForRow).toEqual(cellValuesForRowUsingData);
+        }        
+>>>>>>> Stashed changes
     })
 })
