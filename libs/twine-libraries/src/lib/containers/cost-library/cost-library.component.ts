@@ -92,7 +92,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //TODO: map these also
     //vm.costs
     //vm.wbses
-}
+  }
 
   private setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
@@ -123,8 +123,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     return lib;
   }
 
-  private addItem()
-  {
+  private addItem() {
     let item = new ItemDto();
     item.description = `Test Item ${Math.random()}`;
     item.takeoffUnit = "each";
@@ -140,10 +139,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.library.items.push(vm);
       this.library = this.duplicateLibrary(this.library);
     });
-}
+  }
 
-  private createMockLibrary () : LibraryDataVM
-  {
+  private deleteItem(id: string) {
+    //TODO: from the more button
+  }
+
+  private updateItem(id: string, field: string, value: any) {
+    //TODO: when an item cell is edited
+  }
+
+  private createMockLibrary () : LibraryDataVM {
     //TODO: get real library data
     var library = new LibraryDataVM;
     library.items = [];
