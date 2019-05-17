@@ -22,7 +22,7 @@
                 (costItemRemoved)="costItemRemoved(itemRow, $event)"></item-form-item-row>
          
     </div> 
-    <div *ngIf="isExpanded" style="margin: 16px" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
+    <div *ngIf="isExpanded" style="margin: 16px" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'">
         <div style="display: table-cell; float: right; padding-top: 4px">
             <more-menu id="item-more-menu-{{id}}" [items]="menuItems" (onItem)="moreClicked($event)"></more-menu>
         </div>

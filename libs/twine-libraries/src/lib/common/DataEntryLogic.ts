@@ -1,5 +1,5 @@
 import { TextInputLogicMode } from "./textinput/TextInputLogic";
-import { TextInputLogic } from "./controls";
+import { TextInputLogic } from "./textinput/TextInputLogic";
 import { DataType } from 'wijmo/wijmo';
 
 //TODO: add autocomplete stuff back

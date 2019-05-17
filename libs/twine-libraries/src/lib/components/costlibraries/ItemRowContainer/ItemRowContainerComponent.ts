@@ -45,7 +45,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
             this.initFromInputs();
     }
-    
+ /*   
     ngOnInit() {
         let id = "?";
         if (this.itemRow) {
@@ -54,6 +54,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         //console.log("ItemRowContainerComponent ngOnInit: item.id=" + id);
         }
     }
+*/
 
     initFromInputs() {
         this.item = undefined;
@@ -193,4 +194,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         // TODO save the change to persist
         alert(`pretend we saved-to-persist the change to the '${wbsItem.wbsType.name}' of the item '${itemRow.item.description}'`); 
     }
+}
+
+export class WbsColumn {
+    field: string;
+    name: string;
+    width: string;
 }

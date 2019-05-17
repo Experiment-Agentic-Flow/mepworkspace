@@ -11,12 +11,12 @@ import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import {ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent"
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { defaultThrottleConfig } from 'rxjs/internal/operators/throttle';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -150,37 +150,48 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     return lib;
   }
 
-  private addItem()
-  {
-    let item = new ItemDto();
-    item.description = `Test Item ${Math.random()}`;
-    item.takeoffUnit = "each";
-    item.libraryId = this.library.id;
   public addItem() {
-    const item = new ItemVM();
-    item.libraryId = this.library.id;
-    item.id = Guid.create().toString();
-    item.description = "new item";  // TODO: I18N
-    item.takeoffUnit = "each";
-    item.code = "0020";
-    item.formulaId = "1";
-    item.costs = {};
-    item.wbses = {};
-    //item.costCenterCosts = {};
+      const item = new ItemDto();
+      item.libraryId = this.library.id;
+      item.id = Guid.create().toString();
+      item.description = `Test Item ${Math.random()}`;  // TODO: I18N
+      item.takeoffUnit = "each";
+      item.code = "0020";
+      item.formulaId = "1";
+      item.costs = {};
+      //item.wbses = {};
+      //item.costCenterCosts = {};
 
-    this.library.items.push(item);
-    this.itemsContainerComponent.addItemRow(item);  
-    }
 
-    //this.costLibraryItemsFacade.createCostLibraryItem(item);
-    //console.log("created a new item " + item.id);
+      //this.costLibraryItemsFacade.createCostLibraryItem(item);
+      //console.log("created a new item " + item.id);
+      //let dto = new ItemDto();
+      //this.mapItemVMToDto(dto, item);
+      this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
+        const itemVM = new ItemVM();
+        this.mapItemDtoToVM(item, itemVM);
+        this.library.items.push(itemVM);
+        this.itemsContainerComponent.addItemRow(itemVM);  
 
-    this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
-      let dto = data as ItemDto;
-      let vm = new ItemVM();
-      this.mapItemDtoToVM(dto, vm);
-      this.library.items.push(vm);
-      this.library = this.duplicateLibrary(this.library);
+        console.log ("success saving change");
+      }, error => {
+          console.log ("error saving change");
+      });
+  }
+
+  mapItemVMToDto(dto: ItemDto, vm: ItemVM) {
+    const nameof = <T>(name: keyof T) => name;   
+    Object.keys(vm).forEach(key => {
+        const value = vm[key];
+        const type = typeof value;
+        if (type === "number" || type === "boolean" || type === "string" || value instanceof Date)
+            dto[key] = value;
+        else if (key == nameof<ItemVM>("costs")) {
+            // need deep copy
+        } else if (key == nameof<ItemVM>("wbses")) {
+            // need deep copy
+        }
+
     });
 }
 
