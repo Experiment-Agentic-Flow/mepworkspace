@@ -121,7 +121,7 @@ export class ItemRow {
     loadItemRowCostItems(costItems?: CostItem[]) {
         if (costItems == undefined) {
             costItems = [];
-            if (this.item.costCenterCosts && Object.keys(this.item.costCenterCosts).length) {
+            if (this.item && this.item.costCenterCosts && Object.keys(this.item.costCenterCosts).length) {
 
                 Object.keys(this.item.costCenterCosts).forEach(costCenterName => {
                     const costs = this.item.costCenterCosts[costCenterName];
@@ -129,7 +129,7 @@ export class ItemRow {
                         costItems.push(costs[costTypeCode]);
                     });
                 });
-            } else {
+            } else if (this.item && this.item.costs && Object.keys(this.item.costs).length) {
 
                 Object.keys(this.item.costs).forEach(costTypeCode => 
                     costItems.push(this.item.costs[costTypeCode])
@@ -223,10 +223,14 @@ export class ItemRow {
     loadItemRowWbsItems(wbsItems?: WbsItem[]) {
         if (wbsItems == undefined) {
             wbsItems = [];
-            Object.keys(this.item.wbses).forEach(key => 
-                wbsItems.push(this.item.wbses[key])
-            );
+            if (this.item && this.item.wbses) {
+                Object.keys(this.item.wbses).forEach(key => 
+                    wbsItems.push(this.item.wbses[key])
+                );
+            }
         }
+        if ( ! this.wbsItems)
+            this.wbsItems = [];
 
         this.wbsItems.clear();
         wbsItems.forEach(wi => {

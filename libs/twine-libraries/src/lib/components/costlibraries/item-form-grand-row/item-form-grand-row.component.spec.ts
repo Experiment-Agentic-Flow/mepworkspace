@@ -1,4 +1,4 @@
-import { EventEmitter } from "@angular/core";
+import { EventEmitter, SimpleChange } from "@angular/core";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -31,6 +31,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 describe(ItemFormGrandRowComponent.name, () => {
   let component: ItemFormGrandRowComponent;
   let fixture: ComponentFixture<ItemFormGrandRowComponent>;
+  const testUnitCost = 12345;
 
   beforeEach(async(() => {
 
@@ -39,16 +40,8 @@ describe(ItemFormGrandRowComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [ 
         ItemFormGrandRowComponent, 
-        InputLabelComponent, 
-        TextInputComponent, 
-        TextInputErrorComponent, 
-        ErrorMessagesComponent,
-        ComboBoxComponent, 
-        CheckBoxComboBoxComponent,
-        CustomCheckBoxComponent,
-        DataEntryComponent
       ],
-      imports: [RouterTestingModule, MatIconModule, FormsModule ],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule ],
       providers: [{provide: Store},
         {provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub}]
     })
@@ -72,24 +65,25 @@ describe(ItemFormGrandRowComponent.name, () => {
     costCenter.name = "Central";
    
     grandCostItem.costCenter = costCenter;
-
-    grandCostItem.unitCost = 12345;
+    grandCostItem.displayNameUnitCost = "Unit Cost";
+    grandCostItem.unitCost = testUnitCost;
 
     // assign inputs and outputs
     component.item = item;
     component.grandCostItem = grandCostItem;
     component.fieldChanged = fieldChanged;
 
-    console.log("Testing Item Form Grand Row");
-
-    fixture.detectChanges();
+    // simulate angular reporting changes to inputs
+    component.ngOnChanges({
+      item: new SimpleChange(undefined, item, true),
+      grandCostItem: new SimpleChange(undefined, grandCostItem, true)
+    }); 
   });
 
   it('should create', () => {
-    console.log("Testing Item Form Cost Row - expect(component).toBeTruthy");
+    fixture.detectChanges();
 
     expect(component).toBeTruthy();
-    // May check exact length
     expect(component.dataEntryLogics.length).toBeGreaterThan(0);
   });
 
@@ -99,25 +93,29 @@ describe(ItemFormGrandRowComponent.name, () => {
       const helper = new TestHelper(fixture.debugElement);
       // Must have elements for data entry logic
       component.dataEntryLogics.forEach(logic => {
-        let lid = logic.id;
-        //console.log(`lid=${lid}, type=${logic.dataEntryInfo.dataEntryMode}`)
-        let elem = helper.getById(lid);
+        const elem = helper.getById(logic.id);
         expect(elem).toBeDefined();
       });
+    });
 
-      const id = component.generateElementId("unitCost");
+    it("should retrieve same value from representative input element that was loaded earlier", () => {
 
-      const input = helper.getById<HTMLInputElement>(id);
-      expect(input).toBeDefined();
+        fixture.detectChanges();
+        
+        const helper = new TestHelper(fixture.debugElement);
+        const nameof = <T>(name: keyof T) => name;   
+        const id = component.generateElementId(nameof<GrandCostItem>("unitCost"));
 
-      if (input) {
-        const text = input.attributes["ng-reflect-model"].value;
-        //console.log("text", text)
-        expect(text).toBeDefined();
+        const input = helper.getById<HTMLInputElement>(id);
+        expect(input).toBeDefined();
 
-        const rate = parseInt(text, 10);
-        expect(rate).toBe(12345);
-      }
+        if (input) {
+            const text = input.attributes["ng-reflect-model"].value;
+            expect(text).toBeDefined();
+
+            const unitCost = parseInt(text, 10);
+            expect(unitCost).toBe(testUnitCost);
+        }
 
   });
 
