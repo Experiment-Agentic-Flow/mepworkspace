@@ -137,6 +137,42 @@ get itemsHeight(): string {
         this.setFocusOnId = ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn);
     }
 
+    // more button Delete option calls here
+    public deleteItemRow(itemIdOrRow: string | ItemRow) {
+        let itemRow;
+        
+        if (itemIdOrRow instanceof ItemRow)
+            itemRow = itemIdOrRow;
+        else
+            itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
+
+        if (itemRow) {
+            // TODO save the change to persist
+            alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
+                
+            let index = this.itemRows.indexOf(itemRow);
+
+            this.itemRows.remove(itemRow);
+
+            // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
+
+            // ...so for the moment we are just replacing the whole list.  not ideal.
+            const copiedList = this.itemRows.concat([]);
+            this.itemRows = copiedList;
+            
+            if (index >= this.itemRows.length)
+                index = this.itemRows.length-1;
+
+            itemRow =  this.itemRows[index]; 
+            
+            if (itemRow) {
+                // set the focus to the desired input elelment on this item
+                const fieldNameToSetFocusOn = this.nameof<Item>("description");
+                this.setFocusOnId = ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn);
+            }
+        }
+    }
+
     public filterCostCenters(costCenters?: CostCenter[]) {
         this.itemRows.forEach( itemRow => {
             itemRow.showTheseCostCenters(costCenters);

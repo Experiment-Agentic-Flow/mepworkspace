@@ -20,19 +20,16 @@ import './components/extensions/ExtensionsModule';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
-import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
+//import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
 import { ItemFormGrandRowComponent } from './components/costlibraries/item-form-grand-row/item-form-grand-row.component';
 import { ItemFormItemRowComponent } from './components/costlibraries/item-form-item-row/item-form-item-row.component';
 import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
-import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
 import { ViewcostlibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
-import { ComboBoxComponent } from '../lib/common/ComboBoxComponent';
+import { ComboBoxComponent } from '../lib/common/combobox/ComboBoxComponent';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
-import { DragDropModule } from "@angular/cdk/drag-drop";
-import { ScrollDispatchModule } from "@angular/cdk/scrolling";
 import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
 
 export const librariesRoutes: Route[] = [
@@ -63,15 +60,15 @@ export const librariesRoutes: Route[] = [
     ItemsContainerComponent,
     ItemRowContainerComponent,
     WbsRowComponent,
-    ViewCostLibrariesComponent,
+    //ViewCostLibrariesComponent,
     ItemFormItemRowComponent,    
     ItemFormGrandRowComponent,    
-    ItemFormCostRowComponent 
+    ItemFormCostRowComponent,
     ViewcostlibrariesComponent,
     SystemlevelTablesComponent,
     CosttypeTableComponent,
     CosttypeRowComponent,
-    ComboBoxComponent,
+    //ComboBoxComponent,
     WbsRowComponent
   ],
   providers: [CreateComponent]
