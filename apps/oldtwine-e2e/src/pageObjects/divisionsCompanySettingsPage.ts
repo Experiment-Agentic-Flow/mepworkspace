@@ -73,6 +73,7 @@ export class CompanyDivisions {
 
     //Method to add new division in company settings page
     async addNewDivision(): Promise<any> {
+        this.clickOnAddButton();
         this.newDivisionTextInput.sendKeys(newDivisionName);
         await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
             browserWaitHelper.waitForTextToBePresentInElement(this.divisionsSnackbar, jsonCompanyDivisions.snackBar.divisionAddedSnackBar);

@@ -94,7 +94,7 @@ export class BaseDropdown {
     itemClicked(item: BsBaseItem) {}
 
     onKeyUp(event: KeyboardEvent, item: BsBaseItem) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        if (event.keyCode === Key.Space) {
             this.itemClicked(item);
             // TODO: This is for pressing Esc again on button after closing menu, to focus out
             // Close dropdown

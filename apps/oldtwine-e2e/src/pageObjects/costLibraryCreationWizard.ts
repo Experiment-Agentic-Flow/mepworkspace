@@ -10,11 +10,11 @@ const jsonCommon = require('../testData/commonData.json')
 export class CostLibraryCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
     wizard2Header = element(by.id("wizard2-title"));
-    nextButton = element(by.css("button[id='nextButton'] span"))
+    nextButton = element(by.css("button[id='nextButton']"))
     nextButtonText = element(by.css("button[id='nextButton'] span"))
     wbsFieldLabel = element(by.id("cl-wizard-wbs-title"));
-    wbschips = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id*='cl-wizard-wbs']"));
-    wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-wbs']"));
+    wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
+    wbsChipText = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
     escIcon = element(by.css("mat-icon[id='close-icon']"));
     escText = element(by.css("div[class='esc-text'][id='esc-text']"));
     toggleButton = element(by.css("div[id='cost-center-toggle-button'] mat-icon"));
@@ -25,9 +25,9 @@ export class CostLibraryCreationWizard {
     costCenterErrorMsg = element(by.id("cl-wizard-costcenterError"));
     borderBottomCC = element(by.className("chip-costCenter w-100 text-input-div"))
     addNewCCtext = element(by.id("add-new-cost-center-text"));
-    costCenterChips = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id*='cl-wizard-costcenter']"));
-    costCenterChipTexts = element.all(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-costcenter']"));
-    removeIcon = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id*='cl-wizard-costcenter'] div:nth-child(3) mat-icon"));
+    costCenterChips = element.all(by.css("div[class='text-input-div-border W-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
+    costCenterChipTexts = element.all(by.css("div[class='text-input-div-border W-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
+    removeIcon = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'] div:nth-child(3) mat-icon"));
     costCenterInEditState = element(by.css("text-input[class='chip-edtor']"));
     ccEditBar = element(by.css("div[class='text-input-div-medium text-input-div-border'][id*='editorBar']"));
     ccEditBarErrMsg = element(by.css("div[class='field-error-message'][id*='editorError']"));
@@ -36,6 +36,7 @@ export class CostLibraryCreationWizard {
     formViewRadioButton = element(by.css("div[id='form-view-radio-button'] span mat-icon"));
     gridViewRadioButton = element(by.css("div[id='grid-view-radio-button'] span mat-icon"));
     previousButton = element(by.id("previousButton"));
+    previousButtonText = element(by.css("button[id='previousButton'] span"))
     createButton = element(by.id("createButton"));
     createButtonText = element(by.css("button[id='createButton'] span"))
     clNameBorderBottom = element(by.id("name-undefinedBar"));
@@ -158,7 +159,7 @@ export class CostLibraryCreationWizard {
     //Method to make sure that the duplicate cost center chip is added into the cost center bounding box and Duplicate cost center chip changes to display its error state
     makeSureDuplicateCostCenterChipDisplaysErrorState(duplicateCCName): void {
         const title = duplicateCCName;
-        const duplicateCostCenterChipTexts = element.all(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-costcenter'][title='" + title + "']"));
+        const duplicateCostCenterChipTexts = element.all(by.css("div[class='chip-text useEllipses'][title='" + title + "']"));
         duplicateCostCenterChipTexts.count().then((count) => {
             expect(count).toBe(2);
         })
@@ -171,6 +172,7 @@ export class CostLibraryCreationWizard {
         this.makeSureDuplicateCostCenterChipDisplaysErrorState(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
         common.borderbottomred(this.borderBottomCC);
         common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationError);
+        expect(this.nextButton.isEnabled()).toBeFalsy();
     }
 
     //Method to retrieve cost center count before deletion of cost center
@@ -190,7 +192,7 @@ export class CostLibraryCreationWizard {
     //Method to remove a cost center
     removeACostCenter(costCenterToBeRemoved: string): void {
         const title = costCenterToBeRemoved;
-        const removeIconCostCenter = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id='cl-wizard-costcenter-" + title + "'] div:nth-child(3) mat-icon"));
+        const removeIconCostCenter = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "'] div:nth-child(3) mat-icon"));
         common.clickOnElement(removeIconCostCenter);
     }
 
@@ -203,14 +205,14 @@ export class CostLibraryCreationWizard {
     //Method to make sure that cost center field doesn't allow more than 50 characters
     ensureCCAllowsOnly50Characters(fiftyOneCharCostCenter): void {
         const title = fiftyOneCharCostCenter;
-        const costCenterWith51CharacterInput = element(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-costcenter'][title='" + title + "']"))
+        const costCenterWith51CharacterInput = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
         expect(costCenterWith51CharacterInput.isDisplayed()).toBeFalsy();
     }
 
     //Method to make sure that changes made to a respective cost center chip is saved after hitting enter
     ensureChangesAreSavedToCostCenterChip(editedCCChipContent): void {
         const title = editedCCChipContent;
-        const editedCCChip = element(by.css("div[class='chip-text useEllipses'][id*='cl-wizard-costcenter'][title='" + title + "']"))
+        const editedCCChip = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
         expect(editedCCChip.isDisplayed()).toBeTruthy();
     }
 
@@ -225,6 +227,7 @@ export class CostLibraryCreationWizard {
         this.makeSureDuplicateCostCenterChipDisplaysErrorState(jsonCostLibraryCreationWizard.textInput.editedCC);
         common.borderbottomred(this.borderBottomCC);
         common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationError);
+        expect(this.nextButton.isEnabled()).toBeFalsy();
     }
 
     //Method to make sure that cost center chip throws error message on entering 51st character while editing an existing chip
@@ -236,26 +239,24 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.input51Characters);
         common.borderbottomred(this.ccEditBar);
         common.retrieveErrorString(this.ccEditBarErrMsg, jsonCostLibraryCreationWizard.errorString.maxLength);
-    }
-
-    //Method to ensure that blank space is not allowed as an input to the esisting cost center chip upon editing
-    ensureCCDoesNotAllowBlankSpaceUponEditing(): void {
-        browser.actions().doubleClick(this.costCenterChips.last()).perform();
-        expect(this.costCenterInEditState.isDisplayed()).toBeTruthy();
-        browser.sleep(2000)
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
-        common.borderbottomblue(this.ccEditBar);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
-        common.borderbottomred(this.ccEditBar);
-        common.retrieveErrorString(this.ccEditBarErrMsg, jsonCostLibraryCreationWizard.errorString.blankCostCenter);
+        expect(this.nextButton.isEnabled()).toBeFalsy();
     }
 
     //Method to click on next button
     clickOnNextButton(): void {
-        this.nextButton.getText().then((text) => {
+        this.nextButtonText.getText().then((text) => {
             expect(text).toBe(jsonCommon.buttonText.next);
         }).then(() => {
             common.clickOnElement(this.nextButton);
+        })
+    }
+
+    //Method to click on previous button
+    clickOnPreviousButton(): void {
+        this.previousButtonText.getText().then((text) => {
+            expect(text).toBe(jsonCommon.buttonText.previous);
+        }).then(() => {
+            common.clickOnElement(this.previousButton);
         })
     }
 

@@ -26,11 +26,11 @@ describe('System Level Table', () => {
 
   it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
     adminDashboard.verifyMenuIconColourInSelectedUnselectedState(systemLevelTables.librariesIconLeftPanelMenu, jsonSystemLevelTable.iconButtonColour.defaultColourIcon);
-    systemLevelTables.costLibrariesPageNavigation(); 
+    systemLevelTables.costLibrariesPageNavigation();
   });
 
-  it('Verify that the System level table has four columns and eight default table category rows', () => {
-    browser.actions().mouseDown(systemLevelTables.tableRow8).perform();
+  it('Verify that the System level table has four columns and three default table category rows that are enabled', () => {
+    browser.actions().mouseMove(systemLevelTables.tableRow3).perform();
     systemLevelTables.systemLevelTableRows.count().then((tableRows) => {
       expect(tableRows).toBe(8);
     })
@@ -56,6 +56,14 @@ describe('System Level Table', () => {
   it('Verify whether icon changes from expanded state to collapsed state while clicking', () => {
     expect(systemLevelTables.tableRow1GridIcon.getAttribute("pressedicon")).toBe("common:collapse");
     systemLevelTables.tableRow1GridIcon.click();
+  });
+
+  it('Verify that except cost types, work breakdown structures and units rest all grouping rows are disabled ', () => {
+    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.tableRow4, jsonSystemLevelTable.systemLevelTableComponents.disabledHeader);
+    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.tableRow5, jsonSystemLevelTable.systemLevelTableComponents.disabledHeader);
+    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.tableRow6, jsonSystemLevelTable.systemLevelTableComponents.disabledHeader);
+    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.tableRow7, jsonSystemLevelTable.systemLevelTableComponents.disabledHeader);
+    systemLevelTables.verifyDisabledTableGroupHeaders(systemLevelTables.tableRow8, jsonSystemLevelTable.systemLevelTableComponents.disabledHeader);
   });
 
   it('Check whether cost type table submenu is displayed when expanding cost types menu row', () => {

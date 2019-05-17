@@ -5,6 +5,8 @@ import { AdminDashboard } from '../pageObjects/adminDashboardPage';
 import { DashboardPage } from '../pageObjects/dashboardPage';
 import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
 import { Libraries } from '../pageObjects/librariesPage';
+import { ProjectInventory } from '../pageObjects/projectInventoryPage';
+import { EstimateLayoutPage } from '../pageObjects/estimateLayoutPage'
 
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
@@ -12,6 +14,8 @@ const adminDashboard = new AdminDashboard();
 const primaryProjectPage = new PrimaryProjectPage();
 const dashboardPage = new DashboardPage();
 const libraries = new Libraries();
+const projectInventoryPage = new ProjectInventory();
+const estimateLayoutPage = new EstimateLayoutPage();
 
 const jsonDashboardData = require('../testData/dashboardData.json')
 const jsonAdminDashboardData = require('../testData/adminDashboardData.json')
@@ -20,6 +24,7 @@ const jsonUsers = require('../testData/usersData.json');
 const jsonRolesPermissionsData = require('../testData/rolesPermissionsData.json');
 const jsonCompanyDivisions = require('../testData/divisionsCompanySettingsData.json');
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
+const jsonEstimateLayoutData = require('../testData/estimateLayoutData.json')
 
 export class NavigationHelper {
 
@@ -74,6 +79,7 @@ export class NavigationHelper {
     //Method to navigate to projects page from dashboard page
     navigateToProjectsPage(): void {
         common.clickOnElement(dashboardPage.projectsLink);
+        browserWaitHelper.waitForElementToBeClickable(primaryProjectPage.createButton);
         browserWaitHelper.waitForElement(primaryProjectPage.allProjectsHeader);
         primaryProjectPage.allProjectsHeader.getText().then((text) => {
             expect(text).toBe(jsonPrimaryProjectPage.allProjects.projectsPageHeader)
@@ -87,5 +93,11 @@ export class NavigationHelper {
         dashboardPage.dashboardHeader.getText().then((text) => {
             expect(text).toBe(jsonDashboardData.dashboardheaders.english)
         })
+    }
+
+    //Method to navigate to estimates from project inventory page
+    navigateToEstimatesPageFromProjectInventory(): void {
+        common.clickOnElement(projectInventoryPage.estimateFolder);
+        browserWaitHelper.waitForTextToBePresentInElement(estimateLayoutPage.estimates, jsonEstimateLayoutData.titles.estTitle);
     }
 }
