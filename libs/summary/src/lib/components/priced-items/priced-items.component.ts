@@ -62,19 +62,7 @@ export class PricedItemsComponent implements OnInit, AfterViewInit {
 
     this.dataSourceSort$ = new BehaviorSubject([]);
     this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.dataSourceSort$).pipe(
-      // distinctUntilChanged(([_, sortBefore], [__, sortAfter]) => {
-      //   // console.log('compare sort');
-      //   // console.dir(sortBefore);
-      //   // console.dir(sortAfter);
-      //   const sortItemBefore = sortBefore[sortBefore.length - 1];
-      //   const sortItemAfter= sortAfter[sortAfter.length - 1]
-      //   return (sortItemBefore === sortItemAfter &&  sortItemAfter!== undefined && sortItemAfter.selector !== undefined && typeof sortItemAfter.selector === 'function');
-      // }),
-        
-      // tap(([pricedItems, sort]) => {
-      //   console.log('data source');
-      //   console.dir(sort)
-      // }),
+ 
       map(([pricedItems, sort]) => new DataSource({
         store: new ArrayStore({
           data: pricedItems.map(pricedItem => new PricedItemViewModel(pricedItem)),
