@@ -116,6 +116,18 @@ export class PricedItemsPage {
         browser.actions().click(protractor.Button.RIGHT).perform();
     }
 
+    sortByColumn(column: PricedItemsGridColumns) {
+        this.getNumberOfColumnsInGrid().then((numberOfColumns) => {
+            for (let i = 0; i <= numberOfColumns - 1; i++) {
+                this.allColumnsInPricedItemsGrid.get(i).getText().then((columnName)=>{
+                    if(columnName.toLowerCase().replace(/ +/g, "") === column.toLowerCase()){
+                        this.allColumnsInPricedItemsGrid.get(i).click();
+                    }
+                })
+            }
+        });
+    }
+
     getMaterialTotal(): promise.Promise<string> {
         return this.materialTotal.getText();
     }
