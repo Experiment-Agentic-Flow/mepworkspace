@@ -17,6 +17,6 @@ export class LoginPage {
         await this.password.sendKeys(password);
 
         await this.signInButton.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/estimates',10000);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 10000);
     }
 }
