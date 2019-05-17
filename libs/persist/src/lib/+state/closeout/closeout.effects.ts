@@ -13,7 +13,7 @@ import { LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipm
   CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel } from './closeout.actions';
 import { CloseoutService } from './services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
-import { EstimatesActionTypes, EstimateCreated } from '../estimates/estimates/estimates.actions';
+import { EstimatesActionTypes, EstimateCreated, EstimateDuplicated } from '../estimates/estimates/estimates.actions';
 
 @Injectable()
 export class CloseoutEffects {
@@ -35,6 +35,32 @@ export class CloseoutEffects {
       return new CloseoutDataInitializedError(error);
     }
   });
+
+  @Effect()
+  cloneCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateDuplicated, {
+    run: (action: EstimateDuplicated, state: any) => {
+      if (action.payload.closeout) {
+        return this.closeoutService.duplicateCloseoutData(action.payload.originalId, action.duplicateEstimate.id).pipe(
+          map ( data => {
+            return new CloseoutDataInitialized();
+          })
+        )
+
+      }
+      else {
+        return this.closeoutService.initCloseData(action.duplicateEstimate.id).pipe(
+          map ( data => {
+            return new CloseoutDataInitialized();
+          })
+        )
+      }
+    },
+    onError: (action: EstimateDuplicated, error) => {
+      console.error('Error', error);
+      return new CloseoutDataInitializedError(error);
+    }
+  });
+
 
   //this handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()
