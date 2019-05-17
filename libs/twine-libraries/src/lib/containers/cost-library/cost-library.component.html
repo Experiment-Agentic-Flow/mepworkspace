@@ -51,7 +51,7 @@
                   [itemsSource]="costCentersToDisplayAsChips" [itemsSearch]="costCentersToDisplayAsChips"
                   [searchLogic]="costCenterSearchLogic" [searchProvider]="costCenterSearchProvider"
                   (onAdd)="onAddCenter($event, panel2)" (onSelect)="onSelectCostCenter($event)"></chip-panel> -->
-                  {{costCenterNames}}
+                  <span>{{costCenterNames}}</span>&nbsp;<input type="text" [(ngModel)]="costCenterName"/>&nbsp;<button (click)="addCostCenter()">Add</button>
               </div>
             </div>
           </div>
