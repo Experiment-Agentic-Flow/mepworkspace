@@ -85,14 +85,18 @@ describe('primary project page', () => {
     });
 
     it('Verify whether overflow button is displayed in the tile and check whether dropdown has two options displayed upon clicking', () => {
-        expect(primaryProjectPage.overflowButton.isDisplayed()).toBeTruthy();
-        primaryProjectPage.overflowButton.click();
+        expect(primaryProjectPage.newTileOverflowButton.isDisplayed()).toBeTruthy();
+        primaryProjectPage.newTileOverflowButton.click();
         expect(primaryProjectPage.addMembersButton.getText()).toContain(jsonPrimaryProjectPage.allProjects.overflowDropdownOption1);
         expect(primaryProjectPage.deleteProjectButton.getText()).toContain(jsonPrimaryProjectPage.allProjects.overflowDropdownOption2);
     });
 
     it('Verify that the user is able to delete the newly created project', () => {
         primaryProjectPage.deletingNewlyCreatedProject();
+    });
+
+    it('Verify that the user is able to delete all the created projects', () => {
+        primaryProjectPage.deletingAllCreatedProjects();
     });
 
     // it("Verify that the deleted project does not exist in the projects page", () => {

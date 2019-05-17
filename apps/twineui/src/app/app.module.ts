@@ -38,12 +38,16 @@ import { DomSanitizer } from "@angular/platform-browser";
 import { CommonSvgIconCollection } from "../assets/images/CommonSvgIconCollection";
 import { NavigationSvgIconCollection } from "../assets/images/NavigationSvgIconCollection";
 import { WizardSvgIconCollection } from "../assets/images/WizardSvgIconCollection";
+import { summaryConfig } from './module-configs/summaryConfig';
+
+// TODO: Location and sharing w/ others
+import { TwineLocComponent } from './TwineLocComponent';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent],
+  declarations: [AppComponent, ParentnavComponent, TwineLocComponent],
   providers: [
 
   ],
@@ -60,14 +64,14 @@ const env = browserWindow['__environment'] || {}
     TicksheetModule,
     AccountModule,
     AdminpicklistModule,
-    SummaryModule,
+    SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,
     MatIconModule,
     PersistModule.forRoot(persistConfig),
     LicenseModule,
     TwineLibrariesModule,
-    TwinePersistModule,
+    TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),

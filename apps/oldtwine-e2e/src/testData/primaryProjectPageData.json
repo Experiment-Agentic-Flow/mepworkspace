@@ -13,28 +13,24 @@
         "overflowDropdownOption1": "Add Members",
         "overflowDropdownOption2": "Delete Project"
     },
-
     "headerProperties": {
         "fontFamily": "Open Sans",
         "fontSize": "24px",
         "fontWeight": "300",
         "color": "rgba(0, 95, 158, 1)"
     },
-
     "defaultProjectName": {
         "fontFamily": "Open Sans",
         "fontSize": "14px",
         "fontWeight": "400",
         "color": "rgba(54, 53, 69, 1)"
     },
-
     "defaultOwnerName": {
-        "fontFamily": "Open Sans",      
+        "fontFamily": "Open Sans",
         "fontSize": "12px",
         "fontWeight": "300",
         "color": "rgba(54, 69, 53, 1)"
     },
-
     "createButton": {
         "createButtonDefaultColour": "rgba(0, 67, 123, 1)",
         "createButtonSelectedStateColour": "rgba(23, 125, 182, 1)",

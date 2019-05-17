@@ -33,6 +33,7 @@ import { SummaryModule } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
+import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
 
@@ -58,7 +59,7 @@ const env = browserWindow['__environment'] || {}
     TicksheetModule,
     AccountModule,
     AdminpicklistModule,
-    SummaryModule,
+    SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,
     SocketsModule.forRoot(socketsConfig),
