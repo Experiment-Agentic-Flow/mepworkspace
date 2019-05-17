@@ -26,12 +26,15 @@ export function verifyNumberOfDisplayedRows() {
     return noOfRows;
 }
 
-export function verifyDataForRolledUpDataRow(rowNumber) {
+export function verifyDataForRolledUpDataRow(reqIitemType,reqItemName,requSizeId) {
     let rolledUpQuantity = 0;
     const rolledUpDataForRow = [];
 
-    const rolledUpRows = this.getAlldDuplicateItems();
-    const key = Object.keys(rolledUpRows)[rowNumber];
+    const rolledUpRows = getAlldDuplicateItems();
+    const key = Object.keys(rolledUpRows).filter((requiredKey)=>{
+        return requiredKey === reqIitemType + ' ' + reqItemName + ' ' + requSizeId;
+    })[0];
+
     const objArray = rolledUpRows[key];
 
     const itemType = objArray[0]['itemType'];
@@ -49,12 +52,9 @@ export function verifyDataForRolledUpDataRow(rowNumber) {
     let netPrice = objArray[0]['netPrice'];    
     let labor = objArray[0]['unitLabor'];
 
-    console.log('discountMultiplier = '+discountMultiplier);
     if(discountMultiplier === null){
-        console.log('in if loop')
         discountMultiplier = '';
     } else{
-        console.log('in else loop')
         discountMultiplier = discountMultiplier.toFixed(3);
     }
     if(price !== null || labor !== null || netPrice !== null ){        
