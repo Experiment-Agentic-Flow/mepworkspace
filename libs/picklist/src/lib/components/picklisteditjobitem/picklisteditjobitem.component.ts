@@ -10,7 +10,6 @@ export class PicklisteditjobitemComponent implements OnInit {
 
   @Input() picklistsForEstimate: PickListSetupViewModel[]; //for textboxes
   @Input() selectedSystem: SystemSetupViewModel;
-  // @Input() used: boolean;
 
   @Output() removePicklistSelected: EventEmitter<string> = new EventEmitter();
   constructor() { this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this); }

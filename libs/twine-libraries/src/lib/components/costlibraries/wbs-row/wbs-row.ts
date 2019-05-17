@@ -1,6 +1,5 @@
 import { Component, Input, ViewChild } from "@angular/core"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { WbsColumn } from "../ItemRowContainer/ItemRowContainerComponent";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
@@ -17,7 +16,6 @@ export class WbsRowComponent {
     @Input() library: LibraryDataVM;
     @Input() wbsType: WbsTypeVM;
     @Input() item: ItemVM;
-    @Input() wbsColumns: WbsColumn[];
 
     get id() {
         return "wbsType" + this.wbsType.id;

@@ -4,7 +4,7 @@ import { GeneralExpensePricingModel } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-finalgeneralexpense',
   templateUrl: './finalgeneralexpense.component.html',
-  styleUrls: ['./finalgeneralexpense.component.scss']
+  styleUrls: ['./finalgeneralexpense.component.scss', '../finalmaster/finalmaster.component.scss']
 })
 
 export class FinalgeneralexpenseComponent implements OnInit {

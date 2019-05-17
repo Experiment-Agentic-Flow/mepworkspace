@@ -41,7 +41,17 @@ export class SeedDataUtils {
 
   }
 
+  async deleteAllEstimates(): Promise<void> {
+    const estimates = await this.get<{ id: string }[]>(`${this.estimatesUrl}/list`);
+
+    console.log(`Deleting ${estimates.length} estimates...`);
+    for(let i = 0; i < estimates.length; i++) {
+      await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
+    }
+  }
+
   createEstimate(name: string, estimateId: string): Promise<Estimate> {
+    console.log(`Creating estimate ${name}/${estimateId}...`);
     return this.post(
       this.estimatesUrl,
       {
@@ -54,38 +64,47 @@ export class SeedDataUtils {
   }
 
   async waitForConvert(convertId: string): Promise<void> {
+    console.log(`Wait for conversion...`);
     let r;
     do {
+      await new Promise(resolve => setTimeout(resolve, 1000));
       r = await this.get<{ completed: Date }>(`${this.queryConvertJobUrl}/${convertId}`);
     } while (!r.completed)
   }
 
   uploadDrawing(file: string): Promise<{ convertId: string }> {
+    console.log(`Uploading drawing ${file}...`);
     return this.putFile(this.convertUrl, file);
   }
 
   startConversion(convertId: string, filename: string, userId: string): Promise<{ convertId: string }> {
+    console.log(`Starting conversion...`);
     return this.post(this.convertUrl, { convertId, fileName: filename, userId });
   }
 
   associateDrawingWithEstimate(documentId: string, estimateId: string) {
+    console.log(`Associating drawing(${documentId}) with estimate(${estimateId})...`);
     return this.put(this.documentUrl, { documentId, estimateId, scaleId: 'Not Set' });
   }
 
   getDrawings(estimateId: string) {
+    console.log(`Getting drawings...`);
     return this.get<{ id: string }[]>(`${this.drawingsUrl}/${estimateId}`);
   }
 
   async uploadTakeoff(drawingId: string, data: Takeoff[]) {
+    console.log(`Uploading ${data.length} takeoff items...`);
+    const items = []
     for (let i = 0; i < data.length; i++) {
-      await this.put(this.takeoffUrl, {
+      items.push(this.put(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
         secondaryPayload: JSON.stringify(data[i])
-      })
+      }));
     }
 
+    await Promise.all(items);
   }
 
   post<T>(url: string, body: any = '', options: CoreOptions = {}): Promise<T> {
@@ -105,6 +124,10 @@ export class SeedDataUtils {
 
   get<T>(url: string): Promise<T> {
     return this.request('GET', url, true);
+  }
+
+  delete<T>(url: string): Promise<T> {
+    return this.request('DELETE', url, true);
   }
 
   request<T>(method: string, url: string, json: boolean, options: CoreOptions = {}): Promise<T> {
@@ -131,6 +154,8 @@ export class Estimate {
 }
 
 export class Takeoff {
+  changedLabor? : number;
+  unit?: string;
   takeoffId?: string;
   id: string;
   quantity: number;
@@ -162,4 +187,6 @@ export class Takeoff {
   totalLabor?: number;
   picklistName?: string;
   drawingName: string;
+  changedNetPrice? : number;
+  changedDiscountMultiplier?: number
 }

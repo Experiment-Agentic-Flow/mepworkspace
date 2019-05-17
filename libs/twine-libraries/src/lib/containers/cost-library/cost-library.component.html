@@ -23,9 +23,9 @@
               <icon-button icon="common:filtericon" class="library-icon" id="filter"></icon-button>
               -->
               <!-- font buttons -->
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="icon-settings" class="library-icon" id="settings" i18n-title="Settings@@Settings" title="Settings"></icon-button>
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="icon-border-all" class="library-icon" id="gridon" i18n-title="Grid View@@Grid_View" title="Grid View"></icon-button>
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="icon-filter-default" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"></icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon" id="settings" i18n-title="Settings@@Settings" title="Settings"></icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" id="gridon" i18n-title="View Grid@@View_Grid" title="View Grid"></icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"></icon-button>
 
               <!-- Action buttons -->
               <!-- TODO: (onButton)="itemsComponent.addItem()" -->
@@ -34,10 +34,6 @@
                               (onButton)="addItem()">
               </primary-button>
             </section-header>
-            <!-- TODO: Delete when done -->
-            <div class="row" *ngIf="costLibraryFacade.realService">
-              Name: <input type="text" [(ngModel)]="library.name"/>&nbsp;<button (click)="updateCostLibrary()">Save</button>
-            </div>
             <div class="row chip-panels">
               <div class="col-6 m-0 p-0 pr-3">
                 <!-- <chip-panel #panel1 id="panel1" [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
