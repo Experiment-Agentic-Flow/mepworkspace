@@ -14,7 +14,7 @@ class Entity {
 @Injectable()
 class EntityService extends CrudService{
     constructor(http: HttpClient) {
-        super("http://localhost:49792", "entities", http);
+        super("http://localhost:49792/costlibraries", "entities", http);
     }
 }
 

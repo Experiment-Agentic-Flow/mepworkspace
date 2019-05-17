@@ -1,0 +1,82 @@
+export enum BreakdownType {
+    System = "System",
+    Drawing = "Drawing"
+}
+
+export interface BreakdownPayloadModel
+{
+    id: string;
+    estimateId: string;
+    selectedBreakdown: BreakdownType | null;
+    globalFactors: GlobalFactors[];
+    systemBreakdowns: Breakdown[];
+    drawingBreakdowns: Breakdown[];
+
+    // footer values
+    unfactoredLaborHours: number;
+    totalLaborFactor: number;
+    totalLaborHours: number;
+}
+
+export interface GlobalFactors
+{
+    id: string;
+    initialHours: number;
+    globalFactor: number;
+    globalAdjHours: number;
+    globalAdjHoursDisplay: string;
+    totalGlobalHours: number;
+}
+
+export interface Breakdown
+{
+    id: string;
+    name: string;
+    initialHours: number;
+    factor: number;
+    adjHours: number;
+    globalAdjHours: number;
+    globalAdjHoursDisplay: string;
+    totalHours: number;
+    adjHoursDisplay: string;
+}
+
+
+export class NewGlobalFactorsViewModel implements GlobalFactors {
+
+  id: string;
+  initialHours: number;
+  globalFactor: number;
+  globalAdjHours: number;
+  globalAdjHoursDisplay: string;
+  totalGlobalHours: number;
+
+    constructor(globalFactors: Partial<GlobalFactors>) {
+    
+      Object.assign(this, globalFactors);
+  
+    }
+  }
+
+
+  export class NewSystemBreakdownViewModel implements Breakdown {
+
+    id: string;
+    name: string;
+    initialHours: number;
+    factor: number;
+    adjHours: number;
+    globalAdjHours: number;
+    globalAdjHoursDisplay: string;
+    totalHours: number;
+    adjHoursDisplay: string;
+
+    constructor(breakdowns: Partial<Breakdown>) {
+    
+      Object.assign(this, breakdowns);
+  
+    }
+  }
+
+
+ 
