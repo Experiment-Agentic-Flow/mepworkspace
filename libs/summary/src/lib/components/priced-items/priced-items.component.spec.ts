@@ -447,7 +447,7 @@ describe('Priced items component', () => {
 
   describe('onContentReady', () => {
 
-    fit('should add the item type column as the last sort if not present', () => {
+    it('should add the item type column as the last sort if not present', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
       subject.dataSourceSort$ = new BehaviorSubject([]);
@@ -456,8 +456,8 @@ describe('Priced items component', () => {
         load: () => { }
       };
 
-      const sortSpy = spyOn(dataSourceMock, 'sort').and.callThrough();
       spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceMock);
+      const loadSpy = spyOn(dataSourceMock, 'load').and.callThrough();
 
       const eventData = {
         component: {
@@ -471,14 +471,78 @@ describe('Priced items component', () => {
         expect(sort[sort.length - 1]).toBe('itemType');
       });
 
-      expect(sortSpy).toHaveBeenCalledTimes(1);
+      expect(loadSpy).toHaveBeenCalled();
+
+    });
+
+    it('should NOT update the sort if  the item type column sort is already present as the last item', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceMock = {
+        sort: () => ['First', { selector: () => { } }],
+        load: () => { }
+      };
+ 
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceMock);
+      const nextSpy=spyOn(subject.dataSourceSort$, 'next').and.callThrough();
+      const loadSpy = spyOn(dataSourceMock, 'load').and.callThrough();
+      const eventData = {
+        component: {
+          expandRow() { },
+        }
+      };
+
+      subject.onContentReady(eventData);
+      expect(loadSpy).not.toHaveBeenCalled();
+      expect(nextSpy).not.toHaveBeenCalled();
+
+    });
+
+    it('should remove the item type column if it is already present but not the last item and re-add it as the last item', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceMock = {
+        sort: () => ['First', { selector: () => { } }, 'Second'],
+        load: () => { }
+      };
+
+      const sortSpy = spyOn(dataSourceMock, 'sort').and.callThrough();
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceMock);
+      const loadSpy = spyOn(dataSourceMock, 'load').and.callThrough();
+
+      const eventData = {
+        component: {
+          expandRow() { },
+        }
+      };
+
+      subject.onContentReady(eventData);
+      subject.dataSourceSort$.subscribe((sort) => {
+        expect(sort.length).toBe(3);
+        expect(sort[sort.length - 1]).toBe('itemType');
+        expect(sort[sort.length-2]).toBe('Second');
+    
+      });
+
+      expect(sortSpy).toHaveBeenCalled();
+      expect(loadSpy).toHaveBeenCalled();
 
     });
 
     it('should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
 
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceMock = {
+        sort: () => [],
+        load: () => { }
+      };
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceMock);
       subject.groupState = {
         'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true },
         'grouped-row-1,grouped-row-2': <any>{ key: ['grouped-row-1', 'grouped-row-2'], isExpanded: true },

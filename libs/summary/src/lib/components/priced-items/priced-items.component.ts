@@ -159,7 +159,7 @@ export class PricedItemsComponent implements OnInit, AfterViewInit {
       currentSort.splice(sortFunctionIndex, 1);
     }
 
-    if (!hasSortFunction) {
+    if (hasSortFunction===false) {
       currentSort.push('itemType');
       this.dataSourceSort$.next(currentSort);
       this.dataGrid.instance.getDataSource().load();
@@ -282,22 +282,12 @@ export class PricedItemsComponent implements OnInit, AfterViewInit {
 
   sortPricedItemsByItemType = (item1 : ItemTypeOrder, item2: ItemTypeOrder) => {
 
-    // console.log('<---');
-    // console.table([item1,item2]);
-    console.log('sort comparer');
     const item1Index = this.pricedItemTypeOrder.findIndex(item => item.subProductName === item1.subProductName && item.itemType === item1.itemType);
     const item2Index = this.pricedItemTypeOrder.findIndex(item => item.subProductName === item2.subProductName && item.itemType === item2.itemType);
 
     if (item1Index === item2Index) return 0;
     if (item1Index === -1) return -1;
     if (item2Index === -1) return 1;
-    // if (item1Index < item2Index){
-    //   console.log('before');
-    // }
-    // else{
-    //   console.log('after');
-    // }
-    // console.log('--->');
 
     return item1Index < item2Index ? -1 : 1;
 
