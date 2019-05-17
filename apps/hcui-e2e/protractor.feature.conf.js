@@ -31,7 +31,9 @@ exports.config = {
     // './src/**/ungrouping-tests.e2e-spec.ts',   
     // './src/**/list-price-0-tests.e2e-spec.ts',  
   // './src/**/grouping-by-columns-tests.e2e-spec.ts',
-  './src/**/page-footer-tests.e2e-spec.ts'
+  //'./src/**/page-footer-tests.e2e-spec.ts'
+  './src/**/missing-labor-warnig-tests.e2e-spec.ts',
+  //'./src/**/missing-net-price-warning-tests.e2e-spec.ts'
   
 
   //'./src/**/test.spec.ts'

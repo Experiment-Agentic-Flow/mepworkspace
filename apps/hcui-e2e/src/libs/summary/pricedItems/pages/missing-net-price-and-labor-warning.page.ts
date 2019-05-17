@@ -4,9 +4,15 @@ import { browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wa
 
 export class WarningsPage {
     warningBox = browser.element(by.css('div[data-test="missing-information-warning"]'));
-    netPriceWarning = this.warningBox.element(by.css('span[data-test="net-price-warning"]'));
-    laborWarning = this.warningBox.element(by.css('span[data-test="labor-warning"]'));
-    showItemsLink = this.warningBox.element(by.css('a[data-test="show-items-link"]'));
+    netPriceWarning = this.warningBox.element(by.css('span[data-test^="net-price-"]'));
+    netPriceWarningPluralWarning = this.warningBox.element(by.css('span[data-test="net-price-plural-warning"]'));
+    netPriceSingularWarning = this.warningBox.element(by.css('span[data-test="net-price-singular-warning"]'));
+    laborWarning = this.warningBox.element(by.css('span[data-test^="labor-"]'));
+    laborPluralWarning = this.warningBox.element(by.css('span[data-test="labor-plural-warning"]'));
+    laborSingularWarning = this.warningBox.element(by.css('span[data-test="labor-singular-warning"]'));
+    showItemsLink = this.warningBox.element(by.css('a[data-test^="show-"]'));
+    showAllItemsLink = this.warningBox.element(by.css('a[data-test="show-all-items-link"]'));
+    showTheseItemsLink = this.warningBox.element(by.css('a[data-test="show-items-link"]'))
 
     isNetPriceWarningDisplayed(): promise.Promise<boolean> {
         browser.executeScript('window.scrollTo(0,0);');
@@ -26,20 +32,23 @@ export class WarningsPage {
         })
     }
 
-    isGridCellHighlighted(row, column: PricedItemsGridColumns): promise.Promise<boolean> {
-        const pricedItemsPage = new PricedItemsPage();  
-        if(column === PricedItemsGridColumns.NetPrice){
-            return pricedItemsPage.getGridCell(row, PricedItemsGridColumns.NetPrice).getAttribute('class').then((className)=>{
-                return className.includes('warning-cell-value') ? true : false;
-            })
-        }else{
-            return pricedItemsPage.getGridCell(row, PricedItemsGridColumns.Labor).getAttribute('class').then((className)=>{
-                return className.includes('warning-cell-value') ? true : false;
-           })  
-        }          
+    async isGridCellHighlighted(row, column: PricedItemsGridColumns): promise.Promise<boolean> {
+        const pricedItemsPage = new PricedItemsPage();
+        if (column === PricedItemsGridColumns.NetPrice) {
+            browser.executeScript('arguments[0].scrollIntoView()', await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.NetPrice));
+            const gridCell = await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.NetPrice);
+            const className = await gridCell.getAttribute('class');
+            return className.includes('warning-cell-value') ? true : false;
+        }
+        else {
+            browser.executeScript('arguments[0].scrollIntoView()', await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.Labor));
+            const gridCell = await pricedItemsPage.getGridCell(row, PricedItemsGridColumns.Labor);
+            const className = await gridCell.getAttribute('class');
+            return className.includes('warning-cell-value') ? true : false;
+        }
     }
 
-    private async getRowNumbersWithMissingNetPrice(): promise.Promise<number[]> {
+    async getRowNumbersWithMissingNetPrice(): promise.Promise<number[]> {
         const pricedItemsPage = new PricedItemsPage();
         const rowsWithMissingNetPrice = [];
 
@@ -54,7 +63,7 @@ export class WarningsPage {
         return rowsWithMissingNetPrice;
     }
 
-    private async getRowNumbersWithMissingLabor(): promise.Promise<number[]> {
+    async getRowNumbersWithMissingLabor(): promise.Promise<number[]> {
         const pricedItemsPage = new PricedItemsPage();
         const rowsWithMissingLabor = [];
 
@@ -89,6 +98,7 @@ export class WarningsPage {
 
         const noOfRows = await pricedItemsPage.getNumberOfAllDataRows();
         for (let rowIndex = 0; rowIndex <= noOfRows - 1; rowIndex++) {
+            browser.executeScript('arguments[0].scrollIntoView()', await pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.Labor));
             const labor = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Labor);
             if (labor === '0.000' || labor === null || labor === '') {
                 noOfRowsWithMissingLabor = noOfRowsWithMissingLabor + 1;
@@ -106,21 +116,21 @@ export class WarningsPage {
             const netPrice = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice);
             const labor = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Labor);
             if ((netPrice === '0.00' || netPrice === null || netPrice === '') && (parseFloat(labor) === 0.000 || labor === null || labor === '')) {
-                noOfRowsWithMissingInformation = noOfRowsWithMissingInformation+1;
-            }else{
-                noOfRowsWithMissingInformation = noOfRowsWithMissingInformation +1;
+                noOfRowsWithMissingInformation = noOfRowsWithMissingInformation + 1;
+            } else {
+                noOfRowsWithMissingInformation = noOfRowsWithMissingInformation + 1;
             }
         }
         return noOfRowsWithMissingInformation;
     }
     //created this function just to make script more readable
-    showAllItems() {
-        this.showItemsLink.click();
+    clickShowAllItemsLink() {
+        this.showAllItemsLink.click();
     }
     //created this function just to make script more readable
-    showItemsWithMissingInformation() {
-        this.showItemsLink.click();
-    }      
+    clickShowItemsWithMissingInformationLink() {
+        this.showTheseItemsLink.click();
+    }
 
     async enterNetPriceForAllRowsWithMissingNetPrice() {
         const pricedItemsPage = new PricedItemsPage();
@@ -128,7 +138,7 @@ export class WarningsPage {
         rowNumbersWithMissingNetPrice.forEach(async (rowNumber) => {
             await pricedItemsPage.enterNewValueInGridCell(rowNumber, PricedItemsGridColumns.NetPrice, '9.00');
         })
-        browserWaitUntilInvisibilityOf(this.netPriceWarning, 10000);
+        await browserWaitUntilInvisibilityOf(this.netPriceWarning, 10000);
     }
 
     async enteLaborForAllRowsWithMissingLabor() {
@@ -137,6 +147,6 @@ export class WarningsPage {
         rowNumbersWithMissingLabor.forEach(async (rowNumber) => {
             await pricedItemsPage.enterNewValueInGridCell(rowNumber, PricedItemsGridColumns.Labor, '0.250');
         })
-        browserWaitUntilInvisibilityOf(this.laborWarning, 5000);
+        await browserWaitUntilInvisibilityOf(this.laborWarning, 5000);
     }
 }
