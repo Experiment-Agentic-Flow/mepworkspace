@@ -49,7 +49,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.mapLibraryDtoToVM(dto);
         });
       } else {
-        this.library = this.createMockLibrary();
+        this.library = this.createMockLibrary(costLibraryId);
       }
       this.setBreadcrumbs(this.library.name);
     });
@@ -169,7 +169,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costCenterName: string;
   costCenterNames = "";
 
-  private addCostCenter()
+  addCostCenter()
   {
     // Just a simple check on UI side
     if (this.library && this.library.costCenters && this.library.costCenters.any(cc => cc.name === this.costCenterName))
@@ -182,27 +182,39 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costCenter.name = this.costCenterName;
     costCenter.libraryId = this.library.id;
 
-    this.costCenterService.create(costCenter).subscribe(
-      data => {
-        if (this.costCenterNames)
-          this.costCenterNames += ", ";
-        this.costCenterNames += data.name;
-
-        this.costCenterName = "";
-      },
-      error => console.log("Error adding cost center", error)
-    );
+    if (this.library.id !== "12345"){
+      this.costCenterService.create(costCenter).subscribe(
+        data => {
+          if (this.costCenterNames)
+            this.costCenterNames += ", ";
+          this.costCenterNames += data.name;
+  
+          this.costCenterName = "";
+        },
+        error => console.log("Error adding cost center", error)
+      );
+    }
+    else{
+      if (this.costCenterNames)
+        this.costCenterNames += ", ";
+      this.costCenterNames += this.costCenterName;
+      
+      this.library.costCenters.push(costCenter);
+      this.costCenterName = "";
+    }
   }
 
-  private createMockLibrary () : LibraryDataVM
+  private createMockLibrary (libId: string) : LibraryDataVM
   {
     //TODO: get real library data
     var library = new LibraryDataVM;
+    library.id = libId;
     library.items = [];
     library.wbsTypes = [];
     library.systemWbsTypes = [];
     library.systemWbses = [];
     library.systemCostTypes = [];
+    library.costCenters = [];
     library.name = "Sample Cost Library";
 
     //cost types
