@@ -40,7 +40,7 @@ async function selectedEstimate(estimateName: string) {
 
 describe('test', () => {
     beforeAll(async () => {
-        //await seedData();
+        await seedData();
     });
 
     it('should', async () => {
