@@ -1,35 +1,30 @@
 import { Action } from '@ngrx/store';
-import { Estimate } from './estimates.reducer';
+import { Estimate, DuplicateEstimateViewModel } from './estimates.reducer';
 
 export enum EstimatesActionTypes {
   LoadEstimates = '[Estimates] Load Estimates',
   EstimatesLoaded = '[Estimates] Estimates Loaded',
   EstimatesLoadError = '[Estimates] Estimates Load Error',
-
   CreateEstimate = '[Estimates] Create Estimate',
   EstimateCreated = '[Estimates] Estimate Created',
   EstimateCreateError = '[Estimates] Estimate Create Error',
-
   EstimateFirstDrawingLoaded = '[Estimates] Estimate First Drawing Loaded',
-
   EstimateSelected = '[Estimates] Estimate Selected',
   EstimateSelectedError = '[Estimates] Estimate Select Error',
-
   EstimateDelete = '[Estimates] Estimate Delete',
   EstimateDeleted = '[Estimates] Estimate Deleted',
   EstimateDeleteError = '[Estimates] Estimate Delete Error',
-
   SaveEstimates = '[Estimates] Save Estimates',
   SaveEstimatesError = '[Estimates] Save Estimates Error',
-
   EstimatesSaved = 'Estimates] Estimates Saved',
   EstimatesSavedError = 'Estimates] Estimates Saved Error',
-
   EditEstimate = '[Estimates] Edit Estimate',
   EditEstimateError = '[Estimates] Edit Estimate Error',
-
   EstimateEdited = '[Estimates] Estimate Edited',
   EstimateEditedError = '[Estimates] Estimate Edited Error',
+  DuplicateEstimate = "[Estimates] Duplicate Estimate",
+  DuplicateEstimateError = "[Estimates] Duplicate Estimate Error",
+  EstimateDuplicated = "[Estimates] Estimate Duplicated"
 }
 
 export class LoadEstimates implements Action {
@@ -131,6 +126,20 @@ export class EstimateEditedError implements Action {
   constructor(public payload: any) {}
 }
 
+export class DuplicateEstimate implements Action {
+  readonly type = EstimatesActionTypes.DuplicateEstimate;
+  constructor(public payload: DuplicateEstimateViewModel) {}
+}
+
+export class EstimateDuplicated implements Action {
+  readonly type = EstimatesActionTypes.EstimateDuplicated;
+  constructor(public payload: DuplicateEstimateViewModel, public duplicateEstimate: Estimate) {}
+}
+export class DuplicateEstimateError implements Action {
+  readonly type = EstimatesActionTypes.DuplicateEstimateError;
+  constructor(public payload: any) {}
+}
+
 export type EstimatesAction =
   | LoadEstimates
   | CreateEstimate
@@ -150,7 +159,11 @@ export type EstimatesAction =
   | EditEstimate
   | EditEstimateError 
   | EstimateEdited
-  | EstimateEditedError;
+  | EstimateEditedError
+  | DuplicateEstimate
+  | DuplicateEstimateError
+  | EstimateDuplicated
+   ;
 
 export const fromEstimatesActions = {
   LoadEstimates,
@@ -171,5 +184,8 @@ export const fromEstimatesActions = {
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
-  EstimateEditedError
+  EstimateEditedError,
+  DuplicateEstimate,
+  DuplicateEstimateError,
+  EstimateDuplicated
 };
