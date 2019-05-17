@@ -4,7 +4,7 @@ import { SubContractorsPricingModel } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-finalsubcontractor',
   templateUrl: './finalsubcontractor.component.html',
-  styleUrls: ['./finalsubcontractor.component.scss']
+  styleUrls: ['./finalsubcontractor.component.scss', '../finalmaster/finalmaster.component.scss']
 })
 export class FinalsubcontractorComponent implements OnInit {
   @Input() subContractorsPricingModel: SubContractorsPricingModel;

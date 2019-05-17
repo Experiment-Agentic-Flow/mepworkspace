@@ -9,6 +9,7 @@ import { GeneralExpensePayloadModel } from '../models/generalExpense';
 import { ContractPayloadModel } from '../models/subContractors';
 import { FinalPricingPayloadModel } from '../models/finalPricing';
 import { LaborPayloadModel } from '../models/labor';
+import { BreakdownPayloadModel } from '../models/breakdown';
 
 @Injectable({
   providedIn: 'root'
@@ -16,6 +17,7 @@ import { LaborPayloadModel } from '../models/labor';
 export class CloseoutService {
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) { }
 
+  //creates labor, expense and equipment templated/default data for enduser guide in form of sample data they can use
   initCloseData(estimateId: string): Observable<boolean> {
     return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, { responseType: 'text' as 'json' }).pipe(
       catchError(this.handleError('init closeout data', null)
@@ -23,13 +25,14 @@ export class CloseoutService {
 
   }
 
-  getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
-    return this.httpClient
-      .get(this.config.closeoutURI + '/' + estimateId)
-      .pipe(catchError(this.handleError('getAllCloseoutItemsByEstimateId', [])));
-  }
+  // getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
+  //   return this.httpClient
+  //     .get(this.config.closeoutURI + '/' + estimateId)
+  //     .pipe(catchError(this.handleError('getAllCloseoutItemsByEstimateId', [])));
+  // }
 
   //BEGIN LABOR
+  //this handles the button text of Start or Review on the libs>closeout>labor>labor.component
   getLabor(estimateId): Observable<LaborPayloadModel> {
     return this.httpClient.get<LaborPayloadModel>(this.config.closeoutURI + '/labor/' + estimateId).pipe(
       catchError(this.handleError('get closeout labor', null)
@@ -93,12 +96,26 @@ export class CloseoutService {
         ));
     }
   
-    saveFinalPricing(labor: FinalPricingPayloadModel): Observable<FinalPricingPayloadModel> {
-      return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing', labor).pipe(
+    saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel): Observable<FinalPricingPayloadModel> {
+      return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing', finalPricingPayloadModel).pipe(
         catchError(this.handleError('save closeout final pricing', null)
         ));
     }
   //END FINALPRICING
+
+  //BEGIN BREAKDOWN
+  getBreakdown(estimateId): Observable<BreakdownPayloadModel> {
+    return this.httpClient.get<BreakdownPayloadModel>(this.config.closeoutURI + '/breakdown/' + estimateId).pipe(
+      catchError(this.handleError('get breakdown factoring', null)
+      ));
+  }
+
+  saveBreakdown(labor: BreakdownPayloadModel): Observable<BreakdownPayloadModel> {
+    return this.httpClient.post<BreakdownPayloadModel>(this.config.closeoutURI + '/breakdown', labor).pipe(
+      catchError(this.handleError('save breakdown factoring', null)
+      ));
+    }
+  //END BREAKDOWN
 
   // getSubContractors(estimateId): Observable<SubContractors[]> {
   //   // return this.httpClient
