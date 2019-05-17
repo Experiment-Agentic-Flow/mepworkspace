@@ -50,7 +50,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onSaveSystems(e: SystemViewModel[]) {
-    this.picklistService.saveSeedSystems(e).subscribe(succ => {
+    this.picklistService.saveSeedSystems(e).pipe(takeWhile(() => this.alive)).subscribe(succ => {
       if (succ !== null) {
         this.systems = succ;
       }
@@ -65,7 +65,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onPublishPicklists(e) {
-    this.picklistService.publishPicklists().subscribe(data => {
+    this.picklistService.publishPicklists().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.systems = data.systems;
       this.allpicklists = data.picklists;
       this.logsFacade.saveLog("Picklists published.", 'success');
@@ -76,7 +76,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDiscardDirtyPicklists(e) {
-    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).subscribe(data => {
+    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.systems = data.systems;
       this.allpicklists = data.picklists;
       this.logsFacade.saveLog("Dirty picklists discarded.", 'success');
@@ -174,7 +174,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       this.allpicklists.push(e);
     }
 
-    this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
+    this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
       this.allpicklists = succ;
       const updatedPicklist = this.allpicklists.find(x => x.name === e.name)
       this.picklistService.picklistSentToUpdate(updatedPicklist);
@@ -198,7 +198,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       if (result) {
         const picklistDeleteIndex = this.allpicklists.findIndex(y => y.id === e.id);
         this.allpicklists[picklistDeleteIndex] = e;
-        this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
+        this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
           this.allpicklists = succ;
           //need to wake up the picklist deleted behavior subject
           this.picklistService.picklistSentToDelete(e);
