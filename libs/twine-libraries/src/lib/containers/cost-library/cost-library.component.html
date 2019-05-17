@@ -43,6 +43,7 @@
                   [searchLogic]="wbsTypeSearchLogic" [searchProvider]="wbsTypeSearchProvider"
                   (onChipMenu)="wbsTypeChipMenuClicked($event)" (onAdd)="onAddWbsType($event, panel1)"
                   (onSelect)="onSelectWbsType($event)"></chip-panel> -->
+                  <!-- TODO: Remove when panel is ready -->
                   TODO: WBS chips
               </div>
               <div class="col-6 p-0 pl-3" *ngIf="library.costCenters">
@@ -51,7 +52,8 @@
                   [itemsSource]="costCentersToDisplayAsChips" [itemsSearch]="costCentersToDisplayAsChips"
                   [searchLogic]="costCenterSearchLogic" [searchProvider]="costCenterSearchProvider"
                   (onAdd)="onAddCenter($event, panel2)" (onSelect)="onSelectCostCenter($event)"></chip-panel> -->
-                  {{costCenterNames}}
+                  <!-- TODO: Remove when panel is ready -->
+                  <span>{{costCenterNames}}</span>&nbsp;<input type="text" [(ngModel)]="costCenterName"/>&nbsp;<button (click)="addCostCenter()">Add</button>
               </div>
             </div>
           </div>

@@ -13,10 +13,9 @@
     <div id="item-form" class="item-list" [style.height]="selected.item ? itemFormHeight : '0px'">
         <item-row-container [library]="library" [item]="selected.item" [itemColumns]="itemColumns" [selected]="selected" [isExpanded]="true"></item-row-container>
     </div>
-    <div id="items-list" class="item-list" [style.height]="selected.item ? '0px' : 'auto'">
+    <div id="items-list" class="item-list" [style.height]="selected.item ? '0px' : 'auto'" (focusout)="onFocusOut()">
         <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47>
             <ng-container *cdkVirtualFor="let item of library.items">
-                <!-- TODO: Hovering background similar to Admin's roles -->
                 <item-row-container [library]="library" [item]="item" [itemColumns]="itemColumns" [selected]="selected" [isExpanded]="false"></item-row-container>
             </ng-container>
             <!-- Padding for More -->
