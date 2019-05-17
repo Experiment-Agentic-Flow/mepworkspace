@@ -34,7 +34,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     
     public columnInfos: any[];// TODO: find a place for ColumnInfo[];
     public includeJcc = true; 
-    public dataEntryLogics: DataEntryLogic[] = [];
+    public dataEntryLogics: DataEntryLogic[];
     public label: string;
     public iconName: string;
     public hasHours: boolean;
@@ -48,6 +48,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         this.label = "";
         this.iconName = "";
         this.columnInfos = [];
+        this.dataEntryLogics = [];
     }
 
     ngOnChanges(changes: SimpleChanges) {
@@ -60,7 +61,8 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
 
     initFromInputs() {
         this.includeJcc = this.jobCostCategoryWbsItems && this.jobCostCategoryWbsItems.length > 0;
-
+        this.dataEntryLogics.clear();
+        
         if (this.costItem) {
             this.costType = this.costItem.costType;
             this.costCenter = this.costItem.costCenter;
@@ -139,11 +141,15 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
    
     // this is handy also for unit testing
     public generateElementId(fieldName: string): string {
+        let id = "";
+        if (this.item)
+            id = this.item.id;
+
         let appendCostCenterName = "";
         if (this.costCenter)
             appendCostCenterName = "-" + this.costCenter.name;
 
-        return `item-${this.item.id}-${this.costType.code}-${fieldName}` + appendCostCenterName;
+        return `item-${id}-cost-${this.costType.code}-${fieldName}` + appendCostCenterName;
     }
 
     public getFieldValue(item: Object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {
@@ -256,7 +262,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     }
 
     getColumnInfosForCostType(costType: CostType): any[] {//ColumnInfo[] {
-        //return this. getColumnInfosForCostType2(costType);
+        return this. getColumnInfosForCostType2(costType);
         
         const labeqColInfo = [
             { "fieldDisplayName": "Productivity", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },

@@ -37,7 +37,6 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     }
 
     ngOnInit() {
-        //console.log("ItemFormGrandRowComponent ngOnInit");
     }
 
     initFromInputs() {
@@ -101,7 +100,15 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
 
     // this is handy also for unit testing
     public generateElementId(fieldName: string): string {
-        return `item-${this.item.id}-${fieldName}` + this.costCenter ? "-" + this.costCenter.name : "";
+        let id = "";
+        if (this.item)
+            id = this.item.id;
+    
+        let appendCostCenterName = "";
+        if (this.costCenter)
+            appendCostCenterName = "-" + this.costCenter.name;
+
+        return `item-${id}-grand-${fieldName}` + appendCostCenterName;
     }
 
     private getFieldValue(item: Object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {

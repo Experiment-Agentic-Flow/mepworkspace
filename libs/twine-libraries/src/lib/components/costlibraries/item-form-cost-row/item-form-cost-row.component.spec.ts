@@ -1,4 +1,4 @@
-import { EventEmitter } from "@angular/core";
+import { EventEmitter, SimpleChange } from "@angular/core";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -30,6 +30,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
   let fixture: ComponentFixture<ItemFormCostRowComponent>;
+  let testRate = 12345;
 
   beforeEach(async(() => {
 
@@ -38,16 +39,8 @@ describe(ItemFormCostRowComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [ 
         ItemFormCostRowComponent, 
-        InputLabelComponent, 
-        TextInputComponent, 
-        TextInputErrorComponent, 
-        ErrorMessagesComponent,
-        ComboBoxComponent, 
-        CheckBoxComboBoxComponent,
-        CustomCheckBoxComponent,
-        DataEntryComponent
       ],
-      imports: [RouterTestingModule, MatIconModule, FormsModule ],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule ],
       providers: [{provide: Store},
         {provide: ItemFormCostRowComponent, useFactory: () => createComponentStub}]
     })
@@ -77,6 +70,8 @@ describe(ItemFormCostRowComponent.name, () => {
     costType.id = "1";
     costType.code = "Equipment";
     costType.name = "Equipment";
+    costType.displayNameRate = "Rate";
+    costType.displayNameUnitCost = "Unit Cost";
 
     const costCenter = new CostCenter();
 
@@ -87,7 +82,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     costItem.costType = costType;
 
-    costItem.rate = 12345;
+    costItem.rate = testRate;
 
     // assign inputs and outputs
     component.item = item;
@@ -95,43 +90,47 @@ describe(ItemFormCostRowComponent.name, () => {
     component.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
     component.fieldChanged = fieldChanged;
 
-    console.log("Testing Item Form Cost Row");
-
-    fixture.detectChanges();
+    // simulate angular reporting changes to inputs
+    component.ngOnChanges({
+      item: new SimpleChange(undefined, item, true),
+      costItem: new SimpleChange(undefined, costItem, true)
+    }); 
   });
 
   it('should create', () => {
-    console.log("Testing Item Form Cost Row - expect(component).toBeTruthy");
-
+    fixture.detectChanges();
     expect(component).toBeTruthy();
-    // May check exact length
     expect(component.dataEntryLogics.length).toBeGreaterThan(0);
   });
 
   it("should display required UI items", () => {
     
-    fixture.detectChanges();
+      fixture.detectChanges();
       const helper = new TestHelper(fixture.debugElement);
       // Must have elements for data entry logic
       component.dataEntryLogics.forEach(logic => {
-        let lid = logic.id;
-        //console.log(`lid=${lid}, type=${logic.dataEntryInfo.dataEntryMode}`)
-        let elem = helper.getById(lid);
+        const elem = helper.getById(logic.id);
         expect(elem).toBeDefined();
       });
+    });
 
-      const id = component.generateElementId("rate");
+  it("should retrieve same value from representative input element that was loaded earlier", () => {
 
+      fixture.detectChanges();
+
+      const helper = new TestHelper(fixture.debugElement);
+      const nameof = <T>(name: keyof T) => name;   
+      const id = component.generateElementId(nameof<CostItem>("rate"));
       const input = helper.getById<HTMLInputElement>(id);
       expect(input).toBeDefined();
 
       if (input) {
         const text = input.attributes["ng-reflect-model"].value;
-        //console.log("text", text)
         expect(text).toBeDefined();
 
         const rate = parseInt(text, 10);
-        expect(rate).toBe(12345);
+        
+        expect(rate).toBe(testRate);
       }
 
   });

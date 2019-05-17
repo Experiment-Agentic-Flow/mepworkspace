@@ -1,4 +1,4 @@
-import { EventEmitter } from "@angular/core";
+import { EventEmitter, SimpleChange } from "@angular/core";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -27,7 +27,7 @@ import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costc
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { DxAutocompleteComponent } from "devextreme-angular";
 
-/*
+
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
   let fixture: ComponentFixture<ItemFormItemRowComponent>;
@@ -40,11 +40,11 @@ describe(ItemFormItemRowComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [ 
         ItemFormItemRowComponent, 
-        DataEntryComponent, 
-        InputLabelComponent, 
-        TextInputComponent, 
-        TextInputErrorComponent, 
-        ErrorMessagesComponent
+        //DataEntryComponent, 
+        //InputLabelComponent, 
+        //TextInputComponent, 
+        //TextInputErrorComponent, 
+        //ErrorMessagesComponent
         //CustomCheckBoxComponent,
         //ComboBoxComponent, 
         //CheckBoxComboBoxComponent
@@ -66,11 +66,16 @@ describe(ItemFormItemRowComponent.name, () => {
     
     // set up inputs and outputs
     const fieldChanged = new EventEmitter<string>();
-    const itemRow = new ItemRow(item);
     const systemCostTypes: CostType[] = [];
-    const itemColumnInfos = [];
+    const itemColumnInfos = undefined; // yes, undefined
     const costItemAdded = new EventEmitter<CostType>();
     const costItemRemoved = new EventEmitter<CostType>();
+
+    const wbsTypes = [];
+    const costCenters = [];
+    const jcWbsItems = [];
+    const formulas = [];
+    const itemRow = new ItemRow(item, systemCostTypes, wbsTypes, costCenters, jcWbsItems, formulas);
 
     item.description = descriptionText;
 
@@ -81,27 +86,49 @@ describe(ItemFormItemRowComponent.name, () => {
     component.costItemAdded = costItemAdded;
     component.costItemRemoved = costItemRemoved;
 
-    fixture.detectChanges();
+    // simulate angular reporting changes to inputs
+    component.ngOnChanges({
+      itemRow: new SimpleChange(undefined, itemRow, true),
+      itemColumnInfos : new SimpleChange(undefined, itemColumnInfos, true),
+      systemCostTypes : new SimpleChange(undefined, systemCostTypes, true),
+    });
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(component).toBeDefined();
   });
 
   it("should display required UI items", () => {
     
+    fixture.detectChanges();
+    
+    const helper = new TestHelper(fixture.debugElement);
+
+      component.dataEntryLogics.forEach(logic => {
+        let lid = logic.id;
+        let elem = helper.getById(logic.id);
+        expect(elem).toBeDefined();
+      });
+  });
+
+  it("should retrieve same value from representative UI element that was loaded earlier", () => {
+      const nameof = <T>(name: keyof T) => name;   
+      
+      fixture.detectChanges();
+    
       const helper = new TestHelper(fixture.debugElement);
-      const id = component.generateElementId("description");
 
-      const element = helper.getElementById(id);
-      expect(element).toBeTruthy();
+      const id = ItemFormItemRowComponent.generateElementId(component.itemRow, nameof<Item>("description"));
 
-      if (element) {
-        const description = element.innerText;
+      const input = helper.getById<HTMLInputElement>(id);
+      expect(input).toBeDefined();
 
-        expect(description).toBe(descriptionText);
+      if (input) {
+        const text = input.attributes["ng-reflect-model"].value;
+
+        expect(text).toBe(descriptionText);
       }
   });
 
 });
-*/
+

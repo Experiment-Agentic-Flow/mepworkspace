@@ -62,20 +62,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         this.itemRow.isSelected = true;
     }
 
-    // setItemRow(itemRow: ItemRow) {
-    //     this._itemRow = itemRow;
-
-    //     let id = "null";
-    //     if (this._itemRow)
-    //         id = this._itemRow.id;
-
-    //     console.log("ItemFormItemRowComponent setItemRow: item.id=" + id);
-    // }
-
-    // getItemRow(): ItemRow {
-    //     return this._itemRow;
-    // }
-   
     constructor() {
         this.label = "";
         this.iconName = "";
@@ -93,7 +79,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     ngOnInit() {
-        //console.log("ItemFormItemRowComponent ngOnInit");
     }
 
     initFromInputs() {
@@ -181,7 +166,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     // this is handy also for unit testing
     // Made this static so the container of the list of items can set focus to the right textInput when it needs to
     static generateElementId(itemRow: ItemRow, fieldName: string): string {
-        return "item-" + itemRow.id + "-" + fieldName;
+        let id = "";
+        if (itemRow) {
+            id = itemRow.id;
+        }
+        
+        return "item-" + id + "-" + fieldName;
     }
 
     private getFieldValue(item: Object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {
