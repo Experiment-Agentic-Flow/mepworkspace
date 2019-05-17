@@ -33,7 +33,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService) {
-    //this.library = this.createMockLibrary();
     this.library = new LibraryDataVM();
   }
 
@@ -41,12 +40,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.sub = this.route.params.subscribe(params => {
       let costLibraryId = params['costLibraryId'];
 
-      this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
-        let dto = data as LibraryDataDto;
-        //console.log("SP recv", dto);
-        this.mapLibraryDtoToVM(dto);
-        this.setBreadcrumbs(this.library.name);
-      });
+      if (costLibraryId != "12345"){
+        this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
+          let dto = data as LibraryDataDto;
+          //console.log("SP recv", dto);
+          this.mapLibraryDtoToVM(dto);
+        });
+      } else {
+        this.library = this.createMockLibrary();
+      }
+      this.setBreadcrumbs(this.library.name);
     });
   }
 
