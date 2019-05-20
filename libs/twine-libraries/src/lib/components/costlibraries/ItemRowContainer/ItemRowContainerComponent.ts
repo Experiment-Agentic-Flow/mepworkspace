@@ -12,6 +12,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../itemRowContainer/item-row";
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
+import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 
 @Component({
     selector: "item-row-container",
@@ -80,6 +81,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         //console.log(this.library && this.library.wbsTypes ? "got types" : "no types");
         return this.library.wbsTypes;
     }
+
+    constructor(private rowHelper: RowHelper){}
 
     // TODO: Need ItemRow as view model of ItemDto or move isSelected (and others) to ItemDto
     //isSelected = false;
@@ -198,6 +201,22 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         // just one idea of how to pass this info back
         const wbsesFieldName = this.nameof<Item>("wbses");
         this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: wbsesFieldName + "." + wbsItem.wbsType.code});
+    }
+
+    onMouseEnter() {
+        this.rowHelper.hoveringRow = this.item;
+    }
+
+    onMouseLeave() {
+        this.rowHelper.hoveringRow = undefined;
+    }
+
+    get bgColor(){
+        if (this.rowHelper.isHiliting(this.item))
+            return RowHelperColors.hilite;
+        if (this.rowHelper.isHovering(this.item))
+            return RowHelperColors.hover;
+        return RowHelperColors.default;
     }
 }
 

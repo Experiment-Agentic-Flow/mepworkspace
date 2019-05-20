@@ -16,7 +16,7 @@ import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
-import { defaultThrottleConfig } from 'rxjs/internal/operators/throttle';
+import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -38,7 +38,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
-    private costLibraryItemService: CostLibraryItemService) {
+    private costLibraryItemService: CostLibraryItemService,
+    private costCenterService: CostCenterService) {
     this.library = new LibraryDataVM();
   }
 
@@ -53,7 +54,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.mapLibraryDtoToVM(dto);
         });
       } else {
-        this.library = this.createMockLibrary();
+        this.library = this.createMockLibrary(costLibraryId);
       }
       this.setBreadcrumbs(this.library.name);
     });
@@ -63,9 +64,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (this.sub)
       this.sub.unsubscribe();
   }
-
-  // Demo only
-  costCenterNames = "";
 
   mapLibraryDtoToVM(dto: LibraryDataDto) {
     // TODO: Reset library
@@ -83,7 +81,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         ccvm.name = cc.name;
         ccvm.libraryId = cc.libraryId;
         this.library.costCenters.push(ccvm);
-        this.costCenterNames += cc.name + ', ';
+
+        if (this.costCenterNames)
+          this.costCenterNames += ", ";
+        this.costCenterNames += cc.name;
       });
     } else {
       this.library.costCenters = undefined;
@@ -207,17 +208,58 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         }
 
     });
-}
+  }
 
-  private createMockLibrary () : LibraryDataVM
+  // Test only; remove when done
+  costCenterName: string;
+  costCenterNames = "";
+
+  addCostCenter()
+  {
+    // Just a simple check on UI side
+    if (this.library && this.library.costCenters && this.library.costCenters.any(cc => cc.name === this.costCenterName))
+    {
+      alert("This name is already in use by another cost center.");
+      return;
+    }
+
+    let costCenter = new CostCenterVM();
+    costCenter.name = this.costCenterName;
+    costCenter.libraryId = this.library.id;
+
+    if (this.library.id !== "12345"){
+      this.costCenterService.create(costCenter).subscribe(
+        data => {
+          if (this.costCenterNames)
+            this.costCenterNames += ", ";
+          this.costCenterNames += data.name;
+  
+          this.costCenterName = "";
+        },
+        error => console.log("Error adding cost center", error)
+      );
+    }
+    else{
+      if (this.costCenterNames)
+        this.costCenterNames += ", ";
+      this.costCenterNames += this.costCenterName;
+      
+      this.library.costCenters.push(costCenter);
+      this.costCenterName = "";
+    }
+  }
+
+  private createMockLibrary (libId: string) : LibraryDataVM
   {
     //TODO: get real library data
     var library = new LibraryDataVM;
+    library.id = libId;
     library.items = [];
     library.wbsTypes = [];
     library.systemWbsTypes = [];
     library.systemWbses = [];
     library.systemCostTypes = [];
+    library.costCenters = [];
     library.name = "Sample Cost Library";
 
     //cost types

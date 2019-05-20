@@ -26,7 +26,7 @@ import { ItemFormItemRowComponent } from './components/costlibraries/item-form-i
 import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
-import { ViewcostlibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
+import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
 import { ComboBoxComponent } from '../lib/common/combobox/ComboBoxComponent';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
