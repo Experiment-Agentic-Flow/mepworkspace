@@ -17,6 +17,7 @@ export class CostLibrariesComponent implements OnInit {
   ngOnInit() {
     let item = new DropdownItem(this.getElementText('CostLibrariesComponent_ImportExistingCostLibrary'));
     item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
     this.menuItems.push(item);
 
     item = new DropdownItem(this.getElementText('CostLibrariesComponent_StartFromScratch'));
