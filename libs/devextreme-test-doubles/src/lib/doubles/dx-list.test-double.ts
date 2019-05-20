@@ -12,4 +12,6 @@ export class DxListTestDoubleComponent {
     @Input() activeStateEnabled;
     @Input() visible;
     @Input() dataSource;
+    @Input() selectedItemKeys;
+    @Input() showSelectionControls
 }
