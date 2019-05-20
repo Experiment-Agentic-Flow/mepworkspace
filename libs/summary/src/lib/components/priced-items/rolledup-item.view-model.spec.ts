@@ -127,4 +127,36 @@ describe('RolledUp View Model', () => {
     expect(updateSpy.calls.argsFor(0)).toEqual([1, 2.00]);
     expect(updateSpy.calls.argsFor(1)).toEqual([2, 2.00]);
   });
+
+  describe('sortableSize', () => {
+    const testData = [
+      { value: '1', expected: 1 },
+      { value: '1/4', expected: 1/4 },
+      { value: '3/8', expected: 3/8 },
+      { value: '1-1/2', expected: 1 + 1/2 },
+      { value: '20x15x15', expected: 20 },
+      { value: '1/4x1/4x1/4', expected: 1/4 },
+      { value: '9/8', expected: 9/8 },
+      { value: '1.5', expected: 1.5 },
+      { value: '12junk', expected: 12 },
+      { value: 'junk', expected: NaN }
+    ];
+
+    for(let i = 0; i < testData.length; i++) {
+      const data = testData[i];
+
+      it(`${data.value} = ${data.expected}`, () => {
+        const item = new RolledUpItemViewModel(null, null, null);
+        item.addItem(<any>{ size: data.value })
+
+        const result = item.sortableSize;
+        if(Number.isNaN(data.expected)) {
+          expect(result).toBeNaN();
+        }
+        else {
+          expect(result).toBe(data.expected);
+        }
+      });
+    }
+  });
 });
