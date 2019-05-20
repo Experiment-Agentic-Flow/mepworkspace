@@ -8,38 +8,39 @@ import { DrawingListModel } from './drawing-list.model';
 import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import DataSource from 'devextreme/data/data_source';
+import { DevextremeTestDoublesModule, DxListTestDoubleComponent, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 
 describe('DrawingListComponent', () => {
 
-  @Component({
-    // tslint:disable-next-line:component-selector
-    selector: 'dx-list',
-    template: ''
-  })
-  class DxListStubComponent {
-    @Input() dataSource: DataSource;
-    @Input() allowItemReordering: boolean;
-    @Input() allowItemDeleting: boolean;
-    @Input() searchEnabled: boolean;
-    @Input() searchExpr: string;
-    @Input() focusStateEnabled: boolean;
-    @Input() activeStateEnabled: boolean;
-    @Input() hoverStateEnabled: boolean;
-    @Input() noDataText: string;
-  }
-  @Component({
-    // tslint:disable-next-line:component-selector
-    selector: 'dx-popup',
-    template: '',
-  })
-  class DxPopupStubComponent {
-    @Input() visible: any;
-    @Input() showTitle: any;
-    @Input() closeOnOutsideClick: any;
-    @Input() title: any;
-    @Input() dragEnabled: any;
-    onHidden() { }
-  }
+  // @Component({
+  //   // tslint:disable-next-line:component-selector
+  //   selector: 'dx-list',
+  //   template: ''
+  // })
+  // class DxListStubComponent {
+  //   @Input() dataSource: DataSource;
+  //   @Input() allowItemReordering: boolean;
+  //   @Input() allowItemDeleting: boolean;
+  //   @Input() searchEnabled: boolean;
+  //   @Input() searchExpr: string;
+  //   @Input() focusStateEnabled: boolean;
+  //   @Input() activeStateEnabled: boolean;
+  //   @Input() hoverStateEnabled: boolean;
+  //   @Input() noDataText: string;
+  // }
+  // @Component({
+  //   // tslint:disable-next-line:component-selector
+  //   selector: 'dx-popup',
+  //   template: '',
+  // })
+  // class DxPopupStubComponent {
+  //   @Input() visible: any;
+  //   @Input() showTitle: any;
+  //   @Input() closeOnOutsideClick: any;
+  //   @Input() title: any;
+  //   @Input() dragEnabled: any;
+  //   onHidden() { }
+  // }
 
   @Component({
     // tslint:disable-next-line:component-selector
@@ -90,13 +91,13 @@ describe('DrawingListComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, CommonModule],
+      imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule],
       declarations: [
         DrawingListComponent,
         DrawingListItemStubDirective,
-        DxListStubComponent,
+        //DxListStubComponent,
         DxTemplateStubDirective,
-        DxPopupStubComponent,
+        // DxPopupStubComponent,
         DxLoadIndicatorStubComponent,
         BusyStubDirective
       ],
@@ -127,8 +128,8 @@ describe('DrawingListComponent', () => {
 
     // Assert
     const dxPopupStub = fixture.debugElement
-      .queryAll(By.directive(DxPopupStubComponent))
-      .map(e => e.injector.get(DxPopupStubComponent))[0];
+      .queryAll(By.directive(DxPopupTestDoubleComponent))
+      .map(e => e.injector.get(DxPopupTestDoubleComponent))[0];
 
     expect(dxPopupStub.visible).toBeTruthy();
     expect(subject.currentlyPreviewingDrawing.imagePath).toEqual('drawing-img-path');
@@ -144,9 +145,9 @@ describe('DrawingListComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    const dxPopupStub: DxPopupStubComponent = fixture.debugElement
-      .queryAll(By.directive(DxPopupStubComponent))
-      .map(e => e.injector.get(DxPopupStubComponent))[0];
+    const dxPopupStub: DxPopupTestDoubleComponent = fixture.debugElement
+      .queryAll(By.directive(DxPopupTestDoubleComponent))
+      .map(e => e.injector.get(DxPopupTestDoubleComponent))[0];
 
     expect(dxPopupStub.title).toEqual('drawing-name');
   });
@@ -175,12 +176,12 @@ describe('DrawingListComponent', () => {
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
-  describe('drawings input property', () => {
+  fdescribe('drawings input property', () => {
     it('should setup the drawings data source that is sorted to display converting drawings first', () => {
       // Arrange
       const dxListStub = fixture.debugElement
-        .queryAll(By.directive(DxListStubComponent))
-        .map(e => e.injector.get(DxListStubComponent))[0];
+        .queryAll(By.directive(DxListTestDoubleComponent))
+        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       // Act
       subject.drawings = <any>[{ id: 'drawing-id', uploadedDate: '2018-01-01' }, { id: 'converting-drawing-id', uploadedDate: '' }]
@@ -193,8 +194,8 @@ describe('DrawingListComponent', () => {
 
     it('should not replace the currently editing drawing when the drawing input receives new drawings', ()=> {
       const dxListStub = fixture.debugElement
-        .queryAll(By.directive(DxListStubComponent))
-        .map(e => e.injector.get(DxListStubComponent))[0];
+        .queryAll(By.directive(DxListTestDoubleComponent))
+        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       subject.drawings = <any>[
         { id: 'drawing-id-a', name: 'drawing-a' },
@@ -215,8 +216,8 @@ describe('DrawingListComponent', () => {
 
     it('should replace the currently editing drawing when the drawing input receives new drawings and the edit is invalid', ()=> {
       const dxListStub = fixture.debugElement
-        .queryAll(By.directive(DxListStubComponent))
-        .map(e => e.injector.get(DxListStubComponent))[0];
+        .queryAll(By.directive(DxListTestDoubleComponent))
+        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       subject.drawings = <any>[
         { id: 'drawing-id-a', name: 'drawing-a' },
@@ -510,12 +511,12 @@ describe('DrawingListComponent', () => {
 
   describe('re-ordering', () => {
 
-    it('should be disabled when editing a drawing', ()=>{
+    fit('should be disabled when editing a drawing', ()=>{
 
       // Arrange
       const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
+      .queryAll(By.directive(DxListTestDoubleComponent))
+      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
       subject.drawings = <any>[];
 
       // Act
@@ -526,12 +527,12 @@ describe('DrawingListComponent', () => {
       expect(dxListStub.allowItemReordering).toBeFalsy();
     });
 
-    it('should remain disabled when editing a drawing and the list is refreshed', ()=>{
+    fit('should remain disabled when editing a drawing and the list is refreshed', ()=>{
 
       // Arrange
       const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
+      .queryAll(By.directive(DxListTestDoubleComponent))
+      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
       subject.drawings = <any>[{ name: 'drawing-a'}]
 
       // Act
@@ -543,11 +544,11 @@ describe('DrawingListComponent', () => {
       expect(dxListStub.allowItemReordering).toBeFalsy();
     });
 
-    it('should be enabled when editing a drawing is cancelled', fakeAsync(()=>{
+    fit('should be enabled when editing a drawing is cancelled', fakeAsync(()=>{
       //Arrange
       const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
+      .queryAll(By.directive(DxListTestDoubleComponent))
+      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       const drawing = <any>{name: 'editing'};
       subject.drawings = [drawing];
@@ -562,11 +563,11 @@ describe('DrawingListComponent', () => {
       expect(dxListStub.allowItemReordering).toBeTruthy();
     }));
 
-    it('should be enabled when editing a drawing is accepted', fakeAsync(()=>{
+    fit('should be enabled when editing a drawing is accepted', fakeAsync(()=>{
       // Arrange
       const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
+      .queryAll(By.directive(DxListTestDoubleComponent))
+      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       const drawing = <any>{name: 'editing'};
       subject.drawings = [drawing];
@@ -581,12 +582,12 @@ describe('DrawingListComponent', () => {
       expect(dxListStub.allowItemReordering).toBeTruthy();
     }));
 
-    it('should remain disabled while there are drawings currently being converted', fakeAsync(()=>{
+    fit('should remain disabled while there are drawings currently being converted', fakeAsync(()=>{
 
       // Arrange
       const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
+      .queryAll(By.directive(DxListTestDoubleComponent))
+      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       // Act  (Conversion Started)
       subject.drawings = <any>[{ isConverting: true}];
