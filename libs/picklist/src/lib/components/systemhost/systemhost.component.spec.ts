@@ -2,16 +2,15 @@ import {  ContextSetting, SystemSetupViewModel, PickListSetupViewModel } from '@
 import { SystemselectorComponent } from './../systemselector/systemselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostComponent } from './systemhost.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { RestSystemService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
 import { ColorselectorComponent } from '@hcworkspace/share';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 class MockRestServiceStub {
 
- // public ConfigureMaterialList: ConfigureMaterialView[];
 
   constructor() {
 
@@ -27,7 +26,7 @@ describe('SystemhostComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule, HttpClientTestingModule,
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule,
         RouterTestingModule],
       declarations: [
         SystemhostComponent,
@@ -75,7 +74,8 @@ describe('SystemhostComponent', () => {
       delete: false,
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
-      jobItem: false
+      jobItem: false,
+      originalSeedSystemId: null
     };
     component.onSystemSelected(system);
     fixture.detectChanges();
@@ -89,10 +89,10 @@ describe('SystemhostComponent', () => {
     expect(component.systemSetupViewModel.color).toEqual('yellow');
   });
 
-  it('should remove the material', () => {
-    let configuredMaterial: PickListSetupViewModel;
+  it('should remove the pickListSetupViewModel', () => {
+    let pickListSetupViewModel: PickListSetupViewModel;
 
-    configuredMaterial = {
+    pickListSetupViewModel = {
       id: '123',
       context: ContextSetting.Estimate,
       name: null,
@@ -106,7 +106,7 @@ describe('SystemhostComponent', () => {
     }
 
     const expected = 0;
-    component.removeSystem();
+    component.removeSystemNew();
     fixture.detectChanges();
   });
 

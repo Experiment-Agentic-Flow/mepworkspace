@@ -1,9 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { IndirectlaborComponent } from './indirectlabor.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('IndirectlaborComponent', () => {
   let component: IndirectlaborComponent;
@@ -28,6 +28,10 @@ describe('IndirectlaborComponent', () => {
 
     totalHours: 0,
     laborCostTotal: 0,
+    directStarted: false,
+    indirectStarted: false,
+    breakdownStarted: false
+
   }
 
   closeoutFacadeStub = <any> {
@@ -39,7 +43,7 @@ describe('IndirectlaborComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ IndirectlaborComponent ],
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],

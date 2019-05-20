@@ -1,4 +1,4 @@
-import {   CustomSizeData } from "@hcworkspace/persist";
+import {   CustomSizeData } from '../../item/models/picklist.model';
 
 export interface CreateJobItemModel
 {

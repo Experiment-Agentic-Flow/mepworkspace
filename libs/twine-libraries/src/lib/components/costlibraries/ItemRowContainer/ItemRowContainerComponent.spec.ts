@@ -22,6 +22,7 @@ import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
 import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
 import { ItemDto } from "apps/twineui/src/app/dto/item";
+import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 
 xdescribe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -57,7 +58,7 @@ xdescribe(ItemRowContainerComponent.name, () => {
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
 
-    comp.item = new ItemDto();
+    comp.item = new ItemVM();
     fixture.detectChanges();
   });
 

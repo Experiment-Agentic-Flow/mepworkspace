@@ -22,7 +22,7 @@ import { WssProvider } from './interfaces/IwssConnect';
     EffectsModule.forFeature([SocketsEffects])
   ],
   declarations: [SocketComponent, ConnectedStatusComponent],
-  providers: [SocketService, WssProvider],
+  providers: [SocketService],
   exports:[SocketComponent, ConnectedStatusComponent]
 })
 export class SocketsModule {

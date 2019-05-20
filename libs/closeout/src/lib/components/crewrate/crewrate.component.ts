@@ -3,6 +3,7 @@ import { CloseoutFacade, LaborPayloadModel, NewLaborCrewItemModel, LaborRateType
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile } from 'rxjs/operators';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-crewrate',
@@ -27,7 +28,7 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive)).subscribe((data) => {
-      this.updatedLaborPayload = data;
+      this.updatedLaborPayload = _.cloneDeep(data);
 
       if (data.rateType === LaborRateType.Blended) {
         this.modalTitle = 'Switch to line item crew rate?';
