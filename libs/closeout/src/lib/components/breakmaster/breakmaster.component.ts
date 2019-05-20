@@ -25,12 +25,14 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
       this.breakdownPayloadModelCopy = data;
-      if ( data.selectedBreakdown === BreakdownType.System.toString() ||  data.selectedBreakdown.toString() === '0'){
+      if (data.selectedBreakdown === BreakdownType.System.toString() ||  data.selectedBreakdown.toString() === '0'){
         this.showSystem = true; 
+        this.modalTitle = 'Remove System Breakdown?';
         this.showDrawing = false; 
       }
       else if ( data.selectedBreakdown === BreakdownType.Drawing.toString() ||  data.selectedBreakdown.toString() === '1'){
         this.showDrawing = true; 
+        this.modalTitle = 'Remove Drawing Breakdown?';
         this.showSystem = false; 
       }
      
@@ -82,14 +84,6 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   }
 
   onSwitchBreakdownType(e: boolean) {
-    // if (e) {
-    //   this.showSystemBreakdown = false;
-      
-    // }
-    // else  
-    // {
-    //   this.showDrawingBreakdown = false;
-    // }
     this.showSystem = false;
     this.showDrawing = false;
     //TODO: we may need to ..but does that kill data we may want to see on select of breakdown type again
