@@ -9,7 +9,6 @@ import { SOCKETS_FEATURE_KEY, initialState as socketsInitialState, socketsReduce
 import { SocketsEffects } from './+state/sockets.effects';
 import { SocketsConfig } from './config/sockets.config';
 import { CommandBrokerModule } from '@hcworkspace/command-broker';
-import { WssProvider } from './interfaces/IwssConnect';
 
 
 
