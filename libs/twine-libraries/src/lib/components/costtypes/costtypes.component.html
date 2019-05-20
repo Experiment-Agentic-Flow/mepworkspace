@@ -60,15 +60,17 @@
             </div>
             <div class="col-auto"></div>
         </div>
-        <div class="row align-items-center w-100 cost-type-rows m-0" *ngFor="let costtype of costTypeData">
-            <hcworkspace-costtype-row class="w-100" id="costcategory" 
+        <div class="contanier"[style.height]="gridContainerHeight" style="overflow:auto;overflow-y:auto;overflow-x:hidden;" >
+           <div class="row align-items-center w-100 cost-type-rows m-0"*ngFor="let costtype of costTypeData">
+              <hcworkspace-costtype-row class="w-100" id="costcategory" 
                                       [costtype]="costtype"
                                       [moreMenuItems]="moreMenuItems"
                                       (onMoreMenu)="moreClicked($event, costtype)"
                                       (onUpdatedRow)="costCategoryUpdated($event)" 
                                       (onNewRow)="costTypeAdded($event)">
-            </hcworkspace-costtype-row>
-        </div>
+              </hcworkspace-costtype-row>
+           </div>
+       </div>
     </div>
 
     <ng-container>
