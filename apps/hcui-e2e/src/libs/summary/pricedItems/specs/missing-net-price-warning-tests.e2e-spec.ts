@@ -1,7 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
-import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
-import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { WarningsPage } from "../pages/missing-net-price-and-labor-warning.page";
 import { browser } from "protractor";
@@ -12,7 +11,6 @@ import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
 
 describe('Priced Items - missing net price warning tests', () => {
     const pricedItemsPage = new PricedItemsPage();
-    const secondaryNavigationPage = new SecondaryNavigationPage();
     const warningsPage = new WarningsPage();
     const estimateName = generateUniqueName('PricedItemsMissingNetPriceWarningTests');
     const takeoffPage = new TakeoffPage();
