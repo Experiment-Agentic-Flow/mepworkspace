@@ -13,46 +13,53 @@ export class GrandCostItem {
     public costCenter: CostCenter;
     }
 
+// this is an interface that should implement the collections that are in a LibraryVM
+export interface ItemRowCollections {
+    wbsTypes: WbsType[];
+    costCenters: CostCenter[];
+    systemCostTypes: CostType[];
+    formulas: {id: string, name: string}[];
+    }
+
 export class ItemRow {
     public item: Item;
     public costItems: CostItem[];
-    public costTypes: CostType[];
     public wbsItems: WbsItem[];
-    public wbsTypes: WbsType[];
     public grandCostItems: GrandCostItem[];
     
     public jobCostCategoryWbsItems: WbsItem[];
-    public formulas: {id: string, name: string}[];
-    public costCenters: CostCenter[];
+    //public wbsTypes: WbsType[];
+    //public costTypes: CostType[];
+    //public formulas: {id: string, name: string}[];
+    //public costCenters: CostCenter[];
 
     private _showTheseCostCenters: CostCenter[];
     private _showTheseWbsTypes: WbsType[] = [];
-   
+    public collections: ItemRowCollections;
     public showDetails: boolean;
     public isSelected = false;
     
-    constructor(item: Item, costTypes: CostType[], wbsTypes: WbsType[], costCenters: CostCenter[], jobCostCategoryWbsItems: WbsItem[], formulas: {id: string, name: string}[]) {
+    constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: WbsItem[]) {
         this.item = item;
         this.costItems = [];
         this.grandCostItems = [];
-        this.wbsItems = [];
-        this.costTypes = costTypes;
-        this.wbsTypes = wbsTypes;
+        this.collections = collections;
 
         // TODO: rather then pass these separately as @Inputs, easier to just pu them here
         this.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
-        this.formulas = formulas;
-        this.costCenters = costCenters;
+        //this.formulas = formulas;
+        //this.costCenters = costCenters;
 
-        // TODO: when the cost centers chip feature is working, this will need changes
-        if (this.costCenters && this.costCenters.length) {
-            this.costCenters.forEach( cc => {
+        const costCenters = collections.costCenters;
+       // TODO: when the cost centers chip feature is working, this will need changes
+        if (costCenters && costCenters.length) {
+            costCenters.forEach( cc => {
                 this.cloneCostsToCostCenter(item.costs, cc);
             });
         }
 
-        if (this.costCenters && this.costCenters.length) {
-            this.costCenters.forEach(cc => {
+        if (costCenters && costCenters.length) {
+            costCenters.forEach(cc => {
                 this.grandCostItems.push(this.createGrandCostItem(cc));
             });
         } else {
@@ -182,10 +189,11 @@ export class ItemRow {
     }
 
     loadItemRowGrandCostItems(grandCostItems?: GrandCostItem[]) {
+        const costCenters = this.collections.costCenters;
         if (grandCostItems == undefined) {
             grandCostItems = [];
-            if (this.costCenters && this.costCenters.length) {
-                this.costCenters.forEach(cc => {
+            if (costCenters && costCenters.length) {
+                costCenters.forEach(cc => {
                     grandCostItems.push(this.createGrandCostItem(cc));
                 });
             } else {

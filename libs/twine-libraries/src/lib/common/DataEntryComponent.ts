@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
 //import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
 import { DataEntryLogic, DataEntryInfo } from "./DataEntryLogic";
 import { DataEntryMode } from "./DataEntryLogic";
@@ -19,14 +19,17 @@ import { TextInputComponent } from "./textinput/TextInputComponent";
         "./DataEntryComponent.css"
     ]
 })
-export class DataEntryComponent implements OnInit {
+export class DataEntryComponent implements OnInit, OnChanges {
     @Input() id: string;
     @Input() logic: DataEntryLogic;
     @Output() onFocusEvent = new EventEmitter();    
     @Output() onFocusOutEvent = new EventEmitter();
 
-    ngOnInit(): void {
-        //console.log("DataEntryComponent ngOnInit " + this.id + " " + this.logic.dataEntryInfo.fieldDisplayName)
+    ngOnChanges(changes: SimpleChanges) {
+        console.log("DataEntryComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
+    }
+
+    ngOnInit() {
     }
 
     get label(): string {

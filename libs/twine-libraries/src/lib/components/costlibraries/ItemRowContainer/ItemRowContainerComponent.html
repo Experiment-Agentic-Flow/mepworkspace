@@ -1,4 +1,4 @@
-<div *ngIf="item" [id]="id" class="item-row-container">
+<div *ngIf="item" [id]="id" [ngClass]=" ! item.id ? 'item-row-container-new' : 'item-row-container'">
     <div class="item-row">
          <icon-button (click)="onExpandCollapseClick()" 
                     style="width: 32px; padding: 4px; display: table-cell; transform: scale(0.5, 0.5)"
@@ -15,12 +15,13 @@
         <item-form-item-row 
                 [itemRow]="itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
-                [systemCostTypes]="systemCostTypes"
-                [testItemUniqueItemCode]="testItemUniqueItemCode" 
+                 [testItemUniqueItemCode]="testItemUniqueItemCode" 
                 (fieldChanged)="itemFieldChanged(itemRow, $event)" 
                 (costItemAdded)="costItemAdded(itemRow, $event)" 
                 (costItemRemoved)="costItemRemoved(itemRow, $event)"></item-form-item-row>
          
+                <!-- [systemCostTypes]="systemCostTypes" -->
+ 
     </div> 
     <div *ngIf="isExpanded" style="margin: 16px" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'">
         <div style="display: table-cell; float: right; padding-top: 4px">

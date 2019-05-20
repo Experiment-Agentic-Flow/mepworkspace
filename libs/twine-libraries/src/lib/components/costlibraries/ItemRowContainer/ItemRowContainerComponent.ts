@@ -9,7 +9,7 @@ import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype"
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
-import { ItemRow, GrandCostItem } from "../item-row-container/item-row";
+import { ItemRow, GrandCostItem } from "../itemRowContainer/item-row";
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 
@@ -23,45 +23,41 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 export class ItemRowContainerComponent implements OnInit, OnChanges{
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
-    @Input() isExpanded: boolean = false;
+    @Input() isExpanded = false;
     @Input() library: LibraryDataVM;
     @Input() selected: Selected;
     @Input() itemRow: ItemRow;
+    //@Input() item: Item;
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
     @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
+    @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, fieldName: string}>();
+    @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
+    @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
 
+    
     menuItems: DropdownItem[] = [];
     private _itemRow: ItemRow;
     public unitSearchProvider; // TODO
     public item: Item;
-    public systemCostTypes: CostType[] = [];
+    //public systemCostTypes: CostType[] = [];
     private nameof = <T>(name: keyof T) => name;
 
     constructor() {
-        this.systemCostTypes  = [];
+        //this.systemCostTypes  = [];
     }
 
     ngOnChanges(changes: SimpleChanges) {
+        console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
             this.initFromInputs();
     }
- /*   
-    ngOnInit() {
-        let id = "?";
-        if (this.itemRow) {
-            id = this.itemRow.id
-
-        //console.log("ItemRowContainerComponent ngOnInit: item.id=" + id);
-        }
-    }
-*/
-
+ 
     initFromInputs() {
         this.item = undefined;
         if (this.itemRow)
             this.item = this.itemRow.item;
 
-        this.systemCostTypes = this.library.systemCostTypes;
+        //this.systemCostTypes = this.library.systemCostTypes;
         }
 
     wbsColumns: WbsColumn[] = [
@@ -135,20 +131,21 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
 
     moreClicked(key: string) {
         console.log(`moreClicked: ${key}, ${this.id}`);
+
+        // something like this
+        if (key == "delete")
+            this.itemDeleted.emit({itemRow: this.itemRow, item: this.item});
     }
 
     // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
     // For now, we are doing it here
 
     costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {
-        // TODO save the change to persist
-        alert(`pretend we saved-to-persist the change to the '${costItem.costType.name}.${fieldName}' of the item '${itemRow.item.description}'`); 
+        this.fieldChanged.emit({itemRow: itemRow, item: costItem, fieldName: fieldName});
     }
 
     grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, fieldName: string) {
-        // TODO save the change to persist
-        const costCenterPrefix = grandCostItem.costCenter ? grandCostItem.costCenter.name + "." : "";
-        alert(`pretend we saved-to-persist the change to the '${costCenterPrefix}${fieldName}' of the item '${itemRow.item.description}'`); 
+        this.fieldChanged.emit({itemRow: itemRow, item: grandCostItem, fieldName: fieldName});
     }
 
     costItemAdded(itemRow: ItemRow, costType: CostType) {
@@ -159,24 +156,31 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         // TODO save the change to persist
         alert(`pretend we saved-to-persist the addition of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
         this.applyCostItemsChange(itemRow);
+
+        this.itemAdded.emit({itemRow: itemRow, item: costItem})           
     }
     
     costItemRemoved(itemRow: ItemRow, costType: CostType) {
+        const costItemToRemove = itemRow.item.costs[costType.code];
         delete(itemRow.item.costs[costType.code]);
 
          // TODO save the change to persist
          alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
          this.applyCostItemsChange(itemRow);
+
+         this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});         
     }
 
     private applyCostItemsChange(itemRow: ItemRow) {
+        const costCenters = itemRow.collections.costCenters;
         //const costItems = [];
         //Object.keys(itemRow.item.costs).forEach(key => {
         //    costItems.push(itemRow.item.costs[key]);
         //});
 
-        if (itemRow.costCenters && itemRow.costCenters.length) {
-            itemRow.costCenters.forEach( cc => {
+        // TODO: this is a temp  solution
+        if (costCenters && costCenters.length) {
+            itemRow.collections.costCenters.forEach( cc => {
                 itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
             });
         }
@@ -186,13 +190,14 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
 
 
     itemFieldChanged(itemRow: ItemRow, fieldName: string) {
-        // TODO save the change to persist
-        alert(`pretend we saved-to-persist the change to the '${fieldName}' of the item '${itemRow.item.description}'`); 
+        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
     }
 
     wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
-        // TODO save the change to persist
-        alert(`pretend we saved-to-persist the change to the '${wbsItem.wbsType.name}' of the item '${itemRow.item.description}'`); 
+        itemRow.item.wbses[wbsItem.wbsType.code] = wbsItem;
+        // just one idea of how to pass this info back
+        const wbsesFieldName = this.nameof<Item>("wbses");
+        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: wbsesFieldName + "." + wbsItem.wbsType.code});
     }
 }
 

@@ -21,7 +21,7 @@ import { Store } from '@ngrx/store';
 import { ItemFormGrandRowComponent } from './item-form-grand-row.component';
 import { TestHelper } from '../../../../test/TestHelper';
 
-import { GrandCostItem } from "../item-row-container/item-row";
+import { GrandCostItem } from "../itemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
