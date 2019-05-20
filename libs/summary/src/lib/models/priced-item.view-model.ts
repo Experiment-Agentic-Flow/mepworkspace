@@ -11,7 +11,7 @@ export class PricedItemViewModel extends PricedItem {
     Object.assign(this, pricedItem);
     this.totalPrice = calculateTotalPrice(pricedItem);
     this.totalLabor = calculateTotalLabor(pricedItem);
-   
+    this.subProductName = 'default'; //TODO change this when subProductName is provided from takeOff
   }
 }
   
