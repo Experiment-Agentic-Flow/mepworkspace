@@ -18,7 +18,7 @@
               <div class="col-2">
                 <h5>Cost</h5> <!-- ({{this.currencyCode}})-->
                 <!-- https://community.devexpress.com/blogs/oliver/archive/2017/11/17/localization-formatting-and-mask-improvements-for-devextreme-html5-widgets-v17-2.aspx -->
-                <dx-number-box id="cost" [(value)]="laborModel.blended.cost" format= "$#,##0.##"
+                <dx-number-box id="cost" [(value)]="laborModel.blended.cost" format= "$#,##0.00"
                   (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" type="fixedPoint"
                   precision="2" dataType="number">
                 </dx-number-box>
@@ -32,7 +32,7 @@
               </div>
               <div class="col-2">
                 <h5>Fringe </h5> <!-- ({{this.currencyCode}}) -->
-                <dx-number-box id="fringe" [(value)]="laborModel.blended.fringe" format="$#,##0.##"
+                <dx-number-box id="fringe" [(value)]="laborModel.blended.fringe" format="$#,##0.00"
                   (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" dataType="number"
                   type="fixedPoint" precision="2">
                 </dx-number-box>

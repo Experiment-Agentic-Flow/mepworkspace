@@ -25,11 +25,12 @@ xdescribe('CosttypesFacade', () => {
   let createCosttypes;
 
   beforeEach(() => {
-    createCosttypes = (id: string, name = '', type: string, datemodified: Date): CostType => ({
+    createCosttypes = (id: string, name = '', type: string, datemodified: Date, isNewCostCategory: boolean): CostType => ({
       id,
       name: name || `name-${id}`,
       type,
-      datemodified
+      datemodified,
+      isNewCostCategory
     });
   });
 
