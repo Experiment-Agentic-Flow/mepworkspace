@@ -14,7 +14,7 @@ import { SummaryConfig } from './config/summary.config';
 import {
   DxDataGridModule, DxCheckBoxModule,
   DxPopupModule, DxButtonModule,
-  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule
+  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule
 } from 'devextreme-angular';
 import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
 import { SummaryService } from './services/summary.service';
@@ -53,6 +53,8 @@ export const summaryRoutes: Route[] =
     DxButtonModule,
     DxValidatorModule,
     DxValidationGroupModule,
+    DxDropDownBoxModule,
+    DxListModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
     EffectsModule.forFeature([SummaryEffects])
 

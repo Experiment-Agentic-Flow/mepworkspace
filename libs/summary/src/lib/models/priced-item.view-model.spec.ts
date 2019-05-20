@@ -5,6 +5,7 @@ describe('Priced Item view model', () => {
 
   const pricedItem: PricedItem = {
     id: '1',
+    fittingId: 'fittingId',
     system: 'Domestic hot water',
     material: 'Copper (Sweat)',
     materialImage: '',
@@ -23,7 +24,8 @@ describe('Priced Item view model', () => {
     netPriceManuallyChanged: false,
     laborHours: 1,
     laborHoursManuallyChanged: false,
-    laborFactor: 1.0
+    laborFactor: 1.0,
+    drawingName: 'drawing'
   }
 
   it('should populate the view model from the priced item', () => {

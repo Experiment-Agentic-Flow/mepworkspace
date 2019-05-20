@@ -18,7 +18,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimateName = generateUniqueName('pricedItemsChangingDiscountMultiplierTests');
 
-    beforeAll(async() => {
+    beforeAll(async () => {
         await seeder.login(
             process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
 
@@ -29,30 +29,28 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
             '0000001',
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
             takeoffData);
-        
 
-        loginIfUserIsNotAlreadyLoggedIn();
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
-        takeoffPage.clickSummaryLink();
+
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickSummaryLink();
     })
 
     afterAll(() => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that net price is calculated correctly when discount multiplier is changed', () => {
+    it('Test 1 - ensure that net price is calculated correctly when discount multiplier is changed', async () => {
         pricedItemsPage.enterNewValueInGridCell(29, PricedItemsGridColumns.DiscountMultiplier, '9.99');
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(29, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual(calculateNetPriceForRows(29)[0]);
-        })
+        const netPrice = await pricedItemsPage.getRequiredCellValue(29, PricedItemsGridColumns.NetPrice);
+        expect(netPrice).toEqual(calculateNetPriceForRows(29)[0]);
     })
 
-    it('Test 2 - ensure that total price is correct after discount multiplier is changed', () => {
-        pricedItemsPage.getRequiredCellValue(29, PricedItemsGridColumns.TotalPrice).then((totalPrice) => {
-            expect(totalPrice).toEqual(calculateTotalPriceForRowsDiscountChanged(29)[0])
-        })
+    it('Test 2 - ensure that total price is correct after discount multiplier is changed', async () => {
+        const totalPrice = await pricedItemsPage.getRequiredCellValue(29, PricedItemsGridColumns.TotalPrice);
+        expect(totalPrice).toEqual(calculateTotalPriceForRowsDiscountChanged(29)[0])
     })
 
     it('Test 3 - ensure that net price is rounded up to nearest value when discount multiplier is changed', () => {
