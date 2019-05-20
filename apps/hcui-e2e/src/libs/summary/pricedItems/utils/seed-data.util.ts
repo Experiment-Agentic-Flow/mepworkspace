@@ -1,6 +1,7 @@
 import * as request from 'request-promise-native';
 import { CoreOptions } from 'request';
 import * as fs from 'fs';
+import * as path from 'path';
 
 export class SeedDataUtils {
   private authUrl = 'https://dev-services.trimbleplatform.ninja/authentications/authentication';
@@ -30,15 +31,32 @@ export class SeedDataUtils {
   async seedData(estimateName: string, estimateId: string, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
+    const drawingName = drawing.slice(0,-4);
+    
     const estimate = await this.createEstimate(estimateName, estimateId);
     const upload = await this.uploadDrawing(drawing)
     await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
-    await this.startConversion(upload.convertId, 'E1.1 - Trimble WCO.pdf', this.uuid);
+
+    await this.startConversion(upload.convertId, drawingName, this.uuid);
     await this.waitForConvert(upload.convertId);
     const drawings = await this.getDrawings(estimate.id);
 
-    await this.uploadTakeoff(drawings[0].id, data);
+    await this.uploadTakeoff(drawings[0].id, path.basename(drawingName), data);
 
+  }
+
+  async seedDaataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
+    if (!this.accessToken) { throw new Error('You must login first.'); }
+
+    const drawingName = drawing.slice(0,-4);
+    const upload = await this.uploadDrawing(drawing)
+    await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
+    
+    await this.startConversion(upload.convertId, drawingName, this.uuid);
+    await this.waitForConvert(upload.convertId);
+    const drawings = await this.getDrawings(estimate.id);
+
+    await this.uploadTakeoff(drawings[0].id, path.basename(drawingName), data);
   }
 
   async deleteAllEstimates(): Promise<void> {
@@ -92,19 +110,17 @@ export class SeedDataUtils {
     return this.get<{ id: string }[]>(`${this.drawingsUrl}/${estimateId}`);
   }
 
-  async uploadTakeoff(drawingId: string, data: Takeoff[]) {
+  async uploadTakeoff(drawingId: string, drawingName: string, data: Takeoff[]) {
     console.log(`Uploading ${data.length} takeoff items...`);
-    const items = []
     for (let i = 0; i < data.length; i++) {
-      items.push(this.put(this.takeoffUrl, {
+      data[i].drawingName = drawingName;
+      await this.put(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
         secondaryPayload: JSON.stringify(data[i])
-      }));
-    }
-
-    await Promise.all(items);
+      });
+   }
   }
 
   post<T>(url: string, body: any = '', options: CoreOptions = {}): Promise<T> {
