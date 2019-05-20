@@ -8,7 +8,7 @@ import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype"
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
-import { ItemRow } from "../item-row-container/item-row";
+import { ItemRow } from "../itemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 
 import { DataType } from 'wijmo/wijmo'
@@ -31,7 +31,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     //@Input() set itemRow(value: ItemRow) { this.setItemRow(value); }
     //get itemRow() { return this.getItemRow(); }
     @Input() itemRow: ItemRow;
-    @Input() systemCostTypes: CostType[];
+    //@Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
     @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
     @Output() fieldChanged = new EventEmitter<string>();
@@ -39,7 +39,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     @Output() costItemRemoved = new EventEmitter<CostType>();
 
     public item: Item;
-    public formulas: {id: string, name: string}[];
+    //public formulas: {id: string, name: string}[];
     public columnInfos: any[];//ColumnInfo[];
     //public includeJcc = true;
     public dataEntryLogics: DataEntryLogic[] = [];
@@ -67,10 +67,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         this.iconName = "";
         this.itemCodeFieldName = this.nameof<Item>("code") as string;
         this.columnInfos = [];
-        this.formulas = [];
+        //this.formulas = [];
     }
 
     ngOnChanges(changes: SimpleChanges) {
+        console.log("ItemFormItemRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         if (Object.keys(changes).any(key => key == this.nameof<ItemFormItemRowComponent>("itemColumnInfos")))
             this.columnInfos = this.getColumnInfosForItem();
 
@@ -85,7 +86,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         this.item = undefined;
         if (this.itemRow) {
             this.item = this.itemRow.item;
-            this.formulas = this.itemRow.formulas;
+            //this.formulas = this.itemRow.collections.formulas;
         }
 
         if (this.item) {
@@ -103,7 +104,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 let logic: DataEntryLogic;
 
                 if (entry.fieldName === "costTypes") {
-                    const costTypes = this.systemCostTypes;
+                    const costTypes = this.itemRow.collections.systemCostTypes;
                     const checkableItems = costTypes ? costTypes.map(ct => ({ id: ct.id, name: ct.name })) : [];
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
@@ -123,6 +124,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                         this.textInputLogicItemCode = logic.textInputLogic;
                         this.textInputLogicItemCode.validatorKey = () => this.validateItemCodeOnKey();
                         this.textInputLogicItemCode.validatorBlur = () => this.validateItemCodeOnBlur();
+                        
+                        logic.textInputRestoreFocusOnError = true;
                     } else if (entry.fieldName === this.nameof<Item>("formulaId"))
                         this.setupFormulaLogic(logic);
                 }
@@ -191,6 +194,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     private getColumnInfosForItem(): any[] {//ColumnInfo[] {
         // TODO: get these from somewhere else
         const columnInfosDefaults = [
+            { "fieldDisplayName": "id", "fieldName": "id", "dataType": DataType.String, "format": "", "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "Code", "fieldName": "code", "dataType": DataType.String, "format": "", "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "Description", "fieldName": "description", "dataType": DataType.String, "align": "left", "width": 500, "dataEntryMode": DataEntryMode.TextInput, "textInputRules": new TextInputRules(0, 35) }, 
             { "fieldDisplayName": "Unit", "fieldName": "takeoffUnit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -233,26 +237,32 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     validateItemCodeOnBlur(): boolean {
-        if ( ! this.textInputLogicItemCode.hasChanges)
-            return;
-        
-        const maxLength = 30; // TODO: get this elsewhere
-        const itemKey = this.textInputLogicItemCode.value;
         let errorCode = "";
         let errorArgs = {};
-        
-        if (itemKey.length  > maxLength) {
-            errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-            errorArgs = { maxLength: maxLength }; 
-        } else  if (this.testItemUniqueItemCode != undefined) {
-        	// check if key field is in use by another
-            const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
-            if (! isUnique) {
-                const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemCodeFieldName);
-                const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemCodeFieldName;
+        const itemKey = this.textInputLogicItemCode.value;
 
-                errorCode = "FieldDataError_FieldValueAlreadyExists"; 
-                errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+        if ( ! itemKey) {
+            errorCode = "FieldDataError_FieldIsRequired"; 
+        } else {
+
+            if ( ! this.textInputLogicItemCode.hasChanges)
+                return;
+            
+            const maxLength = 30; // TODO: get this elsewhere
+            
+            if (itemKey.length  > maxLength) {
+                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+                errorArgs = { maxLength: maxLength }; 
+            } else  if (this.testItemUniqueItemCode != undefined) {
+                // check if key field is in use by another
+                const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
+                if (! isUnique) {
+                    const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemCodeFieldName);
+                    const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemCodeFieldName;
+
+                    errorCode = "FieldDataError_FieldValueAlreadyExists"; 
+                    errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                }
             }
         }
 
@@ -261,7 +271,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         return errorCode == "";
     }
 
-     costTypeSelectedIds(): string[] {
+    costTypeSelectedIds(): string[] {
+        const costTypes = this.itemRow.collections.systemCostTypes;
         const usedCostTypeIds: string[] = [];
         const selectedIds: string[] = [];
 
@@ -270,7 +281,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 usedCostTypeIds.push(ci.costType.id);
         });
 
-        this.systemCostTypes.forEach(ct => {
+        costTypes.forEach(ct => {
             const inUse = usedCostTypeIds.firstOrDefault(ctUsedId => ct.id === ctUsedId);
             if (inUse)
                 selectedIds.push(ct.id);
@@ -281,12 +292,13 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     // the list of CostType Ids has changed, apply the change
     addOrRemoveCostTypes(selectedIds: string[]): void {
+        const costTypes = this.itemRow.collections.systemCostTypes;
         const costTypesToAdd: CostType[] = [];
         const costTypesToRemove: CostType[] = [];
         const unSelectedIds: string[] = [];
 
         // figure out which types have been added
-        this.systemCostTypes.forEach(costType => {
+        costTypes.forEach(costType => {
             if (selectedIds.findIndex(costTypeId => costTypeId === costType.id) >= 0) {
                 costTypesToAdd.push(costType);
             } else {
@@ -297,7 +309,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         // figure out which types have been removed
         this.itemRow.costItems.forEach(costItem => {
             if (costItem.costType && costItem.costType.id != undefined) {// && ! costItem.isDeleted) {
-                const costType = this.systemCostTypes.firstOrDefault(ct => ct.id === costItem.costType.id);
+                const costType = costTypes.firstOrDefault(ct => ct.id === costItem.costType.id);
                 // remove if already in add list
                 costTypesToAdd.remove(costType);
 
@@ -326,7 +338,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     setupFormulaLogic(formulaLogic: DataEntryLogic) {
         if (formulaLogic && formulaLogic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
             formulaLogic.comboBoxSelectedId = this.item.formulaId;
-            formulaLogic.comboBoxSource = this.formulas;
+            formulaLogic.comboBoxSource = this.itemRow.collections.formulas;
         }
     }
 

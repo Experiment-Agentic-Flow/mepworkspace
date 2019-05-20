@@ -9,7 +9,7 @@ import { TextInputLogic, TextInputLogicMode } from "./TextInputLogic"
         "./TextInputComponent.css"
     ]
 })
-export class TextInputComponent implements OnInit {
+export class TextInputComponent implements OnInit, OnChanges {
     @Input() id: string;
     // TODO: Wrap A6's FormControl inside TIL
     @Input() textInput: TextInputLogic;
@@ -55,6 +55,11 @@ export class TextInputComponent implements OnInit {
 
     constructor(private changeDetectionRef: ChangeDetectorRef) {
     }
+
+    ngOnChanges(changes: SimpleChanges) {
+        console.log("TextInputComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
+    }
+
 
     ngAfterViewChecked() {
         this.setBackgroundColor();

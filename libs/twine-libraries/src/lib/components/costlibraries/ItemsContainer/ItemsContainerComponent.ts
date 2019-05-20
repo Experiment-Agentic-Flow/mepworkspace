@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, OnInit, AfterViewChecked } from "@angular/core"
+import { Component, Input, ViewChild, OnInit, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
 import { Guid } from 'guid-typescript';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
@@ -8,7 +8,7 @@ import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype"
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
-import { ItemRow } from "../item-row-container/item-row";
+import { ItemRow, GrandCostItem } from "../itemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
 import { CdkVirtualForOf } from "@angular/cdk/scrolling";
 
@@ -26,16 +26,17 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     public jobCostCategoryWbsItems: WbsItem[] = [];
-    public formulas: {id: string, name: string}[] = [];
+    //public formulas: {id: string, name: string}[] = [];
     public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: number}[] = [
-      {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
-      {fieldName: "description", fieldDisplayName: "Description", width: 500},
-      {fieldName: "takeoffUnit", fieldDisplayName: "Takeoff Unit", width: 150},
-      {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
-      {fieldName: "costTypes", fieldDisplayName: "Cost Types", width: 250},
+        //{fieldName: "id", fieldDisplayName: "id", width: 100},
+        {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
+        {fieldName: "description", fieldDisplayName: "Description", width: 500},
+        {fieldName: "takeoffUnit", fieldDisplayName: "Takeoff Unit", width: 150},
+        {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
+        {fieldName: "costTypes", fieldDisplayName: "Cost Types", width: 250},
     ];
   
-    private setFocusOnId: string; // when this value is truthy, calls to ngAfterViewChecked() will (try to) move the focus to the element with this id
+    private _focusOnId: string; // when this value is truthy, calls to ngAfterViewChecked() will (try to) move the focus to the element with this id
 
   selected : Selected = new Selected();
 
@@ -49,6 +50,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   ];
 
   private nameof = <T>(name: keyof T) => name;
+  
+    constructor(private changeDetectionRef: ChangeDetectorRef) {
+        }
+
 
   ngOnInit() {
     const jobCostCategoryWbsType = this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory);
@@ -57,15 +62,19 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
 
     // TODO: remove this mock data
-    this.formulas.push({id: "1", name: "Slab Area"});
-    this.formulas.push({id: "2", name: "Slab Volume"});
+    if ( ! this.library.formulas || this.library.formulas.length === 0) {
+        this.library.formulas = [];
+        this.library.formulas.push({id: "1", name: "Slab Area"});
+        this.library.formulas.push({id: "2", name: "Slab Volume"});
+    }
+
     this.buildItemRows();
   }
 
   ngAfterViewChecked() {
-    if (this.setFocusOnId) {
-        let id = this.setFocusOnId;
-        this.setFocusOnId = "";
+    if (this._focusOnId) {
+        let id = this._focusOnId;
+        this._focusOnId = "";
         let element = document.getElementById(id);
         if (element)
             element.focus();
@@ -116,15 +125,34 @@ get itemsHeight(): string {
     buildItemRows() {
         this.itemRows.clear();
         this.library.items.forEach( item => {
-            const itemRow = new ItemRow(item, this.library.systemCostTypes, this.library.wbsTypes, this.library.costCenters, this.jobCostCategoryWbsItems, this.formulas);
+            const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
             
             this.itemRows.push(itemRow);
         });
     }
 
+    public setFocusOnId(id: string) {
+        this._focusOnId = id;
+    }
+
+
     public addItemRow(item: Item) {
-        const itemRow = new ItemRow(item, this.library.systemCostTypes, this.library.wbsTypes, this.library.costCenters, this.jobCostCategoryWbsItems, this.formulas);
-        
+        let someItemRowWasExpanded: ItemRow;
+        let someItemRowWasSelected: ItemRow;
+        for (const ir of this.itemRows){
+            //if (ir.isExpanded) {
+            //    someItemRowWasExpanded = ir;
+            //}
+            if (ir.isSelected) {
+                someItemRowWasSelected = ir;
+            }
+
+            if (someItemRowWasExpanded && someItemRowWasExpanded)
+                break;
+        }
+
+        const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+
         // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
         //this.itemRows.push(itemRow);
 
@@ -132,12 +160,24 @@ get itemsHeight(): string {
         const copiedList = this.itemRows.concat([itemRow]);
         this.itemRows = copiedList;
         
+        if (someItemRowWasSelected) {
+            someItemRowWasSelected.isSelected = false;
+
+            itemRow.isSelected = true;
+            this.selected.itemRow = itemRow;
+        }
+
+        if (someItemRowWasExpanded) {
+        //    someItemRowWasSelected.isExpanded = false;
+        //
+        //    itemRow.isExpanded = true;
+        }
+
         // set the focus to the desired input elelment on this item
-        const fieldNameToSetFocusOn = this.nameof<Item>("description");
-        this.setFocusOnId = ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn);
+        const fieldNameToSetFocusOn = this.nameof<Item>("code");
+        this.setFocusOnId(ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn));
     }
 
-    // more button Delete option calls here
     public deleteItemRow(itemIdOrRow: string | ItemRow) {
         let itemRow;
         
@@ -150,6 +190,7 @@ get itemsHeight(): string {
             // TODO save the change to persist
             alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
                 
+            // we want to move the focus to the next item, so find out where we are now
             let index = this.itemRows.indexOf(itemRow);
 
             this.itemRows.remove(itemRow);
@@ -160,16 +201,49 @@ get itemsHeight(): string {
             const copiedList = this.itemRows.concat([]);
             this.itemRows = copiedList;
             
+            // if the deleted row was the last row, we will put the focus on the previous row
             if (index >= this.itemRows.length)
                 index = this.itemRows.length-1;
 
-            itemRow =  this.itemRows[index]; 
-            
-            if (itemRow) {
-                // set the focus to the desired input elelment on this item
-                const fieldNameToSetFocusOn = this.nameof<Item>("description");
-                this.setFocusOnId = ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn);
+            // if we have a legit new row index to focus on, proceed
+            if (index >= 0 && index < this.itemRows.length) {
+                const itemRowFocus =  this.itemRows[index]; 
+                
+                if (itemRowFocus) {
+                    // set the focus to the description input elelment on the appropriate item
+                    const fieldNameToSetFocusOn = this.nameof<Item>("description");
+                    this.setFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
+                }
             }
+        }
+    }
+
+    public itemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
+        if (deletion.item instanceof Item) {
+            this.deleteItemRow(deletion.itemRow);
+        }
+    }
+
+    public itemAdded(addition: {itemRow: ItemRow, item: Item | CostItem}) {
+        //TODO: save the change
+        // For adding an item, I don't think we do anything here, the item row would be added but the
+        // item would not get saved to the DB until the item is given a unique key, so we woukd
+        // handle the add on the fieldChange of the code. 
+        
+        // For adding a cost item to an item, we have to save off that whole part of the item,
+        // 
+    }
+
+    public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, fieldName: string}) {
+        const nameof = <T>(name: keyof T) => name;   
+        // TODO: save the change
+        if (change.item instanceof Item) {
+            if (change.fieldName === "code") {
+                if (change.item.id === undefined) {
+                    // TODO: this is where we persist the item
+                    change.item.id = "abc123"; // pretend we have id now
+                }
+            }    
         }
     }
 

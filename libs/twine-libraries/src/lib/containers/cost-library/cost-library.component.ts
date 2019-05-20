@@ -115,11 +115,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.partNumber = dto.partNumber;
     vm.priceCode = dto.priceCode;
     vm.takeoffUnit = dto.takeoffUnit;
-
+    vm.costs = {};
+    if (dto.costs) {
+        Object.keys(dto.costs).forEach(key => {
+            const cost = dto.costs[key];
+            const cloned = new CostVM();
+            Object.assign(cloned, cost);
+            vm.costs[key] = cloned;
+        });
+    }
     //TODO: map these also
-    //vm.costs
-    //vm.wbses
-}
+    vm.wbses = {};
+  }
 
   private setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
@@ -153,15 +160,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   public addItem() {
       const item = new ItemDto();
       item.libraryId = this.library.id;
-      item.id = Guid.create().toString();
+      item.id = undefined;
       item.description = `Test Item ${Math.random()}`;  // TODO: I18N
       item.takeoffUnit = "each";
-      item.code = "0020";
+      item.code = "";
       item.formulaId = "1";
       item.costs = {};
-      //item.wbses = {};
-      //item.costCenterCosts = {};
+       //item.costCenterCosts = {};
 
+
+      const itemVM = new ItemVM();
+      this.mapItemDtoToVM(item, itemVM);
+      this.library.items.push(itemVM);
+      this.itemsContainerComponent.addItemRow(itemVM);  
+/*
+      // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
 
       //this.costLibraryItemsFacade.createCostLibraryItem(item);
       //console.log("created a new item " + item.id);
@@ -177,7 +190,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }, error => {
           console.log ("error saving change");
       });
-  }
+*/
+    }
 
   mapItemVMToDto(dto: ItemDto, vm: ItemVM) {
     const nameof = <T>(name: keyof T) => name;   

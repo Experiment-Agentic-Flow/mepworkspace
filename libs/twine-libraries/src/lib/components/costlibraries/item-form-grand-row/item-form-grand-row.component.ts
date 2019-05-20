@@ -5,7 +5,7 @@ import { throwError, Observable } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DataType } from 'wijmo/wijmo';
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
-import { GrandCostItem} from "../item-row-container/item-row";
+import { GrandCostItem} from "../itemRowContainer/item-row";
 
 @Component({
     selector: "item-form-grand-row", // [] is required in selector for the component to be used as table row
@@ -32,6 +32,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     }
 
     ngOnChanges(changes: SimpleChanges) {
+        console.log("ItemFormGrandRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         if (Object.keys(changes).any(key => key == this.nameof<ItemFormGrandRowComponent>("item") || key == this.nameof<ItemFormGrandRowComponent>("grandCostItem")))
             this.initFromInputs();
     }
@@ -39,6 +40,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     ngOnInit() {
     }
 
+    
     initFromInputs() {
 
         if (this.grandCostItem) {
