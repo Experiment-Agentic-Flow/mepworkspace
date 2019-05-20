@@ -208,8 +208,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  private createMockLibrary (libId: string) : LibraryDataVM
-  {
   private deleteItem(id: string) {
     //TODO: from the more button
     this.costLibraryItemService.deleteCostLibraryItem(id).subscribe(data => {
@@ -241,7 +239,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
   }
 
-  private createMockLibrary () : LibraryDataVM {
+  private createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
     var library = new LibraryDataVM;
     library.id = libId;
