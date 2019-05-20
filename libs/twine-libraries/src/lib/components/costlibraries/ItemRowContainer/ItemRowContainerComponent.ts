@@ -46,7 +46,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     constructor(private rowHelper: RowHelper){}
 
     ngOnChanges(changes: SimpleChanges) {
-        console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
+        //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
             this.initFromInputs();
     }
@@ -136,8 +136,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
             this.itemDeleted.emit({itemRow: this.itemRow, item: this.item});
     }
 
+    focusChanged(itemRow: ItemRow, focused: boolean) {
+        this.rowHelper.rowHilited(focused ? itemRow : undefined);
+    }
+
     // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
-    // For now, we are doing it here
+    // For now, we are passing it up
 
     costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {
         this.fieldChanged.emit({itemRow: itemRow, item: costItem, fieldName: fieldName});
@@ -152,8 +156,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         costItem.costType = costType;
         itemRow.item.costs[costType.code] = costItem;
         
-        // TODO save the change to persist
-        alert(`pretend we saved-to-persist the addition of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
         this.applyCostItemsChange(itemRow);
 
         this.itemAdded.emit({itemRow: itemRow, item: costItem})           
@@ -208,10 +210,14 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     }
 
     get bgColor(){
+        if (this.item.id == undefined)
+            return RowHelperColors.newState;
+
         if (this.rowHelper.isHiliting(this.item))
             return RowHelperColors.hilite;
         if (this.rowHelper.isHovering(this.item))
             return RowHelperColors.hover;
+
         return RowHelperColors.default;
     }
 }

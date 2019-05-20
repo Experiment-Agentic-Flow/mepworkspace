@@ -37,6 +37,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     @Output() fieldChanged = new EventEmitter<string>();
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
+    @Output() focusChanged = new EventEmitter<boolean>();
 
     public item: Item;
     //public formulas: {id: string, name: string}[];
@@ -49,7 +50,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     private itemCodeFieldName: string;
     private _itemRow: ItemRow;
     private nameof = <T>(name: keyof T) => name;
-     
+    
+    /*
+    // this seems to be subsumed under isExpanded
     get showDetails(): boolean {
         return this.itemRow.showDetails;
     }
@@ -61,6 +64,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         this.showDetails = !this.showDetails;
         this.itemRow.isSelected = true;
     }
+    */
 
     constructor() {
         this.label = "";
@@ -70,8 +74,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         //this.formulas = [];
     }
 
+    // We are doing our initialization on ngOnChanges rather than ngOnInit because 
+    // the input to this component can change (the virtual scrolling caches and reuses components)
     ngOnChanges(changes: SimpleChanges) {
-        console.log("ItemFormItemRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
+        //console.log("ItemFormItemRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         if (Object.keys(changes).any(key => key == this.nameof<ItemFormItemRowComponent>("itemColumnInfos")))
             this.columnInfos = this.getColumnInfosForItem();
 
@@ -224,6 +230,15 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         return columnInfosSubSet;
     }
 
+    onFocus() {
+        this.focusChanged.emit(true);
+    }
+
+    onFocusOut() {
+        this.focusChanged.emit(false);
+    }
+
+    
     validateItemCodeOnKey(): boolean {
         const itemKey = this.textInputLogicItemCode.value;
         let errorCode = "";

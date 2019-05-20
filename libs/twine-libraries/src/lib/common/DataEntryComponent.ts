@@ -26,7 +26,7 @@ export class DataEntryComponent implements OnInit, OnChanges {
     @Output() onFocusOutEvent = new EventEmitter();
 
     ngOnChanges(changes: SimpleChanges) {
-        console.log("DataEntryComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
+        //console.log("DataEntryComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
     }
 
     ngOnInit() {

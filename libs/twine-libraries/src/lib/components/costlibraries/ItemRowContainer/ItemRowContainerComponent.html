@@ -1,5 +1,5 @@
-<div *ngIf="item" [id]="id" [ngClass]=" ! item.id ? 'item-row-container-new' : 'item-row-container'">
-    <div class="item-row">
+<div *ngIf="item" [id]="id" class="item-row-container" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
+    <div class="item-row" [style.background-color]="bgColor">
          <icon-button (click)="onExpandCollapseClick()" 
                     style="width: 32px; padding: 4px; display: table-cell; transform: scale(0.5, 0.5)"
                     icon="common:expand"
@@ -18,7 +18,8 @@
                  [testItemUniqueItemCode]="testItemUniqueItemCode" 
                 (fieldChanged)="itemFieldChanged(itemRow, $event)" 
                 (costItemAdded)="costItemAdded(itemRow, $event)" 
-                (costItemRemoved)="costItemRemoved(itemRow, $event)"></item-form-item-row>
+                (costItemRemoved)="costItemRemoved(itemRow, $event)"
+                (focusChanged)="focusChanged(itemRow, $event)"></item-form-item-row>
          
                 <!-- [systemCostTypes]="systemCostTypes" -->
  
