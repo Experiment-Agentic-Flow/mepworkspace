@@ -23,7 +23,7 @@ import { ItemsContainerComponent } from './components/costlibraries/ItemsContain
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
-import { ViewcostlibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
+import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
 import { ComboBoxComponent } from '../lib/common/ComboBoxComponent';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
@@ -62,7 +62,7 @@ export const librariesRoutes: Route[] = [
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
-    ViewcostlibrariesComponent,
+    ViewCostLibrariesComponent,
     SystemlevelTablesComponent,
     CosttypeTableComponent,
     CosttypeRowComponent,
