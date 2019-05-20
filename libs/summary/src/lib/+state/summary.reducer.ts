@@ -5,7 +5,7 @@ import { TakeoffSummary, SummaryModel } from '../models/takeoff-summary.model';
 export const SUMMARY_FEATURE_KEY = 'summary';
 
 export type UpdatablePropertyNames = 'netPrice' | 'netPriceManuallyChanged'
-  |  'discountMultiplier' | 'discountMultiplierManuallyChanged'
+  | 'discountMultiplier' | 'discountMultiplierManuallyChanged'
   | 'laborHours' | 'laborHoursManuallyChanged'
 export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames>;
 
@@ -50,7 +50,11 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
     case SummaryActionTypes.BulkUpdatePricedItemDiscountMultiplier: {
 
-      const items = state.summary.pricedItems.filter(item => state.summary.selectedPricedItemIds.indexOf(item.id) >= 0 && item.price > 0);
+      const items = state.summary.pricedItems.filter(item => {
+        // Rolled up items have concatenated priced item id's, flattening before evaluating.
+        return state.summary.selectedPricedItemIds.reduce((a, b) => a.concat(b.split(',')), []).indexOf(item.id) >= 0 && item.price > 0
+      });
+
       const update = getDiscountMultiplierUpdate(items, action.payload.discountMultiplier);
 
       state = {
@@ -65,14 +69,14 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
     case SummaryActionTypes.UpdatePricedItemDiscountMultiplier: {
 
       const items: PricedItem[] = state.summary.pricedItems.filter(pricedItem => pricedItem.id === action.payload.id && pricedItem.price > 0);
-      
+
       const update = getDiscountMultiplierUpdate(items, action.payload.discountMultiplier);
 
       state = {
         ...state,
         summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, update) }
       };
-      
+
       break;
     }
 
@@ -171,7 +175,7 @@ function getDiscountMultiplierUpdate(items: PricedItem[], discountMultiplier: nu
           {
             property: 'netPriceManuallyChanged',
             value: false
-          },          
+          },
         ]
       });
   });

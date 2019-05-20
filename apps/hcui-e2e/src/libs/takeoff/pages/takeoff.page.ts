@@ -18,9 +18,9 @@ export class TakeoffPage {
         })
     }
 
-    clickDropDownChevron() : any {
-        this.dropDownChevron.click();
-        browserWaitUntilVisibilityOf(this.drawingsDropDownLink,2000);
+    async clickDropDownChevron() {
+        await this.dropDownChevron.click();
+        await browserWaitUntilVisibilityOf(this.drawingsDropDownLink,2000);
     }
 
     clickDrawingsLink() : any {
@@ -28,9 +28,9 @@ export class TakeoffPage {
         browserWaitUntilUrlIs(browser.baseUrl + '/drawings',2000);
     }
 
-    clickSummaryLink() : void {
-        this.summaryDropDownLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/summary',2000);
+    async clickSummaryLink() {
+        await this.summaryDropDownLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/summary',20000);
     }
 }
 

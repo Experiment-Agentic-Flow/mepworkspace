@@ -52,8 +52,8 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
       }))
     );
 
-    this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive ) ).subscribe(x=>{
-      this.updatedLaborPayload = x;
+    this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive )).subscribe(x=>{
+      this.updatedLaborPayload =  {...x};
     });
   }
 
