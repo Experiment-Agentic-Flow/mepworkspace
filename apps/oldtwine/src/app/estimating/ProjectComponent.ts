@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core"
+import { Component, OnInit, Inject } from "@angular/core"
 import { Location } from "@angular/common";
 import { ActivatedRoute, Router } from "@angular/router"
 import { ProjectDto } from "./dto/Project"
@@ -19,6 +19,7 @@ import { ActivityFeedUtils } from "./ActivityFeedUtils"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
 import { DropdownItem } from "../../common/components/BaseDropdown";
+import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineConfig";
 
 export class ItemModifiedBy {
     connectId: string;
@@ -63,7 +64,8 @@ export class ProjectComponent implements OnInit {
         private readonly typeClient: ProjectTypeServiceClient,
         private readonly architectClient: ProjectArchitectServiceClient,
         private readonly clientClient: ProjectClientServiceClient,
-        private readonly activityClient: ActivityServiceClient)
+        private readonly activityClient: ActivityServiceClient,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig)
     {
         this.auditChanges = [];
     }
@@ -221,8 +223,7 @@ export class ProjectComponent implements OnInit {
     }
 
     avatar(val: string) {
-        // TODO: FIX! Hard coded for now.
-        return `url(http://localhost:60321/tpaas/userprofile/${val}/avatar)`;
+        return `url(${this._legacyTwineConfig.legacyTwineURI}/tpaas/userprofile/${val}/avatar)`;
     }
 
     private getAuditChanges() {

@@ -1,9 +1,8 @@
 import { LicenseAcquisitionService } from './../services/license-aquistion.service';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { CustomersComponent } from './customers.component';
 import { of } from 'rxjs';
-import { LicenseFacade, RestLicenseService, CustomerFacade } from '@hcworkspace/persist';
+import { LicenseFacade, CustomerFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ToastService } from '@hcworkspace/utils-common';
 import { EntitlementFacade } from '../+state/entitlement.facade';
@@ -13,7 +12,8 @@ class MockLicenseStub {
   hcSKU = jasmine.createSpy('honeycombsku');
 }
 
-describe('CustomersComponent', () => {
+// DEPRECATED IN FAVOR OF MEP-CUSTOMER
+xdescribe('CustomersComponent', () => {
   let component: CustomersComponent;
   let fixture: ComponentFixture<CustomersComponent>;
 

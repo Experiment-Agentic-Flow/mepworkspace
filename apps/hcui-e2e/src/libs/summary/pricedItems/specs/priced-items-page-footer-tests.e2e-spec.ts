@@ -7,7 +7,7 @@ import { SummaryPage } from "../../pages/summary.page";
 import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
-describe('Priced Items - Apply discount multiplier button Tests', () => {
+describe('Priced Items - Summary page footer Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const summaryPage = new SummaryPage();
@@ -32,7 +32,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
     it('Test 2 - ensure that "deselect all" deselcts all selected rows', () => {
         pricedItemsPage.deselectAll.click();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
-            [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+            [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
         );
     })
 

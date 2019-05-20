@@ -6,7 +6,7 @@ import {
   IMEPCanvas,
   MEPCanvas
 } from '../../interfaces/IMEPCanvas';
-import { CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCallback } from '@hcworkspace/persist';
+import { CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCallback, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/persist';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -108,6 +108,13 @@ describe('CanvasComponent', () => {
     spyOn(component.dataChangedEvent, 'emit');
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
+    spyOn(component.MEPCanvas, 'changeMode');
+    spyOn(component.MEPCanvas, 'cancelRun');
+    spyOn(component.MEPCanvas, 'hideAnnotations');
+    spyOn(component.MEPCanvas, 'showAnnotations');
+    spyOn(component.MEPCanvas, 'toggleShadows');
+    spyOn(component.MEPCanvas, 'setPolarMode');
+    spyOn(window.console, 'log');
     fixture.detectChanges();
   });
 
@@ -151,4 +158,163 @@ describe('CanvasComponent', () => {
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
   })
+
+
+  it('should process a mode command', ()=>{
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.mode,
+      command: COMMAND.setDrawingScale,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh'
+    };
+
+    component.processCommand(mockModeCommand);
+
+    expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
+  })
+
+  it('should process a toggle annotations hide command', ()=>{
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleAnnotations,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      state: true,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh'
+    };
+
+    component.processCommand(mockModeCommand);
+
+    expect(component.MEPCanvas.hideAnnotations).toHaveBeenCalled();
+  })
+
+  it('should process a toggle annotations show command', ()=>{
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleAnnotations,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      state: false,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh'
+    };
+
+    component.processCommand(mockModeCommand);
+
+    expect(component.MEPCanvas.showAnnotations).toHaveBeenCalled();
+  })
+
+
+  it('should process a toggle shadows command', ()=>{
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleShadows,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      state: false,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh',
+      tool: null
+    };
+
+    component.processCommand(mockModeCommand);
+
+    expect(component.MEPCanvas.toggleShadows).toHaveBeenCalled();
+  })
+
+  it('should process a toggle mode command', ()=>{
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleMode,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      state: false,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh',
+      tool: null
+    };
+
+    component.processCommand(mockModeCommand);
+
+    expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
+  })
+
+  it('should process a toggle polar command', ()=>{
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.togglePolar,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      state: false,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh',
+      tool: null
+    };
+
+    component.processCommand(mockModeCommand);
+
+    expect(component.MEPCanvas.setPolarMode).toHaveBeenCalled();
+  })
+
+  it('should log to console if command type is not handled', ()=>{
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.state,
+      command: COMMAND.togglePolar,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      state: false,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh',
+      tool: null
+    };
+
+    component.processCommand(mockModeCommand);
+
+    expect(window.console.log).toHaveBeenCalled();
+  })
+
+  it('should log to console if command is not handled', ()=>{
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.changeToolProperties,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      state: false,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh',
+      tool: null
+    };
+
+    component.processCommand(mockModeCommand);
+
+    expect(window.console.log).toHaveBeenCalled();
+  })
+
+  it('should process a simple command', ()=>{
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.simple,
+      command: COMMAND.cancelRun,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh'
+    };
+
+    component.processCommand(mockModeCommand);
+
+    expect(component.MEPCanvas.cancelRun).toHaveBeenCalled();
+  })
+
 });

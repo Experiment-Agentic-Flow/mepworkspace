@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from "@angular/common/http"
 
-import { CostlibraryService } from './costlibrary.service';
+import { CostLibraryService } from './costlibrary.service';
 
-describe(CostlibraryService.name, () => {
+describe(CostLibraryService.name, () => {
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientModule]
   }));
 
   it('should be created', () => {
-    const service: CostlibraryService = TestBed.get(CostlibraryService);
+    const service: CostLibraryService = TestBed.get(CostLibraryService);
     expect(service).toBeTruthy();
   });
 });
