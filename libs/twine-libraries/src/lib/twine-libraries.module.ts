@@ -33,6 +33,7 @@ import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
+  { path: 'cost', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]},
   { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]}
