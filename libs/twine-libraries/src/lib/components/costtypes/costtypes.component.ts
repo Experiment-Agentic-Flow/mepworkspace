@@ -21,8 +21,12 @@ export class CosttypeTableComponent implements OnInit {
   costtypes$ = null;
   costTypeData: CostTypeDto[];
   moreMenuItems: DropdownItem[] = [];
+  dateModified: Date;
+  isSidePanel = false;
 
-  constructor(public costtypefacade: CosttypesFacade) {}
+  constructor(public costtypefacade: CosttypesFacade) {
+    this.dateModified=new Date();
+  }
 
   async ngOnInit() {
     this.costtypefacade.allCosttypes$.subscribe(results => {
