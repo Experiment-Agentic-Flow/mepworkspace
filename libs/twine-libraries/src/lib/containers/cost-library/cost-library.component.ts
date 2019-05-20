@@ -2,14 +2,17 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
-import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -17,58 +20,79 @@ import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
   styleUrls: ['./cost-library.component.scss']
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
-  costLibraryId: string;
   private sub: any;
-  private sub1: any;
-  public library: LibraryDataVM;
+  library: LibraryDataVM;
 
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
 
   // Or use CL svc client instead of facade
-  constructor(private route: ActivatedRoute, private costLibraryFacade: CostLibrariesFacade) {
-    this.library = this.createMockLibrary();
+  constructor(
+    private route: ActivatedRoute, 
+    private costLibraryService: CostLibraryService,
+    private costLibraryItemService: CostLibraryItemService) {
+    //this.library = this.createMockLibrary();
+    this.library = new LibraryDataVM();
   }
 
   ngOnInit() {
-    // Call it in case before VCL does
-    if (this.costLibraryFacade.realService){
-      // TODO: How do I check if libs aren't loaded?
-      this.costLibraryFacade.loadAll();
-
-      this.sub1 = this.costLibraryFacade.selectedSpreadsheet$.subscribe(data => {
-        if (data){
-          console.log("Got SP", data);
-          this.library.name = data.name;
-          this.library.id = data.id;
-          // TODO: Others
-
-          this.setBreadcrumbs(this.library.name);
-        }
-      });
-    }
-    
     this.sub = this.route.params.subscribe(params => {
-      this.costLibraryId = params['costLibraryId'];
+      let costLibraryId = params['costLibraryId'];
 
-      if (this.costLibraryId != "12345" && this.costLibraryFacade.realService) {
-        // Load CL using twine-persist
-        this.costLibraryFacade.getLibraryForSpreadsheet(this.costLibraryId);
-      }
-      else {
-        this.library.id = this.costLibraryId;
-        this.library.name = "Sample Cost Library";
+      this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
+        let dto = data as LibraryDataDto;
+        //console.log("SP recv", dto);
+        this.mapLibraryDtoToVM(dto);
         this.setBreadcrumbs(this.library.name);
-      }
+      });
     });
   }
 
   ngOnDestroy() {
-    this.sub.unsubscribe();
-    if (this.sub1)
-      this.sub1.unsubscribe();
+    if (this.sub)
+      this.sub.unsubscribe();
   }
+
+  mapLibraryDtoToVM(dto: LibraryDataDto) {
+    // TODO: Reset library
+    let vm = this.library;
+
+    vm.id = dto.id;
+    vm.name = dto.name;
+    vm.notes = dto.notes;
+
+    //TODO: get or map these
+    //vm.costCenters = 
+    //vm.systemCostTypes = 
+    //vm.systemWbsTypes = 
+    //vm.systemWbses = 
+    //vm.wbsTypes = 
+
+    this.library.items = [];
+    dto.items.forEach(itemdto => {
+      let itemvm = new ItemVM();
+      this.mapItemDtoToVM(itemdto, itemvm);
+      this.library.items.push(itemvm);
+    });
+  }
+
+  mapItemDtoToVM(dto: ItemDto, vm: ItemVM) {
+    vm.code = dto.code;
+    vm.description = dto.description;
+    vm.formulaId = dto.formulaId;
+    vm.id = dto.id;
+    vm.isAssemblyHeader = dto.isAssemblyHeader;
+    vm.libraryId = dto.libraryId;
+    vm.note = dto.note;
+    vm.partNumber = dto.partNumber;
+    vm.priceCode = dto.priceCode;
+    vm.takeoffUnit = dto.takeoffUnit;
+
+    //TODO: map these also
+    //vm.costs
+    //vm.wbses
+}
 
   private setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
@@ -77,16 +101,46 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([libName, ""]);
   }
 
-  // TODO: Call items component's
+  //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
+  duplicateLibrary(old: LibraryDataVM): LibraryDataVM {
+    let lib = new LibraryDataVM();
+
+    //duplicate the library
+    for (const key in old) {
+      if (old.hasOwnProperty(key)) {
+        lib[key] = old[key];
+      }
+    }
+
+    //duplicate the items list
+    lib.items = [];
+    for (const key in old.items) {
+      if (old.items.hasOwnProperty(key)) {
+        lib.items[key] = old.items[key];
+      }
+    }
+  
+    return lib;
+  }
+
   private addItem()
   {
-    let item = new ItemVM();
-    item.id = "" + (this.library.items.length + 1);
+    let item = new ItemDto();
     item.description = `Test Item ${Math.random()}`;
-    item.takeoffUnit = "sqft";
-    this.library.items.push(item);
-    console.log("Added an item");
-  }
+    item.takeoffUnit = "each";
+    item.libraryId = this.library.id;
+
+    //this.costLibraryItemsFacade.createCostLibraryItem(item);
+    //console.log("created a new item " + item.id);
+
+    this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
+      let dto = data as ItemDto;
+      let vm = new ItemVM();
+      this.mapItemDtoToVM(dto, vm);
+      this.library.items.push(vm);
+      this.library = this.duplicateLibrary(this.library);
+    });
+}
 
   private createMockLibrary () : LibraryDataVM
   {

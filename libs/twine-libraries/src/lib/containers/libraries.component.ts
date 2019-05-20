@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'hcworkspace-libraries',
@@ -6,9 +6,12 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./libraries.component.scss']
 })
 export class LibrariesComponent implements OnInit {
-  constructor() {}
+  constructor(private cdr: ChangeDetectorRef) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.cdr.detectChanges();
+  }
+
   get gridContainerHeight(): string {
     return window.document.body.clientHeight - 135 + 'px';
   }
