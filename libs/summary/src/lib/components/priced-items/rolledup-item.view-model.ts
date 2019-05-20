@@ -79,4 +79,25 @@ export class RolledUpItemViewModel {
 
     get totalPrice() { return this.quantity * this.netPrice }
     get totalLabor() { return this.laborHours * this.laborFactor * this.quantity; }
+
+    get sortableSize() {
+        return this.parseImperial(this.size);
+    }
+
+    private parseImperial(value: string): number {
+        const measurements = value.match(/[\d'"\/\-\.]+/);
+        if(!measurements || measurements.length === 0) { return NaN; } 
+
+        if(measurements[0].includes('-')) {
+            const parts = measurements[0].split('-');
+            return this.parseImperial(parts[0]) + this.parseImperial(parts[1]);
+        }
+
+        if(measurements[0].includes('/')) {
+            const parts = measurements[0].split('/');
+            return Number.parseInt(parts[0])/Number.parseInt(parts[1]);
+        }
+
+        return Number.parseFloat(measurements[0]);
+    }
 }
