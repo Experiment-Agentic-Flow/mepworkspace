@@ -168,23 +168,24 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   validateNameKey(): boolean {
-    if(this.name.dirty && this.name.value != undefined) {
-      if (this.name.value.length >  this.consts.maxLengths.costtypename) {
+    if (this.name.value.length > this.consts.maxLengths.costtypename) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypename };
       return false;
     }
-  }  
 
-    if (this.name.value === undefined || this.name.value.trim() === '') {
-      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.costtypename) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.name.errorArgs = { minLength: this.consts.minLengths.costtypename };
       return false;
     }
 
-    const res = this.name.value.isAlphaNumericSpecials();
-    if (!res) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
-      return false;
+    if(this.name.hasValue){
+      const res = this.name.value.isAlphaNumericSpecials();
+            if (!res) {
+                this.name.errorCode = "FieldDataError_FieldMustBeSpecial";
+                return false;
+            }
     }
 
     this.name.errorCode = '';
@@ -192,7 +193,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   validateNameBlur(): boolean {
-    if (this.name.value === undefined || this.name.value.trim().length === 0) {
+    if (!this.name.hasValue || this.name.value.trim() == '') {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
@@ -218,9 +219,11 @@ export class CosttypeRowComponent implements OnInit {
           return false;
       }
     }
-    this.name.errorCode = '';
+    if (this.name.hasError) return false;
+
     return true;
   }
+
   get nomenclatureAssetTypeCostCategory(): string {
     return 'CostCategory';
   }
