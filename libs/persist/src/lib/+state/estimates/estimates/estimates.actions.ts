@@ -133,7 +133,7 @@ export class DuplicateEstimate implements Action {
 
 export class EstimateDuplicated implements Action {
   readonly type = EstimatesActionTypes.EstimateDuplicated;
-  constructor(public payload: DuplicateEstimateViewModel) {}
+  constructor(public payload: DuplicateEstimateViewModel, public duplicateEstimate: Estimate) {}
 }
 export class DuplicateEstimateError implements Action {
   readonly type = EstimatesActionTypes.DuplicateEstimateError;

@@ -1,3 +1,6 @@
+export * from './lib/+state/cost-library-items/cost-library-items.facade';
+export * from './lib/+state/cost-library-items/cost-library-items.reducer';
+export * from './lib/+state/cost-library-items/cost-library-items.selectors';
 export * from './lib/+state/costtypes/costtypes.facade';
 export * from './lib/+state/costtypes/costtypes.reducer';
 export * from './lib/+state/costtypes/costtypes.selectors';
