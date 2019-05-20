@@ -24,7 +24,7 @@ declare interface GroupRowInfo {
   templateUrl: './priced-items.component.html',
   styleUrls: ['priced-items.component.scss']
 })
-export class PricedItemsComponent implements OnInit, AfterViewInit {
+export class PricedItemsComponent implements OnInit {
  
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
@@ -37,7 +37,6 @@ export class PricedItemsComponent implements OnInit, AfterViewInit {
   public currentFilter = { key: 'auto', name: 'Immediately' };
   private readonly keyFieldName = 'id';
   private pricedItemTypeOrder: ItemTypeOrder[];
-  private sortFunction;
   public dataSourceSort$: BehaviorSubject<any[]>;
 
   get currentDate() { return Date.now() }
@@ -83,12 +82,6 @@ export class PricedItemsComponent implements OnInit, AfterViewInit {
       { name: 'Manufacturer', dataField: 'manufacturer' }
     ];
     
-  }
-
-  ngAfterViewInit(): void {
-    const sort = this.dataGrid.instance.getDataSource().sort();
-    this.sortFunction = sort[0];
-    this.dataSourceSort$.next(this.sortFunction);
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
