@@ -30,13 +30,19 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
    
     this.initShowDefineBreakdownDDL();
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
-    if ( data.selectedBreakdown === BreakdownType.System.toString() ||  data.selectedBreakdown.toString() === '0'){
+    if (data.selectedBreakdown === BreakdownType.System.toString() ||  data.selectedBreakdown.toString() === '0'){
       this.selectedBreakdownVal = "System";
       this.enableTrashIcon = true;
+      this.closeoutFacade.BreakdownDefineDDLShow(true);
     }
-    else if ( data.selectedBreakdown === BreakdownType.Drawing.toString() ||  data.selectedBreakdown.toString() === '1'){
+    else if (data.selectedBreakdown === BreakdownType.Drawing.toString() ||  data.selectedBreakdown.toString() === '1'){
       this.selectedBreakdownVal = "Drawing";
       this.enableTrashIcon = true;
+      this.closeoutFacade.BreakdownDefineDDLShow(true);
+    }
+    else{
+      this.closeoutFacade.BreakdownDefineDDLShow(false);
+      this.enableTrashIcon = false;
     }
     });
   }
@@ -45,7 +51,6 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     //behavior subject to tell us what to show in the html
     this.closeoutFacade.onshowDefineBreakdownDDL.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.showDefine = data;
-       
     });
   }
   onValueChanged(e) {
@@ -56,13 +61,13 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   }
 
   removeBreakdown() {
-    this.enableTrashIcon = false;
     this.hideBreakdownType.emit(this.breakdownTypeSelected); 
   }
 
   addBreakdownClicked() {
     this.selectedBreakdownVal = null;
     this.closeoutFacade.BreakdownDefineDDLShow(true);
+    this.enableTrashIcon = false;
   }
 
   ngOnDestroy() {
