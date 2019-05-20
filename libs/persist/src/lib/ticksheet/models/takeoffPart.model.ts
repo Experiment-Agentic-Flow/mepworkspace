@@ -9,6 +9,5 @@ export interface TakeoffPartView {
   product: string;
   drawingName: string;
   itemType: string;
-  componentGroup: string;
 
 }
