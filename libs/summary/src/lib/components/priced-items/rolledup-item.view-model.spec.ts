@@ -143,7 +143,7 @@ describe('RolledUp View Model', () => {
     ];
 
     for(let i = 0; i < testData.length; i++) {
-      let data = testData[i];
+      const data = testData[i];
 
       it(`${data.value} = ${data.expected}`, () => {
         const item = new RolledUpItemViewModel(null, null, null);
