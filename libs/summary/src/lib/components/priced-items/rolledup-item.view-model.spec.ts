@@ -2,8 +2,7 @@ import { RolledUpItemViewModel } from "./rolledup-item.view-model";
 
 describe('RolledUp View Model', () => {
 
-  it('should return all the item specific properties', () => {
-    // Arrange
+  it('should return the item specific properties', () => {
     const subject = new RolledUpItemViewModel(null, null, null);
     const item = {
       system: 'Domestic hot water',
@@ -16,7 +15,8 @@ describe('RolledUp View Model', () => {
       price: 1.5,
       laborFactor: 0.05,
       laborHours: 1,
-      discountMultiplier: 0.5
+      discountMultiplier: 0.5,
+      netPrice: 4.02
     }
 
     subject.addItem(<any>item);
@@ -58,14 +58,13 @@ describe('RolledUp View Model', () => {
     expect(id).toEqual('1,2');
   });
 
-  it('should calculate the price total based using the sum quanity of items rolled up', () => {
-    const pricedItemA = <any>{ price: 1, discountMultiplier: 1.000, quantity: 50 };
-    const pricedItemB = <any>{ price: 1, discountMultiplier: 1.000, quantity: 50 };
+  it('should calculate the price total by using the sum quanity of items rolled up', () => {
+    const pricedItemA = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50 };
+    const pricedItemB = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50 };
     const subject = new RolledUpItemViewModel(null, null, null);
     subject.addItem(<any>pricedItemA);
     subject.addItem(<any>pricedItemB);
 
-    // qty = 100
     expect(subject.totalPrice).toEqual(100);
   });
 
@@ -80,7 +79,7 @@ describe('RolledUp View Model', () => {
 
   });
 
-  it('should call the update the discount multiplier function for all items that have been rolled up when the discount multiplier is changed', () => {
+  it('should apply the updated discount multiplier value to all items that have been rolled up when the discount multiplier is changed', () => {
     // Arrange
     const fake = { updateDiscount: (id, value) => { } }
     const updateSpy = spyOn(fake, 'updateDiscount').and.callThrough();
@@ -92,11 +91,10 @@ describe('RolledUp View Model', () => {
     subject.discountMultiplier = 0.75;
 
     // Assert
-    expect(updateSpy.calls.argsFor(0)).toEqual([1, 0.75]);
-    expect(updateSpy.calls.argsFor(1)).toEqual([2, 0.75]);
+    expect(updateSpy).toHaveBeenCalledWith([1,2], 0.75)
   });
 
-  it('should call the update the net price function for all items that have been rolled up when the discount is changed', () => {
+  it('should apply the updated net price value to all items that have been rolled up when the net price is changed', () => {
     // Arrange
     const fake = { updateNetPrice: (id, value) => { } }
     const updateSpy = spyOn(fake, 'updateNetPrice').and.callThrough();
@@ -108,11 +106,10 @@ describe('RolledUp View Model', () => {
     subject.netPrice = 1.00;
 
     // Assert
-    expect(updateSpy.calls.argsFor(0)).toEqual([1, 1.00]);
-    expect(updateSpy.calls.argsFor(1)).toEqual([2, 1.00]);
+    expect(updateSpy).toHaveBeenCalledWith([1,2], 1.00)
   });
 
-  it('should call the update the net price function for all items that have been rolled up when the total labor hours is changed', () => {
+  it('should apply the updated labor hours to all items that have been rolled up when the total labor hours is changed', () => {
     // Arrange
     const fake = { updateLaborHours: (id, value) => { } }
     const updateSpy = spyOn(fake, 'updateLaborHours').and.callThrough();
@@ -124,7 +121,6 @@ describe('RolledUp View Model', () => {
     subject.laborHours = 2.00;
 
     // Assert
-    expect(updateSpy.calls.argsFor(0)).toEqual([1, 2.00]);
-    expect(updateSpy.calls.argsFor(1)).toEqual([2, 2.00]);
+    expect(updateSpy).toHaveBeenCalledWith([1,2], 2.00)
   });
 });

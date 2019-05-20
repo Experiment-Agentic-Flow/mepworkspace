@@ -12,13 +12,14 @@ export class RolledUpItemViewModel {
     laborFactor;
     _laborHours;
     _discountMultiplier;
+    _netPrice;
     
     private pricedItems: PricedItem[] = [];
 
     constructor(
-        private updateDiscountMultiplier: (id: string, multiplier: number) => void,
-        private updateNetPrice: (id: string, netPrice: number) => void,
-        private updateLaborHours: (id: string, labourHours: number) => void) {
+        private updateDiscountMultiplier: (id: string[], multiplier: number) => void,
+        private updateNetPrice: (id: string[], netPrice: number) => void,
+        private updateLaborHours: (id: string[], labourHours: number) => void) {
     }
 
     addItem(item: PricedItem) {
@@ -34,6 +35,7 @@ export class RolledUpItemViewModel {
             this.laborFactor = item.laborFactor;
             this._laborHours = item.laborHours;
             this._discountMultiplier = item.discountMultiplier;
+            this._netPrice = item.netPrice;
         }
 
         this.pricedItems.push(item);
@@ -59,20 +61,20 @@ export class RolledUpItemViewModel {
         return this._laborHours;
     }
     set laborHours(value) {
-        this.pricedItems.forEach((item) => this.updateLaborHours(item.id, value))
+        this.updateLaborHours(this.pricedItems.map((item) => item.id), value);
     }
 
     get discountMultiplier() {
         return this._discountMultiplier;
     }
     set discountMultiplier(value) {
-        this.pricedItems.forEach((item) => this.updateDiscountMultiplier(item.id, value))
+        this.updateDiscountMultiplier(this.pricedItems.map((item) => item.id), value);
     }
     get netPrice() {
-        return this.pricedItems[0].discountMultiplier * this.pricedItems[0].price;
+        return this._netPrice;
     }
     set netPrice(value) {
-        this.pricedItems.forEach((item) => this.updateNetPrice(item.id, value));
+        this.updateNetPrice(this.pricedItems.map((item) => item.id), value);
     }
 
     get totalPrice() { return this.quantity * this.netPrice }

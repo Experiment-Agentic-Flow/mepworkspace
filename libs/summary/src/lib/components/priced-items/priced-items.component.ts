@@ -234,9 +234,9 @@ export class PricedItemsComponent implements OnInit {
   }
 
   private itemRollUp = <k extends keyof PricedItem>(items: PricedItem[], ...keys: k[]) => {
-    const updateDiscountMultiplier = (id, value) => this.summaryFacade.updatePricedItemDiscountMultiplier(id, value);
-    const updateNetPrice = (id, value) => this.summaryFacade.updatePricedItemNetPrice(id, value);
-    const updateLaborHours = (id, value) => this.summaryFacade.updatePricedItemLaborHours(id, value);
+    const updateDiscountMultiplier = (id: string[], value) => this.summaryFacade.updatePricedItemDiscountMultiplier(id, value);
+    const updateNetPrice = (id: string[], value) => this.summaryFacade.updatePricedItemNetPrice(id, value);
+    const updateLaborHours = (id: string[], value) => this.summaryFacade.updatePricedItemLaborHours(id, value);
 
     const modelMap: { [key: string]: RolledUpItemViewModel; } = {};
     items.forEach((item) => {
