@@ -10,16 +10,13 @@ export class RolledUpItemViewModel {
     manufacturer;
     price;
     laborFactor;
-    _laborHours;
-    _discountMultiplier;
-    _netPrice;
+    laborHours;
+    discountMultiplier;
+    netPrice;
     
     private pricedItems: PricedItem[] = [];
 
-    constructor(
-        private updateDiscountMultiplier: (id: string[], multiplier: number) => void,
-        private updateNetPrice: (id: string[], netPrice: number) => void,
-        private updateLaborHours: (id: string[], labourHours: number) => void) {
+    constructor() {
     }
 
     addItem(item: PricedItem) {
@@ -33,12 +30,16 @@ export class RolledUpItemViewModel {
             this.manufacturer = item.manufacturer;
             this.price = item.price;
             this.laborFactor = item.laborFactor;
-            this._laborHours = item.laborHours;
-            this._discountMultiplier = item.discountMultiplier;
-            this._netPrice = item.netPrice;
+            this.laborHours = item.laborHours;
+            this.discountMultiplier = item.discountMultiplier;
+            this.netPrice = item.netPrice;
         }
 
         this.pricedItems.push(item);
+    }
+
+    getItemIds() {
+        return this.pricedItems.map(x => x.id);
     }
 
     get id() {
@@ -55,26 +56,6 @@ export class RolledUpItemViewModel {
 
     get quantity() {
         return this.pricedItems.reduce((a, b) => a + b.quantity, 0)
-    }
-
-    get laborHours() {
-        return this._laborHours;
-    }
-    set laborHours(value) {
-        this.updateLaborHours(this.pricedItems.map((item) => item.id), value);
-    }
-
-    get discountMultiplier() {
-        return this._discountMultiplier;
-    }
-    set discountMultiplier(value) {
-        this.updateDiscountMultiplier(this.pricedItems.map((item) => item.id), value);
-    }
-    get netPrice() {
-        return this._netPrice;
-    }
-    set netPrice(value) {
-        this.updateNetPrice(this.pricedItems.map((item) => item.id), value);
     }
 
     get totalPrice() { return this.quantity * this.netPrice }
