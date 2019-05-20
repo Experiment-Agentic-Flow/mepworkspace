@@ -66,11 +66,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
     }
 
     case SummaryActionTypes.UpdatePricedItemDiscountMultiplier: {
-      const items = [];
-      action.payload.ids.forEach(updateId => {
-        const item = state.summary.pricedItems.find(existing => existing.id === updateId && existing.price > 0)
-        if(item) items.push(item);
-      });
+      const items = state.summary.pricedItems.filter(i => action.payload.ids.includes(i.id) && i.price > 0);
       const updates = getDiscountMultiplierUpdate(items, action.payload.discountMultiplier)
 
       state = {
