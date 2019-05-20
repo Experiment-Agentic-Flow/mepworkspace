@@ -36,7 +36,7 @@ export class ItemRow {
     private _showTheseCostCenters: CostCenter[];
     private _showTheseWbsTypes: WbsType[] = [];
     public collections: ItemRowCollections;
-    public showDetails: boolean;
+    //public showDetails: boolean;
     public isSelected = false;
     
     constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: WbsItem[]) {

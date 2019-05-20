@@ -32,7 +32,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        console.log("ItemFormGrandRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
+        //console.log("ItemFormGrandRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         if (Object.keys(changes).any(key => key == this.nameof<ItemFormGrandRowComponent>("item") || key == this.nameof<ItemFormGrandRowComponent>("grandCostItem")))
             this.initFromInputs();
     }

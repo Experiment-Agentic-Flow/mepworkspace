@@ -219,31 +219,45 @@ get itemsHeight(): string {
     }
 
     public itemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
+        if (deletion.item instanceof CostItem) {
+            alert(`pretend we saved-to-persist the deletion of the CostType '${deletion.item.costType.name}' of the item '${deletion.itemRow.item.description}'`); 
+        }
+
         if (deletion.item instanceof Item) {
+            alert(`pretend we saved-to-persist the deletion item '${deletion.item.description}'`); 
             this.deleteItemRow(deletion.itemRow);
         }
     }
 
     public itemAdded(addition: {itemRow: ItemRow, item: Item | CostItem}) {
-        //TODO: save the change
-        // For adding an item, I don't think we do anything here, the item row would be added but the
-        // item would not get saved to the DB until the item is given a unique key, so we woukd
-        // handle the add on the fieldChange of the code. 
-        
-        // For adding a cost item to an item, we have to save off that whole part of the item,
-        // 
+        if (addition.item instanceof CostItem) {
+            alert(`pretend we saved-to-persist the addition of the CostType '${addition.item.costType.name}' of the item '${addition.itemRow.item.description}'`); 
+        }
+
+        if (addition.item instanceof Item) {
+            // we don't handle this here, actually.  The item gets created on fieldChange of the uniqe key (item code)       
+        }
     }
 
     public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, fieldName: string}) {
         const nameof = <T>(name: keyof T) => name;   
         // TODO: save the change
         if (change.item instanceof Item) {
+            alert(`pretend we saved-to-persist the change of field '${change.fieldName}' of item '${change.item.description}'`); 
             if (change.fieldName === "code") {
                 if (change.item.id === undefined) {
                     // TODO: this is where we persist the item
                     change.item.id = "abc123"; // pretend we have id now
                 }
             }    
+        }
+        else if (change.item instanceof CostItem) {
+            const costType = change.item.costType;
+            const costCenter = change.item.costCenter;
+            if (costCenter)
+                alert(`pretend we saved-to-persist the change of field '${change.fieldName}' of costType '${costType.name}' of costCenter '${costCenter.name}' of item '${change.itemRow.item.description}'`); 
+            else
+                alert(`pretend we saved-to-persist the change of field '${change.fieldName}' of costType '${costType.name}' of item '${change.itemRow.item.description}'`); 
         }
     }
 

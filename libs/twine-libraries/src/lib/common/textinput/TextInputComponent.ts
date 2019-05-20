@@ -57,7 +57,7 @@ export class TextInputComponent implements OnInit, OnChanges {
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        console.log("TextInputComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
+        //console.log("TextInputComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
     }
 
 
